@@ -1,0 +1,416 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093335-resolve-bc860d0932bb-caffeine-2010-build",
+  "title": "Resolve readiness bc860d0932bb: caffeine-2010: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 14m05s, peak 7.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093335-resolve-bc860d0932bb-caffeine-2010-build.json",
+    "sha256": "8558fa170effabfbe0ea81e82c7b1a0cf5152981c93e431b3100e7db5434ba7a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093335-resolve-bc860d0932bb-caffeine-2010-build",
+      "title": "Resolve readiness bc860d0932bb: caffeine-2010: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-caffeine-2010-landed-c71c0146.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-caffeine-2010-landed-c71c0146"
+        ],
+        "paths": [
+          "verification/readiness/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "caffeine-2010",
+      "submitted": {
+        "at": "2026-12-03T09:33:35+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json --receipt verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:35:38+00:00",
+  "finishedAt": "2026-12-03T09:50:17+00:00",
+  "wallSeconds": 879.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 8522473472,
+    "wallSeconds": 845.8,
+    "cpuSeconds": 1458.1,
+    "memoryOfEstimate": 1.32,
+    "durationOfEstimate": 0.23
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json --receipt verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 845.804,
+      "cpuSeconds": 1458.053,
+      "cpuThrottledSeconds": 151.637,
+      "peakMemoryBytes": 8522473472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 646,
+        "sha256": "23a407cbcbabffcce3e745e49756d9645d4a1ed9e324446587bce3c03e60d14e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bc860d0932bb: failed after 1 fetch run(s) and 1 round(s), 862 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: \"the parent's copies of t"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json",
+      "change": "added",
+      "bytes": 538839,
+      "sha256": "f678b8aeda8d01adf6e2ff3086bbb777243501a4a8c843e4432c040ca80aaca3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:55:54+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "8ebbd6373da36aee0a293633ba5bcd8840527ece49e9250c2d48050f9aa6ee95",
+    "disk": {
+      "resultBytes": 1142784,
+      "retainedBytes": 1159168
+    }
+  },
+  "attempt": {
+    "id": "20261203-093335-resolve-bc860d0932bb-caffeine-2010-build.001.eee46f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093335-resolve-bc860d0932bb-caffeine-2010-build/001-eee46f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 32.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093335-resolve-bc860d0932bb-caffeine-2010-build.001.eee46f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 123.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 879.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 32.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 845.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1458.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 845.8
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: \"the parent's copies of the landed test classes ran no test\", \"why\": \"ran-nothing\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"com.github.benmanes.caffeine.jcache.CacheProxyTest\"], \"reports\": 0, \"revision\": \"b26eb4a6d9453cd8075ca64e2d5ac69fbc268503\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 862,
+          "bytes": 613628422,
+          "seconds": 189.471,
+          "reused": 742,
+          "reusedBytes": 586357808,
+          "outside": {
+            "files": 107,
+            "bytes": 25846278
+          },
+          "doorAsked": {
+            "questions": 1634,
+            "outside": 749
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.61.0/gradle-versions-plugin-0.61.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.61.0/5501a729d9ced901123d0863f0049a50684ff0be8cddd65e83c6407627414818/gradle-versions-plugin-0.61.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.61.0/gradle-versions-plugin-0.61.0.module",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.61.0/1b42f31749c12fec959e1adca0dc7c26129d4857c3a43a5257ece36eccff208b/gradle-versions-plugin-0.61.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.61.0/gradle-versions-plugin-0.61.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.61.0/989f3e491a301d3bdb58f0006ace1b6d9684ae582a9c94139ff4ecec102e2f41/gradle-versions-plugin-0.61.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.9.0/gradle-0.9.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.9.0/03550bf8733fb952016c444c8f7d200cb54275a7bee173eaaf70970ef0603208/gradle-0.9.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.9.0/gradle-0.9.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.9.0/226bb6d16be80cb78288ce3ec6b492a7c6cad9e2e5cedf17a57476169e94bb07/gradle-0.9.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.11/spotbugs-gradle-plugin-6.5.11.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.11/258fd5dd2ee8885bc58ae85eff5eedd3ee680df762d3122f690a89e9fe7dcf35/spotbugs-gradle-plugin-6.5.11.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.11/spotbugs-gradle-plugin-6.5.11.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.11/9fe355ec42f9f7eab085aa065d60c503d4434e762d24f8b42cedd4be6e6c0e54/spotbugs-gradle-plugin-6.5.11.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "to": "https://repo.maven.apache.org/maven2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.4.0.8496/sonarqube-gradle-plugin-7.4.0.8496.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.4.0.8496/deae17ddfd45fc96f4c4247c62f5ae04725f8de45e0cb526c6477628e0e4637e/sonarqube-gradle-plugin-7.4.0.8496.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.4.0.8496/sonarqube-gradle-plugin-7.4.0.8496.module",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.4.0.8496/3e0bcba3ae2ccbf1d6da8eb3fcd11a6454e5e6757eb9a4b0ba6443ffa45abfd3/sonarqube-gradle-plugin-7.4.0.8496.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/13.0.0/dependency-check-gradle-13.0.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/13.0.0/502b3df6c06c5b86fc31dd1cef0492599eaba2f115059aee7bb5ed3e75fbd9d1/dependency-check-gradle-13.0.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/13.0.0/dependency-check-gradle-13.0.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/13.0.0/1b64e16d18bfe83905c607ec58b13b4dc40b708f9de389d88c270e194daf47c4/dependency-check-gradle-13.0.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.11/spotbugs-gradle-plugin-6.5.11.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.11/3fe43be45ed351a9e50ec88fc76d3e7c173e22c3e293ee994f69cbbb19bc6a7d/spotbugs-gradle-plugin-6.5.11.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.9.0/gradle-0.9.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.9.0/532526b968c4d591e5ba1c49a14555c098fc177ea5d6ba8db9b9f7973cb8cc08/gradle-0.9.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/13.0.0/dependency-check-gradle-13.0.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/13.0.0/c752bf955698fa860301742be19e754a3d1f6dc0a69d70822f9de00773a6bc1f/dependency-check-gradle-13.0.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.4.0.8496/sonarqube-gradle-plugin-7.4.0.8496.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.4.0.8496/3944b0343fbdc5cb1f9126d6f2539e39fed6e4d56afee8660391a3d328c417bb/sonarqube-gradle-plugin-7.4.0.8496.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T095017Z-6151780e28facf90",
+      "outputs": "20261203T095017Z-67555844397472b2",
+      "diff": "20261203T095017Z-7156919045afe926",
+      "workdir": "20261203T095310Z-253967a261232e4c"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093335-resolve-bc860d0932bb-caffeine-2010-build/001-eee46f/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 865086615552,
+    "peakBytes": 6803529728,
+    "endBytes": 6032269312,
+    "retainedBytes": 2626334720,
+    "samples": 20,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}

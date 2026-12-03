@@ -1,0 +1,705 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8",
+  "title": "logging-log4j2-4260: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m46s, peak 1.5 GiB (estimated 45m00s, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.json",
+    "sha256": "eb7390b1b84105711c9ed95b8c3357508a744c90c96bce7a1b0896662afaca07",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8",
+      "title": "logging-log4j2-4260: landed-tests on the prepared inputs",
+      "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "verification-intake-fast-follow-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "logging-log4j2-4260",
+      "batch": {
+        "id": "verification-intake-fast-follow-10",
+        "row": "logging-log4j2-4260-landed-tests",
+        "work": "410df7f81b100331c7fbaf844974780805aec2d821c94e53da7e816f1d21963a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T09:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "6G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json fix verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json parent verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json transplant verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:48:30+00:00",
+  "finishedAt": "2026-12-03T09:53:58+00:00",
+  "wallSeconds": 328.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1649418240,
+    "wallSeconds": 286.1,
+    "cpuSeconds": 447.6,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json fix verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 106.15,
+      "cpuSeconds": 172.579,
+      "cpuThrottledSeconds": 19.622,
+      "peakMemoryBytes": 1376464896,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 1308,
+        "bytes": 299687,
+        "sha256": "b60b446dd37be5ef29bdff91ebaa17cf8f578e09b0986b481e85648ad5640c53",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-42",
+        "[INFO] Running org.apache.logging.log4j.core.java9.Java9VariantsIT",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in org.apache.logging.log4j.core.java9.Java9VariantsIT",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ log4j-core-test ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-4260-fix-muw8d5h6/tree/log",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (generate-sbom) @ log4j-core-test ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ log4j-core-test ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ log4j-core-test ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-4260-fix-muw8d5h6/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Log4j BOM 2.27.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Log4j BOM ................................... SUCCESS [ 12.588 s]",
+        "[INFO] Apache Log4j Parent ................................ SUCCESS [  0.975 s]",
+        "[INFO] Apache Log4j API ................................... SUCCESS [ 22.030 s]",
+        "[INFO] Apache Log4j Core .................................. SUCCESS [ 26.891 s]",
+        "[INFO] Apache Log4j API Tests ............................. SUCCESS [ 11.017 s]",
+        "[INFO] Apache Log4j Core Tests ............................ SUCCESS [ 26.382 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:42 min",
+        "[INFO] Finished at: 2026-12-03T09:50:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logging-log4j2-4260\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 4}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched b",
+        "binding control on log4j-api-2.27.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/logging/log4j/message/ThreadDumpMessage$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 32"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.apache.logging.log4j.core.java9.Java9VariantsIT",
+            "org.apache.logging.log4j.util.java9.StackLocatorJava9IT"
+          ],
+          "executed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json parent verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 93.753,
+      "cpuSeconds": 146.13,
+      "cpuThrottledSeconds": 19.611,
+      "peakMemoryBytes": 1649418240,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 1345,
+        "bytes": 299899,
+        "sha256": "3ff11fd1020ecc06dbe299ebb040b69c55b34db2fef846b39cbdaab461f383a5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.5.2:test (test-serial-filter) @ log4j-core-test ---",
+        "[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=163292470753486",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.2:test (test-without-jackson-databind) @ log4j-core-test ---",
+        "[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=163292484647036",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.2:test (test-without-jackson-dataformat-yaml) @ log4j-core-test ---",
+        "[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=163292501722782",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ log4j-core-test ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-4260-parent-n98s6t18/tree/",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (generate-sbom) @ log4j-core-test ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ log4j-core-test ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ log4j-core-test ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-4260-parent-n98s6t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Log4j BOM 2.27.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Log4j BOM ................................... SUCCESS [ 12.238 s]",
+        "[INFO] Apache Log4j Parent ................................ SUCCESS [  0.931 s]",
+        "[INFO] Apache Log4j API Java 9 support .................... SUCCESS [  6.663 s]",
+        "[INFO] Apache Log4j API ................................... SUCCESS [ 14.287 s]",
+        "[INFO] Apache Log4j Implementation Java 9 support ......... SUCCESS [  1.563 s]",
+        "[INFO] Apache Log4j Core .................................. SUCCESS [ 21.723 s]",
+        "[INFO] Apache Log4j API Tests ............................. SUCCESS [  8.472 s]",
+        "[INFO] Apache Log4j Core Tests ............................ SUCCESS [ 21.907 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:30 min",
+        "[INFO] Finished at: 2026-12-03T09:52:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logging-log4j2-4260\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_5",
+        "binding control on log4j-api-2.27.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/logging/log4j/message/ThreadDumpMessage$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 32"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json transplant verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 86.221,
+      "cpuSeconds": 128.905,
+      "cpuThrottledSeconds": 16.346,
+      "peakMemoryBytes": 1388556288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 1398,
+        "bytes": 305479,
+        "sha256": "cd58f607d4943df579b2bd0f2efe4d837af6e424ac836d49f97f582d52a8efb6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-42",
+        "[INFO] Running org.apache.logging.log4j.core.java9.Java9VariantsIT",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in org.apache.logging.log4j.core.java9.Java9VariantsIT",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ log4j-core-test ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/work/verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/.build-logging-log4j2-4260-transplant-tcmwjmji/t",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (generate-sbom) @ log4j-core-test ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ log4j-core-test ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Log4j BOM 2.27.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Log4j BOM ................................... SUCCESS [ 10.044 s]",
+        "[INFO] Apache Log4j Parent ................................ SUCCESS [  0.912 s]",
+        "[INFO] Apache Log4j API Java 9 support .................... SUCCESS [  5.785 s]",
+        "[INFO] Apache Log4j API ................................... SUCCESS [ 15.786 s]",
+        "[INFO] Apache Log4j Implementation Java 9 support ......... SUCCESS [  1.113 s]",
+        "[INFO] Apache Log4j Core .................................. SUCCESS [ 17.755 s]",
+        "[INFO] Apache Log4j API Tests ............................. SUCCESS [  8.596 s]",
+        "[INFO] Apache Log4j Core Tests ............................ SUCCESS [ 21.213 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:22 min",
+        "[INFO] Finished at: 2026-12-03T09:53:54Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logging-log4j2-4260\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 4}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched b"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1048,
+      "sha256": "52de541e3d9f38a5f7404b6a52b1c72ab31f08d71210e043c4c7a67ce7197983",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 236406,
+      "sha256": "3d824550a86bae959d384aff00cf1cad89da29d3bfc1ffc72a1947286d0a4c81",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1012,
+      "sha256": "87177a9331ade68fa150257434788f27c9dfea3d32b30ba2e0caa1edfea27937",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 236409,
+      "sha256": "908f392a71ba152940d4f4b9e28de990a543d5305072ff8dca9dd3df66e35893",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1025,
+      "sha256": "8e45dfaf9d14ef7b9441b91dd94f7ec13a788238e85de0654a113d92bfa14c71",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:55:50+00:00",
+    "applied": [
+      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e7b368f55e8ea32da3bd52d3e3cf52cea0af2407643376acc0915bbb7f5a085b",
+    "disk": {
+      "resultBytes": 1437696,
+      "retainedBytes": 33808384
+    }
+  },
+  "attempt": {
+    "id": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/readiness/5e62306436a1c48d",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/readiness/5e62306436a1c48d/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/readiness/5e62306436a1c48d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-logging-log4j2-4260-410df7f8/001-c58009/readiness/5e62306436a1c48d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "ff9d27393b1df1c086922290e6571e7f912b4a3a43216ae1fda0a7e93f403a0e",
+      "receiptAt": "2026-12-03T09:42:50+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-5e62306436a1-logging-log4j2-4260",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 26.9,
+  "declared": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8.001.c58009"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1110.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 328.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 26.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 286.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 447.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 286.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T095358Z-820260298ee06e27",
+      "outputs": "20261203T095358Z-9177053d45bbfaec",
+      "diff": "20261203T095358Z-982148d3a3419f0b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 838709985280,
+    "peakBytes": 2960785408,
+    "endBytes": 2659016704,
+    "retainedBytes": 33775616,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

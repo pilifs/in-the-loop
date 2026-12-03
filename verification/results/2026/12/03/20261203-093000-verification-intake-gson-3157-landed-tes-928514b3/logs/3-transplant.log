@@ -1,0 +1,101 @@
+transplanted gson/src/test/java/com/google/gson/JsonArrayAsListTest.java
+case=gson-3157 step=transplant revision=3c13aec04fa0400f9e660ebf344ea5aa925dc3c0 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: gson; landed test classes at this pin: com.google.gson.JsonArrayAsListTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true -pl gson -am --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=com.google.gson.JsonArrayAsListTest,com.google.gson.JsonArrayAsListTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Gson Parent                                                        [pom]
+[INFO] Gson                                                               [jar]
+[INFO] 
+[INFO] ------------------< com.google.code.gson:gson-parent >------------------
+[INFO] Building Gson Parent 2.15.1-SNAPSHOT                               [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] ---------------------< com.google.code.gson:gson >----------------------
+[INFO] Building Gson 2.15.1-SNAPSHOT                                      [2/2]
+[INFO]   from gson/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- templating:3.1.0:filter-sources (filtering-java-templates) @ gson ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp3032874691
+[INFO] Copied 1 files to output directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/generated-sources/java-templates
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ gson ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ gson ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 87 source files with javac [debug deprecation release 8] to target/classes
+[INFO] 
+[INFO] --- bnd:6.4.0:bnd-process (default) @ gson ---
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ gson ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ gson ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 124 source files with javac [debug deprecation release 17] to target/test-classes
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (pre-obfuscate-class) @ gson ---
+[INFO] Copying 2 resources from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional
+[INFO] 
+[INFO] --- proguard:2.7.0:proguard (obfuscate-test-class) @ gson ---
+[INFO] execute ProGuard [-injars, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/test-classes-obfuscated-injar'(!META-INF/maven/**,**/*.class), -libraryjars, '/home/filip/.m2/repository/com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.jar', -outjars, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/test-classes-obfuscated-outjar', -include, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/src/test/resources/testcases-proguard.conf', -libraryjars, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/classes', -libraryjars, '/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/jmods/java.base.jmod', -printmapping, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/proguard_map.txt', -printseeds, '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/proguard_seed.txt']
+[INFO] proguard jar: [/home/filip/.m2/repository/com/guardsquare/proguard-base/7.9.1/proguard-base-7.9.1.jar, /home/filip/.m2/repository/com/guardsquare/proguard-core/9.3.2/proguard-core-9.3.2.jar]
+ [proguard] NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/preload.log
+ [proguard] ProGuard, version 7.9.1
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (post-obfuscate-class) @ gson ---
+[INFO] Copying 2 resources from target/test-classes-obfuscated-outjar/com/google/gson/functional to target/test-classes/com/google/gson/functional
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ gson ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/preload.log
+OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0
+[INFO] Running com.google.gson.JsonArrayAsListTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in com.google.gson.JsonArrayAsListTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ gson ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-gson-3157-landed-tes-928514b3/001-1ea3ec/work/verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/.build-gson-3157-transplant-zcpb9yr5/tree/gson/target/gson-2.15.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-info) @ gson ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:
+[INFO] 
+[INFO] Gson Parent ........................................ SUCCESS [  1.950 s]
+[INFO] Gson ............................................... SUCCESS [ 44.608 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  48.461 s
+[INFO] Finished at: 2026-12-03T09:50:09Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "gson-3157", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.google.gson.JsonArrayAsListTest"], "reports": 1, "revision": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0", "skipped": 0, "step": "transplant", "tests": 20, "verdict": "passes"}

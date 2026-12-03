@@ -1,0 +1,436 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093335-resolve-80453884ec0a-micronaut-core-1458",
+  "title": "Resolve readiness 80453884ec0a: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 13m02s, peak 5.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093335-resolve-80453884ec0a-micronaut-core-1458.json",
+    "sha256": "a4c1b674407ddb01e8277d7870107d0a84b635f09844403934962c2e6dd573af",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093335-resolve-80453884ec0a-micronaut-core-1458",
+      "title": "Resolve readiness 80453884ec0a: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-6845ab4f.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-micronaut-core-14581-6845ab4f"
+        ],
+        "paths": [
+          "verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "micronaut-core-14581",
+      "submitted": {
+        "at": "2026-12-03T09:33:35+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json --receipt verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:35:38+00:00",
+  "finishedAt": "2026-12-03T09:49:14+00:00",
+  "wallSeconds": 816.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5327949824,
+    "wallSeconds": 783.0,
+    "cpuSeconds": 1195.5,
+    "memoryOfEstimate": 0.83,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json --receipt verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 782.988,
+      "cpuSeconds": 1195.536,
+      "cpuThrottledSeconds": 92.643,
+      "peakMemoryBytes": 5327949824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 676,
+        "sha256": "df06a40e0274732500ee3a2017d3e8f3a1aa71203f4946ffeda5beec07984676",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 80453884ec0a: failed after 1 fetch run(s) and 1 round(s), 435 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: ses ran no test\", \"why\": "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json",
+      "change": "added",
+      "bytes": 271943,
+      "sha256": "3ddeefb0febc169d1fa049d5390561809b2a154bb62e3523e95f30026e96dc11",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:55:51+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "c835d9850669cef678dfa408e3171e3b0b8317dcd5932af8e87c088c427e81dc",
+    "disk": {
+      "resultBytes": 602112,
+      "retainedBytes": 618496
+    }
+  },
+  "attempt": {
+    "id": "20261203-093335-resolve-80453884ec0a-micronaut-core-1458.001.c21fab",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093335-resolve-80453884ec0a-micronaut-core-1458/001-c21fab",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 31.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093335-resolve-80453884ec0a-micronaut-core-1458.001.c21fab"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 123.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 816.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 783.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1195.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 783.0
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: ses ran no test\", \"why\": \"ran-nothing\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"io.micronaut.inject.configuration.ConfigurationMetadataSpec\", \"io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec\"], \"reports\": 0, \"revision\": \"e63b92c178b05bc16a590bf53d94937ab1c5e91b\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 435,
+          "bytes": 312169204,
+          "seconds": 280.962,
+          "reused": 272,
+          "reusedBytes": 224953527,
+          "outside": {
+            "files": 156,
+            "bytes": 86973255
+          },
+          "doorAsked": {
+            "questions": 809,
+            "outside": 364
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/adarshr/gradle-test-logger-plugin/4.0.0/gradle-test-logger-plugin-4.0.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.adarshr/gradle-test-logger-plugin/4.0.0/89e9c1a53aa6252da6c7d7d9b1c37fb7f8fca90bb2b1a36af938bc70d9e2dc61/gradle-test-logger-plugin-4.0.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.5.0.8588/sonarqube-gradle-plugin-7.5.0.8588.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.5.0.8588/5482e52d1176f502a5207c4ab0e71d6f400ba53954e17fd0385704b7b658220f/sonarqube-gradle-plugin-7.5.0.8588.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/gradle/github/gradle-github-actions-plugin/1.4.0/gradle-github-actions-plugin-1.4.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.gradle.github/gradle-github-actions-plugin/1.4.0/7656bb28380040ff45417d583f8f79cceaab1e11f6aec56cbcc1ead93b06b8ba/gradle-github-actions-plugin-1.4.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/includegit/plugin/0.3.2/plugin-0.3.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle.includegit/plugin/0.3.2/01fecedf7d67cbb0942621d9571ee0c94d8dbca0f87357bf5f660fa17466520b/plugin-0.3.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.6/japicmp-gradle-plugin-0.4.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.6/0c9d9b1c9bfffca974886617bede87da0b318ffc48926d816248b5043461bdea/japicmp-gradle-plugin-0.4.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/adarshr/gradle-test-logger-plugin/4.0.0/gradle-test-logger-plugin-4.0.0.module",
+              "to": "https://plugins-artifacts.gradle.org/com.adarshr/gradle-test-logger-plugin/4.0.0/8c444b2c7fd44200cd4ab3182722701c20975a43b23c7e9edf9b0226049abdc2/gradle-test-logger-plugin-4.0.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.5.0.8588/sonarqube-gradle-plugin-7.5.0.8588.module",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.5.0.8588/08ea302626504789e9bdbe9b9ad22fb78337e61c892dd89dee0b02896e3d66f8/sonarqube-gradle-plugin-7.5.0.8588.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/gradle/github/gradle-github-actions-plugin/1.4.0/gradle-github-actions-plugin-1.4.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.gradle.github/gradle-github-actions-plugin/1.4.0/c48d534b0767269bda79dc7890abaae06a29f7b52da2fcd3265c3bc0d3900860/gradle-github-actions-plugin-1.4.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.6/japicmp-gradle-plugin-0.4.6.module",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.6/8810e55c00e6830c4171354b959a815637a0a05eb43e7e0e4a4a79104af2e5c6/japicmp-gradle-plugin-0.4.6.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/adarshr/gradle-test-logger-plugin/4.0.0/gradle-test-logger-plugin-4.0.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.adarshr/gradle-test-logger-plugin/4.0.0/e678683a33d2bc835671bdd4e58710004ad1d9316aa9f9a54cfe22419a4f6ef9/gradle-test-logger-plugin-4.0.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.5.0.8588/sonarqube-gradle-plugin-7.5.0.8588.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.5.0.8588/699b846ff6c22f65c0c93c28c18cf331273089365ca2011fc45b2c6929aabed2/sonarqube-gradle-plugin-7.5.0.8588.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/gradle/github/gradle-github-actions-plugin/1.4.0/gradle-github-actions-plugin-1.4.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.gradle.github/gradle-github-actions-plugin/1.4.0/13dc002094fb45613320ff72a791814a39c7d6fbd745e1a1d9d52421ba5957bd/gradle-github-actions-plugin-1.4.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.6/japicmp-gradle-plugin-0.4.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.6/039814d14bd3d567cdd80074da6c50a5ec96e50ddff2983e4acaa31eb0ed64fe/japicmp-gradle-plugin-0.4.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/includegit/plugin/0.3.2/plugin-0.3.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle.includegit/plugin/0.3.2/44d2ad332e9a74c4a8a33d44e6f44a3bcd4014d7271d5171504c77c3d88a9555/plugin-0.3.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/aim42/htmlSanityCheck/1.1.6/htmlSanityCheck-1.1.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.aim42/htmlSanityCheck/1.1.6/19092341841879cbddb1296ac29e6128fbddb894989b1d082d4748fccfa57441/htmlSanityCheck-1.1.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/aim42/htmlSanityCheck/1.1.6/htmlSanityCheck-1.1.6.module",
+              "to": "https://plugins-artifacts.gradle.org/org.aim42/htmlSanityCheck/1.1.6/6452d74edd75510ebe1bf68dfdb334a1f28855801f9303273df62aabaf47be62/htmlSanityCheck-1.1.6.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/aim42/htmlSanityCheck/1.1.6/htmlSanityCheck-1.1.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.aim42/htmlSanityCheck/1.1.6/292612775b57271052d2bf807421004b65964185e9952f5dd5c835f8ae5e6103/htmlSanityCheck-1.1.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/qodana/plugin/2026.2.2/plugin-2026.2.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.qodana/plugin/2026.2.2/4181194b00e192e405df0bc5413840d5eac4072c9de57e7280daa219b6fbb788/plugin-2026.2.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/qodana/plugin/2026.2.2/plugin-2026.2.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.qodana/plugin/2026.2.2/34bbe49e1bd0e96a1430fb25e10100151c6cb908e93a25ac0dd3168d7ffe47f1/plugin-2026.2.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/qodana/plugin/2026.2.2/plugin-2026.2.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.qodana/plugin/2026.2.2/ea9b0c6c0b3dbbf2135ee443d54c167ee8fb9ab9e1d925b41b01bf3959abd2fe/plugin-2026.2.2.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T094914Z-73333048fe8d02f1",
+      "outputs": "20261203T094914Z-79164214c0268501",
+      "diff": "20261203T094914Z-832195da75a81042",
+      "workdir": "20261203T095131Z-8399414f22264552"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093335-resolve-80453884ec0a-micronaut-core-1458/001-c21fab/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 865086619648,
+    "peakBytes": 4898045952,
+    "endBytes": 4454948864,
+    "retainedBytes": 2625523712,
+    "samples": 19,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
