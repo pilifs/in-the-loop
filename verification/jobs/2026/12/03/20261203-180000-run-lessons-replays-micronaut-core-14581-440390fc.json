@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-180000-run-lessons-replays-micronaut-core-14581-440390fc",
+  "title": "micronaut-core-14581: landed-tests on the prepared inputs",
+  "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/69df2a0db8d34092c62d1a9ae54130b791eceb4ea54cfd9ce0f9c18bf5b81ad5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "run-lessons-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "micronaut-core-14581",
+  "batch": {
+    "id": "run-lessons-replays",
+    "row": "micronaut-core-14581-landed-tests",
+    "work": "440390fcea82068c05adf70198e909395a904b0ba3859caa6b427420768cc851"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+    "at": "2026-12-03T18:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "69df2a0db8d34092c62d1a9ae54130b791eceb4ea54cfd9ce0f9c18bf5b81ad5"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "12G",
+    "memoryLimit": "16G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json fix verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json parent verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json transplant verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-fix.json",
+    "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/artifacts-fix.json",
+    "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-parent.json",
+    "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/artifacts-parent.json",
+    "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-transplant.json"
+  ]
+}

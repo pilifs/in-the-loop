@@ -1,0 +1,239 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "run-lessons-replays",
+  "title": "The run-lessons fast follow's replays: four merged pull requests set up from their build profiles, with nothing set by hand, a prepared file and runtime closures",
+  "created": "2026-12-03T18:00:00+00:00",
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "run-lessons-replays"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "caffeine-2010-landed-tests",
+      "override": {
+        "title": "caffeine-2010: landed-tests on the prepared inputs",
+        "case": "caffeine-2010",
+        "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json fix verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json parent verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json transplant verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+          "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+          "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+          "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+          "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-boot-52368-landed-tests",
+      "override": {
+        "title": "spring-boot-52368: landed-tests on the prepared inputs",
+        "case": "spring-boot-52368",
+        "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7bcaf9135cdc80da572598529dbfc6002d184701adfc5da7969657b7e1c2f84f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "7bcaf9135cdc80da572598529dbfc6002d184701adfc5da7969657b7e1c2f84f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json fix verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json parent verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json transplant verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-fix.json",
+          "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/artifacts-fix.json",
+          "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-parent.json",
+          "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/artifacts-parent.json",
+          "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "micronaut-core-14581-landed-tests",
+      "override": {
+        "title": "micronaut-core-14581: landed-tests on the prepared inputs",
+        "case": "micronaut-core-14581",
+        "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/69df2a0db8d34092c62d1a9ae54130b791eceb4ea54cfd9ce0f9c18bf5b81ad5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "69df2a0db8d34092c62d1a9ae54130b791eceb4ea54cfd9ce0f9c18bf5b81ad5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json fix verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json parent verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/micronaut-core-14581.json transplant verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-fix.json",
+          "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/artifacts-fix.json",
+          "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-parent.json",
+          "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/artifacts-parent.json",
+          "verification/setups/run-lessons-replays/out/micronaut-core-14581/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "12G",
+          "memoryLimit": "16G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "tika-3543-landed-tests",
+      "override": {
+        "title": "tika-3543: landed-tests on the prepared inputs",
+        "case": "tika-3543",
+        "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json fix verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json parent verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json transplant verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-fix.json",
+          "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-fix.json",
+          "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-parent.json",
+          "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-parent.json",
+          "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "90m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
