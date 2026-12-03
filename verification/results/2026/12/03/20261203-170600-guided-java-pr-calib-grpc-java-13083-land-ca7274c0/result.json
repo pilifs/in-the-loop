@@ -1,0 +1,695 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0",
+  "title": "grpc-java-13083: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m17s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.json",
+    "sha256": "514fa00657585e9bb1673acc4d73bc448fba1527433e02ef935b92ad6eab31ef",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0",
+      "title": "grpc-java-13083: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "grpc-java-13083",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "grpc-java-13083-landed-tests",
+        "work": "ca7274c06199304b43166e5b26890c57dce9dec6ca882f16dd60623a5ef9c6a9"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json transplant verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c"
+    }
+  },
+  "sourceCommit": "dc70300cd1b10872a275987d88c8ba2b0d5b2f97",
+  "startedAt": "2026-12-03T19:58:51+00:00",
+  "finishedAt": "2026-12-03T20:02:21+00:00",
+  "wallSeconds": 210.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1379742,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "af57018b16e8c5b7ba07e66ac6ac7fc62a098015",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2446266368,
+    "wallSeconds": 198.0,
+    "cpuSeconds": 515.0,
+    "memoryOfEstimate": 0.38,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 63.379,
+      "cpuSeconds": 164.316,
+      "cpuThrottledSeconds": 5.374,
+      "peakMemoryBytes": 2409566208,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 102,
+        "bytes": 8587,
+        "sha256": "36a9021107f7b1dd11c62681e3a56159815dd3c73f22f7fbfc8d292c48faf834",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :grpc-api:testFixturesJar",
+        "> Task :grpc-census:compileJava",
+        "> Task :grpc-census:processResources NO-SOURCE",
+        "> Task :grpc-census:classes",
+        "> Task :grpc-census:jar",
+        "> Task :grpc-context:processResources NO-SOURCE",
+        "> Task :grpc-context:classes UP-TO-DATE",
+        "> Task :grpc-context:jar",
+        "> Task :grpc-core:compileTestJava",
+        "> Task :grpc-core:processTestResources",
+        "> Task :grpc-core:testClasses",
+        "> Task :grpc-inprocess:processResources NO-SOURCE",
+        "> Task :grpc-inprocess:classes",
+        "> Task :grpc-inprocess:jar",
+        "> Task :grpc-stub:processResources NO-SOURCE",
+        "> Task :grpc-stub:classes",
+        "> Task :grpc-stub:jar",
+        "> Task :grpc-testing:processResources",
+        "> Task :grpc-testing:classes",
+        "> Task :grpc-testing:jar",
+        "> Task :grpc-util:processResources",
+        "> Task :grpc-util:classes",
+        "> Task :grpc-util:jar",
+        "> Task :grpc-core:test",
+        "> Task :grpc-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 1s",
+        "29 actionable tasks: 29 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on grpc-core-1.86.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/grpc/internal/RetriableStream$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 41"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "io.grpc.internal.RetriableStreamTest"
+          ],
+          "executed": 60,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 68.392,
+      "cpuSeconds": 178.514,
+      "cpuThrottledSeconds": 6.632,
+      "peakMemoryBytes": 2446266368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 102,
+        "bytes": 8661,
+        "sha256": "0b628c440ec9bd8c3a844a3b42fc1b856e4fa1e75a67899a26b1abed96ac11ad",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :grpc-api:testFixturesJar",
+        "> Task :grpc-census:compileJava",
+        "> Task :grpc-census:processResources NO-SOURCE",
+        "> Task :grpc-census:classes",
+        "> Task :grpc-census:jar",
+        "> Task :grpc-context:processResources NO-SOURCE",
+        "> Task :grpc-context:classes UP-TO-DATE",
+        "> Task :grpc-context:jar",
+        "> Task :grpc-core:compileTestJava",
+        "> Task :grpc-core:processTestResources",
+        "> Task :grpc-core:testClasses",
+        "> Task :grpc-inprocess:processResources NO-SOURCE",
+        "> Task :grpc-inprocess:classes",
+        "> Task :grpc-inprocess:jar",
+        "> Task :grpc-stub:processResources NO-SOURCE",
+        "> Task :grpc-stub:classes",
+        "> Task :grpc-stub:jar",
+        "> Task :grpc-testing:processResources",
+        "> Task :grpc-testing:classes",
+        "> Task :grpc-testing:jar",
+        "> Task :grpc-util:processResources",
+        "> Task :grpc-util:classes",
+        "> Task :grpc-util:jar",
+        "> Task :grpc-core:test",
+        "> Task :grpc-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 6s",
+        "29 actionable tasks: 29 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on grpc-core-1.86.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/grpc/internal/RetriableStream$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 41"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json transplant verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 66.183,
+      "cpuSeconds": 172.207,
+      "cpuThrottledSeconds": 6.373,
+      "peakMemoryBytes": 2346057728,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 130,
+        "bytes": 10252,
+        "sha256": "7d62abc7f40d3c48d88a7c10ba88cd9793ed92da651579d199d0d1b99a1c05af",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    java.lang.NullPointerException: Cannot invoke \"java.util.List.add(Object)\" because \"this.state.buffer\" is null",
+        "        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)",
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.cancelDuringStartBeforeRegistration(RetriableStreamTest.java:240)",
+        "",
+        "RetriableStreamTest > hedging_cancelBeforeRegistration FAILED",
+        "    java.lang.NullPointerException: Cannot invoke \"java.util.List.add(Object)\" because \"this.state.buffer\" is null",
+        "        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)",
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.hedging_cancelBeforeRegistration(RetriableStreamTest.java:245)",
+        "",
+        "RetriableStreamTest > transparentRetry_cancelBeforeRegistration FAILED",
+        "    java.lang.NullPointerException: Cannot invoke \"java.util.List.add(Object)\" because \"this.state.buffer\" is null",
+        "        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)",
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.transparentRetry_cancelBeforeRegistration(RetriableStreamTest.java:253)",
+        "",
+        "60 tests completed, 3 failed",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':grpc-core:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083",
+        "",
+        "* Try:",
+        "> Run with --scan to get full insights.",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 4s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1067,
+      "sha256": "95a0257729ac00fcfeabc9f3943d91a02a3e7f0edda27332514b6f1530f65e23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 112374,
+      "sha256": "de25be33f02c902d01705ea32d3f373750ef3fb495b72de3278d550ed59b6ba8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1114,
+      "sha256": "a3e8d0835c9606fe61f1efe54661e3955fa07d3e8de909056b1975184520b4b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 112377,
+      "sha256": "5fbb7ae46b4ccca4afce7a297e137401eb26d23025f71b3e2def3709d0f81aa5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1203,
+      "sha256": "4b2b5a802cf6387ce44b6649f3530faaf2bcbbf93a0fd269e7a2da850e4f0f6b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:03:24+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cd8d69b913e2fda45c453a9f20d685e1661736929323bd2b6356b35f0febff6b",
+    "disk": {
+      "resultBytes": 311296,
+      "retainedBytes": 13303808
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/readiness/2cbbd79524b6b00e",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/readiness/2cbbd79524b6b00e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/readiness/2cbbd79524b6b00e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/readiness/2cbbd79524b6b00e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "0360cc994b0110b53ce191ed5c836f8958d14aed5fd173950a7bd0f494870e52",
+      "receiptAt": "2026-12-03T19:58:31+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.9,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.001.35a8be"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 10371.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 210.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 198.0,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 515.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 198.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T200221Z-210927b85e9d5221",
+      "outputs": "20261203T200221Z-238132b73b28c421",
+      "diff": "20261203T200221Z-261478aeb55506d2"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 796588535808,
+    "peakBytes": 3382063104,
+    "endBytes": 2724401152,
+    "retainedBytes": 13275136,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

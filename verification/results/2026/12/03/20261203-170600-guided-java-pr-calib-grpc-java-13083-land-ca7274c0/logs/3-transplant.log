@@ -1,0 +1,130 @@
+transplanted core/src/test/java/io/grpc/internal/RetriableStreamTest.java
+case=grpc-java-13083 step=transplant revision=a74c3982e3d547ce6dc481d9f9e6489c1ce61810 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: core; landed test classes at this pin: io.grpc.internal.RetriableStreamTest
+profile setting project-names-grpc-folder: applied
+profile setting skip-codegen-and-android: applied
+profile setting drop-r8-settings-classpath: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/gradle-dist-8.14.5/gradle-8.14.5/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/readiness/2cbbd79524b6b00e/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/mavenlocal-empty -PskipCodegen=true -PskipAndroid=true --continue :grpc-core:test --tests io.grpc.internal.RetriableStreamTest
+
+Welcome to Gradle 8.14.5!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.5/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+*** Skipping the build of codegen and compilation of proto files because skipCodegen=true
+  * Skipping the build of Android projects because skipAndroid=true
+
+> Task :buildSrc:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/tree/buildSrc/src/main/java/io/grpc/gradle/RequireUpperBoundDepsMatchTask.java:50: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+    projectPath = getProject().getPath();
+                            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/tree/buildSrc/src/main/java/io/grpc/gradle/CheckPackageLeakageTask.java:36: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+    getOutputs().file(getProject().getLayout().getBuildDirectory().file("tmp/" + getName()));
+              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/tree/buildSrc/src/main/java/io/grpc/gradle/CheckForUpdatesTask.java:72: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+    VersionCatalog versionCatalog = getProject().getExtensions().getByType(VersionCatalogsExtension.class).named(catalog);
+                                              ^
+3 warnings
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :grpc-api:compileContextJava
+> Task :grpc-api:processContextResources NO-SOURCE
+> Task :grpc-api:contextClasses
+> Task :grpc-api:compileJava
+> Task :grpc-core:compileJava
+> Task :grpc-core:processResources
+> Task :grpc-core:classes
+> Task :grpc-core:jar
+> Task :grpc-stub:compileJava
+> Task :grpc-context:compileJava NO-SOURCE
+> Task :grpc-inprocess:compileJava
+> Task :grpc-util:compileJava
+> Task :grpc-testing:compileJava
+> Task :grpc-core:compileTestFixturesJava
+> Task :grpc-core:processTestFixturesResources NO-SOURCE
+> Task :grpc-core:testFixturesClasses
+> Task :grpc-core:testFixturesJar
+> Task :grpc-api:processResources NO-SOURCE
+> Task :grpc-api:classes
+> Task :grpc-api:jar
+> Task :grpc-api:compileTestFixturesJava
+> Task :grpc-api:processTestFixturesResources NO-SOURCE
+> Task :grpc-api:testFixturesClasses
+> Task :grpc-api:testFixturesJar
+> Task :grpc-census:compileJava
+> Task :grpc-census:processResources NO-SOURCE
+> Task :grpc-census:classes
+> Task :grpc-census:jar
+> Task :grpc-context:processResources NO-SOURCE
+> Task :grpc-context:classes UP-TO-DATE
+> Task :grpc-context:jar
+> Task :grpc-core:compileTestJava
+> Task :grpc-core:processTestResources
+> Task :grpc-core:testClasses
+> Task :grpc-inprocess:processResources NO-SOURCE
+> Task :grpc-inprocess:classes
+> Task :grpc-inprocess:jar
+> Task :grpc-stub:processResources NO-SOURCE
+> Task :grpc-stub:classes
+> Task :grpc-stub:jar
+> Task :grpc-testing:processResources
+> Task :grpc-testing:classes
+> Task :grpc-testing:jar
+> Task :grpc-util:processResources
+> Task :grpc-util:classes
+> Task :grpc-util:jar
+
+> Task :grpc-core:test FAILED
+
+RetriableStreamTest > cancelDuringStartBeforeRegistration FAILED
+    java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.state.buffer" is null
+        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)
+        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)
+        at io.grpc.internal.RetriableStreamTest.cancelDuringStartBeforeRegistration(RetriableStreamTest.java:240)
+
+RetriableStreamTest > hedging_cancelBeforeRegistration FAILED
+    java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.state.buffer" is null
+        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)
+        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)
+        at io.grpc.internal.RetriableStreamTest.hedging_cancelBeforeRegistration(RetriableStreamTest.java:245)
+
+RetriableStreamTest > transparentRetry_cancelBeforeRegistration FAILED
+    java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.state.buffer" is null
+        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)
+        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)
+        at io.grpc.internal.RetriableStreamTest.transparentRetry_cancelBeforeRegistration(RetriableStreamTest.java:253)
+
+60 tests completed, 3 failed
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':grpc-core:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/001-35a8be/work/verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-iph7ig67/tree/core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 4s
+28 actionable tasks: 28 executed
+build-exit=1
+{"buildExit": 1, "case": "grpc-java-13083", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.8.jar", "sha256": "18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [{"applied": true, "id": "project-names-grpc-folder"}, {"applied": true, "id": "skip-codegen-and-android"}, {"applied": true, "id": "drop-r8-settings-classpath"}]}, "errors": 0, "failing": ["io.grpc.internal.RetriableStreamTest.cancelDuringStartBeforeRegistration", "io.grpc.internal.RetriableStreamTest.hedging_cancelBeforeRegistration", "io.grpc.internal.RetriableStreamTest.transparentRetry_cancelBeforeRegistration"], "failures": 3, "landedClasses": ["io.grpc.internal.RetriableStreamTest"], "reports": 1, "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810", "skipped": 0, "step": "transplant", "tests": 60, "verdict": "fails"}
