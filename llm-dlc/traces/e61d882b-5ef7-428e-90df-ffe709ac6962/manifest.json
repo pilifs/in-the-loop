@@ -23669,58 +23669,66 @@
     },
     {
       "change_id": "xknssuywzlwopwqqppkqvwvvvlssqupo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "018de676b1dce20ccc33f71ffbe56678e9f324da",
+      "immutable": true,
       "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "140c216e8044ed80049e4a536a71cc580e462e1db01da29b47762e6038cd4e1c"
     },
     {
       "change_id": "ynrwyrvywxlxmwuqsummomnpskkxzwox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d6f4f1ff09f7ac65fd93ddd73a2369bf883d5202",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-190532-resolve-36f0613541f7-grpc-java-13083-bui: failed: 1 failed step(s) in 24.2s, peak 1.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "140c216e8044ed80049e4a536a71cc580e462e1db01da29b47762e6038cd4e1c"
     },
     {
       "change_id": "vrrtmwmtnqkzskqwonxpuqpoqmvlzrln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "18369551efd8729c3f0e7ab9736322b81a14b846",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-190532-resolve-b628117db151-jackson-dataformats: failed: 1 failed step(s) in 28.1s, peak 463.3 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
     },
     {
       "change_id": "kuzvwwuyxswqpqzrkxuuruyxvozzvvry",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "61f74faeac239839f5ccb52045c8bac37c051996",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-190532-resolve-476504afab56-gradle-39630-build: failed: 1 failed step(s) in 20m05s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
     },
     {
       "change_id": "lxwnpwkylwokvsvqupluwkwqrmylxkoz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d6ba183a9a30dc66f5386f72c6ee5bfc4e761a69",
+      "immutable": true,
       "summary": "Record the watcher's fifth stop of the guided Java PR calibration setup",
       "body": "D005: the setup agent rebuilt the lock and resubmitted the three withheld tasks, then ended its turn on them. All three were withheld again: gRPC Java #13083 because r8-8.1.44.pom on storage.googleapis.com/r8-releases has no checksum beside it (unverifiable); Jackson Dataformats Binary #905 because the javac fallback over pinned sources lacks Jackson's own 3.x classes (2,097 errors); Gradle #39630 because the build asks for the nightly distribution gradle:gradle:9.9.0-20261024023353, which no named repository holds.",
       "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
     },
     {
       "change_id": "uumwzxznvrrmnuynlqwxxpxqwlxoqxux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f48e688e4bc4734d00b5d98806af8e27fb87a439",
+      "immutable": true,
       "summary": "Lock the guided Java PR calibration's inputs again and submit its three remaining setup tasks (verification pending)",
       "body": "The third pin job (20261203-170600-guided-java-pr-calib-pin-9ec608f5), which pinned Gradle's JDK 17, passed; setup.py lock composed the input lock again (36 entries, no problems) and setup.py tasks wrote the readiness operations. The six cases already ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven) kept their operations' keys, so their receipts stand. Three new operations and jobs were submitted: Jackson Dataformats Binary #905's exact-sources fallback (20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c), gRPC Java #13083 with the r8 repository of its profile (20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c) and Gradle #39630 with its JDK 17, larger estimate and dependency verification off (20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587); the last two supersede the first round's blocked jobs. The setup page and its record were written again with setup.py record --into.",
       "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
     },
     {
       "change_id": "upvmzmlynylnvlyqunzyzxyxsukwuoql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d1841ca091345e8164fcae216e45f5d9f70aa35",
+      "immutable": true,
       "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
       "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
+    },
+    {
+      "change_id": "qknttkpytlqpzvvtsknozzyxlwtsnrmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-fb3acfe2: passed: 1 passed step(s) in 2.6s, peak 362.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674"
     }
   ],
