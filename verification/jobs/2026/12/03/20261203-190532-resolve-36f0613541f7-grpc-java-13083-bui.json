@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-190532-resolve-36f0613541f7-grpc-java-13083-bui",
+  "title": "Resolve readiness 36f0613541f7: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c"
+    ],
+    "paths": [
+      "verification/readiness/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "grpc-java-13083",
+  "submitted": {
+    "at": "2026-12-03T19:05:32+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json --receipt verification/readiness/receipts/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

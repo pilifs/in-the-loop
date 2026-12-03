@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T19:00:45.862Z",
-  "duration_seconds": 1560799,
+  "ended": "2026-12-03T19:02:36.606Z",
+  "duration_seconds": 1560910,
   "stats": {
     "turns": 2628,
-    "api_calls": 10894,
+    "api_calls": 10895,
     "tool_calls": 9438,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27272,
-      "output_tokens": 4275419,
-      "cache_read_input_tokens": 3629426352,
-      "cache_creation_input_tokens": 14752565
+      "input_tokens": 27274,
+      "output_tokens": 4275504,
+      "cache_read_input_tokens": 3629709211,
+      "cache_creation_input_tokens": 14753971
     }
   },
   "tools": {
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T19:00:45.862Z",
+      "ended": "2026-12-03T19:02:36.606Z",
       "turns": 47,
-      "api_calls": 164,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 420,
-        "output_tokens": 62830,
-        "cache_read_input_tokens": 34463292,
-        "cache_creation_input_tokens": 254260
+        "input_tokens": 422,
+        "output_tokens": 62915,
+        "cache_read_input_tokens": 34746151,
+        "cache_creation_input_tokens": 255666
       },
-      "peak_context_tokens": 282863
+      "peak_context_tokens": 284267
     }
   ],
   "log": {
-    "sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8",
-    "bytes": 164311284,
-    "lines": 97458,
-    "gzip_bytes": 25323921,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8.jsonl.gz"
+    "sha256": "e7f2fdd671825e75e3bd7d8c53d9de43cc6a2147011e21ecd0b73dc899e01c26",
+    "bytes": 164368361,
+    "lines": 97473,
+    "gzip_bytes": 25337668,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e7f2fdd671825e75e3bd7d8c53d9de43cc6a2147011e21ecd0b73dc899e01c26.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26454,44 +26454,52 @@
       "log_sha256": "04b5b3def4b38cf02990c4a754af81818a074457713c7be51a91136f83a275a6"
     },
     {
+      "change_id": "znnsppurpqskktvywoowvsmmusotrqkv",
+      "commit_id": "afdca2572dce6530a8624ae1c71edcef75f797ba",
+      "immutable": true,
+      "summary": "Take the guided Java PR calibration's three withheld tasks a step further and pin Gradle's JDK 17 (verification pending)",
+      "body": "Six of the nine readiness tasks of guided-java-pr-calibration-10 came back ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven). Three were withheld at the fetch stage, and each now has its next step. Jackson Dataformats Binary #905: its parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is in no repository, so setup.py fallback added the task exact-sources (J8). gRPC Java #13083: com.android.tools:r8:8.1.44, which settings.gradle puts on the settings class path unconditionally, comes from the project's own https://storage.googleapis.com/r8-releases/raw/, not on the machine's list; it is named in the new build profile jobs/profiles/grpc/grpc-java.json (J9), which also takes J3's JDK 21 and its two settings out of the case. Gradle #39630: its build needs a JDK 17 toolchain the template does not read from the pin, peaked at 9.0 GiB against a 6 GiB estimate, and Gradle's signature check asked for .asc files Maven Central serves with no checksum; the new profile jobs/profiles/gradle/gradle.json gives it toolchain 17, 10 GiB and 90 minutes (J10), --dependency-verification=off (J11: staged files are still held to their repository's .sha1, but no claim may say Gradle verified its build dependencies) and J4's isolated-projects switch.\n\nexpand read both profiles; Gradle's tools changed, so the third pin job 20261203-170600-guided-java-pr-calib-pin-9ec608f5 (batch guided-java-pr-calibration-10-pin) pins them before lock and tasks run again. The setup record and llm-dlc/loops/guided-java-pr-calibration-10-brief-setup.md were rewritten with setup.py record --into. Verified: setup.py check accepts the request, and the changed-file tests pass (16 of 16 files, including jobs/test_template.py and jobs/test_setup.py).",
+      "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
+    },
+    {
       "change_id": "otzxzxxyoynnoquvnskrwlmuromotlsk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "db1d42a498592b85b98d546ddde5c0f3da83b535",
+      "immutable": true,
       "summary": "Record VF-103: XTable #906's readiness receipt is 187 MiB and cannot be committed",
       "body": "The receipt of resolution 9620d4ce5e56 lists every entry of the seven archives its two artifacts outputs keep, among them XTable's bundled xtable-utilities jar, and comes to 196,521,154 bytes. jj refuses to snapshot it, so it is left untracked in the default checkout; the machine's store holds the same file and the task passed on it. The finding says what would keep a receipt committable.",
       "log_sha256": "6f48205cea737bd59e64606a8859e944dafc9706a07ec21a651cf43e2a3636ae"
     },
     {
       "change_id": "rwykyvqnkrkpkmpzsyztyukpwwlnqyum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "977ec989391047e5505827cf4fd9d7bc3902853a",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-9ec608f5: passed: 1 passed step(s) in 2.0s, peak 399.6 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "823617f05c26f1b27bc503d49b477fd6b958505e8bab6ad4e4ce19450b65f742"
     },
     {
       "change_id": "xovmvmqrmvlzuuxkylxxnunmqymrqtrx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "80b3defe7ab6e19730e2cfd2537e64d20fa2f845",
+      "immutable": true,
       "summary": "Record the watcher's fourth stop of the guided Java PR calibration setup",
       "body": "D004: the setup agent took each withheld task a step (Jackson's javac fallback, r8's own repository named in a gRPC profile, JDK 17 and Gradle's own dependency verification off in a Gradle profile, with every fetched file still checked against its repository's checksum) and ended its turn on the pin job, which passed in 2.0s.",
       "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
     },
     {
-      "change_id": "znnsppurpqskktvywoowvsmmusotrqkv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Take the guided Java PR calibration's three withheld tasks a step further and pin Gradle's JDK 17 (verification pending)",
-      "body": "Six of the nine readiness tasks of guided-java-pr-calibration-10 came back ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven). Three were withheld at the fetch stage, and each now has its next step. Jackson Dataformats Binary #905: its parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is in no repository, so setup.py fallback added the task exact-sources (J8). gRPC Java #13083: com.android.tools:r8:8.1.44, which settings.gradle puts on the settings class path unconditionally, comes from the project's own https://storage.googleapis.com/r8-releases/raw/, not on the machine's list; it is named in the new build profile jobs/profiles/grpc/grpc-java.json (J9), which also takes J3's JDK 21 and its two settings out of the case. Gradle #39630: its build needs a JDK 17 toolchain the template does not read from the pin, peaked at 9.0 GiB against a 6 GiB estimate, and Gradle's signature check asked for .asc files Maven Central serves with no checksum; the new profile jobs/profiles/gradle/gradle.json gives it toolchain 17, 10 GiB and 90 minutes (J10), --dependency-verification=off (J11: staged files are still held to their repository's .sha1, but no claim may say Gradle verified its build dependencies) and J4's isolated-projects switch.\n\nexpand read both profiles; Gradle's tools changed, so the third pin job 20261203-170600-guided-java-pr-calib-pin-9ec608f5 (batch guided-java-pr-calibration-10-pin) pins them before lock and tasks run again. The setup record and llm-dlc/loops/guided-java-pr-calibration-10-brief-setup.md were rewritten with setup.py record --into. Verified: setup.py check accepts the request, and the changed-file tests pass (16 of 16 files, including jobs/test_template.py and jobs/test_setup.py).",
-      "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
-    },
-    {
       "change_id": "xsoxunrmkyzulxwkymzlltyrrkwtqqws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2332177c48b805012f8718b0f5a5df3733b36de2",
+      "immutable": true,
       "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
       "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
+    },
+    {
+      "change_id": "xknssuywzlwopwqqppkqvwvvvlssqupo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "e7f2fdd671825e75e3bd7d8c53d9de43cc6a2147011e21ecd0b73dc899e01c26"
     }
   ],
   "logs": {
@@ -35628,6 +35636,12 @@
       "lines": 60378,
       "gzip_bytes": 16406364,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e77cb5f158aa1027493c8bd54a94e82862eecb819df20b983af100ecd19561e6.jsonl.gz"
+    },
+    "e7f2fdd671825e75e3bd7d8c53d9de43cc6a2147011e21ecd0b73dc899e01c26": {
+      "bytes": 164368361,
+      "lines": 97473,
+      "gzip_bytes": 25337668,
+      "url": null
     },
     "e7fded4ba76c8c218d57812bd549c2baf40b65656b0341cb89efbdb065436e3f": {
       "bytes": 51178326,

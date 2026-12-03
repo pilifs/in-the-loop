@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-190532-resolve-b628117db151-jackson-dataformats",
+  "title": "Resolve readiness b628117db151: jackson-dataformats-binary-905: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.4.0-SNAPSHOT has gone)",
+  "description": "Makes the operation in verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c"
+    ],
+    "paths": [
+      "verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-dataformats-binary-905",
+  "submitted": {
+    "at": "2026-12-03T19:05:32+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json --receipt verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

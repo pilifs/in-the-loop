@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-190532-resolve-476504afab56-gradle-39630-build",
+  "title": "Resolve readiness 476504afab56: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587"
+    ],
+    "paths": [
+      "verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "gradle-39630",
+  "submitted": {
+    "at": "2026-12-03T19:05:32+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json --receipt verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
