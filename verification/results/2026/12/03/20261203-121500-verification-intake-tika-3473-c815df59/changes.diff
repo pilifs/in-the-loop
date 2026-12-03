@@ -1,0 +1,285 @@
+--- /dev/null
++++ b/verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/execution.json
+@@ -0,0 +1,166 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/tika/pull/3473",
++  "revisions": {
++    "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
++    "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
++  },
++  "job": "20261203-121500-verification-intake-tika-3473-c815df59",
++  "planSha256": "a527d12cbab169ba26fc55e6bd234cfe1030b06c17b4b5665596a71eb34d3306",
++  "handoffSha256": "38dc6ab29c6eac23ba5ba2fcdf249f9eeebb0cfe9c0f07cca953c669b6c9c9c2",
++  "rows": [
++    {
++      "claim": "python",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++      }
++    },
++    {
++      "claim": "offset",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++      }
++    },
++    {
++      "claim": "bash",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++      }
++    },
++    {
++      "claim": "python",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++      }
++    },
++    {
++      "claim": "offset",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++      }
++    },
++    {
++      "claim": "bash",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "python",
++      "offset",
++      "bash"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "tika-core-4.3.0-SNAPSHOT.jar": "3344899bb57daaf372220a2308a724326bffc5b2d580bdb659ad12b1c0c2bd35"
++            },
++            "fix": {
++              "tika-core-4.3.0-SNAPSHOT.jar": "60724a5e3befd6f19b491a1882be5e78aa88f09e4f47df8af6a0177be33c8751"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209",
++        "jobReceiptSha256": "2ca6942df8c8b945fe0a008603e997db9deb2f856f56963313cf6660483cbbee",
++        "revisions": {
++          "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
++          "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/tika-core-4.3.0-SNAPSHOT.jar",
++          "sha256": "3344899bb57daaf372220a2308a724326bffc5b2d580bdb659ad12b1c0c2bd35"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "dependencies/commons-secure-xml-1.1.0.jar",
++          "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513"
++        },
++        {
++          "file": "dependencies/commonmark-0.31.0.jar",
++          "sha256": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281"
++        },
++        {
++          "file": "dependencies/commonmark-ext-gfm-tables-0.31.0.jar",
++          "sha256": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706"
++        },
++        {
++          "file": "dependencies/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "sha256": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/tika-core-4.3.0-SNAPSHOT.jar",
++          "sha256": "60724a5e3befd6f19b491a1882be5e78aa88f09e4f47df8af6a0177be33c8751"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "dependencies/commons-secure-xml-1.1.0.jar",
++          "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513"
++        },
++        {
++          "file": "dependencies/commonmark-0.31.0.jar",
++          "sha256": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281"
++        },
++        {
++          "file": "dependencies/commonmark-ext-gfm-tables-0.31.0.jar",
++          "sha256": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706"
++        },
++        {
++          "file": "dependencies/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "sha256": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json
+@@ -0,0 +1,67 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "3ec30875f1cb0e442b12a99d83bb1dd7068182bc97fb0ae71fe9861cb4d5617e",
++  "runtimeSha256": "32c791811f6e807d64fcbba8baea7152197561d12c5b0ce22db2b7c92cce4270",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "ad610c8a63c403834e718bd1b4839340b9de2f2558c674fd5e04e082e84b514d"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "bba17993b3e5747533ba46577391b089779f898d23365c4854ce335876cae96a",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "python",
++          "outcome": {
++            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "offset",
++          "outcome": {
++            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "bash",
++          "outcome": {
++            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "python",
++          "outcome": {
++            "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "offset",
++          "outcome": {
++            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "bash",
++          "outcome": {
++            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/runtime.json
+@@ -0,0 +1,43 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/tika-core-4.3.0-SNAPSHOT.jar": "3344899bb57daaf372220a2308a724326bffc5b2d580bdb659ad12b1c0c2bd35",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/commons-io-2.22.0.jar": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++    "dependencies/commons-secure-xml-1.1.0.jar": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513",
++    "dependencies/commonmark-0.31.0.jar": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281",
++    "dependencies/commonmark-ext-gfm-tables-0.31.0.jar": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706",
++    "dependencies/commonmark-ext-gfm-strikethrough-0.31.0.jar": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa",
++    "fix/tika-core-4.3.0-SNAPSHOT.jar": "60724a5e3befd6f19b491a1882be5e78aa88f09e4f47df8af6a0177be33c8751"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/tika-core-4.3.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/commons-io-2.22.0.jar",
++          "dependencies/commons-secure-xml-1.1.0.jar",
++          "dependencies/commonmark-0.31.0.jar",
++          "dependencies/commonmark-ext-gfm-tables-0.31.0.jar",
++          "dependencies/commonmark-ext-gfm-strikethrough-0.31.0.jar"
++        ],
++        "fix": [
++          "fix/tika-core-4.3.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/commons-io-2.22.0.jar",
++          "dependencies/commons-secure-xml-1.1.0.jar",
++          "dependencies/commonmark-0.31.0.jar",
++          "dependencies/commonmark-ext-gfm-tables-0.31.0.jar",
++          "dependencies/commonmark-ext-gfm-strikethrough-0.31.0.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.tika.Tika": 0,
++        "org.apache.tika.mime.MimeTypes": 0
++      }
++    }
++  }
++}

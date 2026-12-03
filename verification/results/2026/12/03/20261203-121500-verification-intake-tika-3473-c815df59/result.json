@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-121500-verification-intake-tika-3473-c815df59",
+  "title": "Review https://github.com/apache/tika/pull/3473 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m12s, peak 1.8 GiB (estimated 18m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-121500-verification-intake-tika-3473-c815df59.json",
+    "sha256": "9b1b1685f9fbac8287588136a0455cb2f94098ca95a4111e3c7adc3eb1968699",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-121500-verification-intake-tika-3473-c815df59",
+      "title": "Review https://github.com/apache/tika/pull/3473 on the pinned landed change",
+      "description": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-tika-3473-d25f40fbe149",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-evidence-1",
+        "row": "tika-3473",
+        "work": "c815df59222cb4ef76a4f1734ff8f0f038531bb2aac9b0139d7dfa8d1ebc3795"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:15:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "memoryLimit": "6G",
+        "duration": "18m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6 7e4b08030594bd1e3786591817c6c0afebcf1b59a2fff938bcf5acceb6756ba6",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs"
+      ]
+    }
+  },
+  "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+  "startedAt": "2026-12-03T12:36:18+00:00",
+  "finishedAt": "2026-12-03T12:37:56+00:00",
+  "wallSeconds": 98.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2495312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1902661632,
+    "wallSeconds": 72.5,
+    "cpuSeconds": 115.0,
+    "memoryOfEstimate": 0.44,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6 7e4b08030594bd1e3786591817c6c0afebcf1b59a2fff938bcf5acceb6756ba6",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 72.511,
+      "cpuSeconds": 115.035,
+      "cpuThrottledSeconds": 1.143,
+      "peakMemoryBytes": 1902661632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 888,
+        "bytes": 82906,
+        "sha256": "6ea44b5bc32dafb8a44cc0194f03f65a1f0592dfe45f8f1cc00007692a9714b1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.6.1:test (xml-provider-xerces) @ tika-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---",
+        "[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] ",
+        "[INFO] Building bundle: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT.jar",
+        "[INFO] Writing manifest: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/classes/META-INF/MANIFEST.MF",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---",
+        "[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (default) @ tika-core ---",
+        "[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml",
+        "[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-core ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Tika parent ................................. SUCCESS [  1.373 s]",
+        "[INFO] Apache Tika test support ........................... SUCCESS [  1.118 s]",
+        "[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.253 s]",
+        "[INFO] Apache Tika core ................................... SUCCESS [  8.305 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  12.292 s",
+        "[INFO] Finished at: 2026-12-03T12:37:51Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3473\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": ",
+        "binding control on tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar: packed again it is bound at the level of its entries; with LICENSE changed it is not bound",
+        "2 jar(s) kept; changed classes found: 0",
+        "pins parent python {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}",
+        "pins parent offset {'return': 'text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}",
+        "pins parent bash {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}",
+        "pins fix python {'return': 'text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}",
+        "pins fix offset {'return': 'text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}",
+        "pins fix bash {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/execution.json",
+      "change": "added",
+      "bytes": 5851,
+      "sha256": "54435451eacde1c22f6a5ebb68e3d4931e7aa5f73f831ad34ced624073197bc9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+      "change": "added",
+      "bytes": 2452,
+      "sha256": "d92b877234d0b8c9462d60a8f01c0fd4f3141f4b312d273a781dd78902f4738f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/runtime.json",
+      "change": "added",
+      "bytes": 2085,
+      "sha256": "32c791811f6e807d64fcbba8baea7152197561d12c5b0ce22db2b7c92cce4270",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T12:39:31+00:00",
+    "applied": [
+      "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/execution.json",
+      "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+      "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs/20261203-121500-verification-intake-tika-3473-c815df59/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "eb0c7bc2b611e2b61f80628f8f748033e167718895dbc6e5b024e4de63102b14",
+    "disk": {
+      "resultBytes": 122880,
+      "retainedBytes": 20312064
+    }
+  },
+  "attempt": {
+    "id": "20261203-121500-verification-intake-tika-3473-c815df59.001.3f7539",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-tika-3473-c815df59/001-3f7539",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-tika-3473-c815df59/001-3f7539/readiness/d297b983d0aefa26",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-tika-3473-c815df59/001-3f7539/readiness/d297b983d0aefa26/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-tika-3473-c815df59/001-3f7539/readiness/d297b983d0aefa26/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-tika-3473-c815df59/001-3f7539/readiness/d297b983d0aefa26/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "d9ada5a6b8feed2f7a739640029c369880ace5f262b036471226022171370de6",
+      "receiptAt": "2026-12-03T09:38:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-d297b983d0ae-tika-3473-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 24.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-121500-verification-intake-tika-3473-c815df59.001.3f7539"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1278.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 98.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 72.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 115.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 72.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T123756Z-03634458e7dccef5",
+      "outputs": "20261203T123756Z-060908cae169d151",
+      "diff": "20261203T123756Z-081877bdebb686fa"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 819248787456,
+    "peakBytes": 3315671040,
+    "endBytes": 2680987648,
+    "retainedBytes": 20295680,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

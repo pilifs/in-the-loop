@@ -1,0 +1,888 @@
+case=tika-3473 step=fix revision=2c68426fc910d6461de6f8b31621a060b5165ec6 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: ; landed test classes at this pin: org.apache.tika.mime.PythonShebangDetectionTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl tika-core -am --global-toolchains /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/toolchains.xml --toolchains /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.tika.mime.PythonShebangDetectionTest,org.apache.tika.mime.PythonShebangDetectionTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/itl-preload/itl-preload.jar=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Maveniverse Nisse 0.9.11 loaded
+[INFO] Nisse injecting 37 properties into User Properties
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.tika:tika-parent:pom:4.3.0-SNAPSHOT
+[WARNING] 'version' contains an expression but should be a constant. @ org.apache.tika:tika-parent:${revision}, /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-parent/pom.xml, line 34, column 12
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.tika:tika:pom:4.3.0-SNAPSHOT
+[WARNING] 'version' contains an expression but should be a constant. @ org.apache.tika:tika-parent:${revision}, /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-parent/pom.xml, line 34, column 12
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] No need for inlining
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Tika parent                                                 [pom]
+[INFO] Apache Tika test support                                           [jar]
+[INFO] Apache Tika Annotation Processor                                   [jar]
+[INFO] Apache Tika core                                                [bundle]
+[INFO] 
+[INFO] --------------------< org.apache.tika:tika-parent >---------------------
+[INFO] Building Apache Tika parent 4.3.0-SNAPSHOT                         [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-parent ---
+[INFO] surefireArgLine set to -javaagent:/home/filip/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-parent/target/jacoco.exec
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-parent ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-parent ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-parent ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-parent:pom:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-parent ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-parent ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-parent/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-parent ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-parent ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-parent/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------------< org.apache.tika:tika-test-support >------------------
+[INFO] Building Apache Tika test support 4.3.0-SNAPSHOT                   [2/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-test-support ---
+[INFO] surefireArgLine set to -javaagent:/home/filip/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/target/jacoco.exec
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-test-support ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-test-support ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-test-support ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-test-support ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-test-support:jar:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-test-support ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 2 source files with javac [debug deprecation release 17] to target/classes
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-test-support ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-test-support ---
+[INFO] skip non existing resourceDirectory /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-test-support ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-test-support ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-test-support ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-test-support ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ tika-test-support ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/target/tika-test-support-4.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-test-support ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-test-support/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------< org.apache.tika:tika-annotation-processor >--------------
+[INFO] Building Apache Tika Annotation Processor 4.3.0-SNAPSHOT           [3/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-annotation-processor ---
+[INFO] surefireArgLine set to -javaagent:/home/filip/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/target/jacoco.exec
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-annotation-processor ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-annotation-processor ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-annotation-processor ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-annotation-processor ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-annotation-processor:jar:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-annotation-processor ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug deprecation release 17] to target/classes
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-annotation-processor ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-annotation-processor ---
+[INFO] skip non existing resourceDirectory /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-annotation-processor ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-annotation-processor ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug deprecation release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-annotation-processor ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-annotation-processor ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ tika-annotation-processor ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/target/tika-annotation-processor-4.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-annotation-processor ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-annotation-processor/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------------< org.apache.tika:tika-core >----------------------
+[INFO] Building Apache Tika core 4.3.0-SNAPSHOT                           [4/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-core ---
+[INFO] surefireArgLine set to -javaagent:/home/filip/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/jacoco.exec
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-core ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-core ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] Copying appended resource: META-INF/LICENSE
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-core ---
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-core ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 363 source files with javac [debug deprecation release 17] to target/classes
+[INFO] Processing @TikaComponent: org.apache.tika.config.EmbeddedLimits -> embedded-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/EmbeddedLimits.java:[71,8] Class org.apache.tika.config.EmbeddedLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.ExceptionReporting -> exception-reporting (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/ExceptionReporting.java:[48,8] Class org.apache.tika.config.ExceptionReporting is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.OutputLimits -> output-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/OutputLimits.java:[67,8] Class org.apache.tika.config.OutputLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.TimeoutLimits -> timeout-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/TimeoutLimits.java:[67,8] Class org.apache.tika.config.TimeoutLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.detect.BOMDetector -> bom-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.BOMDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.DefaultDetector -> default-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.DefaultDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.EmptyDetector -> empty-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.EmptyDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.FileCommandDetector -> file-command-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.FileCommandDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.MagicDetector -> magic-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.MagicDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.MetadataCharsetDetector -> metadata-charset-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.MetadataCharsetDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.NoOpDetector -> no-op-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.NoOpDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.OverrideEncodingDetector -> override-encoding-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.OverrideEncodingDetector
+[INFO] Processing @TikaComponent: org.apache.tika.extractor.SkipEmbeddedDocumentSelector -> skip-embedded-document-selector (SPI: true, contextKey: org.apache.tika.extractor.DocumentSelector, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/extractor/SkipEmbeddedDocumentSelector.java:[30,8] Class org.apache.tika.extractor.SkipEmbeddedDocumentSelector is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.io.SpoolingStrategy -> spooling-strategy (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/io/SpoolingStrategy.java:[47,8] Class org.apache.tika.io.SpoolingStrategy is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.language.translate.DefaultTranslator -> default-translator (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.language.translate.Translator for org.apache.tika.language.translate.DefaultTranslator
+[INFO] Processing @TikaComponent: org.apache.tika.language.translate.EmptyTranslator -> empty-translator (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.language.translate.Translator for org.apache.tika.language.translate.EmptyTranslator
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.CaptureGroupMetadataFilter -> capture-group-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.CaptureGroupMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.ClearByAttachmentTypeMetadataFilter -> clear-by-attachment-type-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.ClearByAttachmentTypeMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.DateNormalizingMetadataFilter -> date-normalizing-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.DateNormalizingMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.ExcludeFieldMetadataFilter -> exclude-field-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.ExcludeFieldMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.FieldNameMappingFilter -> field-name-mapping-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.FieldNameMappingFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.GeoPointMetadataFilter -> geo-point-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.GeoPointMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.IncludeFieldMetadataFilter -> include-field-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.IncludeFieldMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.LegacyKeyMigrationFilter -> legacy-key-migration-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.LegacyKeyMigrationFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.NoOpFilter -> no-op-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.NoOpFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.RemoveByMimeMetadataFilter -> remove-by-mime-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.RemoveByMimeMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.writelimiter.StandardMetadataLimiterFactory -> standard-metadata-limiter-factory (SPI: true, contextKey: org.apache.tika.metadata.writelimiter.MetadataWriteLimiterFactory, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/metadata/writelimiter/StandardMetadataLimiterFactory.java:[50,8] Class org.apache.tika.metadata.writelimiter.StandardMetadataLimiterFactory is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.mime.MimeTypes -> mime-types (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.mime.MimeTypes
+[INFO] Processing @TikaComponent: org.apache.tika.parser.AutoDetectParserConfig -> auto-detect-parser-config (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/AutoDetectParserConfig.java:[38,8] Class org.apache.tika.parser.AutoDetectParserConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.DefaultParser -> default-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.DefaultParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.EmptyParser -> empty-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.EmptyParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.ErrorParser -> error-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.ErrorParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.RegexCaptureParser -> regex-capture-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.RegexCaptureParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.SimplePasswordProvider -> simple-password-provider (SPI: true, contextKey: org.apache.tika.parser.PasswordProvider, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/SimplePasswordProvider.java:[38,8] Class org.apache.tika.parser.SimplePasswordProvider is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.enricher.TextRecognizerSelection -> text-recognizers (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/enricher/TextRecognizerSelection.java:[31,8] Class org.apache.tika.parser.enricher.TextRecognizerSelection is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.external.ExternalParser -> external-parser (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.external.ExternalParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.inference.InferenceSelection -> inference (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/inference/InferenceSelection.java:[32,8] Class org.apache.tika.parser.inference.InferenceSelection is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.inference.MediaConfig -> media (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/inference/MediaConfig.java:[32,8] Class org.apache.tika.parser.inference.MediaConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.pages.PagesConfig -> pages (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/parser/pages/PagesConfig.java:[55,8] Class org.apache.tika.parser.pages.PagesConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.sax.BasicContentHandlerFactory -> basic-content-handler-factory (SPI: true, contextKey: null, defaultFor: org.apache.tika.sax.ContentHandlerFactory)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/sax/BasicContentHandlerFactory.java:[40,8] Class org.apache.tika.sax.BasicContentHandlerFactory is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.sax.SAXOutputConfig -> sax-output-config (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/sax/SAXOutputConfig.java:[31,8] Class org.apache.tika.sax.SAXOutputConfig is a parse-context component, adding to parse-context.idx
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.language.translate.Translator with 2 implementations
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.parser.Parser with 1 implementations
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.metadata.filter.MetadataFilter with 10 implementations
+[INFO] Generated index file: META-INF/tika/encoding-detectors.idx with 3 components
+[INFO] Generated index file: META-INF/tika/translators.idx with 2 components
+[INFO] Generated index file: META-INF/tika/metadata-filters.idx with 10 components
+[INFO] Generated index file: META-INF/tika/parse-context.idx with 15 components
+[INFO] Generated index file: META-INF/tika/parsers.idx with 5 components
+[INFO] Generated index file: META-INF/tika/detectors.idx with 6 components
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/detect/DefaultDetector.java:[122,37] org.apache.tika.detect.OverrideDetector in org.apache.tika.detect has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/mime/ProbabilisticMimeDetectionSelector.java:[165,36] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/io/FilenameUtils.java:[398,36] normalizeMediaType(java.lang.String) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/ServiceLoader.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/main/java/org/apache/tika/config/ServiceLoader.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- dependency:3.11.0:copy (copy-xml-providers) @ tika-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-core ---
+[INFO] Copying 59 resources from src/test/resources to target/test-classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-core ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 133 source files with javac [debug deprecation release 17] to target/test-classes
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockEngine -> mock-engine (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/parser/mock/MockEngine.java:[24,8] Class org.apache.tika.parser.mock.MockEngine is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockEnricher -> mock-enricher (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.mock.MockEnricher
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockTask -> mock-task (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/parser/mock/MockTask.java:[34,8] Class org.apache.tika.parser.mock.MockTask is a parse-context component, adding to parse-context.idx
+[INFO] Generated index file: META-INF/tika/parse-context.idx with 2 components
+[INFO] Generated index file: META-INF/tika/parsers.idx with 1 components
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/extractor/EmbeddedDocumentUtilTest.java:[87,29] recordException(java.lang.Throwable,org.apache.tika.metadata.Metadata) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/extractor/EmbeddedDocumentUtilTest.java:[88,29] recordEmbeddedStreamException(java.lang.Throwable,org.apache.tika.metadata.Metadata) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java:[296,37] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java:[304,37] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/parser/ParserDecoratorTest.java:[117,28] withFallbacks(java.util.Collection<? extends org.apache.tika.parser.Parser>,java.util.Set<org.apache.tika.mime.MediaType>) in org.apache.tika.parser.ParserDecorator has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/sax/SecureContentHandlerTest.java:[185,37] getMaximumPackageEntryDepth() in org.apache.tika.sax.SecureContentHandler has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/ExceptionUtilsTest.java:[161,31] getFilteredStackTrace(java.lang.Throwable) in org.apache.tika.utils.ExceptionUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/ServiceLoaderUtilsTest.java:[45,48] org.apache.tika.detect.OverrideDetector in org.apache.tika.detect has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[154,49] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[183,48] getXMLInputFactory() in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[201,47] getXMLInputFactory() in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[222,65] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[303,61] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-core ---
+[INFO] Surefire report directory: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/itl-preload/itl-preload.jar=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/preload.log
+[tika] default locale en-US (reproduce with -Dtika.test.locale=en-US)
+[INFO] Running org.apache.tika.mime.PythonShebangDetectionTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.652 s -- in org.apache.tika.mime.PythonShebangDetectionTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-core ---
+[INFO] Loading execution data file /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/jacoco.exec
+[INFO] Analyzed bundle 'Apache Tika core' with 417 classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (xml-provider-xerces) @ tika-core ---
+[INFO] Surefire report directory: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/itl-preload/itl-preload.jar=/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/preload.log
+[tika] default locale en-US (reproduce with -Dtika.test.locale=en-US)
+[INFO] Running org.apache.tika.utils.XmlSecurityContractTest
+[Fatal Error] :1:187: The entity "leak" was referenced, but not declared.
+[Fatal Error] :1:187: The entity "leak" was referenced, but not declared.
+[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 2.221 s -- in org.apache.tika.utils.XmlSecurityContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2
+[INFO] 
+[INFO] 
+[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---
+[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] 
+[INFO] Building bundle: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT.jar
+[INFO] Writing manifest: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- assembly:3.8.0:single (default) @ tika-core ---
+[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-core ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-fix-vfwfh8lj/tree/tika-core/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Tika parent ................................. SUCCESS [ 10.158 s]
+[INFO] Apache Tika test support ........................... SUCCESS [  3.963 s]
+[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.397 s]
+[INFO] Apache Tika core ................................... SUCCESS [ 15.503 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37.281 s
+[INFO] Finished at: 2026-12-03T12:37:32Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "tika-3473", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.tika.mime.PythonShebangDetectionTest"], "reports": 2, "revision": "2c68426fc910d6461de6f8b31621a060b5165ec6", "skipped": 2, "step": "fix", "tests": 30}
+binding control on tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar: packed again it is bound at the level of its entries; with LICENSE changed it is not bound
+2 jar(s) kept; changed classes found: 0
+case=tika-3473 step=parent revision=716b9b6832296cf608b9b777c5d1e0b89811b8e4 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: ; landed test classes at this pin: ; not at this pin: org.apache.tika.mime.PythonShebangDetectionTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl tika-core -am --global-toolchains /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/toolchains.xml --toolchains /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Maveniverse Nisse 0.9.11 loaded
+[INFO] Nisse injecting 37 properties into User Properties
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.tika:tika-parent:pom:4.3.0-SNAPSHOT
+[WARNING] 'version' contains an expression but should be a constant. @ org.apache.tika:tika-parent:${revision}, /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-parent/pom.xml, line 34, column 12
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.tika:tika:pom:4.3.0-SNAPSHOT
+[WARNING] 'version' contains an expression but should be a constant. @ org.apache.tika:tika-parent:${revision}, /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-parent/pom.xml, line 34, column 12
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] No need for inlining
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Tika parent                                                 [pom]
+[INFO] Apache Tika test support                                           [jar]
+[INFO] Apache Tika Annotation Processor                                   [jar]
+[INFO] Apache Tika core                                                [bundle]
+[INFO] 
+[INFO] --------------------< org.apache.tika:tika-parent >---------------------
+[INFO] Building Apache Tika parent 4.3.0-SNAPSHOT                         [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-parent ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-parent ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-parent ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-parent ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-parent:pom:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-parent ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-parent ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-parent/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-parent ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-parent ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-parent/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------------< org.apache.tika:tika-test-support >------------------
+[INFO] Building Apache Tika test support 4.3.0-SNAPSHOT                   [2/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-test-support/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-test-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-test-support ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-test-support ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-test-support ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-test-support ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-test-support ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-test-support:jar:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-test-support ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 2 source files with javac [debug deprecation release 17] to target/classes
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-test-support ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-test-support ---
+[INFO] skip non existing resourceDirectory /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-test-support/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-test-support ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-test-support/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-test-support ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-test-support ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-test-support ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ tika-test-support ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-test-support/target/tika-test-support-4.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-test-support ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-test-support/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------< org.apache.tika:tika-annotation-processor >--------------
+[INFO] Building Apache Tika Annotation Processor 4.3.0-SNAPSHOT           [3/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-annotation-processor/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-annotation-processor ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-annotation-processor ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-annotation-processor ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-annotation-processor ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-annotation-processor ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-annotation-processor ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-annotation-processor:jar:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-annotation-processor ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug deprecation release 17] to target/classes
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-annotation-processor ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-annotation-processor ---
+[INFO] skip non existing resourceDirectory /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-annotation-processor/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-annotation-processor ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-annotation-processor/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-annotation-processor ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug deprecation release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-annotation-processor ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-annotation-processor ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ tika-annotation-processor ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-annotation-processor/target/tika-annotation-processor-4.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-annotation-processor ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-annotation-processor/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------------< org.apache.tika:tika-core >----------------------
+[INFO] Building Apache Tika core 4.3.0-SNAPSHOT                           [4/4]
+[INFO]   from /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven-version) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java-version) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-bad-log4j-versions) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (ban-xerces-and-xml-apis) @ tika-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (validate) @ tika-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ tika-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- spotless:3.10.4:apply (default) @ tika-core ---
+[INFO] Spotless apply skipped
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ tika-core ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] Copying appended resource: META-INF/LICENSE
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tika-core ---
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.8.0:flatten (flatten) @ tika-core ---
+[INFO] Generating flattened POM of project org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tika-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 363 source files with javac [debug deprecation release 17] to target/classes
+[INFO] Processing @TikaComponent: org.apache.tika.config.EmbeddedLimits -> embedded-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/EmbeddedLimits.java:[71,8] Class org.apache.tika.config.EmbeddedLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.ExceptionReporting -> exception-reporting (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/ExceptionReporting.java:[48,8] Class org.apache.tika.config.ExceptionReporting is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.OutputLimits -> output-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/OutputLimits.java:[67,8] Class org.apache.tika.config.OutputLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.config.TimeoutLimits -> timeout-limits (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/TimeoutLimits.java:[67,8] Class org.apache.tika.config.TimeoutLimits is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.detect.BOMDetector -> bom-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.BOMDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.DefaultDetector -> default-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.DefaultDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.EmptyDetector -> empty-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.EmptyDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.FileCommandDetector -> file-command-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.FileCommandDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.MagicDetector -> magic-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.MagicDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.MetadataCharsetDetector -> metadata-charset-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.MetadataCharsetDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.NoOpDetector -> no-op-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.detect.NoOpDetector
+[INFO] Processing @TikaComponent: org.apache.tika.detect.OverrideEncodingDetector -> override-encoding-detector (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.EncodingDetector for org.apache.tika.detect.OverrideEncodingDetector
+[INFO] Processing @TikaComponent: org.apache.tika.extractor.SkipEmbeddedDocumentSelector -> skip-embedded-document-selector (SPI: true, contextKey: org.apache.tika.extractor.DocumentSelector, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/extractor/SkipEmbeddedDocumentSelector.java:[30,8] Class org.apache.tika.extractor.SkipEmbeddedDocumentSelector is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.io.SpoolingStrategy -> spooling-strategy (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/io/SpoolingStrategy.java:[47,8] Class org.apache.tika.io.SpoolingStrategy is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.language.translate.DefaultTranslator -> default-translator (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.language.translate.Translator for org.apache.tika.language.translate.DefaultTranslator
+[INFO] Processing @TikaComponent: org.apache.tika.language.translate.EmptyTranslator -> empty-translator (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.language.translate.Translator for org.apache.tika.language.translate.EmptyTranslator
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.CaptureGroupMetadataFilter -> capture-group-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.CaptureGroupMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.ClearByAttachmentTypeMetadataFilter -> clear-by-attachment-type-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.ClearByAttachmentTypeMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.DateNormalizingMetadataFilter -> date-normalizing-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.DateNormalizingMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.ExcludeFieldMetadataFilter -> exclude-field-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.ExcludeFieldMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.FieldNameMappingFilter -> field-name-mapping-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.FieldNameMappingFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.GeoPointMetadataFilter -> geo-point-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.GeoPointMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.IncludeFieldMetadataFilter -> include-field-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.IncludeFieldMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.LegacyKeyMigrationFilter -> legacy-key-migration-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.LegacyKeyMigrationFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.NoOpFilter -> no-op-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.NoOpFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.filter.RemoveByMimeMetadataFilter -> remove-by-mime-metadata-filter (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.metadata.filter.MetadataFilter for org.apache.tika.metadata.filter.RemoveByMimeMetadataFilter
+[INFO] Processing @TikaComponent: org.apache.tika.metadata.writelimiter.StandardMetadataLimiterFactory -> standard-metadata-limiter-factory (SPI: true, contextKey: org.apache.tika.metadata.writelimiter.MetadataWriteLimiterFactory, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/metadata/writelimiter/StandardMetadataLimiterFactory.java:[50,8] Class org.apache.tika.metadata.writelimiter.StandardMetadataLimiterFactory is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.mime.MimeTypes -> mime-types (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.detect.Detector for org.apache.tika.mime.MimeTypes
+[INFO] Processing @TikaComponent: org.apache.tika.parser.AutoDetectParserConfig -> auto-detect-parser-config (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/AutoDetectParserConfig.java:[38,8] Class org.apache.tika.parser.AutoDetectParserConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.DefaultParser -> default-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.DefaultParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.EmptyParser -> empty-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.EmptyParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.ErrorParser -> error-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.ErrorParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.RegexCaptureParser -> regex-capture-parser (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.RegexCaptureParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.SimplePasswordProvider -> simple-password-provider (SPI: true, contextKey: org.apache.tika.parser.PasswordProvider, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/SimplePasswordProvider.java:[38,8] Class org.apache.tika.parser.SimplePasswordProvider is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.enricher.TextRecognizerSelection -> text-recognizers (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/enricher/TextRecognizerSelection.java:[31,8] Class org.apache.tika.parser.enricher.TextRecognizerSelection is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.external.ExternalParser -> external-parser (SPI: true, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.external.ExternalParser
+[INFO] Processing @TikaComponent: org.apache.tika.parser.inference.InferenceSelection -> inference (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/inference/InferenceSelection.java:[32,8] Class org.apache.tika.parser.inference.InferenceSelection is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.inference.MediaConfig -> media (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/inference/MediaConfig.java:[32,8] Class org.apache.tika.parser.inference.MediaConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.pages.PagesConfig -> pages (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/parser/pages/PagesConfig.java:[55,8] Class org.apache.tika.parser.pages.PagesConfig is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.sax.BasicContentHandlerFactory -> basic-content-handler-factory (SPI: true, contextKey: null, defaultFor: org.apache.tika.sax.ContentHandlerFactory)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/sax/BasicContentHandlerFactory.java:[40,8] Class org.apache.tika.sax.BasicContentHandlerFactory is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.sax.SAXOutputConfig -> sax-output-config (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/sax/SAXOutputConfig.java:[31,8] Class org.apache.tika.sax.SAXOutputConfig is a parse-context component, adding to parse-context.idx
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.language.translate.Translator with 2 implementations
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.parser.Parser with 1 implementations
+[INFO] Generated SPI file: META-INF/services/org.apache.tika.metadata.filter.MetadataFilter with 10 implementations
+[INFO] Generated index file: META-INF/tika/encoding-detectors.idx with 3 components
+[INFO] Generated index file: META-INF/tika/translators.idx with 2 components
+[INFO] Generated index file: META-INF/tika/metadata-filters.idx with 10 components
+[INFO] Generated index file: META-INF/tika/parse-context.idx with 15 components
+[INFO] Generated index file: META-INF/tika/parsers.idx with 5 components
+[INFO] Generated index file: META-INF/tika/detectors.idx with 6 components
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/detect/DefaultDetector.java:[122,37] org.apache.tika.detect.OverrideDetector in org.apache.tika.detect has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/mime/ProbabilisticMimeDetectionSelector.java:[165,36] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/io/FilenameUtils.java:[398,36] normalizeMediaType(java.lang.String) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/ServiceLoader.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/main/java/org/apache/tika/config/ServiceLoader.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- dependency:3.11.0:copy (copy-xml-providers) @ tika-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tika-core ---
+[INFO] Copying 59 resources from src/test/resources to target/test-classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- antrun:3.2.0:run (create-test-tmpdir) @ tika-core ---
+[INFO] Executing tasks
+[INFO]     [mkdir] Created dir: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/test-tmp
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tika-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 132 source files with javac [debug deprecation release 17] to target/test-classes
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockEngine -> mock-engine (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/parser/mock/MockEngine.java:[24,8] Class org.apache.tika.parser.mock.MockEngine is a parse-context component, adding to parse-context.idx
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockEnricher -> mock-enricher (SPI: false, contextKey: null, defaultFor: null)
+[INFO] Auto-detected contextKey=org.apache.tika.parser.Parser for org.apache.tika.parser.mock.MockEnricher
+[INFO] Processing @TikaComponent: org.apache.tika.parser.mock.MockTask -> mock-task (SPI: false, contextKey: null, defaultFor: null)
+[INFO] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/parser/mock/MockTask.java:[34,8] Class org.apache.tika.parser.mock.MockTask is a parse-context component, adding to parse-context.idx
+[INFO] Generated index file: META-INF/tika/parse-context.idx with 2 components
+[INFO] Generated index file: META-INF/tika/parsers.idx with 1 components
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/extractor/EmbeddedDocumentUtilTest.java:[87,29] recordException(java.lang.Throwable,org.apache.tika.metadata.Metadata) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/extractor/EmbeddedDocumentUtilTest.java:[88,29] recordEmbeddedStreamException(java.lang.Throwable,org.apache.tika.metadata.Metadata) in org.apache.tika.extractor.EmbeddedDocumentUtil has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java:[296,37] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java:[304,37] getMimeType(java.lang.String) in org.apache.tika.mime.MimeTypes has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/parser/ParserDecoratorTest.java:[117,28] withFallbacks(java.util.Collection<? extends org.apache.tika.parser.Parser>,java.util.Set<org.apache.tika.mime.MediaType>) in org.apache.tika.parser.ParserDecorator has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/sax/SecureContentHandlerTest.java:[185,37] getMaximumPackageEntryDepth() in org.apache.tika.sax.SecureContentHandler has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/ExceptionUtilsTest.java:[161,31] getFilteredStackTrace(java.lang.Throwable) in org.apache.tika.utils.ExceptionUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/ServiceLoaderUtilsTest.java:[45,48] org.apache.tika.detect.OverrideDetector in org.apache.tika.detect has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[154,49] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[183,48] getXMLInputFactory() in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[201,47] getXMLInputFactory() in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[222,65] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[WARNING] /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/src/test/java/org/apache/tika/utils/XMLReaderUtilsTest.java:[303,61] getXMLInputFactory(org.apache.tika.parser.ParseContext) in org.apache.tika.utils.XMLReaderUtils has been deprecated
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ tika-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ tika-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (xml-provider-xerces) @ tika-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---
+[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] 
+[INFO] Building bundle: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT.jar
+[INFO] Writing manifest: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- assembly:3.8.0:single (default) @ tika-core ---
+[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml
+[INFO] Building jar: /tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-core ---
+[INFO] Wrote classpath file '/tmp/project-proof-6pf1jz5j/build/.build-tika-3473-parent-am0kz4l4/tree/tika-core/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Tika parent ................................. SUCCESS [  1.373 s]
+[INFO] Apache Tika test support ........................... SUCCESS [  1.118 s]
+[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.253 s]
+[INFO] Apache Tika core ................................... SUCCESS [  8.305 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.292 s
+[INFO] Finished at: 2026-12-03T12:37:51Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "tika-3473", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["org.apache.tika.mime.PythonShebangDetectionTest"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "716b9b6832296cf608b9b777c5d1e0b89811b8e4", "skipped": 0, "step": "parent", "tests": 0}
+binding control on tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar: packed again it is bound at the level of its entries; with LICENSE changed it is not bound
+2 jar(s) kept; changed classes found: 0
+pins parent python {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}
+pins parent offset {'return': 'text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}
+pins parent bash {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1'}
+pins fix python {'return': 'text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}
+pins fix offset {'return': 'text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}
+pins fix bash {'return': 'application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959'}
