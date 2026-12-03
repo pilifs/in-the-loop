@@ -1,0 +1,241 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-072954-pin-the-inputs-of-the-setup-vf097-replay",
+  "title": "Pin the inputs of the setup vf097-replays-jdks",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.0s, peak 350.7 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-072954-pin-the-inputs-of-the-setup-vf097-replay.json",
+    "sha256": "d9c8414761dc6b56653dc54f909068a1c5cc7b80c96eaf2ac15ed90bd9744422",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-072954-pin-the-inputs-of-the-setup-vf097-replay",
+      "title": "Pin the inputs of the setup vf097-replays-jdks",
+      "description": "The pin job of the setup request verification/setups/vf097-replays-jdks/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "vf097-replays-jdks"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "vf097-replays-jdks-pin",
+        "row": "pin",
+        "work": "ea4b90353860df9a8d804240618c4550eff577da253c65f3cfbdf857b1d36add"
+      },
+      "submitted": {
+        "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+        "at": "2026-12-03T07:29:54+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-vf097-lessons"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "60m",
+        "notes": "the same pin after a change to how the latest release of a JDK's version is asked for: the publisher's API refused the fetcher (HTTP 403), its repository of releases is asked instead"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/vf097-replays-jdks/request.json --run --out verification/setups/vf097-replays-jdks/pins.json --inputs 7dc4e38a76968919557a7cabf269272371791535dd6c0d122e78dcad9b2b8bba"
+        }
+      ],
+      "outputs": [
+        "verification/setups/vf097-replays-jdks/pins.json"
+      ],
+      "supersedes": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035"
+    }
+  },
+  "sourceCommit": "2483544574aca40827d2986b6accf8542f285364",
+  "startedAt": "2026-12-03T07:47:30+00:00",
+  "finishedAt": "2026-12-03T07:47:48+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3600.0,
+    "notes": "the same pin after a change to how the latest release of a JDK's version is asked for: the publisher's API refused the fetcher (HTTP 403), its repository of releases is asked instead"
+  },
+  "usage": {
+    "peakMemoryBytes": 367742976,
+    "wallSeconds": 5.0,
+    "cpuSeconds": 1.5,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/vf097-replays-jdks/request.json --run --out verification/setups/vf097-replays-jdks/pins.json --inputs 7dc4e38a76968919557a7cabf269272371791535dd6c0d122e78dcad9b2b8bba",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 5.019,
+      "cpuSeconds": 1.485,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 367742976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "577a15c9a6c65b593287d13b3fa68e12554886f4c58945d847bf1400c5ed3954",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 14 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/vf097-replays-jdks/pins.json",
+      "change": "added",
+      "bytes": 9797,
+      "sha256": "c62cc28e4550d3c91e86e04851e2a9741d22863af46fd2e81d1d7d136e08169d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T07:48:21+00:00",
+    "applied": [
+      "verification/setups/vf097-replays-jdks/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4cc43e6910df66320b4e38fc2293ee8a53a2a94f5beb4c2b2c59813dfdf7d75b"
+  },
+  "attempt": {
+    "id": "20261203-072954-pin-the-inputs-of-the-setup-vf097-replay.001.f4f2f1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-072954-pin-the-inputs-of-the-setup-vf097-replay/001-f4f2f1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.3,
+  "declared": [
+    {
+      "path": "verification/setups/vf097-replays-jdks/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-072954-pin-the-inputs-of-the-setup-vf097-replay.001.f4f2f1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1056.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 5.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T074748Z-9677577e882cea8d",
+      "outputs": "20261203T074749Z-011694dfbaecc909",
+      "diff": "20261203T074749Z-042870109214db6b"
+    }
+  }
+}
