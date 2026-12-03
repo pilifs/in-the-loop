@@ -1,0 +1,43 @@
+[
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "One request for the brief's ten cases, each a merged pull request with its fix and the fix's first parent as the brief's table names them, all on the task template (landed-tests): both pins built, the landed test classes run at the fix, the parent build-only where it has none; no case-specific scripts",
+    "why": "The template is what the product now decides (VF-097); every case here is a Maven or Gradle build of one repository, and the brief names no existing project setup request or routing index to reuse. Each later stage (callers, fixtures, provers) is the domain agent's, on these prepared builds.",
+    "at": "2026-12-03T09:13:50+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Netty's pins come from https://github.com/netty/netty.git, cloned by the pin job into a new bare mirror; github.com/netty/ is outside the machine's list, so the clone is warned and the folder proposed",
+    "why": "The machine holds no Netty mirror, and the project's own repository is the only source of its exact pins; nothing else is asked outside the list",
+    "case": "netty-17610",
+    "at": "2026-12-03T09:13:50+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Micronaut Core's pins come from https://github.com/micronaut-projects/micronaut-core.git, cloned by the pin job into a new bare mirror; github.com/micronaut-projects/ is outside the machine's list, so the clone is warned and the folder proposed",
+    "why": "The machine holds no Micronaut mirror, and the project's own repository is the only source of its exact pins",
+    "case": "micronaut-core-14581",
+    "at": "2026-12-03T09:13:51+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "tika-3473 keeps the tika-core jar of each pin (jarModules tika-core)",
+    "why": "The production change is a resource (tika-mimetypes.xml), not a Java file, so the template finds no main module and would keep no jar; the brief's question is which registry the packaged detector actually loads, so the packaged tika-core jar at both pins is the input the domain agent needs",
+    "case": "tika-3473",
+    "at": "2026-12-03T09:13:51+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "logging-log4j2-4260 keeps the log4j-api and log4j-core jars of each pin (jarModules), and names the landing's two integration tests as its tests (log4j-api-test StackLocatorJava9IT, log4j-core-test Java9VariantsIT), run by surefire's -Dtest in the template's package build; the parent, which has neither, is build-only",
+    "why": "The landing deletes log4j-api-java9 and log4j-core-java9 (the modules the template would read off the changed Java files) and moves their sources into log4j-api/log4j-core src/main/java9, whose packaged multi-release jars are what the brief inspects. The template's test pattern leaves *IT out; upstream binds these two to failsafe's integration-test phase against the packaged jars, and in a reactor package build the test modules resolve log4j-api/log4j-core to the same packaged jars. Seeing them run under surefire is evidence that the landed tests run, not that upstream's failsafe binding does",
+    "case": "logging-log4j2-4260",
+    "rely": "may-not",
+    "at": "2026-12-03T09:13:51+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "resolveFrom: this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, repo.spring.io and central.sonatype.com's repositories, all on the machine's list",
+    "why": "The same order the earlier Spring Boot, JUnit, Caffeine and Log4j setups resolved from; Spring Boot's build reads repo.spring.io, and Micronaut's snapshots, if any, are on central.sonatype.com",
+    "at": "2026-12-03T09:13:51+00:00"
+  }
+]

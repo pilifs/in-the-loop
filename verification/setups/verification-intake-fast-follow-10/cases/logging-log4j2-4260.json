@@ -1,0 +1,72 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "logging-log4j2-4260",
+  "repository": "apache/logging-log4j2",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+  "revisions": {
+    "fix": "c23805af3a14c5cadd95f71353c6b2c074260261",
+    "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2"
+  },
+  "tool": "maven",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-1.8.0_512",
+      "feature": 8,
+      "version": "1.8.0_512",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "skip-changelog-validation",
+      "set": {
+        "mavenFlags": [
+          "-Dxml.skip=true"
+        ]
+      },
+      "reason": "logging-parent's validate-changelog execution reads its XSD from https://logging.apache.org/xml/ns/, which no offline run can; the flag skips it, as the step skips the build's other checks.",
+      "seenAt": [
+        "140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
+        "abcb38f9ccbe52542b660f939cef4066b6012c66"
+      ],
+      "judgment": "java-pr-project-depth J13"
+    },
+    {
+      "id": "java9-modules",
+      "set": {
+        "alsoModules": [
+          "log4j-api-java9",
+          "log4j-core-java9"
+        ]
+      },
+      "when": {
+        "pathExists": [
+          "log4j-api-java9/pom.xml",
+          "log4j-core-java9/pom.xml"
+        ]
+      },
+      "reason": "At pins that still have them, log4j-api and log4j-core unpack the log4j-api-java9 and log4j-core-java9 zips at prepare-package (maven-dependency-plugin unpack, not a declared dependency), so -pl ... -am leaves the two modules out and the unpack finds nothing offline. Later pins have no such modules, which is what the condition reads.",
+      "seenAt": [
+        "abcb38f9ccbe52542b660f939cef4066b6012c66"
+      ],
+      "judgment": "java-pr-project-depth J18"
+    }
+  ],
+  "viewEnv": "FF10_VIEW",
+  "tests": [
+    "log4j-api-test:org.apache.logging.log4j.util.java9.StackLocatorJava9IT",
+    "log4j-core-test:org.apache.logging.log4j.core.java9.Java9VariantsIT"
+  ],
+  "jarModules": [
+    "log4j-api",
+    "log4j-core"
+  ],
+  "maven": "~/.sdkman/candidates/maven/3.10.0"
+}
