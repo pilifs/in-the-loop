@@ -1,0 +1,66 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-cli/pull/453",
+  "revisions": {
+    "parent": "03b21f541501ef8c13cb3ad4a2aa96dd600d2b45",
+    "fix": "8d48071cf5c9b1050799ed4663fcfa9b7d342464"
+  },
+  "trees": {
+    "parent": "5f105dc4dc920b20a73f4b6b666a62d53dde861a",
+    "fix": "42369b4eaab2ced802783f25a66f130197172191"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-747394550b4f",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The complete Java sources have identical code after lexing comments."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/cli/OptionBuilder.java",
+          "blob": "b21ee05b12eccc5d324cb3aef2df6c1e535de503",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7227fb3c8102991b6fcad90bd10fccd329c8daed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/cli/OptionBuilder.java",
+          "blob": "1d232bbb21da6bbeaea6112a3ebe56b7283b0441",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7227fb3c8102991b6fcad90bd10fccd329c8daed"
+          }
+        }
+      ],
+      "changedDocumentation": [
+        "- * <a href=\"https://c2.com/cgi-bin/wiki?BuilderPattern\">https://c2.com/cgi-bin/wiki?BuilderPattern</a>.",
+        "+ * <a href=\"https://wiki.c2.com/?BuilderPattern\">https://wiki.c2.com/?BuilderPattern</a>."
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "scope",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
