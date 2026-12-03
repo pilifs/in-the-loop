@@ -503,7 +503,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         """VF-097 items 9, 10, 11 and 13: decisions nobody made by hand are read where a domain agent reads."""
         item = {"case": "S48", "task": "landed-tests", "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "made-up/app", "settings": ["skip-x", "java9"]}}}}
         wrote = {f"{FOLDER}/out/S48/landed-tests/tests-fix.json": {"decisions": {
-                     "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.13+9-LTS"}}, "profile": [{"id": "skip-x", "applied": True}, {"id": "java9", "applied": False}],
+                     "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.13+9-LTS"}, "jdk-temurin-17.0.10-7": {"version": "17.0.10+7"}},
+                     "profile": [{"id": "skip-x", "applied": True}, {"id": "java9", "applied": False}],
                      "agentPreload": {"asked": True, "jvms": 2, "agents": [{"jar": "byte-buddy-agent-1.15.10.jar", "sha256": "1" * 64}]}}},
                  f"{FOLDER}/out/S48/landed-tests/tests-parent.json": {"decisions": {
                      "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.13+9-LTS"}}, "profile": [{"id": "skip-x", "applied": True}],
@@ -522,7 +523,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         receipt = {"offline": {"outputs": [
             {"path": "artifacts-fix.json", "archives": [{"name": "app.jar", "sha256": "b" * 64, "entries": proved({"g/A.class": "1" * 64, "g/B.class": "2" * 64})},
                                                         {"name": "same.jar", "sha256": "c" * 64, "entries": proved({"g/C.class": "3" * 64})}]},
-            {"path": "artifacts-parent.json", "archives": [{"name": "app.jar", "sha256": "e" * 64, "entries": proved({"g/A.class": "8" * 64, "g/B.class": "2" * 64})}]}]}}
+            {"path": "artifacts-parent.json", "archives": [{"name": "app.jar", "sha256": "e" * 64, "entries": proved({"g/A.class": "8" * 64, "g/B.class": "2" * 64}),
+                                                           "members": {"g/A.class": "8" * 64, "g/B.class": "2" * 64}}]}]}}
         with unittest.mock.patch.object(setup, "output_of", lambda job, name: (json.dumps(wrote[name]).encode() if job and name in wrote else None, "passed")):
             decided = setup.template_decisions(item, {"id": "20261203-000000-made-up"}, FOLDER, receipt)
             before = setup.template_decisions(item, {}, FOLDER)
@@ -532,6 +534,15 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertIn("the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 1 by their entries", "\n".join(decided["may"]))
         self.assertEqual((decided["said"]["parent"]["binding"]["bound"], decided["said"]["parent"]["binding"]["unbound"][0]["name"]), (False, "app.jar"))
         self.assertIn("the job's build of the parent is not the build its resolution proved: app.jar: its entries differ", "\n".join(decided["mayNot"]))
+        # The receipt keeps each entry's digest, so the entry that differs is named.
+        self.assertIn("g/A.class", decided["said"]["parent"]["binding"]["unbound"][0]["why"])
+        self.assertNotIn("g/B.class", decided["said"]["parent"]["binding"]["unbound"][0]["why"])
+        # VF-097 item 13: the record says which releases the builds were offered, and that none stood in for another;
+        # where one did (the parent here), the alias is what it says.
+        self.assertEqual(decided["said"]["fix"]["jdks"], {"jdk-21": "21.0.13+9-LTS", "jdk-temurin-17.0.10-7": "17.0.10+7"})
+        self.assertIn("at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.10+7, 21.0.13+9-LTS. "
+                      "None was offered as another version.", decided["may"])
+        self.assertNotIn("at the parent, the build was offered each JDK as the release it is", "\n".join(decided["may"]))
         self.assertEqual((decided["said"]["fromJob"], decided["said"]["fix"]["profile"], decided["said"]["fix"]["jdk"], decided["said"]["parent"]["parentSide"]["mode"]),
                          (True, ["skip-x"], "21.0.13+9-LTS", "build-only"))
         may, may_not = "\n".join(decided["may"]), "\n".join(decided["mayNot"])

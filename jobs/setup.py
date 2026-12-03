@@ -1481,6 +1481,14 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
             said["fromJob"] = True
             said[side] = {k: decisions[k] for k in ("parentSide", "agentPreload", "buildOn", "aliases") if decisions.get(k)}
             said[side]["jdk"] = (decisions.get("jdks") or {}).get(decisions.get("buildOn"), {}).get("version")
+            # Every JDK the build was offered, by the release the step read from it before it built on any: the
+            # one its toolchain or a claim names is among them as itself (VF-097 item 13), or is an alias, said below.
+            offered = {name: (release or {}).get("version") for name, release in (decisions.get("jdks") or {}).items()}
+            if offered:
+                said[side]["jdks"] = offered
+                if not decisions.get("aliases") and len(offered) > 1:
+                    may.append(f"at the {side}, the build was offered each JDK as the release it is, checked by the step before anything was built on it: "
+                               + ", ".join(sorted(v for v in offered.values() if v)) + ". None was offered as another version.")
             said[side]["profile"] = [row["id"] for row in decisions.get("profile") or [] if row.get("applied")]
             parent = decisions.get("parentSide") or {}
             if parent.get("mode") == "build-only":

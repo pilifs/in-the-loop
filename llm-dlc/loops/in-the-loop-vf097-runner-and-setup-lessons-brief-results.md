@@ -1,6 +1,6 @@
 # Make setup and resolution learn what three Java PR runs taught by hand: results
 
-The brief is [`in-the-loop-vf097-runner-and-setup-lessons-brief.md`](in-the-loop-vf097-runner-and-setup-lessons-brief.md). One agent worked on it on 2026-12-03 in the workspace `in-the-loop-foundation-domain-streams`, from `develop` at `8ad95a68` (after entry 43, `in-the-loop-pr-intake-routing`, had landed). The code is in four commits, one a section of the brief: `yvwksmpw` (generation and landing), `oknmuvnm` (resolution and binding), `vnpxttmz` (setup defaults) and `skmupmzr` (the runner, and the pages all four share). The replays are jobs, submitted in the commit that first held this page. Nothing was pushed, checkpointed or promoted, and no source was added to the allowed list.
+The brief is [`in-the-loop-vf097-runner-and-setup-lessons-brief.md`](in-the-loop-vf097-runner-and-setup-lessons-brief.md). One agent worked on it on 2026-12-03 in the workspace `in-the-loop-foundation-domain-streams`, from `develop` at `8ad95a68` (after entry 43, `in-the-loop-pr-intake-routing`, had landed). The code is in four commits, one a section of the brief: `yvwksmpw` (generation and landing), `oknmuvnm` (resolution and binding), `vnpxttmz` (setup defaults) and `skmupmzr` (the runner, and the pages all four share). The replays are jobs, asked for in `mrypyvtz`, `ooxyynuv`, `zssqzsyx` and `ykzpkqzn`; three commits fix what the replays found (`qopmtpok`, `nqkuynum`, `tsxyqrsx`), and the last holds the records, this page and VF-097. Nothing was pushed, checkpointed or promoted, and no source was added to the allowed list.
 
 ## Stopping point
 
@@ -10,9 +10,9 @@ The work is done when all of this holds, and each line can be checked from this 
 - each replay of the brief's *Acceptance* ran as a job through the changed path with the hand settings removed, and this page has its receipt before and after, or the first blocker of a replay that failed for a reason the brief does not cover (*The replays*);
 - VF-097 says, item by item, what was fixed with its commit and replay receipt, what moved to a finding of its own and what stays open, and `ARCHITECTURE.md`, `jobs/README.md`, the `/run-setup` skill and `llm-dlc/operating-notes.md` say the same as the code.
 
-**It is not reached.** The first line holds. The replays are submitted and none has run: the pin jobs of the two replay setups wait for a runner (*The replays*, under *Where they stand*). VF-097 is updated when their receipts are in.
+**It is reached.** Eleven of the twelve cases came ready through the task template with nothing set by hand; the twelfth, Caffeine #1982, started on the JDK its build names, fetched by checksum, and then met a blocker the brief does not cover, which is recorded (VF-097 item 15). VF-097 has an outcome for each of its thirteen items and six new ones the replays added.
 
-Not part of this work, and so no reason to continue it: VF-097 item 7 (JUnit #6281, settled), VF-099's restore-by-key archive and its switch from report to enforcement (a person's), VF-098's scratch review, and any case of the three setups beyond the twelve the brief's table names.
+Not part of this work, and so no reason to continue it: VF-097 item 7 (JUnit #6281, settled), VF-099's restore-by-key archive and its switch from report to enforcement (a person's), VF-098's scratch review, any case of the three setups beyond the twelve the brief's table names, and VF-097's new items 15 to 20, which wait for the next product brief as that entry says.
 
 ## What was built
 
@@ -57,40 +57,36 @@ A case says `"template": "landed-tests"`, and `python3 jobs/setup.py expand REQU
 
 Two setups hold them, both written by `setup.py expand` from a request whose cases say `"template": "landed-tests"` and nothing else, except Guava #8921, whose case names what only it can know (the exact JDK its claims are about, and the class to run, since its landing changed no test):
 
-- [`verification/setups/vf097-replays`](../../verification/setups/vf097-replays/request.json): ten cases, on JDKs this machine holds;
-- [`verification/setups/vf097-replays-jdks`](../../verification/setups/vf097-replays-jdks/request.json): Caffeine #1982 and Guava #8921, whose JDKs (Temurin 26, 27 and 17.0.10+7) are asked for by checksum. They are a batch of their own because a tool nothing can pin blocks a whole pin, and the publisher's index is asked for the first time here.
+- [`verification/setups/vf097-replays`](../../verification/setups/vf097-replays/setup-record.md): ten cases, on JDKs this machine holds;
+- [`verification/setups/vf097-replays-jdks`](../../verification/setups/vf097-replays-jdks/setup-record.md): Caffeine #1982 and Guava #8921, whose JDKs (Temurin 26, 27 and 17.0.10+7) are asked for by checksum. They are a batch of their own because a tool nothing can pin blocks a whole pin (VF-097 item 16).
 
-No request names `rounds`, a Gradle home, an `argLine`, a parent mode, a build flag, a released input or an alias.
+No request names `rounds`, a Gradle home, an `argLine`, a parent mode, a build flag, a released input or an alias. Every job ran in the queue, within the runner's budgets; nothing was cloned, fetched or built inline. Receipts are named by the first characters of their key; the jobs' results are on the watcher's line (commit `3dbd7832`), and each setup's record says what its jobs wrote.
 
-| Item | Replay | Before (the three setups, 2026-12-01 and 02) | After | Shows |
-|---|---|---|---|---|
-| 3 | Spring #37593 | withheld `4941d17f20b1` (`round-limit` in round 7, under the 6 rounds the batch set over the default 5; its fetch run had failed after 1,045 s); ready `1e4bcb726765` once the setup gave the task 16 rounds by hand (in round 1: that time the fetch run went through) | pending | |
-| 3 | Spring #37718 | withheld `3fa20eafbf95` (`round-limit` in round 7, the same way); ready `81cfa42f` with 16 rounds by hand | pending | |
-| 4 | JUnit #5852 | withheld `237d9ad439cf` (`no-progress` in round 6, with a kept home); ready `5ef3f3779945` with an empty Gradle home a run. Its receipt measured no disk; VF-097 records about 20 GB for five such resolutions at once, about 4 GB each | pending | |
-| 9 | jackson-databind #6241 | withheld `6ece5977139d` (seven Mockito tests); ready `b6b1bc90` with `-DargLine=-javaagent:…` by hand | pending | |
-| 10 | jackson-core #1636 | ready `757c7311` with `CASE_PARENT_TESTS=none` by hand | pending | |
-| 10 | Avro #3822 | ready `c5fd8072` with `CASE_PARENT_TESTS=none` by hand | pending | |
-| 11 | Lucene #16382 | ready `c4b2af67` with J12's `.gradle/tmp` in the setup's `make_request.py` | pending | |
-| 11 | Log4j 2 #4245 | ready `4066c5c8` with J13's `-Dxml.skip=true` and J18's `java9` modules by hand | pending | |
-| 12 | jackson-core #1619 | withheld `b4f90595` (`fetch`, `absent`: `tools.jackson:jackson-base:3.1.5-SNAPSHOT`); released inputs by J16; exact sources by the domain agent's own script | pending | |
-| 13 | Caffeine #1982 | withheld by J11 for want of a JDK 26 | pending | |
-| 13 | Guava #8921 | ready `f5bd5525` on Temurin 25 offered as 27 (J8) and 17.0.21+9 for the claims' 17.0.10+7 (J9); the exact JDK fetched later by the domain agent (`e8f19222`) | pending | |
-| 14 | Kafka #24440 | landed `c55f0ef1`, caller `c0d0a119`: 9 archives a side differed by bytes; bound by a retained-runtime operation `c1dae5bd` made by hand | pending | |
-| 1, 2 | the wave these make; a fixture | | pending | |
-| 6 | the lookup on the list of `java-pr-project-depth` | each case alone | done, read-only: every pin was in the mirrors (50 of 50 cases). It puts Spring #37394 and #37401 together (the same test class, `CompositeMapTests`) and Commons IO #874 and #905 in one package, points #905 at example 338 and at the Proof Workflow's control on `BOMInputStream`, Lucene #16582 at example 403, and lists the Log4j 2 registry entry | the proposals are in the lookup's document, by id |
-| 8 | a stand-in landing | rendered by hand five times | done: `test_landing.py`'s three inventory tests land a line with a new script on a throwaway repository with the real `script_inventory.py`, and the row is there in a commit after the landing | |
+| Item | Replay | Before (the three setups, 2026-12-01 and 02) | After (2026-12-03) |
+|---|---|---|---|
+| 3 | Spring #37593 | withheld `4941d17f20b1` (`round-limit` in round 7, under the 6 rounds the batch set over the default 5; its fetch run had failed after 1,045 s); ready `1e4bcb726765` once the setup gave the task 16 rounds by hand | ready `f535b8b55aa0` with default settings: 1 round, 1 fetch run (346 s, went through), ceiling 50 "the resolver's backstop", stopped `ran-through`: "round 1 ran through with no network and asked for nothing new". Its job: 49 tests at the fix, 45 at the parent |
+| 3 | Spring #37718 | withheld `3fa20eafbf95` (`round-limit` in round 7, the same way); ready `81cfa42f` with 16 rounds by hand | ready `c7b41a8b5fc9`, the same way: 1 round, `ran-through`. Its job: 14 and 13 tests |
+| 4 | JUnit #5852 | withheld `237d9ad439cf` (`no-progress` in round 6, with a kept home); ready `5ef3f3779945` with an empty Gradle home a run. Its receipt measured no disk; VF-097 records about 20 GB for five such resolutions at once, about 4 GB each | ready `4a00810ea1ec` with the step's own home, kept: 1 round, and 3.31 GiB at the resolution's peak (2.74 GiB at its end, a bundle of 0.47 GiB). Its job: 53 and 51 tests. One round was enough, so the home's forgetting between rounds was not exercised here; `jobs/test_door.py` shows it |
+| 9 | jackson-databind #6241 | withheld `6ece5977139d` (seven Mockito tests); ready `b6b1bc90` with `-DargLine=-javaagent:…` by hand | ready `a28c97beb8f2` at `tests-run` with no `argLine` of anyone's: 4,855 tests at the fix and 4,851 at the parent, none failing, and the record says `byte-buddy-agent-1.15.10.jar` was loaded at the start of the test JVM on each side |
+| 10 | jackson-core #1636 | ready `757c7311` with `CASE_PARENT_TESTS=none` by hand | ready `6268a6e37838`: the parent is build-only by the step's decision, `ran-nothing` (its copy of the landed class it has ran no test), recorded; 32 tests at the fix |
+| 10 | Avro #3822 | ready `c5fd8072` with `CASE_PARENT_TESTS=none` by hand | ready `a524a56760de`: the parent is build-only, `absent` (it has none of the landed classes), recorded; 22 tests at the fix |
+| 11 | Lucene #16382 | ready `c4b2af67` with J12's `.gradle/tmp` in the setup's `make_request.py` | ready `9a3b6ff99002` from the profile: `gradle-properties-generated` and `gradle-tmp-in-tree` applied at both pins, as the record says; 14 and 11 tests |
+| 11 | Log4j 2 #4245 | ready `4066c5c8` with J13's `-Dxml.skip=true` and J18's `java9` modules by hand | ready `9f0c53821bcf` from the profile: `skip-changelog-validation` and `java9-modules` applied; 16 and 14 tests, with the machine's JDK 8 for the toolchain its POM states as `[1.8, 9)` |
+| 12 | jackson-core #1619 | withheld `b4f90595` (`fetch`, `absent`: `tools.jackson:jackson-base:3.1.5-SNAPSHOT`); released inputs by J16; exact sources by the domain agent's own script | `landed-tests` withheld again, `0dcbaa5ad384` (`absent`; the resolution ended in round 2, `nothing-new`). `setup.py fallback` added the task `exact-sources` with judgment J1, and it is ready: `cccf3b06a58e`, level `builds`, the job's two archives bound by their bytes. The record carries what such a build is not. The released-input step was not needed |
+| 13 | Guava #8921 | ready `f5bd5525` on Temurin 25 offered as 27 (J8) and 17.0.21+9 for the claims' 17.0.10+7 (J9); the exact JDK fetched later by the domain agent (`e8f19222`) | ready `0c4161ca9542`: Maven's compiler ran on Temurin 27.0.1.1+4 and Surefire on 17.0.10+7 (its log names both toolchains), 40 tests a side; each JDK pinned by the checksum its publisher states beside the file, asked for by setup. The record: "the build was offered each JDK as the release it is … 11.0.33+10, 17.0.10+7, 21.0.13+9-LTS, 25.0.5+8-LTS, 27.0.1.1+4. None was offered as another version" |
+| 13 | Caffeine #1982 | withheld by J11 for want of a JDK 26 | withheld `d30bd2ea0545`, for another reason: the build started on the fetched Temurin 26.0.2.1+1 and compiled its build logic on the machine's 25, then its own task `downloadCaffeine` failed with `java.net.UnknownHostException: repo1.maven.org` (it downloads a released jar by itself, outside dependency resolution). The first blocker, recorded as VF-097 item 15 |
+| 14 | Kafka #24440 | landed `c55f0ef1`, caller `c0d0a119`: 9 archives a side differed by bytes; bound by a retained-runtime operation `c1dae5bd` made by hand | ready `6ecf0433036a`: the job's build of `kafka-group-coordinator` (408 entries at the fix, 407 at the parent) is bound to the build its resolution proved at the level of its entries (0 archives by their bytes, 1 by its entries), with no retained-runtime operation. The step's control on that jar: packed again, bound by its entries; with `GroupMetadataManager$1.class` changed, not bound. 135 tests a side |
+| 1, 2 | a fixture, as a job | | job `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d`, passed: 19 tests of `jobs/test_disk_admission.py` (the report's log line for the admission it would have deferred, a job deferred under the floor and started above the target, a drain during which the running job finishes and `admit` lets the next run) and the 3 prune tests (the dry run lists each releasable attempt with its bytes). The real wave was not measured by the floor: the runner at work was the watcher's, on the line before (VF-097 item 20). The receipts say what each resolution took: up to 3.98 GiB |
+| 6 | the lookup on the list of `java-pr-project-depth` | each case alone | read-only, every pin in the mirrors (50 of 50 cases): it puts Spring #37394 and #37401 together (the same test class, `CompositeMapTests`) and Commons IO #874 and #905 in one package, points #905 at example 338 and at the Proof Workflow's control on `BOMInputStream`, Lucene #16582 at example 403, and lists the Log4j 2 registry entry |
+| 8 | a stand-in landing | rendered by hand five times | `test_landing.py`'s three inventory tests land a line with a new script on a throwaway repository with the real `script_inventory.py`, and the row is there in a commit after the landing |
 
-### Where they stand
+### What the replays found, and what was done
 
-Submitted on 2026-12-03, in the commit that first held this page, and waiting for a runner (a run's agent starts none):
-
-| Job | What it is |
-|---|---|
-| `20261203-000000-vf097-replays-pin-pin-2fa7f020` | the pin job of `vf097-replays` (batch `vf097-replays-pin`) |
-| `20261203-000000-vf097-replays-jdks-p-pin-ea4b9035` | the pin job of `vf097-replays-jdks` (batch `vf097-replays-jdks-pin`): **blocked**. It pinned Temurin 17.0.10+7 by the checksum beside its file, and the publisher's API answered HTTP 403 when asked for the latest 26 and 27. Fixed in the commit after (the publisher's repository of releases is asked instead) and asked for again as `20261203-072954-pin-the-inputs-of-the-setup-vf097-replay` |
-| `20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f` | items 1 and 2: `jobs/test_disk_admission.py` (19 tests) and the three prune tests of `verification/test_pipeline.py`, each on a throwaway repository with a stand-in for the machine's free disk. This machine has 821 GiB free, so its real queue cannot reach the 64 GiB floor; the wave of the replays' own resolutions gives the real figures (free space, reservations, each job's peak) |
-
-What follows, each step a command of `/run-setup` and nothing by hand: when a pin has settled, `setup.py lock`, `expand` again (it should change nothing), `tasks`, the tasks' manifest submitted, and `record` once the tasks have settled; `setup.py fallback` for jackson-core #1619 when its `landed-tests` is withheld for the SNAPSHOT that has gone; `setup.py hold-jdks` for the JDK batch. Then this table's *After* column, and VF-097.
+- **The publisher's API refused the fetcher.** The first pin of the JDK batch asked `https://api.adoptium.net/` for the latest Temurin 26 and 27 and was answered HTTP 403. Setup now asks the publisher's repository of releases (`https://github.com/adoptium/temurinN-binaries/releases/latest`), which sends the request on to the release's page, and takes the release from the tag in that address; an early-access build or another version's release is a problem of the pin. The second pin passed (`qopmtpok`).
+- **A blocked pin could not be written as a lock.** An entry whose address could not be learned had no `url`, which the lock's schema requires, so `setup.py lock` refused to write anything. Such an entry now says why (`unresolved`), and the lock is written, blocked (`qopmtpok`).
+- **The record could not read a passed job's outputs.** A setup's `out/` folder is ignored by the repository, so the collector's commit holds a job's diff and not its files, and the record said nothing of what the steps decided. It now reads them back from the result's own diff, held to the digest the result records (`nqkuynum`).
+- **A build that is not bound could not say where.** JUnit #5852's job build differs from its resolution's in an entry of `junit-jupiter-params`, and the record had two digests to show for it. Receipts now keep each entry's digest for a task's own archives (`tsxyqrsx`); VF-097 item 18.
+- **The first job of items 1 and 2 never started.** It named a disk reservation, which the runner's line does not know (VF-097 item 17). Asked for again without it.
 
 ## Found on the way
 
@@ -99,20 +95,24 @@ What follows, each step a command of `/run-setup` and nothing by hand: when a pi
 - **Item 10, jackson-core #1636.** The landing has two test classes. One is absent at the parent and one is there, so the parent is build-only only if its copy runs nothing; otherwise it runs that class and the record names the absent one (`notAtThisPin`). The setup's `CASE_PARENT_TESTS=none` had hidden the difference.
 - **Item 3's cause.** The Spring receipts show why they needed so many rounds: the fetch run behind the open door failed on a read timeout, and each closed-door round then found one layer. Progress as the stopping rule would have been enough to make them ready; the longer timeout and the reopened door are what make them need fewer rounds.
 - **Item 2, today.** `prune --dry-run` on this machine's real state lists nothing under the new rule: the ten folders of 2026-12-01 were deleted by hand then. The rule is shown on the fixture.
+- **A Gradle step with a stand-in.** The step's Gradle command line had no test of its own until the replays were under way; `jobs/test_case_task.py` now runs it with a stand-in for Gradle as the launcher of a made-up distribution in the view (the distribution unpacked once, a home a resolution's next round finds again and a job does not keep, no `--offline` behind a door, a parent whose copy of a landed class fails).
 
 ## For the user
 
-- **No source waits for you.** The first pin of the JDK batch asked `https://api.adoptium.net/` (not on the allowed list, so under the warn rule) for the latest Temurin 26 and 27, and was answered HTTP 403. Setup now asks the publisher's repository of releases under `https://github.com/adoptium/`, which you allowed on 2026-12-02, so no new source is needed; `python3 jobs/pipeline.py sources` may still show the one request of that first pin as a proposal, which you can leave or decline.
-- **Enforcing the floor is yours.** `disk_mode = "report"` in `verification/pipeline.toml`; `enforce` makes the runner defer. The log to calibrate from is `verification/.state/disk-admissions.jsonl`.
-- **`drain` and `admit` are public commands** for a person or a watcher. No real drain was made here: the replay is on throwaway repositories.
-- **Two warnings of `sync.py check`**, as before this run: the allow-list proposal `ebd90916` (a long token of letters and digits in a session log, proposed in an earlier run) waits for `sync.py allow approve`, and this session's log has the same kind of finding, which the proposal covers.
+- **No source waits for you.** The one request the first JDK pin made of `https://api.adoptium.net/` (not on the allowed list, so under the warn rule) was answered HTTP 403, and setup no longer asks it: everything a JDK needs is under `https://github.com/adoptium/`, which you allowed on 2026-12-02. `python3 jobs/pipeline.py sources` may still show that address as a proposal, which you can leave or decline.
+- **Enforcing the floor is yours.** `disk_mode = "report"` in `verification/pipeline.toml`; `enforce` makes the runner defer. The log to calibrate from is `verification/.state/disk-admissions.jsonl`, which the first wave after this line lands starts to fill.
+- **`drain` and `admit` are public commands** that any agent may use; the mark records who asked and why, and `status` shows it. No real drain was made here: the replay is on throwaway repositories.
+- **Two allow-list proposals wait** (`python3 llm-dlc/tools/sync.py allow approve`): `ebd90916`, from an earlier run, and `bad581b5`, proposed in this one: the prefix of a job id written as a pattern in a commit message, 48 letters, digits and dashes. `check` warns of each log of this session that holds one of them until you decide.
+- **Three jobs stay in the queue by design**: the `landed-tests` jobs of jackson-core #1619 and Caffeine #1982, whose readiness was withheld (each says so in `status`), and the first job of items 1 and 2, which a runner on this line will run once it lands (it passes there: the job asked for again is the same two steps).
 
 ## Left
 
-- **The step's Gradle command line has no stand-in test.** `jobs/test_case_task.py` runs whole steps with a stand-in for Maven; the Gradle branch (the distribution unpacked from the view, the kept home, the init scripts, `--continue`, failures allowed at a parent) is read against the three setups' scripts by the independent reader and first runs in the replays.
-- **A tool nothing can pin blocks the whole pin of a request**, the cases that do not use it included. That is why the JDK cases are a batch of their own. A block for the cases that name the tool alone would be a change to the lock, and is not built.
+- **Caffeine #1982 is not ready**, for the reason in VF-097 item 15. A profile that could pin a file and lay it where a task expects it would carry the answer forward; profiles cannot do that yet.
+- **A tool nothing can pin blocks the whole pin of a request** (VF-097 item 16).
 - **A feature-only JDK is the publisher's latest release of that version on the day of the pin.** The lock records which (`version`, `sha256`, `resolvedBy`), so a later setup can name it exactly; nothing keeps two setups on the same one unless they do.
-- **`exact-sources` covers a module whose POM states its dependencies' versions.** A dependency whose version only the gone parent managed is named in the step's record as not on the class path, and the compile then says what it lacks.
+- **`exact-sources` covers a module whose POM states its dependencies' versions.** A dependency whose version only the gone parent managed is named in the step's record as not on the class path, and the compile then says what it lacks. The ladder's second step (released inputs) has its test and no replay, since the first step was enough for jackson-core #1619.
+- **The real wave was not measured by the floor**, and no result of it carries a disk peak (VF-097 item 20).
+- **The kept Gradle home's forgetting, and a resolution of more than one round, were not exercised by a real case**: every replay's fetch run went through, so each was ready in round 1. Both are shown on stand-ins (`jobs/test_door.py`).
 
 ## Reproduce
 
@@ -120,7 +120,8 @@ What follows, each step a command of `/run-setup` and nothing by hand: when a pi
 python3 lib/tools/test_costs.py run --from 8ad95a68          # the tests of everything the brief changed
 python3 llm-dlc/tools/earlier_work.py --help                  # the lookup; it reads no network
 python3 jobs/setup.py expand verification/setups/vf097-replays/request.json    # writes nothing when nothing changed
-python3 jobs/pipeline.py batch vf097-replays-tasks            # the replays' jobs, one state each
+python3 jobs/pipeline.py batch vf097-replays                  # the replays' jobs, one state each (and vf097-replays-jdks)
+python3 jobs/setup.py record verification/setups/vf097-replays/request.json   # the record again, from the receipts and the jobs' results
 python3 jobs/pipeline.py prune --dry-run                      # what prune would release, and its bytes
 python3 jobs/pipeline.py status                               # the floor's figures, and a drain if one holds
 ```

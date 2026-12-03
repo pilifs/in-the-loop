@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T08:14:41.101Z",
-  "duration_seconds": 72550,
+  "ended": "2026-12-03T08:30:40.917Z",
+  "duration_seconds": 73510,
   "stats": {
-    "turns": 61,
-    "api_calls": 1487,
-    "tool_calls": 1581,
-    "tool_errors": 17,
+    "turns": 62,
+    "api_calls": 1518,
+    "tool_calls": 1610,
+    "tool_errors": 18,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3036,
-      "output_tokens": 2150979,
-      "cache_read_input_tokens": 466829558,
-      "cache_creation_input_tokens": 5152717
+      "input_tokens": 3100,
+      "output_tokens": 2188799,
+      "cache_read_input_tokens": 479639239,
+      "cache_creation_input_tokens": 5221146
     }
   },
   "tools": {
-    "Bash": 1326,
+    "Bash": 1352,
     "Read": 145,
-    "Write": 60,
+    "Write": 63,
     "Edit": 25,
     "Agent": 14,
     "ToolSearch": 6,
@@ -82,11 +82,14 @@
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
     "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
+    "~/.cache/in-the-loop/vf097-lessons/commit-12.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-2.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-3.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-4.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-5.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-7.sh",
+    "~/.cache/in-the-loop/vf097-lessons/final_notes.py",
+    "~/.cache/in-the-loop/vf097-lessons/final_page.py",
     "~/.cache/in-the-loop/vf097-lessons/patch_binding.py",
     "~/.cache/in-the-loop/vf097-lessons/results-draft.md",
     "~/.cache/in-the-loop/vf097-lessons/submit-items-1-2.sh",
@@ -256,24 +259,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T08:14:41.101Z",
-      "turns": 15,
-      "api_calls": 176,
+      "ended": "2026-12-03T08:30:40.917Z",
+      "turns": 16,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 374,
-        "output_tokens": 138935,
-        "cache_read_input_tokens": 42942496,
-        "cache_creation_input_tokens": 364728
+        "input_tokens": 438,
+        "output_tokens": 176755,
+        "cache_read_input_tokens": 55752177,
+        "cache_creation_input_tokens": 433157
       },
-      "peak_context_tokens": 379966
+      "peak_context_tokens": 448395
     }
   ],
   "log": {
-    "sha256": "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc",
-    "bytes": 42365242,
-    "lines": 15334,
-    "gzip_bytes": 7487843,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc.jsonl.gz"
+    "sha256": "711b98a70f72c2ef23ee2de7699f96c7e71102636c2ff4b791c392bf3ac95679",
+    "bytes": 42963558,
+    "lines": 15599,
+    "gzip_bytes": 7553331,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/711b98a70f72c2ef23ee2de7699f96c7e71102636c2ff4b791c392bf3ac95679.jsonl.gz"
   },
   "subagents": [
     {
@@ -983,6 +986,14 @@
       "summary": "Name the entries two builds differ in (verification pending)",
       "body": "Found by the replays of the brief in-the-loop-vf097-runner-and-setup-lessons, for VF-097 item 14. A receipt recorded each archive of a task's inventory by its bytes' digest and its entries digest. That binds two builds whose entries are the same (Kafka #24440's are: 408 entries at the fix, 407 at the parent, and the job's build is bound to the resolution's by its entries). Where they are not the same it could only say so: for JUnit #5852 the record reads that junit-jupiter-params has 223 entries on each side and two digests, and nothing names the entry. The receipt now keeps every entry's own digest for the archives an inventory output lists (members, where the inventory lists them), so that the record of a build that is not bound names what differs. The brief asks for per-entry digests beside each archive's hash; the bundle's own archives keep the two digests alone, as before, since a bundle holds hundreds.\n\nThe replay job of items 1 and 2 is asked for again as 20261203-080659-vf-097-items-1-and-2-replayed-the-free-d, superseding 20261203-072159-…-2072b24e639f, which stayed queued with no reason given: it names a disk reservation (resources.disk), which this brief added to a job's format, and the runner at work is the watcher's, on the line before this brief, whose format has no such field. The new job is the same two steps without the reservation. The older one runs once a runner on this line reads the queue.\n\nVerified: jobs/test_readiness.py (the receipt's inventory rows with their entries, and two builds told apart by an added entry's name) and the run of the tests of everything changed pass; the new job file is valid against the job format of both lines.",
       "log_sha256": "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc"
+    },
+    {
+      "change_id": "suswryynvotrozxpszqunurxymrtppvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the replays of VF-097's cases and close its items",
+      "body": "The end of the brief in-the-loop-vf097-runner-and-setup-lessons: the two replay setups' records, the run's results page with its stopping point reached, and VF-097 with an outcome for each item.\n\nThe replays, all as jobs through the task template with nothing set by hand. Ready: Spring Framework #37593 and #37718 with default settings, each in one round whose receipt says it asked for nothing new (the fetch run now goes through, where it had failed on a read timeout and left a layer a round to find); JUnit #5852 with a kept Gradle home, 3.31 GiB at its resolution's peak against about 4 GB for each empty-home resolution of 2026-12-01; jackson-databind #6241 at tests-run with Byte Buddy's agent 1.15.10 loaded at the start of its test JVMs and no argLine of anyone's (4,855 and 4,851 tests, none failing); jackson-core #1636 and Avro #3822 with a parent side that is build-only by the step's own decision; Lucene #16382 and Log4j 2 #4245 from their profiles; jackson-core #1619 built from its exact sources by setup's own ladder after its landed-tests was withheld for the SNAPSHOT that has gone; Guava #8921 compiled on Temurin 27.0.1.1+4 and tested on 17.0.10+7, both fetched by the publisher's checksum; Kafka #24440 bound to its resolution's build at the level of its entries (408 and 407), with the control on that jar refusing a changed class. The replay job of items 1 and 2 passed (20261203-080659-vf-097-items-1-and-2-replayed-the-free-d: 19 and 3 tests on throwaway repositories). Not ready: Caffeine #1982, which started on the fetched Temurin 26.0.2.1+1 and then met a task of its own build that downloads a jar by itself; that is the first blocker of a kind the brief does not cover, and is VF-097 item 15.\n\nThe record of a template task now says which JDK releases each side's build was offered, as the step read them before it built on any, and that none was offered as another version (jobs/setup.py); for Guava #8921 that is where a reader sees 27.0.1.1+4 and 17.0.10+7 without opening a log.\n\nVF-097 (verification/findings.md): items 1 to 6 and 8 to 14 are fixed, each with its commit and replay receipt under Outcome; six items the replays added keep the entry open, as the user asked of it on 2026-12-01: a build task that downloads by itself (15), a tool that blocks a whole pin (16), a job with a field the runner's line does not know (17), JUnit's two builds that differ in an entry (18), a wait that returned at once for a job asked for again (19), and that the real wave was not measured by the floor because the runner at work is on the line before (20). llm-dlc/operating-notes.md has the three rules another agent needs from this.\n\nFor the user: no source waits (setup asks Adoptium's releases under the source allowed on 2026-12-02, and no longer its API); enforcing the floor is a person's switch; two allow-list proposals wait, ebd90916 and bad581b5.\n\nVerified: jobs/test_template.py (16 tests, with the record's JDK line and the named entry), and the run of the tests of everything changed pass; test_costs.py lint agrees with the inventory. The figures on the results page are read from the receipts in the readiness store and from the jobs' results on the watcher's line (commit 3dbd7832).",
+      "log_sha256": "711b98a70f72c2ef23ee2de7699f96c7e71102636c2ff4b791c392bf3ac95679"
     }
   ],
   "logs": {
@@ -1110,6 +1121,12 @@
       "bytes": 1920383,
       "lines": 621,
       "gzip_bytes": 368682,
+      "url": null
+    },
+    "711b98a70f72c2ef23ee2de7699f96c7e71102636c2ff4b791c392bf3ac95679": {
+      "bytes": 42963558,
+      "lines": 15599,
+      "gzip_bytes": 7553331,
       "url": null
     },
     "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {

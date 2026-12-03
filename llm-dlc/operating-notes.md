@@ -388,7 +388,15 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
     own. `git clone --shared` from a bare mirror fails in the sandbox.
   - **Don't copy one build's archives over another's to make their digests agree.** Two builds of one revision
     that differ only in their archives' bytes are bound at the level of their entries (`python3 jobs/archives.py
-    bind FIRST SECOND`), and a changed class or resource still fails.
+    bind FIRST SECOND`), and a changed class or resource still fails. The record names the entries that differ
+    (JUnit #5852's two builds do differ in one): whether such an entry may be set aside is a judgment call to
+    record, never a digest to make agree.
+  - **Give the cases that need a JDK the machine lacks a request of their own** when the other cases should not
+    wait for it: a tool nothing can pin blocks the whole pin of its request. A JDK named by its feature version
+    is the publisher's latest release of that version on the day of the pin, which the lock records.
+  - **A build task that downloads by itself is not resolved by more rounds.** Caffeine's `downloadCaffeine` opens
+    a URL from the build's own JVM; behind a door it fails with an unknown host, in the fetch run too, and the
+    receipt says `undiagnosed`. Read the step's log for the task, record the blocker, and go on (VF-097 item 15).
 - **Local first, and no switch.** Whether anything is asked outside is decided by the repositories a request
   names (`resolveFrom`), mirrors on this machine first. A case a local mirror cannot serve ends withheld, with
   what it lacks named: it is a result, and is not filled from outside to make something pass.
@@ -668,6 +676,11 @@ budget it started with.
   nothing until the user sets `disk_mode = "enforce"` in the machine's settings. Until then a wave that takes
   the disk is still stopped by hand, with `drain`. Read the log and each result's `disk` (reservation, peak,
   retained) before proposing other figures or a job's `--disk`.
+- While your line changes a job's format, a job that uses the change does not start: the runner at work is the
+  watcher's, on the line before yours, and it takes a job with a field it does not know for no job of its
+  format. `view` on your line says `queued` and gives no reason. Leave the new field out of a job you need run
+  now (a `--disk` reservation was the case on 2026-12-03, VF-097 item 17). The same holds for what the runner
+  itself does: its floor and each result's `disk` are measured only by a runner on a line that has them.
 - Before asking for a deletion by hand under `verification/.state`, run `python3 jobs/pipeline.py prune
   --dry-run --why`: it lists what a prune would release, with its size and the rule, and why each other work
   directory stays. A failed attempt whose outputs were never captured goes once its job's result is committed

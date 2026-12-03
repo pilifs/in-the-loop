@@ -1,0 +1,221 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "vf097-replays-jdks",
+  "request": "verification/setups/vf097-replays-jdks/request.json",
+  "folder": "verification/setups/vf097-replays-jdks",
+  "askedBy": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+  "lock": {
+    "path": "verification/setups/vf097-replays-jdks/input-lock.json",
+    "state": "pinned",
+    "entries": 14
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "asked": [
+    {
+      "case": "caffeine-1982",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/1982",
+      "revisions": {
+        "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+        "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8921",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "guava-8921",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "0c4161ca95427d4b34a41670309843131e5937d9e36835628114e048c4d29792",
+      "operation": "verification/readiness/0c4161ca95427d4b34a41670309843131e5937d9e36835628114e048c4d29792.json",
+      "job": {
+        "id": "20261203-000000-vf097-replays-jdks-guava-8921-landed-te-4ff0cd31",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/0c4161ca95427d4b34a41670309843131e5937d9e36835628114e048c4d29792.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 837,
+        "bytes": 452583378,
+        "seconds": 12.962,
+        "reused": 836,
+        "reusedBytes": 309836957,
+        "outside": {
+          "files": 1,
+          "bytes": 142746421
+        },
+        "doorAsked": {
+          "questions": 1412,
+          "outside": 577
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/1128371582/d37dc6cc-884e-4cef-9c51-1495832fe104?…",
+            "code": 302
+          }
+        ]
+      },
+      "testsExecuted": 80,
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-25.0.5-8-LTS",
+        "tool:jdk-temurin-17.0.10-7",
+        "tool:jdk-temurin-27",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "20397100c00c8ff66b766dd77db7ad10d6291eac03ceb49fadaf88e5cfcf9baa",
+      "template": {
+        "profile": [
+          "this-case"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS",
+            "jdk-temurin-17.0.10-7": "17.0.10+7",
+            "jdk-temurin-27": "27.0.1.1+4"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+            "entry": "com/google/common/base/Throwables$JlaHolder$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 40
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS",
+            "jdk-temurin-17.0.10-7": "17.0.10+7",
+            "jdk-temurin-27": "27.0.1.1+4"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+            "entry": "com/google/common/base/Throwables$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [
+    {
+      "case": "caffeine-1982",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d",
+      "operation": "verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+      "job": {
+        "id": "20261203-000000-vf097-replays-jdks-caffeine-1982-landed-560a48d5",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "why": "step fix exited 1 offline and named nothing it lacks: \"build-only\", \"said\": \"the parent holds none of the landed test classes\", \"why\": \"absent\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [], \"reports\": 0, \"revision\": \"ca8d5a554f31312008fb69e6f2448dc5787ec575\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0"
+    }
+  ],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "guava-8921 landed-tests: ready at `tests-run` by receipt `0c4161ca9542`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
+      "guava-8921 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.10+7, 21.0.13+9-LTS, 25.0.5+8-LTS, 27.0.1.1+4. None was offered as another version.",
+      "guava-8921 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "guava-8921 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "guava-8921 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.10+7, 21.0.13+9-LTS, 25.0.5+8-LTS, 27.0.1.1+4. None was offered as another version.",
+      "guava-8921 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "guava-8921 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "guava-8921 landed-tests: it starts from the build profile of google/guava (this-case); each side's record says which of its settings applied to that tree.",
+      "revision `a9454a0486cbd6e4949ff42eb2801e3b759b56fc` of caffeine: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `ca8d5a554f31312008fb69e6f2448dc5787ec575` of caffeine: in the mirror, and its signature verifies (GitHub <noreply@github.com>)."
+    ],
+    "mayNot": [
+      "caffeine-1982 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).",
+      "revision `9d7e29c251d8ad9ae0401a5b21f795409661c99c` of guava is pinned by its id alone: its signature is missing.",
+      "revision `0934bda08fa75a2d3bfb30ba721904b436dd82d3` of guava is pinned by its id alone: its signature is missing."
+    ]
+  }
+}
