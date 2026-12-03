@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "verification-intake-fast-follow-10",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/verification-intake-fast-follow-10/request.json",
-    "inputs": "31e5cd9f1a2bbee6234dd0b5288eb7d9472863db4589b65d273d46c94dcccd5a"
+    "inputs": "6d3cc39ac5fdd6d87aa935f66fa084cf5732ef25c729d087953436e9a121d6ab"
   },
-  "pinnedAt": "2026-12-03T09:15:50+00:00",
+  "pinnedAt": "2026-12-03T09:25:17+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261203-093000-verification-intake-pin-65f803e5",
-      "status": "failed",
-      "sha256": "6068d0106b90cb804105dfd358af4f8d9c19f7193648db42eac32f8bda611fed"
+      "job": "20261203-093000-verification-intake-pin-701ed4c2",
+      "status": "passed",
+      "sha256": "c709f26abadcd931ddababa18c1a8482d585bff93d5a8263b3c607b925d6d478"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -21,7 +21,7 @@
       "id": "source:commons-codec",
       "kind": "git-mirror",
       "name": "commons-codec",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
       "url": "https://github.com/apache/commons-codec.git",
       "how": "held"
     },
@@ -38,7 +38,6 @@
       ],
       "inMirror": true,
       "tree": "eb58eede8838ea8f7ad626367344164219513b68",
-      "missingObjects": 144,
       "signature": {
         "state": "verified",
         "kind": "openpgp",
@@ -61,7 +60,6 @@
       ],
       "inMirror": true,
       "tree": "8b6774a38360865acbef80f5df8b4de693b00ca3",
-      "missingObjects": 144,
       "signature": {
         "state": "verified",
         "kind": "openpgp",
@@ -129,7 +127,7 @@
       "name": "spring-boot",
       "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
       "url": "https://github.com/spring-projects/spring-boot.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:spring-boot@b4e4837b73228444f6437f50349ea873c1d80b92",
@@ -147,7 +145,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -169,7 +167,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -181,11 +179,7 @@
       "name": "micronaut-core",
       "mirror": "~/.cache/in-the-loop/git-mirrors/micronaut-core.git",
       "url": "https://github.com/micronaut-projects/micronaut-core.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/micronaut-projects/",
-        "first": "https://github.com/micronaut-projects/micronaut-core.git"
-      }
+      "how": "held"
     },
     {
       "id": "revision:micronaut-core@d9ef39aeed1a3c93a04a664b705a77eaedc52057",
@@ -203,7 +197,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.2"
       },
       "signature": {
         "state": "verified",
@@ -230,7 +224,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.2"
       },
       "signature": {
         "state": "verified",
@@ -247,7 +241,7 @@
       "name": "junit-framework",
       "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
       "url": "https://github.com/junit-team/junit-framework.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:junit-framework@17486fc9e497c5781e90201faa33229f1416623f",
@@ -340,11 +334,7 @@
       "name": "netty",
       "mirror": "~/.cache/in-the-loop/git-mirrors/netty.git",
       "url": "https://github.com/netty/netty.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/netty/",
-        "first": "https://github.com/netty/netty.git"
-      }
+      "how": "held"
     },
     {
       "id": "revision:netty@751a5edc226a9cc40eff7a8a550d42ae0463f75c",
@@ -656,10 +646,71 @@
         "JAVA_VERSION": "1.8.0_512",
         "IMPLEMENTOR": "Eclipse Adoptium"
       }
+    },
+    {
+      "id": "tool:gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "b4e4837b73228444f6437f50349ea873c1d80b92",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+      "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "micronaut-core",
+        "revision": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.2-bin.zip"
+    },
+    {
+      "id": "tool:jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "tree": {
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+        "files": 454,
+        "bytes": 332654293
+      },
+      "release": {
+        "JAVA_VERSION": "17.0.21",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "17.0.21+9"
+      }
+    },
+    {
+      "id": "tool:jdk-24.0.2-12",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+      "tree": {
+        "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+        "files": 369,
+        "bytes": 310934554
+      },
+      "release": {
+        "JAVA_VERSION": "24.0.2",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "24.0.2+12"
+      }
     }
   ],
-  "problems": [
-    "revision 1b087286f8b755a8c9776670d424f693b2e21e4e of commons-codec: the mirror ~/.cache/in-the-loop/git-mirrors/commons-codec.git lacks 144 object(s) of its tree (a partial or shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet is cloned whole by the pin job from the source's `url`)",
-    "revision 7ab7a26bde60a0de8ab8b67a51844247ad321fed of commons-codec: the mirror ~/.cache/in-the-loop/git-mirrors/commons-codec.git lacks 144 object(s) of its tree (a partial or shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet is cloned whole by the pin job from the source's `url`)"
-  ]
+  "problems": []
 }

@@ -1,0 +1,114 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "FF10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "gson-3157: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "gson-3157",
+  "describes": {
+    "batch": "verification-intake-fast-follow-10",
+    "case": "gson-3157",
+    "project": "https://github.com/google/gson.git",
+    "pullRequest": "https://github.com/google/gson/pull/3157",
+    "revisions": {
+      "fix": "7047a257a22cf79eef580538184c0cff6bb6975f",
+      "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "verification-intake-fast-follow-10",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json",
+      "sha256": "14e7e8e040f6ae4fe5b553df8352f5b2a4a26d60c1a0b47ef60b084c17c6d2e9"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "profile": {
+      "repository": "google/gson",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/gson.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "entries": [
+      "revision:gson@3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+      "revision:gson@7047a257a22cf79eef580538184c0cff6bb6975f",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
