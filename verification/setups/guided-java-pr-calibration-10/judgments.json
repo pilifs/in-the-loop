@@ -105,5 +105,13 @@
     "case": "gradle-39630",
     "rely": "may-not",
     "at": "2026-12-03T19:37:04+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Stop at the end of the ladder: Jackson Dataformats Binary #905 is withheld on both sides, with no released input and no nearest release used in its place.",
+    "why": "The second rung's two match jobs (20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c for the fix, ...-226ed3eb for the parent) found neither candidate readable: Central answers HTTP 404 for the sources artifacts of tools.jackson.dataformat:jackson-dataformat-avro 3.4.0 and 3.4.1, so no 3.4 release is published yet. The fix adds the opt-in READ_SINGLE_OBJECT_ENCODING feature, which no earlier release line can hold, so naming an older release would match nothing of the fix, and the parent side's own 3.4.0-SNAPSHOT inputs (jackson-core, jackson-base) are gone too. Using an unmatched release anyway would not be a released input of either revision. No claim of this case may rest on a setup receipt; a domain agent that needs the Apache Avro producer half alone (a BinaryMessageEncoder record made outside Jackson) asks for that task mid-proof with setup.py add. A 3.4.0 release on Central would let the released rung be tried again.",
+    "case": "jackson-dataformats-binary-905",
+    "rely": "may-not",
+    "at": "2026-12-03T19:48:17+00:00"
   }
 ]
