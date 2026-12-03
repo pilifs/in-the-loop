@@ -1,0 +1,791 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "verification-intake-fast-follow-10",
+  "title": "Fast follow: ten merged Java PRs from nine projects, both sides of each pinned and built, the landed tests run",
+  "created": "2026-12-03T09:30:00+00:00",
+  "askedBy": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+  "sources": [
+    {
+      "name": "commons-codec",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      "url": "https://github.com/apache/commons-codec.git"
+    },
+    {
+      "name": "tika",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/tika.git",
+      "url": "https://github.com/apache/tika.git"
+    },
+    {
+      "name": "spring-boot",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+      "url": "https://github.com/spring-projects/spring-boot.git"
+    },
+    {
+      "name": "micronaut-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/micronaut-core.git",
+      "url": "https://github.com/micronaut-projects/micronaut-core.git"
+    },
+    {
+      "name": "junit-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+      "url": "https://github.com/junit-team/junit-framework.git"
+    },
+    {
+      "name": "netty",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/netty.git",
+      "url": "https://github.com/netty/netty.git"
+    },
+    {
+      "name": "caffeine",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+      "url": "https://github.com/ben-manes/caffeine.git"
+    },
+    {
+      "name": "gson",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/gson.git",
+      "url": "https://github.com/google/gson.git"
+    },
+    {
+      "name": "logging-log4j2",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+      "url": "https://github.com/apache/logging-log4j2.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "FF10_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "verification-intake-fast-follow-10"
+    }
+  },
+  "cases": [
+    {
+      "case": "commons-codec-455",
+      "source": "commons-codec",
+      "pullRequest": "https://github.com/apache/commons-codec/pull/455",
+      "revisions": {
+        "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+        "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-codec-455: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json",
+              "sha256": "1f387bc9e43392414ff12de07cdd7f1e187e021b233156a028aac8fef96accdb"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "apache/commons-codec",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json fix verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json parent verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json transplant verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "tika-3473",
+      "source": "tika",
+      "pullRequest": "https://github.com/apache/tika/pull/3473",
+      "revisions": {
+        "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6",
+        "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4"
+      },
+      "template": {
+        "task": "landed-tests",
+        "jarModules": [
+          "tika-core"
+        ]
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "tika-3473: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json",
+              "sha256": "befdb535eb90f86b0cc5c32610af93c1e06f3f240cd9ce97505a86e4346f56ca"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "apache/tika",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json fix verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json parent verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json transplant verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "spring-boot-52368",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52368",
+      "revisions": {
+        "fix": "b4e4837b73228444f6437f50349ea873c1d80b92",
+        "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+      },
+      "template": "landed-tests"
+    },
+    {
+      "case": "micronaut-core-14581",
+      "source": "micronaut-core",
+      "pullRequest": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+      "revisions": {
+        "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+        "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+      },
+      "template": "landed-tests"
+    },
+    {
+      "case": "junit-framework-6322",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6322",
+      "revisions": {
+        "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+        "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+      },
+      "template": "landed-tests"
+    },
+    {
+      "case": "junit-framework-6307",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6307",
+      "revisions": {
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1",
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f"
+      },
+      "template": "landed-tests"
+    },
+    {
+      "case": "netty-17610",
+      "source": "netty",
+      "pullRequest": "https://github.com/netty/netty/pull/17610",
+      "revisions": {
+        "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+        "parent": "45042366d326714decc35516aa458d0da57ec8a3"
+      },
+      "template": "landed-tests"
+    },
+    {
+      "case": "caffeine-2010",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/2010",
+      "revisions": {
+        "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-temurin-26",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-25.0.5-8-LTS",
+        "jdk-temurin-26",
+        "gradle-9.7.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "caffeine-2010: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json",
+              "sha256": "f5a304034c3cb982710d83b1c4aeaa4221b7d72815f4c4255719ed875a6eda02"
+            },
+            "build": "gradle on JDK 26",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "ben-manes/caffeine",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json fix verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json parent verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json transplant verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "gson-3157",
+      "source": "gson",
+      "pullRequest": "https://github.com/google/gson/pull/3157",
+      "revisions": {
+        "fix": "7047a257a22cf79eef580538184c0cff6bb6975f",
+        "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "gson-3157: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json",
+              "sha256": "14e7e8e040f6ae4fe5b553df8352f5b2a4a26d60c1a0b47ef60b084c17c6d2e9"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "google/gson",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json fix verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json parent verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/gson-3157.json transplant verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/tests-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/artifacts-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/tests-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/artifacts-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/gson-3157/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "logging-log4j2-4260",
+      "source": "logging-log4j2",
+      "pullRequest": "https://github.com/apache/logging-log4j2/pull/4260",
+      "revisions": {
+        "fix": "c23805af3a14c5cadd95f71353c6b2c074260261",
+        "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2"
+      },
+      "template": {
+        "task": "landed-tests",
+        "jarModules": [
+          "log4j-api",
+          "log4j-core"
+        ],
+        "tests": [
+          "log4j-api-test:org.apache.logging.log4j.util.java9.StackLocatorJava9IT",
+          "log4j-core-test:org.apache.logging.log4j.core.java9.Java9VariantsIT"
+        ]
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-1.8.0_512",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "logging-log4j2-4260: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "6G",
+            "duration": "45m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json",
+              "sha256": "ebceef82fe734237fb0f0ddcf921e8978e6b3db0f1725987427f919bad2c0f7c"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "apache/logging-log4j2",
+              "settings": [
+                "skip-changelog-validation",
+                "java9-modules"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json fix verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json parent verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/logging-log4j2-4260.json transplant verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-fix.json",
+              "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/artifacts-parent.json",
+              "verification/setups/verification-intake-fast-follow-10/out/logging-log4j2-4260/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-temurin-26",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 26,
+      "as": "downloads/jdk-temurin-26.tar.gz"
+    },
+    {
+      "id": "gradle-9.7.1",
+      "kind": "gradle-distribution",
+      "version": "9.7.1",
+      "wrapperOf": {
+        "source": "caffeine",
+        "revision": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+      },
+      "as": "downloads/gradle-9.7.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    }
+  ]
+}

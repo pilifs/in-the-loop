@@ -25356,6 +25356,22 @@
       "summary": "Record the watcher's stop of the fast-follow-10 setup to wait on its pin job",
       "body": "Cycle 1 of verification-intake-fast-follow-10-setup wrote one request for the ten PRs and queued the pin job; the watcher answered stop (D001) so that the run waits on the job outside a cycle. The pin came back blocked on 35 entries (the commons-codec mirror is partial, among others), which the setup agent takes up in its next cycle.",
       "log_sha256": "b35e6555d46edfd1bcdd5c312fd301323b8e9b8be9174a9aec75f398c6453568"
+    },
+    {
+      "change_id": "xkklnmmpzzpzwplzmptuqkolwvzvoyup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the fast-follow ten's setup: one request, pins first (verification pending)",
+      "body": "The setup phase of llm-dlc/loops/verification-intake-fast-follow-10-brief.md, through /run-setup. One request (verification/setups/verification-intake-fast-follow-10/request.json) names the brief's ten merged pull requests (Commons Codec #455, Tika #3473, Spring Boot #52368, Micronaut Core #14581, JUnit #6322 and #6307, Netty #17610, Caffeine #2010, Gson #3157, Log4j 2 #4260), each with its fix and the fix's first parent as the brief's table gives them, all on the task template landed-tests. Five cases were expanded from mirrors that already hold both pins (Tika keeps its packaged tika-core jar; Log4j 2 keeps log4j-api and log4j-core and names its two landed *IT classes). The other five wait for the pin job, which fetches Spring Boot's and JUnit's pins into their mirrors and clones Netty and Micronaut Core from their own GitHub organisations, which are outside the machine's list and so warned and proposed.\n\nPin job: 20261203-093000-verification-intake-pin-65f803e5 (batch verification-intake-fast-follow-10-pin). Six judgment calls recorded with setup.py judge; the setup page llm-dlc/loops/verification-intake-fast-follow-10-brief-setup.md says what was asked. Checked with setup.py check and expand; nothing built or fetched inline.",
+      "log_sha256": "b35e6555d46edfd1bcdd5c312fd301323b8e9b8be9174a9aec75f398c6453568"
+    },
+    {
+      "change_id": "myzkukmzmkqxksxxmkwmmlwksnknwylq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
+      "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b35e6555d46edfd1bcdd5c312fd301323b8e9b8be9174a9aec75f398c6453568"
     }
   ],
   "logs": {
