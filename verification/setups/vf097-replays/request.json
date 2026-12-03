@@ -1,0 +1,1416 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "vf097-replays",
+  "title": "VF-097's original cases, replayed through the task template with no hand settings",
+  "created": "2026-12-03T00:00:00+00:00",
+  "askedBy": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+  "sources": [
+    {
+      "name": "avro",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git",
+      "url": "https://github.com/apache/avro.git"
+    },
+    {
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git"
+    },
+    {
+      "name": "jackson-databind",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+      "url": "https://github.com/FasterXML/jackson-databind.git"
+    },
+    {
+      "name": "junit-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+      "url": "https://github.com/junit-team/junit-framework.git"
+    },
+    {
+      "name": "kafka",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+      "url": "https://github.com/apache/kafka.git"
+    },
+    {
+      "name": "logging-log4j2",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+      "url": "https://github.com/apache/logging-log4j2.git"
+    },
+    {
+      "name": "lucene",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+      "url": "https://github.com/apache/lucene.git"
+    },
+    {
+      "name": "spring-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+      "url": "https://github.com/spring-projects/spring-framework.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "tools": [
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.8.2",
+      "kind": "gradle-distribution",
+      "version": "9.8.2",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "02ae0d4790499ae81c66020f1fbaa1a5855234c4"
+      },
+      "as": "downloads/gradle-9.8.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.8.2-bin.zip.sha256"
+    },
+    {
+      "id": "gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1"
+      },
+      "as": "downloads/gradle-9.9.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-24.0.2-12",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
+    },
+    {
+      "id": "gradle-9.7.0-rc-1",
+      "kind": "gradle-distribution",
+      "version": "9.7.0-rc-1",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+      },
+      "as": "downloads/gradle-9.7.0-rc-1-bin.zip"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "gradle-9.6.1",
+      "kind": "gradle-distribution",
+      "version": "9.6.1",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "0c64c02c63d70b6addbf14bdf201dc49d85cf200"
+      },
+      "as": "downloads/gradle-9.6.1-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    },
+    {
+      "id": "gradle-9.9.3",
+      "kind": "gradle-distribution",
+      "version": "9.9.3",
+      "wrapperOf": {
+        "source": "kafka",
+        "revision": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+      },
+      "as": "downloads/gradle-9.9.3-bin.zip"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in the three setups these cases come from: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "VF097_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "replays": "VF-097"
+    }
+  },
+  "cases": [
+    {
+      "case": "spring-framework-37593",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37593",
+      "revisions": {
+        "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+        "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "spring-framework-37593: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/spring-framework-37593.json",
+              "sha256": "c3097701d5f5fba3efb0728696e471ad497b6eb538962e00adbc0eea0b30c890"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "spring-projects/spring-framework",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json fix verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json parent verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json transplant verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "spring-framework-37718",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37718",
+      "revisions": {
+        "fix": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+        "parent": "ef3426f033060917e38d519c43dc47f30c036774"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "spring-framework-37718: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/spring-framework-37718.json",
+              "sha256": "317da837c8d038b4fd12051264384d6c90ff7f91da56f0b92f8a42180c060020"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "spring-projects/spring-framework",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json fix verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json parent verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json transplant verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "junit-framework-5852",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/5852",
+      "revisions": {
+        "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-24.0.2-12",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.7.0-rc-1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "junit-framework-5852: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/junit-framework-5852.json",
+              "sha256": "eb3d7001ce9b2a9f4bfa7870d6ba056c319f48c9af598cfea374aaf9ab45dbcd"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "junit-team/junit-framework",
+              "settings": [
+                "no-retries-no-test-selection",
+                "isolated-projects-off"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json fix verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json parent verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json transplant verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jackson-databind-6241",
+      "source": "jackson-databind",
+      "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6241",
+      "revisions": {
+        "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51",
+        "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-databind-6241: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/jackson-databind-6241.json",
+              "sha256": "df66ab44400eda4f3e97528b29bf28e8e0ce6feae80a49b11cfbbe8465a8ba42"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "fasterxml/jackson-databind",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json fix verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json parent verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json transplant verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jackson-core-1636",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1636",
+      "revisions": {
+        "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3",
+        "parent": "a599dc31b38fb1d7764661df2b36459244e96c64"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-core-1636: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/jackson-core-1636.json",
+              "sha256": "ec06923a51c9aafb9a831bbcdcd99491306af93dacb1875bfa4c2e22ff5a37cf"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json fix verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json parent verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json transplant verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "avro-3822",
+      "source": "avro",
+      "pullRequest": "https://github.com/apache/avro/pull/3822",
+      "revisions": {
+        "fix": "326950f40c1172f7564c757b0e51c39883721083",
+        "parent": "87212a6d47247a30dff247d16386d722c56d4390"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "avro-3822: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/avro-3822.json",
+              "sha256": "c20a067c0a746e6dbb19ea6383e097eb29d8f44cd14209c83b697eba510cd3df"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "apache/avro",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json fix verification/setups/vf097-replays/out/avro-3822/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/avro-3822/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json parent verification/setups/vf097-replays/out/avro-3822/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json transplant verification/setups/vf097-replays/out/avro-3822/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "lucene-16382",
+      "source": "lucene",
+      "pullRequest": "https://github.com/apache/lucene/pull/16382",
+      "revisions": {
+        "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.6.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "lucene-16382: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/lucene-16382.json",
+              "sha256": "dbc168663857d061740836f06f295a0b327f3e1d43befd55ff7344669aabe5f2"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "apache/lucene",
+              "settings": [
+                "gradle-properties-generated",
+                "gradle-tmp-in-tree"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json fix verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/lucene-16382/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json parent verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json transplant verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/lucene-16382/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/lucene-16382/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "logging-log4j2-4245",
+      "source": "logging-log4j2",
+      "pullRequest": "https://github.com/apache/logging-log4j2/pull/4245",
+      "revisions": {
+        "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66",
+        "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-1.8.0_512",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "logging-log4j2-4245: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "6G",
+            "duration": "45m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/logging-log4j2-4245.json",
+              "sha256": "ad84903ba2dbe930b6c66c66f36c274c6e20ef5195b3e8be9dcf8696e7be8233"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "apache/logging-log4j2",
+              "settings": [
+                "skip-changelog-validation",
+                "java9-modules"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json fix verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json parent verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json transplant verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jackson-core-1619",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1619",
+      "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-core-1619: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/jackson-core-1619.json",
+              "sha256": "bc693d4a6c349acfff783a0e68c7f72a078ae5b01aba0ee8c928cffdab4446df"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json fix verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json parent verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json transplant verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "kafka-24440",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-17.0.21-9",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.3"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "kafka-24440: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "8G",
+            "duration": "90m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays/cases/kafka-24440.json",
+              "sha256": "f4bb4ef06e5ac1851c6edd7813100fd6150cb68fbc863bb097190aaae096f534"
+            },
+            "build": "gradle on JDK 17",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "apache/kafka",
+              "settings": [
+                "one-test-jvm-two-scalac-threads"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json fix verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json parent verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json transplant verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

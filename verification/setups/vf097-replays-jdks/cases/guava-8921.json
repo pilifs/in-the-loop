@@ -1,0 +1,63 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "guava-8921",
+  "repository": "google/guava",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
+  "revisions": {
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+  },
+  "tool": "maven",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-11.0.33-10",
+      "feature": 11,
+      "version": "11.0.33+10",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-temurin-17.0.10-7",
+      "feature": 17,
+      "version": "17.0.10+7",
+      "archive": "downloads/jdk-temurin-17.0.10-7.tar.gz"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-temurin-27",
+      "feature": 27,
+      "archive": "downloads/jdk-temurin-27.tar.gz"
+    }
+  ],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "mavenFlags": [
+          "-Dsurefire.toolchain.version=17"
+        ]
+      },
+      "reason": "the claims of the intake brief are about ThrowablesTest on JDK 17.0.10+7, and the landing changed no test class: Surefire is told to fork on the 17 toolchain"
+    }
+  ],
+  "viewEnv": "VF097_VIEW",
+  "layout": {
+    "main": "^(guava(?:-testlib)?)/src/(.+)\\.java$",
+    "test": "^(guava-(?:tests|testlib))/test/(.+)\\.java$"
+  },
+  "tests": [
+    "guava-tests:com.google.common.base.ThrowablesTest"
+  ],
+  "maven": "~/.sdkman/candidates/maven/3.10.0"
+}

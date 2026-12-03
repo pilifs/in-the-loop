@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T07:21:17.000Z",
-  "duration_seconds": 69346,
+  "ended": "2026-12-03T07:22:49.422Z",
+  "duration_seconds": 69438,
   "stats": {
-    "turns": 52,
-    "api_calls": 1384,
-    "tool_calls": 1483,
+    "turns": 53,
+    "api_calls": 1393,
+    "tool_calls": 1491,
     "tool_errors": 16,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2812,
-      "output_tokens": 2073944,
-      "cache_read_input_tokens": 435227575,
-      "cache_creation_input_tokens": 5005010
+      "input_tokens": 2832,
+      "output_tokens": 2080160,
+      "cache_read_input_tokens": 437364477,
+      "cache_creation_input_tokens": 5016837
     }
   },
   "tools": {
-    "Bash": 1230,
+    "Bash": 1237,
     "Read": 145,
-    "Write": 58,
+    "Write": 59,
     "Edit": 25,
     "Agent": 14,
     "ToolSearch": 6,
@@ -85,6 +85,7 @@
     "~/.cache/in-the-loop/vf097-lessons/commit-2.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-3.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-4.sh",
+    "~/.cache/in-the-loop/vf097-lessons/commit-5.sh",
     "~/.cache/in-the-loop/vf097-lessons/patch_binding.py",
     "~/.cache/in-the-loop/vf097-lessons/results-draft.md",
     "~/.cache/in-the-loop/vf097-lessons/submit-items-1-2.sh",
@@ -254,24 +255,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T07:21:17.000Z",
-      "turns": 6,
-      "api_calls": 73,
+      "ended": "2026-12-03T07:22:49.422Z",
+      "turns": 7,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 61900,
-        "cache_read_input_tokens": 11340513,
-        "cache_creation_input_tokens": 217021
+        "input_tokens": 170,
+        "output_tokens": 68116,
+        "cache_read_input_tokens": 13477415,
+        "cache_creation_input_tokens": 228848
       },
-      "peak_context_tokens": 232259
+      "peak_context_tokens": 244086
     }
   ],
   "log": {
-    "sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac",
-    "bytes": 40849296,
-    "lines": 14402,
-    "gzip_bytes": 7315589,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac.jsonl.gz"
+    "sha256": "db29b8130705b5a7bcd61fd4d85c959a0a4e29d5f4a8bb23161dd8b52325bb47",
+    "bytes": 40982577,
+    "lines": 14481,
+    "gzip_bytes": 7330239,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/db29b8130705b5a7bcd61fd4d85c959a0a4e29d5f4a8bb23161dd8b52325bb47.jsonl.gz"
   },
   "subagents": [
     {
@@ -911,20 +912,20 @@
       "log_sha256": "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4"
     },
     {
-      "change_id": "twzyvmzxummxupolvwrkpzvlkslnzoku",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac"
-    },
-    {
       "change_id": "skmupmzrqzymxvmnvunvvmtxzynrzsxu",
       "commit_id": null,
       "immutable": false,
       "summary": "Hold admission on free disk, drain the queue, prune lost attempts",
       "body": "VF-097 items 1 and 2: the first section of the brief in-the-loop-vf097-runner-and-setup-lessons, and the last of its four commits. It also holds the pages all four share (ARCHITECTURE.md, jobs/README.md, llm-dlc/operating-notes.md) and the test-cost inventory with the rows of every test the four added.\n\nA free-disk floor in admission. The runner held jobs on a memory floor and admitted them whatever the free disk: one setup wave took free space from 122 to 86 GB in under an hour. Before it admits a job, the runner now measures the free space where jobs write and subtracts what the running jobs have reserved and not yet used (a job's resources.disk, 2 GiB by default); below the floor it defers, and after that until free space is back above the recovery target. The settings are the runner's: disk_floor 64G and disk_recover 96G, this VM's calibration from VF-099, and disk_mode, which is report here: the runner admits as before and logs each admission it would have deferred (verification/.state/disk-admissions.jsonl), and enforce is a person's switch. Each result records the most its attempt held on disk (disk, sampled by jobs/disk.py), which collection keeps, so the reservations can be calibrated from what jobs take.\n\nA lever for committed jobs. pipeline.py had no pause, hold or drain, and stopping an agent left the jobs it had committed. python3 jobs/pipeline.py drain [--reason TEXT] stops the admission of new jobs for the whole repository and lets the running ones finish and be collected; admit is its inverse and nudges the runner. The mark is in the store every workspace shares, says who asked, when and why, and is in view and status with each waiting job's reason; the one that keeps a run's queue starts no runner while it is there.\n\nprune and never-captured failures. prune could not release a failed attempt whose outputs original was missing_input: ten folders stayed for it, seven of them about 15 GB. It now releases such an attempt when its result is committed and a later job of the same work superseded it and settled, and only then; everything else stays pinned as before. prune --dry-run lists each one with its bytes and the rule that releases it.\n\nVerified: jobs/test_disk_admission.py (19 tests in throwaway repositories, with a stand-in for the machine's free disk: a job deferred below the floor and admitted above the recovery target, the report mode's log, outstanding reservations, a result's peak, drain and admit with a job that keeps running) and verification/test_pipeline.py's three new prune tests pass, with llm-dlc/tools/test_queue_keeping.py (11) and the run of the tests of everything the brief changed. test_costs.py lint agrees with the inventory.",
       "log_sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac"
+    },
+    {
+      "change_id": "mrypyvtzlzqtwzntqovymwpqyvloluwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay VF-097's cases through the task template (verification pending)",
+      "body": "The acceptance replays of the brief in-the-loop-vf097-runner-and-setup-lessons, submitted as jobs, and the run's results page with its stopping point (llm-dlc/loops/in-the-loop-vf097-runner-and-setup-lessons-brief-results.md). The four commits before this one hold the code.\n\nTwo setups, each a request whose cases say \"template\": \"landed-tests\" and nothing of what the three Java PR setups of 2026-12-01 set by hand: no rounds, no Gradle home, no argLine, no parent mode, no build flag, no released input, no alias. python3 jobs/setup.py expand wrote their tools, tasks and specs from the mirrors, the build profiles and this machine's JDKs. verification/setups/vf097-replays has ten cases on JDKs the machine holds: Spring Framework #37593 and #37718 (rounds by progress), JUnit #5852 (a kept Gradle home), jackson-databind #6241 (the agent preload), jackson-core #1636 and Avro #3822 (a parent that is build-only by itself), Lucene #16382 and Log4j 2 #4245 (the profiles), jackson-core #1619 (the ladder for a SNAPSHOT parent that has gone) and Kafka #24440 (binding by entries). verification/setups/vf097-replays-jdks has Caffeine #1982 and Guava #8921, whose JDKs (Temurin 26 and 27 by the publisher's index, 17.0.10+7 by its release) are asked for by checksum; they are a batch of their own because a tool nothing can pin blocks a whole pin. Guava's case names the two things only it can know: the exact JDK its claims are about, and the class to run, since its landing changed no test.\n\nJobs: the pin job of each setup, 20261203-000000-vf097-replays-pin-pin-2fa7f020 (batch vf097-replays-pin) and 20261203-000000-vf097-replays-jdks-p-pin-ea4b9035 (batch vf097-replays-jdks-pin), and the replay of items 1 and 2, 20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f: jobs/test_disk_admission.py and the three prune tests of verification/test_pipeline.py on throwaway repositories with a stand-in for the machine's free disk, since this machine has 821 GiB free and its real queue cannot reach the 64 GiB floor. The tasks' jobs follow the pins: lock, tasks, their manifest, the record.\n\nThe results page says what was built for each item with its test, the receipts of the three earlier setups each replay is compared with, what an independent reading of the template found before anything ran, and what waits for the user: https://api.adoptium.net/ is not on the allowed list and the JDK batch's pin asks it under the warn rule (allowing it is the user's; nothing was added), and enforcing the floor is a person's switch. Its stopping point is not reached: no replay has run yet, and VF-097 is updated when their receipts are in.\n\nVerified: setup.py check passes both requests and setup.py expand, run again, changes nothing; the three prune tests the job's second step selects run inline (3 tests, OK). Nothing of the replays themselves is verified yet: that is what the jobs are for.",
+      "log_sha256": "db29b8130705b5a7bcd61fd4d85c959a0a4e29d5f4a8bb23161dd8b52325bb47"
     }
   ],
   "logs": {
@@ -1160,6 +1161,12 @@
       "bytes": 40849296,
       "lines": 14402,
       "gzip_bytes": 7315589,
+      "url": null
+    },
+    "db29b8130705b5a7bcd61fd4d85c959a0a4e29d5f4a8bb23161dd8b52325bb47": {
+      "bytes": 40982577,
+      "lines": 14481,
+      "gzip_bytes": 7330239,
       "url": null
     },
     "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4": {
