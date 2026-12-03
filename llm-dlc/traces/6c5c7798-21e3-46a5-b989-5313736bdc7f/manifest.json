@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T17:19:42.667Z",
-  "duration_seconds": 1554736,
+  "ended": "2026-12-03T17:27:54.198Z",
+  "duration_seconds": 1555227,
   "stats": {
-    "turns": 2613,
-    "api_calls": 10829,
-    "tool_calls": 9377,
+    "turns": 2615,
+    "api_calls": 10838,
+    "tool_calls": 9384,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27112,
-      "output_tokens": 4247610,
-      "cache_read_input_tokens": 3612976842,
-      "cache_creation_input_tokens": 14693263
+      "input_tokens": 27134,
+      "output_tokens": 4251026,
+      "cache_read_input_tokens": 3615025989,
+      "cache_creation_input_tokens": 14701948
     }
   },
   "tools": {
-    "Bash": 8980,
+    "Bash": 8987,
     "SendMessage": 184,
     "Edit": 60,
     "ToolSearch": 32,
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T17:19:42.667Z",
-      "turns": 32,
-      "api_calls": 99,
+      "ended": "2026-12-03T17:27:54.198Z",
+      "turns": 34,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 260,
-        "output_tokens": 35021,
-        "cache_read_input_tokens": 18013782,
-        "cache_creation_input_tokens": 194958
+        "input_tokens": 282,
+        "output_tokens": 38437,
+        "cache_read_input_tokens": 20062929,
+        "cache_creation_input_tokens": 203643
       },
-      "peak_context_tokens": 223559
+      "peak_context_tokens": 232244
     }
   ],
   "log": {
-    "sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450",
-    "bytes": 163394336,
-    "lines": 96860,
-    "gzip_bytes": 25191028,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450.jsonl.gz"
+    "sha256": "94a35cc02c0698244515ffeae45b7115bc84882943d4fed204453be941e34637",
+    "bytes": 163526992,
+    "lines": 96946,
+    "gzip_bytes": 25211606,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/94a35cc02c0698244515ffeae45b7115bc84882943d4fed204453be941e34637.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26247,43 +26247,51 @@
     },
     {
       "change_id": "rmlymrlmonykwwrwrrlpvpwrrrloquks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d075ecd3bb3fdb7041a6b2c870b42cd65dc8834a",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "b354f9d0ac7f2fcab9eabe15f423a684a1c233f8dd6ab34c74b86a028ae80ccf"
     },
     {
       "change_id": "xuqwllxzmwvyuoozvvkwunwtmmywpwtt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "38ac826d76ff79ffc99d1d22f6c0a17f4193fdb2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-90085505: passed: 1 passed step(s) in 9m17s, peak 2.7 GiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4ab2b76e886467dc6341f5390b66f94b7ee9031bfd54a79b3a83c6b7ba1a2bdc"
     },
     {
       "change_id": "rmtlurspssppmtkumlkksolyplrymnou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "03271848b036b753211b69f46e231232211027e4",
+      "immutable": true,
       "summary": "Record the watcher's first stop of the guided Java PR calibration setup",
       "body": "D001: the setup agent wrote its request for all ten cases and ended its turn on the pin job, which fetches every pin from the projects' own repositories (xerial, grpc, gradle among them, not yet on the allowed list). The watcher stopped the run to wait on it; the job passed in 9m17s.",
       "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
     },
     {
       "change_id": "vskkvnosynumlvxnsrlxwpznyozmpqpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b7ddf9a96d31c9bea34a147dbc76f03baeef6e5",
+      "immutable": true,
       "summary": "Ask for the guided Java PR calibration's setup: ten cases pinned (verification pending)",
       "body": "The setup request of llm-dlc/loops/guided-java-pr-calibration-10-brief.md: ten merged PRs from ten projects, both sides by full commit id. Commons CLI #453 is pinned only (the brief wants a documentation-only disposition with no build); the other nine use the landed-tests template, eight of them keeping their runtime closure for the JVM observations the brief names. None of the pins is in a mirror here, so the pin job fetches or clones each, three of them from GitHub organisations outside the machine's list (xerial, grpc, gradle), which are warned and proposed.\n\nPin job 20261203-170600-guided-java-pr-calib-pin-90085505 (batch guided-java-pr-calibration-10-pin). Checked with setup.py check; expand waits for the pins.",
       "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
     },
     {
       "change_id": "psxnnrwswuumwzqtrpkontovxloompnw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4017db63a230cf0f5579d8374000113691cf35c6",
+      "immutable": true,
       "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
       "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
+    },
+    {
+      "change_id": "tryspmxruyqtuttvrpnkzxnskpusxrtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-997de36f: passed: 1 passed step(s) in 1.6s, peak 69.2 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "94a35cc02c0698244515ffeae45b7115bc84882943d4fed204453be941e34637"
     }
   ],
   "logs": {
@@ -32152,6 +32160,12 @@
       "lines": 31081,
       "gzip_bytes": 9587163,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/94a113fd7173677750d7187f7045e8c15d3d92a217b0d44f8157e3ca5466372d.jsonl.gz"
+    },
+    "94a35cc02c0698244515ffeae45b7115bc84882943d4fed204453be941e34637": {
+      "bytes": 163526992,
+      "lines": 96946,
+      "gzip_bytes": 25211606,
+      "url": null
     },
     "9567af002011b9c0661d223b88ddd0110c85c7a97c5e27bb3c1e7830fb18b52d": {
       "bytes": 148084281,

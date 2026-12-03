@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T17:02:04.756Z",
-  "duration_seconds": 1398261,
+  "ended": "2026-12-03T17:26:19.993Z",
+  "duration_seconds": 1399717,
   "stats": {
     "turns": 477,
-    "api_calls": 5187,
-    "tool_calls": 4537,
+    "api_calls": 5200,
+    "tool_calls": 4549,
     "tool_errors": 37,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111883,
-      "output_tokens": 3229006,
-      "cache_read_input_tokens": 1793981909,
-      "cache_creation_input_tokens": 10138237
+      "input_tokens": 111911,
+      "output_tokens": 3234797,
+      "cache_read_input_tokens": 1796419759,
+      "cache_creation_input_tokens": 10150372
     }
   },
   "tools": {
-    "Bash": 4043,
+    "Bash": 4055,
     "SendMessage": 173,
     "Edit": 93,
     "Read": 71,
@@ -376,24 +376,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-03T17:02:04.756Z",
+      "ended": "2026-12-03T17:26:19.993Z",
       "turns": 1,
-      "api_calls": 25,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 15045,
-        "cache_read_input_tokens": 3775151,
-        "cache_creation_input_tokens": 152529
+        "input_tokens": 86,
+        "output_tokens": 20836,
+        "cache_read_input_tokens": 6213001,
+        "cache_creation_input_tokens": 164664
       },
-      "peak_context_tokens": 181310
+      "peak_context_tokens": 193445
     }
   ],
   "log": {
-    "sha256": "714b48ee2fe99f0fd3b2d21614fac35e0051ffb13010deeeb9b393da797d66d9",
-    "bytes": 89186681,
-    "lines": 43320,
-    "gzip_bytes": 14954797,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/714b48ee2fe99f0fd3b2d21614fac35e0051ffb13010deeeb9b393da797d66d9.jsonl.gz"
+    "sha256": "191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1",
+    "bytes": 89319793,
+    "lines": 43405,
+    "gzip_bytes": 14971251,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1.jsonl.gz"
   },
   "subagents": [
     {
@@ -23477,11 +23477,19 @@
     },
     {
       "change_id": "rmlymrlmonykwwrwrrlpvpwrrrloquks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d075ecd3bb3fdb7041a6b2c870b42cd65dc8834a",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "714b48ee2fe99f0fd3b2d21614fac35e0051ffb13010deeeb9b393da797d66d9"
+    },
+    {
+      "change_id": "tryspmxruyqtuttvrpnkzxnskpusxrtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-997de36f: passed: 1 passed step(s) in 1.6s, peak 69.2 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1"
     }
   ],
   "logs": {
@@ -23796,6 +23804,12 @@
       "lines": 9506,
       "gzip_bytes": 4491744,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/18f1ef0f191c7ec0c1d459683668b8a85d6aab9ca4bfff845831f208e32061e5.jsonl.gz"
+    },
+    "191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1": {
+      "bytes": 89319793,
+      "lines": 43405,
+      "gzip_bytes": 14971251,
+      "url": null
     },
     "1960a755365398a4f4accd907d14eb379dddf7e7783d4dbcf62723fe10b75d27": {
       "bytes": 54386842,
