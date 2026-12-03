@@ -79,5 +79,46 @@
     "case": "junit-framework-6307",
     "rely": "may",
     "at": "2026-12-03T09:23:43+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Spring Boot's landed-tests task is given -x :buildSrc:test (the case's template set, id this-case): new operation 97b9de7146fe or cace8dac3e38 as tasks wrote it, job 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8, superseding 6b55a343. Not ready until its receipt says so; J8 (the jars, at builds) stands.",
+    "why": "Readiness e3f6720513d7 was withheld at the consumer stage (undiagnosed) at the fix and at the parent alike: buildSrc/build.gradle says 'jar.dependsOn check' at both pins, so buildSrc's own tests ran first, and offline 52 of their 297 failed (ArchitectureCheckTests and TestFailuresPluginIntegrationTests, which start nested Gradle builds through TestKit); nothing of the case was built. Those tests check the build's own plugins, not the modules the brief reads. Gradle 9.8.1 runs buildSrc as an included build, which -x can name (the spring-boot-t01-t10 setup did the same on Gradle 8, its J20). buildSrc's checkstyle and checkFormat ran and passed offline, so only its tests are left out. The setting holds at both pins and is the project's, not the case's: it belongs in a build profile jobs/profiles/spring-projects/spring-boot.json, which this setup does not write (its brief keeps it out of jobs/); proposed for the domain agent or the profile's owner.",
+    "case": "spring-boot-52368",
+    "rely": "may-not",
+    "at": "2026-12-03T10:15:58+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Micronaut Core runs the landing's two Spock specifications ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec at tests-run in the Gradle project :micronaut-inject-java, and keeps the jars of the projects :micronaut-inject-java, -core-processor, -inject, -aop, -core and -core-reactive; the step first links each folder X to micronaut-X in its own tree (the case's set: prepare), so that the template finds each project's jars. New job 20261203-093000-verification-intake-micronaut-core-14581-b5265a90, superseding 6845ab4f. Not ready until its receipt says so.",
+    "why": "J9 named the modules by their folders, and readiness 80453884ec0a was withheld (undiagnosed) at both pins because Gradle refused the command: 'Cannot locate tasks that match :inject-java:test as project inject-java not found in root project micronaut-parent'. settings.gradle says useStandardizedProjectNames = true at both pins (micronautBuild block), so the project of folder X is :micronaut-X (the build's own scripts say projects.micronautInjectJava, ':micronaut-inject-python'). jobs/case_task.py makes a task's path from a module's name and looks for its jars in the folder of the same name, and no setting separates the two: the links bridge them without touching the build (no settings or build file is changed, and the test reports are found under the real folders). J9's reasons for the level and the jars stand. That the template cannot name a project apart from its folder is a gap in jobs/case_task.py for the domain agent or its owner, not changed here.",
+    "case": "micronaut-core-14581",
+    "rely": "may-not",
+    "supersedes": 9,
+    "at": "2026-12-03T10:15:58+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Caffeine's landed-tests task is given -Plint=false and -x downloadCaffeine (the case's template set). New job 20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db, superseding c71c0146. Not ready until its receipt says so.",
+    "why": "Readiness bc860d0932bb was withheld at the consumer stage (undiagnosed) at both pins: the tasks :caffeine:downloadCaffeine and :jcache:downloadCaffeine failed with UnknownHostException repo1.maven.org, so nothing compiled. gradle/plugins/src/main/kotlin/quality/errorprone.caffeine.gradle.kts registers that task at both pins: it opens https://repo1.maven.org/maven2/.../caffeine-VERSION.jar with a URL of its own, outside Gradle's resolution, so the door never sees it and no round can bring it. The jar goes only on the annotation-processor path for Error Prone. The project's own property lint (ProjectExtensions.kt: isLintEnabled, default true) turns Error Prone off when false, and -x leaves the download out. Error Prone checks code and writes nothing into the classes, so the classes built and the landed CacheProxyTest run are the same as upstream's; the domain agent may not cite an Error Prone or NullAway result from this build. The setting holds at both pins and is the project's: it belongs in jobs/profiles/ben-manes/caffeine.json (not written here, as for Spring Boot). The VF-097 replay caffeine-1982 (readiness d30bd2ea0545, another setup's) is withheld undiagnosed and may be the same download.",
+    "case": "caffeine-2010",
+    "rely": "may-not",
+    "at": "2026-12-03T10:15:58+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Six cases are ready at tests-run by their receipts, and that level is what the brief's setup needs for each: commons-codec-455 (588d6661a380), tika-3473 (d297b983d0ae), junit-framework-6322 (c7aad4d7c9dc), netty-17610 (60357916f68e), gson-3157 (487076c1b3a7), logging-log4j2-4260 (5e62306436a1).",
+    "why": "Each receipt is ready with an offline run that passed, the landed test classes seen to run, both pins built and their jars kept, no warnings and no unlisted source. Readiness is setup only: it gives the domain agent built jars and a passing landed test at each pin; every claim of the brief (the Codec parent counterexample and landed bounded proof, Tika's registry origin, JUnit's descriptor source, Netty's forced history, Gson's live views and its open cost claim, Log4j's selected versioned bytes and the base-runtime run on the pinned JDK 8) is the domain agent's to make on those inputs. Log4j has the JDK 8 and 21 pinned for its base and versioned runtimes.",
+    "rely": "may",
+    "at": "2026-12-03T10:15:59+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Spring Boot's landed-tests task is given -x :buildSrc:test (the case's template set, id this-case): new operation 97b9de7146fe, job 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8, superseding 6b55a343. Not ready until its receipt says so; J8 (the jars, at builds) stands. (J12 said the same but named the operation loosely.)",
+    "why": "Readiness e3f6720513d7 was withheld at the consumer stage (undiagnosed) at the fix and at the parent alike: buildSrc/build.gradle says 'jar.dependsOn check' at both pins, so buildSrc's own tests ran first, and offline 52 of their 297 failed (ArchitectureCheckTests and TestFailuresPluginIntegrationTests, which start nested Gradle builds through TestKit); nothing of the case was built. Those tests check the build's own plugins, not the modules the brief reads. Gradle 9.8.1 runs buildSrc as an included build, which -x can name (the spring-boot-t01-t10 setup did the same on Gradle 8, its J20). buildSrc's checkstyle and checkFormat ran and passed offline, so only its tests are left out. The setting holds at both pins and is the project's, not the case's: it belongs in a build profile jobs/profiles/spring-projects/spring-boot.json, which this setup does not write (its brief keeps it out of jobs/); proposed for the domain agent or the profile's owner.",
+    "case": "spring-boot-52368",
+    "rely": "may-not",
+    "supersedes": 12,
+    "at": "2026-12-03T10:16:11+00:00"
   }
 ]

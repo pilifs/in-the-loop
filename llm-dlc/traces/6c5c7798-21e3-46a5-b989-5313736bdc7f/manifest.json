@@ -25548,6 +25548,22 @@
       "summary": "Record the watcher's fourth stop of the fast-follow-10 setup",
       "body": "D004: the three withheld cases were resubmitted with a setting each; the watcher stopped the run to wait on them. Caffeine #2010 and Spring Boot #52368 came back ready; Micronaut Core #14581's resolution ran out of memory, was resubmitted with a 16G cap, and then ran no test (its two Groovy specs selected nothing), which the setup agent takes up next.",
       "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
+    },
+    {
+      "change_id": "szknpzmtmqwpvxxulqxprwnzmxvsulkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask again for the fast-follow ten's three withheld tasks and record the six ready (verification pending)",
+      "body": "The nine landed-tests tasks of the setup request verification/setups/verification-intake-fast-follow-10/request.json came back: commons-codec-455, tika-3473, junit-framework-6322, netty-17610, gson-3157 and logging-log4j2-4260 are ready at tests-run by their receipts (588d6661a380, d297b983d0ae, c7aad4d7c9dc, 60357916f68e, 487076c1b3a7, 5e62306436a1), each with an offline run that passed, landed tests seen to run, and no warning. Three were withheld at the consumer stage (undiagnosed); the offline logs say why, and each case is asked again with one setting of its own (the template's set, with why): spring-boot-52368 leaves out buildSrc's TestKit tests (-x :buildSrc:test), which 'jar.dependsOn check' ran first and which fail offline; micronaut-core-14581 names its Gradle projects as useStandardizedProjectNames makes them (:micronaut-X) and links each folder X to micronaut-X in the step's tree so the template finds the jars; caffeine-2010 turns Error Prone off with the project's own -Plint=false and leaves out downloadCaffeine, which fetches a jar from repo1.maven.org outside Gradle's resolution.\n\nNothing pinned changed (expand asks for tasks, not a pin). New jobs: spring-boot-52368 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8 (operation 97b9de7146fe), micronaut-core-14581 20261203-093000-verification-intake-micronaut-core-14581-b5265a90 (cace8dac3e38), caffeine-2010 20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db (24eb54c71d47), each superseding the withheld one; batch verification-intake-fast-follow-10. Judgment calls J12-J16 (J13 replaces J9, J16 replaces J12), and setup.py record wrote the setup record into llm-dlc/loops/verification-intake-fast-follow-10-brief-setup.md (6 ready, 3 not resolved yet). Verified with setup.py check, expand and tasks; the causes were read in the resolutions' offline logs and in the pins' build files from the local mirrors.",
+      "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
+    },
+    {
+      "change_id": "symtvoqozzxusolzwrklsynoqluksvvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
+      "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
     }
   ],
   "logs": {
