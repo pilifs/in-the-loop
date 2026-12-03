@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-154444-resolve-470f5f21582e-tika-3543-build-the",
+  "title": "Resolve readiness 470f5f21582e: tika-3543: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2"
+    ],
+    "paths": [
+      "verification/readiness/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "tika-3543",
+  "submitted": {
+    "at": "2026-12-03T15:44:44+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-run-lessons-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "840443caeb7f49f1d7c3fb7b404bb558eac33ec0"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json --receipt verification/readiness/receipts/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

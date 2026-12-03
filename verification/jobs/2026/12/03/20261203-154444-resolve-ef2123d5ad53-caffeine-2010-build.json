@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-154444-resolve-ef2123d5ad53-caffeine-2010-build",
+  "title": "Resolve readiness ef2123d5ad53: caffeine-2010: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677"
+    ],
+    "paths": [
+      "verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "caffeine-2010",
+  "submitted": {
+    "at": "2026-12-03T15:44:44+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-run-lessons-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "840443caeb7f49f1d7c3fb7b404bb558eac33ec0"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json --receipt verification/readiness/receipts/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in the setups these cases come from (java-pr-intake-2026-11-30 and verification-intake-fast-follow-10): each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution and prepared file as a pinned input in the view."
+  },
+  "view": {
+    "env": "RLR_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "tika-3543: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "tika-3543",
+  "describes": {
+    "batch": "run-lessons-replays",
+    "case": "tika-3543",
+    "project": "https://github.com/apache/tika.git",
+    "pullRequest": "https://github.com/apache/tika/pull/3543",
+    "revisions": {
+      "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
+      "parent": "339693b6cf22ddcc868294d0f597b946c967b67c"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "replays": "in-the-loop-run-lessons-fast-follow",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/run-lessons-replays/cases/tika-3543.json",
+      "sha256": "22d3ee1caeed73f8f6fe2a048c7f70fff27c56d199d64353bfe3ca3e283b1f67"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "apache/tika",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/tika.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/run-lessons-replays/input-lock.json",
+    "entries": [
+      "revision:tika@339693b6cf22ddcc868294d0f597b946c967b67c",
+      "revision:tika@5992a150a7fe4f7ee7c04420c70fa4d379095799",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 7200,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  }
+}
