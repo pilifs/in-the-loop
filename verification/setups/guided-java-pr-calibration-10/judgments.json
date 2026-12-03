@@ -80,5 +80,30 @@
     "case": "gradle-39630",
     "rely": "may",
     "at": "2026-12-03T18:51:44+00:00"
+  },
+  {
+    "by": "python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
+    "what": "jackson-dataformats-binary-905 is set up from released inputs (tools.jackson.dataformat:jackson-dataformat-avro:3.4.0, tools.jackson.dataformat:jackson-dataformat-avro:3.4.1; the parent side against tools.jackson.dataformat:jackson-dataformat-avro:3.4.0, tools.jackson.dataformat:jackson-dataformat-avro:3.4.1): a release whose sources hold the pin's changed files is a released input, and is not a build of the revision",
+    "why": "tools.jackson:jackson-base:3.4.0-SNAPSHOT is gone, and the exact-sources build was withheld as well (undiagnosed): the second step of the ladder, under the user's standing decision of 2026-11-26: a pin whose build cannot be configured from public sources is set up from released inputs",
+    "case": "jackson-dataformats-binary-905",
+    "rely": "may-not",
+    "at": "2026-12-03T19:36:14+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Build gRPC Java with the one line of settings.gradle that puts com.android.tools:r8:8.1.44 on the settings class path deleted (profile setting drop-r8-settings-classpath, a prepare step), and stop asking https://storage.googleapis.com/r8-releases/raw/",
+    "why": "Readiness 36f0613541f7 was withheld at the fetch stage as unverifiable: r8-8.1.44.pom is in that repository with no .sha1 beside it, so nothing vouches for it, and no other repository the request names has the artifact (afaf376f17a0, absent). The line only replaces AGP 7.4's D8/R8 for the Android projects, which -PskipAndroid=true (J3) already leaves out; dropping it removes the need for the unverified file rather than fetching it. Condition: at both pins the built tree differs from the pinned settings.gradle by that line, so no claim may rest on this build about the Android modules, D8/R8, or the settings class path; the module RetriableStream lives in (grpc-core) and its tests are untouched.",
+    "case": "grpc-java-13083",
+    "rely": "may-not",
+    "supersedes": 9,
+    "at": "2026-12-03T19:37:04+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Stop Gradle #39630's setup at the withheld receipt 476504afab56 and report it; try no narrower task",
+    "why": "Both tasks the brief names (:architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi) compare against a baseline distribution, gradle:gradle:9.9.0-20261024023353 (released-versions.json's latest nightly), which build-logic/binary-compatibility resolves from an Ivy repository at https://services.gradle.org/distributions-snapshots/. The door redirects Maven repositories only (jobs/README.md: an Ivy repository is not redirected), so the fetch run asked for a Maven POM nobody has (absent at every source), and no profile setting can change that without a change to jobs/ code. A narrower task would not exercise the brief's two tasks; the brief allows a normalization fixture at fixture level, which a domain agent can ask for mid-proof (setup.py add). Nothing about these two tasks may be claimed from this setup.",
+    "case": "gradle-39630",
+    "rely": "may-not",
+    "at": "2026-12-03T19:37:04+00:00"
   }
 ]

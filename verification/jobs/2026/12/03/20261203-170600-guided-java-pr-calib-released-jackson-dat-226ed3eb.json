@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-released-jackson-dat-226ed3eb",
+  "title": "Match released inputs for jackson-dataformats-binary-905-parent-release of the setup guided-java-pr-calibration-10",
+  "description": "A released-input job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "jackson-dataformats-binary-905-parent-release",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-pin",
+    "row": "released-jackson-dataformats-binary-905-parent-release",
+    "work": "226ed3eb10b46a4873a8c68c813107a0816c2eb8f5628a0e44e6131c88f336d6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-pin-fb3acfe2"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/guided-java-pr-calibration-10/request.json --case jackson-dataformats-binary-905-parent-release --run --out verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905-parent-release.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253"
+    }
+  ],
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905-parent-release.json"
+  ]
+}
