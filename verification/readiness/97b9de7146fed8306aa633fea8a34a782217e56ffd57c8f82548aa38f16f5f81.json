@@ -1,0 +1,115 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "FF10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "spring-boot-52368: build the jars, at the fix and at the parent (the task template)",
+  "consumer": "spring-boot-52368",
+  "describes": {
+    "batch": "verification-intake-fast-follow-10",
+    "case": "spring-boot-52368",
+    "project": "https://github.com/spring-projects/spring-boot.git",
+    "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52368",
+    "revisions": {
+      "fix": "b4e4837b73228444f6437f50349ea873c1d80b92",
+      "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "verification-intake-fast-follow-10",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json",
+      "sha256": "8155c2c5011d2e580a183167fb3e8672fa71ef74f0e974ed038789e70f8fb4cc"
+    },
+    "build": "gradle on JDK 25",
+    "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "profile": {
+      "repository": "spring-projects/spring-boot",
+      "settings": [
+        "this-case"
+      ]
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.8.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+      "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "entries": [
+      "revision:spring-boot@215ec656c80b8d24852b9b9489226d2bc205b0f3",
+      "revision:spring-boot@b4e4837b73228444f6437f50349ea873c1d80b92",
+      "tool:gradle-9.8.1",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

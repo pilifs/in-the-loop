@@ -1,0 +1,131 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "FF10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "caffeine-2010: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "caffeine-2010",
+  "describes": {
+    "batch": "verification-intake-fast-follow-10",
+    "case": "caffeine-2010",
+    "project": "https://github.com/ben-manes/caffeine.git",
+    "pullRequest": "https://github.com/ben-manes/caffeine/pull/2010",
+    "revisions": {
+      "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+      "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-temurin-26",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "verification-intake-fast-follow-10",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json",
+      "sha256": "01fcdd4d03adf5825aaa4c7e57f3ca5b0b0e346b3fda358a8e68615f252e92af"
+    },
+    "build": "gradle on JDK 26",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "profile": {
+      "repository": "ben-manes/caffeine",
+      "settings": [
+        "this-case"
+      ]
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/jdk-temurin-26.tar.gz",
+      "url": "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.2.1%2B1/OpenJDK26U-jdk_x64_linux_hotspot_26.0.2.1_1.tar.gz",
+      "sha256": "451c12e68747bcfa2fb5a2c16b00483fedb9fa6d77bc962d30957f76ac17044d"
+    },
+    {
+      "path": "downloads/gradle-9.7.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+      "sha256": "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "entries": [
+      "revision:caffeine@b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+      "revision:caffeine@e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+      "tool:gradle-9.7.1",
+      "tool:jdk-11.0.33-10",
+      "tool:jdk-25.0.5-8-LTS",
+      "tool:jdk-temurin-26"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

@@ -17,18 +17,63 @@
       "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
     }
   ],
-  "settings": [],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "prepare": [
+          [
+            "ln",
+            "-sfn",
+            "inject-java",
+            "micronaut-inject-java"
+          ],
+          [
+            "ln",
+            "-sfn",
+            "core-processor",
+            "micronaut-core-processor"
+          ],
+          [
+            "ln",
+            "-sfn",
+            "inject",
+            "micronaut-inject"
+          ],
+          [
+            "ln",
+            "-sfn",
+            "aop",
+            "micronaut-aop"
+          ],
+          [
+            "ln",
+            "-sfn",
+            "core",
+            "micronaut-core"
+          ],
+          [
+            "ln",
+            "-sfn",
+            "core-reactive",
+            "micronaut-core-reactive"
+          ]
+        ]
+      },
+      "reason": "settings.gradle says `useStandardizedProjectNames = true` at both pins, so the Gradle project of folder X is :micronaut-X, and ':inject-java:test' was refused ('project inject-java not found', readiness 80453884ec0a). The template makes a task's path from the module's name and looks for its jars in the folder of that name, so the tests and jarModules name the Gradle projects and each micronaut-X is a link to the folder X, made in the step's own tree before the build: the build itself is unchanged."
+    }
+  ],
   "viewEnv": "FF10_VIEW",
   "tests": [
-    "inject-java:io.micronaut.inject.configuration.ConfigurationMetadataSpec",
-    "inject-java:io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec"
+    "micronaut-inject-java:io.micronaut.inject.configuration.ConfigurationMetadataSpec",
+    "micronaut-inject-java:io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec"
   ],
   "jarModules": [
-    "inject-java",
-    "core-processor",
-    "inject",
-    "aop",
-    "core",
-    "core-reactive"
+    "micronaut-inject-java",
+    "micronaut-core-processor",
+    "micronaut-inject",
+    "micronaut-aop",
+    "micronaut-core",
+    "micronaut-core-reactive"
   ]
 }

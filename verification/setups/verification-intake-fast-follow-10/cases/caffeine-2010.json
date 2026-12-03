@@ -28,6 +28,18 @@
       "archive": "downloads/jdk-temurin-26.tar.gz"
     }
   ],
-  "settings": [],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "gradleFlags": [
+          "-Plint=false",
+          "-x",
+          "downloadCaffeine"
+        ]
+      },
+      "reason": "gradle/plugins/src/main/kotlin/quality/errorprone.caffeine.gradle.kts registers downloadCaffeine at both pins, which reads the released Caffeine jar for Error Prone straight from https://repo1.maven.org with a URL of its own, not through Gradle's resolution, so the door never sees it and offline it fails (UnknownHostException, readiness bc860d0932bb). The project's own switch lint=false (ProjectExtensions.kt) turns Error Prone off, the one user of that jar, and -x downloadCaffeine leaves the download out. Error Prone is a static check on the compiler; the classes compiled and the tests run are the same."
+    }
+  ],
   "viewEnv": "FF10_VIEW"
 }
