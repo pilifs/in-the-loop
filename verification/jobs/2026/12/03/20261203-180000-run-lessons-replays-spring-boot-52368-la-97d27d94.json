@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-180000-run-lessons-replays-spring-boot-52368-la-97d27d94",
+  "title": "spring-boot-52368: landed-tests on the prepared inputs",
+  "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7bcaf9135cdc80da572598529dbfc6002d184701adfc5da7969657b7e1c2f84f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "run-lessons-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "spring-boot-52368",
+  "batch": {
+    "id": "run-lessons-replays",
+    "row": "spring-boot-52368-landed-tests",
+    "work": "97d27d949031543590469484e69a7dcfe17b61a935b2987b1600a6f873a0e949"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+    "at": "2026-12-03T18:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7bcaf9135cdc80da572598529dbfc6002d184701adfc5da7969657b7e1c2f84f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json fix verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json parent verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/spring-boot-52368.json transplant verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-fix.json",
+    "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/artifacts-fix.json",
+    "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-parent.json",
+    "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/artifacts-parent.json",
+    "verification/setups/run-lessons-replays/out/spring-boot-52368/landed-tests/tests-transplant.json"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677",
+  "title": "caffeine-2010: landed-tests on the prepared inputs",
+  "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "run-lessons-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "caffeine-2010",
+  "batch": {
+    "id": "run-lessons-replays",
+    "row": "caffeine-2010-landed-tests",
+    "work": "c37bd677345f68551a68c3e65f830552a26dec2456283a83191b750b46612e4d"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+    "at": "2026-12-03T18:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json fix verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json parent verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json transplant verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+    "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+    "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+    "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+    "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json"
+  ]
+}

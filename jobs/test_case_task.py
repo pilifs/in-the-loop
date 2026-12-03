@@ -7,6 +7,7 @@ own JDK for the agent that preloads Byte Buddy's, with a made-up `byte-buddy-age
 
     python3 jobs/test_case_task.py
 """
+import hashlib
 import json
 import os
 import re
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -65,12 +67,27 @@ sys.exit(1 if any("FAILS" in p.read_text() for p in Path("src/main/java").rglob(
 # A stand-in for Gradle, as the launcher of a made-up distribution: it "runs" each class of --tests the way the
 # Maven stand-in does, packs the jar when :jar is asked for, and ends in failure when a test failed, as Gradle does.
 GRADLE = r'''#!/usr/bin/env python3
-import json, os, sys, zipfile
+import hashlib, json, os, re, sys, urllib.request, zipfile
 from pathlib import Path
 args = sys.argv[1:]
 home = Path(os.environ["GRADLE_USER_HOME"])
+# What the build's own JVM does with the agent it was started with: a task of the build opens each address the
+# agent stands for, and is answered from loopback. (The real agent is shown on a JVM in a test of its own.)
+fetched, given = {}, re.search(r"-javaagent:\S+/itl-prepared\.jar=(\S+)", os.environ.get("JDK_JAVA_OPTIONS") or "")
+for line in Path(given.group(1)).read_text().splitlines() if given else []:
+    address, where = line.split("\t")
+    if address != "log":
+        fetched[address] = hashlib.sha256(urllib.request.urlopen(where).read()).hexdigest()
+if any(a.endswith(":itlRuntimeClasspath") for a in args) and not os.environ.get("STANDIN_NO_RUNTIME"):
+    Path("core/build/libs").mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile("core/build/libs/core-1.0.jar", "w") as jar:
+        jar.writestr(zipfile.ZipInfo("g/Core.class", (2026, 12, 3, 0, 0, 0)), b"the sibling's class")
+    (home / "dep-2.0.jar").write_bytes(b"a dependency")
+    out = Path(os.environ["ITL_RUNTIME_OUT"])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "_.txt").write_text(f"project\t:core\t{Path('core/build/libs/core-1.0.jar').resolve()}\nmodule\tg.dep:dep:2.0\t{home / 'dep-2.0.jar'}\n")
 with open(os.environ["STANDIN_LOG"], "a") as log:
-    log.write(json.dumps({"args": args, "cwd": os.getcwd(), "home": str(home), "homeSeenBefore": (home / "seen").is_file(), "launcher": sys.argv[0],
+    log.write(json.dumps({"args": args, "cwd": os.getcwd(), "home": str(home), "homeSeenBefore": (home / "seen").is_file(), "launcher": sys.argv[0], "fetched": fetched,
                           "jdks": sorted(k for k in os.environ if k.startswith("JDK") and k[3:].isdigit() or k.startswith("JAVA") and k.endswith("_HOME") and k != "JAVA_HOME")}) + "\n")
 (home / "seen").write_text("a lookup\n")
 failed = False
@@ -83,7 +100,7 @@ for name in [args[i + 1] for i, a in enumerate(args) if a == "--tests"]:
         failed = failed or bool(failing)
         Path(f"build/test-results/test/TEST-{name}.xml").write_text(
             f'<testsuite tests="{count}" failures="{1 if failing else 0}" errors="0" skipped="0">' + f'<testcase classname="{name}" name="t">{failing}</testcase>' * count + "</testsuite>")
-if ":jar" in args:      # with --continue a task that failed does not stop the others
+if any(a.endswith(":jar") for a in args):      # with --continue a task that failed does not stop the others
     Path("build/libs").mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile("build/libs/app-1.0.jar", "w") as jar:
         jar.writestr(zipfile.ZipInfo("g/A.class", (2026, 12, 3, 0, 0, 0)), Path("src/main/java/g/A.java").read_bytes())
@@ -129,6 +146,12 @@ class TheDecisions(unittest.TestCase):
         self.assertEqual([case_task.test_class(f) for f in case_task.landed(changed, set(changed))], [("guava-tests", "com.google.common.base.ThrowablesTest")])
         case_task.use_layout(None)
         self.assertEqual(case_task.modules_of(["m/src/main/java/g/A.java"]), (["m"], ["g/A"]))
+        # A module the landing changed by a packed resource alone is a changed module for the jars a step keeps and
+        # the runtime scopes it records (Tika #3543: tika-core, by its MIME registry), and no production class.
+        tika = ["CHANGES.txt", "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml", "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java",
+                "tika-parsers/m/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java", "x/src/test/resources/fixture.zip"]
+        self.assertEqual(case_task.modules_of(tika), (["tika-parsers/m/tika-parser-pkg-module"], ["org/apache/tika/parser/pkg/ZipParser"]))
+        self.assertEqual(case_task.modules_of(tika, resources=True), (["tika-core", "tika-parsers/m/tika-parser-pkg-module"], ["org/apache/tika/parser/pkg/ZipParser"]))
 
     def test_the_parent_side_is_build_only_by_itself_where_it_has_no_landed_class_or_its_copies_run_nothing(self):
         """VF-097 item 10: jackson-core #1636 and Avro #3822 were given CASE_PARENT_TESTS=none by hand."""
@@ -170,6 +193,87 @@ class TheDecisions(unittest.TestCase):
             self.assertEqual(said, [{"id": "skip", "applied": True}, {"id": "java9", "applied": True},
                                     {"id": "later", "applied": False, "why": "the tree has no log4j-core-java9/pom.xml"},
                                     {"id": "generated", "applied": False, "why": "the tree has log4j-api-java9"}])
+
+    def test_a_setting_that_is_a_prepared_files_alternative_applies_only_to_a_step_without_the_file(self):
+        """VF-097 item 15: leaving Caffeine's download out stays a recorded alternative to answering it."""
+        skip = {"id": "skip", "set": {"gradleFlags": ["-x", "download"]}, "when": {"withoutPrepared": ["the-jar"]}}
+        tree = Path(tempfile.mkdtemp(prefix="case-task-test-"))
+        self.addCleanup(shutil.rmtree, tree, True)
+        self.assertEqual(case_task.settled([skip], tree, {"the-jar"}), ({}, [{"id": "skip", "applied": False, "why": "the step is given the prepared file the-jar, and this is its alternative"}]))
+        self.assertEqual(case_task.settled([skip], tree), ({"gradleFlags": ["-x", "download"]}, [{"id": "skip", "applied": True}]))
+
+    def test_a_projects_test_classes_need_not_be_java_files_named_as_surefire_takes_them(self):
+        """Micronaut Core #14581's landed regression was two Spock specifications, which a pattern over Java files
+        named *Test does not see: its setup named them by hand (fast-follow-10 J9)."""
+        spec = "inject-java/src/test/groovy/io/m/ConfigurationMetadataSpec.groovy"
+        self.assertIsNone(case_task.test_class(spec))
+        case_task.use_layout({"main": r"^(?:(.*)/)?src/main/java/(.+)\.java$", "test": r"^(?:(.*)/)?src/test/(?:java|groovy)/(.+)\.(?:java|groovy)$",
+                              "names": r"^(Test\w*|\w*Tests?|\w*TestCase|\w*Spec)$"})
+        self.addCleanup(case_task.use_layout, None)
+        self.assertEqual(case_task.test_class(spec), ("inject-java", "io.m.ConfigurationMetadataSpec"))
+        self.assertEqual(case_task.test_class("core/src/test/java/io/m/ATest.java"), ("core", "io.m.ATest"))
+        self.assertIsNone(case_task.test_class("core/src/test/groovy/io/m/Helper.groovy"))
+        self.assertEqual(case_task.modules_of(["core-processor/src/main/java/io/m/Builder.java", spec]), (["core-processor"], ["io/m/Builder"]))
+        # An abstract specification is run through its concrete subclasses, found among the files of its own kind.
+        tree = Path(tempfile.mkdtemp(prefix="case-task-test-"))
+        self.addCleanup(shutil.rmtree, tree, True)
+        for name, text in (("AbstractSpec", "abstract class AbstractSpec extends Specification {}"), ("RealSpec", "class RealSpec extends AbstractSpec {}")):
+            (tree / "m/src/test/groovy/g").mkdir(parents=True, exist_ok=True)
+            (tree / f"m/src/test/groovy/g/{name}.groovy").write_text(text)
+        self.assertEqual(case_task.plan(tree, ["m/src/test/groovy/g/AbstractSpec.groovy"]), ([("m", "g.RealSpec")], []))
+        case_task.use_layout(None)
+        self.assertIsNone(case_task.test_class(spec))
+
+    def test_a_gradle_project_is_named_as_its_builds_profile_says_and_as_its_folder_otherwise(self):
+        """Micronaut Core: `useStandardizedProjectNames`, so ':inject-java:test' was refused (fast-follow-10 J13)."""
+        named = {"name": "micronaut-{folder}", "plainPrefixes": ["test-", "benchmarks"]}
+        self.assertEqual([case_task.gradle_project(m, named) for m in ("inject-java", "test-suite", "benchmarks", ".")], [":micronaut-inject-java", ":test-suite", ":benchmarks", ""])
+        self.assertEqual((case_task.gradle_project("module/spring-boot-r2dbc"), case_task.gradle_project("core", "x-{folder}")), (":module:spring-boot-r2dbc", ":x-core"))
+
+    def test_a_modules_runtime_scope_is_read_as_siblings_modules_and_files_each_with_its_digest(self):
+        """A caller's class path was written by hand and left out a jar the bundle held (Tika #3543), or lacked the
+        sibling module's jar (Caffeine #2010): the build's own resolved scope names both."""
+        work = Path(tempfile.mkdtemp(prefix="case-task-test-"))
+        self.addCleanup(shutil.rmtree, work, True)
+        m2, tree, keep = work / "m2", work / "tree", work / "keep"
+        for path, data in ((m2 / "org/x/dep/2.0/dep-2.0.jar", b"a dependency"), (tree / "core/target/core-1.0.jar", b"the sibling's jar"), (work / "odd/loose.jar", b"a file")):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+        keep.mkdir()
+        listed = work / "classpath.txt"
+        listed.write_text(os.pathsep.join(str(p) for p in (m2 / "org/x/dep/2.0/dep-2.0.jar", tree / "core/target/core-1.0.jar", work / "odd/loose.jar", tree / "api/target/classes")) + "\n")
+        lines = case_task.maven_runtime(listed, tree, [m2])
+        self.assertEqual([(kind, name) for kind, name, _ in lines], [("module", "org.x:dep:2.0"), ("project", "core"), ("file", ""), ("project", "api")])
+        rows = case_task.runtime_rows(lines, keep)
+        sha = lambda data: hashlib.sha256(data).hexdigest()      # noqa: E731
+        self.assertEqual(rows[:3], [{"kind": "module", "coordinates": "org.x:dep:2.0", "file": "dep-2.0.jar", "sha256": sha(b"a dependency")},
+                                    {"kind": "project", "project": "core", "jar": "core-1.0.jar", "sha256": sha(b"the sibling's jar")},
+                                    {"kind": "file", "file": "loose.jar", "sha256": sha(b"a file")}])
+        self.assertEqual((rows[3], sorted(p.name for p in keep.iterdir())), ({"kind": "project", "project": "api", "path": "classes", "unpacked": True}, ["core-1.0.jar"]))
+        written = work / "_core.txt"
+        written.write_text(f"project\t:core\t{tree / 'core/target/core-1.0.jar'}\nmodule\torg.x:dep:2.0\t{m2 / 'org/x/dep/2.0/dep-2.0.jar'}\n")
+        self.assertEqual([(kind, name) for kind, name, _ in case_task.gradle_runtime(written)], [("project", ":core"), ("module", "org.x:dep:2.0")])
+
+    def test_a_spec_that_is_not_the_one_its_operation_describes_is_told_by_its_digest(self):
+        """Micronaut Core #14581's resolution ran a spec of folder names under the key of one of project names, and
+        its receipt named a digest nothing had compared (fast-follow-10 J19, J20)."""
+        work = Path(tempfile.mkdtemp(prefix="case-task-test-"))
+        self.addCleanup(shutil.rmtree, work, True)
+        spec = {"schema": case_task.SPEC, "case": "m-1", "settings": []}
+        digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+        (work / "verification/readiness").mkdir(parents=True)
+        key = "ab" * 32
+        (work / f"verification/readiness/{key}.json").write_text(json.dumps({"describes": {"spec": {"path": "cases/m-1.json", "sha256": digest}}}))
+        here = os.getcwd()
+        self.addCleanup(os.chdir, here)
+        os.chdir(work)
+        with unittest.mock.patch.dict(os.environ, {"ITL_READINESS_KEY": key}):
+            self.assertIsNone(case_task.another_spec("cases/m-1.json", spec))
+            said = case_task.another_spec("cases/m-1.json", {**spec, "settings": [{"id": "changed-since"}]})
+            self.assertRegex(said, r"the spec at cases/m-1.json \([0-9a-f]{12}\) is not the one the operation abababababab describes \(" + digest[:12])
+            self.assertIsNone(case_task.another_spec("cases/another.json", {**spec, "case": "other"}))      # not the file the operation names: nothing is claimed
+        with unittest.mock.patch.dict(os.environ, {"ITL_READINESS_KEY": ""}):
+            self.assertIsNone(case_task.another_spec("cases/m-1.json", {**spec, "settings": [1]}))
 
     def test_a_jdk_is_offered_to_maven_as_the_version_it_is_and_as_another_only_by_an_alias_of_the_spec(self):
         """VF-097 item 13: a setup's toolchains.xml offered Temurin 25 as the 27 Guava's build selects."""
@@ -465,6 +569,100 @@ class AStep(unittest.TestCase):
         self.assertEqual((said["jvms"], [a["jar"] for a in said["agents"]], len(said["agents"][0]["sha256"])), (2, ["byte-buddy-agent-1.15.10.jar"], 64))
         # A JVM whose class path holds no such agent is started as it would have been, and says nothing.
         self.assertEqual((start("-cp", str(self.dir / "main.jar"), "Main"), case_task.preloads(log)["jvms"]), ("not installed", 2))
+
+    @cost("tool")
+    def test_a_builds_own_download_is_answered_on_loopback_with_the_prepared_file_by_an_agent_of_its_jvm(self):
+        """VF-097 item 15: Caffeine's downloadCaffeine opens Maven Central with URI.toURL().openStream(), outside
+        dependency resolution; behind a door it failed with an unknown host, and its setup left the task out."""
+        java = Path(os.path.expanduser(self.jdk["path"]))
+        view, root, work = self.dir / "view", self.dir / "tree", self.dir / "stepwork"
+        (view / "downloads/prepared/lib/1.0").mkdir(parents=True)
+        root.mkdir()
+        work.mkdir()
+        (view / "downloads/prepared/lib/1.0/lib-1.0.jar").write_bytes(b"the released jar, pinned by its checksum")
+        address = "https://repo1.example.invalid/maven2/g/lib/1.0/lib-1.0.jar"
+        rows = [{"id": "lib", "tool": "prepared-lib-1.0", "opens": address, "path": "downloads/prepared/lib/1.0/lib-1.0.jar", "sides": ["fix"], "serve": True, "at": ["build/held/lib-1.0.jar"]}]
+        env = {}
+        said, server, asked = case_task.lay_prepared(rows, view, root, java, self.scratch, work, env)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        digest = hashlib.sha256(b"the released jar, pinned by its checksum").hexdigest()
+        self.assertEqual(said, [{"id": "lib", "opens": address, "from": None, "sha256": digest, "bytes": 40, "laidAt": ["build/held/lib-1.0.jar"]}])
+        self.assertEqual((root / "build/held/lib-1.0.jar").read_bytes(), b"the released jar, pinned by its checksum")
+        self.assertRegex(env["JDK_JAVA_OPTIONS"], r"^-javaagent:\S+/itl-prepared/itl-prepared\.jar=\S+/prepared\.map$")
+        # The task as Caffeine's build has it: an address of its own, opened from the build's JVM.
+        (self.dir / "Download.java").write_text(
+            "import java.net.URI; import java.nio.file.*; public class Download { public static void main(String[] a) throws Exception { "
+            "try (java.io.InputStream in = URI.create(a[0]).toURL().openStream()) { Files.copy(in, Paths.get(a[1]), StandardCopyOption.REPLACE_EXISTING); } "
+            "System.out.println(\"copied\"); } }\n")
+        subprocess.run([java / "bin/javac", "-d", self.dir / "dl", self.dir / "Download.java"], check=True, capture_output=True)
+
+        def download(url, **more):
+            return subprocess.run([java / "bin/java", "-cp", self.dir / "dl", "Download", url, self.dir / "got.jar"], capture_output=True, text=True, env={**os.environ, **more})
+        ran = download(address, **env)
+        self.assertEqual((ran.returncode, ran.stdout.strip(), (self.dir / "got.jar").read_bytes()), (0, "copied", b"the released jar, pinned by its checksum"), ran.stderr)
+        self.assertEqual(asked, [address])
+        self.assertRegex((work / "prepared.log").read_text(), r"^jvm \d+ opened " + re.escape(address) + r"\n$")
+        # Any other address is the JDK's own handler's, as without the agent: here nothing listens, and it says so itself.
+        other = download("https://127.0.0.1:9/elsewhere.jar", **env)
+        self.assertNotEqual(other.returncode, 0)
+        self.assertIn("ConnectException", other.stderr)
+        self.assertNotIn("is not a prepared file", other.stderr)
+        self.assertEqual(asked, [address])
+        # Without the agent the task fails as it did behind a door: nobody answers for that host.
+        self.assertNotEqual(download(address).returncode, 0)
+        # A file the view does not hold stops the step, by name.
+        with self.assertRaisesRegex(case_task.Stop, "the prepared file gone is not pinned at downloads/none.jar in the view"):
+            case_task.lay_prepared([{"id": "gone", "opens": address, "path": "downloads/none.jar", "sides": ["fix"], "serve": True}], view, root, java, self.scratch, work, {})
+
+    @cost("tool")
+    def test_a_step_answers_the_builds_download_keeps_a_modules_runtime_closure_and_records_both(self):
+        """The Caffeine replay in small: a Gradle build whose own task fetches a jar, for a case that asks for its
+        runtime closure. Nothing is set by hand: the spec is what the profile gives."""
+        work = self.dir / "work"
+        wrapper = {"gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.9-bin.zip\n"}
+        self.git("checkout", "-q", self.pins["full"])
+        self.lay(work, wrapper)
+        fix = self.commit("a Gradle fix")
+        subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), fix], check=True, capture_output=True)
+        view = self.dir / "view"
+        (view / "downloads/prepared/lib/1.0").mkdir(parents=True)
+        (view / "downloads/prepared/lib/1.0/lib-1.0.jar").write_bytes(b"the released jar")
+        with zipfile.ZipFile(view / "downloads/gradle-9.9.9-bin.zip", "w") as packed:
+            packed.writestr("gradle-9.9.9/bin/gradle", GRADLE)
+        address = "https://repo1.example.invalid/maven2/g/lib/1.0/lib-1.0.jar"
+        self.pins["gradle"] = fix
+        path = self.spec("gradle", tool="gradle", runtime=True, prepared=[{"id": "lib", "tool": "prepared-lib-1.0", "opens": address, "path": "downloads/prepared/lib/1.0/lib-1.0.jar",
+                                                                              "sides": ["fix"], "serve": True}],
+                         settings=[{"id": "skip-the-download", "set": {"gradleFlags": ["-x", "download"]}, "when": {"withoutPrepared": ["lib"]}},
+                                   {"id": "names", "set": {"gradleProject": "app-{folder}"}}])
+        ran, call, record = self.step(path, "fix", ITL_READINESS_VIEW=str(view), ITL_READINESS_DOOR="http://127.0.0.1:9/")
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        digest = hashlib.sha256(b"the released jar").hexdigest()
+        # The build's JVM was given the agent, opened the address it was written with, and got the pinned bytes.
+        self.assertEqual(call["fetched"], {address: digest})
+        self.assertNotIn("download", call["args"])
+        self.assertEqual(record["decisions"]["prepared"], [{"id": "lib", "opens": address, "from": None, "sha256": digest, "bytes": 16, "served": 1}])
+        self.assertEqual(record["decisions"]["profile"][0], {"id": "skip-the-download", "applied": False, "why": "the step is given the prepared file lib, and this is its alternative"})
+        self.assertIn(f"prepared file lib: the build asked for {address} 1 time(s), and was answered with the pinned file", ran.stdout)
+        # Its runtime closure: the sibling's jar is kept beside its own, the dependency is named with its digest.
+        self.assertIn(":itlRuntimeClasspath", call["args"])
+        kept = json.loads((self.dir / "out/artifacts-fix.json").read_text())
+        self.assertEqual(sorted(j["name"] for j in kept["jars"]), ["app-1.0.jar", "core-1.0.jar"])
+        scope = kept["runtime"]["."]
+        self.assertEqual((scope["own"], [(r["kind"], r.get("project") or r.get("coordinates"), r.get("jar") or r.get("file")) for r in scope["entries"]]),
+                         (["app-1.0.jar"], [("project", ":core", "core-1.0.jar"), ("module", "g.dep:dep:2.0", "dep-2.0.jar")]))
+        self.assertEqual(record["decisions"]["runtime"], {".": {"entries": 2, "siblings": ["core-1.0.jar"]}})
+        # A case that goes without the file takes the recorded alternative, and its record says so.
+        path.write_text(json.dumps({**json.loads(path.read_text()), "prepared": [], "withoutPrepared": ["lib"]}))
+        ran, call, record = self.step(path, "fix", ITL_READINESS_VIEW=str(view), ITL_READINESS_DOOR="http://127.0.0.1:9/")
+        self.assertEqual((ran.returncode, call["fetched"], record["decisions"]["withoutPrepared"], record["decisions"]["profile"][0]),
+                         (0, {}, ["lib"], {"id": "skip-the-download", "applied": True}), ran.stdout + ran.stderr)
+        self.assertEqual(call["args"][call["args"].index("-x") + 1], "download")
+        self.assertNotIn("prepared", record["decisions"])
+        # A case that asked for a closure the build did not give is not ready.
+        ran, _, _ = self.step(path, "fix", ITL_READINESS_VIEW=str(view), ITL_READINESS_DOOR="http://127.0.0.1:9/", STANDIN_NO_RUNTIME="1")
+        self.assertEqual(ran.returncode, 1, ran.stdout)
 
     @cost("tool")
     def test_a_module_is_built_from_its_exact_sources_with_its_version_template_and_says_what_it_is_not(self):

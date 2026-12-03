@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290",
+  "title": "Run-lessons replay: Tika #3543's caller on a class path taken from the receipt, tika-core and both parser modules",
+  "description": "The callers replay of the brief in-the-loop-run-lessons-fast-follow for Tika #3543. On 2026-12-02 all six of this pull request's caller observations threw NoClassDefFoundError: the class path the run wrote by hand left out a dependency whose exact jar was in the sealed bundle. Here, on the bundle of readiness 0903d737ca8c (the setup run-lessons-replays-callers, whose step keeps the jar and the runtime scope of every changed module, tika-core among them: the landing changed it by its MIME registry alone), the task's own two steps build the jars again at the fix and at the parent. Then the review's caller is compiled as it is and run on a class path laid from the document `jobs/classpath.py write` made from that one receipt: tika-core, then the two changed parser modules, which take tika-core as `provided`, each with its resolved runtime scope. No jar is listed by hand. Each history (registry, detector, control) prints what it observed at each side, to be read against the review's registered returns.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "finding": [
+      "VF-097"
+    ],
+    "brief": [
+      "in-the-loop-run-lessons-fast-follow"
+    ],
+    "setup": [
+      "run-lessons-replays-callers"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/classpath.py",
+      "verification/setups/run-lessons-replays-callers/classpaths/tika-3543.json",
+      "verification/setups/run-lessons-replays-callers/observe.sh",
+      "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public/caller/PublicCaller.java"
+    ]
+  },
+  "expected": "Both builds pass, the class path is laid with every entry bound to the receipt, and six observations are printed (two sides, three histories), none throwing.",
+  "case": "tika-3543",
+  "submitted": {
+    "at": "2026-12-03T16:45:11+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-run-lessons-fast-follow"
+  },
+  "needs": [
+    {
+      "readiness": "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "build both sides, then observe on the class path from the receipt",
+      "phase": "test",
+      "run": "set -e; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars bash verification/setups/run-lessons-replays-callers/observe.sh verification/setups/run-lessons-replays-callers/classpaths/tika-3543.json verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" registry detector control"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/setups/run-lessons-replays-callers/out/tika-3543/observation"
+  ]
+}

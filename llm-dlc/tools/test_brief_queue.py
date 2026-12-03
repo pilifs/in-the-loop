@@ -16,9 +16,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import brief_queue
+import project_pr
+import proof_line
 import test_single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -390,6 +393,751 @@ class TheHoldAfter(HeldQueue):
         self.assertIn("ended is done", hold["reason"])
         self.queue("resume")
         self.assertEqual(self.queue("next")["started"], "waiting", "the hold is ended as any other")
+
+
+# One made-up pull request at one pair of revisions, as the original question and as a named reassessment of it.
+PR = "https://github.com/Example/Library/pull/17"
+PARENT, FIX, ELSEWHERE = "1" * 40, "2" * 40, "3" * 40
+SECOND = "second-look"
+
+
+def a_pair(assessment=None, **over) -> dict:
+    """A comparison.json: the question an entry asks."""
+    return {"schema": "project-pr-comparison/v1", "url": project_pr.canonical(PR), "kind": "landed", "title": "A made-up change",
+            "before": PARENT, "after": FIX, **({"assessment": assessment} if assessment else {}), **over}
+
+
+def a_review(assessment=None, state="reported", **over) -> dict:
+    """A review.json: the question a published review answers, and how far it is."""
+    return {"schema": "project-pr-review/v1", "state": state, "url": project_pr.canonical(PR),
+            "revisions": {"parent": PARENT, "fix": FIX}, "assessment": assessment, **over}
+
+
+def an_entry(root: Path, assessment=None, position=1, **more) -> dict:
+    """A queued Proof Workflow entry as `prove` leaves one, with its comparison written under ROOT."""
+    pair = a_pair(assessment)
+    folder, name = project_pr.folder(pair), project_pr.run_name(pair)
+    (root / folder).mkdir(parents=True, exist_ok=True)
+    seed = folder / f"{name}-urls.md"
+    (root / seed).write_text(f"# Proof Workflow\n\n{pair['url']}\n")
+    (root / folder / "comparison.json").write_text(json.dumps({**pair, "entry": name, "submittedAt": f"2026-12-01T00:00:0{position}+00:00"}))
+    return {"name": name, "source": str(root / seed), "copy": str(seed), "settings": {"generate": "made-up-model"}, "state": "queued",
+            "done": [], "runs": {}, "added": f"2026-12-01T00:00:0{position}Z", "kind": "pull-requests",
+            "brief": f"llm-dlc/loops/{name}-brief.md", "project": str(folder), "projectFiles": [str(folder / "comparison.json"), str(seed)],
+            "submission": {"batch": "b" * 64, "position": position, "queue": "a made-up queue"}, **more}
+
+
+class AReportedReview(unittest.TestCase):
+    """The rule a queued entry is settled by: the review is reported, and it is the review of the very same question."""
+
+    def test_the_reported_review_of_the_same_pull_request_revisions_and_assessment_settles_an_entry(self):
+        same, why = brief_queue.reported_for(a_pair(), a_review())
+        self.assertEqual((same, why), ({"url": "https://github.com/example/library/pull/17", "parent": PARENT, "landed": FIX,
+                                        "assessment": None}, ""))
+        self.assertTrue(brief_queue.reported_for(a_pair(url=PR), a_review(url=PR + "/"))[0], "the pull request, however its URL is written")
+        self.assertEqual(brief_queue.reported_for(a_pair(SECOND), a_review(SECOND))[0]["assessment"], SECOND)
+        keyless = a_review()
+        del keyless["assessment"]
+        self.assertTrue(brief_queue.reported_for(a_pair(), keyless)[0], "the original has no key: absent and null are the same")
+        # A review that is not reported yet settles nothing, whatever it is a review of, and neither does none.
+        for state in ("waiting for jobs", "awaiting verification job", "awaiting setup", "blocked", "queued", None):
+            same, why = brief_queue.reported_for(a_pair(), a_review(state=state))
+            self.assertIsNone(same, state)
+            self.assertIn(f"in state {state or 'unknown'}", why)
+        self.assertEqual(brief_queue.reported_for(a_pair(), None), (None, "no review on the landed line"))
+        self.assertIsNone(brief_queue.reported_for(None, a_review())[0], "a review with no comparison beside it on the line")
+        self.assertIsNone(brief_queue.reported_for({"url": PR, "blocker": "no revisions"}, a_review())[0], "an unresolved comparison")
+        same, why = brief_queue.reported_for(a_pair(), a_review(url="https://github.com/example/library/pull/18"))
+        self.assertEqual((same, "another pull request" in why), (None, True))
+        self.assertIn("may still hold open proof obligations", brief_queue.REPORTED_NOTE)
+
+    def test_a_review_at_another_parent_does_not_settle_the_entry(self):
+        same, why = brief_queue.reported_for(a_pair(), a_review(revisions={"parent": ELSEWHERE, "fix": FIX}))
+        self.assertIsNone(same)
+        self.assertIn("for another parent SHA: it does not settle this entry", why)
+        self.assertIsNone(brief_queue.reported_for(a_pair(), a_review(revisions={"fix": FIX}))[0], "nor one that names no parent")
+
+    def test_a_review_at_another_landed_commit_does_not_settle_the_entry(self):
+        same, why = brief_queue.reported_for(a_pair(), a_review(revisions={"parent": PARENT, "fix": ELSEWHERE}))
+        self.assertIsNone(same)
+        self.assertIn("for another landed SHA: it does not settle this entry", why)
+        self.assertIsNone(brief_queue.reported_for(a_pair(), a_review(revisions=None))[0], "nor one that names no revisions")
+
+    def test_a_review_of_another_assessment_does_not_settle_the_entry_and_the_original_is_none_of_the_named_ones(self):
+        for asked, given in ((None, SECOND), (SECOND, None), (SECOND, "third-look")):
+            same, why = brief_queue.reported_for(a_pair(asked), a_review(given))
+            self.assertIsNone(same, (asked, given))
+            self.assertIn("for another assessment key: it does not settle this entry", why)
+        self.assertIsNone(brief_queue.reported_for(a_pair(), a_review(assessment=0))[0], "0 is neither a key nor the absence of one")
+
+
+class Line:
+    """A landed line made up in memory: the files it holds, as data (brief_queue.Landed's stand-in)."""
+
+    def __init__(self, held: dict, commit: str | None = "c" * 40):
+        self.held, self.commit, self.why = held, commit, None if commit else "made up: no landed line"
+
+    def files(self, paths):
+        return {p for p in paths if p in self.held}
+
+    def json(self, path):
+        return self.held.get(path)
+
+
+class Reconciling(unittest.TestCase):
+    """The rule applied to a queue: a made-up landed line, and `next`'s starts recorded instead of made."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.root / "llm-dlc/loop-summaries").mkdir(parents=True)
+        self.original, self.named = an_entry(self.root), an_entry(self.root, SECOND, 2)
+        self.line = Line({f"{e['project']}/comparison.json": a_pair(a) for e, a in ((self.original, None), (self.named, SECOND))})
+        self.write({"defaults": {}, "lastSession": "a-product-session", "lastSessions": {"codex": "a-product-session"},
+                    "entries": [self.original, self.named]})
+        self.steps = []
+
+        def step(root, data, entry, s, name, finished):
+            self.steps.append(f"{entry['name']}: {name}")
+            entry["state"] = name.split("-")[0]
+            return {"started": f"{entry['name']}-{entry['state']}"}
+
+        for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "take_inbox", lambda root: []),
+                  mock.patch.object(brief_queue, "commit", lambda *a: None), mock.patch.object(brief_queue, "Landed", lambda root: self.line),
+                  mock.patch.object(brief_queue, "watcher_root", lambda root: root)):
+            self.enterContext(p)
+
+    def write(self, data):
+        (self.root / brief_queue.QUEUE).write_text(json.dumps(data))
+
+    def data(self):
+        return json.loads((self.root / brief_queue.QUEUE).read_text())
+
+    def logged(self):
+        log = self.root / brief_queue.LOG
+        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+    def queue(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(brief_queue.main(list(args), root=self.root), 0)
+        return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith("{") else out.getvalue()
+
+    def land(self, entry, review):
+        self.line.held[f"{entry['project']}/review.json"] = review
+
+    def test_a_landed_reported_entry_is_settled_once_keeps_all_it_had_and_reads_as_no_attempt(self):
+        self.land(self.original, a_review())
+        out = self.queue("next")
+        settled, other = self.data()["entries"]
+        where = {"review": f"{self.original['project']}/review.json", "commit": "c" * 40, "url": "https://github.com/example/library/pull/17",
+                 "parent": PARENT, "landed": FIX, "assessment": None, "note": brief_queue.REPORTED_NOTE}
+        self.assertEqual((settled["state"], settled["disposition"], settled["reported"]), ("done", "reported", where))
+        self.assertEqual({k: v for k, v in settled.items() if k not in ("state", "disposition", "reported", "ended")},
+                         {k: v for k, v in self.original.items() if k != "state"}, "its batch, its position, its files and the rest are as they were")
+        self.assertEqual((settled["runs"], settled["done"]), ({}, []), "nothing that reads as a first attempt")
+        self.assertEqual(self.steps, [f"{self.named['name']}: generate-start"], "no session for the settled one, and the other is what runs")
+        self.assertEqual((other["state"], other["submission"]), ("generate", self.named["submission"]))
+        self.assertEqual([r["name"] for r in out["reconciled"]], [self.original["name"]])
+        self.assertIn("may still hold open proof obligations", out["forTheUser"][0])
+        self.assertEqual([(e["action"], e.get("name")) for e in self.logged()], [("reported", settled["name"]), ("start", other["name"])])
+        self.assertEqual({k: v for k, v in self.logged()[0].items() if k not in ("time", "action", "name", "by")}, where)
+        data = self.data()
+        self.assertEqual((data["lastSession"], data["lastSessions"], "assemblyLedger" in data),
+                         ("a-product-session", {"codex": "a-product-session"}, False), "no session and no budget is touched")
+        # A second look, by `next` and by `reconcile`, changes nothing and logs nothing.
+        before, lines = self.data(), len(self.logged())
+        self.steps.clear()
+        with mock.patch.object(brief_queue, "step", lambda *a: {"underWay": "made up"}):
+            self.assertNotIn("reconciled", self.queue("next"))
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [])
+        self.assertEqual((self.data(), len(self.logged())), (before, lines))
+
+    def test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold(self):
+        hold = {"since": "2026-12-03T00:00:00Z", "by": "a person, at their terminal", "reason": "work by hand"}
+        self.write({**self.data(), "hold": hold})
+        self.land(self.named, a_review(SECOND))
+        out = self.queue("next")
+        original, named = self.data()["entries"]
+        self.assertEqual((named["state"], named["disposition"], named["reported"]["assessment"]), ("done", "reported", SECOND))
+        self.assertEqual((original["state"], original["done"], original["runs"]), ("queued", [], {}), "the original is not the named one's")
+        self.assertEqual((self.steps, self.data()["hold"], out["heldAt"]), ([], hold, "generate-start"))
+        self.assertEqual(self.queue("reconcile", "--json")["hold"], hold)
+        self.assertEqual((self.data()["hold"], self.steps), (hold, []))
+
+    def test_an_entry_that_has_started_or_whose_review_is_another_questions_is_left_to_its_run(self):
+        self.land(self.original, a_review(revisions={"parent": PARENT, "fix": ELSEWHERE}))  # reported, at another landed commit
+        self.land(self.named, a_review(SECOND))
+        data = self.data()
+        data["entries"][1].update(state="generate", done=["generate-start"], runs={"generate": "made-up-generate"})
+        self.write(data)
+        rows = {r["name"]: r for r in self.queue("reconcile", "--dry-run", "--json")["entries"]}
+        self.assertIn("for another landed SHA: it does not settle this entry: next is generation", rows[self.original["name"]]["next"])
+        self.assertIn("started: generate run made-up-generate", rows[self.named["name"]]["next"])
+        self.assertEqual(rows[self.named["name"]]["report"]["commit"], "c" * 40, "its landed report is named all the same")
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [])
+        self.assertEqual([e["state"] for e in self.data()["entries"]], ["queued", "generate"])
+
+    def test_reconcile_lists_every_entry_by_name_pull_request_and_assessment_and_a_dry_run_writes_nothing(self):
+        self.land(self.original, a_review())
+        self.land(self.named, a_review(SECOND, state="waiting for jobs"))
+        data = self.data()
+        data["entries"].append({**an_entry(self.root, "third-look", 3), "state": "removed", "disposition": "withdrawn"})
+        self.write(data)
+        before = (self.root / brief_queue.QUEUE).read_bytes()
+        out = self.queue("reconcile", "--dry-run", "--json")
+        self.assertEqual([(r["name"], r["url"], r["assessment"], r["state"]) for r in out["entries"]],
+                         [(self.original["name"], "https://github.com/example/library/pull/17", "original", "queued"),
+                          (self.named["name"], "https://github.com/example/library/pull/17", SECOND, "queued"),
+                          (data["entries"][2]["name"], "https://github.com/example/library/pull/17", "third-look", "removed")])
+        first, second, third = out["entries"]
+        self.assertEqual((first["settles"], first["report"]["review"], first["report"]["commit"]),
+                         (True, f"{self.original['project']}/review.json", "c" * 40))
+        self.assertIn("review on the landed line in state waiting for jobs: next is generation", second["next"])
+        self.assertEqual((third["next"], "report" in second), ("removed: withdrawn", False))
+        self.assertEqual([r["name"] for r in out["wouldReconcile"]], [self.original["name"]])
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(),
+                          (self.root / brief_queue.QUEUE).with_suffix(".lock").exists()), (before, False, False),
+                         "a dry run takes no lock and writes neither the queue nor its log")
+        text = self.queue("reconcile", "--dry-run")
+        self.assertIn(f"- {self.original['name']} [queued] https://github.com/example/library/pull/17 · original: its review is landed and reported", text)
+        self.assertIn(f"would settle as reported: {self.original['name']}; the landed line is cccccccccccc", text)
+        # Applied, the same list says what was done, and where the report is.
+        done = self.queue("reconcile", "--json")
+        self.assertEqual([r["name"] for r in done["reconciled"]], [self.original["name"]])
+        self.assertEqual(done["entries"][0]["next"], "done: reported, settled without a run by the review landed at cccccccccccc")
+
+    def test_with_no_landed_line_nothing_is_settled(self):
+        self.land(self.original, a_review())
+        self.line.commit = None
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [])
+        self.assertEqual(self.data()["entries"][0]["state"], "queued")
+
+
+class TheGeneratorRun(unittest.TestCase):
+    """A `prove` from inside a run names the run on the entry, and the queue starts nothing for it while that run
+    has not landed. The runs are made-up records: one whose loop is this process, one that has ended."""
+
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.workspace = self.home / "a-run-workspace"
+        self.workspace.mkdir()
+        self.enterContext(mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: None))
+        self.enterContext(mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.home / "no-inbox")}))
+
+    def record(self, name="author", **fields):
+        folder = self.home / "llm-dlc/loop-summaries" / f"single-{name}"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "watch.json").write_text(json.dumps({"name": name, "session": "a-made-up-session", "workspace": "ws",
+                                                       "folder": str(self.workspace), "loop": {"pid": os.getpid()}, **fields}))
+
+    def test_the_run_a_prove_is_called_from_is_the_one_whose_loop_it_is_in_or_the_one_at_work_in_its_workspace(self):
+        self.assertIsNone(brief_queue.enclosing_run(self.workspace, self.home), "no run is at work there: a person's session")
+        self.record()
+        self.assertEqual(brief_queue.enclosing_run(self.workspace, self.home), {"run": "author", "workspace": "ws"})
+        self.assertIsNone(brief_queue.enclosing_run(self.home, self.home), "the watcher's own checkout, outside any loop")
+        self.record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"})
+        self.assertIsNone(brief_queue.enclosing_run(self.workspace, self.home), "a run that has ended there is not the caller")
+        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: "feature-loop-single-author"):
+            self.assertEqual(brief_queue.enclosing_run(self.home, self.home), {"run": "author", "workspace": "ws"}, "the loop it runs in")
+        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: "feature-loop-single-unknown-here"):
+            self.assertIsNone(brief_queue.enclosing_run(self.home, self.home), "a loop this checkout has no run of (a test's own)")
+
+    def test_an_entry_waits_while_the_run_that_submitted_it_is_under_way_or_not_landed_and_no_longer(self):
+        entry = {"name": "pr-made-up", "project": "verification/projects/p/q/1/pins", "state": "queued", "runs": {}, "done": [],
+                 "generatorRun": {"run": "author", "workspace": "ws"}}
+        self.assertIsNone(brief_queue.generator_wait(self.home, entry), "a run this checkout does not know is nothing to wait for")
+        self.record()
+        self.assertIn("awaiting the landing of run author, which submitted it: the run is under way", brief_queue.generator_wait(self.home, entry))
+        self.assertIsNone(brief_queue.generator_released(self.home, entry))
+        self.record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"})
+        with mock.patch.object(brief_queue.landing, "merged_in", lambda root, workspace: False):
+            waits = brief_queue.generator_wait(self.home, entry)
+            self.assertIn("the run has stopped, and its commits are not landed", waits)
+            self.assertIn("brief_queue.py set pr-made-up generatorRun=none", waits)
+        with mock.patch.object(brief_queue.landing, "merged_in", lambda root, workspace: True):
+            self.assertIsNone(brief_queue.generator_wait(self.home, entry), "its commits are on the line: nothing more can land")
+        self.record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"}, landed="made-up")
+        self.assertIsNone(brief_queue.generator_wait(self.home, entry))
+        self.assertIn("the run author, which submitted it, has landed no reported review for it", brief_queue.generator_released(self.home, entry))
+        self.record()
+        self.assertIsNone(brief_queue.generator_wait(self.home, {**entry, "runs": {"generate": "x"}, "state": "generate"}),
+                          "an entry the queue has started is its own run's")
+        self.assertIsNone(brief_queue.generator_wait(self.home, {k: v for k, v in entry.items() if k != "generatorRun"}))
+
+    def test_one_after_the_other_the_queue_waits_at_such_an_entry_and_set_gives_it_back(self):
+        (self.home / "llm-dlc/loop-summaries").mkdir(parents=True, exist_ok=True)
+        self.record()
+        entry = an_entry(self.home, generatorRun={"run": "author", "workspace": "ws"})
+        (self.home / brief_queue.QUEUE).write_text(json.dumps({"defaults": {}, "entries": [entry, {
+            "name": "behind", "state": "queued", "source": "b.md", "done": [], "runs": {}, "settings": {"setup": "none"}}]}))
+        steps = []
+
+        def step(root, data, e, s, name, finished):
+            steps.append(f"{e['name']}: {name}")
+            e["state"] = name.split("-")[0]
+            return {"started": e["name"]}
+
+        def queue(*args):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(brief_queue.main(list(args), root=self.home), 0)
+            return json.loads(out.getvalue())
+
+        for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "take_inbox", lambda root: []),
+                  mock.patch.object(brief_queue, "commit", lambda *a: None), mock.patch.object(brief_queue, "Landed", lambda root: Line({}))):
+            self.enterContext(p)
+        out = queue("next")
+        self.assertEqual((out["brief"], out["waitingAt"], out["waitingFor"], steps), (entry["name"], "generate-start", "author", []),
+                         "nothing starts for it, and nothing behind it either")
+        self.assertIn("awaiting the landing of run author", out["next"])
+        self.assertFalse((self.home / brief_queue.LOG).exists(), "a wait changes nothing, so the log gets no line")
+        self.assertIn("awaiting the landing of run author", queue("status", "--json")["queue"][0]["waitingFor"])
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(brief_queue.main(["set", entry["name"], "generatorRun=author-2"], root=self.home), 1, "only `prove` names one")
+            self.assertEqual(brief_queue.main(["set", entry["name"], "generatorRun=none"], root=self.home), 0)
+        self.assertNotIn("generatorRun", brief_queue.read(self.home)["entries"][0])
+        self.assertEqual((queue("next")["started"], steps), (entry["name"], [f"{entry['name']}: generate-start"]))
+        logged = [json.loads(line) for line in (self.home / brief_queue.LOG).read_text().splitlines()]
+        self.assertEqual((logged[0]["action"], logged[0]["generatorRunRemoved"]["run"]), ("set", "author"))
+
+
+SESSION = "0a0a0a0a-1111-4222-8333-444455556666"
+
+
+class TheHandoverOfASession(unittest.TestCase):
+    """A domain start that continues a session: what is measured, and what is done when it is near its compaction point."""
+
+    def test_near_its_compaction_point_a_session_is_compacted_first_or_left_for_a_new_one_as_the_setting_says(self):
+        decide = brief_queue.handover_decision
+        self.assertEqual((brief_queue.DEFAULTS["handover"], brief_queue.DEFAULTS["handoverCompactAt"]), ("compact", "450k"))
+        for context, near in ((450_000, True), (585_691, True), (449_999, False), (0, False)):
+            self.assertEqual(decide("compact", context, 450_000)[0], "compact-first" if near else "nothing", context)
+            self.assertEqual(decide("new", context, 450_000)[0], "new-session" if near else "nothing", context)
+            self.assertEqual(decide("off", context, 450_000), ("nothing", "handover=off: nothing is measured"), context)
+        for setting in brief_queue.HANDOVER:  # what cannot be known is not acted on
+            self.assertEqual(decide(setting, None, 450_000)[0], "nothing", setting)
+        self.assertEqual(decide("compact", None, 450_000)[1], "the session's context is unknown")
+        self.assertEqual(decide("new", None, 450_000, compacted=True), ("nothing", "the session was compacted after its last model call"))
+        self.assertIn("585,691 tokens of context, at or over the 450,000 of handoverCompactAt", decide("compact", 585_691, 450_000)[1])
+        self.assertEqual(brief_queue.checked({"handover": "new", "handoverCompactAt": "0.5M"}), {"handover": "new", "handoverCompactAt": "0.5M"})
+        for bad, why in (({"handover": "sometimes"}, "handover is compact, new, off"), ({"handoverCompactAt": "lots"}, "not a count of tokens"),
+                         ({"handoverCompactAt": "12"}, "leaves no room for a turn")):
+            with self.assertRaisesRegex(brief_queue.Problem, why):
+                brief_queue.checked(bad)
+
+    def start(self, measured, **settings):
+        """One `next` on a queue of one brief whose domain run is to continue SESSION: (its report, what the run
+        was started with, the queue afterwards, the log's last line)."""
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "llm-dlc/loop-summaries").mkdir(parents=True)
+        (root / brief_queue.QUEUE).write_text(json.dumps({
+            "defaults": {"client": "claude", "setup": "none", **settings}, "lastSessions": {"claude": SESSION}, "lastSession": SESSION,
+            "lastSessionClient": "claude", "entries": [{"name": "thing", "state": "queued", "source": "t.md", "copy": "t.md", "done": [],
+                                                        "runs": {}, "settings": {}}]}))
+        started, asked = [], []
+
+        def run_tool(root, *args):
+            started.append(list(map(str, args)))
+            return {"session": args[args.index("--session") + 1] if "--session" in args else "a-new-session", "model": "made-up"}
+
+        def context(folder, client, session):
+            asked.append((client, session))
+            return measured
+
+        with mock.patch.object(brief_queue, "run_tool", run_tool), mock.patch.object(brief_queue, "onto_line", lambda root, w: "a stand-in"), \
+                mock.patch.object(brief_queue, "prompt_files", lambda root, e, s: (Path("first.txt"), Path("continue.txt"))), \
+                mock.patch.object(brief_queue, "take_inbox", lambda root: []), mock.patch.object(brief_queue, "commit", lambda *a: None), \
+                mock.patch.object(brief_queue.run_common, "workspaces", lambda root: {}), \
+                mock.patch.object(brief_queue.single_run, "session_context", context):
+            report = brief_queue.cmd_next(root, False)
+        self.assertEqual(len(started), 1, report)
+        logged = json.loads((root / brief_queue.LOG).read_text().splitlines()[-1])
+        return report, started[0], brief_queue.read(root), logged, asked
+
+    def test_a_domain_start_compacts_a_near_session_first_and_says_what_it_measured(self):
+        report, args, data, logged, asked = self.start({"contextTokens": 585_691, "basis": "the usage of its last model call"})
+        self.assertEqual(asked, [("claude", SESSION)])
+        self.assertEqual((args[args.index("--session") + 1], "--compact-first" in args), (SESSION, True))
+        handed = report["handover"]
+        self.assertEqual({k: handed[k] for k in ("session", "contextTokens", "threshold", "setting", "did")},
+                         {"session": SESSION, "contextTokens": 585_691, "threshold": 450_000, "setting": "compact", "did": "compact-first"})
+        self.assertEqual((logged["action"], logged["handover"], data["entries"][0]["handover"]), ("start", handed, handed))
+        # Under the threshold, or unknown: continued as it always was, and that is said too.
+        for measured, why in (({"contextTokens": 61_000}, "61,000 tokens of context, under the 450,000"),
+                              ({"contextTokens": None, "basis": "no log of the session"}, "the session's context is unknown"),
+                              ({"contextTokens": None, "compactedSince": True}, "compacted after its last model call")):
+            report, args, data, logged, _ = self.start(measured)
+            self.assertEqual((args[args.index("--session") + 1], "--compact-first" in args, report["handover"]["did"]), (SESSION, False, "nothing"))
+            self.assertIn(why, logged["handover"]["why"])
+        report, args, _, _, _ = self.start({"contextTokens": 300_000}, handoverCompactAt="250k")
+        self.assertEqual(("--compact-first" in args, report["handover"]["threshold"]), (True, 250_000))
+
+    def test_under_handover_new_a_near_session_is_left_and_a_new_one_started_and_under_off_nothing_is_measured(self):
+        report, args, data, logged, _ = self.start({"contextTokens": 585_691}, handover="new")
+        self.assertEqual(("--session" in args, "--compact-first" in args), (False, False))
+        self.assertEqual((report["handover"]["did"], report["handover"]["session"], report["session"]), ("new-session", SESSION, "a-new-session"))
+        self.assertIn("this one is left as it is", logged["handover"]["why"])
+        self.assertEqual(data["lastSessions"], {"claude": "a-new-session"}, "the next brief continues the new session")
+        report, args, _, logged, asked = self.start({"contextTokens": 585_691}, handover="off")
+        self.assertEqual((asked, args[args.index("--session") + 1], "--compact-first" in args), ([], SESSION, False))
+        self.assertEqual((logged["handover"]["did"], logged["handover"]["contextTokens"]), ("nothing", None))
+        # A run that starts a new session anyway has nothing to hand over.
+        report, args, _, logged, asked = self.start({"contextTokens": 585_691}, session="new")
+        self.assertEqual((asked, "--session" in args, "handover" in report, "handover" in logged), ([], False, False, False))
+
+
+class Checkout(unittest.TestCase):
+    """A made-up jj repository for the queue's line: the default workspace, where the watcher keeps the queue, and a
+    run's workspace `author` beside it. The queue holds the original question of one pull request and a named
+    reassessment of it at the same revisions, both queued, their comparisons committed on the line. The dispatcher is
+    a stand-in: a run the queue would start is recorded, and nothing is started."""
+    ASSEMBLY = False  # the queue's mode: one after the other, or the Proof Workflow's bounded dispatch
+
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root, self.ws = self.tmp / "checkout", self.tmp / "checkout-author"
+        env = {"JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "HOME": str(self.tmp / "home"),
+               "BRIEF_QUEUE_INBOX": str(self.tmp / "inbox"), "XDG_STATE_HOME": str(self.tmp / "state")}
+        self.enterContext(mock.patch.dict(os.environ, env))
+        (self.root / "llm-dlc/loops").mkdir(parents=True)
+        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
+        self.original, self.named = an_entry(self.root), an_entry(self.root, SECOND, 2)
+        self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)
+        self.jj("commit", "-m", "The made-up checkout, with two comparisons")
+        self.jj("workspace", "add", "--name", "author", "-r", "@-", str(self.ws))
+        (self.root / "llm-dlc/loop-summaries").mkdir(parents=True)
+        self.write({"defaults": {}, "lastSession": "a-product-session", "lastSessions": {"codex": "a-product-session"},
+                    **({"assembly": proof_line.configured({})} if self.ASSEMBLY else {}), "entries": [self.original, self.named]})
+        self.starts, self.commits = [], []
+
+        def run_tool(root, command, run, *args):
+            self.starts.append((command, run))
+            return {"session": f"a-made-up-session-{len(self.starts)}", "model": "made-up"}
+
+        budget = SimpleNamespace(reserve=lambda *a: None, release=lambda *a: None, worker=lambda scope: contextlib.nullcontext())
+        for p in (mock.patch.object(brief_queue, "run_tool", run_tool), mock.patch.object(brief_queue, "onto_line", lambda root, w: "a stand-in"),
+                  mock.patch.object(brief_queue, "commit", self.commit), mock.patch.object(proof_line, "HostBudget", lambda root: budget),
+                  mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: None)):
+            self.enterContext(p)
+
+    def jj(self, *args, cwd=None):
+        return subprocess.run(["jj", "--quiet", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
+
+    def commit(self, root, paths, title, body):
+        """brief_queue.commit's stand-in: these files alone, as `sync.py commit --only` commits them."""
+        paths = brief_queue.changed(root, paths)
+        if paths:
+            self.commits.append(title)
+            self.jj("commit", "-m", title, "--", *paths)
+
+    def write(self, data):
+        (self.root / brief_queue.QUEUE).write_text(json.dumps(data))
+
+    def data(self):
+        return json.loads((self.root / brief_queue.QUEUE).read_text())
+
+    def entry(self, entry):
+        return next(e for e in self.data()["entries"] if e["name"] == entry["name"])
+
+    def logged(self):
+        log = self.root / brief_queue.LOG
+        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+    def queue(self, *args, root=None, status=0):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(brief_queue.main(list(args), root=root or self.root), status, err.getvalue() + out.getvalue())
+        return json.loads(out.getvalue())
+
+    def head(self, rev="@-"):
+        return self.jj("log", "--no-graph", "-r", rev, "-T", "commit_id")
+
+    def publish(self, entry, review, folder=None):
+        """The run publishes a review in its own workspace, and commits it there: not landed."""
+        path = (folder or self.ws) / entry["project"] / "review.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(review))
+        self.jj("commit", "-m", "Publish a review", cwd=folder or self.ws)
+
+    def land(self):
+        """The run's commits come to the watcher's line: forward when the line has not moved, else by a merge."""
+        ours, theirs = self.head(), self.head("author@-")
+        if self.jj("log", "--no-graph", "-r", f"{ours} & ::{theirs}", "-T", "commit_id"):
+            self.jj("rebase", "-s", "@", "-d", theirs)
+        else:
+            self.jj("new", ours, theirs)
+            self.jj("commit", "-m", "Merge the run author into the line")
+        self.assertEqual(self.jj("log", "--no-graph", "-r", "(@ | @-) & conflicts()", "-T", "commit_id"), "")
+        return self.head()
+
+    def run_record(self, name="author", **fields):
+        """A run of the watcher's, made up: at work in the workspace (its loop is this process) unless FIELDS say it ended."""
+        folder = self.root / "llm-dlc/loop-summaries" / f"single-{name}"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "watch.json").write_text(json.dumps({"name": name, "session": "a-made-up-session", "workspace": "author",
+                                                       "folder": str(self.ws), "loop": {"pid": os.getpid()}, **fields}))
+
+    def generate(self, entry):
+        return ("generate", f"{entry['name']}-generate")
+
+    def conflict(self):
+        """Two commits that write the same file, and the working copy a merge of them: an unresolved conflict."""
+        base = self.head()
+        (self.root / "shared.txt").write_text("the line's own\n")
+        self.jj("commit", "-m", "The line writes a file")
+        ours = self.head()
+        self.jj("new", base)
+        (self.root / "shared.txt").write_text("the run's\n")
+        self.jj("commit", "-m", "A run writes the same file")
+        self.jj("new", ours, self.head())
+        return ours
+
+
+@cost("tool")
+class TheReplayOneAfterTheOther(Checkout):
+    """The queue reconciliation replay (the run-lessons brief's acceptance), with the queue one after the other."""
+
+    def settled(self, entry, landed, assessment=None):
+        """ENTRY is settled as reported at the commit LANDED, kept all it had, and nothing was attempted for it."""
+        now = self.entry(entry)
+        self.assertEqual((now["state"], now["disposition"]), ("done", "reported"))
+        self.assertEqual(now["reported"], {"review": f"{entry['project']}/review.json", "commit": landed,
+                                           "url": "https://github.com/example/library/pull/17", "parent": PARENT, "landed": FIX,
+                                           "assessment": assessment, "note": brief_queue.REPORTED_NOTE})
+        for key in ("submission", "added", "projectFiles", "source", "copy", "settings", "brief", "kind", "project"):
+            self.assertEqual(now[key], entry[key], key)
+        self.assertEqual((now["runs"], now["done"]), ({}, []), "no run and no step: nothing that reads as a first attempt")
+        self.assertFalse((self.root / entry["project"] / "assembly").exists(), "no event of a run, no receipt")
+        self.assertNotIn(self.generate(entry), self.starts)
+        ledger = self.data().get("assemblyLedger", {})
+        self.assertFalse([run for run in ledger.get("charges", {}) if run.startswith(entry["name"])], "nothing is charged for it")
+
+    def unchanged_by_a_second_look(self):
+        before, lines = self.data(), len(self.logged())
+        again = self.queue("next")
+        self.assertNotIn("reconciled", again)
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [])
+        self.assertEqual((self.data(), len(self.logged())), (before, lines), "a second check changes nothing and logs nothing")
+
+    @cost("tool")
+    def test_a_review_published_in_a_run_workspace_alone_is_not_landed_and_its_entry_is_dispatched(self):
+        self.publish(self.original, a_review())
+        line = self.head()
+        (self.root / "not-snapshotted.txt").write_text("the watcher's own uncommitted file\n")
+        before = (self.root / brief_queue.QUEUE).read_bytes()
+        # Asked from the run's workspace, about the watcher's queue: a dry run reads, and writes nothing anywhere.
+        out = self.queue("reconcile", "--dry-run", "--json", root=self.ws)
+        self.assertEqual((out["queueFile"], out["landedCommit"], out["wouldReconcile"]), (str(self.root / brief_queue.QUEUE), line, []))
+        self.assertEqual([(r["name"], r["assessment"], r["next"]) for r in out["entries"]],
+                         [(self.original["name"], "original", "no review on the landed line: next is generation"),
+                          (self.named["name"], SECOND, "no review on the landed line: next is generation")])
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(),
+                          (self.root / brief_queue.QUEUE).with_suffix(".lock").exists()), (before, False, False))
+        self.assertEqual(subprocess.run(["jj", "--ignore-working-copy", "diff", "-r", "@", "--name-only"], cwd=self.root, capture_output=True,
+                                        text=True).stdout, "", "no working copy was snapshotted")
+        (self.root / "not-snapshotted.txt").unlink()
+        # A review in the watcher's own working copy that nobody committed is not landed either.
+        (self.root / self.named["project"] / "review.json").write_text(json.dumps(a_review(SECOND)))
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [])
+        self.assertEqual([e["state"] for e in self.data()["entries"]], ["queued", "queued"])
+        (self.root / self.named["project"] / "review.json").unlink()
+        # With the queue free, the original is dispatched as any entry is: nothing of it is landed.
+        self.queue("next")
+        self.assertEqual(self.starts, [self.generate(self.original)])
+        self.assertNotIn("reported", self.entry(self.original))
+
+    @cost("tool")
+    def test_once_the_original_is_landed_no_session_starts_for_it_and_the_reassessment_is_what_runs(self):
+        self.publish(self.original, a_review())
+        self.assertEqual(self.queue("reconcile", "--json")["reconciled"], [], "in the run's workspace only: still awaiting its landing")
+        landed = self.land()
+        would = self.queue("reconcile", "--dry-run", "--json", root=self.ws)
+        self.assertEqual(([r["name"] for r in would["wouldReconcile"]], would["entries"][0]["report"]["commit"], self.entry(self.original)["state"]),
+                         ([self.original["name"]], landed, "queued"))
+        out = self.queue("next")
+        self.assertEqual([r["name"] for r in out["reconciled"]], [self.original["name"]])
+        self.settled(self.original, landed)
+        self.assertEqual(self.starts, [self.generate(self.named)], "zero sessions for the original; the unfinished reassessment runs")
+        named = self.entry(self.named)
+        self.assertEqual((named["state"], named["submission"], named["added"]), ("generate", self.named["submission"], self.named["added"]))
+        reported, = [e for e in self.logged() if e["action"] == "reported"]
+        self.assertEqual((reported["name"], reported["commit"], reported["assessment"], reported["note"]),
+                         (self.original["name"], landed, None, brief_queue.REPORTED_NOTE))
+        self.assertEqual(brief_queue.changed(self.root, [brief_queue.LOG]), [], "the log is committed with the handover")
+        self.unchanged_by_a_second_look()
+        self.assertEqual(self.starts, [self.generate(self.named)])
+
+    @cost("tool")
+    def test_entries_a_run_submitted_wait_for_its_landing_and_only_the_one_it_reported_is_settled(self):
+        for entry in (self.original, self.named):
+            entry["generatorRun"] = {"run": "author", "workspace": "author", "by": "a made-up session", "at": "2026-12-01T00:00:00Z"}
+        self.write({**self.data(), "entries": [self.original, self.named]})
+        self.run_record()
+        self.publish(self.original, a_review())
+        out = self.queue("next")  # the queue is free, and the run that submitted both is at work: nothing starts
+        self.assertEqual(self.starts, [])
+        waits = out["next"] if not self.ASSEMBLY else out["blocked"][self.original["name"]]
+        self.assertIn("awaiting the landing of run author, which submitted it", waits)
+        self.assertEqual([e["state"] for e in self.data()["entries"]], ["queued", "queued"])
+        landed = self.land()
+        self.run_record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"}, landed=landed)
+        out = self.queue("next")
+        self.settled(self.original, landed)
+        self.assertEqual(self.starts, [self.generate(self.named)], "the run landed no review for the reassessment: the queue generates it")
+        released = self.entry(self.named)["generatorRun"]["released"]["why"]
+        self.assertIn("the run author, which submitted it, has landed no reported review for it", released)
+        self.assertEqual([e.get("generatorRun") for e in self.logged() if e["action"] == "start"] if not self.ASSEMBLY else [released], [released])
+        self.unchanged_by_a_second_look()
+
+    @cost("tool")
+    def test_when_only_the_named_assessment_is_reported_the_original_stays_eligible(self):
+        self.publish(self.named, a_review(SECOND))
+        landed = self.land()
+        out = self.queue("next")
+        self.assertEqual([r["name"] for r in out["reconciled"]], [self.named["name"]])
+        self.settled(self.named, landed, SECOND)
+        self.assertEqual(self.starts, [self.generate(self.original)], "the original is no one's but its own report's")
+        original = self.entry(self.original)
+        self.assertEqual((original["state"], original["submission"], "reported" in original), ("generate", self.original["submission"], False))
+        self.unchanged_by_a_second_look()
+
+    @cost("tool")
+    def test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold(self):
+        hold = self.queue("hold", "--reason", "work by hand on the code")["hold"]
+        self.publish(self.original, a_review())
+        landed = self.land()
+        out = self.queue("next")
+        self.assertEqual([r["name"] for r in out["reconciled"]], [self.original["name"]])
+        self.settled(self.original, landed)
+        named = self.entry(self.named)
+        self.assertEqual((self.starts, self.data()["hold"], named["state"], named["runs"], named["done"]), ([], hold, "queued", {}, []))
+        data = self.data()
+        self.assertEqual((data["lastSession"], data["lastSessions"], data.get("assemblyLedger", {}).get("starts", 0)),
+                         ("a-product-session", {"codex": "a-product-session"}, 0))
+        before, reported = self.data(), [e for e in self.logged() if e["action"] == "reported"]
+        self.queue("next")
+        self.assertEqual(self.queue("reconcile", "--json")["hold"], hold)
+        self.assertEqual((self.data(), [e for e in self.logged() if e["action"] == "reported"], self.starts), (before, reported, []))
+
+
+@cost("tool")
+class TheReplayOnTheAssemblyLine(TheReplayOneAfterTheOther):
+    """The same replay with the Proof Workflow's bounded dispatch (proof_line.admit) as the queue's mode."""
+    ASSEMBLY = True
+
+
+@cost("tool")
+class AProveFromInsideARun(Checkout):
+    @cost("tool")
+    def test_a_prove_from_a_runs_workspace_leaves_no_generation_for_the_review_the_run_lands(self):
+        from test_project_pr import A, B, D, api, metadata
+        self.write({"defaults": {}, "entries": []})
+        self.run_record()  # the run `author` is at work in its workspace, and calls `prove` there
+        get = api({"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}})
+        row, = brief_queue.submit_project(self.ws, PR, get)
+        entry, = self.data()["entries"]
+        self.assertEqual((entry["generatorRun"]["run"], entry["generatorRun"]["workspace"], entry["state"]), ("author", "author", "queued"))
+        self.assertEqual([e.get("generatorRun", {}).get("run") for e in self.logged() if e["action"] == "add"], ["author"])
+        out = self.queue("next")
+        self.assertEqual((self.starts, out["waitingFor"]), ([], "author"), "the run produces the review: the queue generates nothing")
+        # The run does the work, publishes its reported review in its workspace, ends, and is landed.
+        self.publish(entry, {"schema": "project-pr-review/v1", "state": "reported", "url": row["url"], "assessment": None,
+                             "revisions": {"parent": row["before"], "fix": row["after"]}})
+        self.assertEqual(self.queue("next")["waitingFor"], "author", "published in its workspace only: still its to land")
+        landed = self.land()
+        self.run_record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"}, landed=landed)
+        out = self.queue("next")
+        now = self.entry(entry)
+        self.assertEqual((self.starts, now["state"], now["disposition"], now["reported"]["commit"]), ([], "done", "reported", landed))
+        self.assertEqual((out["next"], [r["name"] for r in out["reconciled"]]), ("the queue is empty: nothing to start", [entry["name"]]))
+        # Asked again by URL, nothing is queued for it: the report is landed.
+        self.assertEqual(brief_queue.submit_project(self.root, PR, get)[0]["report"], row["report"])
+        self.assertEqual([e["state"] for e in self.data()["entries"]], ["done"])
+
+    @cost("tool")
+    def test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question(self):
+        from test_project_pr import A, B, C, D, api, metadata
+        self.write({"defaults": {}, "entries": []})
+        pair = {"url": project_pr.canonical(PR), "before": A, "after": B, "kind": "proposed"}
+        review = self.root / project_pr.folder(pair) / "review.json"
+        review.parent.mkdir(parents=True)
+        get = api({"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}})
+
+        def prove(fix, landed):
+            """`prove` on an empty queue, with this reported review.json in the comparison's folder, landed or left
+            in the working copy: the entries it leaves."""
+            review.write_text(json.dumps({"state": "reported", "url": pair["url"], "revisions": {"parent": A, "fix": fix}, "assessment": None}))
+            if landed:
+                self.jj("commit", "-m", "Land a reported review")
+            self.write({"defaults": {}, "entries": []})
+            brief_queue.submit_project(self.root, PR, get)
+            return [e["state"] for e in self.data()["entries"]]
+
+        self.assertEqual(prove(B, landed=False), ["queued"], "reported in the working copy only: nothing of it is landed")
+        self.assertEqual(prove(B, landed=True), [], "landed and reported, for this pull request at these revisions: nothing to queue")
+        self.assertEqual(prove(C, landed=False), [], "what is landed counts, not what the working copy says since")
+        self.assertEqual(prove(C, landed=True), ["queued"], "a landed report of another landed commit does not answer this question")
+
+
+@cost("tool")
+class AConflictedLine(Checkout):
+    """`next` and `reconcile` record nothing on a line with an unresolved conflict (run 44's handover went into one)."""
+
+    def commits_made(self):
+        return len(self.jj("log", "--no-graph", "-r", "all()", "-T", 'change_id ++ "\n"').split())
+
+    @cost("tool")
+    def test_next_and_reconcile_record_nothing_on_a_line_with_an_unresolved_conflict_and_say_which_files(self):
+        (self.tmp / "inbox").mkdir()
+        (self.tmp / "inbox" / "waiting-brief.md").write_text("---\nqueue.setup: none\n---\n# A brief that waits in the inbox\n")
+        self.publish(self.original, a_review())
+        self.land()  # a review that `next` would settle, were the line whole
+        ours = self.conflict()
+        before, made = (self.root / brief_queue.QUEUE).read_bytes(), self.commits_made()
+        for command in (["next"], ["next", "--finished"], ["reconcile", "--json"]):
+            with mock.patch.object(proof_line, "admit", side_effect=AssertionError("dispatched on a conflicted line")):
+                out = self.queue(*command, status=1)
+            self.assertIn("the watcher's line has an unresolved conflict in shared.txt", out["refused"])
+            self.assertIn("records nothing on it", out["refused"])
+            self.assertEqual((out["conflicted"], list(out["conflictedCommits"].values())), (["shared.txt"], [["shared.txt"]]))
+            self.assertIn("Resolve the conflict, or take the merge back", out["next"])
+            self.assertIn(f"brief_queue.py {command[0]}` again", out["next"])
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(), self.starts, self.commits,
+                          self.commits_made(), (self.root / "llm-dlc/loops/waiting-brief.md").exists()),
+                         (before, False, [], [], made, False), "no queue change, no log line, no step, no commit, and the inbox is left")
+        # Reading is still allowed: a dry run lists the entries and what it would do once the line is whole.
+        self.assertEqual(len(self.queue("reconcile", "--dry-run", "--json")["entries"]), 2)
+        # The merge taken back, the same call goes through.
+        self.jj("new", ours)  # jj drops the merge it leaves: nothing was written into it
+        out = self.queue("next")
+        self.assertNotIn("refused", out)
+        self.assertEqual(([r["name"] for r in out["reconciled"]], self.starts, (self.root / "llm-dlc/loops/waiting-brief.md").exists()),
+                         ([self.original["name"]], [self.generate(self.named)], True))
+
+
+@cost("tool")
+class AConflictedAssemblyLine(AConflictedLine):
+    """The same refusal with the Proof Workflow's bounded dispatch as the queue's mode."""
+    ASSEMBLY = True
+
+
+@cost("tool")
+class ALandingThatLeavesAConflict(Checkout):
+    @cost("tool")
+    def test_a_step_that_leaves_the_line_conflicted_is_not_followed_by_the_handover_commit(self):
+        self.write({"defaults": {}, "entries": [{"name": "ended", "state": "domain", "source": "a.md", "copy": "a.md", "settings": {"setup": "none"},
+                                                  "done": ["domain-start"], "runs": {"domain": "ended"}}]})
+
+        def step(root, data, entry, s, name, finished):
+            self.conflict()  # a landing that failed half-way and left its merge
+            raise brief_queue.Problem("the merge conflicts in shared.txt")
+
+        with mock.patch.object(brief_queue, "step", step):
+            out = self.queue("next", "--finished")
+        self.assertEqual((out["failedAt"], out["problem"]), ("domain-land", "the merge conflicts in shared.txt"))
+        self.assertIn("the line has an unresolved conflict in shared.txt: the queue's log is left uncommitted", out["logNotCommitted"])
+        self.assertEqual((self.commits, [e["action"] for e in self.logged()], brief_queue.changed(self.root, [brief_queue.LOG])),
+                         ([], ["failed"], [brief_queue.LOG]), "what failed is in the log, and no commit went into the conflicted merge")
 
 
 class TheHandover(unittest.TestCase):

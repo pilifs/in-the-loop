@@ -156,9 +156,12 @@ again, until it returns `ended`.
     error and puts the cycle to you as any other, with the agent's own message as the report. Judge it the same
     way. A `continue` resumes the same session, and if the client is still failing the loop stops there with
     status 1 and nothing lost; don't start the session again for a cycle that had ended.
-  - A run whose log has gone quiet may be held by a wait loop that can never end (VF-069): run
+  - A run whose log has gone quiet may be held by a wait that can never end: a wait loop whose pattern only
+    matches itself (VF-069), or a `pipeline.py wait --batch` over a batch every job left in which is held
+    (readiness withheld, a newer runner needed, a drain: VF-097 items 17 and 19). Run
     `python3 llm-dlc/tools/single_run.py unhang NAME --dry-run`, and if it names one, the same without
-    `--dry-run` ends it. Say so in your next report.
+    `--dry-run` ends it. For a batch wait it lists the rows and what each waits for: say that in your next
+    report, since the agent's work may depend on one of them.
   - When all that is left for the agent is to act on verification jobs that are still out, don't have it wait
     in a cycle: answer `stop` with that reason, run `python3 llm-dlc/tools/single_run.py jobs NAME` as a
     background task, and when it says the queue is clear, `single_run.py start NAME` continues the run.

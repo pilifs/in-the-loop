@@ -70,6 +70,47 @@ class OnFile(unittest.TestCase):
         self.assertEqual(template.repository_of("https://github.com/Apache/Lucene.git"), "apache/lucene")
         self.assertIsNone(template.repository_of("/home/someone/mirrors/made-up.git"))
 
+    def test_the_profiles_hold_what_the_fast_follow_setup_found_and_kept_in_its_cases(self):
+        """47's setup made Caffeine #2010, Spring Boot #52368 and Micronaut Core #14581 ready with settings it kept
+        in each case's request, because its brief left jobs/ alone; the next setup of each would have found them
+        again from a withheld log."""
+        caffeine = template.profile_of("ben-manes/caffeine")
+        file = caffeine["prepared"][0]
+        self.assertEqual((file["id"], file["serve"], file["url"].split("/")[2], file["from"].split("/")[2], file["version"]["path"]),
+                         ("caffeine-release-for-error-prone", True, "repo1.maven.org", "repo.maven.apache.org", "gradle/libs.versions.toml"))
+        self.assertEqual([(s["set"], s["when"]) for s in caffeine["settings"]],
+                         [({"gradleFlags": ["-Plint=false", "-x", "downloadCaffeine"]}, {"withoutPrepared": ["caffeine-release-for-error-prone"]})])
+        boot = template.profile_of("spring-projects/spring-boot")
+        self.assertEqual([(s["id"], s["set"]) for s in boot["settings"]], [("skip-buildsrc-tests", {"gradleFlags": ["-x", ":buildSrc:test"]})])
+        micronaut = template.profile_of("micronaut-projects/micronaut-core")
+        self.assertEqual({k: micronaut["resources"][k] for k in ("memory", "memoryLimit")}, {"memory": "12G", "memoryLimit": "16G"})
+        self.assertIn("J19", micronaut["resources"]["judgment"])
+        self.assertEqual(micronaut["settings"][0]["set"], {"gradleProject": {"name": "micronaut-{folder}", "plainPrefixes": ["test-", "benchmarks"]}})
+        self.assertRegex("ConfigurationMetadataSpec", micronaut["layout"]["names"])
+        # What each of the three cases was given by hand is held by its profile now, and a setting none holds is named.
+        self.assertEqual(template.holds(caffeine, {"gradleFlags": ["-Plint=false", "-x", "downloadCaffeine"]}), [])
+        self.assertEqual(template.holds(boot, {"gradleFlags": ["-x", ":buildSrc:test"]}), [])
+        self.assertEqual(template.holds(boot, {"gradleFlags": ["-x", ":buildSrc:test", "-Pmade.up=1"], "env": {"CI": "true"}, "gradleTmp": "project"}),
+                         ["gradleFlags: -Pmade.up=1", 'env: {"CI": "true"}', "gradleTmp: project"])
+        self.assertEqual(template.holds({"settings": []}, {}), [])
+
+    def test_a_prepared_file_or_a_cap_on_memory_says_why_it_is_there_like_any_setting(self):
+        said = {"reason": "a task of the build fetches it by itself", "seenAt": ["a" * 40], "judgment": "J14 of a made-up setup"}
+        good = {"schema": template.PROFILE, "repository": "a/b", "resources": {"cpus": 4, "memory": "12G", "memoryLimit": "16G", **said},
+                "prepared": [{"id": "the-jar", "url": "https://repo.example.invalid/x-{version}.jar", "from": "http://127.0.0.1:1/x-{version}.jar",
+                              "version": {"path": "versions.toml", "pattern": "^x = \"([^\"]+)\""}, "serve": True, **said}],
+                "settings": [{"id": "skip", "set": {"gradleFlags": ["-x", "download"]}, "when": {"withoutPrepared": ["the-jar"]}, **said}]}
+        self.assertEqual(template.profile_problems(good, "a/b"), [])
+        self.assertEqual(template.profile_problems({**good, "resources": {"cpus": 2, "memory": "6G"}}, "a/b"), [])       # an estimate alone, as before
+        wrong = template.profile_problems({**good, "resources": {"memory": "12G", "memoryLimit": "16G"},
+                                           "prepared": [{"id": "the-jar", "url": "http://repo.example.invalid/x.jar", "version": {"path": "v", "pattern": "no group"}, "seenAt": ["a" * 40]},
+                                                        {"id": "nowhere", "url": "https://repo.example.invalid/y.jar", **said}],
+                                           "settings": [{**good["settings"][0], "when": {"withoutPrepared": ["another"]}}]}, "a/b")
+        for expected in ("`resources`: `reason` says why it is there", "prepared file the-jar: `judgment` says which judgment call of which setup introduced it",
+                         "prepared file the-jar: `url` is the https address the build's own task opens", "prepared file the-jar: `version` is {\"path\"",
+                         "prepared file nowhere: it is served on loopback", "setting skip: `withoutPrepared` names prepared files of this profile"):
+            self.assertTrue(any(expected in w for w in wrong), (expected, wrong))
+
     def test_a_profile_with_a_setting_nobody_can_judge_is_refused_with_what_it_lacks(self):
         bad = {"schema": template.PROFILE, "repository": "a/b", "tool": "ant", "settings": [
             {"id": "flag", "set": {"mavenFlags": ["-Dx"]}, "reason": "", "seenAt": ["abc"], "judgment": "J1 of a setup"},
@@ -284,6 +325,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # The task is the product's step on the case's spec, whose digest is part of what the operation is.
         self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
+        # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
+        # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
+        self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "case_task.py").read_bytes()).hexdigest())
         self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
         # Each side's inventory of archives is an output whose receipt records every archive at both levels.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
@@ -337,6 +381,142 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         plain = self.asked(self.fix, self.parent)
         with self.assertRaisesRegex(template.Problem, "has neither a pom.xml nor a Gradle build"):
             template.expanded(plain, plain["cases"][0], FOLDER, [], self.profiles)
+
+    @cost("tool")
+    def test_a_case_starts_from_its_profiles_prepared_file_project_names_and_memory_with_nothing_set_by_hand(self):
+        """VF-097 item 15 and the three profiles 47's setup did not write: the address of a prepared file is filled
+        from what each pin's tree states, and the file is a tool the pin job pins and a resolution fetches."""
+        self.git("checkout", "-q", "-b", "fetches", self.gradle_parent)
+        self.write("gradle/libs.versions.toml", "[versions]\nlib = \"1.0\"\n")
+        parent = self.commit("a build whose own task fetches the released lib")
+        self.write("gradle/libs.versions.toml", "[versions]\nlib = \"1.1\"\n")
+        self.write("src/main/java/g/A.java", "package g; class A { int fetched; }\n")
+        self.write("src/test/groovy/g/ASpec.groovy", "package g\nclass ASpec extends Specification {}\n")
+        fix = self.commit("its fix, with a specification")
+        self.git("checkout", "-q", "main")
+        self.git("fetch", "-q", str(self.upstream), "fetches:fetches", cwd=self.mirror)
+        said = {"reason": "found in a withheld log", "seenAt": [fix], "judgment": "J14 of a made-up setup"}
+        (self.profiles / "made-up/app.json").write_text(json.dumps({
+            "schema": template.PROFILE, "repository": "made-up/app",
+            "layout": {"main": r"^(?:(.*)/)?src/main/java/(.+)\.java$", "test": r"^(?:(.*)/)?src/test/(?:java|groovy)/(.+)\.(?:java|groovy)$", "names": r"^\w*(Test|Spec)$", "reason": "Spock"},
+            "resources": {"cpus": 4, "memory": "12G", "memoryLimit": "16G", **said},
+            "prepared": [{"id": "the-lib", "url": "https://repo1.example.invalid/g/lib/{version}/lib-{version}.jar", "from": self.url + "g/lib/{version}/lib-{version}.jar",
+                          "version": {"path": "gradle/libs.versions.toml", "pattern": "^lib = \"([^\"]+)\""}, "serve": True, "sha256": {"1.1": "a" * 64}, **said}],
+            "settings": [{"id": "skip-the-download", "set": {"gradleFlags": ["-x", "download"]}, "when": {"withoutPrepared": ["the-lib"]}, **said},
+                         {"id": "names", "set": {"gradleProject": "app-{folder}"}, **said}]}))
+        asked = self.asked(fix, parent, {"task": "landed-tests", "runtime": True})
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        files = [t for t in made["tools"] if t["kind"] == "file"]
+        self.assertEqual(files, [{"id": "prepared-the-lib-1.1", "kind": "file", "url": self.url + "g/lib/1.1/lib-1.1.jar", "as": "downloads/prepared/the-lib/1.1/lib-1.1.jar", "sha256": "a" * 64},
+                                 {"id": "prepared-the-lib-1.0", "kind": "file", "url": self.url + "g/lib/1.0/lib-1.0.jar", "as": "downloads/prepared/the-lib/1.0/lib-1.0.jar"}])
+        self.assertEqual(made["spec"]["prepared"], [
+            {"id": "the-lib", "tool": "prepared-the-lib-1.1", "opens": "https://repo1.example.invalid/g/lib/1.1/lib-1.1.jar", "from": self.url + "g/lib/1.1/lib-1.1.jar",
+             "path": "downloads/prepared/the-lib/1.1/lib-1.1.jar", "sides": ["fix"], "version": "1.1", "serve": True},
+            {"id": "the-lib", "tool": "prepared-the-lib-1.0", "opens": "https://repo1.example.invalid/g/lib/1.0/lib-1.0.jar", "from": self.url + "g/lib/1.0/lib-1.0.jar",
+             "path": "downloads/prepared/the-lib/1.0/lib-1.0.jar", "sides": ["parent"], "version": "1.0", "serve": True}])
+        self.assertTrue(set(t["id"] for t in files) <= set(made["case"]["tools"]))
+        task = made["task"]
+        # The memory the project needs is the task's, with no word of who said so in what a job is given; the
+        # specification is a landed test class; the runtime closure is asked for; and the operation says all three.
+        self.assertEqual((task["resources"], task["level"], made["spec"]["runtime"], made["spec"]["layout"]["names"]),
+                         ({"cpus": 4, "memory": "12G", "memoryLimit": "16G"}, "tests-run", True, r"^\w*(Test|Spec)$"))
+        self.assertEqual([p["how"] for p in task["describes"]["prepared"]], ["answered on loopback at the address the build opens"] * 2)
+        self.assertIn("the runtime closure of each changed module is kept", task["describes"]["runtime"])
+        self.assertEqual(setup.problems({**asked, "tools": made["tools"], "cases": [{**asked["cases"][0], **made["case"], "tasks": [task]}]}), [])
+        # A case may go without the file, by name, and then carries its recorded alternative; a name of nothing is refused.
+        without = self.asked(fix, parent, {"task": "landed-tests", "withoutPrepared": ["the-lib"]})
+        made = template.expanded(without, without["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(([t for t in made["tools"] if t["kind"] == "file"], "prepared" in made["spec"], made["spec"]["withoutPrepared"], made["task"]["describes"]["withoutPrepared"]),
+                         ([], False, ["the-lib"], ["the-lib"]))
+        unknown = self.asked(fix, parent, {"task": "landed-tests", "withoutPrepared": ["something"]})
+        with self.assertRaisesRegex(template.Problem, "`withoutPrepared` names no prepared file of made-up/app's profile: something"):
+            template.expanded(unknown, unknown["cases"][0], FOLDER, [], self.profiles)
+
+    @cost("tool")
+    def test_a_file_whose_repository_states_a_sha1_alone_is_fetched_once_by_the_pin_job_and_pinned_by_its_sha256(self):
+        """Maven Central states a sha1 beside much of what it holds and no sha256: a prepared file from there is held
+        to that sha1 by the pin job, and pinned by the sha256 of those bytes for every fetch after."""
+        data = b"the released jar"
+        self.publish("g/lib/1.0/lib-1.0.jar", data)
+        tool = {"id": "prepared-the-lib-1.0", "kind": "file", "url": self.url + "g/lib/1.0/lib-1.0.jar", "as": "downloads/prepared/the-lib/1.0/lib-1.0.jar"}
+        pins = self.pin(self.request(tools=[tool]))
+        entry = self.entry(pins, "tool:prepared-the-lib-1.0")
+        self.assertEqual((pins["problems"], entry["sha256"], entry["as"]), ([], hashlib.sha256(data).hexdigest(), "downloads/prepared/the-lib/1.0/lib-1.0.jar"))
+        self.assertIn("the publisher's sha1 at", entry["pinnedBy"][0])
+        self.assertNotIn("checksumAsked", entry)
+        # A file that is not what the sha1 beside it says is a problem of the pin, never pinned by what arrived.
+        (self.repository / "g/lib/1.0/lib-1.0.jar").write_bytes(b"something else")
+        blocked = self.pin(self.request(tools=[tool]))
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertIn("is not the sha1 its repository states beside it", blocked["problems"][0])
+        # With no checksum of any kind beside it, nothing pins it, as before.
+        self.publish("g/lib/2.0/lib-2.0.jar", data, checksum=False)
+        bare = self.pin(self.request(tools=[{**tool, "id": "prepared-the-lib-2.0", "url": self.url + "g/lib/2.0/lib-2.0.jar"}]))
+        self.assertIn("nothing pins", bare["problems"][0])
+
+    @cost("tool")
+    def test_the_record_flags_a_setting_that_readied_a_task_and_is_in_no_profile(self):
+        """47's settings stayed in three cases' records. A stand-in setup whose case is given a setting no profile
+        holds is flagged by the record, and is not once the profile holds it."""
+        asked = self.asked(self.gradle_fix, self.gradle_parent, {"task": "landed-tests", "set": {"gradleFlags": ["-x", ":buildSrc:test"], "mavenFlags": ["-Dx.skip=true"]},
+                                                                   "why": "buildSrc's own tests fail offline"})
+        with unittest.mock.patch.object(template, "PROFILES", self.profiles):
+            flagged = setup.unprofiled(asked)
+            self.assertEqual(flagged, [{"case": "S48", "repository": "made-up/app", "profile": "jobs/profiles/made-up/app.json", "kind": "setting",
+                                        "lacking": ["gradleFlags: -x :buildSrc:test"], "why": "buildSrc's own tests fail offline",
+                                        "revisions": sorted([self.gradle_fix, self.gradle_parent])}])
+            document = setup.record(asked, "verification/setups/made-up/request.json", None, {"jobs": [], "readiness": []}, [])
+            self.assertEqual(document["unprofiled"], flagged)
+            page = setup.render(document)
+            self.assertIn("**Not yet in a build profile:**", page)
+            self.assertIn("S48: its own setting is in no build profile (gradleFlags: -x :buildSrc:test): buildSrc's own tests fail offline. Put it into "
+                          "`jobs/profiles/made-up/app.json` with its reason, the revisions it was seen at and the judgment call, in the same commit as this record", page)
+            # Once the profile holds it, nothing is flagged and the page has no such part.
+            profile = json.loads((self.profiles / "made-up/app.json").read_text())
+            profile["settings"].append({"id": "skip-buildsrc-tests", "set": {"gradleFlags": ["-x", ":buildSrc:test"]}, "reason": "they fail offline",
+                                        "seenAt": [self.gradle_fix], "judgment": "J16 of a made-up setup"})
+            (self.profiles / "made-up/app.json").write_text(json.dumps(profile))
+            document = setup.record(asked, "verification/setups/made-up/request.json", None, {"jobs": [], "readiness": []}, [])
+            self.assertNotIn("unprofiled", document)
+            self.assertNotIn("Not yet in a build profile", setup.render(document))
+            # A resolution asked for again with more memory than its task states is flagged the same way.
+            job = self.dir / "verification/jobs/resolve-1.json"
+            job.parent.mkdir(parents=True)
+            job.write_text(json.dumps({"resources": {"cpus": 4, "memory": "12G", "memoryLimit": "16G"}}))
+            item = {"case": "S48", "task": "landed-tests", "key": "k" * 64, "operation": {"resources": {"cpus": 4, "memory": "6G"}}}
+            view = {"jobs": [{"id": "resolve-1", "path": "verification/jobs/resolve-1.json"}], "readiness": [{"key": "k" * 64, "resolvers": ["resolve-1"]}]}
+            with unittest.mock.patch.object(setup, "planned", lambda request, lock: [item]):
+                more = setup.unprofiled(asked, view, {"state": "pinned"})
+                self.assertEqual([(r["kind"], r["lacking"]) for r in more], [("resources", [
+                    'resources: the resolution resolve-1 was given memory 12G, memoryLimit 16G, and the task states {"memory": "6G"}'])])
+                job.write_text(json.dumps({"resources": {"cpus": 4, "memory": "6G"}}))
+                self.assertEqual(setup.unprofiled(asked, view, {"state": "pinned"}), [])
+
+    @cost("tool")
+    def test_the_record_says_which_prepared_file_a_build_was_answered_with_and_which_runtime_closure_was_kept(self):
+        item = {"case": "S48", "task": "landed-tests", "key": "ab" * 32, "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "made-up/app", "settings": ["skip", "this-case"]}}}}
+        wrote = {f"{FOLDER}/out/S48/landed-tests/tests-fix.json": {"decisions": {
+                     "buildOn": "jdk-26", "jdks": {"jdk-26": {"version": "26.0.2.1+1"}}, "profile": [{"id": "skip", "applied": False, "why": "the step is given the prepared file"}, {"id": "this-case", "applied": True}],
+                     "prepared": [{"id": "the-lib", "opens": "https://repo1.example.invalid/lib-1.1.jar", "sha256": "c" * 64, "bytes": 9, "served": 2}],
+                     "runtime": {"jcache": {"entries": 5, "siblings": ["caffeine-3.3.0-SNAPSHOT.jar"]}}}},
+                 f"{FOLDER}/out/S48/landed-tests/tests-parent.json": {"decisions": {
+                     "buildOn": "jdk-26", "jdks": {"jdk-26": {"version": "26.0.2.1+1"}}, "profile": [{"id": "skip", "applied": True}], "withoutPrepared": ["the-lib"],
+                     "prepared": [{"id": "unasked", "opens": "https://repo1.example.invalid/other.jar", "sha256": "d" * 64, "bytes": 9, "served": 0}],
+                     "specNotTheOperations": "the spec at cases/S48.json (111111111111) is not the one the operation abababababab describes (222222222222)"}}}
+        with unittest.mock.patch.object(setup, "output_of", lambda job, name: (json.dumps(wrote[name]).encode() if job and name in wrote else None, "passed")):
+            decided = setup.template_decisions(item, {"id": "20261203-000000-made-up"}, FOLDER, None)
+        may, may_not = "\n".join(decided["may"]), "\n".join(decided["mayNot"])
+        self.assertIn("at the fix, the prepared file the-lib (sha256 cccccccccccc, pinned by the lock) was answered on loopback 2 time(s) where the build's own task opened "
+                      "https://repo1.example.invalid/lib-1.1.jar: the task that fetches it by itself ran as the build has it, on those bytes.", may)
+        self.assertIn("at the fix, the runtime closure was kept: jcache: 5 entries, with the sibling jar(s) caffeine-3.3.0-SNAPSHOT.jar. A caller's class path is made from the receipt "
+                      "(`python3 jobs/classpath.py write abababababab --module MODULE`), not by hand.", may)
+        self.assertIn("at the parent, the case went without the profile's prepared file(s) the-lib, and their recorded alternative applied (skip)", may_not)
+        self.assertIn("at the parent, the prepared file unasked was served and the build never asked for https://repo1.example.invalid/other.jar", may_not)
+        self.assertIn("at the parent: the spec at cases/S48.json (111111111111) is not the one the operation", may_not)
+        # A case's own setting is not the profile's: the record named a profile file that did not exist (47's Spring Boot).
+        self.assertIn("it starts from the build profile of made-up/app (skip);", may)
+        self.assertIn("it is given a setting of its own by the request (`this-case`), beside what the repository's profile holds.", may)
+        self.assertNotIn("(skip, this-case)", may)
 
     @cost("tool")
     def test_expand_writes_the_request_and_each_cases_spec_and_says_what_comes_next(self):

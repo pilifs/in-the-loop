@@ -66,7 +66,20 @@ setup made, and each is now a default that is recorded where a domain agent read
      settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
      introduced it. Start from it. When a withheld log teaches you a setting the project needs, add it to the
      profile with those three things, in the commit that uses it; a setting only this case needs goes in the
-     case's `template` as `set` with `why`;
+     case's `template` as `set` with `why`. **A setting that made the task ready is the profile's**, not the
+     case's: `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
+     more memory than its task states (a profile's `resources`), until the profile has it. A profile also states
+     the files a task of the build fetches by itself (`prepared`: Caffeine's `downloadCaffeine`), which the pin
+     job pins and the step answers for on loopback, so that the task runs; don't leave such a task out with a
+     flag unless the case must go without the file (`"withoutPrepared": [ID]`, which takes the profile's
+     recorded alternative and says so in the record);
+   - **the runtime closure**, when the brief names a runtime observation: say `"runtime": true` in the case's
+     template options. The step then keeps each changed module's sibling jars at the same pin and records its
+     resolved runtime scope, and a caller's class path is taken from the receipt (`python3 jobs/classpath.py
+     write RECEIPT --module MODULE`), never listed by hand; a jar beside that scope is a declared exception
+     with its reason. A sibling the module takes as `provided` or `compileOnly` is no entry of its scope: name it
+     as a module too (`--module` again), which the same receipt holds when the landing changed it or the case
+     lists it under `runtime`;
    - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
      (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
      publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case
@@ -88,7 +101,11 @@ setup made, and each is now a default that is recorded where a domain agent read
    with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. Wait with `python3
    jobs/pipeline.py wait --batch BATCH-pin`, as a background task of its own, never in your turn. When it is
    settled, `python3 jobs/setup.py lock REQUEST` composes the **input lock** from what the job wrote, wherever
-   its result is recorded, and you commit it.
+   its result is recorded, and you commit it. A wait is settled only once each result is collected where it ran
+   (a job that has finished in the watcher's workspace and is not in a commit yet keeps the wait open, and is
+   named at the timeout). A wait that exits 5 says `held`: every job left needs something outside the queue (a
+   runner of a newer line, a drain lifted), each with its reason. Don't start the wait again around it: carry on
+   with what does not depend on those jobs, and say in your record what they wait for.
    - A pin that is **blocked** says why, in the lock's `problems`: a revision the mirror lacks, a signature that
      fails to verify, a tool nothing pins, digests that disagree. Put right what is yours (a wrong commit id, a
      digest to add from the publisher's own page) and **pin again**: `setup.py pin REQUEST` writes the manifest

@@ -29,7 +29,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   move NAME (--first | --after NAME | --before NAME)
   remove NAME                   take a brief off the queue (not one whose run is under way)
   set NAME KEY=VALUE ...        change a brief's settings; `run=RUN` makes the queue follow another run (a fresh
-                                session started by hand after a client refused the old one, say)
+                                session started by hand after a client refused the old one, say); `generatorRun=none`
+                                gives back to the queue an entry that waits for the run that submitted it
   defaults [KEY=VALUE ...] [--last-session ID [--last-session-client CLIENT]] [--last-generate-session ID]
                                 print or change the queue's defaults; --last-session names the session `previous`
                                 continues for that client (the defaults' client unless named) when the queue has
@@ -46,6 +47,18 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         brief. A run that has stopped is taken as finished only with --finished: one stopped to wait on its jobs is
         continued with `single_run.py jobs` and `start`, not handed over. It never promotes `main` and never runs the
         default tests: both are the user's to decide, and it says so when a brief is done.
+        Before it dispatches anything, in either queue mode and held or not, it settles as reported each Proof
+        Workflow entry that has not started and whose review is landed and reported (see `reconcile`). An entry that
+        a `prove` from inside a run submitted names that run (`generatorRun`), and nothing is started for it while
+        the run has not landed. A domain start that continues a session measures its context first (the settings
+        `handover` and `handoverCompactAt`). On a line with an unresolved conflict `next` records nothing and takes
+        no step: it prints why, with the files, and exits 1.
+  reconcile [--dry-run] [--json]
+        every Proof Workflow entry by name, pull request and assessment, with the report that is landed for it or
+        its next step or blocker; and, as `next` does before it dispatches anything, each entry that has not started
+        and whose review is on the watcher's landed line in state `reported`, for the same pull request, parent,
+        landed commit and assessment, is settled as reported without a run. --dry-run changes nothing and may be run
+        from any workspace: it reads the queue and the landed line, and writes neither
   hold [--reason TEXT]          hold the queue: `next` still lands, checkpoints and clears what has finished, but
                                 starts no run (no generation, setup or domain run) until `resume`; for a pause
                                 between briefs, such as work by hand on the code the next run will start from
@@ -109,6 +122,17 @@ DEFAULTS = {
     "model": "gpt-6.2-astra",
     "effort": "max",
     "session": "previous",             # previous (the last domain run's session of the same client), new, or an id
+    # What a domain start does when the session it is to continue (session=previous, or an id) is near its
+    # compaction point: `compact`, the run's first cycle begins with a compaction, before its first text; `new`, the
+    # run starts a new session instead, and says that the one before was near its compaction point; `off`, nothing
+    # is measured and nothing done. Until 2026-12-03 such a session was continued as it was: one carried across
+    # three briefs compacted itself in the middle of a cycle at 585,691 tokens, with nothing committed since the
+    # cycle began.
+    "handover": "compact",
+    # "Near" is this many tokens of context or more. The loop compacts a session by itself at 600k
+    # (feature-loop.sh, FEATURE_LOOP_AUTOCOMPACT), so 450k leaves a first cycle 150k before that happens in the
+    # middle of its work: less than a cycle's work usually takes, which is why it is compacted at the handover.
+    "handoverCompactAt": "450k",
     "workspace": "foundation-domain-streams",
     # yes: when this brief is done (landed, checkpointed, cleared), the queue holds itself (`hold`) before the next
     # one starts, for a person to look at what it did (the user, 2026-11-27, after an architecture refactor).
@@ -130,6 +154,7 @@ DEFAULTS = {
 # keeps the texts with "The last few runs have gone quite well"; for product work that sentence suggests that
 # fewer changes may be needed, so a product brief gets the texts without it.
 KIND_PROMPT = {"pull-requests": "aspirational", "product": "aspirational-product"}
+HANDOVER = ("compact", "new", "off")
 BY_KIND = "by-kind"
 # The inline texts, and what each may have filled in.
 TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record")}
@@ -340,6 +365,14 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
     if "generatedBrief" in over and over["generatedBrief"] not in ("next", "end"):
         raise Problem("generatedBrief is next (right after its list) or end (the end of the queue)")
+    if "handover" in over and over["handover"] not in HANDOVER:
+        raise Problem(f"handover is {', '.join(HANDOVER)}: what a domain start does with a session to continue that is near its compaction point")
+    if "handoverCompactAt" in over:
+        try:
+            if single_run.agent_client.tokens(over["handoverCompactAt"]) is None:
+                raise Problem("handoverCompactAt is a count of tokens (450k)")
+        except single_run.agent_client.Problem as e:
+            raise Problem(f"handoverCompactAt: {e}") from None
     if "kind" in over and over["kind"] not in ("auto", *KIND_PROMPT):
         raise Problem(f"kind is {', '.join(KIND_PROMPT)} or auto (what `add` made of the brief's text)")
     if root is not None and over.get("prompt") not in (None, BY_KIND):
@@ -589,7 +622,8 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
             "submission": entry.get("submission")} if entry.get("project") else {}),
         **({"position": where, "other": other} if where else {}),
         **({"brief": entry["brief"], "pullRequests": len(entry["pullRequests"])} if entry.get("brief") else {}),
-        **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}))
+        **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}),
+        **({"generatorRun": entry["generatorRun"]} if entry.get("generatorRun") else {}))
     if entry.get("brief"):
         commit(root, [entry["copy"], LOG, *entry.get("projectFiles", [])],
                f"Queue a brief to be generated from {len(entry['pullRequests'])} pull requests: {entry['name']}",
@@ -667,6 +701,283 @@ def watcher_root(root):
     return Path(default.stdout.strip()).resolve()
 
 
+# -- the watcher's landed line, and the reviews that are on it
+
+# A run that called `prove` and then did the work itself left generation entries behind it (run 44: three; run 47
+# submitted ten on purpose). When the queue reached one, it would have started a generation run that repeats the
+# work. So before anything is dispatched, in either queue mode and held or not, an entry that has not started is
+# settled when its review is landed and reported for the very same question: the same pull request, parent, landed
+# commit and assessment (the original has no assessment key, and is never settled by a named assessment's report,
+# nor the reverse). "Reported" says that the review is published, and no more than that.
+REPORTED_NOTE = "reported; a reported review may still hold open proof obligations"
+IDENTITIES = {"url": "pull request", "parent": "parent SHA", "landed": "landed SHA", "assessment": "assessment key"}
+
+
+class Landed:
+    """What is committed on the watcher's line: the one parent of the working-copy commit of the checkout the queue
+    is kept in, read without a snapshot (--ignore-working-copy). So looking changes nothing, and a file that is only
+    in a working copy (the watcher's own, or a run's workspace before it lands) is not there. `commit` is None,
+    with `why`, when the line has no such commit."""
+
+    def __init__(self, root: Path):
+        self.root, self.commit, self.why = root, None, None
+        if not (root / ".jj").exists():
+            self.why = "this checkout is no jj repository: nothing is landed in it"
+            return
+        r = run_common.jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"', snapshot=False)
+        heads = r.stdout.split()
+        if r.returncode != 0 or not heads:
+            self.why = f"the line's last commit could not be read: {r.stderr.strip()[-300:] or 'jj named none'}"
+        elif len(heads) > 1:
+            self.why = "the working copy is a merge nobody has committed: the landed line is not one commit"
+        else:
+            self.commit = heads[0]
+
+    @staticmethod
+    def named(path: str) -> str:
+        return "root-file:" + json.dumps(path, ensure_ascii=False)  # the path itself, never a pattern
+
+    def files(self, paths: list[str]) -> set[str]:
+        """Which of these files the landed commit holds, in one call."""
+        paths = list(dict.fromkeys(paths))
+        if not self.commit or not paths:
+            return set()
+        r = run_common.jj(self.root, "file", "list", "-r", self.commit, "--", *map(self.named, paths), snapshot=False)
+        if r.returncode != 0:
+            raise Problem(f"could not list the landed line's files: {r.stderr.strip()[-350:]}")
+        return set(r.stdout.splitlines()) & set(paths)
+
+    def json(self, path: str) -> dict | None:
+        """A JSON file as the landed commit holds it: None when it is not there, or is no JSON object."""
+        if not self.commit:
+            return None
+        r = run_common.jj(self.root, "file", "show", "-r", self.commit, "--", self.named(path), snapshot=False)
+        if r.returncode != 0:
+            return None
+        try:
+            value = json.loads(r.stdout)
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) else None
+
+
+def identities(url, parent, landed, assessment) -> dict | None:
+    """The four identities of a question put to the Proof Workflow, or None when one of them is missing: the
+    canonical pull request, the parent and the landed commit, and the assessment key (None for the original)."""
+    try:
+        url = project_pr.canonical(url)
+    except (project_pr.Problem, AttributeError, TypeError):
+        return None
+    if not all(isinstance(v, str) and v for v in (parent, landed)):
+        return None
+    if assessment == "":
+        assessment = None
+    if assessment is not None and not isinstance(assessment, str):
+        return None  # neither a key nor the absence of one
+    return {"url": url, "parent": parent, "landed": landed, "assessment": assessment}
+
+
+def comparison_identity(pair: dict) -> dict | None:
+    return identities(pair.get("url"), pair.get("before"), pair.get("after"), pair.get("assessment"))
+
+
+def review_identity(review: dict) -> dict | None:
+    revisions = review.get("revisions") if isinstance(review.get("revisions"), dict) else {}
+    return identities(review.get("url"), revisions.get("parent"), revisions.get("fix"), review.get("assessment"))
+
+
+def reported_for(pair: dict | None, review: dict | None) -> tuple[dict | None, str]:
+    """Whether REVIEW (a review.json) is the reported review of the comparison PAIR (its comparison.json): the four
+    identities when it is, else None and why not. Nothing but an exact match settles an entry: the same pull request
+    at other revisions is another question, and so is another assessment of the same revisions."""
+    if review is None:
+        return None, "no review on the landed line"
+    if review.get("state") != "reported":
+        return None, f"review on the landed line in state {review.get('state') or 'unknown'}"
+    if pair is None:
+        return None, "a reported review is landed, but the entry's comparison is not on the landed line"
+    asked, given = comparison_identity(pair), review_identity(review)
+    if asked is None:
+        return None, "the entry's comparison names no pull request with both of its revisions"
+    if given is None:
+        return None, "the landed review names no pull request with both of its revisions"
+    differs = [words for key, words in IDENTITIES.items() if asked[key] != given[key]]
+    if differs:
+        return None, f"a reported review is landed there for another {', '.join(differs)}: it does not settle this entry"
+    return asked, ""
+
+
+def unstarted(entry: dict) -> bool:
+    """A Proof Workflow entry the queue has done nothing for yet: no run, no step."""
+    return bool(entry.get("project")) and entry.get("state") == "queued" and not entry.get("runs") and not entry.get("done")
+
+
+def reported_entries(data: dict, landed) -> list[tuple[dict, dict, str]]:
+    """The entries that have not started and whose review is landed and reported: each with its four identities and
+    the review's path. It changes nothing."""
+    waiting = [e for e in data["entries"] if unstarted(e)]
+    if not waiting or not landed.commit:
+        return []
+    there = landed.files([f"{e['project']}/review.json" for e in waiting])
+    found = []
+    for e in waiting:
+        path = f"{e['project']}/review.json"
+        if path in there:
+            same, _ = reported_for(landed.json(f"{e['project']}/comparison.json"), landed.json(path))
+            if same:
+                found.append((e, same, path))
+    return found
+
+
+def settle_reported(root: Path) -> list[dict]:
+    """Settle, without starting anything, each entry that has not started and whose review is landed and reported.
+    The entry keeps all it had (its submission's batch and position, when it was added, its files), and gets its
+    state, a disposition and where the report was read. No receipt and no event of a run is written, and nothing of
+    the dispatch budget or the sessions is touched: nothing was attempted. A second call finds nothing to do. A hold
+    is left as it is: this starts nothing."""
+    settled = []
+    with locked(root) as data:
+        if any(unstarted(e) for e in data["entries"]):
+            landed = Landed(root)
+            for entry, same, path in reported_entries(data, landed):
+                entry.update(state="done", ended=now(), disposition="reported",
+                             reported={"review": path, "commit": landed.commit, **same, "note": REPORTED_NOTE})
+                entry.pop("problem", None)  # of a start that failed: the log has it, and nothing is left to start
+                settled.append({"name": entry["name"], **entry["reported"]})
+    for row in settled:
+        log(root, "reported", row["name"], **{k: v for k, v in row.items() if k != "name"})
+    return settled
+
+
+def path_identity(project: str) -> dict:
+    """What an entry's folder alone says of it, for a list: the pull request and the assessment."""
+    parts = Path(project).parts[len(project_pr.PROJECTS.parts):]
+    url = f"https://github.com/{parts[0]}/{parts[1]}/pull/{parts[2]}" if len(parts) >= 3 else None
+    return {"url": url, "assessment": parts[parts.index("assessments") + 1] if "assessments" in parts[:-1] else None}
+
+
+# -- a run that submitted an entry and produces its review itself
+
+def enclosing_run(root: Path, home: Path) -> dict | None:
+    """The run a `prove` is called from, when it is called from one: the run whose loop this process is in, when the
+    watcher's checkout HOME knows a run of that name, else the run at work in the workspace ROOT. None for a person's
+    or a watcher's own session."""
+    loop = run_common.enclosing_loop()
+    name = loop.removeprefix("feature-loop-").removeprefix("single-") if loop else None
+    if name and single_run.NAME.fullmatch(name):
+        known = single_run.Run(home, name).read()
+        if known.get("session"):
+            return {"run": name, "workspace": known.get("workspace") or str(known.get("folder") or home)}
+    if root.resolve() == home.resolve():
+        return None
+    for path in sorted((home / "llm-dlc" / "loop-summaries").glob("single-*/watch.json")):
+        try:
+            known = json.loads(path.read_text())
+            at_work = (Path(known["folder"]).resolve() == root.resolve() and single_run.Run(home, known["name"]).running())
+        except (OSError, ValueError, KeyError, TypeError, single_run.Problem):
+            continue
+        if at_work:
+            return {"run": known["name"], "workspace": known.get("workspace") or str(root)}
+    return None
+
+
+def generator_wait(root: Path, entry: dict) -> str | None:
+    """Why the queue starts nothing for this entry yet, or None. A `prove` from inside a run records the run on the
+    entry (`generatorRun`): that run produces the review itself, so the queue starts no generation for the entry
+    while the run is under way, or has stopped with commits that are not landed. Once the run has landed, the entry
+    is either settled by its landed, reported review (settle_reported) or an ordinary entry again, which the queue
+    generates. A run this checkout does not know, or whose workspace is gone, is nothing to wait for."""
+    given = entry.get("generatorRun") or {}
+    if not given.get("run") or not unstarted(entry):
+        return None
+    try:
+        run = single_run.Run(root, given["run"])
+    except single_run.Problem:
+        return None
+    known = run.read()
+    if not known.get("session"):
+        return None
+    if run.running():
+        return f"awaiting the landing of run {run.name}, which submitted it: the run is under way"
+    if known.get("landed") or not known.get("workspace"):
+        return None
+    try:
+        if landing.merged_in(root, known["workspace"]):
+            return None
+    except run_common.Problem:
+        return None
+    return (f"awaiting the landing of run {run.name}, which submitted it: the run has stopped, and its commits are not "
+            f"landed (`single_run.py land {run.name}`; `brief_queue.py set {entry['name']} generatorRun=none` gives the "
+            f"entry back to the queue)")
+
+
+def generator_released(root: Path, entry: dict) -> str | None:
+    """What to say when the queue starts an entry a run had submitted: the run landed no reported review for it."""
+    given = entry.get("generatorRun") or {}
+    if not given.get("run") or given.get("released") or not unstarted(entry) or generator_wait(root, entry):
+        return None
+    return (f"the run {given['run']}, which submitted it, has landed no reported review for it (or is not known here): "
+            f"it is an ordinary entry again, and the queue generates it")
+
+
+# -- a line with an unresolved conflict
+
+def line_conflicts(root: Path) -> dict[str, list[str]]:
+    """The unresolved conflicts of the watcher's line: the working-copy commit and its parents that jj marks as
+    conflicted, each with its files. A conflict comes from a jj operation (a merge, a rebase), so it is asked first
+    without a snapshot, which changes nothing and is what every look of a watcher at the queue costs. Only when jj
+    has one on record is the working copy read as well: someone may have resolved it in the files since."""
+    if not (root / ".jj").exists():
+        return {}
+
+    def marked(snapshot: bool) -> list[str]:
+        r = run_common.jj(root, "log", "--no-graph", "-r", "(@ | @-) & conflicts()", "-T", 'commit_id ++ "\n"', snapshot=snapshot)
+        if r.returncode != 0:
+            raise Problem(f"could not ask jj whether the line has an unresolved conflict: {r.stderr.strip()[-350:]}")
+        return r.stdout.split()
+
+    found = {}
+    for commit in marked(False) and marked(True):
+        try:
+            found[commit] = landing.conflicted(root, commit)
+        except run_common.Problem as e:
+            found[commit] = [f"(its files could not be listed: {e})"]
+    return found
+
+
+CONFLICT_NEXT = ("Resolve the conflict, or take the merge back (llm-dlc/operating-notes.md, \"A landing that conflicts\"), "
+                 "then run `brief_queue.py {command}` again")
+
+
+def conflict_refusal(root: Path, command: str) -> dict | None:
+    """The report of a command that records nothing because the line has an unresolved conflict, or None. When run
+    44's landing failed with a conflict, `next` still recorded its handover commit into the conflicted merge."""
+    found = line_conflicts(root)
+    if not found:
+        return None
+    paths = sorted({path for paths in found.values() for path in paths})
+    return {"refused": f"the watcher's line has an unresolved conflict in {', '.join(paths[:8])}"
+                       + (f" and {len(paths) - 8} more" if len(paths) > 8 else "")
+                       + f": `{command}` records nothing on it (no queue change, no log line, no commit) and takes no step",
+            "conflicted": paths, "conflictedCommits": {commit[:12]: paths for commit, paths in found.items()},
+            "next": CONFLICT_NEXT.format(command=command)}
+
+
+def commit_log(root: Path, report: dict, title: str, body: str) -> None:
+    """Commit the queue's log, so that the default workspace is left clean; never into a line that a step has left
+    with an unresolved conflict, where the commit would become part of the conflicted merge."""
+    try:
+        found = line_conflicts(root)
+        if found:
+            paths = sorted({path for paths in found.values() for path in paths})
+            report["logNotCommitted"] = (f"the line has an unresolved conflict in {', '.join(paths[:8])}: the queue's log is "
+                                         f"left uncommitted. " + CONFLICT_NEXT.format(command="next"))
+            return
+        commit(root, [LOG], title, body)
+    except Problem as e:
+        report["logNotCommitted"] = str(e)
+
+
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None, correction=None) -> list[dict]:
     if assessment is not None:
         project_pr.assessment_key(assessment)
@@ -696,7 +1007,10 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             if project_routing.digest(r["routing"]) != r["routingSha256"] or r["routing"]["revisions"] != r["revisions"]:
                 raise Problem("a frozen source decision has different evidence or revisions")
     # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
-    root = watcher_root(root)
+    caller, root = root, watcher_root(root)
+    # A `prove` from inside a run: the run produces the review itself, and the queue is told so (generator_wait).
+    submitter = enclosing_run(caller, root)
+    line = None  # the watcher's landed line, read when a new entry would be queued
     if (revision or correction) and len(set(urls)) != 1:
         raise Problem("a pinned revision selects one PR")
     result = []
@@ -877,8 +1191,11 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL})
                     made.update(project=str(directory), projectFiles=files)
             elif not any(e["name"] == name and e["state"] != "removed" for e in data["entries"]):
-                report_json = path.parent / "review.json"
-                if report_json.is_file() and json.loads(report_json.read_text()).get("state") == "reported":
+                # Reported already, by the rule `next` settles an entry with: the review is on the landed line, in
+                # state reported, for this pull request, these revisions and this assessment. Until 2026-12-03 any
+                # reported review.json in the working copy counted, whatever it was a review of.
+                line = line or Landed(root)
+                if reported_for(record, line.json(str(directory / "review.json")))[0]:
                     result.append(project_status(root, url, selected=record))
                     continue
                 written = root / LOOPS / f"{name}-brief.md"
@@ -905,6 +1222,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             # The watcher may run next immediately. Publish queue state only after its inputs are committed.
             if made:
                 made["submission"] = {"batch": batch_id, "position": position, "queue": shown(root / QUEUE)}
+                if submitter:
+                    made["generatorRun"] = {**submitter, "by": who(), "at": now()}
                 older = {str(project_pr.folder(p)) for p in project_pr.history(root, url)
                          if not assessment and project_pr.folder(p) != directory}
                 for prior in data["entries"]:
@@ -989,6 +1308,40 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     return paths
 
 
+def handover_decision(setting: str, context: int | None, threshold: int, compacted: bool = False) -> tuple[str, str]:
+    """What a domain start does with the session it is to continue, and why: `compact-first` (the run's first cycle
+    begins with a compaction), `new-session`, or `nothing`. CONTEXT is the session's context now, in tokens, or None
+    when it cannot be known, and then nothing is done: a session is not compacted or left behind on a guess."""
+    if setting == "off":
+        return "nothing", "handover=off: nothing is measured"
+    if compacted:
+        return "nothing", "the session was compacted after its last model call"
+    if context is None:
+        return "nothing", "the session's context is unknown"
+    if context < threshold:
+        return "nothing", f"{context:,} tokens of context, under the {threshold:,} of handoverCompactAt"
+    near = f"{context:,} tokens of context, at or over the {threshold:,} of handoverCompactAt"
+    if setting == "new":
+        return "new-session", f"{near}: the run starts a new session, and this one is left as it is (handover=new)"
+    return "compact-first", f"{near}: the run's first cycle begins with a compaction, before its first text (handover=compact)"
+
+
+def handover(root: Path, s: dict, session: str) -> dict:
+    """The handover of SESSION to a domain run that is to continue it: what was measured and what is done, for the
+    start's report, the entry and the queue's log. Only the usage counts of the session's log are read."""
+    try:
+        threshold = single_run.agent_client.tokens(s["handoverCompactAt"])
+    except single_run.agent_client.Problem as e:
+        raise Problem(f"handoverCompactAt: {e}") from None
+    measured = {"contextTokens": None}
+    if s["handover"] != "off":
+        folder = run_common.workspaces(root).get(s["workspace"]) if s.get("workspace") else root
+        measured = single_run.session_context(folder or root, s["client"], session)
+    did, why = handover_decision(s["handover"], measured.get("contextTokens"), threshold, bool(measured.get("compactedSince")))
+    return {"session": session, "contextTokens": measured.get("contextTokens"), "threshold": threshold,
+            "setting": s["handover"], "did": did, "why": why, **({"basis": measured["basis"]} if measured.get("basis") else {})}
+
+
 def run_state(root: Path, name: str) -> str:
     run = single_run.Run(root, name)
     data = run.read()
@@ -1014,8 +1367,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if state != "none":  # started by an earlier `next` that was cut off before it recorded the step
             entry["runs"][kind] = run
             return None
+        released = generator_released(root, entry)
         moved = onto_line(root, s["workspace"])
         common = ["--workspace", s["workspace"], "--memory", s["memory"], "--cycles", s["cycles"]]
+        handed = None
         if kind == "generate":
             # The brief author's own session, which every generation continues: never the domain runs'.
             session = (data.get("lastGenerateSession") if s["generateSession"] == "previous" else None
@@ -1037,13 +1392,25 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             first, cont = prompt_files(root, entry, s)
             session = (previous_session(data, s["client"]) if s["session"] == "previous" else None
                        if s["session"] == "new" else s["session"])
+            first_compact = []
+            if session:  # a session is continued: is it near its compaction point? (handover, handoverCompactAt)
+                handed = handover(root, s, session)
+                if handed["did"] == "new-session":
+                    session = None
+                elif handed["did"] == "compact-first":
+                    first_compact = ["--compact-first"]
             out = run_tool(root, "start", run, "--prompt-file", first, "--continue-file", cont, "--brief", entry["copy"],
                            "--client", s["client"], "--model", s["model"], "--effort", s["effort"], *common,
-                           *(["--session", session] if session else []))
+                           *(["--session", session] if session else []), *first_compact)
             record_session(data, s["client"], out.get("session") or session)
+            if handed:
+                entry["handover"] = handed
         entry["runs"][kind] = run
         entry["state"] = kind
+        if released:
+            entry["generatorRun"]["released"] = {"at": now(), "why": released}
         return {"started": run, "workspace": moved, "session": out.get("session"), "model": out.get("model"),
+                **({"handover": handed} if handed else {}), **({"generatorRun": released} if released else {}),
                 "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, "
                         f"`brief_queue.py next --finished`"}
     if name in ("generate-land", "setup-land", "domain-land"):
@@ -1239,8 +1606,20 @@ START_STEPS = ("generate-start", "setup-start", "domain-start")
 
 
 def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None) -> dict:
+    # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
+    if refusal := conflict_refusal(root, "next"):
+        return refusal
     report = {"inbox": take_inbox(root), "done": [], "steps": []}
+    admitted = None
     while True:
+        # Before anything is dispatched, in either queue mode and held or not: an entry whose review is landed and
+        # reported is settled, and nothing starts for it. Each time round, since a landing this call made may have
+        # brought the review.
+        if settled := settle_reported(root):
+            report.setdefault("reconciled", []).extend(settled)
+            report.setdefault("forTheUser", []).extend(
+                f"{row['name']} is settled without a run: its review is landed ({row['review']} at {row['commit'][:12]}), "
+                f"{REPORTED_NOTE}" for row in settled)
         with locked(root) as data:
             entry = next((e for e in data["entries"] if e["state"] not in ("done", "removed")), None)
             if entry is None:
@@ -1249,8 +1628,9 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
             if entry.get("project") and data.get("assembly"):
                 if finished and not acknowledge:
                     raise Problem("finish the exact project run with --finish RUN GENERATION")
-                return proof_line.admit(root, data, sys.modules[__name__], proof_line.HostBudget(root),
-                                        acknowledge=acknowledge, parked=parked, resume=resume_run)
+                admitted = proof_line.admit(root, data, sys.modules[__name__], proof_line.HostBudget(root),
+                                            acknowledge=acknowledge, parked=parked, resume=resume_run)
+                break
             if acknowledge or parked or resume_run:
                 raise Problem("that project run is outside the active Proof Workflow entries")
             s = effective(data, entry)
@@ -1261,6 +1641,13 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop = "held"
                     held = {"brief": entry["name"], "heldAt": name, "hold": data["hold"]}
+                    break
+                if name in START_STEPS and (awaited := generator_wait(root, entry)):
+                    # The run that submitted this entry produces its review itself. One after the other, the queue
+                    # waits for it here and starts nothing behind it either: that run is at work on this machine,
+                    # and a brief started past the entry would run out of the order the queue was given.
+                    stop = "waiting"
+                    waits = {"brief": entry["name"], "waitingAt": name, "waitingFor": entry["generatorRun"]["run"], "next": awaited}
                     break
                 try:
                     stop = step(root, data, entry, s, name, finished)
@@ -1301,6 +1688,9 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                                         + f"): {held['heldAt']} of {name} waits for `brief_queue.py resume`")
             log(root, "held", name, step=held["heldAt"])
             break
+        if stop == "waiting":
+            report.update(**waits)  # nothing changed, so the log gets no line
+            break
         if stop is None:
             log(root, "done", name)
             if made:
@@ -1324,14 +1714,94 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
             continue
         report.update(brief=name, **stop)
         if "started" in stop:
-            log(root, "start", name, run=stop["started"], session=stop.get("session"))
+            log(root, "start", name, run=stop["started"], session=stop.get("session"),
+                **{k: stop[k] for k in ("handover", "generatorRun") if k in stop})
         break
-    try:  # what this call did is in the log: committed now, so that the default workspace is left clean
-        commit(root, [LOG], "Record the brief queue's handover",
+    if admitted is not None:
+        # The Proof Workflow's own report, with what was settled before it dispatched. Its steps commit the lines
+        # they log themselves, so the log is committed here only for an entry this call settled: a watcher's look
+        # at the queue that changes nothing runs no command that reads the working copy.
+        logged = bool(report.get("reconciled"))
+        report = {**admitted, **{k: report[k] for k in ("reconciled", "forTheUser") if k in report}}
+        if not logged:
+            return report
+    # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
+    # a step has left with an unresolved conflict (a landing that failed half-way).
+    commit_log(root, report, "Record the brief queue's handover",
                "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it "
-               "took, the runs it started, and the briefs it finished.")
-    except Problem as e:
-        report["logNotCommitted"] = str(e)
+               "took, the runs it started, the briefs it finished, and the entries it settled as reported.")
+    return report
+
+
+def progress(root: Path, s: dict, entry: dict) -> str:
+    """What the queue has done for an entry that has begun, in a line: its runs and the step that is due."""
+    runs = ", ".join(f"{kind} run {name} ({run_state(root, name)})" for kind, name in (entry.get("runs") or {}).items())
+    due = next((n for n in steps_of(s) if n not in entry["done"]), None)
+    return (f"started: {runs or 'no run yet'}; next step {due or '-'}"
+            + (f"; PROBLEM {entry['problem']}" if entry.get("problem") else ""))
+
+
+def reconcile_rows(root: Path, data: dict, landed, to_settle: set[str] = frozenset()) -> list[dict]:
+    """Every Proof Workflow entry, whatever its state, by name, pull request and assessment (`original` when it has
+    none): the report that is landed for it (the review's path, and the commit it was read at) when its review is on
+    the landed line and reported for the very same question, else its next step or what it waits for. Reads only."""
+    entries = [e for e in data["entries"] if e.get("project")]
+    there = landed.files([f"{e['project']}/review.json" for e in entries])
+    rows = []
+    for e in entries:
+        path = f"{e['project']}/review.json"
+        review = landed.json(path) if path in there else None
+        pair = landed.json(f"{e['project']}/comparison.json") if review else None
+        same, why = reported_for(pair, review)
+        if not landed.commit:
+            why = f"the landed line could not be read ({landed.why})"
+        named = same or comparison_identity(pair or {}) or path_identity(e["project"])
+        row = {"name": e["name"], "url": named["url"], "assessment": named["assessment"] or "original", "state": e["state"]}
+        if same:
+            row["report"] = {"review": path, "page": f"{e['project']}/review.md", "commit": landed.commit, "note": REPORTED_NOTE}
+        if e["state"] == "removed":
+            row["next"] = "removed" + (f": {e['disposition']}" if e.get("disposition") else "")
+        elif e["state"] == "done":
+            row["next"] = (f"done: reported, settled without a run by the review landed at {e['reported']['commit'][:12]}"
+                           if e.get("reported") else f"done: {e.get('disposition') or 'its steps are finished'}")
+        elif not unstarted(e):
+            row["next"] = progress(root, effective(data, e), e)
+        elif e["name"] in to_settle:
+            row.update(settles=True, next="its review is landed and reported: `next` or `reconcile` settles it as reported, and "
+                                          "starts nothing for it")
+        else:
+            due = next((n for n in steps_of(effective(data, e)) if n not in e["done"]), None)
+            awaited, released = generator_wait(root, e), generator_released(root, e)
+            row["next"] = (f"{why}: " + (awaited or f"next is {'generation' if due == 'generate-start' else due}")
+                           + (f" ({released})" if released else "")
+                           + ("; the queue is held, and starts nothing" if data.get("hold") else ""))
+        rows.append(row)
+    return rows
+
+
+def cmd_reconcile(root: Path, dry_run: bool) -> dict:
+    """`reconcile`: the list of the Proof Workflow's entries, and, unless it is a dry run, the rule `next` applies
+    before it dispatches. A dry run takes no lock and writes nothing: the queue is read as it stands, and the landed
+    line without a snapshot, so it is safe from any workspace while the watcher is at work."""
+    root = watcher_root(root)
+    report = {"queueFile": str(root / QUEUE), "dryRun": dry_run}
+    if dry_run:
+        data, landed = read(root), Landed(root)
+        found = reported_entries(data, landed)
+        report["wouldReconcile"] = [{"name": e["name"], "review": path, "commit": landed.commit, **same, "note": REPORTED_NOTE}
+                                    for e, same, path in found]
+    else:
+        if refusal := conflict_refusal(root, "reconcile"):
+            return refusal
+        report["reconciled"] = settle_reported(root)
+        data, landed, found = read(root), Landed(root), []
+    report.update(landedCommit=landed.commit, **({"landedLine": landed.why} if landed.why else {}),
+                  **({"hold": data["hold"]} if data.get("hold") else {}),
+                  entries=reconcile_rows(root, data, landed, {e["name"] for e, _, _ in found}))
+    if not dry_run:
+        commit_log(root, report, "Record the brief queue's reconciliation",
+                   "The brief queue's log (llm-dlc/loops/queue.jsonl) records the entries `brief_queue.py reconcile` "
+                   "settled as reported: their reviews were on the landed line already, so no run was started for them.")
     return report
 
 
@@ -1346,6 +1816,8 @@ def describe(root: Path) -> dict:
         due = next((n for n in steps_of(s) if n not in e["done"]), None)
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      **({"problem": e["problem"]} if e.get("problem") else {}),
+                     **({"disposition": e["disposition"]} if e.get("disposition") else {}),
+                     **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else {}),
                      **({"brief": e["brief"], "pullRequests": len(e.get("pullRequests") or []),
                          "generator": f"{s['generateClient']} {s['generate']} {s['generateEffort']}, compacting at "
                                       f"{s['generateCompactAt']}, session {s['generateSession']}"} if e.get("brief") else {}),
@@ -1458,6 +1930,10 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     view.add_argument("url", nargs="?")
     view.add_argument("--revision")
     view.add_argument("--json", action="store_true")
+    settle = sub.add_parser("reconcile", help="the Proof Workflow's entries with their landed reports or next steps; settle "
+                                              "the entries whose review is landed and reported, as `next` does")
+    settle.add_argument("--dry-run", action="store_true", help="change nothing: no queue change, no log line, no commit, no lock")
+    settle.add_argument("--json", action="store_true")
     sub.add_parser("hold", help="land what finishes, start nothing until `resume`").add_argument("--reason", default="")
     sub.add_parser("resume", help="end a hold")
     sub.add_parser("rules", help="what a written brief shows of the four case rules").add_argument("briefs", nargs="+", type=Path)
@@ -1555,6 +2031,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     given = (f"{r['source']} ({r['pullRequests']} pull requests) -> {r['brief']}" if r.get("brief")
                              else r["source"] + (f" (generated by {r['generatedBy']})" if r.get("generatedBy") else ""))
                     print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+                          + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
                           + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
                 if d["inboxNotYetAdded"]:
                     print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
@@ -1608,7 +2085,14 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 e = next((e for e in data["entries"] if e["name"] == args.name and e["state"] != "removed"), None)
                 if e is None:
                     raise Problem(f"no brief {args.name} on the queue")
+                # `generatorRun=none` gives an entry back to the queue: the run that submitted it (a `prove` from
+                # inside the run) will not land a review for it, and nothing else ends the wait for one that stopped
+                # and is never landed.
+                freed = over.pop("generatorRun", None)
+                if freed is not None and freed != "none":
+                    raise Problem("generatorRun is set by `prove` from inside a run; `generatorRun=none` takes it off the entry")
                 checked(over, allow_run=True, root=root, source=e.get("source"))
+                freed = e.pop("generatorRun", None) if freed else None
                 if "run" in over:
                     kind = next((k for k in ("domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
                                 "generate" if e.get("brief") else "setup")
@@ -1618,7 +2102,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
                     if key in over and not over[key]:
                         e["settings"].pop(key)
-            log(root, "set", args.name, settings=over)
+            log(root, "set", args.name, settings=over, **({"generatorRunRemoved": freed} if freed else {}))
             print(json.dumps(next(r for r in describe(root)["queue"] if r["name"] == args.name), indent=1))
         elif args.command == "defaults":
             over = checked(settings(args.settings), root=root)
@@ -1713,7 +2197,29 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps({"policy": state.get("assembly"), "queue": str(root / QUEUE),
                               "usage": state.get("assemblyLedger", {})}, indent=1))
         elif args.command == "next":
-            print(json.dumps(cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run), indent=1))
+            report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)
+            print(json.dumps(report, indent=1))
+            if report.get("refused"):
+                return 1  # nothing was recorded and no step was taken: not a handover that went through
+        elif args.command == "reconcile":
+            report = cmd_reconcile(root, args.dry_run)
+            if args.json or report.get("refused"):
+                print(json.dumps(report, indent=1))
+            else:
+                for row in report["entries"]:
+                    print(f"- {row['name']} [{row['state']}] {row['url']} · {row['assessment']}: {row['next']}")
+                    if row.get("report"):
+                        print(f"    landed report: {row['report']['review']} at {row['report']['commit'][:12]} ({row['report']['note']})")
+                if not report["entries"]:
+                    print("the queue has no Proof Workflow entry")
+                done = report.get("reconciled", report.get("wouldReconcile")) or []
+                print(("would settle as reported: " if args.dry_run else "settled as reported: ") + (", ".join(r["name"] for r in done) or "none")
+                      + (f"; the landed line is {report['landedCommit'][:12]}" if report.get("landedCommit") else f"; {report.get('landedLine')}")
+                      + ("; the queue is held" if report.get("hold") else ""))
+                if report.get("logNotCommitted"):
+                    print(f"the log is not committed: {report['logNotCommitted']}")
+            if report.get("refused"):
+                return 1
         elif args.command == "rules":
             out = {}
             for path in args.briefs:

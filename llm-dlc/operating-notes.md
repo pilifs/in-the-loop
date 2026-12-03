@@ -516,7 +516,34 @@ verdict against the CLI of the same build.
 **Why:** the four conflicts silenced every integration check after the streams' first commits in four runs, and
 in one that hid a real bug until the merge.
 
+## Proving a pull request from inside a run
+
+- `brief_queue.py prove` called from a run's workspace queues its entries on the watcher's queue and records your
+  run on each (`generatorRun`). The queue then starts nothing for them while your run is under way or not yet
+  landed: you produce those reviews. An entry whose review you publish (`review.json` in state `reported`, for the
+  same pull request, both revisions and the same assessment key) is settled as reported when your line lands, and
+  no generation run repeats it. One you leave unreported becomes an ordinary entry at your landing, and the queue
+  generates it. Run 44's `prove` calls left three entries for reviews it had already published; until 2026-12-03
+  each would have started a generation run.
+- A review counts only once it is on the watcher's landed line. One that is only in your workspace is awaiting
+  landing, whatever its state says.
+- "Reported" is not "proved": a reported review may still hold open proof obligations. Say which in your results
+  page; the queue's note says only that the review is published.
+- `python3 llm-dlc/tools/brief_queue.py reconcile --dry-run` is the list to report from at a handoff: every Proof
+  Workflow entry by name, pull request and assessment, with its landed report or its next step or blocker. It
+  reads the watcher's queue from any workspace, takes no lock and writes nothing. Don't run `reconcile` without
+  `--dry-run`, `next`, `set`, `remove`, `hold` or `resume` from a run: the queue is the watcher's, and removal and
+  resumption are the user's.
+
+**Why:** runs 44 and 47 finished work the queue still held as waiting (VF-097); the watcher would have started
+fifteen generation runs for reviews already on its line.
+
 ## A landing that conflicts
+
+`brief_queue.py next` refuses to record anything while the watcher's line has an unresolved conflict (since
+2026-12-03): it prints `refused` with the files, and exits 1. On 2026-12-02, when run 44's landing failed with a
+conflict, `next` still recorded its handover commit into the conflicted merge. Settle the conflict as below, then
+run `next` again.
 
 `single_run.py land NAME` (and the brief queue's handover, which calls the same code in `landing.py`) takes back a
 merge that conflicts in real work and says in which files. Two ways on:
@@ -631,6 +658,26 @@ A watcher that finds a run held by such a loop ends it with `python3 llm-dlc/too
 `pgrep -f` pattern nothing but the loop itself matches, by its pid, and records it in the run's `unhang.jsonl`. It
 replaced the user's delegation of 2026-11-26 to end such loops by hand (VF-069).
 
+Since 2026-12-03 `unhang` also recognizes a wait on a batch of held jobs: a `pipeline.py wait --batch NAME` among the
+run's processes, at least ten minutes old, whose batch the pipeline of the run's folder says is held (every job left
+in it waits for something outside the queue: a withheld readiness, a runner of a newer line, a drain). It names the
+rows with what each waits for, and ends the wait by its pid. A wait started with the code of that day or later
+returns by itself in that case (exit 5), so this is for a wait an older line started, and for the two of
+2026-12-02 that the watcher ended by hand with SIGTERM (VF-097 items 17 and 19). Don't put a `wait --batch` in a
+loop of your own that ignores its exit status: 5 means nothing in the batch will move until someone acts, and the
+output says who.
+
+## A session carried across briefs
+
+A session that a queue continues from brief to brief (`session=previous`) grows. Near its compaction point it
+compacts itself in the middle of a cycle, and what the cycle had not committed is then known to it only as a
+summary: on 2026-12-03 session `2dca147d`, continued across three briefs, compacted at 585,691 tokens with nothing
+committed since the cycle began. Since that day the queue measures the session at each domain start and, at or
+over `handoverCompactAt` (450k), compacts it before the run's first text (`handover=compact`, the default) or
+starts a new session (`handover=new`); `handover=off` leaves it as before. The measure is the usage of the
+session's last model call, read from its log; no text of the log is read. An agent in such a run still commits
+each finished slice as it goes: the handover compaction makes a mid-cycle one rarer, not impossible.
+
 ## Verification jobs
 
 - A job cannot be withdrawn by deleting its committed job file: the runner reads the files of `@-` and may have
@@ -677,10 +724,23 @@ budget it started with.
   the disk is still stopped by hand, with `drain`. Read the log and each result's `disk` (reservation, peak,
   retained) before proposing other figures or a job's `--disk`.
 - While your line changes a job's format, a job that uses the change does not start: the runner at work is the
-  watcher's, on the line before yours, and it takes a job with a field it does not know for no job of its
-  format. `view` on your line says `queued` and gives no reason. Leave the new field out of a job you need run
-  now (a `--disk` reservation was the case on 2026-12-03, VF-097 item 17). The same holds for what the runner
-  itself does: its floor and each result's `disk` are measured only by a runner on a line that has them.
+  watcher's, on the line before yours. Since 2026-12-03 the queue says so: a word has the format level it came
+  with (`jobs/schema/job-format.json`; give a new word its level there, or a test fails), `view` and `status` on
+  your line show a job above the runner's level `held`, with both levels and whose code reads the lower one, and
+  `wait --batch` returns at once with exit 5 and each reason when nothing else is left. A job you need run now is asked for again without the
+  word (`python3 jobs/pipeline.py resubmit ID --drop resources.disk`); one that can wait starts by itself once
+  your line lands, because the runner hands over to its checkout's landed code when nothing is running (it
+  records the code it runs in `.state/runner.json`, and each handover, made or refused, in
+  `.state/runner-handovers.jsonl`). It hands over only to committed code that starts: don't edit the pipeline's
+  files in the checkout a runner works in and expect it to pick them up. What
+  the runner itself does (its floor, each result's `disk`) is measured only by a runner on a line that has it:
+  a job that depends on that states the level too (`"format": N` in its file or its manifest row).
+- A runner started from a line of before 2026-12-03 has no handover in it. The watcher restarts it once after
+  that line lands (when nothing is running: `pipeline.py view` says `runner.reads.recorded: false` for it); from
+  then on a landing needs no restart.
+- Don't read `settled` for a batch as "its outputs are here" before 2026-12-03's code: a job that finished in the
+  watcher's workspace and was not collected there yet counted as settled, and the next command found no output
+  (VF-097 item 19). Now such a row is not settled, and the wait names it and the workspace that holds it.
 - Before asking for a deletion by hand under `verification/.state`, run `python3 jobs/pipeline.py prune
   --dry-run --why`: it lists what a prune would release, with its size and the rule, and why each other work
   directory stays. A failed attempt whose outputs were never captured goes once its job's result is committed

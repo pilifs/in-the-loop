@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -182,7 +183,7 @@ class ARunnerInAnotherWorkspace(View):
         env, runner, root = self.another_workspace(claimed=[claimed])
         view = json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)
         jobs = {job["id"]: job for job in view["jobs"]}
-        self.assertEqual(view["runner"], {"pid": None, "atWork": False, "elsewhere": {"pid": runner.pid, "root": str(root), "running": [claimed]}})
+        self.assertEqual({k: view["runner"][k] for k in ("pid", "atWork", "elsewhere")}, {"pid": None, "atWork": False, "elsewhere": {"pid": runner.pid, "root": str(root), "running": [claimed]}})
         self.assertEqual((jobs[claimed]["state"], jobs[claimed]["claim"]["where"], jobs[claimed]["claim"]["root"]), ("running", "another-workspace", str(root)))
         self.assertIn(f"claimed by the runner of {root} (pid {runner.pid})", jobs[claimed]["why"])
         self.assertEqual(jobs[not_yet]["state"], "queued")
@@ -388,6 +389,277 @@ class WhatStatusLeavesOut(unittest.TestCase):
             self.assertEqual("superseded by a job that passed: 2" in text, not flag, text)
         legacy = pipeline.legacy_rows(view)                     # status --json reads these, unchanged
         self.assertEqual(sorted(pipeline.status_line_job(l) for l in legacy["pending"]), ["a-mid", "a-old", "b-old", "c-alone"])
+
+
+MANIFEST = {"schema": "itl-job-batch/v1", "batch": "replays", "title": "A withheld task and a job of a newer line", "created": "2026-12-03T09:00:00+00:00",
+            "submitted": {"by": "the view's tests"},
+            "template": {"title": "Replay {row}", "description": DESCRIPTION, "purpose": "build", "resources": {"cpus": 1, "memory": "256M", "duration": "1m"},
+                         "steps": [{"name": "case", "run": "true", "phase": "build"}]}}
+KEY = "0d" * 32
+
+
+class HeldWork(View):
+    """VF-097 items 17, 19 and 20, and the waits of 2026-12-02 that kept a finished run's cycle open: a job that will
+    not start as things are says why, and whoever waits for it is told at once."""
+
+    another_workspace = ARunnerInAnotherWorkspace.another_workspace       # the stand-in for the watcher's runner, without that class's tests
+
+    def batch(self, repo, rows):
+        (repo.dir / "batch.json").write_text(json.dumps({**MANIFEST, "rows": rows}))
+        repo.pipeline("submit", "--manifest", "batch.json")
+        repo.commit("the batch")
+        return json.loads((repo.dir / "verification/batches/replays.json").read_text())["rows"]
+
+    def withheld(self, repo):
+        receipts = repo.dir / "verification/.state/readiness/receipts"
+        receipts.mkdir(parents=True, exist_ok=True)
+        (receipts / f"{KEY}.json").write_text(json.dumps({"schema": "itl-readiness-receipt/v1", "key": KEY, "state": "withheld", "stage": "fetch", "outcome": "absent",
+                                                          "why": "g:parent:1.0-SNAPSHOT: no such file"}))
+
+    def test_a_job_of_a_newer_format_than_the_runner_reads_is_held_and_a_wait_on_it_returns_at_once_with_each_reason(self):
+        """The replay job of VF-097 items 1 and 2 named `resources.disk`, which the watcher's runner, a line behind,
+        did not know: `view` said `queued` and nothing else, and a wait on its batch stayed open for two hours."""
+        repo = self.repo()
+        self.withheld(repo)
+        rows = self.batch(repo, [{"row": "withheld", "override": {"needs": [{"readiness": KEY}], "environment": {"network": "none"}}},
+                                 {"row": "newer", "override": {"resources": {"cpus": 1, "memory": "256M", "duration": "1m", "disk": "1G"}}}])
+        newer, kept = rows["newer"]["current"], rows["withheld"]["current"]
+        # A word that came before the levels were stated is known by itself: the job stays one a runner of that line reads.
+        self.assertEqual(("format" in repo.job(newer), "format" in repo.job(kept)), (False, False))
+        env, runner, root = self.another_workspace()          # the watcher's runner, of a line that records nothing of its code
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)
+        jobs = {job["id"]: job for job in view["jobs"]}
+        self.assertEqual((jobs[newer]["state"], jobs[newer]["heldFor"]), ("held", {"kind": "job-format", "needs": 2, "fields": ["resources.disk"], "runnerReads": 1}))
+        self.assertIn(f"it needs job format level 2 (resources.disk), and the runner at work in {root} (pid {runner.pid}), which records no code version", jobs[newer]["why"])
+        self.assertIn("the runner at work does not hand over", jobs[newer]["why"])       # a line of before the handover: someone restarts it
+        self.assertIn("`resubmit ID --drop FIELD`", jobs[newer]["why"])
+        self.assertEqual((view["runner"]["reads"]["level"], view["runner"]["reads"]["recorded"], view["runner"]["thisCheckout"]["formatLevel"]), (1, False, 3))
+        self.assertEqual(jobs[kept]["state"], "blocked")
+        # A held job keeps no queue busy: nothing here can start, and the view says the queue is idle.
+        self.assertIs(view["idle"], True)
+        status = repo.pipeline("status", "--rev", "HEAD", env=env).stdout
+        self.assertIn("; held: it needs job format level 2 (resources.disk)", status)
+        self.assertIn(f"job format: the runner at work in {root}", status)
+        # The wait returns at once, exit 5, with why each row will not start.
+        waited = repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", env=env, check=False)
+        self.assertEqual(waited.returncode, 5, waited.stdout + waited.stderr)
+        self.assertIn("batch replays: held: ", waited.stdout)
+        self.assertIn(f"  newer: {newer} is held: it needs job format level 2 (resources.disk)", waited.stdout)
+        self.assertIn(f"  withheld: {kept} will not start (blocked): readiness 0d0d0d0d0d0d was withheld at the fetch stage (absent): g:parent:1.0-SNAPSHOT: no such file", waited.stdout)
+        said = json.loads(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", "--json", env=env, check=False).stdout)
+        self.assertEqual((said["outcome"], said["held"], said["unsettled"]), ("held", ["newer"], ["newer"]))
+        # A runner that records its code and reads the level is no reason to hold it: the job is queued for it.
+        (root / "verification/.state/runner.json").write_text(json.dumps({"pid": runner.pid, "code": {"digest": "d" * 64, "commit": None, "formatLevel": 3}}))
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)
+        self.assertEqual(({job["id"]: job["state"] for job in view["jobs"]}[newer], view["runner"]["reads"]["recorded"], view["idle"]), ("queued", True, False))
+        # A runner without a record whose checkout's schema knows the word reads it: the line that added `resources.disk`
+        # landed a day before the levels were stated, and its runner is not to be taken for one that cannot read the job.
+        (root / "verification/.state/runner.json").unlink()
+        (root / "jobs/schema").mkdir(parents=True)
+        (root / "jobs/schema/job.schema.json").write_text(json.dumps({"properties": {"resources": {"properties": {"disk": {}}}}}))
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)
+        self.assertEqual(({job["id"]: job["state"] for job in view["jobs"]}[newer], view["runner"]["reads"]["level"]), ("queued", 2))
+        (root / "jobs/schema/job.schema.json").write_text(json.dumps({"properties": {"resources": {"properties": {}}}}))
+        # What the runner itself published about a job it read is its word, whatever is on record of its level.
+        (root / "verification/.state/scheduling.json").write_text(json.dumps({"pid": runner.pid, "jobs": {newer: {"state": "deferred", "why": "no room: 2 of 2 workers busy"}}}))
+        row = next(job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"] if job["id"] == newer)
+        self.assertEqual((row["state"], row["why"]), ("deferred", f"no room: 2 of 2 workers busy (said by the runner of {root}, pid {runner.pid})"))
+        (root / "verification/.state/scheduling.json").unlink()
+        # A runner that hands over, in a checkout whose code reads the level by now: the job only waits for that, and
+        # a wait on it stays open, since nothing is asked of anyone.
+        (root / "verification/.state/runner.json").write_text(json.dumps({"pid": runner.pid, "handover": "landed", "code": {"digest": "d" * 64, "commit": None, "formatLevel": 1}}))
+        (root / "jobs/schema/job-format.json").write_text(json.dumps({"schema": "itl-job-format/v1", "level": 3, "introduced": {"resources.disk": 2, "format": 3}}))
+        row = next(job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"] if job["id"] == newer)
+        self.assertEqual(row["state"], "deferred")
+        self.assertIn("its checkout's code now reads level 3, and it hands over to that code once nothing is running", row["why"])
+        self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "0", env=env, check=False).returncode, 3)
+        (root / "jobs/schema/job-format.json").unlink()
+        (root / "verification/.state/runner.json").write_text(json.dumps({"pid": runner.pid, "code": {"digest": "d" * 64, "commit": None, "formatLevel": 1}}))
+        # Asked for again without the word, the same work runs now: the row is the new job, which needs no level.
+        refused = repo.pipeline("resubmit", newer, "--drop", "steps", check=False)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("--drop steps: `steps` is part of what the job is", refused.stderr)
+        self.assertIn("has no such word", repo.pipeline("resubmit", newer, "--drop", "resources.fetch", check=False).stderr)
+        repo.pipeline("resubmit", newer, "--drop", "resources.disk")
+        repo.commit("asked for again without the reservation")
+        again = json.loads((repo.dir / "verification/batches/replays.json").read_text())["rows"]["newer"]["current"]
+        job = repo.job(again)
+        self.assertEqual((job["supersedes"], "disk" in job["resources"], "format" in job, job["batch"]["work"]), (newer, False, False, repo.job(newer)["batch"]["work"]))
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)
+        self.assertEqual({job["id"]: job["state"] for job in view["jobs"]}[again], "queued")
+
+    def test_a_runner_elsewhere_that_refused_a_job_is_quoted_and_a_drained_queue_holds_a_wait_no_longer(self):
+        repo = self.repo()
+        rows = self.batch(repo, [{"row": "plain"}])
+        plain = rows["plain"]["current"]
+        env, runner, root = self.another_workspace()
+        (root / "verification/.state/scheduling.json").write_text(json.dumps({"pid": runner.pid, "jobs": {plain: {"state": "invalid", "why": "resources: Additional properties are not allowed"}}}))
+        row = next(job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"] if job["id"] == plain)
+        self.assertEqual((row["state"], row["why"]), ("invalid", f"resources: Additional properties are not allowed (said by the runner of {root}, pid {runner.pid})"))
+        (root / "verification/.state/scheduling.json").unlink()
+        repo.pipeline("drain", "--reason", "the disk is being enlarged", env=env)
+        waited = repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", env=env, check=False)
+        self.assertEqual(waited.returncode, 5, waited.stdout + waited.stderr)
+        self.assertIn(f"  plain: {plain} is held: ", waited.stdout)
+        self.assertIn("the disk is being enlarged", waited.stdout)
+
+    def test_a_wait_does_not_call_a_batch_settled_while_its_result_is_staged_where_nobody_here_can_read_it(self):
+        """VF-097 item 19, reproduced: `wait --batch` printed `settled: 1 finished` for a pin job asked for again, and
+        the lock composed right after found none of its outputs. The job had ended 20 s before, in the watcher's
+        workspace, and was not collected yet: `finished` there, and in no commit."""
+        repo = self.repo()
+        rows = self.batch(repo, [{"row": "pin"}])
+        pin = rows["pin"]["current"]
+        env, runner, root = self.another_workspace(staged={pin: "passed"})
+        row = next(job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"] if job["id"] == pin)
+        self.assertEqual((row["state"], row["result"]["where"]), ("finished", "staged-elsewhere"))
+        waited = repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "0", env=env, check=False)
+        self.assertEqual(waited.returncode, 3, waited.stdout)
+        self.assertIn("batch replays: timeout: 1 finished; not settled: pin", waited.stdout)
+        self.assertIn(f"  pin: {pin} has finished and is not collected yet (staged in {root})", waited.stdout)
+        self.assertIn("not collected yet: its outputs are in no commit", repo.pipeline("batch", "replays", "--rev", "HEAD", env=env).stdout)
+        # Staged in this workspace's own state, its outputs can be read here, and the batch is settled.
+        results = repo.dir / "verification/.state/results" / pin
+        results.mkdir(parents=True)
+        (results / "result.json").write_text(json.dumps({"id": pin, "status": "passed", "summary": "passed: a stand-in"}))
+        self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "0", check=False).returncode, 0)
+
+    def test_a_resolver_whose_result_another_head_records_has_ended_for_the_job_that_waits_for_its_receipt(self):
+        """Two landed-tests jobs read `waiting: resolution job ... has not finished` for a day on the run's line while
+        their resolvers had failed and been collected on the watcher's: the status of a result on another head was
+        never read."""
+        repo = self.repo()
+        self.withheld(repo)
+        resolver = repo.submit2("Resolve readiness 0d0d", "resolve", "--label", f"readiness:{KEY}", "--run", "true")
+        rows = self.batch(repo, [{"row": "task", "override": {"needs": [{"readiness": KEY}], "environment": {"network": "none"}}}])
+        main = repo.git("rev-parse", "HEAD")
+        # The watcher's line: the resolver's result, collected and committed on a head this checkout is not on.
+        folder = repo.dir / "verification/results" / resolver
+        folder.mkdir(parents=True)
+        (folder / "result.json").write_text(json.dumps({"id": resolver, "status": "failed", "summary": "failed: step 1 (resolve) exited 1"}))
+        repo.commit("the watcher collected the resolver's result")
+        repo.git("branch", "watcher", "HEAD")
+        repo.git("update-ref", "HEAD", main)
+        shutil.rmtree(repo.dir / "verification/results")
+        repo.git("reset", "-q")
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD").stdout)
+        jobs = {job["id"]: job for job in view["jobs"]}
+        self.assertEqual(jobs[resolver]["state"], "recorded-elsewhere")
+        self.assertEqual(jobs[rows["task"]["current"]]["state"], "blocked")
+        self.assertIn("readiness 0d0d0d0d0d0d was withheld at the fetch stage (absent)", jobs[rows["task"]["current"]]["why"])
+        self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", check=False).returncode, 0)
+
+
+class ARunnersCode(View):
+    """VF-097 items 17 and 20: the runner at work ran the line before the run's, said nothing of which, and went on
+    running it after the run landed."""
+
+    @cost("tool")
+    def test_a_runner_records_its_code_holds_a_job_of_a_newer_format_and_hands_over_after_a_landing(self):
+        repo = Repo(poll_seconds=1)
+        self.addCleanup(repo.close)
+        table = repo.dir / "jobs/schema/job-format.json"
+        landed = table.read_text()
+        # The line before: its job format has no level above the first.
+        table.write_text(json.dumps({"schema": "itl-job-format/v1", "level": 1, "introduced": {}}))
+        repo.commit("the watcher's line")
+        runner = subprocess.Popen([sys.executable, repo.ENTRY, "run", "--rev", "HEAD", "--watch"], cwd=repo.dir, text=True, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, env=dict(os.environ, VERIFY_REPO=str(repo.dir)))
+        self.addCleanup(lambda: (runner.poll() is None and runner.kill(), runner.wait(), runner.stdout.close()))
+        state = repo.dir / "verification/.state"
+
+        def wait_for(what, test, seconds=90):
+            deadline = time.monotonic() + seconds
+            while not (found := test()):
+                self.assertLess(time.monotonic(), deadline, f"waited {seconds} s for {what}")
+                self.assertIsNone(runner.poll(), "the runner ended")
+                time.sleep(0.1)
+            return found
+
+        def record():
+            try:
+                return json.loads((state / "runner.json").read_text())
+            except (OSError, ValueError):
+                return None
+        first = wait_for("the runner's record of its code", record)
+        self.assertEqual((first["pid"], first["code"]["formatLevel"], len(first["code"]["digest"]), first["handover"]), (runner.pid, 1, 64, "landed"))
+        # A run's line commits a job that needs the format of its own line.
+        job_id = repo.submit2("Uses a word of the run's line", "build", "--run", "true")
+        path = repo.job_path(job_id)
+        path.write_text(json.dumps({**json.loads(path.read_text()), "format": 3}, indent=2) + "\n")
+        repo.commit("a job of the run's line")
+        row = wait_for("the job to be held", lambda: next((j for j in self.view(repo)[0]["jobs"] if j["id"] == job_id and j["state"] == "held"), None))
+        self.assertIn(f"it needs job format level 3, and the runner at work here (pid {runner.pid}) reads level 1", row["why"])
+        self.assertIn("hands over to the landed code once this line has landed there", row["why"])
+        view, _ = self.view(repo)
+        self.assertEqual((view["runner"]["code"]["formatLevel"], view["runner"]["reads"]["level"], view["runner"]["stale"], view["idle"]), (1, 1, False, True))
+        self.assertFalse((state / "runner-handovers.jsonl").exists())
+        # The run lands: the checkout's code is the run's line now. The runner, with nothing running, hands over.
+        table.write_text(landed)
+        repo.commit("the run's line lands")
+        result = wait_for("the job to run on the landed code", lambda: (state / "results" / job_id / "result.json").is_file() and
+                          json.loads((state / "results" / job_id / "result.json").read_text()))
+        self.assertEqual((result["status"], result["runner"]["code"]["formatLevel"]), ("passed", 3))
+        log = lambda: [json.loads(line) for line in (state / "runner-handovers.jsonl").read_text().splitlines()]
+        handed = log()
+        self.assertEqual([(h["from"]["formatLevel"], h["to"]["formatLevel"], h["from"]["digest"] == first["code"]["digest"]) for h in handed], [(1, 3, True)])
+        after = record()
+        self.assertEqual((after["pid"], after["code"]["formatLevel"], after["code"]["digest"]), (runner.pid, 3, handed[0]["to"]["digest"]))      # the same process, another image
+        # An edit under way in the working copy is no landing: the runner is not handed over to code nobody committed.
+        broken = repo.dir / "jobs/scheduling.py"
+        kept = broken.read_text()
+        broken.write_text(kept + "\n# an edit somebody is in the middle of\n")
+        refused = wait_for("the first refusal", lambda: [h for h in log() if h.get("refused")])
+        self.assertIn("it is not the checkout's last commit", refused[0]["refused"])
+        # Nor to code that does not start, committed though it is (a conflict a landing left in a file).
+        broken.write_text(kept + "\n<<<<<<< a conflict a landing left\n")
+        repo.commit("a landing that left a conflict")
+        refused = wait_for("the second refusal", lambda: [h for h in log() if h.get("refused") and "does not start" in h["refused"]])
+        self.assertIn("SyntaxError", refused[0]["refused"])
+        self.assertEqual((record()["code"]["digest"], runner.poll()), (after["code"]["digest"], None))      # it goes on as it is
+        broken.write_text(kept)
+        repo.commit("put right")
+        self.assertEqual(len([h for h in log() if h.get("to")]), 1)
+        runner.terminate()
+        out, _ = runner.communicate(timeout=60)
+        self.assertIn("code: ", out)
+        self.assertIn("job format level 1; it hands over to its checkout's code when that changes and nothing is running", out)
+        self.assertIn(f"{job_id}: held: it needs job format level 3 and this runner's code reads level 1", out)
+        self.assertIn("handing over to the landed code: ", out)
+        self.assertIn("not handing over to the code on disk", out)
+        self.assertIn("stopping on SIGTERM", out)
+
+    def test_every_word_of_a_jobs_schema_has_the_level_it_came_with(self):
+        """A word added to a job's format without a level would make a job a runner of the line before reads as no job
+        at all, and nothing would say why: the list is held to the schemas."""
+        import pipeline
+        table = json.loads((HERE / "schema/job-format.json").read_text())
+        known = {  # level 1: what both formats had when no level was stated
+            "v2": ["$schema", "schema", "id", "title", "description", "purpose", "workload", "labels", "links", "expected", "case", "batch", "submitted", "source", "needs",
+                   "priority", "requires", "resources", "environment", "steps", "stopOnFailure", "outputs", "supersedes"],
+            "v1": ["$schema", "schema", "id", "title", "description", "kind", "capabilities", "links", "expected", "submitted", "revision", "priority", "requires", "resources",
+                   "env", "steps", "stopOnFailure", "outputs", "supersedes"],
+            "resources": ["cpus", "memory", "duration", "memoryLimit", "timeout", "fetch", "notes"]}
+        for name, path in (("v2", HERE / "schema/job.schema.json"), ("v1", HERE.parent / "verification/schema/job.schema.json")):
+            schema = json.loads(path.read_text())
+            later = sorted(set(schema["properties"]) - set(known[name]))
+            self.assertEqual(later, sorted(k for k in table["introduced"] if "." not in k), f"{path.name}: a top-level word with no level in jobs/schema/job-format.json")
+            more = sorted(f"resources.{k}" for k in set(schema["properties"]["resources"]["properties"]) - set(known["resources"]))
+            self.assertEqual(more, sorted(k for k in table["introduced"] if k.startswith("resources.")), f"{path.name}: a word of resources with no level")
+        self.assertEqual(table["level"], max(table["introduced"].values()))
+        self.assertEqual(sorted(table["levels"]), [str(n) for n in range(1, table["level"] + 1)])
+        # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
+        self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),
+                         ((1, []), (2, ["resources.disk"]), (9, [])))
+        self.assertEqual(("format" in pipeline.stamp_format({"resources": {"disk": "1G"}}), "format" in pipeline.stamp_format({"format": 3, "resources": {}}, keep=False)), (False, False))
+        # A level a job states beyond its words is its submitter's own word for what it needs of the runner, and stays.
+        self.assertEqual((pipeline.stamp_format({"format": 4, "resources": {"disk": "1G"}})["format"], pipeline.stamp_format({"format": 3, "resources": {}})["format"]), (4, 3))
+        # A checkout that states no level is read from its schema: the line that knew `resources.disk` reads level 2.
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(pipeline.job_format(d), {"level": 1, "introduced": {}, "stated": False})
+            (Path(d) / "jobs/schema").mkdir(parents=True)
+            (Path(d) / "jobs/schema/job.schema.json").write_text(json.dumps({"properties": {"resources": {"properties": {"disk": {}}}}}))
+            self.assertEqual(pipeline.job_format(d)["level"], 2)
 
 
 if __name__ == "__main__":

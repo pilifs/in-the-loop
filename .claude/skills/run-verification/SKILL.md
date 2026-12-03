@@ -41,7 +41,13 @@ commands by hand to see: the runner is how they run, under limits.
    never worked round. A repository that is gone has a stand-in only a person approves (`python3
    jobs/pipeline.py sources replace DEAD STAND-IN`); `sources` lists the ones this machine has.
    **A batch** (jobs written from one manifest) is watched with `python3 jobs/pipeline.py wait --batch NAME` and
-   read row by row with `batch NAME`, which also has the rows that never ran and why.
+   read row by row with `batch NAME`, which also has the rows that never ran and why. The wait exits 5 (`held`)
+   as soon as every row left needs something outside the queue, and names it for each: a job of a newer format
+   than the runner's code reads (`view` shows `runner.reads`; it starts once the runner's checkout has landed
+   that line and the runner has handed over, or after `resubmit ID --drop FIELD`), or a drain.
+   **A runner that started before its checkout's last landing** hands over to the landed code by itself when
+   nothing is running (`.state/runner-handovers.jsonl`). One that records no code (`runner.reads.recorded` is
+   false: a line of before 2026-12-03) cannot: restart it once, when nothing is running.
 
 2. **Run.** `python3 jobs/pipeline.py run`, in the background (Bash with `run_in_background`), since it runs
    until the queue is empty and a job can take an hour. It takes the jobs committed while it runs as well (it reads

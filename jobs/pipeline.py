@@ -158,6 +158,9 @@ DEFAULTS = {
         "keep_workdirs": "failed",    # always | failed | never
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
         "poll_seconds": 30,
+        # The runner's own code: `landed` hands over to the code of its checkout when that has changed (a run landed)
+        # and nothing is running; `off` keeps the code it started with until it ends.
+        "handover": "landed",
         "link": [],                   # paths outside git linked into every export (none by default)
         # Fetching. A job whose step is declared `network: fetch` is a resolution job, whose fetcher asks only a
         # mirror on the machine and the outside sources named here. fetch_slots is how many fetch runs that may ask
@@ -203,6 +206,144 @@ MAX_SIGNALS = 100   # the verdict lines a step's record carries; every one is co
 
 def is_v2(job) -> bool:
     return job.get("schema") == JOB_SCHEMA_V2
+
+
+# ------------------------------------------------------------------------------------------- the job format's level
+# The runner at work is the watcher's, on the line before a run's. A job that used a field the run's line had added
+# (`resources.disk`) was no job of its format to that runner, which said so once in its own log and nowhere a
+# submitter reads: `view` on the run's line said `queued` and gave no reason, and a wait on the job never ended
+# (VF-097 items 17 and 20). So the format has a level, each field says which level it came with, a job states the
+# level it needs, a runner records the code it runs, and the view names a mismatch.
+JOB_FORMAT = "jobs/schema/job-format.json"
+
+
+def job_format(root=None):
+    """The level of the job format a checkout's code reads, with the fields each later level introduced. A
+    checkout that states none (a line of before 2026-12-03) reads level 1."""
+    try:
+        said = json.loads((Path(root or CODE) / JOB_FORMAT).read_text())
+        return {"level": int(said["level"]), "introduced": {str(k): int(v) for k, v in (said.get("introduced") or {}).items()}, "stated": True}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    # A line of before 2026-12-03 states none, and is told by what its schema knows: the line that added
+    # `resources.disk` (level 2) landed a day before the levels did, and its runner reads such a job.
+    try:
+        schema = json.loads((Path(root or CODE) / "jobs/schema/job.schema.json").read_text())
+        knows_disk = "disk" in schema["properties"]["resources"]["properties"]
+    except (OSError, ValueError, KeyError, TypeError):
+        knows_disk = False
+    return {"level": 2 if knows_disk else 1, "introduced": {}, "stated": False}
+
+
+def format_needed(job, table=None):
+    """The level of the job format a job needs, and the fields that make it so: the highest level of a field it
+    uses, or the level it states where that is higher (a job of a newer line, whose fields this code cannot name)."""
+    table = table or job_format()
+    level, fields = 1, []
+    for path, since in sorted(table["introduced"].items()):
+        node = job
+        for part in path.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if node is not None:
+            level = max(level, since)
+            if path != "format":
+                fields.append(path)
+    stated = job.get("format")
+    return (stated if isinstance(stated, int) and not isinstance(stated, bool) and stated > level else level), fields
+
+
+def stamp_format(job, keep=True):
+    """Write into a job the level it needs, or take the word out of one that needs the first: a job that uses no
+    later field is then read by every runner, of whatever line. A level the job states above what its words explain
+    stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false."""
+    stated = job.pop("format", None)
+    level, _ = format_needed(job)
+    if keep and isinstance(stated, int) and not isinstance(stated, bool) and stated > level:
+        level = stated
+    # The word itself came with a level: a job that needs less is known by its words alone (`resources.disk`), and
+    # stays a job every runner of that earlier line reads.
+    if level >= job_format()["introduced"].get("format", 2):
+        job["format"] = level
+    return job
+
+
+def code_files(root=None):
+    """The files a runner's behaviour is made of: the pipeline's own modules, its workloads and the schemas."""
+    root = Path(root or CODE)
+    found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"),
+                                       ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
+             for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
+    return sorted(set(found))
+
+
+def code_digest(root=None):
+    """One digest of the code a checkout's runner would run (names and bytes), or None where it cannot be read."""
+    root = Path(root or CODE)
+    h = hashlib.sha256()
+    try:
+        for path in code_files(root):
+            data = path.read_bytes()
+            h.update(f"{path.relative_to(root).as_posix()}\0{len(data)}\0".encode() + data)
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+def code_identity(root=None):
+    """The code a runner runs, for its record: the digest of its files, the commit its checkout is at, and the level
+    of the job format it reads."""
+    root = Path(root or CODE)
+    commit = None
+    try:
+        commit = default_rev() if root.resolve() == ROOT.resolve() else None
+    except Exception:  # noqa: BLE001  (a checkout that is no repository still has a digest)
+        commit = None
+    return {"digest": code_digest(root), "commit": commit, "formatLevel": job_format(root)["level"], "root": str(root)}
+
+
+def runner_record(state, pid):
+    """What the runner at work on a state directory recorded of itself (STATE/runner.json), or None: no runner, a
+    record of an earlier runner, or a runner of a line that records none."""
+    try:
+        said = json.loads((Path(state) / "runner.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return said if pid and said.get("pid") == pid else None
+
+
+def starting_checkout():
+    """The checkout a runner would be started from when none is at work: the default workspace of a jj repository,
+    where the watcher of a run keeps the queue, else this one."""
+    if (ROOT / ".jj").exists() and shutil.which("jj"):
+        proc = run_quiet(["jj", "--ignore-working-copy", "workspace", "root", "--name", "default"], cwd=ROOT)
+        if proc.returncode == 0 and proc.stdout.strip() and Path(proc.stdout.strip()).is_dir():
+            return Path(proc.stdout.strip())
+    return ROOT
+
+
+def format_read(pid, mine, away, away_record):
+    """Which level of the job format the code reads that runs this repository's jobs, and whose code that is: the
+    runner at work here, the runner at work in another workspace, or the checkout one would be started from."""
+    def at_work(record, root, whose):
+        # A runner that records no code (a line of before 2026-12-03, or one in the moment of its start) reads what
+        # its checkout's code reads. `landedLevel` is what that checkout's code reads now, and `handsOver` whether the
+        # runner will take it up by itself: a job above the runner's level and within the landed one only waits.
+        there = job_format(root)
+        on_disk = there["level"]
+        # With no record, the runner is older than a checkout that states its levels: it reads no level that came
+        # with the statement or after it.
+        level = (record or {}).get("code", {}).get("formatLevel") or (min(on_disk, 2) if there["stated"] else on_disk)
+        return {"level": level, "of": whose + ("" if record else ", which records no code version (a line of before 2026-12-03)"), "recorded": bool(record),
+                "code": (record or {}).get("code"), "landedLevel": on_disk, "handsOver": bool(record) and record.get("handover", "landed") == "landed"}
+    if pid:
+        return at_work(mine, None, f"the runner at work here (pid {pid})")
+    if away:
+        return at_work(away_record, away["root"], f"the runner at work in {away['root']} (pid {away['pid']})")
+    start = starting_checkout()
+    mine_ = start.resolve() == CODE.resolve() or start.resolve() == ROOT.resolve()
+    level = job_format(None if mine_ else start)["level"]
+    return {"level": level, "of": "this checkout, which a runner would be started from" if mine_ else
+            f"the checkout a runner would be started from ({start}), no runner being at work", "recorded": True, "code": None, "landedLevel": level, "handsOver": False}
 
 
 def job_revision(job):
@@ -647,8 +788,11 @@ class Statuses:
     def read(self, job_id):
         folder = layout.find_result(ROOT, job_id)
         for path in (self.state / "results" / job_id / "result.json", folder / "result.json" if folder else None):
+            if path is None:
+                continue      # no result in this working copy: another head may record one (this returned None here
+                              # until 2026-12-03, so a resolver whose result the watcher's line held read as not finished)
             try:
-                return json.loads(path.read_text()).get("status") if path else None
+                return json.loads(path.read_text()).get("status")
             except (OSError, ValueError):
                 continue
         if self.heads is None:
@@ -1310,6 +1454,7 @@ class Runner:
         self.lock = threading.Lock()
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.finished = []     # ids finished in this run
+        self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
         self.told_elsewhere = set()
@@ -1560,6 +1705,7 @@ class Runner:
         self.running[job_id] = entry
         thread = threading.Thread(target=self.execute, args=(job, path, source, job_plan, entry), daemon=True)
         entry["thread"] = thread
+        self.threads = [t for t in self.threads if t.is_alive()] + [thread]
         thread.start()
         return True
 
@@ -1623,7 +1769,8 @@ class Runner:
             "runner": {"backend": self.runner["backend"], "isolation": self.isolation, "host": self.runner["machine_name"],
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
-                       "stallWindowSeconds": self.runner["stall_window"]},
+                       "stallWindowSeconds": self.runner["stall_window"],
+                       **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
             "limits": {"cpus": job_plan["cpus"], "memoryLimitBytes": job_plan["memoryLimit"],
                        "timeoutSeconds": job_plan["timeout"]},
             "estimate": {"cpus": job_plan["cpus"], "memoryBytes": job_plan["memoryEstimate"],
@@ -1837,6 +1984,7 @@ class Runner:
         for laid in result.get("readiness") or []:   # where each prepared bundle is, as its operation names it
             env[laid["env"]] = laid["view"]
             env["ITL_READINESS_VIEW"] = laid["view"]
+            env["ITL_READINESS_KEY"] = laid["key"]   # which operation's bundle this is: a step can hold what it reads to what that operation describes
             env.update(laid.get("tools") or {})   # the view's Maven-layout folder, and the init script for a Gradle build
         env.update({k: str(v) for k, v in job_env(job).items()})
         if batch.assembly_records.identity(job):
@@ -2761,6 +2909,55 @@ def cmd_resolve(args):
     return 0
 
 
+def code_committed(root=None):
+    """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
+    copy. None where git cannot say (no repository of git's there)."""
+    root = Path(root or CODE)
+    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
+                      "verification/layout.py", "verification/capture.py", "verification/schema"], cwd=root)
+    if proc.returncode != 0:
+        return None
+    return not [line for line in proc.stdout.splitlines() if line.strip() and "/test_" not in line and "__pycache__" not in line]
+
+
+def handed_over(runner, landed):
+    """Replace this runner with the code of its checkout, as landed: the same pid, the same arguments. Called with
+    nothing running. It does not return when it hands over; it returns why not otherwise, and the runner goes on as
+    it is: a handover that cannot be made never ends a runner. The code must be the checkout's last commit's (an edit
+    under way in the working copy is not a landing), must still be what was seen, and must start."""
+    try:
+        committed = code_committed()
+        if committed is None:
+            return "git does not say whether it is the checkout's last commit"
+        if not committed:
+            return "it is not the checkout's last commit (files of the pipeline are changed or new in the working copy)"
+        entry = Path(sys.argv[0]).resolve()
+        starts = subprocess.run([sys.executable, str(entry), "format", "--json"], capture_output=True, text=True, timeout=120, cwd=ROOT)
+        try:
+            theirs = json.loads(starts.stdout) if starts.returncode == 0 else None
+        except ValueError:
+            theirs = None
+        if not isinstance(theirs, dict) or not theirs.get("formatLevel"):
+            said = (starts.stderr or starts.stdout).strip().splitlines()
+            return "it does not start" + (f": {said[-1][:200]}" if said else "")
+        if code_digest() != landed:
+            return "it changed again while it was looked at"
+        if runner.stopping or runner.running:
+            return "this runner was asked to stop, or took a job, meanwhile"
+        with open(runner.state / "runner-handovers.jsonl", "a") as log:
+            log.write(json.dumps({"at": iso(now()), "pid": os.getpid(), "from": {k: runner.code[k] for k in ("digest", "commit", "formatLevel")},
+                                  "to": {"digest": landed, "commit": theirs.get("commit"), "formatLevel": theirs.get("formatLevel")}}) + "\n")
+        print(f"handing over to the landed code: {(runner.code['digest'] or '?')[:12]} (job format level {runner.code['formatLevel']}) -> "
+              f"{landed[:12]} (level {theirs.get('formatLevel')}); nothing is running", flush=True)
+        (runner.state / "scheduling.json").unlink(missing_ok=True)
+        sys.stdout.flush()
+        # The pid stays, and so does the lock's word for who is at work; the locks themselves go with the old image
+        # and the new one takes them.
+        os.execv(sys.executable, [sys.executable, str(entry), *sys.argv[1:]])
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"{type(e).__name__}: {e}"
+
+
 def cmd_run(args):
     config = load_config(args)
     isolation = isolation_of(config["runner"])
@@ -2771,6 +2968,12 @@ def cmd_run(args):
     except BlockingIOError:
         sys.exit(f"another runner is using {runner.state}")
     shared = take_repo_lock(runner.state)  # noqa: F841  (held until the runner exits)
+    # Whose code this runner is: the views compare it with what a job needs and with what has landed since, and
+    # each result repeats it. (A runner used to say nothing of the line it was started on.) Written before the pid
+    # is: a view never finds a runner at work with no record of its own.
+    runner.code = code_identity()
+    write_json(runner.state / "runner.json", {"schema": "itl-job-runner/v1", "pid": os.getpid(), "host": socket.gethostname(), "startedAt": iso(now()),
+                                              "root": str(ROOT), "code": runner.code, "handover": config["runner"].get("handover", "landed")})
     lock.truncate(0)
     lock.write(f"{os.getpid()}\n")  # for runner_pid: who is at work here
     lock.flush()
@@ -2792,6 +2995,9 @@ def cmd_run(args):
     print(f"runner: {r['workers']} worker(s), {r['cpus']:g} CPUs, {fmt_bytes(r['memory'])} "
           f"(at most {fmt_bytes(r['job_memory_max'])} a job), isolation {isolation}, keeping {fmt_bytes(r['memory_floor'])} "
           f"of the machine free, jobs at oom_score_adj {r['job_oom_score_adj']}, state {runner.state}", flush=True)
+    print(f"code: {(runner.code['digest'] or 'unreadable')[:12]}" + (f" at {runner.code['commit'][:12]}" if runner.code.get("commit") else "")
+          + f", job format level {runner.code['formatLevel']}" + ("; it hands over to its checkout's code when that changes and nothing is running"
+                                                                    if r.get("handover", "landed") == "landed" else "; no handover (handover is off)"), flush=True)
     print("disk: " + ("not measured (disk_mode is off)" if r["disk_mode"] == "off" else
                       f"a floor of {fmt_bytes(r['disk_floor'])} free at admission, held until {fmt_bytes(r['disk_recover'])} is free again, "
                       + ("enforced" if r["disk_mode"] == "enforce" else "report only: a job it would defer starts all the same, and is logged")
@@ -2802,6 +3008,8 @@ def cmd_run(args):
     # The queue is read at the start, at once after a nudge, and every poll_seconds for a change nobody announced:
     # a job committed while another runs starts beside it, within the budget, and does not wait for this run to end.
     last_scan, queue, blocked, nudged, last_look = None, [], None, nudge_time(runner.state), False
+    landed, since, refused = None, None, None       # the code on disk when it is not this runner's, since when it is that, and one not handed over to
+    wants_landed = False                            # a job in the queue needs a level the landed code reads and this runner's does not
     while not runner.stopping:
         if r["memory_floor"] and runner.running:
             available = mem_available()
@@ -2813,6 +3021,27 @@ def cmd_run(args):
             with runner.lock:
                 queue = runner.pending(revs, wanted, args.min_priority)
             last_scan = time.monotonic()
+            wants_landed = False     # asked again of the queue as it is read now
+            # The code of this runner's checkout, read again with the queue: when a run has landed it is no longer
+            # the code this process loaded. Seen the same at two scans (a landing writes its files one by one), it is
+            # what this runner hands over to, between admissions, as the uploader does.
+            on_disk = code_digest() if r.get("handover", "landed") == "landed" else None
+            if on_disk and on_disk != runner.code["digest"] and on_disk != refused:
+                landed, since = (on_disk, since if landed == on_disk else time.monotonic())
+            else:
+                landed, since = None, None
+        # Steady: the same files for a whole poll interval (a landing writes its files one by one, and two looks at
+        # the queue can be a moment apart). Idle: no job, and no worker still releasing one.
+        steady = bool(landed) and time.monotonic() - since >= max(1, r["poll_seconds"])
+        if steady and not runner.running and not runner.stopping and not any(t.is_alive() for t in runner.threads):
+            why_not = handed_over(runner, landed)        # does not return when it hands over
+            print(f"not handing over to the code on disk ({landed[:12]}): {why_not}; this runner goes on as it is", flush=True)
+            try:
+                with open(runner.state / "runner-handovers.jsonl", "a") as log:
+                    log.write(json.dumps({"at": iso(now()), "pid": os.getpid(), "refused": why_not, "code": landed}) + "\n")
+            except OSError:
+                pass
+            refused, landed, since = landed, None, None
         # A drain stops admission and nothing else: what runs goes on to its end and is collected as always.
         drain = runner.draining()
         if (drain or {}).get("at") != (drained or {}).get("at") or bool(drain) != bool(drained):
@@ -2821,7 +3050,23 @@ def cmd_run(args):
         decisions, known, stuck = {}, None, []
         for job, path, source in list(queue):
             job_id = job["id"]
+            needed, _ = format_needed(job)
+            if needed > runner.code["formatLevel"]:
+                # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
+                # held, with the reason, until a runner whose code reads its format looks at the queue.
+                why = (f"it needs job format level {needed} and this runner's code reads level {runner.code['formatLevel']}: it starts once this runner "
+                       "runs a line that reads it (it hands over after that line lands)")
+                if (job_id, "held") not in told:
+                    print(f"{job_id}: held: {why}", flush=True)
+                    told.add((job_id, "held"))
+                decisions[job_id] = {"state": "held", "why": why}
+                queue.remove((job, path, source))
+                wants_landed = wants_landed or bool(landed and needed <= job_format()["level"])
+                continue
             problems = validate(job, "job.schema.json")
+            if problems and any("Additional properties are not allowed" in problem for problem in problems):
+                problems.append("a word this runner's job format does not know: where the job was written on a newer line it needs a runner of that "
+                                "line, and `resubmit --drop FIELD` asks for it again without the word")
             if not problems and batch.assembly_records.identity(job):
                 try:
                     batch.assembly_records.check_setup_owner(job, lambda rel: show(source, rel))
@@ -2853,6 +3098,12 @@ def cmd_run(args):
                 # It would start, and admission is stopped (`drain`): held where it is, with the reason, until `admit`.
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
                 stuck.append(job_id)
+                continue
+            if landed and steady and wants_landed:
+                # A job waits for the landed code, so nothing new is admitted on the old: what runs ends, then the
+                # handover. With no such job the runner goes on admitting and hands over when it is next idle.
+                decisions[job_id] = {"state": "deferred", "why": f"the runner hands over to the landed code ({(runner.code['digest'] or '?')[:12]} -> "
+                                                                 f"{landed[:12]}) once its {len(runner.running)} running job(s) have ended"}
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
@@ -2917,6 +3168,8 @@ def cmd_run(args):
         entry["thread"].join()
     (runner.state / "scheduling.json").unlink(missing_ok=True)   # nobody is deciding any more
     lock.truncate(0)
+    lock.flush()
+    (runner.state / "runner.json").unlink(missing_ok=True)
     finished = runner.finished
     print(f"finished {len(finished)} job(s)" + (f": {', '.join(finished)}" if finished else "") +
           ("; collect them with: python3 verification/pipeline.py collect" if finished else ""))
@@ -3012,6 +3265,19 @@ def lifecycle_view(config, revs, full=()):
             disk_said = said.get("disk") if said.get("pid") == pid else None
         except (OSError, ValueError):
             pass
+    # The runner at work in another workspace is the one that runs this workspace's jobs: what it decided about a job
+    # it has not started (not a job of its format, held, no room) is read from its state, where it publishes it. A
+    # job it would not read was `queued` with no reason here, and nothing said why it never started (VF-097 item 17).
+    away_state = Path(runner_away["root"]) / "verification" / ".state" if runner_away and runner_away.get("root") else None
+    decided_away = {}
+    if away_state is not None:
+        try:
+            said = json.loads((away_state / "scheduling.json").read_text())
+            decided_away = said.get("jobs", {}) if said.get("pid") == runner_away["pid"] else {}
+        except (OSError, ValueError):
+            pass
+    mine = runner_record(state, pid)
+    reads = format_read(pid, mine, runner_away, runner_record(away_state, runner_away["pid"]) if away_state is not None else None)
     drain = drain_mark(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
@@ -3087,8 +3353,34 @@ def lifecycle_view(config, revs, full=()):
                 p, problems = None, [str(e)]
             needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
-            if verdict == "queued" and job_id in decided:   # what only a runner at work knows: no room, a priority it leaves
+            needed, fields = format_needed(job)
+            row["formatNeeded"] = needed
+            # A runner that published a decision about the job read it, whatever a record says of its level: only
+            # its own refusal (`invalid`) or its own `held` leaves the question of the format open.
+            read_it = verdict == "queued" and any(said and said.get("state") not in ("invalid", "held") for said in (decided.get(job_id), decided_away.get(job_id)))
+            if verdict in ("queued", "waiting") and needed > reads["level"] and not read_it:
+                names = f"it needs job format level {needed}" + (f" ({', '.join(fields)})" if fields else "") + f", and {reads['of']} reads level {reads['level']}"
+                if reads["handsOver"] and needed <= reads["landedLevel"]:
+                    # The line has landed where the runner is, and the runner takes it up by itself: nothing is asked
+                    # of anyone, so this is a wait like any other for room.
+                    verdict = "deferred"
+                    why = f"{names}: its checkout's code now reads level {reads['landedLevel']}, and it hands over to that code once nothing is running"
+                else:
+                    # Its format is of a newer line than the code that runs this repository's jobs: nothing in the queue
+                    # is at fault and no wait will see it start. Said with what it needs, whose code it is, and what ends it.
+                    verdict = "held"
+                    ends = ("the runner at work hands over to the landed code once this line has landed there" if reads["handsOver"] else
+                            "a runner is started from a line that reads it" if not (pid or runner_away) else
+                            "the runner at work does not hand over (a line of before 2026-12-03, or `handover = \"off\"`): whoever keeps the queue restarts it "
+                            "once its checkout has a line that reads the level")
+                    why = (f"{names}: it starts once a runner on a line that reads it looks at the queue ({ends})"
+                           + ("; to run it now, ask for it again without the word (`resubmit ID --drop FIELD`)" if fields else ""))
+                    row["heldFor"] = {"kind": "job-format", "needs": needed, "fields": fields, "runnerReads": reads["level"]}
+            elif verdict == "queued" and job_id in decided:   # what only a runner at work knows: no room, a priority it leaves
                 verdict, why = decided[job_id].get("state", verdict), decided[job_id].get("why")
+            elif verdict == "queued" and job_id in decided_away:
+                said = decided_away[job_id]
+                verdict, why = said.get("state", verdict), f"{said.get('why')} (said by the runner of {runner_away['root']}, pid {runner_away['pid']})"
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
                 why = drain_why(drain)
@@ -3170,6 +3462,10 @@ def lifecycle_view(config, revs, full=()):
                     row.update(state="blocked", why=f"{other['id']} cannot run here ({other['state']}: {other['why']})")
                     changed = True
                     break
+                if need["state"] == "waiting" and other and other["state"] == "held":
+                    row.update(state="held", why=f"it waits for {other['id']}, which is held: {other['why']}", heldFor={"kind": "prerequisite", "job": other["id"]})
+                    changed = True
+                    break
     counts = {}
     for row in rows:
         counts[row["state"]] = counts.get(row["state"], 0) + 1
@@ -3189,7 +3485,12 @@ def lifecycle_view(config, revs, full=()):
                      "notSeen": ["jobs running on another machine", "another workspace's staged results and attempts (the jobs its runner "
                                  "has claimed are seen: runner.elsewhere)"]},
         # `elsewhere`: the runner of another workspace of this repository, when this one has none (a repository has one).
-        "runner": {"pid": pid, "atWork": bool(pid), "elsewhere": runner_away},
+        # `code`: what the runner at work here recorded of its own code; `reads`: the level of the job format the code
+        # reads that runs this repository's jobs, and whose code that is; `thisCheckout`: this checkout's own, which is
+        # what a job submitted here is written with. A runner whose code is not its checkout's hands over when idle.
+        "runner": {"pid": pid, "atWork": bool(pid), "elsewhere": runner_away, "code": (mine or {}).get("code"), "reads": reads,
+                   "thisCheckout": {"formatLevel": job_format()["level"], "digest": code_digest()},
+                   "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()},
         # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
         "drain": drain,
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
@@ -3304,7 +3605,8 @@ def legacy_rows(view):
         else:
             p = job.get("plan")
             fit = {"unschedulable": "; cannot run here: ", "invalid": "; cannot run here: not a valid job: ",
-                   "blocked": "; cannot run here: blocked: ", "waiting": "; waiting: ", "deferred": "; deferred: "}.get(state)
+                   "blocked": "; cannot run here: blocked: ", "waiting": "; waiting: ", "deferred": "; deferred: ", "held": "; held: ",
+                   "queued": "; " if job.get("why") else None}.get(state)
             level, why = job.get("priority"), job.get("priorityReason")
             mark = f"[priority {level}{': ' + why if why else ''}]  " if level else ""
             asked = (f"  ({p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, ~{fmt_seconds(p['durationEstimate'])}"
@@ -3384,6 +3686,11 @@ def cmd_status(args):
         print(f"draining since {drain.get('at') or '?'}" + (f" ({drain['reason']})" if drain.get("reason") else "")
               + (f", asked by {by.get('who') or by.get('user')}" if by.get("who") or by.get("user") else "")
               + ": running jobs finish and no new job starts; `python3 jobs/pipeline.py admit` resumes admission")
+    runs = view.get("runner") or {}
+    if runs.get("reads") and (runs["reads"]["level"] != (runs.get("thisCheckout") or {}).get("formatLevel") or runs.get("stale")):
+        print(f"job format: {runs['reads']['of']} reads level {runs['reads']['level']}; this checkout writes level {runs['thisCheckout']['formatLevel']}"
+              + ("; the runner's code is not its checkout's any more: it hands over when nothing is running" if runs.get("stale") else "")
+              + ". A job that needs a higher level than the runner reads is held, and says so below")
     if floor["mode"] != "off":
         counted = floor["deferred"] if floor["mode"] == "enforce" else floor["reported"]
         print(f"disk: {fmt_bytes(floor['freeBytes'])} free, floor {fmt_bytes(floor['floorBytes'])}, recovery target {fmt_bytes(floor['recoverBytes'])}, "
@@ -3439,7 +3746,7 @@ def batch_view(args, name):
     if document is None:
         sys.exit(f"no batch {name!r} here ({batch.FOLDER}/{name}.json); the batches: {', '.join(batch.maps(ROOT)) or 'none'}")
     view = view_of(args)
-    seen = batch.view(document, {job["id"]: job for job in view["jobs"]})
+    seen = batch.view(document, {job["id"]: job for job in view["jobs"]}, drain_why(view["drain"]) if view.get("drain") else None)
     seen["snapshot"], seen["idle"], seen["runner"] = view["snapshot"], view["idle"], view["runner"]
     return seen
 
@@ -3458,30 +3765,44 @@ def cmd_batch(args):
     totals = seen["totals"]
     print(f"batch {seen['batch']}: {totals['of']} row(s); " + ", ".join(f"{n} {s}" for s, n in totals["byState"].items()) +
           (f"; results: " + ", ".join(f"{n} {s}" for s, n in totals["byStatus"].items()) if totals["byStatus"] else "") +
-          ("" if seen["settled"] else f"; {len(seen['unsettled'])} row(s) not settled"))
+          ("" if seen["settled"] else f"; {len(seen['unsettled'])} row(s) not settled" + (f", {len(seen['held'])} of them held" if seen["held"] else "")))
     for row in seen["rows"]:
         before = f"  (after {', '.join(h['job'] + ' ' + (h['status'] or h['state']) for h in row['history'][:-1])})" if len(row["history"]) > 1 else ""
-        print(f"  {row['row']:<12} {row['state']:<14} {row['status'] or '-':<14} {row['job']}{before}" + (f"  {row['why']}" if row["why"] else ""))
+        print(f"  {row['row']:<12} {row['state']:<14} {row['status'] or '-':<14} {row['job']}{before}" + (f"  {row['why']}" if row["why"] else "")
+              + (f"  (held: {row['held']})" if row.get("held") and row["held"] != row["why"] else "")
+              + (f"  (not collected yet: its outputs are in no commit; the collect of {row['awaitsCollect']} brings them)" if row.get("awaitsCollect") else ""))
     return 0
 
 
 def wait_for_batch(args):
-    """Block until every row of the batch is settled: it has a result, or it will not start as things are (blocked,
-    unschedulable, invalid). Exit 0 then; 3 when --timeout came first; 4 when the queue could not be read."""
+    """Block until every row of the batch is settled: it has a result this working copy can read, or it will not
+    start as things are (blocked, unschedulable, invalid). Exit 0 then; 3 when --timeout came first; 4 when the
+    queue could not be read; and 5, `held`, as soon as every row that is left is held: it will not start until
+    someone acts outside the queue (a runner of a newer line, a drain lifted), and each says what it waits for. A
+    wait over held rows used to stay open to its timeout: two of them kept a finished run's cycle open for hours."""
     start = time.monotonic()
     while True:
         seen = batch_view(args, args.batch)
-        outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "timeout" if time.monotonic() - start >= args.timeout else None
+        outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
+            "timeout" if time.monotonic() - start >= args.timeout else None
         if outcome:
             if args.json:
                 print(json.dumps({"schema": "itl-job-batch-wait/v1", "outcome": outcome, "batch": seen["batch"], "totals": seen["totals"],
-                                  "unsettled": seen["unsettled"], "runner": seen["runner"],
-                                  "rows": [{k: row[k] for k in ("row", "job", "state", "status", "why")} for row in seen["rows"]]}))
+                                  "unsettled": seen["unsettled"], "held": seen["held"], "runner": seen["runner"],
+                                  "rows": [{k: row.get(k) for k in ("row", "job", "state", "status", "why", "held", "awaitsCollect")} for row in seen["rows"]]}))
             else:
                 totals = seen["totals"]
                 print(f"batch {seen['batch']}: {outcome}: " + ", ".join(f"{n} {s}" for s, n in totals["byState"].items()) +
                       (f"; not settled: {' '.join(seen['unsettled'][:20])}" if seen["unsettled"] else ""))
-            return {"settled": 0, "timeout": 3, "unknown": 4}[outcome]
+                for row in seen["rows"] if outcome in ("held", "settled") else []:
+                    if row["row"] in seen["held"]:
+                        print(f"  {row['row']}: {row['job']} is held: {row['held']}")
+                    elif row["state"] in ("blocked", "unschedulable", "invalid"):       # the rest of what will not start, with its reason
+                        print(f"  {row['row']}: {row['job']} will not start ({row['state']}): {row['why']}")
+                for row in seen["rows"] if outcome == "timeout" else []:
+                    if row.get("awaitsCollect"):
+                        print(f"  {row['row']}: {row['job']} has finished and is not collected yet (staged in {row['awaitsCollect']})")
+            return {"settled": 0, "timeout": 3, "unknown": 4, "held": 5}[outcome]
         time.sleep(min(5, max(1, args.timeout / 20)))
 
 
@@ -4637,6 +4958,7 @@ def cmd_submit(args):
             sys.exit("a project worker's job needs a purpose to bind its producer and outputs")
         batch.assembly_records.attach(job, scope)
     scoped = batch.assembly_records.identity(job)
+    stamp_format(job)                 # the level of the job format it needs, where that is above the first
     if not supplied_id:
         stamp = job["id"]
         if scoped:
@@ -4660,7 +4982,7 @@ def cmd_submit(args):
         with batch.assembly_records.collector_lock(ROOT / "verification/.state/submission"):
             if path.exists():
                 old = json.loads(path.read_bytes())
-                comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema")}
+                comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema", "format")}   # `format` restates its words
                 if comparable(old) != comparable(job):
                     sys.exit(f"another job's immutable specification already occupies {path}")
                 print(f"already submitted {job['id']}")
@@ -4704,6 +5026,23 @@ def cmd_resubmit(args):
         value = getattr(args, flag)
         if value is not None:
             resources[key] = float(value) if key == "cpus" else value
+    # A word taken out: one the runner at work does not know (`resources.disk` on a line before 2026-12-03), so that
+    # the same work can run now. What a job *is* cannot be dropped: that would be another job, to submit as one.
+    # A level the old job stated beyond what its words explain is its submitter's own, and stays; one that only
+    # stamped its words is worked out again from the words that are left.
+    explained = stamp_format(json.loads(json.dumps(job)), keep=False).get("format", 1)
+    stated_beyond = isinstance(job.get("format"), int) and job["format"] > explained and "format" not in (args.drop or [])
+    for path in args.drop or []:
+        parts = path.split(".")
+        if parts[0] in (*batch.WORK_KEYS, "id", "schema", "title", "description", "supersedes", "submitted", "batch", "labels"):
+            sys.exit(f"--drop {path}: `{parts[0]}` is part of what the job is or of who asked for it, and a job without it is another job: submit that one")
+        node = job
+        for part in parts[:-1]:
+            node = node.get(part) if isinstance(node, dict) else None
+        if not isinstance(node, dict) or parts[-1] not in node:
+            sys.exit(f"--drop {path}: {args.id} has no such word")
+        del node[parts[-1]]
+    stamp_format(job, keep=stated_beyond or not args.drop)
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
@@ -4715,7 +5054,25 @@ def cmd_resubmit(args):
     followed = batch.follow(ROOT, sys.modules[__name__], old, job["id"], "resubmitted: the same work, with other resources or at another time")
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
-           if followed else ""))
+           if followed else "")
+          + (f" It needs job format level {job['format']}." if job.get("format") else ""))
+    if not followed and (old.get("batch") or {}).get("id"):
+        # The batch's map in this working copy does not name the old job as the row's (it is not here, or another
+        # job is the row's by now): said, since a wait on the batch reads the map. It follows a superseding job all the same.
+        print(f"note  row {old['batch'].get('row')} of batch {old['batch']['id']} was not moved to this job: the batch's map here "
+              f"({batch.FOLDER}/{old['batch']['id']}.json) does not name {args.id} as that row's job", file=sys.stderr)
+    return 0
+
+
+def cmd_format(args):
+    """The level of the job format this checkout's code reads, and the digest of that code: what a runner started
+    here would record of itself. A runner asks it of the code it is about to hand over to."""
+    said = {"schema": "itl-job-format/v1", **code_identity(), "introduced": job_format()["introduced"]}
+    if args.json:
+        print(json.dumps(said))
+    else:
+        print(f"job format level {said['formatLevel']}; code {str(said['digest'])[:12]}" + (f" at {said['commit'][:12]}" if said.get("commit") else "")
+              + "".join(f"\n  level {level}: {field}" for field, level in sorted(said["introduced"].items(), key=lambda kv: kv[1])))
     return 0
 
 
@@ -4798,7 +5155,8 @@ def main(argv=None):
     p.add_argument("--timeout", type=float, default=540, help="seconds (default 540); exit 3 when nothing happened")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-wait/v1): outcome finished, no-runner or timeout")
     p.add_argument("--batch", metavar="NAME", help="wait for this batch instead: until every row has a result or will not start as "
-                   "things are (exit 0), --timeout (exit 3), or the queue cannot be read (exit 4); with --json, itl-job-batch-wait/v1")
+                   "things are (exit 0), --timeout (exit 3), the queue cannot be read (exit 4), or every row left is held and says what it "
+                   "waits for (exit 5: a runner of a newer line, a drain); with --json, itl-job-batch-wait/v1")
     p.add_argument("--rev", help="with --batch: the commit whose queue to read")
     p.set_defaults(func=cmd_wait)
 
@@ -4947,8 +5305,14 @@ def main(argv=None):
     p = sub.add_parser("resubmit", help="a new job from an old one, with other resources")
     p.add_argument("id")
     p.add_argument("--revision")
+    p.add_argument("--drop", action="append", metavar="FIELD", help="take a word out of the new job, by its path (resources.disk): one the runner at "
+                   "work does not know; repeatable. What the job is (its steps, its outputs, its needs) cannot be dropped")
     resources(p)
     p.set_defaults(func=cmd_resubmit)
+
+    p = sub.add_parser("format", help="the level of the job format this checkout's code reads, and the digest of that code")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_format)
 
     p = sub.add_parser("validate", help="check job and result files")
     p.set_defaults(func=cmd_validate)

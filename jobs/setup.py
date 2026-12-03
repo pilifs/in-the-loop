@@ -705,6 +705,25 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
             entry["checksumAsked"] = {"url": url + beside, "outcome": getattr(e, "outcome", type(e).__name__),
                                       **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
                                       **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
+    if not said and tool["kind"] == "file" and kind == "sha256" and url and "held" not in entry:
+        # A repository that states a sha1 beside its files and no sha256 (Maven Central, for much of what it holds):
+        # the pin job fetches the file once, holds it to that sha1, and pins it by the sha256 of those bytes. A
+        # resolution then fetches by the sha256, as it does every pinned file.
+        try:
+            readiness.download(url + ".sha1", scratch / "publisher.sha1", allow)
+            stated = (scratch / "publisher.sha1").read_text(errors="replace").split()[0].lower()
+            if not re.fullmatch(r"[0-9a-f]{40}", stated):
+                raise ValueError("what is at that address is not a sha1")
+            fetched = scratch / "pinned-by-sha1" / url.rsplit("/", 1)[-1]
+            fetched.parent.mkdir(parents=True, exist_ok=True)
+            readiness.download(url, fetched, allow)
+            if readiness.digest(fetched, "sha1") != stated:
+                problems_.append(f"tool {tool['id']}: the file at {url} is not the sha1 its repository states beside it")
+                return entry
+            said.append((readiness.digest(fetched), f"the publisher's sha1 at {url}.sha1, which the bytes the pin job fetched meet: their sha256, taken here"))
+            entry.pop("checksumAsked", None)
+        except (readiness.Withheld, OSError, IndexError, ValueError):
+            pass          # no sha1 beside it either: what was asked first (`checksumAsked`) stays what the entry says
     if not said and "held" in entry:
         said.append((entry["held"][kind], "the file this machine holds, and nothing beside it"))
     if not said:
@@ -1490,6 +1509,28 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                     may.append(f"at the {side}, the build was offered each JDK as the release it is, checked by the step before anything was built on it: "
                                + ", ".join(sorted(v for v in offered.values() if v)) + ". None was offered as another version.")
             said[side]["profile"] = [row["id"] for row in decisions.get("profile") or [] if row.get("applied")]
+            for laid in decisions.get("prepared") or []:
+                said[side].setdefault("prepared", []).append({k: laid[k] for k in ("id", "opens", "sha256", "served", "laidAt") if k in laid})
+                how = ([f"answered on loopback {laid['served']} time(s) where the build's own task opened {laid['opens']}"] if laid.get("served") else []) \
+                    + ([f"laid at {', '.join(laid['laidAt'])}"] if laid.get("laidAt") else [])
+                if how:
+                    may.append(f"at the {side}, the prepared file {laid['id']} (sha256 {laid['sha256'][:12]}, pinned by the lock) was " + " and ".join(how)
+                               + ": the task that fetches it by itself ran as the build has it, on those bytes.")
+                if "served" in laid and not laid["served"]:
+                    may_not.append(f"at the {side}, the prepared file {laid['id']} was served and the build never asked for {laid['opens']}: "
+                                   "nothing shows the task that fetches it ran.")
+            if decisions.get("withoutPrepared"):
+                said[side]["withoutPrepared"] = decisions["withoutPrepared"]
+                may_not.append(f"at the {side}, the case went without the profile's prepared file(s) {', '.join(decisions['withoutPrepared'])}, and their recorded "
+                               f"alternative applied ({', '.join(said[side]['profile']) or 'no setting'}): what the task they feed would have done was not done.")
+            if decisions.get("runtime"):
+                said[side]["runtime"] = decisions["runtime"]
+                may.append(f"at the {side}, the runtime closure was kept: " + "; ".join(
+                    f"{module}: {scope['entries']} entries" + (f", with the sibling jar(s) {', '.join(scope['siblings'])}" if scope.get("siblings") else "")
+                    for module, scope in sorted(decisions["runtime"].items()))
+                    + f". A caller's class path is made from the receipt (`python3 jobs/classpath.py write {item['key'][:12]} --module MODULE`), not by hand.")
+            if decisions.get("specNotTheOperations"):
+                may_not.append(f"at the {side}: {decisions['specNotTheOperations']}")
             parent = decisions.get("parentSide") or {}
             if parent.get("mode") == "build-only":
                 may_not.append(f"its parent side is build-only, decided by the task template and not set by hand: {parent.get('said')}. No test ran at the "
@@ -1526,10 +1567,72 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
             said.setdefault(side, {})["bindingControl"] = {k: control[k] for k in ("archive", "entry", "repacked", "changed", "holds")}
             if not control["holds"]:
                 may_not.append(f"at the {side}, the control of the entry-level comparison did not hold on {control['archive']}: nothing is bound by entries here.")
-    if said["profile"]:
-        may.append(f"it starts from the build profile of {(describes.get('profile') or {}).get('repository')} ({', '.join(said['profile'])}); "
+    # (The case's own settings are listed with the profile's under the id `this-case`: they are no profile's, and a
+    # record that said "it starts from the build profile of X (this-case)" named a file that did not exist.)
+    profiled = [name for name in said["profile"] if name != "this-case"]
+    if profiled:
+        may.append(f"it starts from the build profile of {(describes.get('profile') or {}).get('repository')} ({', '.join(profiled)}); "
                    + ("each side's record says which of its settings applied to that tree." if said["fromJob"] else "which of its settings apply to a tree is decided by the step."))
+    if "this-case" in said["profile"]:
+        may.append("it is given a setting of its own by the request (`this-case`), beside what the repository's profile holds.")
     return {"said": said, "may": may, "mayNot": may_not}
+
+
+def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None) -> list[dict]:
+    """What made a task of this setup ready and is in no build profile: a case's own setting (`set`) that the
+    repository's profile does not hold, and a resolution that was given more memory than the task states. Each is a
+    fact about the repository that the next setup of the project would find again from a withheld log
+    (verification-intake-fast-follow-10 fixed Caffeine, Spring Boot and Micronaut Core so, and the settings stayed
+    in one case's record). The record flags them until the profile holds them."""
+    rows = []
+    for case in request["cases"]:
+        try:
+            options = template.options_of(case)
+        except template.Problem:
+            options = None
+        if options is None:
+            continue
+        repository = template.repository_of(next((s.get("url") or "" for s in request["sources"] if s["name"] == case["source"]), ""))
+        where = f"jobs/profiles/{repository}.json" if repository else None
+        try:
+            profile = template.profile_of(repository)
+        except template.Problem:
+            profile = {"settings": []}
+        lacking = template.holds(profile, options.get("set") or {})
+        if lacking:
+            rows.append({"case": case["case"], "repository": repository, "profile": where, "kind": "setting", "lacking": lacking,
+                         **({"why": one_line(options["why"])} if options.get("why") else {}), "revisions": sorted((case.get("revisions") or {}).values())})
+    # A resolution asked for again with more than its task states: the job that made the receipt, against the operation.
+    if view and lock and lock.get("state") == "pinned":
+        import pipeline as runner
+        jobs = {job["id"]: job for job in view.get("jobs") or []}
+        requests = {r["key"]: r for r in view.get("readiness") or []}
+        for item in planned(request, lock):
+            stated = (item["operation"].get("resources") or {})
+            for resolver in reversed((requests.get(item["key"]) or {}).get("resolvers") or []):
+                row = jobs.get(resolver) or {}
+                raw = None
+                if row.get("path"):
+                    try:
+                        raw = (ROOT / row["path"]).read_bytes()
+                    except OSError:
+                        raw = shown(row.get("source") or "", row["path"]) if row.get("source") else None
+                # The cap a job runs under: the one it states, else one and a half times its estimate (pipeline.py, `plan`).
+                cap = lambda r: runner.parse_bytes(r["memoryLimit"]) if r.get("memoryLimit") else int(1.5 * runner.parse_bytes(r.get("memory") or 0))      # noqa: E731
+                try:
+                    given = (json.loads(raw).get("resources") or {}) if raw else {}
+                    more = {k: given[k] for k in ("memory", "memoryLimit") if given.get(k)} if given and cap(given) > cap(stated) else {}
+                except (ValueError, AttributeError):
+                    more = {}
+                if more:
+                    case = next(c for c in request["cases"] if c["case"] == item["case"])
+                    repository = template.repository_of(next((s.get("url") or "" for s in request["sources"] if s["name"] == case["source"]), ""))
+                    rows.append({"case": item["case"], "task": item["task"], "repository": repository, "kind": "resources",
+                                 "profile": f"jobs/profiles/{repository}.json" if repository else None,
+                                 "lacking": [f"resources: the resolution {resolver} was given {', '.join(f'{k} {v}' for k, v in sorted(more.items()))}, "
+                                             f"and the task states {json.dumps({k: stated.get(k) for k in ('memory', 'memoryLimit') if stated.get(k)}, sort_keys=True)}"]})
+                break
+    return rows
 
 
 def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
@@ -1684,10 +1787,12 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     # record (setup-record.json and the page made from it) keeps both without the query. The receipt is not touched.
     withheld = [{**row, **({"why": one_line(readiness.without_queries(str(row["why"])))} if row.get("why") else {}),
                  **({"asked": readiness.shown(row["asked"])} if row.get("asked") else {})} for row in withheld]
+    flagged = unprofiled(request, view, lock)
     return {"schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": one_line(request.get("askedBy") or "") or None,
             "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
             "resolveFrom": request.get("resolveFrom") or [],
-            "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not}}
+            "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not},
+            **({"unprofiled": flagged} if flagged else {})}
 
 
 def render(document: dict) -> str:
@@ -1720,7 +1825,13 @@ def render(document: dict) -> str:
              + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
              + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]
     rely = "**May rely on:**\n\n" + lines(document["rely"]["may"]) + "\n\n**May not rely on:**\n\n" + lines(document["rely"]["mayNot"])
-    bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": lines(calls), "rely": rely}
+    # What readied a task and is in no build profile: said with the calls, since each is one somebody made for a
+    # case and owes the repository's profile.
+    owed = [f"{r['case']}: " + ("its own setting" if r["kind"] == "setting" else "its resolution's memory") + f" is in no build profile ({'; '.join(r['lacking'])})"
+            + (f": {r['why']}" if r.get("why") else "") + f". Put it into `{r['profile']}` with its reason, the revisions it was seen at and the judgment call, in "
+            "the same commit as this record: the next setup of the project starts from the profile, not from this case." for r in document.get("unprofiled") or []]
+    judged = lines(calls) + ("\n\n**Not yet in a build profile:**\n\n" + lines(owed) if owed else "")
+    bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": judged, "rely": rely}
     return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts: write it again rather than edit it.\n\n" + \
         "\n\n".join(f"### {title}\n\n{bodies[name]}" for name, title in SECTIONS) + "\n"
 
@@ -2146,7 +2257,13 @@ def cmd_record(args) -> int:
         page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
         wrote.append(rel(page))
     print(json.dumps({"record": wrote, "asked": len(document["asked"]), "ready": len(document["ready"]), "withheld": len(document["withheld"]),
-                      "judgments": len(document["judgments"])}, indent=1))
+                      "judgments": len(document["judgments"]),
+                      # What readied a task and no build profile holds: flagged here and in the record until it is there.
+                      **({"unprofiled": [{k: r[k] for k in ("case", "kind", "profile", "lacking")} for r in document["unprofiled"]]} if document.get("unprofiled") else {})},
+                     indent=1))
+    for row in document.get("unprofiled") or []:
+        print(f"warn  {row['case']}: {'; '.join(row['lacking'])} is in no build profile: put it into {row['profile']} with its reason, revisions and judgment",
+              file=sys.stderr)
     return 0
 
 

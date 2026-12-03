@@ -1,0 +1,196 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "run-lessons-replays-callers",
+  "request": "verification/setups/run-lessons-replays-callers/request.json",
+  "folder": "verification/setups/run-lessons-replays-callers",
+  "askedBy": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+  "lock": {
+    "path": "verification/setups/run-lessons-replays-callers/input-lock.json",
+    "state": "pinned",
+    "entries": 5
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "tika-3543",
+      "source": "tika",
+      "pullRequest": "https://github.com/apache/tika/pull/3543",
+      "revisions": {
+        "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
+        "parent": "339693b6cf22ddcc868294d0f597b946c967b67c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "tika-3543",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc",
+      "operation": "verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json",
+      "job": {
+        "id": "20261203-200000-run-lessons-replays-tika-3543-landed-tes-635e48db",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 948,
+        "bytes": 292339809,
+        "seconds": 1.403,
+        "reused": 948,
+        "reusedBytes": 292339809,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1590,
+          "outside": 642
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 155,
+      "lock": [
+        "revision:tika@339693b6cf22ddcc868294d0f597b946c967b67c",
+        "revision:tika@5992a150a7fe4f7ee7c04420c70fa4d379095799",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "9ddbd8dc5055a8076db15ead04f6d7f8f3b3be951d55762da8c535b518d32ada",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "tika-core": {
+              "entries": 6,
+              "siblings": []
+            },
+            "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module": {
+              "entries": 34,
+              "siblings": [
+                "tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
+                "tika-parser-html-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-text-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-zip-commons-4.3.0-SNAPSHOT.jar"
+              ]
+            },
+            "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module": {
+              "entries": 8,
+              "siblings": [
+                "tika-parser-zip-commons-4.3.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
+            "entry": "org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector$CloseShieldZipFileZipEntrySource.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 77
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "tika-core": {
+              "entries": 6,
+              "siblings": []
+            },
+            "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module": {
+              "entries": 34,
+              "siblings": [
+                "tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
+                "tika-parser-html-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-text-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
+                "tika-parser-zip-commons-4.3.0-SNAPSHOT.jar"
+              ]
+            },
+            "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module": {
+              "entries": 8,
+              "siblings": [
+                "tika-parser-zip-commons-4.3.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
+            "entry": "org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector$CloseShieldZipFileZipEntrySource.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "tika-3543 landed-tests: ready at `tests-run` by receipt `0903d737ca8c`: the task ran through with no network on the base and the bundle the receipt names, and 155 test(s) executed.",
+      "tika-3543 landed-tests: at the fix, the runtime closure was kept: tika-core: 6 entries; tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module: 34 entries, with the sibling jar(s) tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar, tika-parser-html-module-4.3.0-SNAPSHOT.jar, tika-parser-text-module-4.3.0-SNAPSHOT.jar, tika-parser-xml-module-4.3.0-SNAPSHOT.jar, tika-parser-zip-commons-4.3.0-SNAPSHOT.jar; tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module: 8 entries, with the sibling jar(s) tika-parser-zip-commons-4.3.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0903d737ca8c --module MODULE`), not by hand.",
+      "tika-3543 landed-tests: the job's build of the fix is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "tika-3543 landed-tests: at the parent, the runtime closure was kept: tika-core: 6 entries; tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module: 34 entries, with the sibling jar(s) tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar, tika-parser-html-module-4.3.0-SNAPSHOT.jar, tika-parser-text-module-4.3.0-SNAPSHOT.jar, tika-parser-xml-module-4.3.0-SNAPSHOT.jar, tika-parser-zip-commons-4.3.0-SNAPSHOT.jar; tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module: 8 entries, with the sibling jar(s) tika-parser-zip-commons-4.3.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0903d737ca8c --module MODULE`), not by hand.",
+      "tika-3543 landed-tests: the job's build of the parent is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "revision `5992a150a7fe4f7ee7c04420c70fa4d379095799` of tika: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `339693b6cf22ddcc868294d0f597b946c967b67c` of tika: in the mirror, and its signature verifies (GitHub <noreply@github.com>)."
+    ],
+    "mayNot": []
+  }
+}

@@ -133,6 +133,24 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("Triage each one in `attention`", thing["note"])
         self.assertIsNone(queue_keeping.tend(self.run))  # a quiet queue is nothing to tell
 
+    def test_a_dispatch_refused_on_a_conflicted_line_is_told_once_and_entries_settled_as_reported_are_said(self):
+        """A Proof Workflow run's look at the queue asks the brief queue to dispatch (brief_queue.cmd_next, a stand-in
+        here): its refusal on a line with an unresolved conflict is for the watcher to hear, once."""
+        import brief_queue
+        self.run.update(workspace="proof-line-made-up")
+        queue = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "pr-made-up", "state": "queued", "project": "verification/projects/p/q/1/pins"}]}
+        refused = {"refused": "the watcher's line has an unresolved conflict in lib.txt: `next` records nothing on it", "conflicted": ["lib.txt"],
+                   "next": "Resolve the conflict, or take the merge back, then run `brief_queue.py next` again"}
+        with mock.patch.object(brief_queue, "read", return_value=queue), mock.patch.object(brief_queue, "cmd_next", return_value=refused):
+            thing = queue_keeping.tend(self.run)
+            self.assertEqual((thing["kind"], thing["conflicted"], thing["note"]), ("attention", ["lib.txt"], refused["next"]))
+            self.assertIn("the Proof Workflow dispatched nothing: the watcher's line has an unresolved conflict in lib.txt", thing["what"])
+            self.assertIsNone(queue_keeping.tend(self.run))  # said once
+        settled = {"startedRuns": [], "reconciled": [{"name": "pr-made-up", "review": "verification/projects/p/q/1/pins/review.json"}]}
+        with mock.patch.object(brief_queue, "read", return_value=queue), mock.patch.object(brief_queue, "cmd_next", return_value=settled):
+            self.assertEqual(queue_keeping.tend(self.run), {"kind": "assembly", "startedRuns": [], "reconciled": settled["reconciled"]})
+        self.assertIsNone(self.run.read()["dispatchRefused"])  # the line is whole again: a later refusal is said again
+
     def test_results_that_cannot_be_collected_are_told_once_and_tried_again(self):
         self.back(self.JOB, "passed")
         with mock.patch.dict(os.environ, {"STANDIN_COLLECT_FAILS": "1"}):

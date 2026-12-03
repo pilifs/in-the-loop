@@ -27,7 +27,7 @@ campaign's results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-res
 ```bash
 python3 jobs/pipeline.py submit ...      # write verification/jobs/ID.json
 python3 jobs/pipeline.py submit --manifest FILE   # a batch: one job a row, and the rows' map in verification/batches/
-python3 jobs/pipeline.py batch NAME      # a batch row by row; wait --batch NAME blocks until every row is settled
+python3 jobs/pipeline.py batch NAME      # a batch row by row; wait --batch NAME blocks until every row is settled, or returns `held` (exit 5)
 python3 jobs/pipeline.py resolve         # write a resolution job for each readiness request nothing answers (the watcher's)
 python3 jobs/pipeline.py status          # the queue
 python3 jobs/pipeline.py view            # every job's state and its reason, as data (itl-job-lifecycle/v1)
@@ -41,6 +41,8 @@ python3 jobs/pipeline.py run --min-priority 10   # run only the jobs at that pri
 python3 jobs/pipeline.py collect         # bring finished results into the repo (--json: as data)
 python3 jobs/pipeline.py report          # Markdown digest; --format json for agents
 python3 jobs/pipeline.py resubmit ID --memory 8G
+python3 jobs/pipeline.py resubmit ID --drop resources.disk   # the same work without a word the runner at work cannot read
+python3 jobs/pipeline.py format          # the job format level this checkout's code reads, and the digest of that code
 python3 jobs/pipeline.py validate        # check job and result files against their schemas
 python3 jobs/pipeline.py prune --why     # remove kept work directories whose originals are verified, and say why the rest stay
 python3 jobs/pipeline.py prune --dry-run # name what a prune would remove, with its size and the rule, and remove nothing

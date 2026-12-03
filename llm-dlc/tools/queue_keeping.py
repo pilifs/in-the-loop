@@ -262,11 +262,24 @@ def tend(run: Run) -> dict | None:
         data = brief_queue.read(run.root)
         if data.get("assembly") and brief_queue.proof_line.prefix(data["entries"]):
             dispatch = brief_queue.cmd_next(run.root, False)
-            if dispatch.get("startedRuns"):
-                if got:
-                    got["dispatch"] = dispatch["startedRuns"]
-                else:
-                    return {"kind": "assembly", "startedRuns": dispatch["startedRuns"]}
+            # A line with an unresolved conflict: the queue recorded nothing and dispatched nothing. Said once, as
+            # a collection that fails is, and the next look asks again.
+            refused = dispatch.get("refused")
+            if refused and run.read().get("dispatchRefused") != refused and not got:
+                run.update(dispatchRefused=refused)
+                return {"kind": "attention", "what": f"the Proof Workflow dispatched nothing: {refused}",
+                        "conflicted": dispatch.get("conflicted"), "note": dispatch.get("next")}
+            if not refused and run.read().get("dispatchRefused"):
+                run.update(dispatchRefused=None)
+            # `reconciled`: entries settled without a run, their reviews being landed and reported already.
+            started, settled = dispatch.get("startedRuns"), dispatch.get("reconciled")
+            if got:
+                if started:
+                    got["dispatch"] = started
+                if settled:
+                    got["reconciled"] = settled
+            elif started or settled:
+                return {"kind": "assembly", "startedRuns": started or [], **({"reconciled": settled} if settled else {})}
     if got:
         return {"kind": "results", **got,
                 "note": "say what came back in a line. Triage each one in `attention` as the run-verification skill's "

@@ -1,0 +1,59 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "micronaut-core-14581",
+  "repository": "micronaut-projects/micronaut-core",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/micronaut-core.git",
+  "revisions": {
+    "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+    "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "standardized-project-names",
+      "set": {
+        "gradleProject": {
+          "name": "micronaut-{folder}",
+          "plainPrefixes": [
+            "test-",
+            "benchmarks"
+          ]
+        }
+      },
+      "when": {
+        "pathExists": [
+          "settings.gradle"
+        ]
+      },
+      "reason": "settings.gradle says `useStandardizedProjectNames = true` with nonStandardProjectNamePrefixes test- and benchmarks, so the Gradle project of the folder X is :micronaut-X: ':inject-java:test' was refused ('project inject-java not found', readiness 80453884ec0a). A task's path is made from this name; the jars and the test reports are still under the folder.",
+      "seenAt": [
+        "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+        "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J13 (which linked each folder X to micronaut-X in the step's tree, for want of this setting)"
+    }
+  ],
+  "viewEnv": "RLR_VIEW",
+  "layout": {
+    "main": "^(?:(.*)/)?src/main/java/(.+)\\.java$",
+    "test": "^(?:(.*)/)?src/test/(?:java|groovy)/(.+)\\.(?:java|groovy)$",
+    "names": "^(Test\\w*|\\w*Tests?|\\w*TestCase|\\w*Spec)$"
+  },
+  "jarModules": [
+    "inject-java",
+    "core-processor",
+    "inject",
+    "aop",
+    "core",
+    "core-reactive"
+  ]
+}

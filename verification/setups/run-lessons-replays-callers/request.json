@@ -1,0 +1,176 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "run-lessons-replays-callers",
+  "title": "The run-lessons fast follow's caller replay: Tika #3543 with the runtime closure of every changed module, tika-core among them",
+  "created": "2026-12-03T20:00:00+00:00",
+  "askedBy": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+  "sources": [
+    {
+      "name": "tika",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/tika.git",
+      "url": "https://github.com/apache/tika.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in the setups these cases come from (java-pr-intake-2026-11-30 and verification-intake-fast-follow-10): each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution and prepared file as a pinned input in the view."
+    },
+    "view": {
+      "env": "RLC_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "replays": "in-the-loop-run-lessons-fast-follow"
+    }
+  },
+  "cases": [
+    {
+      "case": "tika-3543",
+      "source": "tika",
+      "pullRequest": "https://github.com/apache/tika/pull/3543",
+      "revisions": {
+        "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
+        "parent": "339693b6cf22ddcc868294d0f597b946c967b67c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "tika-3543: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "dbb20533b9a620656ccf65dc08a8bacdcbc3144f28100b48e239b030d03d2301",
+            "spec": {
+              "path": "verification/setups/run-lessons-replays-callers/cases/tika-3543.json",
+              "sha256": "18ebd30ce94405ceff5db1fdf1a6bdcd70de7a2a26f50b78356a052dde85e700"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/tika",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json transplant verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-fix.json",
+              "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/artifacts-fix.json",
+              "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-parent.json",
+              "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/artifacts-parent.json",
+              "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ]
+}

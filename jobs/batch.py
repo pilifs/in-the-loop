@@ -56,6 +56,8 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 # What a row asks to be done: a change to any of these is other work. Everything else describes or estimates it.
 WORK_KEYS = ("purpose", "workload", "steps", "environment", "outputs", "requires", "needs", "source", "stopOnFailure", "case")
 # A row in one of these states is not going to change by waiting: it has a result, or it will not start as things are.
+# Finished where this working copy cannot read it yet: its result is staged in another workspace, whose collect brings it.
+STAGED_ELSEWHERE = "staged-elsewhere"
 SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid")
 
 
@@ -176,6 +178,8 @@ def expand(manifest: dict, p) -> list[dict]:
         # them write the same bytes. Who ran it is in their session's own record.
         job["submitted"] = {**(manifest.get("submitted") or {}), "at": created}
         job.pop("$schema", None)
+        if hasattr(p, "stamp_format"):
+            p.stamp_format(job)             # the level of the job format it needs, where that is above the first
         for problem in p.validate(job, "job.schema.json"):
             problems.append(f"row {row}: {problem}")
         out.append(job)
@@ -370,17 +374,37 @@ def follow(root: Path, p, old_job: dict, new_id: str, why: str) -> bool:
         lock.close()
 
 
-def view(document: dict, jobs_by_id: dict) -> dict:
+def view(document: dict, jobs_by_id: dict, drained: str | None = None) -> dict:
     """What became of every row of a batch (`itl-job-batch-view/v1`), from its map and the lifecycle view's rows by
     job id: the row's current job with its state, its reason and its result's status, and the jobs it had before.
-    A row whose job nobody can find is `missing`, and counted as that."""
+    A row whose job nobody can find is `missing`, and counted as that.
+
+    A row is **settled** when its job has a result this working copy can read, or will not start as things are and
+    something in the queue is why (blocked, unschedulable, invalid). It is **held** when it will not start as
+    things are and nothing in the queue is at fault: its job needs a runner of a newer line (the state `held`), or
+    admission is stopped (`drained`: the drain's reason). Whoever waits for the batch is told so, and stops
+    waiting: two waits of 2026-12-03 stayed open for hours over jobs that were held by design. A job whose result
+    is staged in another workspace has finished and is not settled yet: nothing of it can be read here until that
+    workspace's collect (a wait returned `settled` in that window, and the command after it found no output)."""
     rows, counts, statuses = [], {}, {}
     for name, entry in document["rows"].items():
-        job = jobs_by_id.get(entry["current"])
+        job, current = jobs_by_id.get(entry["current"]), entry["current"]
+        # A job asked for again (`resubmit`) whose map in this working copy still names the old one: the newest job
+        # that supersedes it is the row's, wherever the map was followed.
+        seen = {current}
+        while job and job.get("supersededBy"):
+            later = next((i for i in reversed(job["supersededBy"]) if i in jobs_by_id and i not in seen), None)
+            if later is None:
+                break
+            seen.add(later)
+            job, current = jobs_by_id[later], later
         state = job["state"] if job else "missing"
         result = (job or {}).get("result") or {}
-        row = {"row": name, "job": entry["current"], "state": state,
+        held = (job.get("why") or "held") if state == "held" else drained if state in ("queued", "deferred", "waiting") and drained else None
+        row = {"row": name, "job": current, **({"mapNames": entry["current"]} if current != entry["current"] else {}), "state": state,
                "why": job.get("why") if job else "no such job in the queue's commits or in the working copy",
+               **({"held": held} if held else {}),
+               **({"awaitsCollect": result.get("root")} if state == "finished" and result.get("where") == STAGED_ELSEWHERE else {}),
                "status": result.get("status"), "fulfillment": (result.get("fulfillment") or {}).get("state"),
                "attempts": len((job or {}).get("attempts") or []),
                "history": [{**h, "state": (jobs_by_id.get(h["job"]) or {}).get("state", "missing"),
@@ -391,8 +415,11 @@ def view(document: dict, jobs_by_id: dict) -> dict:
         counts[state] = counts.get(state, 0) + 1
         if row["status"]:
             statuses[row["status"]] = statuses.get(row["status"], 0) + 1
-    unsettled = [r["row"] for r in rows if r["state"] not in SETTLED]
+    unsettled = [r["row"] for r in rows if r["state"] not in SETTLED or "awaitsCollect" in r]
+    held = [r["row"] for r in rows if r["row"] in unsettled and r.get("held")]
     return {"schema": VIEW_SCHEMA, "batch": document["batch"], "title": document.get("title"), "created": document.get("created"),
             "totals": {"unit": "rows", "of": len(rows), "byState": counts, "byStatus": statuses,
                        "withResult": sum(statuses.values())},
-            "settled": not unsettled, "unsettled": unsettled, "rows": rows}
+            "settled": not unsettled, "unsettled": unsettled, "rows": rows,
+            # Every row left is held: nothing more will happen to this batch until someone acts outside the queue.
+            "held": held, "allHeld": bool(unsettled) and len(held) == len(unsettled)}

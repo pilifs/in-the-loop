@@ -65,6 +65,41 @@ watcher's place reads `brief_queue.py status` and carries on.
 
   A step that fails is named, and the next call carries on from it. It never promotes `main` and never runs the
   default tests: tell the user when a brief is done, and they decide both.
+- **`next` records nothing on a conflicted line.** When the watcher's line has an unresolved conflict (a landing
+  that failed half-way), `next` prints `refused` with the files and what to do, and exits 1: no step, no queue
+  change, no log line, no commit. Resolve the conflict or take the merge back
+  ([operating notes](../../../llm-dlc/operating-notes.md#a-landing-that-conflicts)), then run it again. A step of
+  `next` itself that leaves a conflict is not followed by the handover commit either (`logNotCommitted` says so).
+  Until 2026-12-03 the handover commit went into the conflicted merge.
+- **A review that is landed and reported is not generated again.** Before `next` dispatches anything, in either
+  queue mode and held or not, it settles each Proof Workflow entry that has not started and whose `review.json` is
+  on your landed line (`@-` of the default workspace) in state `reported` for the very same question: the same
+  canonical pull request, parent, landed commit and assessment key (the original has none, and is never settled by
+  a named assessment's report, nor the reverse). The entry becomes `done` with `disposition: reported` and where
+  the report was read; its batch position, files and submission stay, nothing is charged to the dispatch budget,
+  and no session starts. A review that is only in a run's workspace is still awaiting landing and settles nothing.
+  "Reported" says the review is published, no more: it may still hold open proof obligations, and `next` says so
+  in `forTheUser`. Relay those lines.
+  `python3 llm-dlc/tools/brief_queue.py reconcile --dry-run` lists every Proof Workflow entry by name, pull
+  request and assessment, with its landed report or its next step or blocker, and what would be settled; it takes
+  no lock and writes nothing, so any session may run it. Without `--dry-run` it settles as `next` does. Use the
+  dry run for the report the user asks for at a handoff or a hold. Removing an entry, and resuming a held queue,
+  stay the user's.
+- **An entry a run submitted waits for that run.** A `prove` called from inside a run records the run on the
+  entries it makes (`generatorRun`): the run produces those reviews itself. The queue starts nothing for such an
+  entry while the run is under way, or has stopped with commits that are not landed; `status` shows
+  `waitingFor`. One after the other, the queue waits at such an entry (`next` reports `waitingAt` and how to go
+  on); on the assembly line it is passed over and the entries behind it stay eligible. Once the run has landed,
+  the entry is settled by its landed, reported review or is an ordinary entry again. When a stopped run will never
+  be landed, `brief_queue.py set NAME generatorRun=none` gives the entry back; say so to the user first.
+- **A session handed over near its compaction point is compacted first.** A domain start that continues a session
+  (`session=previous`, or an id) measures its context from the usage counts of its log. At or over
+  `handoverCompactAt` (450k) the queue's setting `handover` decides: `compact` (the default) starts the run with
+  `single_run.py start --compact-first`, so the session is compacted before the run's first text; `new` starts a
+  new session and says the one before was near its compaction point; `off` measures nothing. The start's report,
+  the entry and the queue's log carry what was measured and done (`handover`). A compaction that does not end well
+  is said in the run's record and the first cycle starts all the same. On 2026-12-03 a session carried across
+  three briefs compacted itself mid-cycle at 585,691 tokens with nothing committed since the cycle began.
 - **A hold pauses the queue between briefs.** When the user asks to pause after the run under way (to work on the
   code by hand, say), run `brief_queue.py hold --reason "..."`. The handover goes on as usual: `next --finished`
   still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run (no generation,
