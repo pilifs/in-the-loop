@@ -104,8 +104,15 @@
           "tools": [
             "gradle"
           ],
+          "pins": [
+            {
+              "url": "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+              "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+            }
+          ],
           "ivy": [
-            "https://services.gradle.org/"
+            "https://services.gradle.org/",
+            "https://ajax.googleapis.com/ajax/libs/"
           ]
         }
       },
@@ -521,7 +528,7 @@
             "jdk-21.0.13-9-LTS",
             "maven-3.10.0"
           ],
-          "title": "jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
+          "title": "jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-parent, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
           "steps": [
             {
               "name": "rebuild",
@@ -554,7 +561,7 @@
             "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
             "spec": {
               "path": "verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json",
-              "sha256": "ac7fa54d93086cf6c1e34bbd1aa1fb66c5baec805a4b54bad528d34f466dc72c"
+              "sha256": "385098272566ed3dff4391e2191950985f305fed291f664822b27312f3b2536e"
             },
             "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
             "inputs": [
@@ -567,6 +574,15 @@
                   "tools.jackson:jackson-base"
                 ],
                 "why": "The parent POM tools.jackson:jackson-base (and the BOM it comes from) at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+              },
+              {
+                "source": "jackson-parent",
+                "branch": "2.x",
+                "version": "2.24-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-parent"
+                ],
+                "why": "com.fasterxml.jackson:jackson-parent at 2.24-SNAPSHOT is the parent POM jackson-annotations 2.24-SNAPSHOT names (one of the few Jackson modules whose parent is jackson-parent and not jackson-bom): the second rebuild (readiness 24c022caf3cd) was withheld as absent for it at every repository the request names"
               },
               {
                 "source": "jackson-annotations",

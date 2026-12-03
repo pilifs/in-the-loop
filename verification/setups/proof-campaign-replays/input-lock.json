@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/proof-campaign-replays/request.json",
-    "inputs": "d9f19cbf49b78f0dd5c0870bc5572dd593da47e5e46d6ac8ae249061a4ce665d"
+    "inputs": "80f3249de954461d848c5bc40dfb996fc4b85c21552df63e64493038e1dba101"
   },
-  "pinnedAt": "2026-12-03T23:27:32+00:00",
+  "pinnedAt": "2026-12-03T23:47:33+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261203-224500-proof-campaign-repla-pin-aab3164e",
+      "job": "20261203-224500-proof-campaign-repla-pin-bcce9f86",
       "status": "passed",
-      "sha256": "5efcfc1d652a33e6b69e096b46af87400e32a67debd04367d0f729ed81666a9a"
+      "sha256": "9ba0e5848eecd236c82709241ce989c4d6d4a414c7717abe4cd3bbef840ee3db"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -221,6 +221,14 @@
       "how": "held"
     },
     {
+      "id": "source:jackson-parent",
+      "kind": "git-mirror",
+      "name": "jackson-parent",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "how": "held"
+    },
+    {
       "id": "tool:jdk-17.0.21-9",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
@@ -335,6 +343,36 @@
           "at": "2026-11-30T02:01:10+00:00",
           "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
           "commitTime": "2026-11-24T21:30:30+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-parent@d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+      "kind": "revision",
+      "source": "jackson-parent",
+      "commit": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+      "cases": [
+        {
+          "case": "jackson-dataformats-binary-905",
+          "as": "rebuild:jackson-parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0622e701e10b4cf22e321cc13edacdd7e0def6e3",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "jackson-dataformats-binary-905",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+          "version": "2.24-SNAPSHOT",
+          "at": "2026-11-30T02:01:10+00:00",
+          "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+          "commitTime": "2026-11-07T23:34:07+00:00",
           "walked": 0
         }
       ]
