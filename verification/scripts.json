@@ -2869,6 +2869,7 @@
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_retired.py",
+    "llm-dlc/tools/test_single_run.py",
     "verification/test_capture.py",
     "verification/test_pipeline.py"
    ],
@@ -3970,6 +3971,26 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/setups/run-lessons-replays-callers/observe.sh",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "setups",
+   "jobs": 1,
+   "lastJob": "20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/setups/spring-boot-t01-t10/case_task.sh",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -4321,13 +4342,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 172,
+  "of": 173,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 88,
-   "historical-only tool": 51,
+   "historical-only tool": 52,
    "orphan candidate": 23
   }
  }

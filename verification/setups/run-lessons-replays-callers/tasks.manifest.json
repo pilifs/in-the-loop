@@ -1,0 +1,75 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "run-lessons-replays-callers",
+  "title": "The run-lessons fast follow's caller replay: Tika #3543 with the runtime closure of every changed module, tika-core among them",
+  "created": "2026-12-03T20:00:00+00:00",
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "run-lessons-replays-callers"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "tika-3543-landed-tests",
+      "override": {
+        "title": "tika-3543: landed-tests on the prepared inputs",
+        "case": "tika-3543",
+        "description": "A task of the setup run-lessons-replays-callers (request verification/setups/run-lessons-replays-callers/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json transplant verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-fix.json",
+          "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/artifacts-fix.json",
+          "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-parent.json",
+          "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/artifacts-parent.json",
+          "verification/setups/run-lessons-replays-callers/out/tika-3543/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
