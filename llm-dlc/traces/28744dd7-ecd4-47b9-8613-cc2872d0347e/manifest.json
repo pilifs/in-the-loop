@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "28744dd7-ecd4-47b9-8613-cc2872d0347e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/guided-java-pr-calibration-10-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKIL",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.335"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T17:03:49.372Z",
+  "ended": "2026-12-03T17:06:51.776Z",
+  "duration_seconds": 182,
+  "stats": {
+    "turns": 1,
+    "api_calls": 21,
+    "tool_calls": 23,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 115280,
+    "usage": {
+      "input_tokens": 42,
+      "output_tokens": 14712,
+      "cache_read_input_tokens": 1779406,
+      "cache_creation_input_tokens": 103557
+    }
+  },
+  "tools": {
+    "Bash": 22,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/guided-java-pr-calibration-10-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-03T17:03:49.372Z",
+      "ended": "2026-12-03T17:06:51.776Z",
+      "turns": 1,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 14712,
+        "cache_read_input_tokens": 1779406,
+        "cache_creation_input_tokens": 103557
+      },
+      "peak_context_tokens": 115280
+    }
+  ],
+  "log": {
+    "sha256": "8594c3c1ae95aea843c684cda1b0b327a3356fd1b79dc3af82feb5fd4f93cf01",
+    "bytes": 887368,
+    "lines": 207,
+    "gzip_bytes": 194471,
+    "path": "llm-dlc/traces/28744dd7-ecd4-47b9-8613-cc2872d0347e/logs/8594c3c1ae95aea843c684cda1b0b327a3356fd1b79dc3af82feb5fd4f93cf01.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vskkvnosynumlvxnsrlxwpznyozmpqpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the guided Java PR calibration's setup: ten cases pinned (verification pending)",
+      "body": "The setup request of llm-dlc/loops/guided-java-pr-calibration-10-brief.md: ten merged PRs from ten projects, both sides by full commit id. Commons CLI #453 is pinned only (the brief wants a documentation-only disposition with no build); the other nine use the landed-tests template, eight of them keeping their runtime closure for the JVM observations the brief names. None of the pins is in a mirror here, so the pin job fetches or clones each, three of them from GitHub organisations outside the machine's list (xerial, grpc, gradle), which are warned and proposed.\n\nPin job 20261203-170600-guided-java-pr-calib-pin-90085505 (batch guided-java-pr-calibration-10-pin). Checked with setup.py check; expand waits for the pins.",
+      "log_sha256": "8594c3c1ae95aea843c684cda1b0b327a3356fd1b79dc3af82feb5fd4f93cf01"
+    }
+  ],
+  "logs": {
+    "8594c3c1ae95aea843c684cda1b0b327a3356fd1b79dc3af82feb5fd4f93cf01": {
+      "bytes": 887368,
+      "lines": 207,
+      "gzip_bytes": 194471,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

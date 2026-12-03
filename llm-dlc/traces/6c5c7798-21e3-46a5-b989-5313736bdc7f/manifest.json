@@ -26268,6 +26268,22 @@
       "summary": "Record the watcher's first stop of the guided Java PR calibration setup",
       "body": "D001: the setup agent wrote its request for all ten cases and ended its turn on the pin job, which fetches every pin from the projects' own repositories (xerial, grpc, gradle among them, not yet on the allowed list). The watcher stopped the run to wait on it; the job passed in 9m17s.",
       "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
+    },
+    {
+      "change_id": "vskkvnosynumlvxnsrlxwpznyozmpqpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the guided Java PR calibration's setup: ten cases pinned (verification pending)",
+      "body": "The setup request of llm-dlc/loops/guided-java-pr-calibration-10-brief.md: ten merged PRs from ten projects, both sides by full commit id. Commons CLI #453 is pinned only (the brief wants a documentation-only disposition with no build); the other nine use the landed-tests template, eight of them keeping their runtime closure for the JVM observations the brief names. None of the pins is in a mirror here, so the pin job fetches or clones each, three of them from GitHub organisations outside the machine's list (xerial, grpc, gradle), which are warned and proposed.\n\nPin job 20261203-170600-guided-java-pr-calib-pin-90085505 (batch guided-java-pr-calibration-10-pin). Checked with setup.py check; expand waits for the pins.",
+      "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
+    },
+    {
+      "change_id": "psxnnrwswuumwzqtrpkontovxloompnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
+      "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a81e1153dbbc98c5acc537a652067aef6c657dace5e8438757d00e0630a5c450"
     }
   ],
   "logs": {
