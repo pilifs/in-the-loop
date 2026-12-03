@@ -4,6 +4,8 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import runpy
+import tempfile
 import subprocess
 import sys
 
@@ -13,9 +15,9 @@ sys.path.insert(0,str(ROOT/"llm-dlc/tools"))
 import project_assessment
 import project_pr
 import project_review
-from project_evidence import JobOutput, digest, handoff, job_setup, load, write
+from project_evidence import JobOutput, digest, handoff, job_setup, load, pinned_runtime, verify_public_runtime, write
 import project_environment
-from project_routing import checked, digest as routing_digest
+from project_routing import amend, checked, digest as routing_digest
 
 
 def link(path):
@@ -174,6 +176,146 @@ def protocol_assessment(pin, old_member, view):
             "openImplementationQuestions": {q["id"]: q["firstOperation"] for q in review["claims"]
                                             if q["population"] == "original" and q["verdict"] == "open"},
             "model": model, "modelVerdicts": totals["protocolModelVerdicts"], "strictProductProofs": totals["strictProductProofs"]}
+
+
+def runtime_controls(directory, report, view):
+    """Present the earlier incomplete deployment and the repaired one to the same pinned manifest."""
+    plan = load(directory / "plan.json")
+    registered = pinned_runtime(ROOT, plan)
+    results = []
+    for attempt in report["attempts"]:
+        job = attempt["job"]
+        source = job_receipt(view, job)
+        run = directory / "runs" / job
+        path = run / "runtime.json"
+        key = path.relative_to(ROOT).as_posix()
+        if not source or key not in source.outputs:
+            continue
+        raw = source.output(key)
+        if raw != path.read_bytes():
+            raise ValueError("the recovered runtime control differs from its collected bytes")
+        changes = run / "fresh-builds.json"
+        changes_key = changes.relative_to(ROOT).as_posix()
+        actual = json.loads(raw)
+        try:
+            verify_public_runtime(registered, actual, json.loads(source.output(changes_key)) if changes_key in source.outputs else [])
+        except project_pr.Problem as exc:
+            outcome, why = "withheld", str(exc)
+        else:
+            outcome, why = "matched", None
+        missing = {side: [p for p in paths if p not in actual["deployments"]["pins"]["classpath"][side]]
+                   for side, paths in registered["deployments"]["pins"]["classpath"].items()}
+        results.append({"receipt": link(path), "sha256": digest(raw), "job": job, "verdict": outcome,
+                        "firstOperation": why, "missingFromClasspath": missing})
+    return {"plan": link(directory / "plan.json"), "runtimeSha256": plan["route"]["runtimeSha256"], "checks": results}
+
+
+def mixed_subject_controls(directory):
+    """Run the admission gate with one real Tika subject withheld, keeping its sealed plan and deployment as controls."""
+    pair, plan, prepared = (load(directory / (name + ".json")) for name in ("comparison", "plan", "handoff"))
+    routing = checked(directory, pair)
+    original = project_environment.admission(ROOT, pair, plan, prepared)
+    trials = []
+    for ident in ("detector", "registry"):
+        claim = next(q for q in plan["claims"] if q["id"] == ident)
+        subject = next(r for r in routing["rows"] if r["id"] == claim["subjectId"])
+        basis = next(f for f in subject["files"] if f["side"] == "fix")
+        correction = {"schema": "project-routing-correction/v1", "url": pair["url"], "revisions": routing["revisions"],
+                      "supersedes": pair["routingSha256"], "by": "counterfactual admission control",
+                      "reason": "Identify the consumer of " + basis["path"] + " before admitting its questions.",
+                      "rows": [{"subject": "unresolved", "id": subject["id"], "question": subject["question"],
+                                "basis": {k: basis[k] for k in ("path", "side", "blob")}}]}
+        revised = amend(routing, correction)
+        variant = {**pair, "assessment": "withhold-" + ident, "routingSha256": routing_digest(revised)}
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            dest = root / project_pr.folder(variant)
+            for name, data in (("routing", revised), ("routing-before", routing), ("routing-correction", correction)):
+                write(dest / (name + ".json"), data)
+            for path in (Path(prepared["lock"]), Path(plan["route"]["asset"]) / "runtime.json"):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes((ROOT / path).read_bytes())
+            gate = project_environment.admission(root, variant, {**plan, "assessment": variant["assessment"],
+                                                 "routingSha256": variant["routingSha256"]}, prepared)
+        trials.append({"withheld": ident, "basis": correction["rows"][0]["basis"],
+                       "decisionSha256": variant["routingSha256"], "eligible": gate["eligible"], "blocked": gate["blocked"]})
+    if (set(original["eligible"]) != {"registry", "detector", "control"} or original["blocked"]
+            or set(trials[0]["eligible"]) != {"registry", "control"} or set(trials[0]["blocked"]) != {"detector"}
+            or trials[1]["eligible"] or set(trials[1]["blocked"]) != set(original["eligible"])
+            or "independent control" not in trials[1]["blocked"]["detector"]):
+        raise ValueError("withholding a Tika subject failed to isolate its claims or propagate its missing control")
+    return {"basis": link(directory / "routing.json"), "plan": link(directory / "plan.json"),
+            "handoff": link(directory / "handoff.json"), "originalEligible": original["eligible"],
+            "method": "counterfactual admission on the pinned inputs", "trials": trials}
+
+
+def cursor_audit(pin, source_member, view):
+    pair = project_pr.lookup(ROOT, pin["url"], pin["after"], "cursor-audit-1")
+    directory = ROOT / project_pr.folder(pair)
+    previous = ROOT / source_member["case"]
+    scoped = load(previous / "review.json")
+    report = project_review.publish(ROOT, pair, view)
+    plan = load(directory / "plan.json")
+    if (pair["previousReport"] != str((previous / "review.md").relative_to(ROOT))
+            or not report["routing"]["auditRequested"] or report["routing"]["decision"] != "focused"
+            or report["routing"]["revisions"] != scoped["revisions"]
+            or scoped["primaryOutcome"] != "source scope established" or scoped["claims"]):
+        raise ValueError("the requested contract audit lost its source-only predecessor or its original revisions")
+    oracle = directory / "oracle.py"
+    if digest(oracle.read_bytes()) != plan["oracle"]["sha256"]:
+        raise ValueError("the independent cursor oracle changed after registration")
+    expected = runpy.run_path(str(oracle))["expected"]()
+    if ({q["id"] for q in plan["claims"]} != set(expected)
+            or any(q["expected"] != {s: expected[q["id"]] for s in report["revisions"]} for q in plan["claims"])):
+        raise ValueError("the registered cursor readbacks differ from the finite set oracle")
+    attempts = report["attempts"]
+    gate = report["environmentAdmission"]
+    observed_role = gate["prepared"]["observation"]
+    earlier_setup = load(previous.parents[1] / "handoff.json")
+    if not any(t["receiptKey"] == observed_role["receiptKey"] and t["jobReceiptSha256"] == observed_role["jobReceiptSha256"]
+               for t in earlier_setup["tasks"]):
+        raise ValueError("the optional audit did not reuse the original Lucene task receipt")
+    member = {"url": pair["url"], "position": 1, "case": str(project_pr.folder(pair))}
+    totals = project_assessment.rollup(ROOT, [member, {**member, "position": 2}])
+    by_role = {"callerPredictions": Counter(), "independentControls": Counter()}
+    for q in totals["questions"]:
+        by_role["independentControls" if q["role"] == "Control" else "callerPredictions"][q["verdict"]] += 1
+    audit = {"case": member["case"], "review": link(directory / "review.md"), "previousReview": link(previous / "review.md"),
+             "registration": link(directory / "plan.json"), "oracle": link(oracle), "manifest": link(directory / "job.manifest.json"),
+             "sourceChangedMethods": scoped["changedExecutableMethods"], "primary": report["primaryOutcome"],
+             "qualified": {q["id"]: q["verdict"] for q in report["qualifiedQuestions"]},
+             "questionCounts": totals["populations"], "strictProductProofs": totals["strictProductProofs"],
+             "verdictsByRole": by_role, "reusedSetup": observed_role["receiptKey"], "jobs": totals["assessmentJobs"],
+             "attempts": attempts, "remaining": report["limitation"], "readbacks": {}}
+    if not attempts or not (source := job_receipt(view, attempts[-1]["job"])):
+        return audit
+    receipt = source.receipt
+    if receipt["status"] != "passed" or receipt.get("fulfillment", {}).get("state") != "fulfilled":
+        return audit
+    spec = receipt["job"]["spec"]
+    if (spec["purpose"] != "test" or spec["workload"] != "generic" or spec["case"] != pair["entry"]
+            or set(spec["requires"]) != {"java", "javac"} or gate["blocked"]
+            or spec["needs"] != [{"readiness": gate["prepared"]["observation"]["receiptKey"]}]
+            or len(totals["questions"]) != len(expected) or any(audit["strictProductProofs"].values())):
+        raise ValueError("the optional audit has a different admission, duplicated questions or product proof credit")
+    job = attempts[-1]["job"]
+    run = directory / "runs" / job
+    raw = source.output((run / "observations.json").relative_to(ROOT).as_posix())
+    if (raw != (run / "observations.json").read_bytes()
+            or project_assessment.original_bytes(ROOT, receipt["sourceCommit"], oracle.relative_to(ROOT)) != oracle.read_bytes()):
+        raise ValueError("the audit observations or independent oracle differ from their job originals")
+    observations = json.loads(raw)["deployments"]["pins"]["observations"]
+    if Counter((r["id"], r["side"]) for r in observations) != Counter((q, s) for q in expected for s in report["revisions"]):
+        raise ValueError("the audit did not return one observation for each question on each revision")
+    audit.update(observations=link(run / "observations.json"), execution=link(run / "execution.json"),
+                 runtime=link(run / "runtime.json"), jdk=gate["prepared"]["observation"]["resolved"]["version"])
+    for name in expected:
+        audit["readbacks"][name] = {r["side"]: r["outcome"] for r in observations if r["id"] == name}
+    audit["matchesOracle"] = all(value == expected[name] for name, sides in audit["readbacks"].items() for value in sides.values())
+    if audit["matchesOracle"]:
+        audit["twoWindowHistoriesPerRevision"] = sum(int(expected[name]["return"].removeprefix("histories="))
+                                                     for name in ("adjacent", "gap"))
+    return audit
 
 
 def main():
@@ -339,6 +481,10 @@ def main():
         "firstStop": link(packaging_dir / packaged_review["firstPublicationStop"]["receipt"]),
         "inspection": packaged_test}
     result["tika"]["parserReassessment"] = parser_assessment(ti, packaging_dir, view)
+    result["controls"]["pinnedRuntime"] = runtime_controls(tdir, tr, view)
+    result["controls"]["mixedSubjects"] = mixed_subject_controls(tdir)
+    audit = result["luceneContractAudit"] = cursor_audit(pins[1], members[1], view)
+    costs["optionalContractAuditJobs"] = audit["attempts"]
     cold = result["guavaColdStartReassessment"] = cold_assessment(pins[5], members, view)
     costs["coldTargetAttempts"] = cold["inspection"]["attempts"]
     cross = next(q for q in crosswalk if q["case"] == members[5]["case"] and q["id"] == "bounded-chains")
@@ -402,6 +548,14 @@ def main():
             check["casesPerMethod"] = expected_counts
             check["inspectedMethods"] = len(receipt["methods"])
     if args.require_settled:
+        controls_by_kind = Counter(r["verdict"] for r in result["controls"]["pinnedRuntime"]["checks"])
+        if controls_by_kind != {"withheld": 1, "matched": 1}:
+            raise SystemExit("The first Tika runtime and its corrected launch must exercise both sides of the manifest check.")
+        if (audit["primary"] != "covered" or audit["questionCounts"] != {"new": {"established": 4}}
+                or set(audit["readbacks"]) != {"adjacent", "gap", "sparse", "control"}
+                or not audit.get("matchesOracle") or audit["verdictsByRole"] != {
+                    "callerPredictions": {"established": 3}, "independentControls": {"established": 1}}):
+            raise SystemExit("The optional Lucene audit still needs matching original observations and its independent control.")
         model = protocol["model"]
         if (model["status"] != "established" or not model.get("states") or model["remaining"] != 0
                 or model.get("originalReadbacks", {}).get("status") != "matched"
@@ -449,6 +603,7 @@ def main():
     render(result)
     print(json.dumps({"originals":len(members),"historical":totals["populations"],"current":current["populations"],
                       "strictProductProofs":current["strictProductProofs"],"protocolModels":current["protocolModelVerdicts"],
+                      "luceneContractAudit":audit["verdictsByRole"],
                       "fresh":costs["freshCallerStates"],
                       "matched":sum(r["freshMatched"] for r in summary),"tika":tr.get("primaryOutcome"),
                       "inspections":{i["id"]:i["status"] for i in inspections},
@@ -475,6 +630,7 @@ def render(data):
            "A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.","",
            "A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.","",
            "If a strict claim requires a different JDK, the planner can send eligible caller histories to a Java test job. The review shows which claim was withheld and links the decision on each revision. The batch report lists questions and receipt links under the changed files they were registered to check.","",
+           "Admission now checks the public runtime manifest and the artifacts required on each launch path. A question also needs a qualified subject and an eligible independent control. Earlier proof receipts keep their historical status when a new assessment cannot bind them to a changed artifact.", "",
            "## Original ten comparisons","",f"All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. {costs['sourceCompletions']} source dispositions finished without an upstream build or proof job.","",
            "| PR | Changed subjects | Primary outcome | Fresh matching histories |","|---|---|---|---:|"]
     for r in data["originals"]:
@@ -528,6 +684,27 @@ def render(data):
     lines += [f"The linked callers used {costs['linkedCallerAttempts']} job attempts and "
               f"{costs['linkedCallerWallSeconds']:.1f} seconds of measured execution time. "
               "These observations have their own question and control counts in the result index.", ""]
+    audit = data["luceneContractAudit"]
+    lines += ["## Lucene #16982 optional contract audit", "",
+              "The default review finished from the five Javadoc lines and the pinned blobs. The separately requested audit "
+              "uses the original default bulk scorer, a retained iterator and an independent set-based oracle. "
+              f"[Default disposition]({href(audit['previousReview'])}) · [Audit registration]({href(audit['registration'])}) · "
+              f"[Oracle]({href(audit['oracle'])})", ""]
+    if audit.get("matchesOracle") and audit["primary"] == "covered":
+        counts = {name: audit["readbacks"][name]["fix"]["return"].split("=")[1] for name in ("adjacent", "gap")}
+        lines += [f"On each revision, all {int(counts['adjacent']):,} adjacent-window histories and {int(counts['gap']):,} "
+                  "histories with a gap matched the predicted documents, continuations, iterator positions and scorer requests. "
+                  "Each used one of the 16 candidate sets and 16 acceptance masks over document IDs 0–3. When a further match exists, "
+                  "the public contract permits a continuation between the window end and that match. The audit records the default scorer’s exact return.", "",
+                  "In one of the adjacent histories, the candidates were 0, 2 and 3 and only 0 and 3 were accepted. The first window collected 0 and left the cursor at 2. "
+                  "The second began at 2, collected 3 and exhausted that iterator. On fresh inputs the independent control "
+                  "returned documents 1 and 3 through both direct iteration and one unfiltered window. "
+                  f"[Original JVM readbacks]({href(audit['observations'])}) · [Executed classpath]({href(audit['runtime'])})", "",
+                  f"The opt-in run used the existing Lucene setup on Temurin {audit['jdk']}. Its three caller questions and "
+                  f"one control count as finite contract-audit results. The current job took {audit['attempts'][-1]['wallSeconds']:.1f} seconds. "
+                  f"{audit['remaining']} [Per-PR audit]({href(audit['review'])})", ""]
+    else:
+        lines += [f"The optional audit’s primary status is {audit['primary']}. [Current review]({href(audit['review'])})", ""]
     model = protocol["model"]
     base = ROOT / protocol["case"]
     lines += ["## Kafka session ownership and accounting model", "", model["domain"], "",
@@ -607,6 +784,18 @@ def render(data):
                if t["packagingReassessment"]["inspection"]["status"] == "established" else
                "A separate assessment follows the test JAR attached by Tika’s core POM. ") +
               f"[Packaging reassessment]({href(t['packagingReassessment']['review'])})", ""]
+    lines += ["The publisher checked the earlier and corrected classpaths against the detector plan’s frozen runtime manifest.", ""]
+    for check in data["controls"]["pinnedRuntime"]["checks"]:
+        missing = sorted({Path(p).name for paths in check["missingFromClasspath"].values() for p in paths})
+        description = ("The earlier runtime was withheld because both classpaths lacked " + ", ".join(missing) + "."
+                       if missing else "The repaired runtime matched both ordered classpaths and their providers.")
+        lines.append(f"- {description} [Collector runtime]({href(check['receipt'])})")
+    lines.append("")
+    mixed = data["controls"]["mixedSubjects"]
+    lines += ["Two counterfactual admission checks reused the original Tika plan and setup. With the detector subject "
+              "unresolved, the registry and its control stayed eligible. With the registry subject unresolved, the detector "
+              "also stopped because its independent control reads that registry. "
+              f"[Registered subjects]({href(mixed['basis'])}) · [Decisions and first blockers]({href('results.json')})", ""]
     parser = t["parserReassessment"]
     lines += ["### Tika container metadata after parsing", "",
               "A fresh assessment runs ZipParser directly on the same 3MF fixture. A recording extractor reads the names "
@@ -643,12 +832,14 @@ def render(data):
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/kafka/pull/24425 --revision 23d53d245fbabf46a820258f6c0245e5a047c08d --reassess protocol-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
+              "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/lucene/pull/16982 --revision 99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 --reassess cursor-audit-1 --audit",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
     manifests = {str(Path(q["registration"]).parents[1]/"jobs.manifest.json") for q in data["linkedCallerEvidence"]}
     manifests.add(parser["manifest"])
     manifests.add(cold["manifest"])
     manifests.add(protocol["manifest"])
+    manifests.add(audit["manifest"])
     startup_case = next((r["case"] for r in data["accounting"]["additionalInspections"]
                          if r["method"] == "strict bytecode after observed initialization"), None)
     if startup_case:

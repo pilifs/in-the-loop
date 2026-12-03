@@ -5776,6 +5776,35 @@
         "wallSeconds": 183.1
       }
     ],
+    "optionalContractAuditJobs": [
+      {
+        "job": "20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "execution": {
+          "status": "passed",
+          "steps": {
+            "planned": 1,
+            "preparation": 0,
+            "ran": 1,
+            "asExpected": 1,
+            "skipped": 0
+          },
+          "skipped": [],
+          "stopped": null
+        },
+        "fulfillment": {
+          "state": "fulfilled",
+          "unmet": []
+        },
+        "sourceCommit": "cf1626362aae9ea40d0948a6603db6747d5ec171",
+        "finishedAt": "2026-12-03T02:31:16+00:00",
+        "receiptSha256": "af30730593a954eecdf13bd719ddb7fab272a64b375cfff2d9631c3144ba6aa4",
+        "specification": "../../../../../../../jobs/2026/12/03/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6.json",
+        "wallSeconds": 110.4,
+        "evidence": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/execution.json"
+      }
+    ],
     "coldTargetAttempts": [
       {
         "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
@@ -6793,6 +6822,82 @@
           "firstOperation": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
         }
       }
+    },
+    "pinnedRuntime": {
+      "plan": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/plan.json",
+      "runtimeSha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c",
+      "checks": [
+        {
+          "receipt": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-3814dfd2/runtime.json",
+          "sha256": "258a0ea17817ad71a049a7c7d0cc30933251294503b62120d86d62872960a39a",
+          "job": "20261202-204738-pr-tika-3543-5accb43-review-3814dfd2",
+          "verdict": "withheld",
+          "firstOperation": "the executed classpath order, providers or launch options differ from the registered runtime",
+          "missingFromClasspath": {
+            "fix": [
+              "dependencies/commons-secure-xml-1.1.0.jar"
+            ],
+            "parent": [
+              "dependencies/commons-secure-xml-1.1.0.jar"
+            ]
+          }
+        },
+        {
+          "receipt": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/runtime.json",
+          "sha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c",
+          "job": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
+          "verdict": "matched",
+          "firstOperation": null,
+          "missingFromClasspath": {
+            "fix": [],
+            "parent": []
+          }
+        }
+      ]
+    },
+    "mixedSubjects": {
+      "basis": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/routing.json",
+      "plan": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/plan.json",
+      "handoff": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/handoff.json",
+      "originalEligible": [
+        "registry",
+        "detector",
+        "control"
+      ],
+      "method": "counterfactual admission on the pinned inputs",
+      "trials": [
+        {
+          "withheld": "detector",
+          "basis": {
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java",
+            "side": "fix",
+            "blob": "dd335f76284097e8043c21135904678529001705"
+          },
+          "decisionSha256": "80f57b95ca9175348f62e51932fe8f103eb0cf912f147effed90ca6670a2cc81",
+          "eligible": [
+            "registry",
+            "control"
+          ],
+          "blocked": {
+            "detector": "Identify the consumer of tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java before admitting its questions."
+          }
+        },
+        {
+          "withheld": "registry",
+          "basis": {
+            "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+            "side": "fix",
+            "blob": "d271b21db96bc02d5b1a09246d98a9fe90cec9ba"
+          },
+          "decisionSha256": "75c6349acd3475ca1a94c833cf048f4f757d02107478f7c9082c5e7a02c03181",
+          "eligible": [],
+          "blocked": {
+            "registry": "Identify the consumer of tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml before admitting its questions.",
+            "control": "Identify the consumer of tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml before admitting its questions.",
+            "detector": "independent control is blocked: Identify the consumer of tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml before admitting its questions."
+          }
+        }
+      ]
     }
   },
   "calibration": {
@@ -7085,6 +7190,130 @@
       "remaining": "Dispatch from this public caller to the endian-specific fallback remains open."
     }
   ],
+  "luceneContractAudit": {
+    "case": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1",
+    "review": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/review.md",
+    "previousReview": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/routing-1/review.md",
+    "registration": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/plan.json",
+    "oracle": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py",
+    "manifest": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/job.manifest.json",
+    "sourceChangedMethods": {
+      "count": 0,
+      "basis": "complete pinned source difference",
+      "evidence": "routing.json"
+    },
+    "primary": "covered",
+    "qualified": {
+      "adjacent": "established",
+      "gap": "established",
+      "sparse": "established",
+      "control": "established"
+    },
+    "questionCounts": {
+      "new": {
+        "established": 4
+      }
+    },
+    "strictProductProofs": {
+      "parent": 0,
+      "fix": 0,
+      "paired": 0
+    },
+    "verdictsByRole": {
+      "callerPredictions": {
+        "established": 3
+      },
+      "independentControls": {
+        "established": 1
+      }
+    },
+    "reusedSetup": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37",
+    "jobs": {
+      "passed": 1
+    },
+    "attempts": [
+      {
+        "job": "20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "execution": {
+          "status": "passed",
+          "steps": {
+            "planned": 1,
+            "preparation": 0,
+            "ran": 1,
+            "asExpected": 1,
+            "skipped": 0
+          },
+          "skipped": [],
+          "stopped": null
+        },
+        "fulfillment": {
+          "state": "fulfilled",
+          "unmet": []
+        },
+        "sourceCommit": "cf1626362aae9ea40d0948a6603db6747d5ec171",
+        "finishedAt": "2026-12-03T02:31:16+00:00",
+        "receiptSha256": "af30730593a954eecdf13bd719ddb7fab272a64b375cfff2d9631c3144ba6aa4",
+        "specification": "../../../../../../../jobs/2026/12/03/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6.json",
+        "wallSeconds": 110.4,
+        "evidence": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/execution.json"
+      }
+    ],
+    "remaining": "Only the default bulk scorer over a four-document bit-set iterator was audited. Other scorer implementations, two-phase and competitive iterators, larger ID spaces and internal work between observations remain open.",
+    "readbacks": {
+      "sparse": {
+        "parent": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        }
+      },
+      "control": {
+        "parent": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        }
+      },
+      "adjacent": {
+        "parent": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        },
+        "fix": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        }
+      },
+      "gap": {
+        "parent": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        },
+        "fix": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        }
+      }
+    },
+    "observations": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+    "execution": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/execution.json",
+    "runtime": "../../projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/runtime.json",
+    "jdk": "25.0.5+8-LTS",
+    "matchesOracle": true,
+    "twoWindowHistoriesPerRevision": 3840
+  },
   "guavaColdStartReassessment": {
     "review": "../../projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/review.md",
     "previousReview": "../../projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/review.md",

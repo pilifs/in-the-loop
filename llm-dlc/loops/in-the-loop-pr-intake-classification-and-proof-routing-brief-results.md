@@ -12,6 +12,8 @@ A new case-owned caller can now test a narrower question on the original deploym
 
 If a strict claim requires a different JDK, the planner can send eligible caller histories to a Java test job. The review shows which claim was withheld and links the decision on each revision. The batch report lists questions and receipt links under the changed files they were registered to check.
 
+Admission now checks the public runtime manifest and the artifacts required on each launch path. A question also needs a qualified subject and an eligible independent control. Earlier proof receipts keep their historical status when a new assessment cannot bind them to a changed artifact.
+
 ## Original ten comparisons
 
 All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. 2 source dispositions finished without an upstream build or proof job.
@@ -81,6 +83,16 @@ Each child ran on the same two deployments as its wider question. Its registrati
 
 The linked callers used 2 job attempts and 7.4 seconds of measured execution time. These observations have their own question and control counts in the result index.
 
+## Lucene #16982 optional contract audit
+
+The default review finished from the five Javadoc lines and the pinned blobs. The separately requested audit uses the original default bulk scorer, a retained iterator and an independent set-based oracle. [Default disposition](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/routing-1/review.md) · [Audit registration](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/plan.json) · [Oracle](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py)
+
+On each revision, all 2,560 adjacent-window histories and 1,280 histories with a gap matched the predicted documents, continuations, iterator positions and scorer requests. Each used one of the 16 candidate sets and 16 acceptance masks over document IDs 0–3. When a further match exists, the public contract permits a continuation between the window end and that match. The audit records the default scorer’s exact return.
+
+In one of the adjacent histories, the candidates were 0, 2 and 3 and only 0 and 3 were accepted. The first window collected 0 and left the cursor at 2. The second began at 2, collected 3 and exhausted that iterator. On fresh inputs the independent control returned documents 1 and 3 through both direct iteration and one unfiltered window. [Original JVM readbacks](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json) · [Executed classpath](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/runtime.json)
+
+The opt-in run used the existing Lucene setup on Temurin 25.0.5+8-LTS. Its three caller questions and one control count as finite contract-audit results. The current job took 110.4 seconds. Only the default bulk scorer over a four-document bit-set iterator was audited. Other scorer implementations, two-phase and competitive iterators, larger ID spaces and internal work between observations remain open. [Per-PR audit](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/review.md)
+
 ## Kafka session ownership and accounting model
 
 One group, one member with two partitions and at most one replacement with five. An optional distinct member holds three partitions. Two logical actors interleave atomic transitions under sequential consistency. One old-generation departure may be attempted twice. An unknown-connection read can occur once. The model checks safety and allows terminal states.
@@ -129,6 +141,13 @@ Tika’s former 3MF name resolves to itself on the parent and to model/3mf on th
 
 Tika’s core POM also attaches a test JAR. A separate downstream JVM found the annotated 3MF test only in the landed test archive. It found the unchanged comment test on both revisions. The archive consumer checked the defining JAR and the separate main artifact. [Packaging reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md)
 
+The publisher checked the earlier and corrected classpaths against the detector plan’s frozen runtime manifest.
+
+- The earlier runtime was withheld because both classpaths lacked commons-secure-xml-1.1.0.jar. [Collector runtime](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-3814dfd2/runtime.json)
+- The repaired runtime matched both ordered classpaths and their providers. [Collector runtime](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/runtime.json)
+
+Two counterfactual admission checks reused the original Tika plan and setup. With the detector subject unresolved, the registry and its control stayed eligible. With the registry subject unresolved, the detector also stopped because its independent control reads that registry. [Registered subjects](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/routing.json) · [Decisions and first blockers](../../verification/experiments/pr-intake-routing/results.json)
+
 ### Tika container metadata after parsing
 
 A fresh assessment runs ZipParser directly on the same 3MF fixture. A recording extractor reads the names of embedded entries. The independent control starts with empty metadata and compares those names with the original archive directory. [Earlier detector receipt](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json) · [Registered parser histories](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/plan.json)
@@ -162,6 +181,7 @@ python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/kafka/pull/24425 --revision 23d53d245fbabf46a820258f6c0245e5a047c08d --reassess protocol-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/lucene/pull/16982 --revision 99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 --reassess cursor-audit-1 --audit
 python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
@@ -171,6 +191,7 @@ Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit 
 
 - [Check generation-aware session accounting in a bounded protocol model](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol.manifest.json)
 - [Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json)
+- [Review https://github.com/apache/lucene/pull/16982 on the pinned landed change](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/job.manifest.json)
 - [Review https://github.com/apache/tika/pull/3543 on the pinned landed change](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/job.manifest.json)
 - [Check both cold Guava targets with a bootstrap lookup bound to the original JDK image](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/cold-target.manifest.json)
 - [Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/jobs.manifest.json)
