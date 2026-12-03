@@ -114,6 +114,15 @@ def bound(first: dict, second: dict) -> str | None:
     return None
 
 
+def main_jars(names) -> list[str]:
+    """Of the jars one module's build made, the ones that are its own artifact and no variant of it with a
+    classifier: `NAME.jar` beside `NAME-test-resources.jar` or `NAME-test-jar-with-dependencies.jar` is the module,
+    and the others are what it packs beside itself. A caller's class path starts with the module, and a jar of its
+    tests with their dependencies in front of it would answer for every class of it."""
+    stems = {n[:-4] for n in names if n.endswith(".jar")}
+    return [n for n in names if n.endswith(".jar") and not any(n[:-4].startswith(other + "-") for other in stems if other != n[:-4])]
+
+
 def differences(first: dict[str, str], second: dict[str, str]) -> dict:
     """What differs between two lists of entries: the names only one has, and the ones whose contents differ."""
     return {"added": sorted(set(second) - set(first)), "removed": sorted(set(first) - set(second)),

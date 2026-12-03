@@ -1068,7 +1068,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                 if lines is not None:
                     # (`own`: the module's own jar, which a caller's class path starts with: the one the build made
                     # for it, and not a jar of test resources it packs beside it.)
-                    runtime[module] = {"own": [n for n in own if not n.endswith("-test-resources.jar")], "entries": runtime_rows(lines, keep)}
+                    runtime[module] = {"own": archives.main_jars(own), "entries": runtime_rows(lines, keep)}
     parent = parent_side(step, files, chosen, ran)
     record = {"case": case, "step": step, "revision": revision, "buildExit": code, "landedClasses": [c for _, c in chosen], **counts, "failing": failing,
               "decisions": {"checkout": CHECKOUT, "jdks": releases, "buildOn": spec["jdk"], "profile": profile,

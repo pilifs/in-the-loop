@@ -104,6 +104,14 @@ class FromAReceipt(unittest.TestCase):
         self.assertEqual(again["classpath"]["fix"], ["fix/jcache-3.3.0-SNAPSHOT.jar", "fix/caffeine-3.3.0-SNAPSHOT.jar", "dependencies/cache-api-1.1.1.jar", "dependencies/config-1.4.9.jar"])
         with self.assertRaisesRegex(classpath.Problem, "records no runtime scope of core"):
             classpath.written(self.receipt, ["jcache", "core"])
+        # A jar a module packs beside itself is not the module: Tika's first receipt with tika-core listed its test
+        # jar with dependencies as its own, in front of the module on a caller's class path.
+        self.assertEqual(archives.main_jars(["tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar", "tika-core-4.3.0-SNAPSHOT.jar", "notes.txt"]), ["tika-core-4.3.0-SNAPSHOT.jar"])
+        self.assertEqual(archives.main_jars(["jcache-3.3.0-SNAPSHOT.jar", "jcache-3.3.0-SNAPSHOT-test-resources.jar"]), ["jcache-3.3.0-SNAPSHOT.jar"])
+        self.assertEqual(archives.main_jars(["a-1.jar", "b-1.jar"]), ["a-1.jar", "b-1.jar"])
+        for output in self.receipt["offline"]["outputs"]:
+            output["runtime"]["jcache"]["own"] = ["jcache-3.3.0-SNAPSHOT-tests.jar", "jcache-3.3.0-SNAPSHOT.jar"]
+        self.assertEqual(classpath.written(self.receipt, "jcache")["classpath"]["fix"][0], "fix/jcache-3.3.0-SNAPSHOT.jar")
         with self.assertRaisesRegex(classpath.Problem, "at least one module"):
             classpath.written(self.receipt, [])
 

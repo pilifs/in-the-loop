@@ -130,7 +130,9 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
         rows, used, entries = [], set(), []
         for module in modules:
             scope, kept = scope_of(receipt, side, module)
-            for name in scope.get("own") or []:
+            # (A receipt of before 2026-12-03's fix may list, as a module's own, a jar it packs beside itself: Tika's
+            # tika-core had its test jar with dependencies there.)
+            for name in archives.main_jars(scope.get("own") or []):
                 if name not in kept:
                     raise Problem(f"the receipt's inventory of the {side} does not hold {module}'s own jar {name}")
                 rows.append({"kind": "own", "file": f"{side}/{name}", "sha256": kept[name]["sha256"], **({"module": module} if len(modules) > 1 else {}),
