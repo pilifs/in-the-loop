@@ -1,6 +1,8 @@
 # sqlite-jdbc-1486 calibration review
 
-**Covered.** Closed and independently reopened both databases. At lengths zero and one the parent stored an empty BLOB and rejected the second bind; landed committed two SQL NULLs. Both retained the empty and nonempty BLOB controls and rejected negative length.
+**Covered.** The independent reader reopened both databases. A null stream of length zero became an empty BLOB on parent. Length one raised NullPointerException at bind and left no row. Landed committed SQL NULL at both lengths. Both pins preserved the BLOB controls and rejected negative length.
+
+The SQLite JDBC three-argument binary-stream setter as observed by a second database reader. [Upstream pull request](https://github.com/xerial/sqlite-jdbc/pull/1486)
 
 Parent `77ea1b1a9b6238f3c7c64fc46e90af2f7206c286` and landed `201218fa2e0aa974529bc9b283d9a33b54289f9f`.
 
@@ -30,6 +32,8 @@ The caller author saw the evaluator notes before registration. The source classi
 ## Readbacks
 
 - [observations.json](runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json)
+
+[Proof Workflow report](review.md)
 
 ## Suggested refinement
 

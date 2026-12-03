@@ -1,6 +1,8 @@
 # xtable-906 calibration review
 
-**Covered.** The original bundled descriptors declare Delta on parent=False and landed=True. Landed selection with bundle origin=True. Common selected controls=org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2.
+**Covered.** The parent bundle omitted Delta. The landed bundle declared, enumerated and instantiated Delta. The unchanged CSV provider loaded from its bundle on both pins.
+
+The shaded xtable-utilities bundle as consumed by a clean Java ServiceLoader. [Upstream pull request](https://github.com/apache/incubator-xtable/pull/906)
 
 Parent `dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f` and landed `fdf9ac21f730288e434dd6ac6c1f9259d15e15c7`.
 
@@ -24,9 +26,12 @@ The caller author saw the evaluator notes before registration. The source classi
 
 ## Readbacks
 
-- [result.json](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
+- [archive-recovery.json](archive-recovery.json)
+- [Original artifact observer receipt](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
 - [providers-parent.txt](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-parent.txt)
 - [providers-fix.txt](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-fix.txt)
+
+[Proof Workflow report](review.md)
 
 ## Suggested refinement
 

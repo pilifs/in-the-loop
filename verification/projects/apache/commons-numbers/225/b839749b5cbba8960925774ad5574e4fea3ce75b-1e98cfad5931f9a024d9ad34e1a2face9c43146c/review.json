@@ -12,7 +12,7 @@
   "submittedHead": "a881e48255cc2acd17334e738afecea41185644d",
   "targetTip": "b839749b5cbba8960925774ad5574e4fea3ce75b",
   "previousReport": null,
-  "state": "waiting for jobs",
+  "state": "reported",
   "claims": [
     {
       "id": "negative",
@@ -240,8 +240,49 @@
               "value": false
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate violation independently"
+          "formalConclusion": "refuted",
+          "checkerBlocker": "qualify the checker candidate violation independently",
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+            "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "k >= 55 && k <= 62",
+            "assert": "result",
+            "upstreamCommit": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+            "upstreamJars": [
+              "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+            ],
+            "callerSha256": "a0753fbaeafc109e24c886adabe60ddda195c1710e0bb21190b45bd142c329d9",
+            "jdk": "21.0.13+9-LTS",
+            "control": "mirror",
+            "observations": 8,
+            "jvmClassOrigins": {
+              "PublicCaller": "a0753fbaeafc109e24c886adabe60ddda195c1710e0bb21190b45bd142c329d9",
+              "org.apache.commons.numbers.core.DD": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json",
+            "reason": "The first strict run returned a landed proof candidate and a parent violation. Keep both bounds, exact caller and predicate and qualify the standard targets using independent rational, mirror, exact-integer and class-origin readbacks for all eight inputs.",
+            "counterexamples": [
+              [
+                {
+                  "name": "k",
+                  "type": "int",
+                  "value": 62
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
         },
         "fix": {
           "claim": "formal",
@@ -300,8 +341,39 @@
               "value": true
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate verified independently"
+          "formalConclusion": "established",
+          "checkerBlocker": "qualify the checker candidate verified independently",
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json",
+            "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "k >= 55 && k <= 62",
+            "assert": "result",
+            "upstreamCommit": "1e98cfad5931f9a024d9ad34e1a2face9c43146c",
+            "upstreamJars": [
+              "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+            ],
+            "callerSha256": "a0753fbaeafc109e24c886adabe60ddda195c1710e0bb21190b45bd142c329d9",
+            "jdk": "21.0.13+9-LTS",
+            "control": "mirror",
+            "observations": 8,
+            "jvmClassOrigins": {
+              "PublicCaller": "a0753fbaeafc109e24c886adabe60ddda195c1710e0bb21190b45bd142c329d9",
+              "org.apache.commons.numbers.core.DD": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json",
+            "reason": "The first strict run returned a landed proof candidate and a parent violation. Keep both bounds, exact caller and predicate and qualify the standard targets using independent rational, mirror, exact-integer and class-origin readbacks for all eight inputs."
+          }
         }
       }
     }
@@ -336,8 +408,30 @@
     },
     {
       "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
-      "state": "unknown",
-      "blocker": "awaiting a collected job receipt"
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "80245d2bfabb635d4acb28363161c49d57958b60",
+      "finishedAt": "2026-12-03T20:58:43+00:00",
+      "receiptSha256": "9504f9237912f3e1ac6793e128ff43165f808376ac1651a1bc50c97d11811092",
+      "specification": "../../../../../jobs/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746.json",
+      "wallSeconds": 60.0,
+      "evidence": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -379,7 +473,11 @@
     },
     "timeToFirstUsefulSeconds": 1782.843386,
     "maintainerQuestions": 0,
-    "openFormalSides": 2
+    "callerTargetConclusions": {
+      "refuted": 1,
+      "established": 1
+    },
+    "openFormalSides": 0
   },
   "questions": [],
   "priorWork": null,
@@ -388,7 +486,7 @@
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "df3ac9e7a596ee748b44d319fcb5b7ff19ca47dbd4c7947fad3e24fc5e3f4570"
+    "sha256": "154fc0053cf7fbd10737de0182027483c453082cc2deae4b7baf0f48c0c9708c"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -637,8 +735,8 @@
       "falsifier": "An in-domain checked mismatch observed on the original JVM.",
       "control": "mirror",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
@@ -651,16 +749,42 @@
           "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json"
         }
       },
-      "verdict": "open",
+      "verdict": "refuted",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "k >= 55 && k <= 62",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#conforms(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "k >= 55 && k <= 62",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#conforms(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json"
+        }
+      },
       "pairedFormal": false,
-      "firstOperation": "qualify the checker candidate violation independently"
+      "firstOperation": null
     }
   ],
   "primaryOutcome": "refuted",
   "evidenceClasses": {
-    "finite original JVM": 4
+    "finite original JVM": 3,
+    "strict bounded bytecode with JVM controls": 1
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {

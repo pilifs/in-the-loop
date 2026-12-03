@@ -1,7 +1,11 @@
 {
   "schema": "guided-java-pr-calibration/v1",
-  "workflowBase": "62937c3f680f",
+  "workflowBase": "62937c3f680f65854fa29b077aad61fb626b99c8",
+  "firstPublication": "80245d2bfabb635d4acb28363161c49d57958b60",
   "submission": "verification/project-submissions/4cd76e22eda8e2bd837b5ea1c6b1feb856b39587b9e664db32af4a40855c6f73/bf0e74bf90b964a16a30234757da0fbfefe0e7b885abe7f66704462422f98d2b.json",
+  "setupRecord": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+  "inputLock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+  "inputLockSha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0",
   "classifier": {
     "implementationSha256": "7de48a02d0be68227cd9a6ecbd7734b870209f447f085b1f51cd388974b46e14",
     "input": "pinned source and packaging",
@@ -10,24 +14,46 @@
     "projectHintsRead": false
   },
   "guidedCaller": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation.",
-  "settled": false,
+  "settled": true,
   "totals": {
     "primary": {
       "scope": 1,
-      "covered": 4,
+      "covered": 5,
       "open": 1,
-      "partial": 4
+      "partial": 3
     },
     "strictParent": 0,
-    "strictFix": 0,
+    "strictFix": 1,
     "strictPairs": 0,
-    "originalFiniteQuestions": 10,
+    "originalFiniteQuestions": 11,
     "attempts": 10,
-    "passed": 8,
+    "passed": 10,
     "failed": 0,
-    "pending": 2,
-    "seconds": 253.8
+    "pending": 0,
+    "seconds": 322.6,
+    "strictCounterexamples": 1,
+    "strictQualifiedPairs": 1,
+    "resolverCount": 2,
+    "resolverSeconds": 59.0
   },
+  "setupResolvers": [
+    {
+      "job": "20261203-203813-resolve-ef1eda585203-prepare-an-independ",
+      "task": "independent-avro-writer",
+      "operation": "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8",
+      "status": "passed",
+      "receiptSha256": "ad6bf0993fed878d85529a2df8d510e79c0485abcd047e3c41010e23f90a8c06",
+      "seconds": 18.3
+    },
+    {
+      "job": "20261203-203813-resolve-becfb5c97e41-measure-receipt-rel",
+      "task": "normalization-fixture",
+      "operation": "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119",
+      "status": "passed",
+      "receiptSha256": "5912edc02801cdc8c42a72396c3a6f37a451211ceca84405042efdbaab33529f",
+      "seconds": 40.7
+    }
+  ],
   "positions": [
     {
       "position": 1,
@@ -39,6 +65,7 @@
       },
       "first": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md",
       "officialReview": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md",
+      "workflowOutcome": "source scope established",
       "plan": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/plan.json",
       "initialRoute": "scope",
       "firstSubjects": [
@@ -70,8 +97,14 @@
       "jobs": [],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "OptionBuilder Javadoc as read by API documentation users",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [
+        "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md"
+      ],
+      "reusedSetup": [],
       "outcome": "scope",
-      "readback": "The only changed blob is OptionBuilder.java. Its Javadoc hyperlink and displayed URL changed. The adjacent contract and Java declarations are unchanged.",
+      "readback": "Only OptionBuilder.java changed. Its Javadoc hyperlink and displayed URL changed. The adjacent contract and Java declarations are unchanged.",
       "remaining": "The external website's availability is outside this source disposition.",
       "finiteQuestions": 0,
       "final": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md"
@@ -86,6 +119,7 @@
       },
       "first": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/first-assessment.md",
       "officialReview": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/review.md",
+      "workflowOutcome": "refuted",
       "plan": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -125,33 +159,53 @@
       "evidence": [
         "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
         "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json",
-        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json"
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json"
       ],
       "jobs": [
         {
           "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 60.0,
           "sha256": "3dfec22dd595dfe392d1c5622617a32e91129f01911e07356baaea2ccfc9c445",
           "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
           "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         },
         {
           "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
-          "state": "unknown",
-          "why": ""
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 60.0,
+          "sha256": "9504f9237912f3e1ac6793e128ff43165f808376ac1651a1bc50c97d11811092",
+          "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+          "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/result.json",
+          "attention": []
         }
       ],
-      "strictSides": [],
+      "strictSides": [
+        "fix"
+      ],
       "strictPair": false,
+      "artifactAndConsumer": "DD.longValue() in commons-numbers-core as called on a double-double sum",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+          "receipt": "verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+          "tests": 35865
+        }
+      ],
       "outcome": "covered",
-      "readback": "Exhaustive original JVM over eight fractions. Parent mismatches 8/8; landed matches 8/8. Both controls passed.",
-      "remaining": "The full DD domain and saturation are open. qualify the checker candidate verified independently",
+      "readback": "The original parent JVM disagreed with the fraction oracle on 8/8 inputs. Landed matched on 8/8. Both controls passed. The strict checker proved the landed property and refuted it on parent at k=62.",
+      "remaining": "The full DD domain and saturation are open. The proof covers the registered eight exact binary fractions.",
       "finiteQuestions": 3,
       "fractions": {
         "oracle": {
@@ -190,17 +244,22 @@
       },
       "formal": {
         "parent": {
-          "status": "open",
-          "stop": "qualify the checker candidate violation independently",
-          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json"
+          "status": "refuted",
+          "stop": null,
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json"
         },
         "fix": {
-          "status": "open",
-          "stop": "qualify the checker candidate verified independently",
-          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json"
+          "status": "established",
+          "stop": null,
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json"
         }
       },
-      "pending": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+      "strictCounterexample": {
+        "side": "parent",
+        "k": 62,
+        "value": -1,
+        "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json"
+      },
       "final": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/evidence-notes.md"
     },
     {
@@ -213,6 +272,7 @@
       },
       "first": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/first-assessment.md",
       "officialReview": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/review.md",
+      "workflowOutcome": "covered",
       "plan": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -255,20 +315,30 @@
       "jobs": [
         {
           "job": "20261203-202000-guided-java-pr-calib-hop-9538-42a8244f",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 103.9,
           "sha256": "056184e1a9b8adc4cf66af9dffa8b2f4ccc58902d4ba1af4f57ca8c5205fd669",
           "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
           "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "The hop-core ValueMetaBase constructor as invoked by an existing external binary",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49",
+          "receipt": "verification/readiness/receipts/ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc.json",
+          "tests": 4
+        }
+      ],
       "outcome": "covered",
       "readback": "The same external client raised IllegalAccessError on parent and read legacy|2 on landed. The original public factory returned factory|2 on both.",
       "remaining": "One external binary client and one metadata type. Fresh source compatibility is separate.",
@@ -286,6 +356,7 @@
       },
       "first": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/first-assessment.md",
       "officialReview": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/review.md",
+      "workflowOutcome": "covered",
       "plan": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -328,22 +399,32 @@
       "jobs": [
         {
           "job": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 42.4,
           "sha256": "165518bff773c651b1dcf1339fb515ccc949cfd5a58381d756718b6f6541d3ce",
           "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
           "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "The SQLite JDBC three-argument binary-stream setter as observed by a second database reader",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16",
+          "receipt": "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+          "tests": 100
+        }
+      ],
       "outcome": "covered",
-      "readback": "Closed and independently reopened both databases. At lengths zero and one the parent stored an empty BLOB and rejected the second bind; landed committed two SQL NULLs. Both retained the empty and nonempty BLOB controls and rejected negative length.",
+      "readback": "The independent reader reopened both databases. A null stream of length zero became an empty BLOB on parent. Length one raised NullPointerException at bind and left no row. Landed committed SQL NULL at both lengths. Both pins preserved the BLOB controls and rejected negative length.",
       "remaining": "Only the binary InputStream setter on the recorded platform and native versions.",
       "finiteQuestions": 2,
       "durableRows": {
@@ -481,6 +562,7 @@
       },
       "first": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/first-assessment.md",
       "officialReview": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -543,24 +625,44 @@
       "jobs": [
         {
           "job": "20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 8.1,
           "sha256": "b5b6807014fd9a9bf87670e028e1cf7f810ef2e648368630eca1fd4783ac70f4",
           "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
           "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "The Jackson Avro parser and feature enum as consumed by readers of Apache Avro messages",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [],
       "outcome": "open",
       "readback": "Apache Avro independently produced and decoded two records, verified the writer fingerprint under the reader alias, and distinguished unframed −98. Both original Jackson runtime matrices remain unmeasured.",
       "remaining": "The 3.4.0-SNAPSHOT build parent is absent, exact-source javac lacks Jackson core, and neither 3.4 release matched. Parent opt-in is unavailable in source. Default and landed opt-in behavior require original decoder artifacts.",
       "finiteQuestions": 0,
+      "featureAvailability": {
+        "fix": {
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "c653b2c0832d87af2f5e1171425f8207c65ff7b7",
+          "optInDeclared": true
+        },
+        "parent": {
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "5a1af1fcbd7280f5269693fed03605eb6519e0ca",
+          "optInDeclared": false
+        }
+      },
+      "decoderMatrix": {
+        "parentDefault": "original runtime withheld",
+        "parentOptIn": "API unavailable",
+        "fixDefault": "original runtime withheld",
+        "fixOptIn": "original runtime withheld"
+      },
       "producer": {
         "schema": "guided-apache-avro-producer/v1",
         "version": "1.12.2",
@@ -586,6 +688,7 @@
       },
       "first": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/first-assessment.md",
       "officialReview": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -629,20 +732,30 @@
       "jobs": [
         {
           "job": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 2.8,
           "sha256": "1d5dd9dccecdbcbf79c60b92c29a1a8cfa0222b2ebc2514ccb74c190e7b3ec0c",
           "source": "153dd226647930921b071761f577a1c8dc31987e",
           "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "AvaticaParameterBinder in the Flight SQL JDBC driver as observed by a statement and its allocator",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+          "receipt": "verification/readiness/receipts/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json",
+          "tests": 8
+        }
+      ],
       "outcome": "partial",
       "readback": "The retained failed-handoff tests passed on landed. On parent the two assertions observed 512 and 49,156 bytes outstanding. The independent successful handoff retained the value on both pins and returned both allocators to baseline after close.",
       "remaining": "The upstream rejecting-statement case reads the root allocator after its statement scope. Its pre-teardown child-allocator observation remains open.",
@@ -692,7 +805,20 @@
               "testFailedSetRowCountReleasesBoundValues": 512
             }
           }
-        }
+        },
+        "testSources": {
+          "parent": {
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "9375d460ae79f90dab6fc3194d7cbf4a7179356a",
+            "revision": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+          },
+          "fix": {
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "f9f1b6fd92c4899ba4ac67f7c544e923bca40f40",
+            "revision": "1c571606649af3065d3352a8499d7ab811ac9670"
+          }
+        },
+        "transplantTestSource": "fix"
       },
       "successfulHandoff": {
         "parent": {
@@ -726,6 +852,7 @@
       },
       "first": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/first-assessment.md",
       "officialReview": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -768,6 +895,18 @@
       "jobs": [],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "RetriableStream in grpc-core as observed by the upstream registry fixture and listener",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0",
+          "receipt": "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+          "tests": 117
+        }
+      ],
       "outcome": "partial",
       "readback": "All 60 landed recorder tests passed. Three named transplanted histories stopped on the parent at a NullPointerException. Landed assertions establish empty fixture membership, no new substream and one terminal close in those histories.",
       "remaining": "The parent stopped before its final readbacks. The fixture checks final membership and callback counts. The full ordered event transcript, production channel termination and unrestricted scheduling remain open.",
@@ -815,7 +954,20 @@
             "logSha256": "7d62abc7f40d3c48d88a7c10ba88cd9793ed92da651579d199d0d1b99a1c05af",
             "originalException": "java.lang.NullPointerException"
           }
-        }
+        },
+        "testSources": {
+          "parent": {
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "afbdaa395b0e9c1ab992ebb5c376bb180cc01bc8",
+            "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+          },
+          "fix": {
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "a958065f4c752591170c9e65a26c34a665a1ab74",
+            "revision": "b73115867acdc501984e037440702a01498cffaa"
+          }
+        },
+        "transplantTestSource": "fix"
       },
       "final": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/evidence-notes.md"
     },
@@ -829,6 +981,7 @@
       },
       "first": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/first-assessment.md",
       "officialReview": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -859,6 +1012,7 @@
         "created": false
       },
       "evidence": [
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/archive-recovery.json",
         "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
         "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-parent.txt",
         "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-fix.txt"
@@ -866,22 +1020,32 @@
       "jobs": [
         {
           "job": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 6.0,
           "sha256": "49f199713789067dbff11abaada670b62f05420f1cf38ae39252036302c24ba8",
           "source": "153dd226647930921b071761f577a1c8dc31987e",
           "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "The shaded xtable-utilities bundle as consumed by a clean Java ServiceLoader",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "builds",
+          "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+          "receipt": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+          "tests": null
+        }
+      ],
       "outcome": "covered",
-      "readback": "The original bundled descriptors declare Delta on parent=False and landed=True. Landed selection with bundle origin=True. Common selected controls=org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2.",
+      "readback": "The parent bundle omitted Delta. The landed bundle declared, enumerated and instantiated Delta. The unchanged CSV provider loaded from its bundle on both pins.",
       "remaining": "The loader held only the original bundle and the JDK. Cloud conversion and unrelated filesystem providers remain open.",
       "finiteQuestions": 1,
       "services": {
@@ -989,6 +1153,7 @@
       },
       "first": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/first-assessment.md",
       "officialReview": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -1050,34 +1215,53 @@
         "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
         "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-parent.pom",
         "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-fix.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-parent.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-fix.pom",
         "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/evidence-notes.md"
       ],
       "jobs": [
         {
           "job": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 9.7,
           "sha256": "09522808afd832210b72abe88852c4928fd5ada454f935112551fa6e709a39d7",
           "source": "153dd226647930921b071761f577a1c8dc31987e",
           "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         },
         {
           "job": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
-          "state": "unknown",
-          "why": ""
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 8.8,
+          "sha256": "3577ac20dab229293926bfaebe029f01a458b6cbd3e61f7a8424ed179f717762",
+          "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+          "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+          "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
-      "outcome": "partial",
-      "readback": "With default settings both revisions emitted the same POM, retaining the plain, nonmatching and JDK-gated profiles. Maven 3 resolved only the gated and unconditional sentinels on both.",
-      "remaining": "The changed non-POM transformation requires explicit flattening. Maintainer intent for the nonmatching profile remains unresolved.",
-      "finiteQuestions": 1,
+      "artifactAndConsumer": "The original Maven CLI's consumer POM as read by an independent XML parser and Maven 3.10.0",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79",
+          "receipt": "verification/readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json",
+          "tests": 42
+        }
+      ],
+      "outcome": "covered",
+      "readback": "With default settings both revisions emitted the same POM, retaining the plain, nonmatching and JDK-gated profiles. Maven 3 resolved only the gated and unconditional sentinels on both. With flattening enabled, parent retains the nonmatch and landed drops it. The landed mixed profile keeps its JDK condition. Maven 3 resolved gated, plain, unconditional on landed.",
+      "remaining": "The maintainer must decide whether nonmatching profiles should survive publication. The downstream runtime was JDK 21.",
+      "finiteQuestions": 2,
       "maven": {
         "parent": {
           "older": "3.10.0",
@@ -1190,7 +1374,72 @@
           }
         }
       },
-      "pending": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+      "flattenEnabled": {
+        "parent": {
+          "descriptionRetention": true,
+          "implementationRemoval": false,
+          "directDependencies": [
+            "unconditional"
+          ],
+          "profiles": {
+            "plain-match": {
+              "id": "plain-match",
+              "packaging": "jar",
+              "jdk": null,
+              "dependencies": [
+                "plain"
+              ]
+            },
+            "nonmatch": {
+              "id": "nonmatch",
+              "packaging": "war",
+              "jdk": null,
+              "dependencies": [
+                "excluded"
+              ]
+            },
+            "mixed": {
+              "id": "mixed",
+              "packaging": "jar",
+              "jdk": "[21,22)",
+              "dependencies": [
+                "gated"
+              ]
+            }
+          },
+          "mixedKeepsJdk": true,
+          "resolved": [
+            "gated",
+            "unconditional"
+          ],
+          "positiveControl": true
+        },
+        "fix": {
+          "descriptionRetention": false,
+          "implementationRemoval": true,
+          "directDependencies": [
+            "unconditional",
+            "plain"
+          ],
+          "profiles": {
+            "mixed": {
+              "id": "mixed",
+              "packaging": null,
+              "jdk": "[21,22)",
+              "dependencies": [
+                "gated"
+              ]
+            }
+          },
+          "mixedKeepsJdk": true,
+          "resolved": [
+            "gated",
+            "plain",
+            "unconditional"
+          ],
+          "positiveControl": true
+        }
+      },
       "final": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/evidence-notes.md"
     },
     {
@@ -1203,6 +1452,7 @@
       },
       "first": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/first-assessment.md",
       "officialReview": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/review.md",
+      "workflowOutcome": "open",
       "plan": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/plan.json",
       "initialRoute": "build-proof",
       "firstSubjects": [
@@ -1239,23 +1489,25 @@
       "jobs": [
         {
           "job": "20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a",
-          "state": "recorded-elsewhere",
-          "why": "its result is in commit 5809cc0f255f (jj change ruztwnxwzkno), which this working copy is not on: merge it; the job is not run again",
+          "state": "collected",
           "status": "passed",
           "fulfillment": "fulfilled",
           "seconds": 20.9,
           "sha256": "556421270fbb471f6891eb82308d1b47246360c258f7c061fa308be3520bdc74",
           "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
           "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a/result.json",
-          "collectorCommit": "5809cc0f255f66fc5a1ba32ae0d7e0c9e6b550ce",
           "attention": []
         }
       ],
       "strictSides": [],
       "strictPair": false,
+      "artifactAndConsumer": "The binary-compatibility Gradle plugin's classpath input as consumed by the build cache",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [],
       "outcome": "partial",
-      "readback": "Fixture timestamp trial: parent EXECUTED, landed FROM-CACHE. Both inspected class changes executed. Cache hits and present-output skips have distinct receipts.",
-      "remaining": "The pinned nightly required by both original architecture tasks remains unavailable through the Maven-layout door.",
+      "readback": "The timestamp-only fixture trial was EXECUTED on parent and FROM-CACHE on landed. Both class changes executed. The unchanged-output controls were UP-TO-DATE.",
+      "remaining": "Both original architecture tasks still need the Ivy baseline gradle:gradle:9.9.0-20261024023353. The setup resolver tried Maven-layout POMs.",
       "finiteQuestions": 0,
       "cacheTrials": {
         "parent": {

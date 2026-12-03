@@ -22,6 +22,8 @@ import project_review
 import project_routing
 
 NAME = "guided-java-pr-calibration-10"
+WORKFLOW_BASE = "62937c3f680f65854fa29b077aad61fb626b99c8"
+FIRST_RESULTS = "80245d2bfabb635d4acb28363161c49d57958b60"
 SETUP = ROOT / "verification/setups" / NAME
 SUBMISSION = ROOT / "verification/project-submissions/4cd76e22eda8e2bd837b5ea1c6b1feb856b39587b9e664db32af4a40855c6f73/bf0e74bf90b964a16a30234757da0fbfefe0e7b885abe7f66704462422f98d2b.json"
 PAGE = ROOT / "llm-dlc/loops" / (NAME + "-brief-results.md")
@@ -68,10 +70,11 @@ def task_history(case, batch, row, states):
         if result and result.get("where") not in ("staged","staged-elsewhere"):
             job = evidence.JobOutput(ROOT, ident, result)
             receipt = job.receipt
-            output.update(status=receipt["status"], fulfillment=(receipt.get("fulfillment") or {}).get("state"),
+            output.pop("why", None)
+            output.update(state="collected", status=receipt["status"], fulfillment=(receipt.get("fulfillment") or {}).get("state"),
                           seconds=(receipt.get("usage") or {}).get("wallSeconds"),sha256=evidence.digest(job.raw),
                           source=receipt["sourceCommit"],receipt=path_in_repo(ROOT/job.directory/"result.json"),
-                          collectorCommit=job.commit,attention=receipt.get("attention",[]))
+                          attention=receipt.get("attention",[]))
         history.append(output)
     return history
 
@@ -112,7 +115,20 @@ def upstream(row, directory, setup, states, name):
                 scope[step]["outstandingBytes"]={m:int(n) for m,n in values}
             else:
                 scope[step]["originalException"]="java.lang.NullPointerException" if b"java.lang.NullPointerException" in log else None
-    row["reusedUpstream"]={"job":jobid,"receipt":str(job.directory/"result.json"),"sha256":evidence.digest(job.raw),"runs":scope}
+    request = read(SETUP/"request.json")
+    case = next(c for c in request["cases"] if c["case"] == row["id"])
+    mirror = Path(next(s["mirror"] for s in request["sources"] if s["name"] == case["source"])).expanduser()
+    tests = [item for subject in read(directory/"routing.json")["rows"] for item in subject["files"]
+             if item["path"].endswith("/"+name.rsplit(".",1)[1]+".java")]
+    sources = {}
+    for item in tests:
+        side = item["side"]
+        blob = subprocess.check_output(["git","--git-dir",mirror,"rev-parse",row["revisions"][side]+":"+item["path"]], text=True).strip()
+        check(blob == item["blob"], "upstream assertion source no longer matches the pinned tree")
+        sources[side] = {"path":item["path"],"blob":blob,"revision":row["revisions"][side]}
+    check(set(sources) == {"parent","fix"}, "both upstream test source blobs are required")
+    row["reusedUpstream"]={"job":jobid,"receipt":str(job.directory/"result.json"),"sha256":evidence.digest(job.raw),
+                           "runs":scope,"testSources":sources,"transplantTestSource":"fix"}
     return scope
 
 
@@ -215,13 +231,25 @@ def public_result(row,folder,review):
                            "stop":(v.get("targetQualification") or {}).get("firstOperation") or
                                    (v.get("checkerBlocker") if not v.get("targetQualification") else None),
                            "receipt":(v.get("targetQualification") or {}).get("receipt",v.get("receipt"))} for s,v in formal["sides"].items()}
+        for side in formal["sides"].values():
+            if target := side.get("targetQualification"):
+                row["evidence"].append(path_in_repo(folder/target["receipt"]))
         strict=tuple(s for s,v in formal["sides"].items() if v.get("targetQualification",{}).get("status")=="established")
         parent_misses=[k for k,v in actual["parent"].items() if v!=expected[k]]
         landed_ok=actual["fix"]==expected
         if good:
+            fixed=formal["sides"]["fix"].get("targetQualification",{})
+            prior=formal["sides"]["parent"].get("targetQualification",{})
+            qualified=""
+            if fixed.get("status")=="established" and prior.get("status")=="refuted":
+                witness=prior["counterexamples"][0][0]["value"]
+                check(str(witness) in parent_misses,"strict counterexample absent from the independent enumeration")
+                row["strictCounterexample"]={"side":"parent","k":witness,"value":actual['parent'][str(witness)],
+                                             "receipt":prior["receipt"]}
+                qualified=f" The strict checker proved the landed property and refuted it on parent at k={witness}."
             judged(row,"covered" if landed_ok and parent_misses else "partial",
-                   f"Exhaustive original JVM over eight fractions. Parent mismatches {len(parent_misses)}/8; landed matches {sum(actual['fix'][k]==v for k,v in expected.items())}/8. Both controls passed.",
-                   "The full DD domain and saturation are open. "+(row["formal"]["fix"]["stop"] or "The strict conclusion has its own receipt."),
+                   f"The original parent JVM disagreed with the fraction oracle on {len(parent_misses)}/8 inputs. Landed matched on {sum(actual['fix'][k]==v for k,v in expected.items())}/8. Both controls passed."+qualified,
+                   "The full DD domain and saturation are open. "+(row["formal"]["fix"]["stop"] or "The proof covers the registered eight exact binary fractions."),
                    finite=3,strict=strict,pair=len(strict)==2)
     elif n==3 and positive(vals,"legacy") and positive(vals,"factory"):
         raw=read(folder/next(q["sides"]["fix"]["receipt"] for q in review["claims"] if q["id"]=="legacy"))
@@ -241,11 +269,22 @@ def public_result(row,folder,review):
             "2:bind-java.lang.NullPointerException" in tables["parent"]["nulls"]["bind"] and
             all("5:bind-java.sql.SQLException" in tables[s]["nulls"]["bind"] for s in tables))
         if good and ok:
-            judged(row,"covered","Closed and independently reopened both databases. At lengths zero and one the parent stored an empty BLOB and rejected the second bind; landed committed two SQL NULLs. Both retained the empty and nonempty BLOB controls and rejected negative length.","Only the binary InputStream setter on the recorded platform and native versions.",finite=2)
+            judged(row,"covered","The independent reader reopened both databases. A null stream of length zero became an empty BLOB on parent. Length one raised NullPointerException at bind and left no row. Landed committed SQL NULL at both lengths. Both pins preserved the BLOB controls and rejected negative length.","Only the binary InputStream setter on the recorded platform and native versions.",finite=2)
 
 def supplemental(row, folder, states, setup):
     n=row["position"]
     if n==5:
+        source="avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java"
+        mirror=Path.home()/".cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git"
+        feature={}
+        for side,revision in row["revisions"].items():
+            blob=subprocess.check_output(["git","--git-dir",mirror,"rev-parse",revision+":"+source],text=True).strip()
+            content=subprocess.check_output(["git","--git-dir",mirror,"cat-file","blob",blob])
+            feature[side]={"path":source,"blob":blob,"optInDeclared":b"READ_SINGLE_OBJECT_ENCODING(" in content}
+        check(not feature["parent"]["optInDeclared"] and feature["fix"]["optInDeclared"],"feature availability differs from the pinned enum")
+        row["featureAvailability"]=feature
+        row["decoderMatrix"]={"parentDefault":"original runtime withheld","parentOptIn":"API unavailable",
+                              "fixDefault":"original runtime withheld","fixOptIn":"original runtime withheld"}
         files=fixture_outputs(row,folder,states,["producer.json"])
         if files:
             producer=files["producer.json"]
@@ -292,6 +331,11 @@ def supplemental(row, folder, states, setup):
         judged(row,"partial","All 60 landed recorder tests passed. Three named transplanted histories stopped on the parent at a NullPointerException. Landed assertions establish empty fixture membership, no new substream and one terminal close in those histories.",
                "The parent stopped before its final readbacks. The fixture checks final membership and callback counts. The full ordered event transcript, production channel termination and unrestricted scheduling remain open.")
     elif n==8:
+        recovery=read(folder/"archive-recovery.json")
+        registered=read(folder/"observer-inputs.json")
+        check(recovery["inventories"]==registered["inventory"] and recovery["ordinaryOutputOccurrence"]==registered["ordinaryOutputs"]
+              and set(recovery["firstStops"])=={"parent","fix"},"wrong archive recovery receipt")
+        row["evidence"].append(path_in_repo(folder/"archive-recovery.json"))
         data=case_measurement(row,folder,states)
         if not data:return
         results={}
@@ -319,7 +363,10 @@ def supplemental(row, folder, states, setup):
                     a["selected"][t][0]==b["selected"][t][0] and all(t in x["enumerated"] and x["selected"][t][1]==x["bundle"] for x in (a,b))}
             runtime=b["selected"].get(delta)==["delta",b["bundle"]] and b["enumerated"].get(delta)==b["bundle"]
             full=packaged and runtime and bool(common)
-            judged(row,"covered" if full else "partial",f"The original bundled descriptors declare Delta on parent={delta in a['declared']} and landed={delta in b['declared']}. Landed selection with bundle origin={runtime}. Common selected controls={', '.join(sorted(common)) or 'none'}.",
+            description=("The parent bundle omitted Delta. The landed bundle declared, enumerated and instantiated Delta. The unchanged CSV provider loaded from its bundle on both pins."
+                         if full and any(t.endswith("CSVDataSourceV2") for t in common) else
+                         f"The original descriptors advertised Delta on {sum(delta in v['declared'] for v in (a,b))}/2 pins. The loader confirmed {len(common)} unchanged providers.")
+            judged(row,"covered" if full else "partial",description,
                    "The loader held only the original bundle and the JDK. Cloud conversion and unrelated filesystem providers remain open." if full else "The physical descriptor and the loader are separate. The first unavailable provider or missing unchanged control is recorded in the per-side receipt.",finite=1 if full else 0)
     elif n==9:
         m=case_measurement(row,folder,states)
@@ -332,8 +379,13 @@ def supplemental(row, folder, states, setup):
                 raw=base64.b64decode(data["emittedPom"],validate=True)
                 check(evidence.digest(raw)==data["pomSha256"],"incorrect emitted POM digest")
                 xml=ET.fromstring(raw)
-                ids=[n.text for n in xml.findall("{*}profiles/{*}profile/{*}id")]
-                check(ids==[p["id"] for p in data["serialized"]["profiles"]],"profile identities differ from emitted bytes")
+                def dependencies(node):
+                    return [n.text for n in node.findall("{*}dependencies/{*}dependency/{*}artifactId")]
+                from_file={"modelVersion":xml.findtext("{*}modelVersion"),"dependencies":dependencies(xml),
+                           "profiles":[{"id":p.findtext("{*}id"),"packaging":p.findtext("{*}activation/{*}packaging"),
+                                        "jdk":p.findtext("{*}activation/{*}jdk"),"dependencies":dependencies(p)}
+                                       for p in xml.findall("{*}profiles/{*}profile")]}
+                check(from_file==data["serialized"],"profile conditions or dependencies differ from emitted bytes")
                 emitted = folder/"measurements"/m["job"]/("consumer-"+side+".pom")
                 keep(emitted, raw)
                 row["evidence"].append(path_in_repo(emitted))
@@ -369,9 +421,12 @@ def supplemental(row, folder, states, setup):
                     parent=fs[e["producer"]]
                     check(e["cleanOutputs"] and parent["key"]==e["key"] and parent["outputSha256"]==e["outputSha256"] and parent["stored"],"unbound cache hit")
             check(fs["class-member"]["outcome"]=="EXECUTED" and fs["class-member"]["key"]!=fs["relocation"]["key"],"class-member must-miss control failed")
+            check(fs["warm"]["outcome"]=="EXECUTED" and fs["warm"]["stored"] and
+                  fs["outputs-present"]["outcome"]=="UP-TO-DATE" and fs["unchanged-clean"]["outcome"]=="FROM-CACHE",
+                  "cache-hit, unchanged-output and producer controls must all be present")
             trials[side]={k:v["outcome"] for k,v in fs.items()}
         row["cacheTrials"]=trials
-        judged(row,"partial","Fixture timestamp trial: parent "+trials["parent"]["timestamp"]+", landed "+trials["fix"]["timestamp"]+". Both inspected class changes executed. Cache hits and present-output skips have distinct receipts.","The pinned nightly required by both original architecture tasks remains unavailable through the Maven-layout door.")
+        judged(row,"partial","The timestamp-only fixture trial was "+trials["parent"]["timestamp"]+" on parent and "+trials["fix"]["timestamp"]+" on landed. Both class changes executed. The unchanged-output controls were UP-TO-DATE.","Both original architecture tasks still need the Ivy baseline gradle:gradle:9.9.0-20261024023353. The setup resolver tried Maven-layout POMs.")
 
 INTERVENTIONS = [
     ("The source classifier completed the review from the Git trees.","Keep the Javadoc link-only regression and its nearby unchanged contract."),
@@ -384,6 +439,19 @@ INTERVENTIONS = [
     ("Recovered both archived inventories, selected the bundled classifier and excluded the loose Delta dependency.","For changes to shade transformers, identify the runtime service consumer and run a loose-provider masking control independently."),
     ("Recorded the competing description and implementation predictions. Added a local artifact-reading Maven plugin and sentinel dependencies.","For consumer-POM changes, inspect serialization and downstream resolution separately. Preserve conflicting intent."),
     ("Reopened the withheld Ivy baseline. Registered a smaller real Gradle cache experiment.","Require clean outputs, an earlier cache producer, a class-member miss and a separate relocation trial.")
+]
+
+SUBJECTS = [
+    "OptionBuilder Javadoc as read by API documentation users",
+    "DD.longValue() in commons-numbers-core as called on a double-double sum",
+    "The hop-core ValueMetaBase constructor as invoked by an existing external binary",
+    "The SQLite JDBC three-argument binary-stream setter as observed by a second database reader",
+    "The Jackson Avro parser and feature enum as consumed by readers of Apache Avro messages",
+    "AvaticaParameterBinder in the Flight SQL JDBC driver as observed by a statement and its allocator",
+    "RetriableStream in grpc-core as observed by the upstream registry fixture and listener",
+    "The shaded xtable-utilities bundle as consumed by a clean Java ServiceLoader",
+    "The original Maven CLI's consumer POM as read by an independent XML parser and Maven 3.10.0",
+    "The binary-compatibility Gradle plugin's classpath input as consumed by the build cache"
 ]
 
 
@@ -416,8 +484,9 @@ def maven_flattened(row, folder, view, states, setup):
         if set(public)=={"parent","fix"}:
             a,b=public["parent"],public["fix"]
             def disposition(key): return "retains" if key["descriptionRetention"] else "drops"
+            mixed = "keeps" if b["mixedKeepsJdk"] else "does not keep"
             detail=(f"With flattening enabled, parent {disposition(a)} the nonmatch and landed {disposition(b)} it. "
-                    f"The landed mixed profile keeps its JDK condition={b['mixedKeepsJdk']}. Maven 3 resolved "
+                    f"The landed mixed profile {mixed} its JDK condition. Maven 3 resolved "
                     +", ".join(b["resolved"] or [])+" on landed.")
             passed=all(x["positiveControl"] and x["resolved"] is not None for x in (a,b))
             remaining="The maintainer must decide whether nonmatching profiles should survive publication. The downstream runtime was JDK 21."
@@ -444,14 +513,21 @@ def form_row(i,pin,position,cold,design,view,states,setup):
     check(first.is_file(),"first assessment missing")
     subjects=[{k:v[k] for k in ("subject","consumer","question","method","decision")} for v in cold["routing"]["rows"]]
     row={"position":i,"id":design["id"],"url":pin["url"],"revisions":review["revisions"],"first":path_in_repo(first),
-         "officialReview":path_in_repo(folder/"review.md"),"plan":path_in_repo(folder/"plan.json"),
+         "officialReview":path_in_repo(folder/"review.md"),"workflowOutcome":review.get("primaryOutcome", "source scope established"),
+         "plan":path_in_repo(folder/"plan.json"),
          "initialRoute":cold["routing"]["decision"],"firstSubjects":subjects,"guidedRegistration":design,
          "firstAssistance":INTERVENTIONS[i-1][0],"suggestedRefinement":INTERVENTIONS[i-1][1],
          "firstSetupRequest":pair.get("setup"),"evidence":[],"jobs":[],"strictSides":[],"strictPair":False}
+    row["artifactAndConsumer"] = SUBJECTS[i-1]
+    row["reportAtWorkflowBase"] = evidence.job_setup.shown(WORKFLOW_BASE,path_in_repo(folder/"review.json")) is not None
+    row["earlierProjectHints"] = pair.get("projectHints",[])
+    row["reusedSetup"] = [{"task":t["task"],"level":t["level"],"job":t["job"]["id"],"receipt":t["receipt"],
+                         "tests":t.get("testsExecuted")} for t in setup["ready"]
+                         if t["case"]==design["id"] and t["task"]=="landed-tests"]
     judged(row,"open","No qualified original readback has been collected.","The first required operation is recorded in the registration.")
     if i==1:
         check(review["state"]=="reported" and review["metrics"]["behavioralClaims"]==review["metrics"]["proofAdmissions"]==review["metrics"]["newSetupTasks"]==0,"source-only case incurred work")
-        judged(row,"scope","The only changed blob is OptionBuilder.java. Its Javadoc hyperlink and displayed URL changed. The adjacent contract and Java declarations are unchanged.","The external website's availability is outside this source disposition.")
+        judged(row,"scope","Only OptionBuilder.java changed. Its Javadoc hyperlink and displayed URL changed. The adjacent contract and Java declarations are unchanged.","The external website's availability is outside this source disposition.")
         row["evidence"]=[path_in_repo(folder/"routing.json"),path_in_repo(folder/"handoff.json")]
     elif 2<=i<=4:
         row["jobs"]=task_history(row["id"],NAME+"-callers",row["id"],states)
@@ -479,6 +555,7 @@ def form_row(i,pin,position,cold,design,view,states,setup):
 def case_page(row,folder):
     page=folder/"evidence-notes.md"
     lines=["# "+row["id"]+" calibration review","",f"**{row['outcome'].capitalize()}.** "+row["readback"],"",
+           row["artifactAndConsumer"]+". [Upstream pull request]("+row["url"]+")","",
            f"Parent `{row['revisions']['parent']}` and landed `{row['revisions']['fix']}`.","",
            "**Remaining obligation.** "+row["remaining"],"",
            "[First assessment]("+link(page,ROOT/row["first"])+") · [Registered claims, controls and falsifiers](plan.json) · [Source classification](routing.json)","",
@@ -497,6 +574,10 @@ def case_page(row,folder):
             lines+=[f"- {side} · {state['status']}. {state['stop'] or ''}"+where]
         lines.append("")
     if row.get("externalClientSha256"):lines+=["External client class SHA-256 `"+row["externalClientSha256"]+"`.",""]
+    if row.get("decoderMatrix"):
+        lines += ["| Original decoder | Default mode | Single-object opt-in |", "|---|---|---|",
+                  "| Parent | Runtime withheld | Feature absent from the pinned enum |",
+                  "| Landed | Runtime withheld | Feature present, runtime withheld |", ""]
     if row.get("durableRows"):
         lines+=["| Revision | Original driver | Native SQLite | Independent SQLite | Platform |","|---|---|---|---|---|"]
         for side,r in row["durableRows"].items():
@@ -514,8 +595,16 @@ def case_page(row,folder):
     if row["evidence"]:
         lines+=["## Readbacks",""]
         for path in row["evidence"]:
-            lines.append(f"- [{Path(path).name}]({link(page,ROOT/path)})")
+            label = Path(path).name
+            if "/receipts/fraction-" in path and label == "result.json":
+                label = "Standard target verdict on " + path.split("/receipts/fraction-",1)[1].split("/",1)[0]
+            elif "/measurements/" in path and label == "result.json":
+                label = "Original artifact observer receipt"
+            elif "/verification/results/" in "/" + path and label == "result.json":
+                label = "Original upstream job receipt"
+            lines.append(f"- [{label}]({link(page,ROOT/path)})")
         lines.append("")
+    lines += ["[Proof Workflow report](review.md)", ""]
     lines+=["## Suggested refinement","",row["suggestedRefinement"],""]
     page.write_text("\n".join(lines))
 
@@ -525,26 +614,35 @@ def render(rows,overall,settled):
            f"Ten original comparisons entered at workflow commit `62937c3f680f`. The isolated source classification reproduced all ten watcher decisions. The subsequent caller and evaluator work was guided. [Pinned submission]({link(PAGE,SUBMISSION)}) · [First decisions]({link(PAGE,HERE/'first-routing.json')}) · [Original setup]({link(PAGE,SETUP/'setup-record.md')})","",
            "| PR | First route and proposed consumer | First measurement | Final result on the original comparison | First assistance and cost |","|---|---|---|---|---|"]
     first_round=read(HERE/"first-results.json")["positions"]
+    check(source_bytes(FIRST_RESULTS,HERE/"first-results.json") == (HERE/"first-results.json").read_bytes(),
+          "the first measured scorecard changed after publication")
     for row in rows:
         final=ROOT/row["final"]
         first=ROOT/row["first"]
         consumer=next((s["consumer"] for s in row["firstSubjects"] if s["subject"] in ("shipped-runtime","ci-build")),row["firstSubjects"][0]["consumer"])
         attempts=len(row["jobs"])
         original=first_round[row['position']-1]
-        lines.append(f"| [{row['id']}]({link(PAGE,final)}) | [{row['initialRoute']}]({link(PAGE,first)}) · {consumer} | [{original['outcome']}]({link(PAGE,ROOT/original['report'])}) | **{row['outcome']}**. {row['readback'].replace('|','&#124;')} | {row['firstAssistance']} {attempts} new job attempt(s). |")
+        seconds=sum(a.get("seconds") or 0 for a in row["jobs"])
+        cost=(f"{attempts} attempt(s), {seconds:.1f} s collected." if attempts else "Zero new jobs.")
+        lines.append(f"| [{row['id']}]({link(PAGE,final)}) | [{row['initialRoute']}]({link(PAGE,first)}) · {consumer} | [{original['outcome']}]({link(PAGE,ROOT/original['report'])}) | **{row['outcome']}**. {row['readback'].replace('|','&#124;')} | {row['firstAssistance']} {cost} |")
     counts=overall["primary"]
     lines+=["","## Evidence and cost","",
-            f"Of 10 primary objectives, {counts.get('covered',0)} are covered, {counts.get('partial',0)} are partial, {counts.get('open',0)} are open and {counts.get('scope',0)} closed from source. The source disposition had zero runtime claims, upstream builds and proof admissions.",
-            "",f"Strict product proofs established on parent {overall['strictParent']}/10, on landed {overall['strictFix']}/10, and for both sides {overall['strictPairs']}/10. {overall['originalFiniteQuestions']} separately registered observations or controls have readbacks on both original deployments. The Avro producer, Gradle fixture and historical upstream test results are reported separately.",
-            "",f"The job histories contain {overall['attempts']} attempts for case observers and supplementary setup consumers. {overall['passed']} passed, {overall['failed']} ended unsuccessfully and {overall['pending']} await a collector result. Collected step times total {overall['seconds']:.1f} seconds. The initial seven ready upstream builds and the new tasks' resolver jobs have separate receipts.",
+            f"Across the 10 primary objectives the totals are **{counts.get('covered',0)} covered, {counts.get('partial',0)} partial, {counts.get('open',0)} open and {counts.get('scope',0)} closed from source**. The source disposition had zero runtime claims, upstream builds and proof admissions.",
+            "",f"Strict product proofs established on parent {overall['strictParent']}/10, on landed {overall['strictFix']}/10, and for both sides {overall['strictPairs']}/10. {overall['originalFiniteQuestions']} finite histories or controls have readbacks on both original deployments ({2*overall['originalFiniteQuestions']} revision-side observations). One history can cover several input values. The Avro producer, Gradle fixture and historical upstream tests have their own receipts.",
+            "",f"Of the one comparison that registered a formal property, {overall['strictQualifiedPairs']}/1 received qualified verdicts on both revisions, {overall['strictCounterexamples']}/1 produced a qualified parent counterexample and {overall['strictPairs']}/1 established the property on both pins.",
+            "",f"The job histories contain {overall['attempts']} attempts for case observers and supplementary setup consumers. {overall['passed']} passed, {overall['failed']} ended unsuccessfully and {overall['pending']} await a collector result. Collected step times total {overall['seconds']:.1f} seconds. The {overall['resolverCount']} additional resolver jobs took {overall['resolverSeconds']:.1f} seconds. The initial seven ready upstream builds are accounted for separately.",
             "","The classifier had only pinned upstream changes for 10/10 positions. The author of the behavioral questions had the evaluator notes for 9/9 executable objectives. This cohort supplies no unaided caller success rate. The CLI disposition used the original classifier alone.",
+            "","The setup author worked from the guided brief. The verifier jobs received the frozen registrations, original artifacts and case callers. The numeric, binary-linkage and JDBC cases use the standard project worker. The packaged-provider, allocator and Maven measurements have case-owned collectors. Their reports link back to the Proof Workflow publication and identify the evidence for each conclusion.",
+            "","The standard publisher labels Numbers’ uniform claim refuted because the parent violates it. Finding that witness and proving the landed domain completes the numeric calibration objective. The standard publisher leaves XTable and Maven open under automatic qualification. Their covered ratings here come from the archived provider and consumer-POM readbacks. The corpus records both ratings.",
+            "","All ten comparisons were new at the workflow base. The independent intake reused the routing implementation. Numbers reused the standard caller-target qualification introduced in the earlier Codec calibration. Seven original case builds supplied the prepared inputs or historical tests. Both Commons parent revisions lack a retained signing key, and the SQLite and Jackson parent revisions are unsigned. The input lock records their Git object identities. [Setup and provenance]("+link(PAGE,SETUP/'setup-record.md')+")",
             "","## Review checkpoint","",
             "The original Maven measurement refuted an unconditional reading of the landed change. Its default producer still serialized the nonmatching profile. The separate flattening assessment holds the project, controls and consumer fixed while changing the producer flag. For gRPC a production shutdown claim would need an independently observed channel termination. For Arrow an immediate release claim needs the allocator read before teardown.",
             "","The clearest missed opportunity in intake was XTable. Its first subject was CI/build users; the changed shade transformer serves a runtime ServiceLoader consumer. A regression should require an original bundled descriptor, an unchanged provider and a class-origin check.",
             "","The reusable improvement is to freeze a consumer readback and an independent control together. For binary compatibility this is a single compiled client. For durable values this is a reopened file. For the Gradle cache it is a clean output, a prior producer and an inspected class change that misses.",
             "","Source-only edits and small finite numeric domains are candidates for independent blind sampling. Binary linkage and durable persistence warrant sampling when the caller and reader checks qualify. Repeat large plugin packaging, downstream build-tool consumption, missing snapshot inputs and exceptional lifecycle observations on targeted cases before drawing broader conclusions.",
-            "","The Maven review retains the competing intentions about nonmatching packaging profiles. Its Maintainer input section states the question. The setup record lists the missing Jackson snapshot and Gradle Ivy nightly, as well as the source and signature qualifications.",
+            "","One maintainer question remains. Should Maven preserve a nonmatching packaging profile in a flattened consumer POM, as the PR description says, or drop it, as the measured landed producer does? The two original Gradle architecture tasks still need their Ivy nightly. The setup tool also flags their task names as case-level settings outside the shared build profile.",
             "","[Full scorecard, coverage limits, revisions and job receipts]("+link(PAGE,HERE/"results.json")+")","",
+            "Reopen the ten comparisons with `python3 verification/experiments/guided-java-pr-calibration-10/evaluate.py --require-settled`. The first measured scorecard and registrations are preserved at `80245d2bfabb`. [First measurements]("+link(PAGE,HERE/"first-results.json")+")","",
             "## Stopping point","",
             ("Reached. All ten positions have a revision-bound report and all admitted measurements have a collected outcome. Process changes and commissioning blind runs remain decisions for the review." if settled else "The ten positions and their first assessments are registered. The final scorecard awaits the outstanding measurements listed above."),""]
     PAGE.write_text("\n".join(lines))
@@ -579,9 +677,30 @@ def main():
              "originalFiniteQuestions":sum(r["finiteQuestions"] for r in rows),"attempts":len(attempts),
              "passed":sum(a.get("status")=="passed" for a in attempts.values()),"failed":sum(bool(a.get("status")) and a["status"]!="passed" for a in attempts.values()),
              "pending":sum(not a.get("status") for a in attempts.values()),"seconds":round(sum(a.get("seconds") or 0 for a in attempts.values()),1)}
+    overall["strictCounterexamples"] = sum("strictCounterexample" in r for r in rows)
+    overall["strictQualifiedPairs"] = sum(bool(r.get("formal")) and all(s["status"] in ("refuted","established")
+                                         for s in r["formal"].values()) for r in rows)
+    resolvers = []
+    for task in setup["ready"]:
+        if task["task"] not in ("independent-avro-writer", "normalization-fixture"):
+            continue
+        receipt = evidence.job_setup.receipt_of(task["key"], states.get(task["job"]["id"]), view)
+        check(receipt and receipt.get("state")=="ready", "supplemental readiness receipt unavailable")
+        ident = receipt["resolvedBy"]["job"]
+        job = evidence.JobOutput(ROOT, ident, states[ident].get("result"))
+        check(job.receipt["status"]=="passed", "setup resolver did not pass")
+        resolvers.append({"job":ident, "task":task["task"], "operation":task["key"], "status":"passed",
+                          "receiptSha256":evidence.digest(job.raw), "seconds":job.receipt["usage"]["wallSeconds"]})
+    overall["resolverCount"] = len(resolvers)
+    overall["resolverSeconds"] = round(sum(r["seconds"] for r in resolvers),1)
     settled=overall["pending"]==0 and all(r["jobs"] or r["position"] in (1,7) for r in rows)
-    payload={"schema":"guided-java-pr-calibration/v1","workflowBase":first["workflowBase"],"submission":path_in_repo(SUBMISSION),
-             "classifier":cold["author"],"guidedCaller":first["guidance"],"settled":settled,"totals":overall,"positions":rows}
+    check(WORKFLOW_BASE.startswith(first["workflowBase"]) and not any(r["reportAtWorkflowBase"] for r in rows),
+          "a reused report would change this cohort's new-work denominator")
+    payload={"schema":"guided-java-pr-calibration/v1","workflowBase":WORKFLOW_BASE,"firstPublication":FIRST_RESULTS,"submission":path_in_repo(SUBMISSION),
+             "setupRecord":path_in_repo(SETUP/"setup-record.json"),"inputLock":path_in_repo(SETUP/"input-lock.json"),
+             "inputLockSha256":evidence.digest((SETUP/"input-lock.json").read_bytes()),
+             "classifier":cold["author"],"guidedCaller":first["guidance"],"settled":settled,"totals":overall,
+             "setupResolvers":resolvers,"positions":rows}
     evidence.write(HERE/"results.json",payload)
     render(rows,overall,settled)
     print(json.dumps(overall,sort_keys=True))

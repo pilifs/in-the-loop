@@ -2,7 +2,7 @@
 
 On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().
 
-**Primary intent — refuted.** Strict bounded checker when qualified; otherwise exhaustive finite observations and the first checker operation.
+**Primary intent — refuted.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) · [fix established](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|
@@ -76,8 +76,8 @@ Falsifier — An in-domain checked mismatch observed on the original JVM.
 
 Independent control — mirror
 
-- **parent** · finite original JVM · refuted by original JVM. 8 direct predicate readbacks. Violating input(s) 55, 56, 57, 58, 59, 60, 61, 62. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 8 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json)
+- **parent** · finite original JVM · refuted by original JVM. 8 direct predicate readbacks. Violating input(s) 55, 56, 57, 58, 59, 60, 61, 62. The strict native target is **refuted** under `k >= 55 && k <= 62` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json) [Evidence](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 8 direct predicate readbacks. The strict native target is **established** under `k >= 55 && k <= 62` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json) [Evidence](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json)
 
 ## Preservation and coverage
 
@@ -98,9 +98,9 @@ The first useful job result arrived 29.7 minutes after submission.
 
 [`20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2` job specification](../../../../../jobs/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2.json)
 
-Earlier stop in `20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746`. awaiting a collected job receipt
+[`20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746` job specification](../../../../../jobs/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746.json)
 
-[Execution record and original classpath](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/execution.json)
+[Execution record and original classpath](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

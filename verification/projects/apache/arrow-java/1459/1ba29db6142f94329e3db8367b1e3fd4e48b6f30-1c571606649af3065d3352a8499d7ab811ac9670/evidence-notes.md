@@ -2,6 +2,8 @@
 
 **Partial.** The retained failed-handoff tests passed on landed. On parent the two assertions observed 512 and 49,156 bytes outstanding. The independent successful handoff retained the value on both pins and returned both allocators to baseline after close.
 
+AvaticaParameterBinder in the Flight SQL JDBC driver as observed by a statement and its allocator. [Upstream pull request](https://github.com/apache/arrow-java/pull/1459)
+
 Parent `1ba29db6142f94329e3db8367b1e3fd4e48b6f30` and landed `1c571606649af3065d3352a8499d7ab811ac9670`.
 
 **Remaining obligation.** The upstream rejecting-statement case reads the root allocator after its statement scope. Its pre-teardown child-allocator observation remains open.
@@ -32,8 +34,10 @@ The caller author saw the evaluator notes before registration. The source classi
 
 ## Readbacks
 
-- [result.json](measurements/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json)
-- [result.json](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json)
+- [Original artifact observer receipt](measurements/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json)
+- [Original upstream job receipt](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json)
+
+[Proof Workflow report](review.md)
 
 ## Suggested refinement
 

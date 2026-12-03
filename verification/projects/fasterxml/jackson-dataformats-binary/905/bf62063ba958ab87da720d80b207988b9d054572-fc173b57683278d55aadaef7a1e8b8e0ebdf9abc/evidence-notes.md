@@ -2,6 +2,8 @@
 
 **Open.** Apache Avro independently produced and decoded two records, verified the writer fingerprint under the reader alias, and distinguished unframed −98. Both original Jackson runtime matrices remain unmeasured.
 
+The Jackson Avro parser and feature enum as consumed by readers of Apache Avro messages. [Upstream pull request](https://github.com/fasterxml/jackson-dataformats-binary/pull/905)
+
 Parent `bf62063ba958ab87da720d80b207988b9d054572` and landed `fc173b57683278d55aadaef7a1e8b8e0ebdf9abc`.
 
 **Remaining obligation.** The 3.4.0-SNAPSHOT build parent is absent, exact-source javac lacks Jackson core, and neither 3.4 release matched. Parent opt-in is unavailable in source. Default and landed opt-in behavior require original decoder artifacts.
@@ -15,6 +17,11 @@ Generate a benign writer record and parsing fingerprint independently with Apach
 Reopened both withheld original build routes and release matches. Requested only the independent Apache Avro writer.
 
 The caller author saw the evaluator notes before registration. The source classifier saw the pinned files and packaging alone.
+
+| Original decoder | Default mode | Single-object opt-in |
+|---|---|---|
+| Parent | Runtime withheld | Feature absent from the pinned enum |
+| Landed | Runtime withheld | Feature present, runtime withheld |
 
 ## Registered attempts
 
@@ -31,6 +38,8 @@ The caller author saw the evaluator notes before registration. The source classi
 - [record-7.avro](measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/record-7.avro)
 - [unframed.avro](measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/unframed.avro)
 - [writer.avsc](measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/writer.avsc)
+
+[Proof Workflow report](review.md)
 
 ## Suggested refinement
 

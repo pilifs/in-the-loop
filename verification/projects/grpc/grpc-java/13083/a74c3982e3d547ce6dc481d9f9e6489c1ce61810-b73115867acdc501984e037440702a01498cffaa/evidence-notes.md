@@ -2,6 +2,8 @@
 
 **Partial.** All 60 landed recorder tests passed. Three named transplanted histories stopped on the parent at a NullPointerException. Landed assertions establish empty fixture membership, no new substream and one terminal close in those histories.
 
+RetriableStream in grpc-core as observed by the upstream registry fixture and listener. [Upstream pull request](https://github.com/grpc/grpc-java/pull/13083)
+
 Parent `a74c3982e3d547ce6dc481d9f9e6489c1ce61810` and landed `b73115867acdc501984e037440702a01498cffaa`.
 
 **Remaining obligation.** The parent stopped before its final readbacks. The fixture checks final membership and callback counts. The full ordered event transcript, production channel termination and unrestricted scheduling remain open.
@@ -26,7 +28,9 @@ The caller author saw the evaluator notes before registration. The source classi
 
 ## Readbacks
 
-- [result.json](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/result.json)
+- [Original upstream job receipt](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/result.json)
+
+[Proof Workflow report](review.md)
 
 ## Suggested refinement
 
