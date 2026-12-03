@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-102: a second pin job forgets the unlisted sources the first one fetched from
+
+- **Status**: open.
+- **Raised**: 2026-12-03 by the brief queue's watcher, during the setup of `guided-java-pr-calibration-10` (pin jobs `20261203-170600-guided-java-pr-calib-pin-90085505` and `-997de36f`, vm-1).
+- **Found**: the first pin job cloned three repositories from sources outside the machine's list (`https://github.com/xerial/`, `https://github.com/grpc/`, `https://github.com/gradle/`), and `verification/setups/guided-java-pr-calibration-10/pins.json` named them under `unlisted` (commit `38ac826d76ff`); `sync.py check` warned about each and `pipeline.py sources` proposed them. The second pin job, which pinned only the build tools once the mirrors held the revisions, wrote `pins.json` again with no `unlisted` (commit `d907e0afb1a9`): `jobs/setup.py` builds the field from what that run fetched, and the second run fetched nothing outside the list. `pipeline.py proposed_sources` reads the pins as they stand, so the three proposals and their warnings vanished although no one allowed them, and the setup agent noticed the warnings were gone without knowing why. Entry 47's setup (`verification-intake-fast-follow-10`) lost Netty's and Micronaut's the same way: its `pins.json` names no `unlisted` now. The fetches themselves were within the rule (the user, 2026-11-29); what is lost is the reminder that a person has to answer them.
+- **Needs**: the pin job (or `proposed_sources`) to keep an unlisted source once fetched until a person answers it, for example by carrying the earlier pins' `unlisted` forward when it writes the file again, or by reading it from the file's history or from the mirror's own record; with a test of two pin runs in a row. Meanwhile the user's answer on the five sources: `python3 jobs/pipeline.py sources allow https://github.com/xerial/` (and `grpc`, `gradle`, `netty`, `micronaut-projects`), or why not.
+- **Closes when**: a second pin run leaves an unanswered unlisted source proposed, and the five sources are answered.
+
 ### VF-101: what three independent reviews found beside the promotion writer and the run did not fix
 
 - **Status**: open. Nothing here publishes or pushes by itself what it should not on the ordinary path; each item is a robustness gap, a wrong report or a design question, and says what would trigger it.
