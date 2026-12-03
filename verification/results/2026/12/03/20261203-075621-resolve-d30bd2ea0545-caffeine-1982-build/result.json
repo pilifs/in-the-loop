@@ -1,0 +1,538 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build",
+  "title": "Resolve readiness d30bd2ea0545: caffeine-1982: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 11m56s, peak 8.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build.json",
+    "sha256": "b1ab73ff615445e0db990f617bd821f459cdff276def3dcc0d251081ca3237d1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build",
+      "title": "Resolve readiness d30bd2ea0545: caffeine-1982: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-jdks-caffeine-1982-landed-560a48d5.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-000000-vf097-replays-jdks-caffeine-1982-landed-560a48d5"
+        ],
+        "paths": [
+          "verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "caffeine-1982",
+      "submitted": {
+        "at": "2026-12-03T07:56:21+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-vf097-lessons run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "41588984b807a956d2bb5895771634ab70b8875b"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json --receipt verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "41588984b807a956d2bb5895771634ab70b8875b",
+  "startedAt": "2026-12-03T07:57:15+00:00",
+  "finishedAt": "2026-12-03T08:09:28+00:00",
+  "wallSeconds": 733.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 8654106624,
+    "wallSeconds": 716.4,
+    "cpuSeconds": 1245.3,
+    "memoryOfEstimate": 1.34,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json --receipt verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 716.362,
+      "cpuSeconds": 1245.281,
+      "cpuThrottledSeconds": 118.528,
+      "peakMemoryBytes": 8654106624,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 601,
+        "sha256": "ae2bd45d09c701384fb01446fca4905b3aec45646042cc858bacafc0096b783e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness d30bd2ea0545: failed after 1 fetch run(s) and 1 round(s), 875 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: \"build-only\", \"said\": \"th"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+      "change": "added",
+      "bytes": 537977,
+      "sha256": "87ed6c9ed891534443f5c734d93692336e0631361a9ef585900e7f7e122640b1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T08:10:23+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d3611bca66039e78a7bbfc23d25b80619ffc3ffb1748f215d84b48036f52dddb"
+  },
+  "attempt": {
+    "id": "20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build.001.977f74",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build/001-977f74",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.9,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build.001.977f74"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 54.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 733.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 716.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1245.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 716.4
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: \"build-only\", \"said\": \"the parent holds none of the landed test classes\", \"why\": \"absent\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [], \"reports\": 0, \"revision\": \"ca8d5a554f31312008fb69e6f2448dc5787ec575\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 875,
+          "bytes": 602494434,
+          "seconds": 235.756,
+          "reused": 535,
+          "reusedBytes": 240841848,
+          "outside": {
+            "files": 332,
+            "bytes": 351708207
+          },
+          "doorAsked": {
+            "questions": 1601,
+            "outside": 703
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.2.1%2B1/OpenJDK26U-jdk_x64_linux_hotspot_26.0.2.1_1.tar.gz",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/1037202110/132c8f75-1213-4528-aa7c-66c41072e8ed?…",
+              "code": 302
+            },
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.6.0-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.6.0/gradle-9.6.0-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.6.0/gradle-9.6.0-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/b5c95570-651e-4d42-8161-c01beb751f0b?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.4.3/develocity-gradle-plugin-4.4.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.4.3/656d72c9f45a47265566e352ba1f0174feb6087beee718497ffa66d06956e722/develocity-gradle-plugin-4.4.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.4.3/develocity-gradle-plugin-4.4.3.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.4.3/19f90d0896c42cbcbd29e7a9395d4b37118a09e9c3a60f1e896340a4059f2053/develocity-gradle-plugin-4.4.3.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.6.0/common-custom-user-data-gradle-plugin-2.6.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.6.0/47359998f2af9a14cb143fa11a1649d3be79ecaa226b63cc6247fda951f2b465/common-custom-user-data-gradle-plugin-2.6.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.6.0/common-custom-user-data-gradle-plugin-2.6.0.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.6.0/4e694e167ff69fdfa5dbf355217bc46908bcc6ed0030a1ef4e959b36f573462d/common-custom-user-data-gradle-plugin-2.6.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.4.3/develocity-gradle-plugin-4.4.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.4.3/361c8b422af1a93e4d95585acf3b98b98e77cdbb6721c0376dc192b4de544025/develocity-gradle-plugin-4.4.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.6.0/common-custom-user-data-gradle-plugin-2.6.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.6.0/4438ab99c02edb16517d63302d57dfc08a6380adf8c14fdb6b3802796436bcb2/common-custom-user-data-gradle-plugin-2.6.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.54.0/gradle-versions-plugin-0.54.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.54.0/597ea67df5c4f269183f5cbe59901ad9c06e13178b5591cd208d9b330419d89f/gradle-versions-plugin-0.54.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.54.0/gradle-versions-plugin-0.54.0.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.54.0/d96a025c0ba6a276e654a1385315cf13167d08dfb6b90bb0490a3945352f9ac8/gradle-versions-plugin-0.54.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.54.0/gradle-versions-plugin-0.54.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.54.0/1b02b5e7fab2dc052ae2f94753ee6db1ecda42813f7571b2729a9445b44ea5d5/gradle-versions-plugin-0.54.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.8.5/gradle-0.8.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.8.5/48db073734e3e205c10d21242cf94378d1ab34d4773cd9093e0a4bd371c1ba2e/gradle-0.8.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.8.5/gradle-0.8.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.8.5/eee5999b78f6befc7a30c079b5888549ab075fa13f5a1d6642791d003615b381/gradle-0.8.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.4.1/gradle-idea-ext-1.4.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.jetbrains.gradle.plugin.idea-ext/gradle-idea-ext/1.4.1/3bdd332f58bebd8520d86dbc258a21f322e59b5140707f71155c64e37a9bb4ea/gradle-idea-ext-1.4.1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/info/solidsoft/gradle/pitest/gradle-pitest-plugin/1.19.0/gradle-pitest-plugin-1.19.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/info.solidsoft.gradle.pitest/gradle-pitest-plugin/1.19.0/fe6be34bef1ef00b57e8b85cbf2e4ddd69875c1b40d02fbba82ea4267e80d92f/gradle-pitest-plugin-1.19.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/info/solidsoft/gradle/pitest/gradle-pitest-plugin/1.19.0/gradle-pitest-plugin-1.19.0.module",
+              "to": "https://plugins-artifacts.gradle.org/info.solidsoft.gradle.pitest/gradle-pitest-plugin/1.19.0/73be26a16e58b8474fb6dd0b3fc2d7bc9dca1ff0bedc13a60ec63f2ece5884b7/gradle-pitest-plugin-1.19.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/revapi/gradle-revapi/1.8.0/gradle-revapi-1.8.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.revapi/gradle-revapi/1.8.0/9e0af081e27014cc0d441f143e324397759fb36a5021d0393cd002b8651d3f68/gradle-revapi-1.8.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.2.0/sigstore-gradle-sign-plugin-2.2.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.2.0/6180c334fcee87a7aa7db46ffdfe2a4aa5017d09e950b9febcb7e17071ce0622/sigstore-gradle-sign-plugin-2.2.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.2.0/sigstore-gradle-sign-plugin-2.2.0.module",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.2.0/7ece41ce605a65a4fabff6bc2ffa947b1f4d1fba3ba88805ca5bb8a0e803342a/sigstore-gradle-sign-plugin-2.2.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.8/spotbugs-gradle-plugin-6.5.8.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.8/3fd51dd8ae70b3bbd667933a97ecdc1d77075fe8ea7b0f7cc2e6331014829175/spotbugs-gradle-plugin-6.5.8.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.8/spotbugs-gradle-plugin-6.5.8.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.8/3dd8ffd7b6221583dd4c552b1f0dff7358b03a78c50713b737a23f930801da0c/spotbugs-gradle-plugin-6.5.8.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/9bdd8d02691239fd9d42f3de267a4be6ad579dcc7765da30ff533f53a4f6361c/coveralls-jacoco-gradle-plugin-1.2.20.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "to": "https://repo.maven.apache.org/maven2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.1.8318/sonarqube-gradle-plugin-7.3.1.8318.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.1.8318/9411b71304ebe165801c883584f62be23e01c23c167795973fbd414f5336d27d/sonarqube-gradle-plugin-7.3.1.8318.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.1.8318/sonarqube-gradle-plugin-7.3.1.8318.module",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.1.8318/df91f0060ccb843a66266d4c4c09759bd29baf6523d85bd5cba253393f064584/sonarqube-gradle-plugin-7.3.1.8318.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/io/morethan/jmhreport/gradle-jmh-report/0.9.6/gradle-jmh-report-0.9.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.io.morethan.jmhreport/gradle-jmh-report/0.9.6/409f621c335d1541a2e6ad5df4410386e819a08d36aac431e67d08fe96d00172/gradle-jmh-report-0.9.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle-nexus/publish-plugin/2.0.0/publish-plugin-2.0.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle-nexus/publish-plugin/2.0.0/5787b8fa5bc102a6116d35a7ced5bbbcf119fd7260431b379173ee350539ad09/publish-plugin-2.0.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle-nexus/publish-plugin/2.0.0/publish-plugin-2.0.0.module",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle-nexus/publish-plugin/2.0.0/e13ff4d6e10f283b6287103c982f076bd619e2a461fb39c16d44d1d15d71e8f7/publish-plugin-2.0.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/jvm-dependency-conflict-resolution/2.5/jvm-dependency-conflict-resolution-2.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/jvm-dependency-conflict-resolution/2.5/c7ffb1f58b7e0162266221b94fbe63d636f535c88120ef109e338c81627fd2e0/jvm-dependency-conflict-resolution-2.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/jvm-dependency-conflict-resolution/2.5/jvm-dependency-conflict-resolution-2.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/jvm-dependency-conflict-resolution/2.5/c1b962564f2d27b20973814e41b8b0f054fd9c9d36b436516841e32c6610ba88/jvm-dependency-conflict-resolution-2.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.2.0/sigstore-gradle-sign-base-plugin-2.2.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.2.0/1d4456f9ec0ff34c74eb94de7cdb507b6dd28c1dd65d30517cc9d2d0d82c2760/sigstore-gradle-sign-base-plugin-2.2.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.2.0/sigstore-gradle-sign-base-plugin-2.2.0.module",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.2.0/be3747dfc7deb7e0940897f0c1bffbf7f922e32314d4e9e147af482de6c41cd1/sigstore-gradle-sign-base-plugin-2.2.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/sourceforge/pmd/pmd/7.25.0/pmd-7.25.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/net/sourceforge/pmd/pmd/7.25.0/pmd-7.25.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/pastalab/fray/gradle/gradle/0.8.5/gradle-0.8.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.pastalab.fray.gradle/gradle/0.8.5/532526b968c4d591e5ba1c49a14555c098fc177ea5d6ba8db9b9f7973cb8cc08/gradle-0.8.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.8/spotbugs-gradle-plugin-6.5.8.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.8/c0f10a17d86a600403fa90dbd4c7cd0a2db81b27b5ea1f4abf19050a02f42b78/spotbugs-gradle-plugin-6.5.8.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/io/morethan/jmhreport/gradle-jmh-report/0.9.6/gradle-jmh-report-0.9.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.io.morethan.jmhreport/gradle-jmh-report/0.9.6/9a3baaca915e822569ce661c0d6535d723cd6d9e20d111cc7beec27ab3cae79c/gradle-jmh-report-0.9.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/b777b3fdf848052ebe6c6629db0df36e49b4ce8ecd78df96b252e136efeec525/coveralls-jacoco-gradle-plugin-1.2.20.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.4.1/gradle-idea-ext-1.4.1.jar",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.jetbrains.gradle.plugin.idea-ext/gradle-idea-ext/1.4.1/ba7a051e4c151cfe1d4a8c460a3200d587a6970c08ff2b843233dae1287b1576/gradle-idea-ext-1.4.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/info/solidsoft/gradle/pitest/gradle-pitest-plugin/1.19.0/gradle-pitest-plugin-1.19.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/info.solidsoft.gradle.pitest/gradle-pitest-plugin/1.19.0/66a38ba3b716febf217f2d44a30d1d7da12ac1eb9e90a5bec0a949cbbd1b26dc/gradle-pitest-plugin-1.19.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/revapi/gradle-revapi/1.8.0/gradle-revapi-1.8.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.revapi/gradle-revapi/1.8.0/739e792999e5bc7a79a5da1fb3a72a238e61fb9323f1443c4d6332779d2c5972/gradle-revapi-1.8.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.2.0/sigstore-gradle-sign-plugin-2.2.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.2.0/ef9958f366befcdc03ae25df887e2205b3375493708bdae0dadede1d92d9116b/sigstore-gradle-sign-plugin-2.2.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.1.8318/sonarqube-gradle-plugin-7.3.1.8318.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.1.8318/d1c22a9ae0b08de5a5092c27faf6ab7447263b7b90af7c40dc5352343089443c/sonarqube-gradle-plugin-7.3.1.8318.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle-nexus/publish-plugin/2.0.0/publish-plugin-2.0.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle-nexus/publish-plugin/2.0.0/942c1a16d161f64631901b4e2dad541d2fcbfe51cf0323955dabe02e2a9ef2aa/publish-plugin-2.0.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/jvm-dependency-conflict-resolution/2.5/jvm-dependency-conflict-resolution-2.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/jvm-dependency-conflict-resolution/2.5/653ca145d6c8f61e276eb230df2af786dc5665a0aac973a2ded75de20c3ad7bd/jvm-dependency-conflict-resolution-2.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.2.0/sigstore-gradle-sign-base-plugin-2.2.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.2.0/fa4a084ee2d70767160a97362506fca7944dcd8e016ff0d3c867a322534f1924/sigstore-gradle-sign-base-plugin-2.2.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/revapi/revapi-java-spi/0.18.1/revapi-java-spi-0.18.1.multi-release-jar",
+              "to": "https://repo.maven.apache.org/maven2/org/revapi/revapi-java-spi/0.18.1/revapi-java-spi-0.18.1.multi-release-jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T080928Z-765155ee41412b23",
+      "outputs": "20261203T080928Z-7955644faa86ce96",
+      "diff": "20261203T080928Z-830488fe893ffcc9",
+      "workdir": "20261203T080934Z-9586474e2f4a1034"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build/001-977f74/work"
+}
