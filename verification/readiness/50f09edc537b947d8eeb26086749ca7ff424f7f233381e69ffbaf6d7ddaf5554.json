@@ -1,0 +1,196 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PCR_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-parent, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
+  "consumer": "jackson-dataformats-binary-905",
+  "describes": {
+    "batch": "proof-campaign-replays",
+    "case": "jackson-dataformats-binary-905",
+    "project": "https://github.com/FasterXML/jackson-dataformats-binary.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+    "revisions": {
+      "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "in-the-loop-proof-campaign-fast-follow",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json",
+      "sha256": "385098272566ed3dff4391e2191950985f305fed291f664822b27312f3b2536e"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.x",
+        "version": "3.4.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "The parent POM tools.jackson:jackson-base (and the BOM it comes from) at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+      },
+      {
+        "source": "jackson-parent",
+        "branch": "2.x",
+        "version": "2.24-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson:jackson-parent"
+        ],
+        "why": "com.fasterxml.jackson:jackson-parent at 2.24-SNAPSHOT is the parent POM jackson-annotations 2.24-SNAPSHOT names (one of the few Jackson modules whose parent is jackson-parent and not jackson-bom): the second rebuild (readiness 24c022caf3cd) was withheld as absent for it at every repository the request names"
+      },
+      {
+        "source": "jackson-annotations",
+        "branch": "2.x",
+        "version": "2.24-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson.core:jackson-annotations"
+        ],
+        "why": "com.fasterxml.jackson.core:jackson-annotations at 2.24-SNAPSHOT is the version jackson-bom 3.4.0-SNAPSHOT names (jackson.version.annotations): the first rebuild (readiness 35900996701d) built jackson-bom and jackson-core and was then withheld as absent for it at every repository the request names"
+      },
+      {
+        "source": "jackson-core",
+        "branch": "3.x",
+        "version": "3.4.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson.core:jackson-core"
+        ],
+        "why": "tools.jackson.core:jackson-core at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+      },
+      {
+        "source": "jackson-databind",
+        "branch": "3.x",
+        "version": "3.4.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson.core:jackson-databind"
+        ],
+        "why": "tools.jackson.core:jackson-databind at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "5a9cbc103e9c044dedbc8b412f05e66f9f48e45a",
+        "branch": "3.x",
+        "at": "2026-11-30T02:01:10+00:00",
+        "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "commitTime": "2026-11-24T21:30:30+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-parent",
+        "commit": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+        "branch": "2.x",
+        "at": "2026-11-30T02:01:10+00:00",
+        "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "commitTime": "2026-11-07T23:34:07+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-annotations",
+        "commit": "8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+        "branch": "2.x",
+        "at": "2026-11-30T02:01:10+00:00",
+        "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "commitTime": "2026-11-24T04:06:02+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-core",
+        "commit": "f4922d00649a4465b0029a195350d22fe21b5be4",
+        "branch": "3.x",
+        "at": "2026-11-30T02:01:10+00:00",
+        "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "commitTime": "2026-11-30T01:34:19+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-databind",
+        "commit": "de3cb9eb66e912b75a1627711abc825bcae5e62b",
+        "branch": "3.x",
+        "at": "2026-11-30T02:01:10+00:00",
+        "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "commitTime": "2026-11-29T20:45:50+00:00",
+        "walked": 0
+      }
+    ]
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git"
+  ],
+  "lock": {
+    "file": "verification/setups/proof-campaign-replays/input-lock.json",
+    "entries": [
+      "revision:jackson-annotations@8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+      "revision:jackson-bom@5a9cbc103e9c044dedbc8b412f05e66f9f48e45a",
+      "revision:jackson-core@f4922d00649a4465b0029a195350d22fe21b5be4",
+      "revision:jackson-databind@de3cb9eb66e912b75a1627711abc825bcae5e62b",
+      "revision:jackson-dataformats-binary@bf62063ba958ab87da720d80b207988b9d054572",
+      "revision:jackson-dataformats-binary@fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "revision:jackson-parent@d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
