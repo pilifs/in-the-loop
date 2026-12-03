@@ -1,0 +1,64 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/gradle/gradle/pull/39630",
+  "revisions": {
+    "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+    "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+  },
+  "routingSha256": "f9efd11a4910a09c20d2d8724d303f9463c8a98d0bb554225071340327d2596a",
+  "summary": "A receipt-only timestamp change reuses the earlier output on landed; a changed inspected class member must miss.",
+  "claims": [
+    {
+      "id": "tasks",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Both actual Gradle architecture tasks hit cache after timestamp-only variation on landed.",
+      "domain": "The two named architecture tasks; a smaller fixture has a separate evidence ceiling.",
+      "basis": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+      "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+      "control": "miss",
+      "blocker": "Gradle cannot resolve the pinned Ivy nightly 9.9.0-20261024023353."
+    },
+    {
+      "id": "fixture",
+      "role": "Variation",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "A small cacheable fixture that applies each original input declaration isolates timestamp and relocation.",
+      "domain": "The two named architecture tasks; a smaller fixture has a separate evidence ceiling.",
+      "basis": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+      "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+      "control": "miss",
+      "blocker": "The supplementary fixture has a separate job and scope."
+    },
+    {
+      "id": "miss",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Changing an inspected class forces execution and different bytes, after removing outputs.",
+      "domain": "The two named architecture tasks; a smaller fixture has a separate evidence ceiling.",
+      "basis": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+      "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+      "control": "miss",
+      "blocker": "Require the warm producer, clean output tree and a measured class-member miss."
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "A normalization fixture cannot settle the two original architecture tasks."
+  ],
+  "blocker": "Gradle cannot resolve the pinned Ivy nightly 9.9.0-20261024023353.",
+  "setupLimitation": {
+    "operation": "Gradle cannot resolve the pinned Ivy nightly 9.9.0-20261024023353.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "verification/setups/guided-java-pr-calibration-10/setup-record.json"
+      },
+      {
+        "title": "landed-tests gradle-39630",
+        "path": "verification/results/2026/12/03/20261203-190532-resolve-476504afab56-gradle-39630-build/outputs/verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+      }
+    ]
+  },
+  "authoring": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation."
+}

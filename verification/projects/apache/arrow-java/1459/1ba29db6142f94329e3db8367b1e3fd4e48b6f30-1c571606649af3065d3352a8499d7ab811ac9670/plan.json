@@ -1,0 +1,64 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/arrow-java/pull/1459",
+  "revisions": {
+    "fix": "1c571606649af3065d3352a8499d7ab811ac9670",
+    "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+  },
+  "routingSha256": "44a3c0acae24780e860407237f090993b6e6126294d15563b587649e889e77d2",
+  "summary": "The original binder returns allocator ownership after failed handoff; a successful handoff retains readable values until close.",
+  "claims": [
+    {
+      "id": "allocation",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The registered original allocation-failure test preserves the expected exception and inspects child allocation before teardown.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown."
+    },
+    {
+      "id": "handoff",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The recorded failed statement handoff preserves the exception and discharges allocation.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Require evidence of the timing of the allocator read."
+    },
+    {
+      "id": "success",
+      "role": "Control",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "A normal handoff retains readable text then returns the child allocator to its original baseline.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Original JVM observer reads the statement before close and the child allocator afterwards."
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Only independently recorded ownership facts. Wider memory safety remains open."
+  ],
+  "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown.",
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "verification/setups/guided-java-pr-calibration-10/setup-record.json"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json"
+      }
+    ]
+  },
+  "authoring": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation."
+}

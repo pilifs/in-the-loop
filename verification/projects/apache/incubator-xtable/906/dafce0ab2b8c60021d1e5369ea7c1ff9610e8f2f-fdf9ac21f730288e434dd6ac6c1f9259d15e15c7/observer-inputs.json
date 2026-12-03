@@ -1,0 +1,88 @@
+{
+  "schema": "guided-artifact-observer/v1",
+  "case": "xtable-906",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "revisions": {
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7"
+  },
+  "inputLock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+  "inputLockSha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0",
+  "readinessKey": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce",
+  "setupJob": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+  "setupResult": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
+  "setupResultSha256": "de7b2ee83005d7d89f448cb70b41b2e9a42aea3152f1c82fc2324e04dfd2d07e",
+  "inventory": {
+    "parent": {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+      "sha256": "d0a8684c4b04aea8c93b798421574a942e5cf67762babef0b562537cc78c5ae8",
+      "bytes": 90658986
+    },
+    "fix": {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+      "sha256": "84d25e6f9a2ce784fe40886b8fa4d28ffae08a444841f0837729695095ba9df6",
+      "bytes": 90658983
+    }
+  },
+  "sides": {
+    "parent": [
+      {
+        "kind": "own",
+        "file": "parent/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+        "sha256": "b23e22b28595af3e07a378301d824182bf30dfbff06712f85e63b1cd3a34c52e",
+        "descriptorSha256": "b6b9e97884051a05b5ff43c941bb089cb3400602440ae3284e301c706c4254b1"
+      }
+    ],
+    "fix": [
+      {
+        "kind": "own",
+        "file": "fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+        "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299",
+        "descriptorSha256": "f4fc20c077717c74b3bc93702fe1baaea09a3c9423cc0fac7dbf00819283b0b6"
+      }
+    ]
+  },
+  "ordinaryOutputs": "20261203T183807Z-0690725de32e5030",
+  "controls": [
+    "Retained Spark CSV and Hudi providers queried from the same bundle; Delta must be declared by that bundle."
+  ],
+  "questions": [
+    {
+      "id": "descriptor",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+    },
+    {
+      "id": "runtime",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Observe enumeration, short name and class origin separately."
+    },
+    {
+      "id": "baseline",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+    }
+  ],
+  "observerSources": {
+    "Providers.java": "4266a0e502997c1800133b6e06b06071860681ad5f83be43c9fde42f57142cd8"
+  },
+  "runnerSha256": "f8dd703124085afb8e4dbdda3a2bee9b597a929c110aa7f44d562301fda1612b"
+}

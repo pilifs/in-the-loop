@@ -1,0 +1,1088 @@
+{
+  "schema": "guided-artifact-observer/v1",
+  "case": "arrow-java-1459",
+  "url": "https://github.com/apache/arrow-java/pull/1459",
+  "revisions": {
+    "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+    "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+  },
+  "inputLock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+  "inputLockSha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0",
+  "readinessKey": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22",
+  "setupJob": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+  "setupResult": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json",
+  "setupResultSha256": "55ebeb409a06e5e60bee35a787a080691f6b5561562487e50b3a2bd6359b2e33",
+  "inventory": {
+    "parent": {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+      "sha256": "91072f8b1d621623b31daa56b6c5734748469ca64e6c675364fe560a09a4893d",
+      "bytes": 264569
+    },
+    "fix": {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+      "sha256": "c7694c0fa2c0991dca96a9cd4c7b197ecd36e0cc4262663f78b8782dcfc1cc5b",
+      "bytes": 264566
+    }
+  },
+  "sides": {
+    "fix": [
+      {
+        "kind": "own",
+        "file": "fix/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "df82f774b60047906749049b668d6edb5eb6b1a611ca0853a0018367a3fa7275",
+        "entries": {
+          "count": 161,
+          "sha256": "9da24520e403088e7045b3e707b7dc1c64746e605349d9382d60270a43a88c8c"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "flight/flight-core",
+        "file": "fix/flight-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "66734686306ad7fb281a07b0b8c5641461cad6f3c92587e164aaaf59c0459792",
+        "entries": {
+          "count": 538,
+          "sha256": "807def1d91e6a703f8be90ca0e20d265cb4f3167573d4f96eb8272035951e05d"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "format",
+        "file": "fix/arrow-format-20.0.0-SNAPSHOT.jar",
+        "sha256": "2f5eac2901c48ece11865779fd7e81c8681e9622bc5f0541eb019e1fe6229e2e",
+        "entries": {
+          "count": 119,
+          "sha256": "31a189c45812ba9c150d0f95c7accf2d682d2f3dc3d5905eda09f76929fb1d7f"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-core:1.85.1",
+        "file": "dependencies/grpc-core-1.85.1.jar",
+        "sha256": "f84e7108e027405aa10cd6baae38ef5f4c1610d2ba76201517b36ae166c8e837",
+        "bundle": "m2/io/grpc/grpc-core/1.85.1/grpc-core-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.code.gson:gson:2.14.0",
+        "file": "dependencies/gson-2.14.0.jar",
+        "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
+        "bundle": "m2/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.android:annotations:4.1.1.4",
+        "file": "dependencies/annotations-4.1.1.4.jar",
+        "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15",
+        "bundle": "m2/com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-context:1.85.1",
+        "file": "dependencies/grpc-context-1.85.1.jar",
+        "sha256": "44a5f4986a2dd4b791eecb3b0dc6ed1f1305599b4b24e790bd422101560686d2",
+        "bundle": "m2/io/grpc/grpc-context/1.85.1/grpc-context-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-protobuf:1.85.1",
+        "file": "dependencies/grpc-protobuf-1.85.1.jar",
+        "sha256": "08bc136b79e93f8030e167444960fd3fd80fc5423a178a84a32cbdd02de75e55",
+        "bundle": "m2/io/grpc/grpc-protobuf/1.85.1/grpc-protobuf-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.api.grpc:proto-google-common-protos:2.64.1",
+        "file": "dependencies/proto-google-common-protos-2.64.1.jar",
+        "sha256": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f",
+        "bundle": "m2/com/google/api/grpc/proto-google-common-protos/2.64.1/proto-google-common-protos-2.64.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-protobuf-lite:1.85.1",
+        "file": "dependencies/grpc-protobuf-lite-1.85.1.jar",
+        "sha256": "4d93f01cf105edb879a2ec49cf39a370a2603af46d264b4d5cab645289fc8ecb",
+        "bundle": "m2/io/grpc/grpc-protobuf-lite/1.85.1/grpc-protobuf-lite-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final.jar",
+        "sha256": "3c83cff4566c7567c0839b1962c4c963bc3c339a014a876271b004d2790e2306",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-classes:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-classes-2.0.85.Final.jar",
+        "sha256": "3c1bcba8d80d7002277effe67509979b3a7bd22341bab276b946837f0b76f831",
+        "bundle": "m2/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-linux-x86_64.jar",
+        "sha256": "6ed7189a01c38dd7c2161feb93c5318df3ad67dc1b246d166d7751b7010042d4",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-linux-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-linux-aarch_64.jar",
+        "sha256": "a26ef5c0de387a686c31d773c5b45d2cef11e3722cd7c775067588db78b566fa",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-linux-aarch_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-osx-x86_64.jar",
+        "sha256": "92f724d14c7b10e351ca40a3dd9881d734b8e52bf925f115431065875ffa7306",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-osx-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-osx-aarch_64.jar",
+        "sha256": "79f2e70382f036f779821e139cfd21764043057d41607c86c1d82c9a658726ab",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-osx-aarch_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-windows-x86_64.jar",
+        "sha256": "b994e9d5732e7969d37b812809d2954d2bdf2d7cd7e5e807596e72a2941d90ff",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-windows-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-buffer:4.2.20.Final",
+        "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+        "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd",
+        "bundle": "m2/io/netty/netty-buffer/4.2.20.Final/netty-buffer-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-handler:4.2.20.Final",
+        "file": "dependencies/netty-handler-4.2.20.Final.jar",
+        "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96",
+        "bundle": "m2/io/netty/netty-handler/4.2.20.Final/netty-handler-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-base:4.2.20.Final",
+        "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+        "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c",
+        "bundle": "m2/io/netty/netty-codec-base/4.2.20.Final/netty-codec-base-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-stub:1.85.1",
+        "file": "dependencies/grpc-stub-1.85.1.jar",
+        "sha256": "755b4dbccbfa3ea68bbd6e8af78ca6997c9b118710e6c194058dd55af1acdbc4",
+        "bundle": "m2/io/grpc/grpc-stub/1.85.1/grpc-stub-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.protobuf:protobuf-java-util:4.36.2",
+        "file": "dependencies/protobuf-java-util-4.36.2.jar",
+        "sha256": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5",
+        "bundle": "m2/com/google/protobuf/protobuf-java-util/4.36.2/protobuf-java-util-4.36.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-databind:2.22.4",
+        "file": "dependencies/jackson-databind-2.22.4.jar",
+        "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "javax.annotation:javax.annotation-api:1.3.2",
+        "file": "dependencies/javax.annotation-api-1.3.2.jar",
+        "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+        "bundle": "m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-api:1.85.1",
+        "file": "dependencies/grpc-api-1.85.1.jar",
+        "sha256": "159371ce7ecb1de72f910571436f7866baa595c820271fcb930961212b7c6363",
+        "bundle": "m2/io/grpc/grpc-api/1.85.1/grpc-api-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.code.findbugs:jsr305:3.0.2",
+        "file": "dependencies/jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "bundle": "m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-netty:1.85.1",
+        "file": "dependencies/grpc-netty-1.85.1.jar",
+        "sha256": "bda9faa527ef2db2ddfbfdff6960db6c8c0114a255b9e7b07f9299492e17eea0",
+        "bundle": "m2/io/grpc/grpc-netty/1.85.1/grpc-netty-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.codehaus.mojo:animal-sniffer-annotations:1.27",
+        "file": "dependencies/animal-sniffer-annotations-1.27.jar",
+        "sha256": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27",
+        "bundle": "m2/org/codehaus/mojo/animal-sniffer-annotations/1.27/animal-sniffer-annotations-1.27.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-http2:4.2.20.Final",
+        "file": "dependencies/netty-codec-http2-4.2.20.Final.jar",
+        "sha256": "168790c8d10d2e7cc53fa08906162e3d6c23b4528e7d062eea328d4a281484c6",
+        "bundle": "m2/io/netty/netty-codec-http2/4.2.20.Final/netty-codec-http2-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-http:4.2.20.Final",
+        "file": "dependencies/netty-codec-http-4.2.20.Final.jar",
+        "sha256": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5",
+        "bundle": "m2/io/netty/netty-codec-http/4.2.20.Final/netty-codec-http-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-compression:4.2.20.Final",
+        "file": "dependencies/netty-codec-compression-4.2.20.Final.jar",
+        "sha256": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d",
+        "bundle": "m2/io/netty/netty-codec-compression/4.2.20.Final/netty-codec-compression-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-handler-proxy:4.2.20.Final",
+        "file": "dependencies/netty-handler-proxy-4.2.20.Final.jar",
+        "sha256": "9fd508051bb39829117e4dbfa2d0b485aafb88d2d627ae6ec1fed5a3faa3842a",
+        "bundle": "m2/io/netty/netty-handler-proxy/4.2.20.Final/netty-handler-proxy-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-socks:4.2.20.Final",
+        "file": "dependencies/netty-codec-socks-4.2.20.Final.jar",
+        "sha256": "8510f0ceee40a4254760b2927431e2403a6588c4068022e2440356acfc5e24c1",
+        "bundle": "m2/io/netty/netty-codec-socks/4.2.20.Final/netty-codec-socks-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.perfmark:perfmark-api:0.27.0",
+        "file": "dependencies/perfmark-api-0.27.0.jar",
+        "sha256": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
+        "bundle": "m2/io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-transport-native-unix-common:4.2.20.Final",
+        "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+        "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52",
+        "bundle": "m2/io/netty/netty-transport-native-unix-common/4.2.20.Final/netty-transport-native-unix-common-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-util:1.85.1",
+        "file": "dependencies/grpc-util-1.85.1.jar",
+        "sha256": "11c67cb8d0510e9e6e6c17494050df85035074b2d2ab296aa41fa1e80b61cb8d",
+        "bundle": "m2/io/grpc/grpc-util/1.85.1/grpc-util-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-transport:4.2.20.Final",
+        "file": "dependencies/netty-transport-4.2.20.Final.jar",
+        "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783",
+        "bundle": "m2/io/netty/netty-transport/4.2.20.Final/netty-transport-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-resolver:4.2.20.Final",
+        "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+        "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc",
+        "bundle": "m2/io/netty/netty-resolver/4.2.20.Final/netty-resolver-4.2.20.Final.jar"
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-core",
+        "file": "fix/arrow-memory-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "1f771c28e0e01b9a5906d320476d3eab96264a419eafdf7665c1dd1cde646c4c",
+        "entries": {
+          "count": 87,
+          "sha256": "a0b9a2435daf40695d6aa801348da5e5a7dfecc736da7d5d50bca8df98609aca"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-netty",
+        "file": "fix/arrow-memory-netty-20.0.0-SNAPSHOT.jar",
+        "sha256": "b7b2b26a55c7b315aa2c288aa8ec3a4f92318adbf931980f18157da3d1396d92",
+        "entries": {
+          "count": 19,
+          "sha256": "fbb952375295eb9b4c44a72005eca7e5214db53b19863a162235bcc4f3d5ebf0"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-netty-buffer-patch",
+        "file": "fix/arrow-memory-netty-buffer-patch-20.0.0-SNAPSHOT.jar",
+        "sha256": "c4b2c582215b375d17c398bee05c5977d10f2fb84aed06618e23690f040785bd",
+        "entries": {
+          "count": 29,
+          "sha256": "2d6f78f7e0b6b8594661d2b689677e613693ae8722c386743d3c2075fe400c95"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "vector",
+        "file": "fix/arrow-vector-20.0.0-SNAPSHOT.jar",
+        "sha256": "f888cb46b77baf159383a7b0a13eedf8984942b2c7873aa8a622f56a1d776058",
+        "entries": {
+          "count": 830,
+          "sha256": "b625e1cb68c066d1d3bd882ee86d52bf87ddba95d8e807e480cd255d3b88815e"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-core:2.22.4",
+        "file": "dependencies/jackson-core-2.22.4.jar",
+        "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.22",
+        "file": "dependencies/jackson-annotations-2.22.jar",
+        "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.4",
+        "file": "dependencies/jackson-datatype-jsr310-2.22.4.jar",
+        "sha256": "ec961697cbd631935b6fb6f673406861c75243521fb67fec10b59f1412ac50f7",
+        "bundle": "m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.22.4/jackson-datatype-jsr310-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "commons-codec:commons-codec:1.23.0",
+        "file": "dependencies/commons-codec-1.23.0.jar",
+        "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+        "bundle": "m2/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.flatbuffers:flatbuffers-java:25.2.10",
+        "file": "dependencies/flatbuffers-java-25.2.10.jar",
+        "sha256": "587bd6c31cda747587493a113bec8602d3a0b0ca579b2b1b838ef71b19e6525d",
+        "bundle": "m2/com/google/flatbuffers/flatbuffers-java/25.2.10/flatbuffers-java-25.2.10.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:guava:33.8.0-jre",
+        "file": "dependencies/guava-33.8.0-jre.jar",
+        "sha256": "97b79ec3f2c0a6313a0c2df51ce1abdf8907e6531803467b81efcaaf99b35161",
+        "bundle": "m2/com/google/guava/guava/33.8.0-jre/guava-33.8.0-jre.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:failureaccess:1.0.3",
+        "file": "dependencies/failureaccess-1.0.3.jar",
+        "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+        "bundle": "m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+        "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+        "bundle": "m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.jspecify:jspecify:1.0.1",
+        "file": "dependencies/jspecify-1.0.1.jar",
+        "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "bundle": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
+        "file": "dependencies/j2objc-annotations-3.1.jar",
+        "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+        "bundle": "m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.slf4j:slf4j-api:2.0.20",
+        "file": "dependencies/slf4j-api-2.0.20.jar",
+        "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+        "bundle": "m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.protobuf:protobuf-java:4.36.2",
+        "file": "dependencies/protobuf-java-4.36.2.jar",
+        "sha256": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da",
+        "bundle": "m2/com/google/protobuf/protobuf-java/4.36.2/protobuf-java-4.36.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-common:4.2.20.Final",
+        "file": "dependencies/netty-common-4.2.20.Final.jar",
+        "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743",
+        "bundle": "m2/io/netty/netty-common/4.2.20.Final/netty-common-4.2.20.Final.jar"
+      },
+      {
+        "kind": "sibling",
+        "project": "flight/flight-sql",
+        "file": "fix/flight-sql-20.0.0-SNAPSHOT.jar",
+        "sha256": "fa86d1b9c8c8c5ad87984581945348a8b3b7b62f1f0edffe34ef64d39aa03c30",
+        "entries": {
+          "count": 48,
+          "sha256": "c6059c98fe95b824b4feba22c9ae1d4b5745f7a64c2b03382414eee431cc2b48"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.apache.calcite.avatica:avatica:1.29.0",
+        "file": "dependencies/avatica-1.29.0.jar",
+        "sha256": "b56c6178897ae33713088e00216498a2df0cd5a4a91db0ab61f2e603ff8efc0d",
+        "bundle": "m2/org/apache/calcite/avatica/avatica/1.29.0/avatica-1.29.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcpkix-jdk18on:1.86",
+        "file": "dependencies/bcpkix-jdk18on-1.86.jar",
+        "sha256": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",
+        "bundle": "m2/org/bouncycastle/bcpkix-jdk18on/1.86/bcpkix-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcutil-jdk18on:1.86",
+        "file": "dependencies/bcutil-jdk18on-1.86.jar",
+        "sha256": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",
+        "bundle": "m2/org/bouncycastle/bcutil-jdk18on/1.86/bcutil-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcprov-jdk18on:1.86",
+        "file": "dependencies/bcprov-jdk18on-1.86.jar",
+        "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
+        "bundle": "m2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.github.ben-manes.caffeine:caffeine:3.3.1",
+        "file": "dependencies/caffeine-3.3.1.jar",
+        "sha256": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48",
+        "bundle": "m2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:oauth2-oidc-sdk:11.39",
+        "file": "dependencies/oauth2-oidc-sdk-11.39.jar",
+        "sha256": "1bb8f0ae909685b5555b3aa8e239694325df41bc957956575c39bc260b4d286a",
+        "bundle": "m2/com/nimbusds/oauth2-oidc-sdk/11.39/oauth2-oidc-sdk-11.39.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.github.stephenc.jcip:jcip-annotations:1.0-1",
+        "file": "dependencies/jcip-annotations-1.0-1.jar",
+        "sha256": "4fccff8382aafc589962c4edb262f6aa595e34f1e11e61057d1c6a96e8fc7323",
+        "bundle": "m2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:content-type:2.3",
+        "file": "dependencies/content-type-2.3.jar",
+        "sha256": "60349793e006fba96b532cb0c21e10e969fe0db8d87f91c3b9eaf82ba2998895",
+        "bundle": "m2/com/nimbusds/content-type/2.3/content-type-2.3.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "net.minidev:json-smart:2.6.0",
+        "file": "dependencies/json-smart-2.6.0.jar",
+        "sha256": "1ae4b561458afb540be8ec5c6dbb4f2e715a319a7ae64854998aaf924770d61b",
+        "bundle": "m2/net/minidev/json-smart/2.6.0/json-smart-2.6.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "net.minidev:accessors-smart:2.6.0",
+        "file": "dependencies/accessors-smart-2.6.0.jar",
+        "sha256": "222c9f547bb20a99fc486403a398352d1306fb671b38abd7ecab6401df170e61",
+        "bundle": "m2/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.ow2.asm:asm:9.7.1",
+        "file": "dependencies/asm-9.7.1.jar",
+        "sha256": "8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281",
+        "bundle": "m2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:lang-tag:1.7",
+        "file": "dependencies/lang-tag-1.7.jar",
+        "sha256": "e8c1c594e2425bdbea2d860de55c69b69fc5d59454452449a0f0913c2a5b8a31",
+        "bundle": "m2/com/nimbusds/lang-tag/1.7/lang-tag-1.7.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:nimbus-jose-jwt:10.9.1",
+        "file": "dependencies/nimbus-jose-jwt-10.9.1.jar",
+        "sha256": "33152ea83ec50d22706fdaf3b07acbcd716f9a68edcabdd7c4d02843cbdcdcf6",
+        "bundle": "m2/com/nimbusds/nimbus-jose-jwt/10.9.1/nimbus-jose-jwt-10.9.1.jar"
+      }
+    ],
+    "parent": [
+      {
+        "kind": "own",
+        "file": "parent/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "b32dc50df7cf6d475ec720ed343e50d3de71fcca2d235dd41d1040ca4c539265",
+        "entries": {
+          "count": 161,
+          "sha256": "acded93d30fd32f9c3d0dff5b64e29daadeda93d374252332e67b05dde408430"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "flight/flight-core",
+        "file": "parent/flight-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "8d1e4299b73e10aa4ddd4db5d115115fc7bda89f595b63779cbe636b5a15d5a2",
+        "entries": {
+          "count": 538,
+          "sha256": "0787bb542c9a4206eaf8b1200183c9b2df4fa998f80253c80969fa0e1bffc590"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "format",
+        "file": "parent/arrow-format-20.0.0-SNAPSHOT.jar",
+        "sha256": "954a8c000c1d71bf4ddcc04bce4d06a4f2d1607d00914b277ea062f6c7d60129",
+        "entries": {
+          "count": 119,
+          "sha256": "07f629accd8789af66f507ed9b59bae68049dd0e80333af2fd107475407eb2ac"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-core:1.85.1",
+        "file": "dependencies/grpc-core-1.85.1.jar",
+        "sha256": "f84e7108e027405aa10cd6baae38ef5f4c1610d2ba76201517b36ae166c8e837",
+        "bundle": "m2/io/grpc/grpc-core/1.85.1/grpc-core-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.code.gson:gson:2.14.0",
+        "file": "dependencies/gson-2.14.0.jar",
+        "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
+        "bundle": "m2/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.android:annotations:4.1.1.4",
+        "file": "dependencies/annotations-4.1.1.4.jar",
+        "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15",
+        "bundle": "m2/com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-context:1.85.1",
+        "file": "dependencies/grpc-context-1.85.1.jar",
+        "sha256": "44a5f4986a2dd4b791eecb3b0dc6ed1f1305599b4b24e790bd422101560686d2",
+        "bundle": "m2/io/grpc/grpc-context/1.85.1/grpc-context-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-protobuf:1.85.1",
+        "file": "dependencies/grpc-protobuf-1.85.1.jar",
+        "sha256": "08bc136b79e93f8030e167444960fd3fd80fc5423a178a84a32cbdd02de75e55",
+        "bundle": "m2/io/grpc/grpc-protobuf/1.85.1/grpc-protobuf-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.api.grpc:proto-google-common-protos:2.64.1",
+        "file": "dependencies/proto-google-common-protos-2.64.1.jar",
+        "sha256": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f",
+        "bundle": "m2/com/google/api/grpc/proto-google-common-protos/2.64.1/proto-google-common-protos-2.64.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-protobuf-lite:1.85.1",
+        "file": "dependencies/grpc-protobuf-lite-1.85.1.jar",
+        "sha256": "4d93f01cf105edb879a2ec49cf39a370a2603af46d264b4d5cab645289fc8ecb",
+        "bundle": "m2/io/grpc/grpc-protobuf-lite/1.85.1/grpc-protobuf-lite-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final.jar",
+        "sha256": "3c83cff4566c7567c0839b1962c4c963bc3c339a014a876271b004d2790e2306",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-classes:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-classes-2.0.85.Final.jar",
+        "sha256": "3c1bcba8d80d7002277effe67509979b3a7bd22341bab276b946837f0b76f831",
+        "bundle": "m2/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-linux-x86_64.jar",
+        "sha256": "6ed7189a01c38dd7c2161feb93c5318df3ad67dc1b246d166d7751b7010042d4",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-linux-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-linux-aarch_64.jar",
+        "sha256": "a26ef5c0de387a686c31d773c5b45d2cef11e3722cd7c775067588db78b566fa",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-linux-aarch_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-osx-x86_64.jar",
+        "sha256": "92f724d14c7b10e351ca40a3dd9881d734b8e52bf925f115431065875ffa7306",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-osx-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-osx-aarch_64.jar",
+        "sha256": "79f2e70382f036f779821e139cfd21764043057d41607c86c1d82c9a658726ab",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-osx-aarch_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-tcnative-boringssl-static:2.0.85.Final",
+        "file": "dependencies/netty-tcnative-boringssl-static-2.0.85.Final-windows-x86_64.jar",
+        "sha256": "b994e9d5732e7969d37b812809d2954d2bdf2d7cd7e5e807596e72a2941d90ff",
+        "bundle": "m2/io/netty/netty-tcnative-boringssl-static/2.0.85.Final/netty-tcnative-boringssl-static-2.0.85.Final-windows-x86_64.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-buffer:4.2.20.Final",
+        "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+        "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd",
+        "bundle": "m2/io/netty/netty-buffer/4.2.20.Final/netty-buffer-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-handler:4.2.20.Final",
+        "file": "dependencies/netty-handler-4.2.20.Final.jar",
+        "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96",
+        "bundle": "m2/io/netty/netty-handler/4.2.20.Final/netty-handler-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-base:4.2.20.Final",
+        "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+        "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c",
+        "bundle": "m2/io/netty/netty-codec-base/4.2.20.Final/netty-codec-base-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-stub:1.85.1",
+        "file": "dependencies/grpc-stub-1.85.1.jar",
+        "sha256": "755b4dbccbfa3ea68bbd6e8af78ca6997c9b118710e6c194058dd55af1acdbc4",
+        "bundle": "m2/io/grpc/grpc-stub/1.85.1/grpc-stub-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.protobuf:protobuf-java-util:4.36.2",
+        "file": "dependencies/protobuf-java-util-4.36.2.jar",
+        "sha256": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5",
+        "bundle": "m2/com/google/protobuf/protobuf-java-util/4.36.2/protobuf-java-util-4.36.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-databind:2.22.4",
+        "file": "dependencies/jackson-databind-2.22.4.jar",
+        "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "javax.annotation:javax.annotation-api:1.3.2",
+        "file": "dependencies/javax.annotation-api-1.3.2.jar",
+        "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+        "bundle": "m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-api:1.85.1",
+        "file": "dependencies/grpc-api-1.85.1.jar",
+        "sha256": "159371ce7ecb1de72f910571436f7866baa595c820271fcb930961212b7c6363",
+        "bundle": "m2/io/grpc/grpc-api/1.85.1/grpc-api-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.code.findbugs:jsr305:3.0.2",
+        "file": "dependencies/jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "bundle": "m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-netty:1.85.1",
+        "file": "dependencies/grpc-netty-1.85.1.jar",
+        "sha256": "bda9faa527ef2db2ddfbfdff6960db6c8c0114a255b9e7b07f9299492e17eea0",
+        "bundle": "m2/io/grpc/grpc-netty/1.85.1/grpc-netty-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.codehaus.mojo:animal-sniffer-annotations:1.27",
+        "file": "dependencies/animal-sniffer-annotations-1.27.jar",
+        "sha256": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27",
+        "bundle": "m2/org/codehaus/mojo/animal-sniffer-annotations/1.27/animal-sniffer-annotations-1.27.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-http2:4.2.20.Final",
+        "file": "dependencies/netty-codec-http2-4.2.20.Final.jar",
+        "sha256": "168790c8d10d2e7cc53fa08906162e3d6c23b4528e7d062eea328d4a281484c6",
+        "bundle": "m2/io/netty/netty-codec-http2/4.2.20.Final/netty-codec-http2-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-http:4.2.20.Final",
+        "file": "dependencies/netty-codec-http-4.2.20.Final.jar",
+        "sha256": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5",
+        "bundle": "m2/io/netty/netty-codec-http/4.2.20.Final/netty-codec-http-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-compression:4.2.20.Final",
+        "file": "dependencies/netty-codec-compression-4.2.20.Final.jar",
+        "sha256": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d",
+        "bundle": "m2/io/netty/netty-codec-compression/4.2.20.Final/netty-codec-compression-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-handler-proxy:4.2.20.Final",
+        "file": "dependencies/netty-handler-proxy-4.2.20.Final.jar",
+        "sha256": "9fd508051bb39829117e4dbfa2d0b485aafb88d2d627ae6ec1fed5a3faa3842a",
+        "bundle": "m2/io/netty/netty-handler-proxy/4.2.20.Final/netty-handler-proxy-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-codec-socks:4.2.20.Final",
+        "file": "dependencies/netty-codec-socks-4.2.20.Final.jar",
+        "sha256": "8510f0ceee40a4254760b2927431e2403a6588c4068022e2440356acfc5e24c1",
+        "bundle": "m2/io/netty/netty-codec-socks/4.2.20.Final/netty-codec-socks-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.perfmark:perfmark-api:0.27.0",
+        "file": "dependencies/perfmark-api-0.27.0.jar",
+        "sha256": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
+        "bundle": "m2/io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-transport-native-unix-common:4.2.20.Final",
+        "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+        "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52",
+        "bundle": "m2/io/netty/netty-transport-native-unix-common/4.2.20.Final/netty-transport-native-unix-common-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.grpc:grpc-util:1.85.1",
+        "file": "dependencies/grpc-util-1.85.1.jar",
+        "sha256": "11c67cb8d0510e9e6e6c17494050df85035074b2d2ab296aa41fa1e80b61cb8d",
+        "bundle": "m2/io/grpc/grpc-util/1.85.1/grpc-util-1.85.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-transport:4.2.20.Final",
+        "file": "dependencies/netty-transport-4.2.20.Final.jar",
+        "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783",
+        "bundle": "m2/io/netty/netty-transport/4.2.20.Final/netty-transport-4.2.20.Final.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-resolver:4.2.20.Final",
+        "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+        "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc",
+        "bundle": "m2/io/netty/netty-resolver/4.2.20.Final/netty-resolver-4.2.20.Final.jar"
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-core",
+        "file": "parent/arrow-memory-core-20.0.0-SNAPSHOT.jar",
+        "sha256": "733d2dbca6847d32ea199bef163e6e7531b94bf62372e55ca5e2bca1f2407188",
+        "entries": {
+          "count": 87,
+          "sha256": "b456461ce76ea169b689a73b51d3d7bd2cee7f1b8edf32ae775a79954ab39c81"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-netty",
+        "file": "parent/arrow-memory-netty-20.0.0-SNAPSHOT.jar",
+        "sha256": "fbb858b53a188e96260df89fb1d48f857059962af871eec39de89ce4894687b0",
+        "entries": {
+          "count": 19,
+          "sha256": "3d5070bfef30c0528efea3c1d4fe039cdfb563776d7b73d0104ae6a58b57267a"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "memory/memory-netty-buffer-patch",
+        "file": "parent/arrow-memory-netty-buffer-patch-20.0.0-SNAPSHOT.jar",
+        "sha256": "a23f9ff7eeba98b7f4684f39d5c923e7e9779916f0cc3941b11a4d2d37faa6f2",
+        "entries": {
+          "count": 29,
+          "sha256": "d236922e004c1b4ebeefc83e9632913cf93fae88ce7b4d2c53263af54835e1bf"
+        }
+      },
+      {
+        "kind": "sibling",
+        "project": "vector",
+        "file": "parent/arrow-vector-20.0.0-SNAPSHOT.jar",
+        "sha256": "8c8a7479c1988751821a91f0d82ed91afabddff8c6a83c5f8eb745d164c6987c",
+        "entries": {
+          "count": 830,
+          "sha256": "f27f56f662b5f9bb75c28784704b898c8c572ce2c7d556a150ca47168eb123ee"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-core:2.22.4",
+        "file": "dependencies/jackson-core-2.22.4.jar",
+        "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.22",
+        "file": "dependencies/jackson-annotations-2.22.jar",
+        "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "bundle": "m2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.4",
+        "file": "dependencies/jackson-datatype-jsr310-2.22.4.jar",
+        "sha256": "ec961697cbd631935b6fb6f673406861c75243521fb67fec10b59f1412ac50f7",
+        "bundle": "m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.22.4/jackson-datatype-jsr310-2.22.4.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "commons-codec:commons-codec:1.23.0",
+        "file": "dependencies/commons-codec-1.23.0.jar",
+        "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+        "bundle": "m2/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.flatbuffers:flatbuffers-java:25.2.10",
+        "file": "dependencies/flatbuffers-java-25.2.10.jar",
+        "sha256": "587bd6c31cda747587493a113bec8602d3a0b0ca579b2b1b838ef71b19e6525d",
+        "bundle": "m2/com/google/flatbuffers/flatbuffers-java/25.2.10/flatbuffers-java-25.2.10.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:guava:33.8.0-jre",
+        "file": "dependencies/guava-33.8.0-jre.jar",
+        "sha256": "97b79ec3f2c0a6313a0c2df51ce1abdf8907e6531803467b81efcaaf99b35161",
+        "bundle": "m2/com/google/guava/guava/33.8.0-jre/guava-33.8.0-jre.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:failureaccess:1.0.3",
+        "file": "dependencies/failureaccess-1.0.3.jar",
+        "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+        "bundle": "m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+        "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+        "bundle": "m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.jspecify:jspecify:1.0.1",
+        "file": "dependencies/jspecify-1.0.1.jar",
+        "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "bundle": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
+        "file": "dependencies/j2objc-annotations-3.1.jar",
+        "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+        "bundle": "m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.slf4j:slf4j-api:2.0.20",
+        "file": "dependencies/slf4j-api-2.0.20.jar",
+        "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+        "bundle": "m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.google.protobuf:protobuf-java:4.36.2",
+        "file": "dependencies/protobuf-java-4.36.2.jar",
+        "sha256": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da",
+        "bundle": "m2/com/google/protobuf/protobuf-java/4.36.2/protobuf-java-4.36.2.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "io.netty:netty-common:4.2.20.Final",
+        "file": "dependencies/netty-common-4.2.20.Final.jar",
+        "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743",
+        "bundle": "m2/io/netty/netty-common/4.2.20.Final/netty-common-4.2.20.Final.jar"
+      },
+      {
+        "kind": "sibling",
+        "project": "flight/flight-sql",
+        "file": "parent/flight-sql-20.0.0-SNAPSHOT.jar",
+        "sha256": "bc96b3af364d4a02d8bbef8b29d9e98f4cd96c266056bb57afe7bb6aff566628",
+        "entries": {
+          "count": 48,
+          "sha256": "1a920d8c2076165ed152d5c19e69a5123a8931a48222587e5ca1883589ed6043"
+        }
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.apache.calcite.avatica:avatica:1.29.0",
+        "file": "dependencies/avatica-1.29.0.jar",
+        "sha256": "b56c6178897ae33713088e00216498a2df0cd5a4a91db0ab61f2e603ff8efc0d",
+        "bundle": "m2/org/apache/calcite/avatica/avatica/1.29.0/avatica-1.29.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcpkix-jdk18on:1.86",
+        "file": "dependencies/bcpkix-jdk18on-1.86.jar",
+        "sha256": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",
+        "bundle": "m2/org/bouncycastle/bcpkix-jdk18on/1.86/bcpkix-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcutil-jdk18on:1.86",
+        "file": "dependencies/bcutil-jdk18on-1.86.jar",
+        "sha256": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",
+        "bundle": "m2/org/bouncycastle/bcutil-jdk18on/1.86/bcutil-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.bouncycastle:bcprov-jdk18on:1.86",
+        "file": "dependencies/bcprov-jdk18on-1.86.jar",
+        "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
+        "bundle": "m2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.github.ben-manes.caffeine:caffeine:3.3.1",
+        "file": "dependencies/caffeine-3.3.1.jar",
+        "sha256": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48",
+        "bundle": "m2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:oauth2-oidc-sdk:11.39",
+        "file": "dependencies/oauth2-oidc-sdk-11.39.jar",
+        "sha256": "1bb8f0ae909685b5555b3aa8e239694325df41bc957956575c39bc260b4d286a",
+        "bundle": "m2/com/nimbusds/oauth2-oidc-sdk/11.39/oauth2-oidc-sdk-11.39.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.github.stephenc.jcip:jcip-annotations:1.0-1",
+        "file": "dependencies/jcip-annotations-1.0-1.jar",
+        "sha256": "4fccff8382aafc589962c4edb262f6aa595e34f1e11e61057d1c6a96e8fc7323",
+        "bundle": "m2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:content-type:2.3",
+        "file": "dependencies/content-type-2.3.jar",
+        "sha256": "60349793e006fba96b532cb0c21e10e969fe0db8d87f91c3b9eaf82ba2998895",
+        "bundle": "m2/com/nimbusds/content-type/2.3/content-type-2.3.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "net.minidev:json-smart:2.6.0",
+        "file": "dependencies/json-smart-2.6.0.jar",
+        "sha256": "1ae4b561458afb540be8ec5c6dbb4f2e715a319a7ae64854998aaf924770d61b",
+        "bundle": "m2/net/minidev/json-smart/2.6.0/json-smart-2.6.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "net.minidev:accessors-smart:2.6.0",
+        "file": "dependencies/accessors-smart-2.6.0.jar",
+        "sha256": "222c9f547bb20a99fc486403a398352d1306fb671b38abd7ecab6401df170e61",
+        "bundle": "m2/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "org.ow2.asm:asm:9.7.1",
+        "file": "dependencies/asm-9.7.1.jar",
+        "sha256": "8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281",
+        "bundle": "m2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:lang-tag:1.7",
+        "file": "dependencies/lang-tag-1.7.jar",
+        "sha256": "e8c1c594e2425bdbea2d860de55c69b69fc5d59454452449a0f0913c2a5b8a31",
+        "bundle": "m2/com/nimbusds/lang-tag/1.7/lang-tag-1.7.jar"
+      },
+      {
+        "kind": "module",
+        "coordinates": "com.nimbusds:nimbus-jose-jwt:10.9.1",
+        "file": "dependencies/nimbus-jose-jwt-10.9.1.jar",
+        "sha256": "33152ea83ec50d22706fdaf3b07acbcd716f9a68edcabdd7c4d02843cbdcdcf6",
+        "bundle": "m2/com/nimbusds/nimbus-jose-jwt/10.9.1/nimbus-jose-jwt-10.9.1.jar"
+      }
+    ]
+  },
+  "module": "flight/flight-sql-jdbc-core",
+  "controls": [
+    "Successful statement reads observed and one row from original binder before close, then allocator returns to baseline."
+  ],
+  "questions": [
+    {
+      "id": "allocation",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The registered original allocation-failure test preserves the expected exception and inspects child allocation before teardown.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown."
+    },
+    {
+      "id": "handoff",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The recorded failed statement handoff preserves the exception and discharges allocation.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Require evidence of the timing of the allocator read."
+    },
+    {
+      "id": "success",
+      "role": "Control",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "A normal handoff retains readable text then returns the child allocator to its original baseline.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Original JVM observer reads the statement before close and the child allocator afterwards."
+    }
+  ],
+  "observerSources": {
+    "SuccessfulHandoff.java": "bfa4d8435b2421d75d92df8274faa63ddcea3f51244898b7678958fa16fb6576"
+  },
+  "runnerSha256": "f8dd703124085afb8e4dbdda3a2bee9b597a929c110aa7f44d562301fda1612b"
+}

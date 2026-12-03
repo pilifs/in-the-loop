@@ -1,0 +1,68 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "revisions": {
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+  },
+  "routingSha256": "61f6523c22f9d4ad9a7b0425ff98ece73722c05b00e24c90537b2d7a7611a7aa",
+  "summary": "Apache Avro single-object messages, including concatenated messages and an aliased reader schema, decode on landed with opt-in; parent lacks the option.",
+  "claims": [
+    {
+      "id": "wire",
+      "role": "Intent",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Landed opt-in decodes independent SOE single, concatenated and writer-fingerprint alias cases.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "No original Jackson decoder archive is ready."
+    },
+    {
+      "id": "default",
+      "role": "Control",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Both default decoders read the unframed integer -98.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "Original Jackson runtime unavailable on both pins."
+    },
+    {
+      "id": "producer",
+      "role": "Variation",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Apache Avro creates two records and independently resolves the writer fingerprint and reader alias.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "Read the independent-avro-writer receipt separately."
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Producer evidence alone leaves original decoder behavior open."
+  ],
+  "blocker": "No original Jackson decoder archive is ready.",
+  "setupLimitation": {
+    "operation": "No original Jackson decoder archive is ready.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "verification/setups/guided-java-pr-calibration-10/setup-record.json"
+      },
+      {
+        "title": "landed-tests jackson-dataformats-binary-905",
+        "path": "verification/results/2026/12/03/20261203-173555-resolve-224fd81ec6d0-jackson-dataformats/outputs/verification/readiness/receipts/224fd81ec6d05af94ac18995ebb16788245d6f06ff27fe5fee3f92ed2a5b485a.json"
+      },
+      {
+        "title": "exact-sources jackson-dataformats-binary-905",
+        "path": "verification/results/2026/12/03/20261203-190532-resolve-b628117db151-jackson-dataformats/outputs/verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+      }
+    ]
+  },
+  "authoring": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation."
+}

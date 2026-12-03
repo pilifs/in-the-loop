@@ -1,0 +1,64 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "revisions": {
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+  },
+  "routingSha256": "ec1edf99eb22edf498cb57763808193179318de66451960fb731adf7767ee941",
+  "summary": "The landed shaded utilities bundle advertises the Delta provider while retaining an existing Spark provider.",
+  "claims": [
+    {
+      "id": "descriptor",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+    },
+    {
+      "id": "runtime",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Observe enumeration, short name and class origin separately."
+    },
+    {
+      "id": "baseline",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Artifact membership and successfully observed runtime selection have separate verdicts."
+  ],
+  "blocker": "Read the concrete descriptor in the specific bundled classifier archive.",
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "verification/setups/guided-java-pr-calibration-10/setup-record.json"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json"
+      }
+    ]
+  },
+  "authoring": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation."
+}
