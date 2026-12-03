@@ -35,13 +35,67 @@
           {
             "name": "pin",
             "phase": "fetch",
-            "run": "python3 jobs/setup.py pin verification/setups/guided-java-pr-calibration-10/request.json --run --out verification/setups/guided-java-pr-calibration-10/pins.json --inputs 3b37b73b31683e547324b9e68338c749cd6201b91ac7805723061a9d1d3591a4"
+            "run": "python3 jobs/setup.py pin verification/setups/guided-java-pr-calibration-10/request.json --run --out verification/setups/guided-java-pr-calibration-10/pins.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253"
           }
         ],
         "outputs": [
           "verification/setups/guided-java-pr-calibration-10/pins.json"
         ],
         "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    },
+    {
+      "row": "released-jackson-dataformats-binary-905",
+      "override": {
+        "title": "Match released inputs for jackson-dataformats-binary-905 of the setup guided-java-pr-calibration-10",
+        "case": "jackson-dataformats-binary-905",
+        "description": "A released-input job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/guided-java-pr-calibration-10/request.json --case jackson-dataformats-binary-905 --run --out verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-dataformats-binary-905-parent-release",
+      "override": {
+        "title": "Match released inputs for jackson-dataformats-binary-905-parent-release of the setup guided-java-pr-calibration-10",
+        "case": "jackson-dataformats-binary-905-parent-release",
+        "description": "A released-input job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/guided-java-pr-calibration-10/request.json --case jackson-dataformats-binary-905-parent-release --run --out verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905-parent-release.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
     }
   ]

@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-03T17:03:49.372Z",
-  "ended": "2026-12-03T19:04:26.287Z",
-  "duration_seconds": 7237,
+  "ended": "2026-12-03T19:38:00.109Z",
+  "duration_seconds": 9251,
   "stats": {
-    "turns": 21,
-    "api_calls": 147,
-    "tool_calls": 154,
+    "turns": 26,
+    "api_calls": 197,
+    "tool_calls": 205,
     "tool_errors": 2,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 145534,
     "usage": {
-      "input_tokens": 302,
-      "output_tokens": 89339,
-      "cache_read_input_tokens": 13425382,
-      "cache_creation_input_tokens": 551981
+      "input_tokens": 404,
+      "output_tokens": 118950,
+      "cache_read_input_tokens": 18507617,
+      "cache_creation_input_tokens": 681378
     }
   },
   "tools": {
-    "Bash": 140,
-    "Edit": 6,
-    "Read": 5,
+    "Bash": 188,
+    "Edit": 7,
+    "Read": 7,
     "Write": 3
   },
   "files_touched": [
@@ -99,24 +99,38 @@
     {
       "index": 4,
       "started": "2026-12-03T18:58:22.068Z",
-      "ended": "2026-12-03T19:04:26.287Z",
+      "ended": "2026-12-03T19:07:08.114Z",
       "turns": 5,
-      "api_calls": 15,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 7452,
-        "cache_read_input_tokens": 970768,
-        "cache_creation_input_tokens": 71602
+        "input_tokens": 36,
+        "output_tokens": 8841,
+        "cache_read_input_tokens": 1143356,
+        "cache_creation_input_tokens": 73803
       },
-      "peak_context_tokens": 85366
+      "peak_context_tokens": 87567
+    },
+    {
+      "index": 5,
+      "started": "2026-12-03T19:07:55.359Z",
+      "ended": "2026-12-03T19:38:00.109Z",
+      "turns": 5,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 28222,
+        "cache_read_input_tokens": 4909647,
+        "cache_creation_input_tokens": 127196
+      },
+      "peak_context_tokens": 140960
     }
   ],
   "log": {
-    "sha256": "8ce35a651f18281a74d30e044e3d100fed2c309da4fb75cfe666cae12a73b567",
-    "bytes": 5241590,
-    "lines": 1581,
-    "gzip_bytes": 1085710,
-    "path": "llm-dlc/traces/28744dd7-ecd4-47b9-8613-cc2872d0347e/logs/8ce35a651f18281a74d30e044e3d100fed2c309da4fb75cfe666cae12a73b567.jsonl.gz"
+    "sha256": "0407a5fdd4c590c01c0bd436982feabc3ab3c5f72c3a89d4a4c83ad1cee3bf0e",
+    "bytes": 6615178,
+    "lines": 2075,
+    "gzip_bytes": 1347616,
+    "path": "llm-dlc/traces/28744dd7-ecd4-47b9-8613-cc2872d0347e/logs/0407a5fdd4c590c01c0bd436982feabc3ab3c5f72c3a89d4a4c83ad1cee3bf0e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -154,14 +168,28 @@
     },
     {
       "change_id": "uumwzxznvrrmnuynlqwxxpxqwlxoqxux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f48e688e4bc4734d00b5d98806af8e27fb87a439",
+      "immutable": true,
       "summary": "Lock the guided Java PR calibration's inputs again and submit its three remaining setup tasks (verification pending)",
       "body": "The third pin job (20261203-170600-guided-java-pr-calib-pin-9ec608f5), which pinned Gradle's JDK 17, passed; setup.py lock composed the input lock again (36 entries, no problems) and setup.py tasks wrote the readiness operations. The six cases already ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven) kept their operations' keys, so their receipts stand. Three new operations and jobs were submitted: Jackson Dataformats Binary #905's exact-sources fallback (20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c), gRPC Java #13083 with the r8 repository of its profile (20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c) and Gradle #39630 with its JDK 17, larger estimate and dependency verification off (20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587); the last two supersede the first round's blocked jobs. The setup page and its record were written again with setup.py record --into.",
       "log_sha256": "8ce35a651f18281a74d30e044e3d100fed2c309da4fb75cfe666cae12a73b567"
+    },
+    {
+      "change_id": "uvzlqwrzvqpyotrqvwvxlssowmmqppvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the guided Java PR calibration's withheld tasks a step further and pin again (verification pending)",
+      "body": "All three setup tasks submitted last cycle came back withheld. Jackson Dataformats Binary #905's exact-sources build (readiness b628117db151) failed in javac because jackson-core's SNAPSHOT is gone too, so a second setup.py fallback added released inputs (jackson-dataformat-avro 3.4.0 and 3.4.1, both sides; judgment J12). gRPC Java #13083 (36f0613541f7) was withheld as unverifiable: r8 8.1.44 has no .sha1 in its only repository. Instead of fetching it, the grpc-java profile now deletes the settings.gradle line that asks for it (it only serves the Android projects, already skipped) and the case no longer names that repository (J13, superseding J9). Gradle #39630 (476504afab56) was withheld as absent: both of the brief's tasks need a nightly baseline distribution that Gradle resolves from an Ivy repository, which the readiness door does not redirect; setup stops there (J14).\n\nReleased inputs are pinned, so the request was pinned again: pin job 20261203-170600-guided-java-pr-calib-pin-fb3acfe2 and released-input jobs 20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c and -226ed3eb, in batch guided-java-pr-calibration-10-pin. The setup page and its record were rewritten with setup.py record --into; it lists the inputs as changed until the pin job has run.",
+      "log_sha256": "0407a5fdd4c590c01c0bd436982feabc3ab3c5f72c3a89d4a4c83ad1cee3bf0e"
     }
   ],
   "logs": {
+    "0407a5fdd4c590c01c0bd436982feabc3ab3c5f72c3a89d4a4c83ad1cee3bf0e": {
+      "bytes": 6615178,
+      "lines": 2075,
+      "gzip_bytes": 1347616,
+      "url": null
+    },
     "306b12303bc2b4f3d006a2b168ccf2d3dc99ac69ad2723a20a75df8ae006f77b": {
       "bytes": 2902823,
       "lines": 800,

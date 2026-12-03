@@ -26572,6 +26572,22 @@
       "summary": "Record the watcher's sixth stop of the guided Java PR calibration setup",
       "body": "D006: the setup agent took Jackson Dataformats Binary #905 to released inputs, removed gRPC's r8 include in place of an unverifiable fetch, and left Gradle #39630 withheld (its nightly distribution sits in an Ivy repository the door cannot serve); it ended its turn on a pin job and two released-input jobs. The pin passed; both released-input jobs failed with no-match: jackson-dataformat-avro 3.4.0 and 3.4.1 unreadable (0 of 4).",
       "log_sha256": "af3aa50749c722467f5acecafe23fb29a9f7142a8d4dd6ca59f40df0982e74d5"
+    },
+    {
+      "change_id": "uvzlqwrzvqpyotrqvwvxlssowmmqppvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the guided Java PR calibration's withheld tasks a step further and pin again (verification pending)",
+      "body": "All three setup tasks submitted last cycle came back withheld. Jackson Dataformats Binary #905's exact-sources build (readiness b628117db151) failed in javac because jackson-core's SNAPSHOT is gone too, so a second setup.py fallback added released inputs (jackson-dataformat-avro 3.4.0 and 3.4.1, both sides; judgment J12). gRPC Java #13083 (36f0613541f7) was withheld as unverifiable: r8 8.1.44 has no .sha1 in its only repository. Instead of fetching it, the grpc-java profile now deletes the settings.gradle line that asks for it (it only serves the Android projects, already skipped) and the case no longer names that repository (J13, superseding J9). Gradle #39630 (476504afab56) was withheld as absent: both of the brief's tasks need a nightly baseline distribution that Gradle resolves from an Ivy repository, which the readiness door does not redirect; setup stops there (J14).\n\nReleased inputs are pinned, so the request was pinned again: pin job 20261203-170600-guided-java-pr-calib-pin-fb3acfe2 and released-input jobs 20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c and -226ed3eb, in batch guided-java-pr-calibration-10-pin. The setup page and its record were rewritten with setup.py record --into; it lists the inputs as changed until the pin job has run.",
+      "log_sha256": "af3aa50749c722467f5acecafe23fb29a9f7142a8d4dd6ca59f40df0982e74d5"
+    },
+    {
+      "change_id": "wtrrqoxonwynlsswmozqpmxuvrkslmvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
+      "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "af3aa50749c722467f5acecafe23fb29a9f7142a8d4dd6ca59f40df0982e74d5"
     }
   ],
   "logs": {

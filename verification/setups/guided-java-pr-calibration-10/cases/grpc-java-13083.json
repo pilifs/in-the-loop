@@ -44,6 +44,30 @@
         "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
       ],
       "judgment": "guided-java-pr-calibration-10 J3"
+    },
+    {
+      "id": "drop-r8-settings-classpath",
+      "set": {
+        "prepare": [
+          [
+            "sed",
+            "-i",
+            "/classpath(\"com.android.tools:r8:/d",
+            "settings.gradle"
+          ]
+        ]
+      },
+      "when": {
+        "pathExists": [
+          "settings.gradle"
+        ]
+      },
+      "reason": "settings.gradle's pluginManagement buildscript asks for com.android.tools:r8:8.1.44, which only https://storage.googleapis.com/r8-releases/raw/ serves, with no checksum beside it, so a door withholds it as unverifiable. It only replaces AGP's D8/R8 for the Android projects, which -PskipAndroid=true leaves out, so the step deletes that one classpath line before the build. The settings file then differs from the pin by that line: a claim about the Android modules, D8/R8 or the settings class path cannot rest on a build with it.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J13"
     }
   ],
   "viewEnv": "GJC10_VIEW",

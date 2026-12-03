@@ -621,7 +621,65 @@
             "because": "the build's parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is gone from every repository the request names"
           }
         }
-      ]
+      ],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "tools.jackson.dataformat:jackson-dataformat-avro:3.4.0",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.0/jackson-dataformat-avro-3.4.0-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.0/jackson-dataformat-avro-3.4.0.jar"
+            ]
+          },
+          {
+            "coordinates": "tools.jackson.dataformat:jackson-dataformat-avro:3.4.1",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.1/jackson-dataformat-avro-3.4.1-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.1/jackson-dataformat-avro-3.4.1.jar"
+            ]
+          }
+        ],
+        "revision": "fix",
+        "against": "parent"
+      }
+    },
+    {
+      "case": "jackson-dataformats-binary-905-parent-release",
+      "source": "jackson-dataformats-binary",
+      "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+      "revisions": {
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+      },
+      "tasks": [],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "tools.jackson.dataformat:jackson-dataformat-avro:3.4.0",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.0/jackson-dataformat-avro-3.4.0-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.0/jackson-dataformat-avro-3.4.0.jar"
+            ]
+          },
+          {
+            "coordinates": "tools.jackson.dataformat:jackson-dataformat-avro:3.4.1",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.1/jackson-dataformat-avro-3.4.1-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-avro/3.4.1/jackson-dataformat-avro-3.4.1.jar"
+            ]
+          }
+        ],
+        "revision": "parent",
+        "against": "fix"
+      }
     },
     {
       "case": "arrow-java-1459",
@@ -769,15 +827,7 @@
           "tools": [
             "gradle"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://central.sonatype.com/repository/",
-          "https://repo.gradle.org/gradle/libs-releases/",
-          "https://storage.googleapis.com/r8-releases/raw/"
-        ]
+        }
       },
       "tasks": [
         {
@@ -828,7 +878,7 @@
             "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
             "spec": {
               "path": "verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json",
-              "sha256": "a4d8f988e1ceddf2150ce29f3eebef78371deeae6f86b75f0076c98fcf2b5ced"
+              "sha256": "3b588aad18b2f1affbaf1abc269618b9d1a83c65439349e1051bf1890a53deb9"
             },
             "build": "gradle on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -840,7 +890,8 @@
               "repository": "grpc/grpc-java",
               "settings": [
                 "project-names-grpc-folder",
-                "skip-codegen-and-android"
+                "skip-codegen-and-android",
+                "drop-r8-settings-classpath"
               ]
             }
           },
