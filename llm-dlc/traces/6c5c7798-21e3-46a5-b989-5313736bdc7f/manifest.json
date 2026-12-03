@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T11:38:01.279Z",
-  "duration_seconds": 1534235,
+  "ended": "2026-12-03T11:41:00.868Z",
+  "duration_seconds": 1534414,
   "stats": {
     "turns": 2555,
-    "api_calls": 10639,
-    "tool_calls": 9233,
+    "api_calls": 10642,
+    "tool_calls": 9236,
     "tool_errors": 104,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26616,
-      "output_tokens": 4179401,
-      "cache_read_input_tokens": 3546985489,
-      "cache_creation_input_tokens": 14432438
+      "input_tokens": 26622,
+      "output_tokens": 4180262,
+      "cache_read_input_tokens": 3548489167,
+      "cache_creation_input_tokens": 14434093
     }
   },
   "tools": {
-    "Bash": 8839,
+    "Bash": 8842,
     "SendMessage": 183,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T11:38:01.279Z",
+      "ended": "2026-12-03T11:41:00.868Z",
       "turns": 151,
-      "api_calls": 585,
+      "api_calls": 588,
       "usage": {
-        "input_tokens": 1474,
-        "output_tokens": 165901,
-        "cache_read_input_tokens": 173104310,
-        "cache_creation_input_tokens": 472946
+        "input_tokens": 1480,
+        "output_tokens": 166762,
+        "cache_read_input_tokens": 174607988,
+        "cache_creation_input_tokens": 474601
       },
-      "peak_context_tokens": 500546
+      "peak_context_tokens": 502199
     }
   ],
   "log": {
-    "sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1",
-    "bytes": 159936983,
-    "lines": 95036,
-    "gzip_bytes": 24561678,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1.jsonl.gz"
+    "sha256": "eb6f31253c279702d384d7dab5f93e65bc1970afb6a9f6816495db345d88d70a",
+    "bytes": 160048745,
+    "lines": 95060,
+    "gzip_bytes": 24581749,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/eb6f31253c279702d384d7dab5f93e65bc1970afb6a9f6816495db345d88d70a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -25607,43 +25607,51 @@
     },
     {
       "change_id": "mrxtwynkznprqnntxmzzywtrulmxxlks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f08f829127a1a550cf2876e7a41c57d968316fbc",
+      "immutable": true,
       "summary": "Record the watcher's decisions on verification-intake-fast-follow-10-setup",
       "body": "The watcher's verdicts on the single-agent run verification-intake-fast-follow-10-setup (llm-dlc/decisions/single-verification-intake-fast-follow-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
     },
     {
       "change_id": "omnusotzoqktuqyoxnkpymrxunmmyzmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e6851a0e40d58c6831e965f689b11a05c5069330",
+      "immutable": true,
       "summary": "Record Micronaut Core ready at tests-run: the fast-follow ten's setup is complete",
       "body": "Micronaut Core #14581's resolution (20261203-105835-resolve-readiness-cace8dac3e38-micronaut) ran from 3052e5e06b with the current case spec and passed in one round. Offline, the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec ran 25 tests at the fix and 23 at the parent, with no failures, and the six processor-path jars were kept at both pins (receipt cace8dac3e38). Its peak memory was 11.9 GiB, which confirms that the earlier withholds were caused by the 9 GiB cap. Judgment J20 records that this level is enough, and the setup record, rewritten by jobs/setup.py record, now says 9 asked, 9 ready and 0 withheld. JUnit #6307 is pinned with no build task (J11). Verified from the receipt, the job's result and its build log; check is run by this commit.",
       "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
     },
     {
       "change_id": "omnzwspwrlxwknvroswrtrmlzkktmyyo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "78ab16929d03f3881acc05f1fc22496957c508d2",
+      "immutable": true,
       "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
       "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
     },
     {
       "change_id": "mvwtlxlyvurkrvpqrtntsrnrmnzrolor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a260c1fd64fb3575bfaa8198858b98e3f0d47b17",
+      "immutable": true,
       "summary": "Put the setup record of verification-intake-fast-follow-10 into its brief",
       "body": "The setup run verification-intake-fast-follow-10-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/verification-intake-fast-follow-10-brief.md and ~/code/scripts/analysis/verification-intake-fast-follow-10-brief.md, for the domain agent.",
       "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
     },
     {
       "change_id": "roomuntkwpymzpulnyztxplrnovmnxom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6ad3836282dbeff26cca74806d4982f1d15524b",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
+    },
+    {
+      "change_id": "wvwqtsnpvmqvzutnsxzmvqlyxmtzlztz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-codec-455-a0ba8fa70b89",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/pr-commons-codec-455-a0ba8fa70b89-urls.md is copied unchanged to verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/pr-commons-codec-455-a0ba8fa70b89-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-codec-455-a0ba8fa70b89-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "eb6f31253c279702d384d7dab5f93e65bc1970afb6a9f6816495db345d88d70a"
     }
   ],
   "logs": {
@@ -34612,6 +34620,12 @@
       "lines": 22100,
       "gzip_bytes": 7849458,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/eb6c9a3c28a02146b7f14a3828cfde387cc39b4445f96b680bd2b9ad4b3469cb.jsonl.gz"
+    },
+    "eb6f31253c279702d384d7dab5f93e65bc1970afb6a9f6816495db345d88d70a": {
+      "bytes": 160048745,
+      "lines": 95060,
+      "gzip_bytes": 24581749,
+      "url": null
     },
     "eb9b59e58234148e3418b175a4a97b0613d0e5326457e5e200556a02cbfc2148": {
       "bytes": 112546092,

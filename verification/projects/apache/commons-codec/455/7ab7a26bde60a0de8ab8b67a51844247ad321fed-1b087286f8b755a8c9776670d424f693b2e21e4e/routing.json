@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-codec/pull/455",
+  "revisions": {
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+  },
+  "trees": {
+    "parent": "8b6774a38360865acbef80f5df8b4de693b00ca3",
+    "fix": "eb58eede8838ea8f7ad626367344164219513b68"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-9e72d8efff47",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/codec/net/QuotedPrintableCodec.java",
+          "blob": "a44153a338f17bced199cfb5680398971e2fcdb1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-codec",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/codec/net/QuotedPrintableCodec.java",
+          "blob": "f0eb2d7f0a98289519276601161594d41b70c313",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-codec",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-13d7c265c931",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/codec/net/QuotedPrintableCodecTest.java",
+          "blob": "4fa113fc165284768109ca56ba0eb24f8ee0ccd3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-codec",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/codec/net/QuotedPrintableCodecTest.java",
+          "blob": "599aa895497af145ad637527d69417b1e7ae68cd",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-codec",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
