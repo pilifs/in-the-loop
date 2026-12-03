@@ -1363,7 +1363,8 @@ def _from_first(coordinate: tuple, repositories: list[str], fetch) -> list[dict]
     raise Withheld("fetch", worst.outcome, f"{':'.join(coordinate)}: " + "; ".join(e.why for e in said))
 
 
-def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None) -> list[dict]:
+def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
+                     pins: dict | None = None) -> list[dict]:
     """A Maven module's POM, its Gradle module metadata when the POM says it was published with it (Gradle then
     refuses the POM alone), and its JAR when it is not a POM-only module, from the first repository that has it,
     each verified against the repository's own SHA-1."""
@@ -1376,7 +1377,7 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
             suffix = wanted.pop(0)
             rel = f"{under}/{stem}{suffix}"
             try:
-                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store))
+                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store, pin=(pins or {}).get(stem + suffix)))
             except Withheld as e:
                 if suffix != ".pom" and e.outcome == "absent":
                     (staging / rel).unlink(missing_ok=True)
@@ -1389,12 +1390,14 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
     return _from_first(coordinate, repositories, fetch)
 
 
-def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None) -> list[dict]:
+def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
+                pins: dict | None = None) -> list[dict]:
     """One file of a module that a tool named (a classifier's JAR, a variant's), from the first repository that
     has it, verified as every other."""
     group, artifact, version, name = named
     folder = f"{group.replace('.', '/')}/{artifact}/{version}/"
-    return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store)])
+    return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store,
+                                                                         pin=(pins or {}).get(folder + name))])
 
 
 def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None = None) -> dict:
@@ -1511,6 +1514,10 @@ if (door) {
         // Ahead of the settings script: its own plugins are resolved while it is read, from these.
         atTheDoor(settings.pluginManagement.repositories)
         through(settings.pluginManagement.repositories)
+        // The settings script's own class path (a `buildscript` block in it, also where it is written inside
+        // `pluginManagement`): its repositories are declared as the script is read, and are the door from then on.
+        // gRPC's settings put r8 there from a repository of its own, which was asked past the door (2026-12-03).
+        through(settings.buildscript.repositories)
         try {
             through(settings.dependencyResolutionManagement.repositories)
         } catch (MissingPropertyException ignored) {
@@ -2050,7 +2057,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     def module(coordinate: tuple) -> list[dict]:
         """A module, and the parents its POM names (a POM cannot be read without them), as far up as a
         repository has them. A parent no repository here has is left to the task to ask for: the base may hold it."""
-        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store)
+        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins)
         modules.add(coordinate)
         child = coordinate
         for _ in range(12):
@@ -2059,7 +2066,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if not parent or parent in modules:
                 break
             try:
-                more = fetch_coordinate(parent, repositories, staging, under, allow, store)
+                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins)
             except Withheld as e:
                 if e.outcome not in ("absent", "repository-unavailable", "unverifiable"):
                     raise
@@ -2157,7 +2164,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             for kind, item in need:
                 try:
                     got = [fetch_pinned(item, staging, allow, store)] if kind == "pinned" else module(item) if kind == "module" else \
-                        fetch_named(item, repositories, staging, under, allow, store)
+                        fetch_named(item, repositories, staging, under, allow, store, pins)
                 except Withheld as e:
                     if kind == "pinned" or e.outcome != "absent":
                         raise

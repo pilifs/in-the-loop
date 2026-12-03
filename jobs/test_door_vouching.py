@@ -71,6 +71,17 @@ class WhatADoorIsToldAndSays(unittest.TestCase):
                 path.write_bytes(wrong)
                 self.assertIn(why, readiness.signature_shape(path))
 
+    def test_gradles_init_script_points_ivy_repositories_and_the_settings_scripts_own_class_path_at_the_door(self):
+        """What the script does is shown by a real Gradle (9.9.2, against a loopback server that logs what it is asked,
+        2026-12-03): an Ivy repository at https://HOST with the pattern /dists/[module]-[revision]-bin.zip asks
+        /.itl-ivy/https/HOST/dists/..., and a `buildscript` class path of the settings script asks the door for its
+        module where it had asked its own repository, past the door (gRPC's r8). Here: that the script still says both."""
+        script = readiness.GRADLE_INIT
+        self.assertIn("repository instanceof org.gradle.api.artifacts.repositories.IvyArtifactRepository", script)
+        self.assertIn("new URI(door + '.itl-ivy/' + at.scheme + '/' + at.rawAuthority + (at.rawPath ?: ''))", script)
+        self.assertIn("through(settings.buildscript.repositories)", script)
+        self.assertEqual(door.clean("/" + ".itl-ivy/https/services.example.org" + "/dists/tool-9-bin.zip"), f"{door.IVY}/https/services.example.org/dists/tool-9-bin.zip")
+
     def test_a_tree_that_owns_its_folders_answers_alone_for_them(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -151,6 +162,19 @@ class Vouched(fixture.NestedBuild):
         wrong = self.also("com/x/r8/8.1/r8-8.1.pom", pins=[{"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": "1" * 64}])
         self.assertEqual((wrong["state"], wrong["outcome"]), ("failed", "digest-mismatch"))
         self.assertIn("door.pins", wrong["why"])
+
+    def test_a_module_a_round_names_by_its_coordinates_is_taken_by_the_operations_pin_too(self):
+        """gRPC #13083's first replay: the tool asked its own repository past the door, a round read the module's
+        coordinates from its log, and the fetch by coordinates knew no pin."""
+        pom = b"<project><packaging>pom</packaging><!-- served with no checksum beside it --></project>\n"
+        self.publish("com/x/r8/8.1/r8-8.1.pom", pom, checksum=False)
+        staging = self.dir / "staging-by-coordinates"
+        with self.assertRaises(readiness.Withheld) as unpinned:
+            readiness.fetch_coordinate(("com.x", "r8", "8.1"), [self.url], staging, "m2", [self.url], self.store)
+        self.assertEqual(unpinned.exception.outcome, "unverifiable")
+        got = readiness.fetch_coordinate(("com.x", "r8", "8.1"), [self.url], staging, "m2", [self.url], self.store,
+                                         {"com/x/r8/8.1/r8-8.1.pom": {"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": hashlib.sha256(pom).hexdigest()}})
+        self.assertEqual([(f["path"], f["verifiedBy"]) for f in got], [("m2/com/x/r8/8.1/r8-8.1.pom", "the operation's sha256")])
 
     def test_an_ivy_repositorys_file_is_asked_of_that_repository_alone_when_the_operation_names_it(self):
         data = b"a nightly distribution, in an Ivy repository\n"

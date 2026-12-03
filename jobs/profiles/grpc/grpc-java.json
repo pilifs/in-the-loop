@@ -35,5 +35,17 @@
   ],
   "repositories": [
     "https://storage.googleapis.com/r8-releases/raw/"
+  ],
+  "pins": [
+    {
+      "path": "com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+      "sha256": "6410aa87dda13f21231a3f73bd3f5cba86818194680f5b1b09f592fd8895013a",
+      "reason": "settings.gradle's pluginManagement buildscript puts com.android.tools:r8:8.1.44 on the settings class path from https://storage.googleapis.com/r8-releases/raw/, which serves the file with no .sha1, .sha256 or .sha512 beside it. The digest is the file's as this machine first received it from that address over https (readiness 47858fbcef1b, withheld as unverifiable on 2026-12-03, 3,563 bytes): nothing else stands behind it, and gRPC's own build checks no more than that.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03): pinned on first receipt from the repository the project's own settings name, in place of guided-java-pr-calibration-10 J13"
+    }
   ]
 }
