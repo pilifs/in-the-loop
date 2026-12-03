@@ -1,0 +1,132 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "vf097-replays-jdks",
+  "title": "VF-097 item 13's cases, replayed through the task template: each built on the JDK its build or its claim names, fetched by checksum",
+  "created": "2026-12-03T00:00:00+00:00",
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "vf097-replays-jdks"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "caffeine-1982-landed-tests",
+      "override": {
+        "title": "caffeine-1982: landed-tests on the prepared inputs",
+        "case": "caffeine-1982",
+        "description": "A task of the setup vf097-replays-jdks (request verification/setups/vf097-replays-jdks/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json fix verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json parent verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json transplant verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8921-landed-tests",
+      "override": {
+        "title": "guava-8921: landed-tests on the prepared inputs",
+        "case": "guava-8921",
+        "description": "A task of the setup vf097-replays-jdks (request verification/setups/vf097-replays-jdks/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0c4161ca95427d4b34a41670309843131e5937d9e36835628114e048c4d29792.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0c4161ca95427d4b34a41670309843131e5937d9e36835628114e048c4d29792"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json fix verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json parent verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json transplant verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

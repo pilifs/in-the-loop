@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T07:49:23.493Z",
-  "duration_seconds": 71032,
+  "ended": "2026-12-03T07:51:18.086Z",
+  "duration_seconds": 71147,
   "stats": {
-    "turns": 58,
-    "api_calls": 1447,
-    "tool_calls": 1544,
+    "turns": 59,
+    "api_calls": 1452,
+    "tool_calls": 1548,
     "tool_errors": 17,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2950,
-      "output_tokens": 2119484,
-      "cache_read_input_tokens": 452837172,
-      "cache_creation_input_tokens": 5091271
+      "input_tokens": 2962,
+      "output_tokens": 2122512,
+      "cache_read_input_tokens": 454440399,
+      "cache_creation_input_tokens": 5096849
     }
   },
   "tools": {
-    "Bash": 1289,
+    "Bash": 1293,
     "Read": 145,
     "Write": 60,
     "Edit": 25,
@@ -256,24 +256,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T07:49:23.493Z",
-      "turns": 12,
-      "api_calls": 136,
+      "ended": "2026-12-03T07:51:18.086Z",
+      "turns": 13,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 288,
-        "output_tokens": 107440,
-        "cache_read_input_tokens": 28950110,
-        "cache_creation_input_tokens": 303282
+        "input_tokens": 300,
+        "output_tokens": 110468,
+        "cache_read_input_tokens": 30553337,
+        "cache_creation_input_tokens": 308860
       },
-      "peak_context_tokens": 318520
+      "peak_context_tokens": 324098
     }
   ],
   "log": {
-    "sha256": "566faf9ab3bcd8ed9f3fab850eab0cb8785a54247b8857a482ae93e0e5297c47",
-    "bytes": 41759790,
-    "lines": 14963,
-    "gzip_bytes": 7420982,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/566faf9ab3bcd8ed9f3fab850eab0cb8785a54247b8857a482ae93e0e5297c47.jsonl.gz"
+    "sha256": "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f",
+    "bytes": 41820307,
+    "lines": 15005,
+    "gzip_bytes": 7428458,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f.jsonl.gz"
   },
   "subagents": [
     {
@@ -959,6 +959,14 @@
       "summary": "Build jackson-core #1619 from its exact sources (verification pending)",
       "body": "The replay of VF-097 item 12 (the brief in-the-loop-vf097-runner-and-setup-lessons). The landed-tests task of jackson-core #1619 in the setup vf097-replays was withheld at fetch as absent, as on 2026-12-01: its build parent tools.jackson:jackson-base:3.1.5-SNAPSHOT is gone from every repository the request names (readiness 0dcbaa5ad384; the resolution ended in round 2, nothing-new, of a ceiling of 50). Where the earlier setup then fell back to released inputs by a judgment of its own and a domain agent later built the exact sources with a script of its own, python3 jobs/setup.py fallback now took the ladder's first step by itself: it added the task exact-sources to the case (the changed module compiled from its exact pinned sources, resources and version template with javac, its declared dependencies through the door) and recorded the judgment call J1 with the condition the case's claims then carry. setup.py tasks wrote its operation (readiness cccf3b06a58e, level builds) and this commit asks for its job, 20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca. The released-input step comes only if this one is withheld too.\n\nThe setup record so far (setup.py record): of ten tasks, seven are ready, each in one round whose fetch run went through (Spring Framework #37718, jackson-databind #6241, jackson-core #1636, Avro #3822, Lucene #16382, Log4j 2 #4245, Kafka #24440); Spring Framework #37593 and JUnit #5852 are still being resolved; jackson-core #1619 is the one above. The record is written again when the rest has settled.\n\nVerified: nothing here runs inline; the commands are setup.py record, fallback and tasks, and pipeline.py submit --manifest, which left the ten earlier jobs as they are and wrote one.",
       "log_sha256": "566faf9ab3bcd8ed9f3fab850eab0cb8785a54247b8857a482ae93e0e5297c47"
+    },
+    {
+      "change_id": "ykzpkqznzpvlsyxptrxmzwtzwmwuszwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for Caffeine #1982 and Guava #8921 on JDKs pinned by checksum (verification pending)",
+      "body": "The replay of VF-097 item 13 (the brief in-the-loop-vf097-runner-and-setup-lessons). The second pin job of the setup vf097-replays-jdks passed (20261203-072954-pin-the-inputs-of-the-setup-vf097-replay), on the change of the commit before: asked for its latest release, the publisher's repository of each version sent the request on to jdk-26.0.2.1+1 and jdk-27.0.1.1+4, and each file is pinned by the checksum the publisher states beside it, as Temurin 17.0.10+7 is, which Guava #8921's claims name exactly. All three are under https://github.com/adoptium/, a source the machine allows; nothing else was asked. setup.py lock composed the lock (14 entries, no problem), setup.py expand run again changed nothing, and setup.py tasks wrote the two operations.\n\nThis commit asks for their jobs (batch vf097-replays-jdks): caffeine-1982-landed-tests (readiness d30bd2ea0545), which the fast-follow setup withheld for want of a JDK 26, now on Temurin 26 for the daemon and the compiler, the machine's 25 for the build's own logic and its 11 for the tests' JVMs; and guava-8921-landed-tests (readiness 0c4161ca9542), which the intake setup ran on Temurin 25 offered as 27 and on 17.0.21+9, now on a real 27 and on the 17.0.10+7 its claims are about. Each JDK archive is a pinned input of the task's view, unpacked by the step and checked to be the release the lock names before anything is built on it. No alias is in either request.\n\nVerified: nothing here runs inline; the pins are the pin job's, read from its result.",
+      "log_sha256": "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f"
     }
   ],
   "logs": {
@@ -1194,6 +1202,12 @@
       "bytes": 14567465,
       "lines": 5353,
       "gzip_bytes": 2540539,
+      "url": null
+    },
+    "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f": {
+      "bytes": 41820307,
+      "lines": 15005,
+      "gzip_bytes": 7428458,
       "url": null
     },
     "cd8b27d158eb2dcf839f280c1c6a4a0660a8ef2419b756037e9c96fe4b17fc25": {
