@@ -144,5 +144,13 @@
     "case": "micronaut-core-14581",
     "rely": "may",
     "at": "2026-12-03T10:59:02+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Micronaut Core #14581's receipt cace8dac3e38 at tests-run is enough for this setup.",
+    "why": "Resolution 20261203-105835-resolve-readiness-cace8dac3e38-micronaut ran at 3052e5e06b, which holds the current case spec (Gradle project names, J13), and passed in one round with nothing fetched new. Offline, :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec: 25 tests at the fix and 23 at the parent, 0 failures, 0 skipped. The six micronaut jars (inject-java, core-processor, inject, aop, core, core-reactive) were kept at both pins, so the domain agent has the pinned processor path the brief asks for. The job's peak memory was 11.9 GiB, which confirms that the earlier withholds were the 9 GiB cap, not the setup. The receipt's describes.spec still names the digest 62bac872 of an older spec while the run read ffcc2db6: nothing checks that digest (J19), and that gap is for the owner of jobs/. Readiness here covers building and running the PR's own specs: the brief's byte-for-byte reproducibility comparison over discovery and declaration orders is the domain agent's to construct on these jars.",
+    "case": "micronaut-core-14581",
+    "rely": "may",
+    "at": "2026-12-03T11:33:12+00:00"
   }
 ]
