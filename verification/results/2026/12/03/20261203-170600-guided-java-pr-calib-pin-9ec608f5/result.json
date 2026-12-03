@@ -1,0 +1,260 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-pin-9ec608f5",
+  "title": "Pin the inputs of the setup guided-java-pr-calibration-10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.0s, peak 399.6 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-pin-9ec608f5.json",
+    "sha256": "f4a336b88aa4a451a334a47d8498edbfd140efcec1c8e3e7763e14f880d03d1a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-pin-9ec608f5",
+      "title": "Pin the inputs of the setup guided-java-pr-calibration-10",
+      "description": "The pin job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-pin",
+        "row": "pin",
+        "work": "9ec608f5b30450d069bae203fe61cc7bdc232364b4f4e1f2c70e71051c1667a8"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/guided-java-pr-calibration-10/request.json --run --out verification/setups/guided-java-pr-calibration-10/pins.json --inputs 3b37b73b31683e547324b9e68338c749cd6201b91ac7805723061a9d1d3591a4"
+        }
+      ],
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/pins.json"
+      ],
+      "supersedes": "20261203-170600-guided-java-pr-calib-pin-997de36f"
+    }
+  },
+  "sourceCommit": "d8adb592683367d0d0b4bd6a7f517d9780114ae3",
+  "startedAt": "2026-12-03T18:56:21+00:00",
+  "finishedAt": "2026-12-03T18:56:34+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 817466,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "b4651c1b63b97a889c9a7d61aa352f7bfe10daff",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 418963456,
+    "wallSeconds": 2.0,
+    "cpuSeconds": 1.6,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/guided-java-pr-calibration-10/request.json --run --out verification/setups/guided-java-pr-calibration-10/pins.json --inputs 3b37b73b31683e547324b9e68338c749cd6201b91ac7805723061a9d1d3591a4",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 2.006,
+      "cpuSeconds": 1.608,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 418963456,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "b9b8c420890279da9cc8719c9abf6f0fc8a96741142fb1dc09a5ab8ccbbeb55d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 36 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/pins.json",
+      "change": "modified",
+      "bytes": 19869,
+      "sha256": "a419acaf9f64656612616dacb2ddc02f7b2cc7bfcd049523147578236b263524",
+      "sourceSha256": "9554c2f2c0ec58dee0ac0ff872f87a0a82229a19e411bef99bacb2eeceff10e1"
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:57:41+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3c33a1340eb25f4836a59b596f968565b570d2edbfe52ff87e3580eea428a40e",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 77824
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-pin-9ec608f5.001.43f0bd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-pin-9ec608f5/001-43f0bd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.3,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/pins.json",
+      "required": true,
+      "state": "modified",
+      "files": {
+        "modified": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-pin-9ec608f5.001.43f0bd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6621.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 2.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T185634Z-1453336f569d6f84",
+      "outputs": "20261203T185634Z-1674259f6ce017c9",
+      "diff": "20261203T185634Z-1910943b2b4fe3d8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 803328118784,
+    "peakBytes": 2709504000,
+    "endBytes": 2709504000,
+    "retainedBytes": 69632,
+    "samples": 2,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
