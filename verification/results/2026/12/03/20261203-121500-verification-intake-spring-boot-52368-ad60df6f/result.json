@@ -1,0 +1,386 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52368 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5m13s, peak 6.5 GiB (estimated 30m00s, 8.0 GiB); 3 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 5m57s by its 4-CPU quota in 5m13s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-121500-verification-intake-spring-boot-52368-ad60df6f.json",
+    "sha256": "7dbc125516895ee47d04e351af7146f2abe815c40744fabb58a8eb2c5a51d5e0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52368 on the pinned landed change",
+      "description": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52368-b70dba0fcb3c",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-evidence-1",
+        "row": "spring-boot-52368",
+        "work": "ad60df6ff006e6308e5d344d04bfa2f6ddac4f76514cd42ee950588d6778297d"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:15:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "memoryLimit": "13G",
+        "duration": "30m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92 a6b1621864b281882ea0d9400005c2921e0671a848f142aa0ed55dd06387b630",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs"
+      ]
+    }
+  },
+  "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+  "startedAt": "2026-12-03T12:36:18+00:00",
+  "finishedAt": "2026-12-03T12:41:57+00:00",
+  "wallSeconds": 339.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2495312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 13958643712,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6953304064,
+    "wallSeconds": 313.9,
+    "cpuSeconds": 848.3,
+    "memoryOfEstimate": 0.81,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92 a6b1621864b281882ea0d9400005c2921e0671a848f142aa0ed55dd06387b630",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 313.929,
+      "cpuSeconds": 848.261,
+      "cpuThrottledSeconds": 357.82,
+      "peakMemoryBytes": 6953304064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 342,
+        "bytes": 22226,
+        "sha256": "c3e721f33a709ea7897ad5134458d5f3803ec05f3802846f05928d4525c5eff1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-mongodb:classes",
+        "> Task :module:spring-boot-mongodb:jar",
+        "> Task :module:spring-boot-tomcat:compileJava",
+        "> Task :module:spring-boot-jdbc:compileJava",
+        "> Task :module:spring-boot-jpa:compileJava",
+        "> Task :module:spring-boot-webmvc:compileJava",
+        "> Task :module:spring-boot-data-commons:compileJava",
+        "> Task :module:spring-boot-hibernate:compileJava",
+        "> Task :module:spring-boot-r2dbc:compileJava",
+        "> Task :module:spring-boot-r2dbc:classes",
+        "> Task :module:spring-boot-r2dbc:jar",
+        "> Task :module:spring-boot-data-mongodb:compileJava",
+        "> Task :module:spring-boot-data-mongodb:classes",
+        "> Task :module:spring-boot-data-mongodb:jar",
+        "> Task :module:spring-boot-hazelcast:compileJava",
+        "> Task :module:spring-boot-hazelcast:classes",
+        "> Task :module:spring-boot-hazelcast:jar",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-j_nh76p4/build/.build-spring-boot-52368-parent-s5uvlnyt/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 23s",
+        "103 actionable tasks: 103 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"spring-boot-52368\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step",
+        "binding control on spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/LICENSE.txt changed it is not bound",
+        "5 jar(s) kept; changed classes found: 0",
+        "pins parent alone {'return': '[]'}",
+        "pins parent both {'return': '[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]'}",
+        "pins parent extra {'return': '[]'}",
+        "pins parent control {'return': '[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]'}",
+        "pins fix alone {'return': '[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]'}",
+        "pins fix both {'return': '[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]'}",
+        "pins fix extra {'return': '[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]'}",
+        "pins fix control {'return': '[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/execution.json",
+      "change": "added",
+      "bytes": 6736,
+      "sha256": "4d553d41062939e3af4fdc520a3a8490f91ce4395821c40ff80d7ac9c7b34675",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+      "change": "added",
+      "bytes": 2906,
+      "sha256": "32dddf9905d0ef137c4e8e71a56fa48544df7c754c0fe0141a9a4d0aa3ab4a76",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/runtime.json",
+      "change": "added",
+      "bytes": 2299,
+      "sha256": "743476dea4a06fed197f78926a293e9467e8db76979d653885adcc0bc462b4ee",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T12:42:50+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/execution.json",
+      "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+      "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e7fa21426dc3275fee35b1013dfe503bc4aca2eb626840c21c77a91a054ec4d8",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 42631168
+    }
+  },
+  "attempt": {
+    "id": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f.001.4b6559",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/001-4b6559",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/001-4b6559/readiness/97b9de7146fed830",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/001-4b6559/readiness/97b9de7146fed830/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/001-4b6559/readiness/97b9de7146fed830/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/001-4b6559/readiness/97b9de7146fed830/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "3f676577b492935663572b32670d65738c12ae3648baf6985a7c901f5e78b390",
+      "receiptAt": "2026-12-03T10:35:16+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-101753-resolve-97b9de7146fe-spring-boot-52368-b",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.0,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f.001.4b6559"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1278.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 339.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 313.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 848.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 313.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T124157Z-6273115a5ed39774",
+      "outputs": "20261203T124157Z-6639452037f5ef24",
+      "diff": "20261203T124157Z-681255d137b80def"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 819210231808,
+    "peakBytes": 4263878656,
+    "endBytes": 2703310848,
+    "retainedBytes": 42614784,
+    "samples": 19,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

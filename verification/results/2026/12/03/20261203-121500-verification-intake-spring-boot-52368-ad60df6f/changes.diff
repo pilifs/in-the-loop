@@ -1,0 +1,307 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/execution.json
+@@ -0,0 +1,175 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/52368",
++  "revisions": {
++    "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
++    "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
++  },
++  "job": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
++  "planSha256": "1f92c0d0cf52612711140f8f57399ca59f61c6f7477e94f567f3b6de1ca2093e",
++  "handoffSha256": "046bdd6ad5c9e3639fa8cef37551c46cad6dd7652564c9eb679dd67e29326c70",
++  "rows": [
++    {
++      "claim": "alone",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]"
++      }
++    },
++    {
++      "claim": "both",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++      }
++    },
++    {
++      "claim": "extra",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
++      }
++    },
++    {
++      "claim": "alone",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++      }
++    },
++    {
++      "claim": "both",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++      }
++    },
++    {
++      "claim": "extra",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "alone",
++      "both",
++      "extra",
++      "control"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "artifacts": {
++            "parent": {
++              "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
++              "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "e7f3b2ccfe17878a466b9f441d3d1e74a300a4dd708514d506ea1a57b847bd51",
++              "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "edba0a16652a87f08aac1b1ca220e266dc1b06e522864fee59a0e7a158ef1b23",
++              "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6807332018c515d02b58b5184c0b4ec5604fa231b3c937e833856a1d74a11192",
++              "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "ed2ae390f4d0d11af60ebe1c34b8293117634f1e20d73d1a4d030ba1f5a3ee57"
++            },
++            "fix": {
++              "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
++              "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "394ac92954b27a38a4f44e5bd606f36e56fbc70e148a102e7f1a7ed543fc816c",
++              "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "852641f077e618f90220872fa736706df8dbfc81ad9bf111b515fb15dc197526",
++              "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6558c70d78474b5bd03f32b0c1c1024b53632cb6e7fa11f74b56076088cb0cfd",
++              "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "b6b024357c7ee95c7508f902d30f5d839cb5f5e2219484d93367443f24c07ce8"
++            }
++          }
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81",
++        "jobReceiptSha256": "c11b9d90a6d83ba052dfc0e9fed25c1c78afd3f7f3a2dd5473bbd63ecd94e65a",
++        "revisions": {
++          "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
++          "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar",
++          "sha256": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487"
++        },
++        {
++          "file": "parent/spring-boot-mongodb-4.0.10-SNAPSHOT.jar",
++          "sha256": "e7f3b2ccfe17878a466b9f441d3d1e74a300a4dd708514d506ea1a57b847bd51"
++        },
++        {
++          "file": "parent/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar",
++          "sha256": "edba0a16652a87f08aac1b1ca220e266dc1b06e522864fee59a0e7a158ef1b23"
++        },
++        {
++          "file": "parent/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar",
++          "sha256": "6807332018c515d02b58b5184c0b4ec5604fa231b3c937e833856a1d74a11192"
++        },
++        {
++          "file": "parent/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar",
++          "sha256": "ed2ae390f4d0d11af60ebe1c34b8293117634f1e20d73d1a4d030ba1f5a3ee57"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar",
++          "sha256": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487"
++        },
++        {
++          "file": "fix/spring-boot-mongodb-4.0.10-SNAPSHOT.jar",
++          "sha256": "394ac92954b27a38a4f44e5bd606f36e56fbc70e148a102e7f1a7ed543fc816c"
++        },
++        {
++          "file": "fix/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar",
++          "sha256": "852641f077e618f90220872fa736706df8dbfc81ad9bf111b515fb15dc197526"
++        },
++        {
++          "file": "fix/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar",
++          "sha256": "6558c70d78474b5bd03f32b0c1c1024b53632cb6e7fa11f74b56076088cb0cfd"
++        },
++        {
++          "file": "fix/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar",
++          "sha256": "b6b024357c7ee95c7508f902d30f5d839cb5f5e2219484d93367443f24c07ce8"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "f9cabcd7e708ec581c3a8458f371dd8f40e4e604ac1f9f155fe41227ccbca182",
++  "runtimeSha256": "743476dea4a06fed197f78926a293e9467e8db76979d653885adcc0bc462b4ee",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "f742ade5d55bd14598d8a7c78e7d6d3d7b029d12e5886da29d5bee6acf8fbb79"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "c5a51a6751a66110ec0513a2f413497c068437d70e12045868b798e5f90f31ab",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "alone",
++          "outcome": {
++            "return": "[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "both",
++          "outcome": {
++            "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "extra",
++          "outcome": {
++            "return": "[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "control",
++          "outcome": {
++            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "alone",
++          "outcome": {
++            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "both",
++          "outcome": {
++            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "extra",
++          "outcome": {
++            "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "control",
++          "outcome": {
++            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/runtime.json
+@@ -0,0 +1,40 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "parent/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
++    "parent/spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "e7f3b2ccfe17878a466b9f441d3d1e74a300a4dd708514d506ea1a57b847bd51",
++    "parent/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "edba0a16652a87f08aac1b1ca220e266dc1b06e522864fee59a0e7a158ef1b23",
++    "parent/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6807332018c515d02b58b5184c0b4ec5604fa231b3c937e833856a1d74a11192",
++    "parent/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "ed2ae390f4d0d11af60ebe1c34b8293117634f1e20d73d1a4d030ba1f5a3ee57",
++    "fix/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
++    "fix/spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "394ac92954b27a38a4f44e5bd606f36e56fbc70e148a102e7f1a7ed543fc816c",
++    "fix/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "852641f077e618f90220872fa736706df8dbfc81ad9bf111b515fb15dc197526",
++    "fix/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6558c70d78474b5bd03f32b0c1c1024b53632cb6e7fa11f74b56076088cb0cfd",
++    "fix/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "b6b024357c7ee95c7508f902d30f5d839cb5f5e2219484d93367443f24c07ce8"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar",
++          "parent/spring-boot-mongodb-4.0.10-SNAPSHOT.jar",
++          "parent/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar",
++          "parent/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar",
++          "parent/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar",
++          "fix/spring-boot-mongodb-4.0.10-SNAPSHOT.jar",
++          "fix/spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar",
++          "fix/spring-boot-hazelcast-4.0.10-SNAPSHOT.jar",
++          "fix/spring-boot-r2dbc-4.0.10-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder": 0
++      }
++    }
++  }
++}
