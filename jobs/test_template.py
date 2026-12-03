@@ -142,6 +142,32 @@ class OnFile(unittest.TestCase):
         with led_to("https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u472-b08"):
             self.assertEqual(setup.jdk_release({**tool, "feature": 8}, Path("/nonexistent"), [])["version"], "1.8.0_472-b08")
 
+    def test_an_output_at_a_path_the_repository_ignores_is_read_back_from_the_results_diff_when_it_is_what_the_result_recorded(self):
+        """The first replay's record could not say what a passed job's steps decided: a setup's out/ folder is
+        ignored, so the collector's commit holds the job's diff and not the files."""
+        import difflib
+        import gzip
+        path, other = "verification/setups/made-up/out/S48/landed-tests/tests-fix.json", "verification/setups/made-up/out/S48/landed-tests/artifacts-fix.json"
+        files = {path: b'{"decisions": {"buildOn": "jdk-a"}, "text": "+++ b/not-a-header"}\n', other: b'{\n "jars": [\n  1\n ]\n}\n'}
+        diff = "".join("".join(difflib.unified_diff([], data.decode().splitlines(keepends=True), "/dev/null", f"b/{name}")) for name, data in files.items()).encode()
+        result = json.dumps({"outputs": [{"path": name, "sha256": hashlib.sha256(data).hexdigest()} for name, data in files.items()]}).encode()
+        for name, data in files.items():
+            self.assertEqual(setup.from_diff(diff, name, result), data)
+            self.assertEqual(setup.from_diff(gzip.compress(diff), name, result), data)
+        # Only what the result recorded: another digest, no digest, a diff that was cut, or a file the diff does not add.
+        self.assertIsNone(setup.from_diff(diff, path, json.dumps({"outputs": [{"path": path, "sha256": "0" * 64}]}).encode()))
+        self.assertIsNone(setup.from_diff(diff, path, json.dumps({"outputs": []}).encode()))
+        self.assertIsNone(setup.from_diff(diff[: diff.index(b" 1\n")], other, result))
+        self.assertIsNone(setup.from_diff(diff, "verification/setups/made-up/out/S48/landed-tests/tests-parent.json", result))
+        self.assertIsNone(setup.from_diff(None, path, result))
+        # A result on another head: the commit holds the result and its diff, and not the ignored file.
+        job = {"id": "20261203-000000-made-up-s48-landed-tests-0a1b2c3d", "result": {"where": "other-head", "commit": "c0ffee"}}
+        folder = "verification/results/2026/12/03/" + job["id"]
+        held = {f"{folder}/result.json": json.dumps({"status": "passed", **json.loads(result)}).encode(), f"{folder}/changes.diff": diff}
+        with unittest.mock.patch.object(setup, "shown", lambda commit, name: held.get(name)):
+            self.assertEqual(setup.output_of(job, path), (files[path], "passed"))
+            self.assertEqual(setup.output_of(job, path + ".absent"), (None, "passed"))
+
     def test_a_jdk_8_is_asked_for_by_its_publishers_own_naming_of_it(self):
         want = "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u512-b07/OpenJDK8U-jdk_x64_linux_hotspot_8u512b07.tar.gz"
         for said in ("1.8.0_512-b07", "8u512-b07"):

@@ -1111,17 +1111,52 @@ def as_written(job_id: str, path: str, data: bytes | None, result_json: bytes | 
     return data
 
 
+def from_diff(diff: bytes | None, path: str, result_json: bytes | None) -> bytes | None:
+    """A file a job added, read back from the diff its result keeps of what it changed, and only when it is the bytes
+    the result recorded for it: the digest decides, so a diff that was cut, or a file the diff cannot give back
+    whole, gives nothing. This is where a passed job's output is when its path is one the repository ignores (a
+    setup's `out/` folder): the collector applies it to its own working copy, and no commit holds it."""
+    if not diff or not result_json:
+        return None
+    if diff[:2] == b"\x1f\x8b":
+        import gzip
+        try:
+            diff = gzip.decompress(diff)
+        except (OSError, EOFError):
+            return None
+    try:
+        recorded = next((o.get("sha256") for o in json.loads(result_json).get("outputs") or [] if o.get("path") == path), None)
+    except ValueError:
+        recorded = None
+    lines = diff.split(b"\n")
+    for at, line in enumerate(lines):
+        if line == b"+++ b/" + path.encode() and at and lines[at - 1] == b"--- /dev/null":
+            body = []
+            for row in lines[at + 1:]:
+                if row.startswith(b"+"):
+                    body.append(row[1:])
+                elif not row.startswith(b"@@"):
+                    break
+            data = b"\n".join(body) + b"\n"
+            return data if recorded and recorded == sha256(data) else None
+    return None
+
+
 def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
     """A file a job wrote, and its result's status, wherever the result is recorded: in this working copy, or in a
     commit this working copy is not on (a run's jobs are collected on the watcher's line). A job that passed has its
-    outputs applied at their paths; one that did not keeps them under its result's `outputs/`. Whichever copy is
-    read, it is the bytes the job's result recorded (`as_written`)."""
+    outputs applied at their paths; one that did not keeps them under its result's `outputs/`. An output applied at
+    a path the repository ignores is in no commit, and is read back from the result's own diff (`from_diff`).
+    Whichever copy is read, it is the bytes the job's result recorded (`as_written`)."""
     result = (job or {}).get("result") or {}
     folders = [f"verification/results/{job['id']}", f"verification/results/{job['id'][:4]}/{job['id'][4:6]}/{job['id'][6:8]}/{job['id']}"] if job else []
     if result.get("where") == "other-head":
         said = next((raw for raw in (shown(result["commit"], f"{f}/result.json") for f in folders) if raw), None)
         status = json.loads(said).get("status") if said else None
         data = next((raw for raw in (shown(result["commit"], p) for p in (*(f"{f}/outputs/{path}" for f in folders), path)) if raw is not None), None)
+        if data is None:
+            data = next((raw for raw in (from_diff(shown(result["commit"], f"{f}/{name}"), path, said) for f in folders for name in ("changes.diff", "changes.diff.gz"))
+                         if raw is not None), None)
         return as_written(job["id"], path, data, said), status
     if not result:
         return None, None
@@ -1133,6 +1168,12 @@ def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
         if candidate.is_file():
             said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
             return as_written(job["id"], path, candidate.read_bytes(), said), result.get("status")
+    for folder in (held, *kept):      # applied at an ignored path by another working copy's collect: the result's diff has it
+        said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
+        for name in ("changes.diff", "changes.diff.gz"):
+            data = from_diff((folder / name).read_bytes() if (folder / name).is_file() else None, path, said)
+            if data is not None:
+                return data, result.get("status")
     return None, result.get("status")
 
 

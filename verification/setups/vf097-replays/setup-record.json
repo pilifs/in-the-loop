@@ -115,6 +115,17 @@
       "level": "tests-run"
     },
     {
+      "case": "jackson-core-1619",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1619",
+      "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+      },
+      "task": "exact-sources",
+      "level": "builds"
+    },
+    {
       "case": "kafka-24440",
       "source": "kafka",
       "pullRequest": "https://github.com/apache/kafka/pull/24440",
@@ -128,6 +139,130 @@
   ],
   "ready": [
     {
+      "case": "spring-framework-37593",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a",
+      "operation": "verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+      "job": {
+        "id": "20261203-000000-vf097-replays-spring-framework-375-373dc9eb",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 446090966,
+        "seconds": 1.964,
+        "reused": 811,
+        "reusedBytes": 446090966,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1211,
+          "outside": 391
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 94,
+      "lock": [
+        "revision:spring-framework@02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+        "revision:spring-framework@4b0880ef1b639c24cee7e27663d6a62af73df031",
+        "tool:gradle-9.8.2",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "f0119ea4bfc2e7d80a693a4110af33dc524dba8073fe3f932b432cb61cb74ae6",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-core-7.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/core/env/ProfilesParser$Context.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 45
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-core-7.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/core/env/ProfilesParser$Context.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "spring-framework-37718",
       "task": "landed-tests",
       "level": "tests-run",
@@ -135,7 +270,7 @@
       "operation": "verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
       "job": {
         "id": "20261203-000000-vf097-replays-spring-framework-377-457b452d",
-        "state": "running",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
@@ -239,7 +374,212 @@
       "bundle": "72aa20bf714095695c9cf41d9b5efbea98b19a6e71e7ba095a3943698b9a531e",
       "template": {
         "profile": [],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-core-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/util/FileCopyUtils.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 13
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-core-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/util/FileCopyUtils.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "junit-framework-5852",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0",
+      "operation": "verification/readiness/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json",
+      "job": {
+        "id": "20261203-000000-vf097-replays-junit-framework-5852-d3e2cf90",
+        "state": "finished",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 663,
+        "bytes": 492990602,
+        "seconds": 3.29,
+        "reused": 662,
+        "reusedBytes": 492989298,
+        "outside": {
+          "files": 1,
+          "bytes": 1304
+        },
+        "doorAsked": {
+          "questions": 1092,
+          "outside": 414
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+            "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 104,
+      "lock": [
+        "revision:junit-framework@4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+        "revision:junit-framework@9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "tool:gradle-9.7.0-rc-1",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-24.0.2-12",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "be1325b679e83f554f928416ea01906f0056cd818b64786ba411c8b809e381ee",
+      "template": {
+        "profile": [
+          "no-retries-no-test-selection",
+          "isolated-projects-off"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.11.jar",
+                "sha256": "780b3601c34150ab9fb822673c472f7229c1041e8e2a12facf6a5de9ba7a2d64"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [
+            "no-retries-no-test-selection",
+            "isolated-projects-off"
+          ],
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+                "why": "its entries differ (223 against 223 entries, digests 9347825406c0 and 1fdb900c92fc)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+            "entry": "org/junit/jupiter/params/provider/CsvArgumentsProvider.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 51
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.11.jar",
+                "sha256": "780b3601c34150ab9fb822673c472f7229c1041e8e2a12facf6a5de9ba7a2d64"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [
+            "no-retries-no-test-selection",
+            "isolated-projects-off"
+          ],
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+                "why": "its entries differ (222 against 222 entries, digests 7c3644948dc9 and 1946103ec5f1)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+            "entry": "org/junit/jupiter/params/provider/CsvArgumentsProvider.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -349,7 +689,75 @@
         "profile": [
           "package-version-template"
         ],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.15.10.jar",
+                "sha256": "dedd53e846898a4c494cb917de1a2816e2f39e05d86568501576343f2d924ba1"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "package-version-template"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-databind-2.23.0-SNAPSHOT.jar",
+            "entry": "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 4851
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.15.10.jar",
+                "sha256": "dedd53e846898a4c494cb917de1a2816e2f39e05d86568501576343f2d924ba1"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "package-version-template"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-databind-2.23.0-SNAPSHOT.jar",
+            "entry": "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -419,7 +827,66 @@
         "profile": [
           "package-version-template"
         ],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "package-version-template"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/JsonPointer$PointerParent.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent's copies of the landed test classes ran no test",
+            "why": "ran-nothing"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "package-version-template"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/JsonPointer$PointerParent.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -468,7 +935,62 @@
       "bundle": "f3dfba52bed63f0d602c8d9e746660187ca2a1f4dd945ada44e5f21bdb6460cd",
       "template": {
         "profile": [],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "avro-idl-1.13.0-SNAPSHOT.jar",
+            "entry": "org/apache/avro/idl/IdlUtils$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "avro-idl-1.13.0-SNAPSHOT.jar",
+            "entry": "org/apache/avro/idl/IdlUtils$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -479,7 +1001,7 @@
       "operation": "verification/readiness/9a3b6ff990028d6564073ec0d1494d568deb760f50dd652445d40859c0084e8c.json",
       "job": {
         "id": "20261203-000000-vf097-replays-lucene-16382-landed-47989b9e",
-        "state": "running",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/9a3b6ff990028d6564073ec0d1494d568deb760f50dd652445d40859c0084e8c.json",
@@ -520,7 +1042,67 @@
           "gradle-properties-generated",
           "gradle-tmp-in-tree"
         ],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [
+            "gradle-properties-generated",
+            "gradle-tmp-in-tree"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "lucene-core-11.0.0-SNAPSHOT.jar",
+            "entry": "org/apache/lucene/search/WildcardQuery.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 11
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "profile": [
+            "gradle-properties-generated",
+            "gradle-tmp-in-tree"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "lucene-core-11.0.0-SNAPSHOT.jar",
+            "entry": "org/apache/lucene/search/WildcardQuery.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -531,7 +1113,7 @@
       "operation": "verification/readiness/9f0c53821bcf99e7e998a5d829b00a981afe890f5449f35f1e1b5f1d9e25ce34.json",
       "job": {
         "id": "20261203-000000-vf097-replays-logging-log4j2-4245-9b244b75",
-        "state": "running",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/9f0c53821bcf99e7e998a5d829b00a981afe890f5449f35f1e1b5f1d9e25ce34.json",
@@ -571,7 +1153,143 @@
           "skip-changelog-validation",
           "java9-modules"
         ],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "skip-changelog-validation",
+            "java9-modules"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "log4j-core-2.27.0-SNAPSHOT.jar",
+            "entry": "org/apache/logging/log4j/core/layout/CsvParameterLayout.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 14
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "profile": [
+            "skip-changelog-validation",
+            "java9-modules"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "log4j-core-2.27.0-SNAPSHOT.jar",
+            "entry": "org/apache/logging/log4j/core/layout/CsvParameterLayout.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "jackson-core-1619",
+      "task": "exact-sources",
+      "level": "builds",
+      "key": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c",
+      "operation": "verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json",
+      "job": {
+        "id": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 209,
+        "bytes": 18824166,
+        "seconds": 0.347,
+        "reused": 209,
+        "reusedBytes": 18824166,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 330,
+          "outside": 121
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:jackson-core@0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+        "revision:jackson-core@479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "fac217ebf8de85a7e200941c3ff77cbc921012baeeddbe364ab0c7f154794d3d",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "binding": {
+            "bound": true,
+            "archives": 2,
+            "levels": {
+              "archive": 2,
+              "entries": 0
+            }
+          }
+        },
+        "parent": {
+          "binding": {
+            "bound": true,
+            "archives": 2,
+            "levels": {
+              "archive": 2,
+              "entries": 0
+            }
+          }
+        }
       }
     },
     {
@@ -582,7 +1300,7 @@
       "operation": "verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
       "job": {
         "id": "20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3",
-        "state": "running",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
@@ -622,41 +1340,79 @@
         "profile": [
           "one-test-jvm-two-scalac-threads"
         ],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "profile": [
+            "one-test-jvm-two-scalac-threads"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "entry": "org/apache/kafka/coordinator/group/GroupMetadataManager$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 135
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "profile": [
+            "one-test-jvm-two-scalac-threads"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "entry": "org/apache/kafka/coordinator/group/GroupMetadataManager$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     }
   ],
   "withheld": [
-    {
-      "case": "spring-framework-37593",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a",
-      "operation": "verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
-      "job": {
-        "id": "20261203-000000-vf097-replays-spring-framework-375-373dc9eb",
-        "state": "waiting",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: resolution job 20261203-073133-resolve-f535b8b55aa0-spring-framework-37 for readiness f535b8b55aa0 has not finished"
-    },
-    {
-      "case": "junit-framework-5852",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0",
-      "operation": "verification/readiness/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json",
-      "job": {
-        "id": "20261203-000000-vf097-replays-junit-framework-5852-d3e2cf90",
-        "state": "waiting",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: resolution job 20261203-073133-resolve-4a00810ea1ec-junit-framework-585 for readiness 4a00810ea1ec has not finished"
-    },
     {
       "case": "jackson-core-1619",
       "task": "landed-tests",
@@ -673,21 +1429,65 @@
       "why": "tools.jackson:jackson-base:3.1.5-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: HTTP 404"
     }
   ],
-  "judgments": [],
+  "judgments": [
+    {
+      "by": "python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
+      "what": "jackson-core-1619 is built from its exact pinned sources (the task exact-sources), since its build cannot be configured: evidence about the module's own classes as javac compiles them, not about the project's build, its plugins or the artifact it publishes",
+      "why": "its landed-tests task was withheld at the fetch stage: tools.jackson:jackson-base:3.1.5-SNAPSHOT is gone from every repository the request names, and the pin's sources, resources and version template need no parent to compile (the first step of the ladder, before any release)",
+      "case": "jackson-core-1619",
+      "rely": "may-not",
+      "at": "2026-12-03T07:48:18+00:00",
+      "n": 1
+    }
+  ],
   "rely": {
     "may": [
+      "spring-framework-37593 landed-tests: ready at `tests-run` by receipt `f535b8b55aa0`: the task ran through with no network on the base and the bundle the receipt names, and 94 test(s) executed.",
+      "spring-framework-37593 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "spring-framework-37593 landed-tests: the job's build of the fix is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "spring-framework-37593 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "spring-framework-37593 landed-tests: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "spring-framework-37718 landed-tests: ready at `tests-run` by receipt `c7b41a8b5fc9`: the task ran through with no network on the base and the bundle the receipt names, and 27 test(s) executed.",
+      "spring-framework-37718 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "spring-framework-37718 landed-tests: the job's build of the fix is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "spring-framework-37718 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "spring-framework-37718 landed-tests: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "junit-framework-5852 landed-tests: ready at `tests-run` by receipt `4a00810ea1ec`: the task ran through with no network on the base and the bundle the receipt names, and 104 test(s) executed.",
+      "junit-framework-5852 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "junit-framework-5852 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "junit-framework-5852 landed-tests: it starts from the build profile of junit-team/junit-framework (no-retries-no-test-selection, isolated-projects-off); each side's record says which of its settings applied to that tree.",
       "jackson-databind-6241 landed-tests: ready at `tests-run` by receipt `a28c97beb8f2`: the task ran through with no network on the base and the bundle the receipt names, and 9706 test(s) executed.",
-      "jackson-databind-6241 landed-tests: it starts from the build profile of fasterxml/jackson-databind (package-version-template); which of its settings apply to a tree is decided by the step.",
+      "jackson-databind-6241 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "jackson-databind-6241 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-databind-6241 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.15.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "jackson-databind-6241 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-databind-6241 landed-tests: it starts from the build profile of fasterxml/jackson-databind (package-version-template); each side's record says which of its settings applied to that tree.",
       "jackson-core-1636 landed-tests: ready at `tests-run` by receipt `6268a6e37838`: the task ran through with no network on the base and the bundle the receipt names, and 32 test(s) executed.",
-      "jackson-core-1636 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); which of its settings apply to a tree is decided by the step.",
+      "jackson-core-1636 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-core-1636 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-core-1636 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.",
       "avro-3822 landed-tests: ready at `tests-run` by receipt `a524a56760de`: the task ran through with no network on the base and the bundle the receipt names, and 22 test(s) executed.",
+      "avro-3822 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "avro-3822 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "lucene-16382 landed-tests: ready at `tests-run` by receipt `9a3b6ff99002`: the task ran through with no network on the base and the bundle the receipt names, and 25 test(s) executed.",
-      "lucene-16382 landed-tests: it starts from the build profile of apache/lucene (gradle-properties-generated, gradle-tmp-in-tree); which of its settings apply to a tree is decided by the step.",
+      "lucene-16382 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "lucene-16382 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "lucene-16382 landed-tests: it starts from the build profile of apache/lucene (gradle-properties-generated, gradle-tmp-in-tree); each side's record says which of its settings applied to that tree.",
       "logging-log4j2-4245 landed-tests: ready at `tests-run` by receipt `9f0c53821bcf`: the task ran through with no network on the base and the bundle the receipt names, and 30 test(s) executed.",
-      "logging-log4j2-4245 landed-tests: it starts from the build profile of apache/logging-log4j2 (skip-changelog-validation, java9-modules); which of its settings apply to a tree is decided by the step.",
+      "logging-log4j2-4245 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "logging-log4j2-4245 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "logging-log4j2-4245 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "logging-log4j2-4245 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "logging-log4j2-4245 landed-tests: it starts from the build profile of apache/logging-log4j2 (skip-changelog-validation, java9-modules); each side's record says which of its settings applied to that tree.",
+      "jackson-core-1619 exact-sources: ready at `builds` by receipt `cccf3b06a58e`: the task ran through with no network on the base and the bundle the receipt names.",
+      "jackson-core-1619 exact-sources: the job's build of the fix is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-core-1619 exact-sources: the job's build of the parent is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "kafka-24440 landed-tests: ready at `tests-run` by receipt `6ecf0433036a`: the task ran through with no network on the base and the bundle the receipt names, and 270 test(s) executed.",
-      "kafka-24440 landed-tests: it starts from the build profile of apache/kafka (one-test-jvm-two-scalac-threads); which of its settings apply to a tree is decided by the step.",
+      "kafka-24440 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "kafka-24440 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "kafka-24440 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "kafka-24440 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "kafka-24440 landed-tests: it starts from the build profile of apache/kafka (one-test-jvm-two-scalac-threads); each side's record says which of its settings applied to that tree.",
       "revision `87212a6d47247a30dff247d16386d722c56d4390` of avro: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `a983197a26f9279f64bbafcc6d26799ff5a008b3` of jackson-core: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `a599dc31b38fb1d7764661df2b36459244e96c64` of jackson-core: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
@@ -705,14 +1505,21 @@
       "revision `ef3426f033060917e38d519c43dc47f30c036774` of spring-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>)."
     ],
     "mayNot": [
-      "spring-framework-37593 landed-tests: no readiness yet (waiting).",
-      "junit-framework-5852 landed-tests: no readiness yet (waiting).",
+      "junit-framework-5852 landed-tests: the job's build of the fix is not the build its resolution proved: junit-jupiter-params-6.2.0-SNAPSHOT.jar: its entries differ (223 against 223 entries, digests 9347825406c0 and 1fdb900c92fc).",
+      "junit-framework-5852 landed-tests: the job's build of the parent is not the build its resolution proved: junit-jupiter-params-6.2.0-SNAPSHOT.jar: its entries differ (222 against 222 entries, digests 7c3644948dc9 and 1946103ec5f1).",
+      "jackson-core-1636 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent's copies of the landed test classes ran no test. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "avro-3822 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "jackson-core-1619 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, absent).",
+      "jackson-core-1619 exact-sources: its fix is an exact-sources build: the project's own build did not run: its parent POM is not read, and no plugin of it ran (no shading or relocation, no annotation processing, no generated source but the version template).",
+      "jackson-core-1619 exact-sources: its fix is an exact-sources build: the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes.",
+      "jackson-core-1619 exact-sources: its parent is an exact-sources build: the project's own build did not run: its parent POM is not read, and no plugin of it ran (no shading or relocation, no annotation processing, no generated source but the version template).",
+      "jackson-core-1619 exact-sources: its parent is an exact-sources build: the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes.",
       "revision `326950f40c1172f7564c757b0e51c39883721083` of avro is pinned by its id alone: its signature is missing.",
       "revision `0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca` of jackson-core is pinned by its id alone: its signature is missing.",
       "revision `b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44` of jackson-databind is pinned by its id alone: its signature is missing.",
       "revision `4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f` of junit-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `85911F425EC61B51`).",
-      "revision `4b0880ef1b639c24cee7e27663d6a62af73df031` of spring-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's allowed signers; key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`)."
+      "revision `4b0880ef1b639c24cee7e27663d6a62af73df031` of spring-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's allowed signers; key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`).",
+      "jackson-core-1619: jackson-core-1619 is built from its exact pinned sources (the task exact-sources), since its build cannot be configured: evidence about the module's own classes as javac compiles them, not about the project's build, its plugins or the artifact it publishes (python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone): its landed-tests task was withheld at the fetch stage: tools.jackson:jackson-base:3.1.5-SNAPSHOT is gone from every repository the request names, and the pin's sources, resources and version template need no parent to compile (the first step of the ladder, before any release))"
     ]
   }
 }

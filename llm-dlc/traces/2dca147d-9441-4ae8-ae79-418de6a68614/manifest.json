@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T07:51:18.086Z",
-  "duration_seconds": 71147,
+  "ended": "2026-12-03T08:04:25.910Z",
+  "duration_seconds": 71935,
   "stats": {
-    "turns": 59,
-    "api_calls": 1452,
-    "tool_calls": 1548,
+    "turns": 60,
+    "api_calls": 1470,
+    "tool_calls": 1565,
     "tool_errors": 17,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2962,
-      "output_tokens": 2122512,
-      "cache_read_input_tokens": 454440399,
-      "cache_creation_input_tokens": 5096849
+      "input_tokens": 3000,
+      "output_tokens": 2138584,
+      "cache_read_input_tokens": 460553493,
+      "cache_creation_input_tokens": 5129320
     }
   },
   "tools": {
-    "Bash": 1293,
+    "Bash": 1310,
     "Read": 145,
     "Write": 60,
     "Edit": 25,
@@ -256,24 +256,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T07:51:18.086Z",
-      "turns": 13,
-      "api_calls": 141,
+      "ended": "2026-12-03T08:04:25.910Z",
+      "turns": 14,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 110468,
-        "cache_read_input_tokens": 30553337,
-        "cache_creation_input_tokens": 308860
+        "input_tokens": 338,
+        "output_tokens": 126540,
+        "cache_read_input_tokens": 36666431,
+        "cache_creation_input_tokens": 341331
       },
-      "peak_context_tokens": 324098
+      "peak_context_tokens": 356569
     }
   ],
   "log": {
-    "sha256": "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f",
-    "bytes": 41820307,
-    "lines": 15005,
-    "gzip_bytes": 7428458,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f.jsonl.gz"
+    "sha256": "1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d",
+    "bytes": 42122667,
+    "lines": 15178,
+    "gzip_bytes": 7461433,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d.jsonl.gz"
   },
   "subagents": [
     {
@@ -967,6 +967,14 @@
       "summary": "Ask for Caffeine #1982 and Guava #8921 on JDKs pinned by checksum (verification pending)",
       "body": "The replay of VF-097 item 13 (the brief in-the-loop-vf097-runner-and-setup-lessons). The second pin job of the setup vf097-replays-jdks passed (20261203-072954-pin-the-inputs-of-the-setup-vf097-replay), on the change of the commit before: asked for its latest release, the publisher's repository of each version sent the request on to jdk-26.0.2.1+1 and jdk-27.0.1.1+4, and each file is pinned by the checksum the publisher states beside it, as Temurin 17.0.10+7 is, which Guava #8921's claims name exactly. All three are under https://github.com/adoptium/, a source the machine allows; nothing else was asked. setup.py lock composed the lock (14 entries, no problem), setup.py expand run again changed nothing, and setup.py tasks wrote the two operations.\n\nThis commit asks for their jobs (batch vf097-replays-jdks): caffeine-1982-landed-tests (readiness d30bd2ea0545), which the fast-follow setup withheld for want of a JDK 26, now on Temurin 26 for the daemon and the compiler, the machine's 25 for the build's own logic and its 11 for the tests' JVMs; and guava-8921-landed-tests (readiness 0c4161ca9542), which the intake setup ran on Temurin 25 offered as 27 and on 17.0.21+9, now on a real 27 and on the 17.0.10+7 its claims are about. Each JDK archive is a pinned input of the task's view, unpacked by the step and checked to be the release the lock names before anything is built on it. No alias is in either request.\n\nVerified: nothing here runs inline; the pins are the pin job's, read from its result.",
       "log_sha256": "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f"
+    },
+    {
+      "change_id": "nqkuynumykmynurorzwqslutlqsrlwvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a passed job's ignored outputs from its result's diff",
+      "body": "Found by the replays of the brief in-the-loop-vf097-runner-and-setup-lessons. The setup record is where a domain agent reads what the task template decided (the parent side that became build-only, the agent that was preloaded, the profile settings applied, the JDK each side was built on, the level its archives are bound at), and it reads them from what the task's own job wrote, tests-STEP.json and artifacts-STEP.json. Those are under a setup's out/ folder, which the repository ignores: the collector applies a passed job's outputs to its own working copy, and no commit holds them. So for every job collected on the watcher's line the record said nothing of what the steps decided (fromJob: false), on the first seven ready replays.\n\njobs/setup.py now reads such an output back from the diff the job's result keeps of what it changed (changes.diff, or its gzipped form), for a file the job added, and only when the bytes are the ones the result recorded for that path: the digest decides, so a diff that was cut or a file it cannot give back whole gives nothing. It is the last place asked, after the result's outputs/ folder and the applied path, for a result on another head and for one collected here by another working copy.\n\nWith it, the record of verification/setups/vf097-replays (written again here by setup.py record) says, for the tasks ready so far: jackson-databind #6241 ran with Byte Buddy's agent 1.15.10 loaded at the start of its test JVM and no argLine of anyone's; jackson-core #1636's parent is build-only because its copy of the landed class ran no test, and Avro #3822's because it has none; Lucene #16382 and Log4j 2 #4245 applied their profiles' settings; Kafka #24440's job build is bound to its resolution's at the level of its entries (0 archives by their bytes, 1 by its entries), with the control on that jar refusing a changed class.\n\nVerified: jobs/test_template.py (16 tests; the new one reads two files back from a made-up diff, plain and gzipped, refuses another digest, no digest, a cut diff and a file the diff does not add, and reads one through output_of from a result on another head) and the run of the tests of everything changed pass (83 of 83); test_costs.py lint agrees with the inventory.",
+      "log_sha256": "1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d"
     }
   ],
   "logs": {
@@ -998,6 +1006,12 @@
       "bytes": 11646164,
       "lines": 4031,
       "gzip_bytes": 2044176,
+      "url": null
+    },
+    "1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d": {
+      "bytes": 42122667,
+      "lines": 15178,
+      "gzip_bytes": 7461433,
       "url": null
     },
     "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68": {
