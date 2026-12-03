@@ -598,6 +598,16 @@ class Routes(unittest.TestCase):
         self.assertFalse(project_assessment.paired_formal({"formalRelation":"difference"},{"fix":proof,"parent":proof}))
         self.assertFalse(project_assessment.paired_formal(registered, {"fix": proof, "parent": {**proof, "jdk": "17.0.21+9"}}))
         self.assertTrue(project_assessment.paired_formal(registered,{"fix":proof,"parent":proof}))
+        from project_caller_qualification import previous_bounds
+        first = {"unwind": 32, "maxArrayLength": 96}
+        retry = {"schema": "project-caller-target/v2", "previousBounds": first,
+                 "bounds": {**first, "unwind": 96}, "reason": "Fully unwind the original initializer."}
+        self.assertEqual(previous_bounds({"schema": "project-caller-target/v1", "bounds": first}), first)
+        self.assertEqual(previous_bounds(retry), first)
+        for update in ({"bounds": {**first, "unwind": 16}}, {"bounds": {**first, "maxArrayLength": 64}},
+                       {"previousBounds": {"unwind": True, "maxArrayLength": 96}}, {"reason": ""}):
+            with self.subTest(bound_change=update), self.assertRaises(project_pr.Problem):
+                previous_bounds({**retry, **update})
         side = {"kind": "finite original JVM", "conclusion": "matched", "receipt": "observations.json"}
         finite = {"id": "q", "role": "Intent", "domain": "one named caller input", "statement": "returns one",
                   "basis": "the public contract", "falsifier": "returns a different value", "subjectId": "runtime",

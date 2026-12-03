@@ -15,7 +15,8 @@
         "case": "pr-commons-codec-455-7d07005e9923",
         "labels": {
           "capability": [
-            "public:jvm"
+            "jvmcontract:prove",
+            "target:replay"
           ]
         },
         "requires": [
@@ -38,15 +39,15 @@
         },
         "steps": [
           {
-            "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 51dc62e750c253f818ca73bd5147ab2319c244f4b355c263dc6f2aa45d213f4b",
-            "phase": "other"
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 9fc521a6f71960d5a5e34298c01a19f4e7d67feea3cff41ca0d1795477a5903c",
+            "phase": "proof"
           }
         ],
         "outputs": [
           "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs"
         ],
-        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
       }
     }
   ]

@@ -15,6 +15,22 @@ def checked(value, reason):
         raise Problem("caller target: " + reason)
 
 
+def previous_bounds(anchor):
+    """A registered retry may increase loop unwinding while keeping the input domain and array bound."""
+    current = anchor["bounds"]
+    if anchor["schema"] == "project-caller-target/v1":
+        return current
+    checked(anchor["schema"] == "project-caller-target/v2", "unknown target registration")
+    prior = anchor.get("previousBounds", {})
+    keys = {"unwind", "maxArrayLength"}
+    checked(isinstance(prior, dict) and isinstance(current, dict) and set(prior) == set(current) == keys
+            and all(type(n) is int and n > 0 for b in (prior, current) for n in b.values())
+            and current["maxArrayLength"] == prior["maxArrayLength"] and current["unwind"] >= prior["unwind"]
+            and isinstance(anchor.get("reason"), str) and anchor["reason"].strip(),
+            "register the prior bounds and the reason for retaining or increasing only the unwind limit")
+    return prior
+
+
 def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous, *, output=None):
     """The caller is the fixture's original artifact. Its dependency is the actual upstream JAR."""
     side, claim_id, job = row["side"], row["claim"], raw["job"]
@@ -27,7 +43,8 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
     checked(digest(anchor_bytes) == raw["qualificationSha256"] and job_setup.shown(
         attempt["sourceCommit"], anchor_path.relative_to(root).as_posix()) == anchor_bytes, "target registration differs from the job source")
     anchor = load(anchor_path)
-    checked(anchor["schema"] == "project-caller-target/v1" and anchor["url"] == plan["url"]
+    prior_bounds = previous_bounds(anchor)
+    checked(anchor["url"] == plan["url"]
             and anchor["revisions"] == plan["revisions"] == handoff["revisions"] and anchor["claim"] == claim_id
             and anchor["planSha256"] == raw["planSha256"] and anchor["handoffSha256"] == raw["handoffSha256"]
             and all(anchor[k] == registered[k] for k in ("domain", "control", "falsifier")), "comparison or registered scope differs")
@@ -68,8 +85,8 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
             and claim["assume"] == formal["assume"] and claim["bounds"] == anchor["bounds"], "property or bounds changed")
     # The original direct checker did not write a target receipt. Preserve its actual options as the cross-check.
     argv = raw_native["argv"]
-    for flag, expected in (("--engine", "native"), ("--gaps", "strict"), ("--unwind", str(claim["bounds"]["unwind"])),
-                           ("--max-array-length", str(claim["bounds"]["maxArrayLength"])), ("--assume", formal["assume"]),
+    for flag, expected in (("--engine", "native"), ("--gaps", "strict"), ("--unwind", str(prior_bounds["unwind"])),
+                           ("--max-array-length", str(prior_bounds["maxArrayLength"])), ("--assume", formal["assume"]),
                            ("--assert", formal["assert"])):
         checked(argv.count(flag) == 1 and argv[argv.index(flag) + 1] == expected, "prior invocation differs at " + flag)
     checked(receipt["format"] == 2 and receipt["conclusion"]["claim"] == receipt["claim"]["id"]
@@ -132,15 +149,35 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
             "independent original-JVM control differs")
     conclusion = receipt["conclusion"]
     status = "unresolved"
+    replay = receipt["evidence"].get("replay") or {}
+    witnesses = receipt["evidence"].get("counterexamples") or []
     if conclusion["status"] == "established" and conclusion["vacuous"] is False:
         status = "established"
-    elif conclusion["status"] == "refuted" and (receipt["evidence"].get("replay") or {}).get("reproduced") is True:
+    elif conclusion["status"] == "refuted" and replay.get("reproduced") is True:
         status = "refuted"
     qualified = {"status": status, "receipt": path.relative_to(directory).as_posix(), "job": job,
                  "checkedEntry": verifier["checkedEntry"], "engine": verifier["engine"], "bounds": claim["bounds"],
                  "assume": claim["assume"], "assert": claim["assert"], "upstreamCommit": plan["revisions"][side],
                  "upstreamJars": deps, "callerSha256": row["callerSha256"], "jdk": verifier["jdkRelease"]["JAVA_RUNTIME_VERSION"],
                  "control": registered["control"], "observations": len(reads), "jvmClassOrigins": expected_origins}
+    if anchor["schema"] == "project-caller-target/v2":
+        checked(all(type(r.get("predicate")) is bool and r["predicate"] == old["value"]
+                    for r, old in zip(reads, raw_native["jvmReadbacks"], strict=True)),
+                "the target JVM predicates differ from the original JVM readbacks")
+        qualified.update(previousBounds=prior_bounds, previousReceipt=native["path"], reason=anchor["reason"])
+        if status == "refuted":
+            # An interpreter-only replay counts here only if the independent original JVM
+            # actually returned false for that same concrete argument.
+            inputs = [(w.get("witness") or {}).get("inputs", []) for w in witnesses]
+            physical = {r["input"] for r in reads if type(r["input"]) is int and r["predicate"] is False}
+            same_input = bool(inputs) and all(len(args) == 1 and args[0].get("type") == "int"
+                and type(args[0].get("value")) is int and args[0]["value"] in physical for args in inputs)
+            if not witnesses or (replay.get("by") != "jvm" and not same_input):
+                status = qualified["status"] = "unresolved"
+                qualified["firstOperation"] = "replay the strict counterexample on its original JVM"
+            else:
+                qualified["counterexamples"] = inputs
+                qualified["witnessReplay"] = "checker JVM replay" if replay.get("by") == "jvm" else "independent original JVM control"
     if status == "unresolved":
-        qualified["firstOperation"] = receipt["evidence"].get("problem") or conclusion["label"] or "qualify the checker outcome"
+        qualified.setdefault("firstOperation", receipt["evidence"].get("problem") or conclusion["label"] or "qualify the checker outcome")
     return {**previous, "formalConclusion": "open" if status == "unresolved" else status, "targetQualification": qualified}

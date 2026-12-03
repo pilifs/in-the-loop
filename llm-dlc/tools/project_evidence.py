@@ -397,6 +397,8 @@ def work_key(root, directory):
     if not asset.is_relative_to(root):
         raise project_pr.Problem("project assets must be inside this checkout")
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
+    if (directory / "caller-target.json").is_file():
+        inputs.append(directory / "caller-target.json")
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
     if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
         inputs += [root / "examples/tools/targets" / name for name in ("public_comparison.py", "java/UpgradeObservation.java")]
@@ -444,5 +446,10 @@ def job_manifest(root, pair):
             "steps": [{"name": "Check registered project claims", "run": command, "phase": "proof" if formal else "other"}],
             "outputs": [str(directory / "runs")],
             "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."}
+    registration = root / directory / "caller-target.json"
+    if native and checker and registration.is_file() and load(registration).get("schema") == "project-caller-target/v2":
+        spec["labels"]["capability"] = ["jvmcontract:prove", "target:replay"]
+        spec["steps"][0].update(name="Qualify the registered caller target on both original deployments", phase="proof")
+        spec["expected"] = "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
     return {"schema": "itl-job-batch/v1", "batch": pair["entry"] + "-proof", "created": pair["submittedAt"],
             "title": spec["title"], "template": {}, "rows": [{"row": "review", "override": spec}]}

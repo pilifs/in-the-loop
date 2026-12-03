@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+  "title": "Qualify the short-input Codec predicate with its complete initializer",
+  "description": "Check the original public caller for every zero-, one- and two-byte input at both exact Codec revisions. Unwind the 65-iteration initializer at 96, retain its earlier stop at 32, and observe literal encodings and unchanged lenient and three-byte controls on the pinned JDK.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "target:replay"
+    ]
+  },
+  "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls.",
+  "case": "pr-commons-codec-455-7d07005e9923",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-refinements",
+    "row": "commons-codec-455",
+    "work": "c6ceb7328d1642d858974c8c4ecd46c66355021153f9224a28df3cee7e6be3c6"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:52:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "4G",
+    "memoryLimit": "6G",
+    "duration": "4m",
+    "timeout": "16m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify the registered caller target on both original deployments",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 9fc521a6f71960d5a5e34298c01a19f4e7d67feea3cff41ca0d1795477a5903c",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs"
+  ],
+  "supersedes": "20261203-125200-verification-intake-commons-codec-455-79c68804"
+}

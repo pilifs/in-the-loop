@@ -40,6 +40,8 @@ The setup handover checks the input lock, offline receipts and original artifact
 
 The watcher admits resolution jobs on the consumer revision that contains the verified operation. Its scripts therefore travel with the request. A prepared verification step receives the runner-selected checker binary read-only. The repository door uses the configured upstreams for mutable module version indexes and propagates its init script into an older Gradle build's nested build logic. [Setup as a tool](jobs/README.md#setup-as-a-tool)
 
+A public caller can return to the standard target route with a larger loop unwind limit. The registration records the earlier checker receipts, both limits and the reason for the retry. The publisher checks the original caller and JAR bytes, array bound, predicate and JVM controls before assigning either revision a strict verdict. [Caller target qualification](llm-dlc/tools/project_caller_qualification.py)
+
 ## How a change is proven
 
 ### 1. Register an observable claim

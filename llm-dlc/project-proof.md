@@ -40,6 +40,8 @@ For a cohort submitted in one verification manifest, the plan can name its `veri
 
 Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)
 
+For a public caller whose first strict attempt reached its loop limit or summarized an initializer, a `project-caller-target/v2` registration in `caller-target.json` records `previousBounds`, the target `bounds` and a `reason`. The standard project job can rerun the caller target with a larger unwind limit. Publication checks that the original JARs, caller bytecode, precondition, assertion, array bound and independent JVM predicates still match the original attempt. The resulting review links both receipts.
+
 ## Classify and reassess a pinned change
 
 New submissions record the complete tree difference in `routing.json`. Each subject identifies the consumer, evidence method, smallest required input and both sides' Git blobs. Documentation and changes confined to repository tests can complete at intake with zero behavioral claims. The source handoff reopens both pinned trees before publication. Missing trees or ambiguous packaging leave an explicit prerequisite. A Java conformance audit is a separate assessment.

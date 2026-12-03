@@ -9,7 +9,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, pinned_runtime, target_side, verify_public_runtime, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, pinned_runtime, target_side, verify_public_runtime, within, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -197,6 +197,12 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 runtime["sha256"][item] = expected
                 bound[name][side].append({"file": item, "sha256": expected})
     verify_public_runtime(registered, runtime, changes)
+    registration = out.parent.parent / "caller-target.json"
+    formal = plan["route"].get("formalAttempt")
+    if formal and registration.exists() and load(registration).get("schema") == "project-caller-target/v2":
+        if formal["claim"] not in result.get("roleAdmission", {}).get("blocked", {}):
+            run_caller_targets(registration, formal["claim"], asset, jdk, cache, bound["pins"], out, work, result)
+            return
     write(case / "runtime.json", runtime)
     os.environ.update(PUBLIC_COMPARISON_CACHE=str(cache), PUBLIC_COMPARISON_JDK=str(jdk))
     if plan["route"].get("discovery"):
@@ -268,6 +274,49 @@ def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result):
                    or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
         result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
                                "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})
+
+
+def run_caller_targets(registration, claim, asset, jdk, cache, pins, out, work, result):
+    """Run the registered caller as a standard target, using the original dependency bytes on each side."""
+    request = load(registration)
+    if (request["claim"] != claim or set(request["tasks"]) != {"parent", "fix"}
+            or any(request[k] != result[k] for k in ("url", "revisions", "planSha256", "handoffSha256"))):
+        raise Problem("the caller target belongs to another registration")
+    for name, sha in request["targetInputs"].items():
+        if digest(within(asset, name).read_bytes()) != sha:
+            raise Problem("the registered caller target input changed: " + name)
+    os.environ.update(JAVA_HOME=str(jdk), TARGETS_JDK_HOME=str(jdk), TARGETS_CACHE=str(work / "target-cache"),
+                      PATH=str(jdk / "bin") + os.pathsep + os.environ["PATH"])
+    runtime_maven.CACHE = work / "target-cache"
+    library_cache = runtime_maven.Cache()
+    target = load(asset / "target.json")
+    example = {"id": load(registration.with_name("comparison.json"))["entry"]}
+    result["qualificationSha256"] = digest(registration.read_bytes())
+    for side, name in request["tasks"].items():
+        previous = request["previousReceipts"][side]
+        if (digest(within(registration.parent, previous["path"]).read_bytes()) != previous["sha256"]
+                or pins[side] != previous["classpath"]):
+            raise Problem(f"the {side} native receipt or its ordered original JARs changed")
+        for item in pins[side]:
+            library_cache.store(cache / item["file"], item["sha256"])
+        receipt = route.run(asset, example, target, name, work / "target", checker_seconds=request["seconds"])
+        saved = out / "receipts" / name
+        if isinstance(receipt, interfaces.Unsupported):
+            events = asset / "receipts" / name / "executions"
+            if events.is_dir():
+                shutil.copytree(events, saved / "executions")
+            raise Problem(f"{side} caller target: {receipt.describe()}")
+        execution = receipt.attempt
+        shutil.copytree(asset / "receipts" / name / "executions" / execution, saved / "executions" / execution)
+        shutil.copytree((asset / receipt.path).parent, saved / execution)
+        caller = work / "target" / execution / "prepare" / side / (side + ".jar")
+        with zipfile.ZipFile(caller) as jar:
+            classes = {n: digest(jar.read(n)) for n in jar.namelist() if n.endswith(".class")}
+        if classes != previous["callerClasses"]:
+            raise Problem(f"the {side} target compiled different caller bytecode")
+        result["rows"].append({"claim": claim, "side": side, "task": name, "kind": "caller-target",
+                               "execution": execution, "receipt": f"receipts/{name}/{execution}/result.json",
+                               "callerSha256": digest(caller.read_bytes()), "callerClasses": classes})
 
 
 def main(directory):
