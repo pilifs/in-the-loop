@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203813-resolve-becfb5c97e41-measure-receipt-rel",
+  "title": "Resolve readiness becfb5c97e41: Measure receipt, relocation and class-member inputs in an isolated Gradle cache fixture",
+  "description": "Makes the operation in verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a"
+    ],
+    "paths": [
+      "verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "gradle-39630",
+  "submitted": {
+    "at": "2026-12-03T20:38:13+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json --receipt verification/readiness/receipts/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

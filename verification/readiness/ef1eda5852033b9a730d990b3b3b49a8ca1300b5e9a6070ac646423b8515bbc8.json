@@ -1,0 +1,90 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "GJC10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "Prepare an independent Apache Avro writer, schema fingerprints and control payloads",
+  "consumer": "jackson-dataformats-binary-905",
+  "describes": {
+    "batch": "guided-java-pr-calibration-10",
+    "case": "jackson-dataformats-binary-905",
+    "project": "https://github.com/FasterXML/jackson-dataformats-binary.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+    "revisions": {
+      "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+    },
+    "task": "independent-avro-writer",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "guided-java-pr-calibration-10",
+    "scope": "Apache Avro producer only",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/Produce.java": "bdd66b1dec3bf63c694c5f064785a12bdae01c7f7e2eb68ba73c18bca68cce9d",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py": "6b4b952c61301a609df6ca53a0da616d03ed7cd4745a8913967a34155a25ad51",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/pom.xml": "b0f819021afe94404f813eb75541afd3bd37cafb9c40d974dac26acc863d20bc"
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "entries": [
+      "revision:jackson-dataformats-binary@bf62063ba958ab87da720d80b207988b9d054572",
+      "revision:jackson-dataformats-binary@fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "produce",
+        "run": "python3 verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 1200,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "producer.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "12m"
+  },
+  "requestedBy": {
+    "missing": "Both original Jackson deployments are withheld. Prepare the independently produced schema, wire payloads, alias readback and unframed control.",
+    "askedBy": "guided calibration caller author"
+  }
+}

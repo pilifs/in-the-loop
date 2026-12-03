@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203813-resolve-ef1eda585203-prepare-an-independ",
+  "title": "Resolve readiness ef1eda585203: Prepare an independent Apache Avro writer, schema fingerprints and control payloads",
+  "description": "Makes the operation in verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d"
+    ],
+    "paths": [
+      "verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-dataformats-binary-905",
+  "submitted": {
+    "at": "2026-12-03T20:38:13+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json --receipt verification/readiness/receipts/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
