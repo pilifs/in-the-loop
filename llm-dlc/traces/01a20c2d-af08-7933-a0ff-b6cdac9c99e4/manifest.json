@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T02:08:10.509Z",
-  "duration_seconds": 763040,
+  "ended": "2026-12-03T02:27:54.590Z",
+  "duration_seconds": 764224,
   "stats": {
-    "turns": 66,
-    "api_calls": 10871,
-    "tool_calls": 26233,
-    "tool_errors": 538,
-    "compactions": 46,
+    "turns": 67,
+    "api_calls": 10939,
+    "tool_calls": 26399,
+    "tool_errors": 540,
+    "compactions": 47,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14862570,
-      "output_tokens": 6402947,
-      "cache_read_input_tokens": 3005501568,
+      "input_tokens": 15064320,
+      "output_tokens": 6435183,
+      "cache_read_input_tokens": 3016153984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 14111,
-    "exec": 10399,
-    "apply_patch": 1412,
-    "wait": 145,
+    "Bash": 14204,
+    "exec": 10462,
+    "apply_patch": 1419,
+    "wait": 148,
     "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
@@ -582,6 +582,8 @@
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/evidence-notes.md",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/public/caller/PublicCaller.java",
     "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public/caller/PublicCaller.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/BootstrapControl.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/caller/PublicCaller.java",
@@ -1551,24 +1553,38 @@
     {
       "index": 46,
       "started": "2026-12-03T01:59:08.993Z",
-      "ended": "2026-12-03T02:08:10.509Z",
+      "ended": "2026-12-03T02:12:00.157Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 75073,
-        "output_tokens": 12284,
-        "cache_read_input_tokens": 3212032,
+        "input_tokens": 76391,
+        "output_tokens": 16922,
+        "cache_read_input_tokens": 4027136,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100352
+      "peak_context_tokens": 103813
+    },
+    {
+      "index": 47,
+      "started": "2026-12-03T02:12:00.164Z",
+      "ended": "2026-12-03T02:27:54.590Z",
+      "turns": 1,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 200432,
+        "output_tokens": 27598,
+        "cache_read_input_tokens": 9837312,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 236571
     }
   ],
   "log": {
-    "sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0",
-    "bytes": 178095251,
-    "lines": 85379,
-    "gzip_bytes": 32564111,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0.jsonl.gz"
+    "sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261",
+    "bytes": 180452358,
+    "lines": 85888,
+    "gzip_bytes": 33107379,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6358,6 +6374,22 @@
       "summary": "Publish the bounded Kafka model and its JVM readbacks",
       "body": "TLC generated 140 states and exhausted 84 distinct states for the registered two-actor session protocol. Six invariants held, all thirteen required observations were reachable and all 28 independently predicted subgroup counts matched. Six ordinary partition snapshots on each original Kafka revision agreed with the model. The four Java questions about replacement, accounting during replacement, exceptional notification and generation-bound record ownership remain open.\n\nThe first attempt 20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296 stopped before TLC because its registration digest differed from the source. Keep its collector receipt alongside the successful 1.2-second job 20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f. The ten-position report now counts the Kafka model separately from the paired Guava cold-start proof and reports measured build and check time.\n\nAll 88 affected Python suites and the cost lint passed. The settled evaluator reproduced all six publication files byte-for-byte. Reopening both collectors verified 34 original outputs and the failed-attempt receipt. All 69 historical registrations and reviews matched the starting commit. Duplicate delivery counted one model, withholding the original snapshots kept correspondence open, and stale publication preserved the newer review.",
       "log_sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0"
+    },
+    {
+      "change_id": "lyvnlovolzpkpsuoxoxxmypvzkynklpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261"
+    },
+    {
+      "change_id": "upznyuzxtpklkmsuwrqyxlzslrywpqmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind public runtimes for the Lucene cursor audit (verification pending)",
+      "body": "Admission checks the registered runtime manifest and verifies each required artifact is on both launch paths. The worker and publisher check the actual order, providers, launch options and JDK, and permit a same-side rebuilt digest only through its original build attestation. Executable routes keep their required observation and checker roles even when a claim omits them.\n\nThe optional cursor-audit-1 generation was submitted through the default watcher. Its independent set oracle predicts 2,560 adjacent and 1,280 gapped two-call histories per revision, plus a sparse readback and fresh single-window control. Job 20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6 uses the original Lucene setup. The predecessor still completes from its Javadoc blobs alone.\n\nAll 78 affected test suites passed, along with the focused 27 project tests and tier lint. The caller compiled against both original core JARs. The runtime check accepted the corrected Tika detector and parser launches and rejected the earlier incomplete classpath against the repaired registration.",
+      "log_sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261"
     }
   ],
   "logs": {
@@ -7224,6 +7256,12 @@
       "lines": 72899,
       "gzip_bytes": 27548881,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/84e6eb12f1cb2ed79c0bfe841d7ede891f78bd1b1caae720bda8ca69d503c49b.jsonl.gz"
+    },
+    "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261": {
+      "bytes": 180452358,
+      "lines": 85888,
+      "gzip_bytes": 33107379,
+      "url": null
     },
     "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8": {
       "bytes": 141784206,

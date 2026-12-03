@@ -79,6 +79,8 @@ JDK tree digest and a map of original artifact names to SHA-256 per side. The do
 check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
 observation environment.
 
+For a public comparison, set `route.runtimeSha256` to the SHA-256 of the registered `public/runtime.json` bytes. Admission checks the pin before scheduling. The worker and publisher check the JDK, ordered classpaths, provider indices, launch options and dependency identities on both sides. A rebuilt project JAR needs an attestation from its registered setup digest to the executed digest on the same side. Every public caller requires its observation role, and every numbered target requires both the checker and observation roles, including when a claim lists fewer roles.
+
 For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
 The strict claim always requires its checker role. When only the JVM questions are eligible, the manifest requests
 a test job with Java and javac. The review links both withheld sides to the recorded admission decision.

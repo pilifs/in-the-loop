@@ -123,6 +123,44 @@ def target_side(target, side, revision):
     return choices[0]
 
 
+def pinned_runtime(root, plan):
+    """Read the exact public launch manifest named by this registration, if it pins one."""
+    route = plan.get("route", {})
+    if "runtimeSha256" not in route:
+        return None
+    if route.get("kind") != "public-comparison":
+        raise project_pr.Problem("a pinned public runtime needs a public-comparison route")
+    path = within(within(root, route["asset"]), "runtime.json")
+    if not path.is_file() or digest(raw := path.read_bytes()) != route["runtimeSha256"]:
+        raise project_pr.Problem("the public runtime manifest differs from the registered runtimeSha256")
+    return json.loads(raw)
+
+
+def verify_public_runtime(registered, executed, changes):
+    """Only an attested rebuild of the same side's registered archive can change a launch digest."""
+    if registered is None:
+        return
+    if executed.get("deployments") != registered["deployments"]:
+        raise project_pr.Problem("the executed classpath order, providers or launch options differ from the registered runtime")
+    hashes = registered["sha256"].copy()
+    updates = {}
+    rebuilt = {(c["side"], c["jar"]): c for c in changes}
+    for deployment in registered["deployments"].values():
+        for side, order in deployment["classpath"].items():
+            for name in order:
+                if name not in hashes:
+                    raise project_pr.Problem(f"the registered {side} runtime has no digest for {name}")
+                sha = hashes[name]
+                if change := rebuilt.get((side, Path(name).name)):
+                    if change["setupSha256"] != sha:
+                        raise project_pr.Problem(f"the rebuilt {side} artifact differs from the registered input {name}")
+                    sha = change["executedSha256"]
+                if updates.setdefault(name, sha) != sha:
+                    raise project_pr.Problem(f"the deployments bind different archive bytes to {name}")
+    if executed != {**registered, "sha256": {**hashes, **updates}}:
+        raise project_pr.Problem("the executed JDK, dependency or artifact identity differs from the registered runtime")
+
+
 def ordered_inputs(root, pair, plan, handoff):
     """The project agent's launch order, with setup's actual artifact identities in that order."""
     route = plan["route"]
@@ -148,7 +186,7 @@ def ordered_inputs(root, pair, plan, handoff):
             sides[side] = [{"file": r["path"], "role": r["role"], "sha256": r["sha256"]} for r in rows]
         launches["pins"] = sides
     elif (asset / "runtime.json").is_file():
-        runtime = load(asset / "runtime.json")
+        runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
         for name, deploy in runtime["deployments"].items():
             launches[name] = {}
             for side, order in deploy["classpath"].items():

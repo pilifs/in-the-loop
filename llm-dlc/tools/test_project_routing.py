@@ -34,6 +34,40 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_pinned_runtime_binds_both_classpaths_providers_and_artifacts(self):
+        import project_environment
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = root / "public/runtime.json"
+        cp = {s: [s + "/core.jar", "dep.jar"] for s in ("parent", "fix")}
+        pins = {"classpath": cp, "providers": {"example.Api": 0}}
+        runtime = {"jdkReleaseSha256": "jdk", "deployments": {"pins": pins},
+                   "sha256": {"parent/core.jar": "old", "fix/core.jar": "new", "dep.jar": "dependency"}}
+        project_evidence.write(path, runtime)
+        route = {"kind": "public-comparison", "asset": "public",
+                 "runtimeSha256": project_evidence.digest(path.read_bytes())}
+        plan = {"route": route, "claims": []}
+        registered = project_evidence.pinned_runtime(root, plan)
+        verify = project_evidence.verify_public_runtime
+        verify(registered, runtime, [])
+        for variant in ({**pins, "classpath": {**cp, "fix": cp["fix"][::-1]}},
+                        {**pins, "providers": {"example.Api": 1}},
+                        {**pins, "openModules": ["java.base/java.lang"]}):
+            with self.subTest(variant=variant), self.assertRaisesRegex(project_pr.Problem, "registered runtime"):
+                verify(registered, {**runtime, "deployments": {"pins": variant}}, [])
+        for variant in ({"jdkReleaseSha256": "other"}, {"sha256": {**runtime["sha256"], "dep.jar": "other"}}):
+            with self.subTest(variant=variant), self.assertRaisesRegex(project_pr.Problem, "identity differs"):
+                verify(registered, {**runtime, **variant}, [])
+        rebuilt = {**runtime, "sha256": {**runtime["sha256"], "fix/core.jar": "repacked"}}
+        attestation = {"side": "fix", "jar": "core.jar", "setupSha256": "new", "executedSha256": "repacked"}
+        verify(registered, rebuilt, [attestation])
+        for change in ([], [{**attestation, "side": "parent"}], [{**attestation, "setupSha256": "other"}]):
+            with self.subTest(change=change), self.assertRaises(project_pr.Problem):
+                verify(registered, rebuilt, change)
+        project_evidence.write(path, rebuilt)
+        with self.assertRaisesRegex(project_pr.Problem, "runtimeSha256"):
+            project_environment.admission(root, PAIR, plan, {})
+        self.assertIsNone(project_evidence.pinned_runtime(root, {"route": {"kind": "public-comparison"}}))
+
     def test_cold_lookup_binds_only_the_registered_absence_to_the_original_basis(self):
         from project_cold_qualification import lookup_basis
         prior = [{"kind": "precondition", "basis": "stated", "text": "links <= 8"}]
@@ -147,6 +181,15 @@ class Routes(unittest.TestCase):
         self.assertEqual(job()["workload"], "verification")
         self.assertIn("jvmcontract", job()["requires"])
         self.assertEqual(reopen({"rows": []})["blocked"], {})
+        for kind, wrong_role in (("numbered-target", "checker"), ("public-comparison", "observation")):
+            plan["route"] = {"kind": kind}
+            plan["environments"][wrong_role] = {**runtime, "version": "17.0.10+7"}
+            for claim in plan["claims"]:
+                claim["requiresRoles"] = []
+            gate = project_environment.admission(root, pair, plan, handoff)
+            self.assertEqual(gate["eligible"], [])
+            self.assertTrue(all(wrong_role in why for why in gate["blocked"].values()))
+            plan["environments"][wrong_role] = runtime
 
     def test_recorded_initializer_requires_the_same_original_bytes_and_one_engine_state(self):
         from project_startup_qualification import records_state
@@ -446,6 +489,13 @@ class Routes(unittest.TestCase):
         wrong = {**req,"artifacts":{side:{"jre.jar":side} for side in revisions}}
         with self.assertRaisesRegex(project_pr.Problem,"artifact or flavor"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":wrong}},deployment)
+        launch = {"deployments": {"pins": {"classpath": {s: [s + "/android.jar"] for s in revisions}}},
+                  "sha256": {s + "/android.jar": s for s in revisions}}
+        routed = {"environments": {"observation": req}}
+        self.assertIn("observation", project_environment.qualify(root, PAIR, routed, deployment, runtime=launch))
+        launch["deployments"]["pins"]["classpath"]["fix"] = ["fix/jre.jar"]
+        with self.assertRaisesRegex(project_pr.Problem, "pins fix classpath needs the registered android.jar"):
+            project_environment.qualify(root, PAIR, routed, deployment, runtime=launch)
         registered = {"formalRelation":"same-property","role":"preservation"}
         proof = {"receipt":"original-receipt","bounds":{"unwind":32},"assert":"result","assume":"valid",
                  "checkedEntry":"Caller#observe(I)Z","jdk":"17.0.10+7","status":"established"}

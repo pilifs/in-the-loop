@@ -9,7 +9,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, target_side, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, pinned_runtime, target_side, verify_public_runtime, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -125,6 +125,7 @@ def run_targets(plan, handoff, task, asset, out, work, result):
 
 def run_public(plan, handoff, task, asset, out, work, result):
     from targets import runtime_jdk
+    registered = pinned_runtime(ROOT, plan)
     manifests = {o["contents"].get("step") for o in task["outputs"] if "jars" in o["contents"]}
     kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
     if changes:
@@ -185,6 +186,7 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 shutil.copyfile(source, dest)
                 runtime["sha256"][item] = expected
                 bound[name][side].append({"file": item, "sha256": expected})
+    verify_public_runtime(registered, runtime, changes)
     write(case / "runtime.json", runtime)
     os.environ.update(PUBLIC_COMPARISON_CACHE=str(cache), PUBLIC_COMPARISON_JDK=str(jdk))
     if plan["route"].get("discovery"):

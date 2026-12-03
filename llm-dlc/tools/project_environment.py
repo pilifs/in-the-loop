@@ -2,12 +2,12 @@
 from pathlib import Path
 
 import project_pr
-from project_evidence import digest, load, original_jars, within
+from project_evidence import digest, load, original_jars, pinned_runtime, within
 
 ROLES = ("compile", "upstream-test", "observation", "checker")
 
 
-def qualify(root, pair, plan, handoff):
+def qualify(root, pair, plan, handoff, *, runtime=None):
     requirements = plan.get("environments", {})
     if not isinstance(requirements, dict) or set(requirements) - set(ROLES):
         raise project_pr.Problem("register compile, upstream-test, observation and checker environments separately")
@@ -51,6 +51,13 @@ def qualify(root, pair, plan, handoff):
                 available = {j["name"]:j["sha256"] for j in originals[side]}
                 if not expected or any(available.get(name) != sha for name,sha in expected.items()):
                     raise project_pr.Problem(f"{role}: the {side} artifact or flavor differs from the registered bytes")
+                if runtime is not None and role in ("observation", "checker"):
+                    for launch, deployment in runtime["deployments"].items():
+                        order = deployment["classpath"][side]
+                        for name, sha in expected.items():
+                            entries = [runtime["sha256"].get(p) for p in order if Path(p).name == name]
+                            if not entries or any(value != sha for value in entries):
+                                raise project_pr.Problem(f"{role}: {launch} {side} classpath needs the registered {name} artifact")
         answers[role] = {"requested": required, "resolved": {"version": actual, "vendor": release.get("IMPLEMENTOR"),
                          "treeSha256": selected["treeSha256"]}, "receiptKey": task["receiptKey"],
                          "jobReceiptSha256": task["jobReceiptSha256"], "revisions": handoff["revisions"]}
@@ -59,14 +66,16 @@ def qualify(root, pair, plan, handoff):
 
 def admission(root, pair, plan, handoff):
     """Withhold dependent questions and their consumers while independent claims remain runnable."""
+    runtime = pinned_runtime(root, plan)
     environments = plan.get("environments", {})
     prepared, stops = {}, {}
     for role, requirement in environments.items():
         try:
-            prepared.update(qualify(root, pair, {"environments":{role:requirement}}, handoff))
+            prepared.update(qualify(root, pair, {"environments":{role:requirement}}, handoff, runtime=runtime))
         except project_pr.Problem as exc:
             stops[role] = str(exc)
-    native = plan.get("route", {}).get("formalAttempt")
+    route = plan.get("route", {})
+    native = route.get("formalAttempt")
     if native and (native.get("claim") not in {q["id"] for q in plan["claims"]} or "checker" not in environments):
         raise project_pr.Problem("bind the strict attempt to a registered question and checker environment")
     allowed, blocked = [], {}
@@ -74,8 +83,13 @@ def admission(root, pair, plan, handoff):
         roles = q.get("requiresRoles", list(environments))
         if not isinstance(roles,list) or any(r not in environments for r in roles):
             raise project_pr.Problem(f"{q['id']}: register each required role before admission")
-        if native and q["id"] == native["claim"] and "checker" not in roles:
-            roles = [*roles, "checker"]
+        if route.get("kind") in ("public-comparison", "numbered-target"):
+            required = ["observation"]
+            if route["kind"] == "numbered-target" or (native and q["id"] == native["claim"]):
+                required.append("checker")
+            if any(r not in environments for r in required):
+                raise project_pr.Problem(f"{q['id']}: register the environments used by the executable route")
+            roles = list(dict.fromkeys([*roles, *required]))
         why = next((stops[r] for r in roles if r in stops),None)
         if why:
             blocked[q["id"]] = why
