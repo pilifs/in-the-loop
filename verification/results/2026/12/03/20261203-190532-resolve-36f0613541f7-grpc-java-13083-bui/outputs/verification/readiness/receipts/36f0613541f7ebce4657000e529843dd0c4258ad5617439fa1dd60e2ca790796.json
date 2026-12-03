@@ -1,0 +1,422 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "GJC10_VIEW"
+    },
+    "door": {
+      "tools": [
+        "gradle"
+      ]
+    },
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/",
+      "https://central.sonatype.com/repository/",
+      "https://repo.gradle.org/gradle/libs-releases/",
+      "https://storage.googleapis.com/r8-releases/raw/"
+    ],
+    "schema": "itl-readiness-operation/v1",
+    "title": "grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+    "consumer": "grpc-java-13083",
+    "describes": {
+      "batch": "guided-java-pr-calibration-10",
+      "case": "grpc-java-13083",
+      "project": "https://github.com/grpc/grpc-java.git",
+      "pullRequest": "https://github.com/grpc/grpc-java/pull/13083",
+      "revisions": {
+        "fix": "b73115867acdc501984e037440702a01498cffaa",
+        "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "guided-java-pr-calibration-10",
+      "template": "jobs/case_task.py",
+      "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+      "spec": {
+        "path": "verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json",
+        "sha256": "a4d8f988e1ceddf2150ce29f3eebef78371deeae6f86b75f0076c98fcf2b5ced"
+      },
+      "build": "gradle on JDK 21",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+      "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+      "gradleHome": "the step's own, kept between a resolution's rounds",
+      "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+      "profile": {
+        "repository": "grpc/grpc-java",
+        "settings": [
+          "project-names-grpc-folder",
+          "skip-codegen-and-android"
+        ]
+      }
+    },
+    "level": "tests-run",
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      }
+    ],
+    "pinned": [
+      {
+        "path": "downloads/gradle-8.14.5-bin.zip",
+        "url": "https://services.gradle.org/distributions/gradle-8.14.5-bin.zip",
+        "sha256": "6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+      "entries": [
+        "revision:grpc-java@a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+        "revision:grpc-java@b73115867acdc501984e037440702a01498cffaa",
+        "tool:gradle-8.14.5",
+        "tool:jdk-21.0.13-9-LTS"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 5400,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 1
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "artifacts-fix.json",
+        "archives": true
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-parent.json",
+        "archives": true
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "fetch",
+  "outcome": "unverifiable",
+  "why": "https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom is in the repository with no .sha1 beside it: nothing vouches for it",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/36f0613541f7ebce-d368fc0b",
+          "/home/filip/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 5.6
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 4.8
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/36f0613541f7ebce-deb04af1/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [
+        "com.android.tools:r8:8.1.44"
+      ],
+      "result": "failed",
+      "offlineSeconds": 10.6,
+      "askedNew": 1,
+      "door": {
+        "paths": 0,
+        "held": 0,
+        "staged": 0,
+        "notFound": 0
+      }
+    },
+    {
+      "n": 2,
+      "fetched": [],
+      "missing": [],
+      "result": null,
+      "offlineSeconds": null,
+      "askedNew": 0,
+      "forgot": [
+        {
+          "tool": "gradle",
+          "home": "gradle-home-grpc-java-13083-fix",
+          "cleared": [
+            "caches/modules-2/metadata-2.107"
+          ],
+          "bytes": 36994
+        },
+        {
+          "tool": "gradle",
+          "home": "gradle-home-grpc-java-13083-parent",
+          "cleared": [
+            "caches/modules-2/metadata-2.107"
+          ],
+          "bytes": 36994
+        }
+      ]
+    }
+  ],
+  "fetch": {
+    "files": 1,
+    "bytes": 138068841,
+    "seconds": 0.311,
+    "reused": 1,
+    "reusedBytes": 138068841,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [
+      {
+        "folder": "https://repo.gradle.org/gradle/",
+        "first": "https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+        "requests": 1
+      },
+      {
+        "folder": "https://storage.googleapis.com/r8-releases/",
+        "first": "https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+        "requests": 2
+      }
+    ],
+    "redirects": [
+      {
+        "from": "https://plugins.gradle.org/m2/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+        "to": "https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+        "code": 303
+      }
+    ]
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261203-190532-resolve-36f0613541f7-grpc-java-13083-bui",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-03T19:08:11+00:00",
+  "at": "2026-12-03T19:08:35+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "entries": [
+      "revision:grpc-java@a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+      "revision:grpc-java@b73115867acdc501984e037440702a01498cffaa",
+      "tool:gradle-8.14.5",
+      "tool:jdk-21.0.13-9-LTS"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 11.3,
+    "slot": {
+      "slot": 1,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 5.8
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 5.3
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/36f0613541f7ebce-d368fc0b",
+          "/home/filip/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/36f0613541f7ebce-deb04af1/consumer-fetch.log",
+    "door": {
+      "requests": 0,
+      "paths": 0,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "outside": []
+    },
+    "fetched": [
+      {
+        "path": "downloads/gradle-8.14.5-bin.zip",
+        "source": "https://services.gradle.org/distributions/gradle-8.14.5-bin.zip",
+        "bytes": 138068841,
+        "verifiedBy": "the operation's sha256",
+        "reused": true,
+        "seconds": 0.311,
+        "phase": "pinned"
+      }
+    ]
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 2
+  },
+  "resolution": {
+    "rounds": 2,
+    "fetchRuns": 1,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      1,
+      0
+    ],
+    "stopped": "withheld",
+    "why": "withheld at the fetch stage (unverifiable)"
+  },
+  "warnings": [
+    "this resolution fetched from https://repo.gradle.org/gradle/ (1 request(s), first https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom), https://storage.googleapis.com/r8-releases/ (2 request(s), first https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "disk": {
+    "peakBytes": 329490432,
+    "endBytes": 157941760,
+    "samples": 3,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 0
+  }
+}
