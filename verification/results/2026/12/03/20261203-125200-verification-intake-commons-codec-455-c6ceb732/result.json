@@ -1,0 +1,639 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+  "title": "Qualify the short-input Codec predicate with its complete initializer",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 47.5s, peak 747.5 MiB (estimated 4m00s, 4.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-125200-verification-intake-commons-codec-455-c6ceb732.json",
+    "sha256": "1435c029b8a9f80b330802824d45079557b55bb05134c0aa2e477603aa4c0e2e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+      "title": "Qualify the short-input Codec predicate with its complete initializer",
+      "description": "Check the original public caller for every zero-, one- and two-byte input at both exact Codec revisions. Unwind the 65-iteration initializer at 96, retain its earlier stop at 32, and observe literal encodings and unchanged lenient and three-byte controls on the pinned JDK.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ]
+      },
+      "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls.",
+      "case": "pr-commons-codec-455-7d07005e9923",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-refinements",
+        "row": "commons-codec-455",
+        "work": "c6ceb7328d1642d858974c8c4ecd46c66355021153f9224a28df3cee7e6be3c6"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:52:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "memoryLimit": "6G",
+        "duration": "4m",
+        "timeout": "16m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Qualify the registered caller target on both original deployments",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 9fc521a6f71960d5a5e34298c01a19f4e7d67feea3cff41ca0d1795477a5903c",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs"
+      ],
+      "supersedes": "20261203-125200-verification-intake-commons-codec-455-79c68804"
+    }
+  },
+  "sourceCommit": "ef973d4b35d859c2e2951b8327756f12fccb12fb",
+  "startedAt": "2026-12-03T14:13:00+00:00",
+  "finishedAt": "2026-12-03T14:13:59+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 519655,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 783847424,
+    "wallSeconds": 47.5,
+    "cpuSeconds": 58.1,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Qualify the registered caller target on both original deployments",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 9fc521a6f71960d5a5e34298c01a19f4e7d67feea3cff41ca0d1795477a5903c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 47.533,
+      "cpuSeconds": 58.068,
+      "cpuThrottledSeconds": 0.539,
+      "peakMemoryBytes": 783847424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-qualify-the-registered-caller.log",
+        "lines": 242,
+        "bytes": 19143,
+        "sha256": "5321652ff74e48f0caae5db33cfc8df234d7e2094f3d253d29b6ff614016f288",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/commons-codec-1.23.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/commons-codec-1.23.1-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/moditect --multi-release=9 /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/commons-codec-1.23.1-SNAPSHOT.jar",
+        "writing to /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/moditect/org.apache.commons.codec/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/moditect/generated-sources/org.apache.commons.codec/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-gt27g8mv/build/.build-commons-codec-455-parent-k_o_sf0d/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.180 s",
+        "[INFO] Finished at: 2026-12-03T14:13:54Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9",
+        "binding control on commons-codec-1.23.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/net/QuotedPrintableCodec.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/execution.json",
+      "change": "added",
+      "bytes": 4104,
+      "sha256": "f4d69a1812fa3e5d6422bbc23f9fd34b23ad372cd6d30fcd8e8e5bb71c8b39c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "ab6658f2e27fbf54a655a3957e2c0905d9a22eeacd4b74bcf75a5cb69a2f97d8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/plan.json",
+      "change": "added",
+      "bytes": 6474,
+      "sha256": "5abed0ce8c5813ea9d5b4819d0b79fc002e6f070dce1246f1bdd049871b1aa3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 1487,
+      "sha256": "b510ff008848ddd3bae46337bfffdcae6f8074c4f3ea23e82d125c23a6beb0dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/controls.json",
+      "change": "added",
+      "bytes": 5092,
+      "sha256": "80f363e4e635aaf635dab44e48e7e36d231416acbb874ba169cfaaff0e4ecbdb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/execution.json",
+      "change": "added",
+      "bytes": 18469,
+      "sha256": "ce4253b3ca616f17195559e542a06dc32c63fd8f245a351bbcbe6003b38b434c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/streams.json",
+      "change": "added",
+      "bytes": 1943,
+      "sha256": "0718838dd464f03b7dc090d445fefce3916d3395da34dfe5d673c3038d067893",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 286,
+      "sha256": "59bdb98220452db6015c3fbff638e066849fab8ee0d798b737262a8b4c9023eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.json",
+      "change": "added",
+      "bytes": 12798,
+      "sha256": "615078d69ee06a512786479e878b8a7302ac3b4408be59432bd09dcc5effafdd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5273,
+      "sha256": "874b83997c2c14eed53f29f55749448c49c97a908ed63c0517006b1b0e76587f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json",
+      "change": "added",
+      "bytes": 16084,
+      "sha256": "80cf20bf8cd7095315e2d795197eb10da8bbfe459175412d5e5b0e42f9914dd0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/executions/20261203T141356Z-c17b1a6b/attempt.json",
+      "change": "added",
+      "bytes": 9868,
+      "sha256": "44dd4fecc7bcd5be93228f20eb01192f86f91ea9a9c768fc05de8b53e86956d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/executions/20261203T141356Z-c17b1a6b/checker.json",
+      "change": "added",
+      "bytes": 6579,
+      "sha256": "e0bb06173e6bdc96adca5c2d224f1b2481b8b883a1302d539480c5f58f3918a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "5021804cb3e33798c8a5dfd41b0b9d6ee7ea8af6906b8b0620082baf66bd1415",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/plan.json",
+      "change": "added",
+      "bytes": 6515,
+      "sha256": "1c4c4f63d62e406b6285b5c7cf43e917f8f8571087f6e19616afb3aa93cafcad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 1470,
+      "sha256": "b83842178dd964d67806e5c3dcf3931d98d34672cecb57e347875b51e4c3545f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/controls.json",
+      "change": "added",
+      "bytes": 5102,
+      "sha256": "b803a4fd5a5a00b199debeb1443f898c7ee91eb7233cd9601209b372f139bdfa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/execution.json",
+      "change": "added",
+      "bytes": 21330,
+      "sha256": "e03a473c90afa694abe3ada0ca6726ab16ecf6ad6544cf451e9e275f46bf8013",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/streams.json",
+      "change": "added",
+      "bytes": 1967,
+      "sha256": "fbb32e2b859b10ba689ac68fe902fc3cfcbdf491e12930a98f64e4de0e5cb8ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 598,
+      "sha256": "3c175e6ddf7160d0824afc1939904538259bfbfd5763d4643607ad793259dee8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.json",
+      "change": "added",
+      "bytes": 13688,
+      "sha256": "48b3551152bfe7719ac415cec16578afc2b1085ab0fcb14c3325111a61c2c11d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6017,
+      "sha256": "ed51e021ec2e515a2dc65a36699fa8b244bf5a2b2109485e6d33cbfc452ba1a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json",
+      "change": "added",
+      "bytes": 17426,
+      "sha256": "c7f356b8af3342947d51dcdd193118c2ea45233758d5b80497f0d07f97ce9845",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/attempt.json",
+      "change": "added",
+      "bytes": 10067,
+      "sha256": "85cf7754e4ddaab46696491dea4b2181bfa8d1e9bf1fd6d09bd1e6906b4f9f37",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/checker.json",
+      "change": "added",
+      "bytes": 7376,
+      "sha256": "d3e7df85b155aafc322d1f7d695949de2adcb5683d1c8d89218f7153163cd6e2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/replay.json",
+      "change": "added",
+      "bytes": 1567,
+      "sha256": "712842e6b124b8510ddbdd0239e8d0d87b2848d272c9717f269fd67a70a7d48f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T14:14:50+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/execution.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/completion.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/plan.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/controls.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/execution.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/streams.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier-output.txt",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.stderr",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/verifier.stdout",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/executions/20261203T141356Z-c17b1a6b/attempt.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/executions/20261203T141356Z-c17b1a6b/checker.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/completion.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/plan.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/controls.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/execution.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/streams.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier-output.txt",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.stderr",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/records/verifier.stdout",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/attempt.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/checker.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/executions/20261203T141354Z-bbf41590/replay.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4db68526b56dc8b1ed28ea0aef6f2afdd8cdc5b0110328107aac276981c91153",
+    "disk": {
+      "resultBytes": 266240,
+      "retainedBytes": 27656192
+    }
+  },
+  "attempt": {
+    "id": "20261203-125200-verification-intake-commons-codec-455-c6ceb732.001.5d6813",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813/readiness/588d6661a380b17e",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813/readiness/588d6661a380b17e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813/readiness/588d6661a380b17e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813/readiness/588d6661a380b17e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "96503d9c9b48e0d009c0d7ef0bf9f90e8e8c3dcacff862320b98e0bd8a195b69",
+      "receiptAt": "2026-12-03T09:38:05+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-588d6661a380-commons-codec-455-b",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "859320935e06122ca11241ba0c33032d7b6610bc",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/859320935e06122ca11241ba0c33032d7b6610bc/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 10.8,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 30,
+        "unchanged": 5
+      },
+      "producer": "20261203-125200-verification-intake-commons-codec-455-c6ceb732.001.5d6813"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4860.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 47.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 58.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 47.5
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T141359Z-237383b5d685d7d8",
+      "outputs": "20261203T141359Z-257694a0f1453289",
+      "diff": "20261203T141359Z-275488770bf64f78"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 829167980544,
+    "peakBytes": 2859601920,
+    "endBytes": 2693754880,
+    "retainedBytes": 27623424,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

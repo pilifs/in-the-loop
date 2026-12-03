@@ -1,0 +1,228 @@
+{
+  "plan": {
+    "example": "pr-commons-codec-455-7d07005e9923",
+    "task": "short-strict-parent",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#conforms(I)Z",
+    "revisions": [
+      "parent"
+    ],
+    "claim": {
+      "task": "short-strict-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#conforms(I)Z",
+      "file": "claims/formal.json",
+      "sha256": "33c736af782a9f5c38b181e436d428d8eb8ea801f5ce0df6ea11c6449680a1ce",
+      "property": "formal",
+      "claimKind": "property",
+      "statement": "The strict checker establishes the same byte-sequence property from original method entry.",
+      "assume": "index >= 0 && index <= 65792",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 96,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 96,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "original-encodings",
+          "kind": "driver",
+          "path": "controls/EncodingControl.java",
+          "sha256": "e24392123940627a7f7f14f484280ef7b776f6e60399e82da5a09ef13f1c5345"
+        },
+        {
+          "id": "short-byte-oracle",
+          "kind": "oracle",
+          "path": "controls/encoding_oracle.py",
+          "sha256": "06b47c459bea917ccd775e6827f1d72d25e0234d81abf862889e6394b8a168e5"
+        }
+      ],
+      "key": "33cbf8aaf5c654f6"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "parent",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "codec-parent"
+        ],
+        "runtimeLibraries": [
+          "codec-parent"
+        ],
+        "libraries": {
+          "codec-parent": {
+            "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+            "repository": "https://github.com/apache/commons-codec",
+            "commit": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "maven",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "refuted",
+    "outputs": {
+      "receipts": "receipts/short-strict-parent"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-c6ceb732/001-5d6813/work/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public",
+    "network": true
+  },
+  "inputs": {
+    "example": "pr-commons-codec-455-7d07005e9923",
+    "task": "short-strict-parent",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#conforms(I)Z",
+    "revisions": [
+      "parent"
+    ],
+    "claim": {
+      "task": "short-strict-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#conforms(I)Z",
+      "file": "claims/formal.json",
+      "sha256": "33c736af782a9f5c38b181e436d428d8eb8ea801f5ce0df6ea11c6449680a1ce",
+      "property": "formal",
+      "claimKind": "property",
+      "statement": "The strict checker establishes the same byte-sequence property from original method entry.",
+      "assume": "index >= 0 && index <= 65792",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 96,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 96,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "original-encodings",
+          "kind": "driver",
+          "path": "controls/EncodingControl.java",
+          "sha256": "e24392123940627a7f7f14f484280ef7b776f6e60399e82da5a09ef13f1c5345"
+        },
+        {
+          "id": "short-byte-oracle",
+          "kind": "oracle",
+          "path": "controls/encoding_oracle.py",
+          "sha256": "06b47c459bea917ccd775e6827f1d72d25e0234d81abf862889e6394b8a168e5"
+        }
+      ],
+      "key": "33cbf8aaf5c654f6"
+    },
+    "artifacts": [
+      {
+        "revision": "parent",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "codec-parent"
+        ],
+        "runtimeLibraries": [
+          "codec-parent"
+        ],
+        "libraries": {
+          "codec-parent": {
+            "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+            "repository": "https://github.com/apache/commons-codec",
+            "commit": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "2ebec9987bc9ff1fd71e1edfc203e1e86b03c840972ce61cb2d09a660fe4d68a"
+}
