@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-103: a readiness receipt that lists a bundled jar's every entry is too large to commit
+
+- **Status**: open.
+- **Raised**: 2026-12-03 by the brief queue's watcher, landing the guided Java PR calibration's setup on vm-1: XTable #906's resolution `20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th` and its task `20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0`, both passed.
+- **Found**: the receipt `verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json` is 196,521,154 bytes. Almost all of it (176.6 MB) is `offline.outputs`: `artifacts-fix.json` and `artifacts-parent.json`, 88.3 MB each, because each of their seven archives is listed with every entry it holds, and the setup kept XTable's bundled `xtable-utilities` jar (about 1 GB a pin; judgment call J5, as the brief inspects that jar). jj refuses to snapshot a new file over 1 MiB, so the copy in the default checkout is left untracked (`Refused to snapshot some files`), and every jj command there warns about it; the machine's store holds the same bytes under `~/.cache/in-the-loop/readiness/receipts/`. The XTable task passed on the store's copy, so nothing ran wrong; what is missing is the committed receipt the setup record cites.
+- **Needs**: the receipt to name a large output's entries by count and digest (as it already does in `entries.count` and `entries.sha256`) and to leave the listing in the output file or the private archive, so that a receipt stays committable whatever the case keeps; with a test on a jar of many entries. Until then the watcher leaves the file untracked and does not raise jj's limit.
+- **Closes when**: XTable #906's resolution, run again, writes a receipt that commits.
+
 ### VF-102: a second pin job forgets the unlisted sources the first one fetched from
 
 - **Status**: open.
