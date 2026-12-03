@@ -528,6 +528,46 @@
       }
     },
     {
+      "row": "jackson-core-1619-exact-sources",
+      "override": {
+        "title": "jackson-core-1619: exact-sources on the prepared inputs",
+        "case": "jackson-core-1619",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "source-fix",
+            "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "source-parent",
+            "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "kafka-24440-landed-tests",
       "override": {
         "title": "kafka-24440: landed-tests on the prepared inputs",

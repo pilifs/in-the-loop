@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca",
+  "title": "jackson-core-1619: exact-sources on the prepared inputs",
+  "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "vf097-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-core-1619",
+  "batch": {
+    "id": "vf097-replays",
+    "row": "jackson-core-1619-exact-sources",
+    "work": "c85a27cac8bcc2338c990fc03108d121823a3ce7b219af885f34db3a9fa58a9c"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+    "at": "2026-12-03T00:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "source-fix",
+      "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "source-parent",
+      "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+    "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json"
+  ]
+}

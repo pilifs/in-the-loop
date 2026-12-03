@@ -1286,6 +1286,43 @@
               "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "exact-sources",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1800,
+          "title": "jackson-core-1619: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.1.5-SNAPSHOT has gone)",
+          "steps": [
+            {
+              "name": "source-fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "source-parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
+            "because": "the build's parent tools.jackson:jackson-base:3.1.5-SNAPSHOT is gone from every repository the request names"
+          }
         }
       ]
     },
