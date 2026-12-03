@@ -44,6 +44,8 @@ This runs after `verification-intake-fast-follow-10` and before `guided-java-pr-
 ## 5. The queue around the Proof Workflow
 
 - **Generation entries for reviews already published.** 44's `prove` calls left three entries (`pr-tika-3543-5accb438a674`, `pr-tika-3543-51f1643fc7a5`, `pr-lucene-16982-da3f03d2e39e`). Their reviews the run had already published (`review.json` state "reported"). When the queue reaches them, each would start a generation run that repeats that work. Make a `prove` from inside a run record the run as the entry's generator, or mark the entry reported when its review lands, so the queue never generates it again. If the rule settles the three existing entries, say so. If not, list them for the user: removing them is the user's.
+- **Reconcile work that 47 finishes before the watcher reaches it.** Its ten-URL submission is intentional. The same PR can also have several assessments on the same pins. Match a queued entry to a landed `review.json` in state `reported` by canonical PR URL, parent SHA, landed SHA and assessment key (including the original, with no key). Check the watcher's landed line before dispatch through either queue mode. A review present only in the run workspace is still awaiting landing. Preserve the batch positions, first attempts and receipts. A reported review may still contain open proof obligations.
+- At handoff, list the entries from 44 and 47 by name and assessment. Identify the landed report for each completed entry and the next step or blocker for each outstanding one. Check 47's JUnit #6307 original alongside its `documentation-1` source disposition, and its Caffeine `original-core-1`, Micronaut `processor-path-1` and Codec `strict-hex-1` reassessments against their own reports. The watcher can repeat this check for 49 at its scheduled hold. Leave manual removal and resumption to the user.
 - **A handover recorded into a conflict.** When 44's landing failed with a conflict, `brief_queue.py next` still recorded its handover commit into the conflicted merge (`osmnwwrl`). Make `next` refuse to record anything while the line has an unresolved conflict, and say so.
 
 ## 6. Long-continued sessions
@@ -59,6 +61,8 @@ Each item gets the cheapest test that fails on today's code (unit before tool; s
 - **Held work:** for a batch with a withheld job and a job naming a field its runner doesn't know, `wait --batch` returns at once with both reasons, and `unhang` recognizes a stuck batch wait. Item 19 is reproduced and fixed.
 - **Runner version:** a stand-in runner on an older line names the format mismatch and hands over after a landing.
 - **Queue:** a `prove` from a run's workspace leaves no generation entry for a review the run publishes. `next` refuses on a conflicted line.
+
+- **Queue reconciliation replay.** Start with an existing queued original and a named reassessment on the same PR and pins. Publish the original in a run workspace, then land it. Show that the watcher starts zero sessions for that original after landing, that the unfinished reassessment remains eligible, and that a second check makes no further change. Exercise the reverse case too, where only the named assessment has reported. Use a stand-in dispatcher with the queue free to start work for these checks. Repeat with the queue held and verify that reconciliation starts nothing and preserves the hold.
 
 Never run a real promotion, push or upload a real log in a test.
 
