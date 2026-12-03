@@ -1,0 +1,444 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca",
+  "title": "jackson-core-1619: exact-sources on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 20.5s, peak 244.0 MiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca.json",
+    "sha256": "8c028d678660a98acfc0f2ef5be120a7475e71b3673b518705656e2be3ca19e3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca",
+      "title": "jackson-core-1619: exact-sources on the prepared inputs",
+      "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "vf097-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "jackson-core-1619",
+      "batch": {
+        "id": "vf097-replays",
+        "row": "jackson-core-1619-exact-sources",
+        "work": "c85a27cac8bcc2338c990fc03108d121823a3ce7b219af885f34db3a9fa58a9c"
+      },
+      "submitted": {
+        "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+        "at": "2026-12-03T00:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "source-fix",
+          "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "source-parent",
+          "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+        "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "5750d8fe826802ecedb8cbd3fbbaa0b9300fc240",
+  "startedAt": "2026-12-03T07:58:18+00:00",
+  "finishedAt": "2026-12-03T07:58:53+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 255848448,
+    "wallSeconds": 20.5,
+    "cpuSeconds": 30.8,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "source-fix",
+      "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 10.234,
+      "cpuSeconds": 15.505,
+      "cpuThrottledSeconds": 2.277,
+      "peakMemoryBytes": 255848448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-source-fix.log",
+        "lines": 20,
+        "bytes": 2121,
+        "sha256": "059d7da9a441e63aad36950fef7bc00c9b3276ad52eeab92596ff04d46bddc26",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< itl.exact-sources:resolve >----------------------",
+        "[INFO] Building resolve 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ pom ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:copy-dependencies (default-cli) @ resolve ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  5.145 s",
+        "[INFO] Finished at: 2026-12-03T07:58:39Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "javac: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 17 -proc:none -g -parameters -nowarn -encoding UTF-8 -d /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/work/verification/setups/vf097-repla",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/work/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/.build-jackson-core-1619-source-fix-d87w24rb/tree/src/main/java/tools/jackson/core/json/Js",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "build-exit=0",
+        "136 source file(s), 1 generated; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "source-parent",
+      "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 10.313,
+      "cpuSeconds": 15.336,
+      "cpuThrottledSeconds": 2.584,
+      "peakMemoryBytes": 241393664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-source-parent.log",
+        "lines": 20,
+        "bytes": 2133,
+        "sha256": "c6feeb552b541a8746dc3f6668b26a35e9d41e9c47b581f2e76d3b2d74ddb0a5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< itl.exact-sources:resolve >----------------------",
+        "[INFO] Building resolve 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ pom ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:copy-dependencies (default-cli) @ resolve ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  4.960 s",
+        "[INFO] Finished at: 2026-12-03T07:58:49Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "javac: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 17 -proc:none -g -parameters -nowarn -encoding UTF-8 -d /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/work/verification/setups/vf097-repla",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/work/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/.build-jackson-core-1619-source-parent-5qioud5w/tree/src/main/java/tools/jackson/core/json",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "build-exit=0",
+        "136 source file(s), 1 generated; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+      "change": "added",
+      "bytes": 39936,
+      "sha256": "63892e4aa8560d570aae322c7997e049a9d8169ba4d56e4b3499fe99a5b80974",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json",
+      "change": "added",
+      "bytes": 39939,
+      "sha256": "3574c106a5e0debfa0eb84114f6852d524e83370f821163d3a086d3bf63a7257",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T08:00:13+00:00",
+    "applied": [
+      "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+      "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "95e96212010a51f1ca788ba5936e2023fbaf3b5c9ec6306153ca01e035163612"
+  },
+  "attempt": {
+    "id": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca.001.411439",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/readiness/cccf3b06a58ee860",
+      "env": "VF097_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/readiness/cccf3b06a58ee860/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/readiness/cccf3b06a58ee860/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca/001-411439/readiness/cccf3b06a58ee860/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "fac217ebf8de85a7e200941c3ff77cbc921012baeeddbe364ab0c7f154794d3d",
+      "receiptAt": "2026-12-03T07:58:07+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-075621-resolve-cccf3b06a58e-jackson-core-1619-t",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca.001.411439"
+    },
+    {
+      "path": "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca.001.411439"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 28698.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 20.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 30.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 20.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T075853Z-2753695e80c7a30e",
+      "outputs": "20261203T075853Z-301329ef18e01821",
+      "diff": "20261203T075853Z-320783efdbba3705"
+    }
+  }
+}
