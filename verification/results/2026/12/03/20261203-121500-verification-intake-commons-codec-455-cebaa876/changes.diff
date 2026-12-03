@@ -1,0 +1,729 @@
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/execution.json
+@@ -0,0 +1,161 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/commons-codec/pull/455",
++  "revisions": {
++    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
++    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
++  },
++  "job": "20261203-121500-verification-intake-commons-codec-455-cebaa876",
++  "planSha256": "a2e309a7070599d5001602e2a5916ffb7559615d27efb6e67e606d087bc5f6de",
++  "handoffSha256": "7926b8abfd3c73033f39db369e6aa1700258bab75a844845e3d6620f2b70bd22",
++  "rows": [
++    {
++      "claim": "uniform",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "tried=65793|matched=0|firstMismatch=0"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "null"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[97, 32]|[97, 98, 99]"
++      }
++    },
++    {
++      "claim": "uniform",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "tried=65793|matched=65793|firstMismatch=-1"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[]"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[97, 32]|[97, 98, 99]"
++      }
++    },
++    {
++      "claim": "formal",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
++      "receipt": "runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-parent.json"
++    },
++    {
++      "claim": "formal",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "receipt": "runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-fix.json"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "uniform",
++      "empty",
++      "control",
++      "formal"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
++            },
++            "fix": {
++              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
++        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
++        "revisions": {
++          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
++          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
++            },
++            "fix": {
++              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
++        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
++        "revisions": {
++          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
++          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/commons-codec-1.23.1-SNAPSHOT.jar",
++          "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/commons-codec-1.23.1-SNAPSHOT.jar",
++          "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-fix.json
+@@ -0,0 +1,237 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/87494ef431f3fa8c54f3e74afacc0eb7a7fedb7a/jvmcontract",
++    "prove",
++    "PublicCaller#conforms(int)",
++    "--classes",
++    "/tmp/project-proof-hgvd_ys_/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-hgvd_ys_/classpath/fix/commons-codec-1.23.1-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "index >= 0 && index <= 65792",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#conforms(int)",
++      "domain": "index: int",
++      "assume": "index >= 0 && index <= 65792",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "statement": "/tmp/jvmcontract-property-737-1796301307785536145-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#conforms(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "uri": null,
++          "line": 35
++        }
++      ],
++      "output": "✗ PublicCaller#conforms(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++      "work": "/tmp/jvmcontract-property-737-1796301307785536145-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 11.663993047,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 1115,
++          "merges": 582,
++          "solver_calls": 1692,
++          "solving_seconds": 9.662478124,
++          "gates_evaluated": 2389833,
++          "evaluating_seconds": 0.059540303,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 510119,
++          "clauses": 1109807,
++          "seconds": 11.577248356,
++          "loading_seconds": 0.001884736,
++          "decoding_seconds": 0.000334909,
++          "encoding_seconds": 0.948980206,
++          "witness_seconds": 0.0,
++          "loops": [
++            "org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38"
++          ]
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13",
++            "kind": "jdk-static-method",
++            "call": "java.lang.Character.toUpperCase(char)",
++            "sites": [
++              "org.apache.commons.codec.net.Utils.hexChar:62"
++            ],
++            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 11.577,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.002,
++              "lowering": 0.0,
++              "symbolic": 0.964,
++              "encoding": 0.949,
++              "solving": 9.662,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 510119,
++              "clauses": 1109807
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 11.68,
++          "setup": 0.002,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 11.577,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.101
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "index",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "index: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "index >= 0 && index <= 65792",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "10"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "62"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "25121"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "65792"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
++  },
++  "classpath": [
++    {
++      "file": "fix/commons-codec-1.23.1-SNAPSHOT.jar",
++      "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#conforms(int)\",\n    \"domain\": \"index: int\",\n    \"assume\": \"index >= 0 && index <= 65792\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-737-1796301307785536145-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#conforms(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 35\n      }\n    ],\n    \"output\": \"✗ PublicCaller#conforms(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13 (java.lang.Character.toUpperCase(char) at org.apache.commons.codec.net.Utils.hexChar:62). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-737-1796301307785536145-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 11.663993047,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 1115,\n        \"merges\": 582,\n        \"solver_calls\": 1692,\n        \"solving_seconds\": 9.662478124,\n        \"gates_evaluated\": 2389833,\n        \"evaluating_seconds\": 0.059540303,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 510119,\n        \"clauses\": 1109807,\n        \"seconds\": 11.577248356,\n        \"loading_seconds\": 0.001884736,\n        \"decoding_seconds\": 0.000334909,\n        \"encoding_seconds\": 0.948980206,\n        \"witness_seconds\": 0.0,\n        \"loops\": [\n          \"org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38\"\n        ]\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-static-method:java.lang.Character.toUpperCase(C)C@jdk-21.0.13\",\n          \"kind\": \"jdk-static-method\",\n          \"call\": \"java.lang.Character.toUpperCase(char)\",\n          \"sites\": [\n            \"org.apache.commons.codec.net.Utils.hexChar:62\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 11.577,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.002,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.964,\n            \"encoding\": 0.949,\n            \"solving\": 9.662,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 510119,\n            \"clauses\": 1109807\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 11.68,\n        \"setup\": 0.002,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 11.577,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.101\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"index\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"index: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"index >= 0 && index <= 65792\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-parent.json
+@@ -0,0 +1,225 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/87494ef431f3fa8c54f3e74afacc0eb7a7fedb7a/jvmcontract",
++    "prove",
++    "PublicCaller#conforms(int)",
++    "--classes",
++    "/tmp/project-proof-hgvd_ys_/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-hgvd_ys_/classpath/parent/commons-codec-1.23.1-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "index >= 0 && index <= 65792",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#conforms(int)",
++      "domain": "index: int",
++      "assume": "index >= 0 && index <= 65792",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
++      "statement": "/tmp/jvmcontract-property-646-1796301294441626988-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
++          "uri": null,
++          "line": 35
++        }
++      ],
++      "output": "✗ PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\n",
++      "work": "/tmp/jvmcontract-property-646-1796301294441626988-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 13.07903937,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 1124,
++          "merges": 591,
++          "solver_calls": 1649,
++          "solving_seconds": 11.317078493,
++          "gates_evaluated": 2375032,
++          "evaluating_seconds": 0.049182454,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 491410,
++          "clauses": 1028355,
++          "seconds": 12.994102909,
++          "loading_seconds": 0.001134881,
++          "decoding_seconds": 0.000169258,
++          "encoding_seconds": 0.867422302,
++          "witness_seconds": 0.0,
++          "loops": [
++            "org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38"
++          ]
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 12.994,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.808,
++              "encoding": 0.867,
++              "solving": 11.317,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 491410,
++              "clauses": 1028355
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 13.089,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 12.994,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.094
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "index",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "index: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "index >= 0 && index <= 65792",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": false
++    },
++    {
++      "args": [
++        "10"
++      ],
++      "value": false
++    },
++    {
++      "args": [
++        "62"
++      ],
++      "value": false
++    },
++    {
++      "args": [
++        "25121"
++      ],
++      "value": false
++    },
++    {
++      "args": [
++        "65792"
++      ],
++      "value": false
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
++  },
++  "classpath": [
++    {
++      "file": "parent/commons-codec-1.23.1-SNAPSHOT.jar",
++      "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#conforms(int)\",\n    \"domain\": \"index: int\",\n    \"assume\": \"index >= 0 && index <= 65792\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\",\n    \"statement\": \"/tmp/jvmcontract-property-646-1796301294441626988-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\",\n        \"uri\": null,\n        \"line\": 35\n      }\n    ],\n    \"output\": \"✗ PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\\n\",\n    \"work\": \"/tmp/jvmcontract-property-646-1796301294441626988-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 13.07903937,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 1124,\n        \"merges\": 591,\n        \"solver_calls\": 1649,\n        \"solving_seconds\": 11.317078493,\n        \"gates_evaluated\": 2375032,\n        \"evaluating_seconds\": 0.049182454,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 491410,\n        \"clauses\": 1028355,\n        \"seconds\": 12.994102909,\n        \"loading_seconds\": 0.001134881,\n        \"decoding_seconds\": 0.000169258,\n        \"encoding_seconds\": 0.867422302,\n        \"witness_seconds\": 0.0,\n        \"loops\": [\n          \"org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38\"\n        ]\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 12.994,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.808,\n            \"encoding\": 0.867,\n            \"solving\": 11.317,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 491410,\n            \"clauses\": 1028355\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 13.089,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 12.994,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.094\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"index\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"index: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"index >= 0 && index <= 65792\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/observations.json
+@@ -0,0 +1,67 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "288296b28fe8b70f55b4405272a1edca3c82b13a10a2528507e656e6b470448a",
++  "runtimeSha256": "bb5ff81b2efe2b1a01a2703a527e9633ae3b08566d807078875f2c7a27aebf0d",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "2ad3d2a24c0cffa5a60ac901203c9d81e268af7722857a6f2243d575893423e0"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "3a2c117197d6650454939393e135d4b84e8b365f219b21f60f0e630427ed9850",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "uniform",
++          "outcome": {
++            "return": "tried=65793|matched=0|firstMismatch=0"
++          },
++          "prediction": "refuted"
++        },
++        {
++          "side": "parent",
++          "id": "empty",
++          "outcome": {
++            "return": "null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "control",
++          "outcome": {
++            "return": "[97, 32]|[97, 98, 99]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "uniform",
++          "outcome": {
++            "return": "tried=65793|matched=65793|firstMismatch=-1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "empty",
++          "outcome": {
++            "return": "[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "control",
++          "outcome": {
++            "return": "[97, 32]|[97, 98, 99]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2",
++    "fix/commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/commons-codec-1.23.1-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/commons-codec-1.23.1-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.codec.net.QuotedPrintableCodec": 0
++      }
++    }
++  }
++}
