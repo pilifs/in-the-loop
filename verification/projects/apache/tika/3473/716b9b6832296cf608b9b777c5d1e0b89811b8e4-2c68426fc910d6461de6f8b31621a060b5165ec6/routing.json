@@ -1,0 +1,108 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/tika/pull/3473",
+  "revisions": {
+    "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
+    "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
+  },
+  "trees": {
+    "parent": "440c04c349daf6189e3be63b388219f2b24c5e59",
+    "fix": "46f7635822d856b6167c523482ea9620c72bed2b"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed document is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "CHANGES.txt",
+          "blob": "f8fdf8c16455ce1ee5c95680ad73459cd0f98dec",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "CHANGES.txt",
+          "blob": "b8a32f721b7d7f06b444d76dc7c4bd18a71bc21e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-0dc5bf881f19",
+      "subject": "shipped-resource",
+      "consumer": "consumers of the packaged resource",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "packaged resource and its reader",
+      "rationale": [
+        "The main source set packages this resource for application consumers."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+          "blob": "37be9a47b754c4ce5e0f49fa7c6de983e6e00b19",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+          "blob": "be233e391fdf2d4012f5c4b89d118e237bb8fc6a",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-resource mean for consumers of the packaged resource?"
+    },
+    {
+      "id": "subject-1618813c7f8b",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the tika-core:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "tika-core/src/test/java/org/apache/tika/mime/PythonShebangDetectionTest.java",
+          "blob": "4b279f8ec04c0a7a7339169c92ecbc8d98067d20",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "tika-core",
+            "type": "bundle",
+            "path": "tika-core/pom.xml",
+            "blob": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "focused",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -1,0 +1,183 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/gson/pull/3157",
+  "revisions": {
+    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f",
+    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0"
+  },
+  "routingSha256": "e78192db9c1782f01bdf366f16fd99cdefd5ea646e8631c216f8e236746b62cb",
+  "summary": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+  "claims": [
+    {
+      "id": "clear",
+      "role": "Preservation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Clear the nested middle [1,5) of an array containing 0 through 5.",
+      "statement": "All live views and the JSON backing retain the two endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "insert",
+      "role": "Preservation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Insert 7 through the cleared nested view of the same six elements.",
+      "statement": "The insertion occurs between 0 and 5 in the original JSON array.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Clear the nested empty range [1,1) and read all four views.",
+      "statement": "Clearing an empty range preserves every element.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "cost8",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 8, clear [1,7) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 6 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=6|range=0|remaining=[0, 7]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 7]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "cost32",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 32, clear [1,31) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 30 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=30|range=0|remaining=[0, 31]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 31]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "cost128",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 128, clear [1,127) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 126 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=126|range=0|remaining=[0, 127]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 127]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "general-cost",
+      "role": "General obligation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Arbitrary array sizes, JVMs and list histories.",
+      "statement": "Establish the asymptotic cost of all applicable removals.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result.",
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/public",
+    "runtimeSha256": "e52cf9ecc4d153d94aaa3fdac818a7a0b5f1bf7b54e94a323ae48e6ed18de9e2",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "gson-2.15.1-SNAPSHOT.jar": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
+        },
+        "fix": {
+          "gson-2.15.1-SNAPSHOT.jar": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "gson-3157"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-netty-17610-d3625d5e91c4-proof",
+  "created": "2026-12-03T11:46:03.276573+00:00",
+  "title": "Review https://github.com/netty/netty/pull/17610 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/netty/netty/pull/17610 on the pinned landed change",
+        "description": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-netty-17610-d3625d5e91c4",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c 05a73c481b95791370a23552d107fdd2333541e48afd7546bee885ce450ccdaf",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

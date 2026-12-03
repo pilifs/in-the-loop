@@ -1,0 +1,122 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4260",
+  "revisions": {
+    "fix": "c23805af3a14c5cadd95f71353c6b2c074260261",
+    "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2"
+  },
+  "routingSha256": "3bcee53ea6c1aa0e8f0113949021674be718c68ac9210e5709c95104f68b3586",
+  "summary": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+  "claims": [
+    {
+      "id": "versioned",
+      "role": "Intent",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "One direct StackLocator.getCallerClass(1) from a fixed Java 21 frame on each packaged API.",
+      "statement": "The versioned bytes and expected original caller frame are both selected.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        },
+        "fix": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "base",
+      "role": "Variation",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "Compile the fixed base caller with the setup-locked JDK 8 and invoke it on the original API JAR.",
+      "statement": "JDK 8 selects the base bytes and identifies the fixed base caller.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        },
+        "fix": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "layout",
+      "role": "Control",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "Read both original JAR manifests and the base and Java 9 members from their ZIP directories.",
+      "statement": "API variants have distinct bytes, both manifests select multi-release semantics, and five core class pairs exist.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        },
+        "fix": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "core-behavior",
+      "role": "General obligation",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "All callers using core Java 9 variants.",
+      "statement": "Core variants preserve caller-visible behavior.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "layout",
+      "blocker": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured.",
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/public",
+    "runtimeSha256": "72645bb945e8669c2c46c80b65fe129414216ca60a87763b7266b24bcfe53d6a",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "log4j-api-2.27.0-SNAPSHOT.jar": "f35a387d9dd77338b27bbf5a75e378e5bbe5c4fba92beaad81850d7a27c1e883",
+          "log4j-core-2.27.0-SNAPSHOT.jar": "8f5a43b237236ab0e764a461549bd6360553755f0c1d3f5e0d9ab1d6ff8b96c0"
+        },
+        "fix": {
+          "log4j-api-2.27.0-SNAPSHOT.jar": "1168467a991b228f4829adfd4cb57ef0f5a25d14b8d24797c0658c4e0d4b2e7a",
+          "log4j-core-2.27.0-SNAPSHOT.jar": "7ec94009b1a6faa1dbbe61f2069d1720a28208c04416081587d81b390d6ebbc0"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "logging-log4j2-4260"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

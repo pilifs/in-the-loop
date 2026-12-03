@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+  "title": "Review https://github.com/google/gson/pull/3157 on the pinned landed change",
+  "description": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-gson-3157-2aea7b47481c",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-evidence-1",
+    "row": "gson-3157",
+    "work": "56c78a9a4d3c25424d39fc20012860df9c5c3e010fd9145025cb660beae0059b"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:15:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "4G",
+    "memoryLimit": "6G",
+    "duration": "18m",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f bfee6e3e790036436aef405a81f55d2c163aae19f14f4f31ad12394dbe7e6ce0",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs"
+  ]
+}

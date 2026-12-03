@@ -1,0 +1,51 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/netty/netty/pull/17610",
+  "revisions": {
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3"
+  },
+  "entry": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+  "questions": [
+    {
+      "id": "ordinary",
+      "role": "Preservation",
+      "args": [
+        "ordinary"
+      ],
+      "history": "Submit one distant task on a new timer, read pending before stop, and take back the unprocessed handles.",
+      "prediction": "Exactly one queued handle is returned by identity and the task does not run.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        },
+        "fix": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "args": [
+        "empty"
+      ],
+      "history": "Start and stop an empty timer; count returned handles and callbacks.",
+      "prediction": "No handle or expiration is observed.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "unprocessed=0|fired=0"
+        },
+        "fix": {
+          "return": "unprocessed=0|fired=0"
+        }
+      }
+    }
+  ]
+}

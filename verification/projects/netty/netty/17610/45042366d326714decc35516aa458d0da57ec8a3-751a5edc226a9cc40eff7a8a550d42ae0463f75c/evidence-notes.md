@@ -1,0 +1,5 @@
+# Timer lifecycle evidence
+
+The original setup job ran the landed regression class on both revisions. All 15 landed tests passed. Transplanting the same test class to the parent produced two failures. In the overlap test, the parent returned normally where the test expected `IllegalStateException`. On the landed revision the test also checked the empty unprocessed set and the zero pending count. The parent's first assertion stopped its later readbacks. The other failure concerned a separate post-shutdown call and retains its own identity. [Collector readback](upstream-regression.json) · [First failed assertion](../../../../../results/2026/12/03/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/logs/3-transplant.log)
+
+The separately registered public caller checks ordinary submission and stop, the returned handle's identity and the empty-timer control. An all-schedules implementation invariant and the parent's missing post-assertion observations remain open. [Registration](plan.json)

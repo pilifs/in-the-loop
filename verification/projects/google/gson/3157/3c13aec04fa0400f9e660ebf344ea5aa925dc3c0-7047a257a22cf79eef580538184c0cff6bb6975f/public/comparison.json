@@ -1,0 +1,131 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/gson/pull/3157",
+  "revisions": {
+    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f",
+    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0"
+  },
+  "entry": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+  "questions": [
+    {
+      "id": "clear",
+      "role": "Preservation",
+      "args": [
+        "clear"
+      ],
+      "history": "Clear the nested middle [1,5) of an array containing 0 through 5.",
+      "prediction": "All live views and the JSON backing retain the two endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        }
+      }
+    },
+    {
+      "id": "insert",
+      "role": "Preservation",
+      "args": [
+        "insert"
+      ],
+      "history": "Insert 7 through the cleared nested view of the same six elements.",
+      "prediction": "The insertion occurs between 0 and 5 in the original JSON array.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "args": [
+        "empty"
+      ],
+      "history": "Clear the nested empty range [1,1) and read all four views.",
+      "prediction": "Clearing an empty range preserves every element.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        }
+      }
+    },
+    {
+      "id": "cost8",
+      "role": "Intent",
+      "args": [
+        "cost8"
+      ],
+      "history": "At size 8, clear [1,7) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "prediction": "One delegated range operation replaces 6 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=6|range=0|remaining=[0, 7]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 7]"
+        }
+      }
+    },
+    {
+      "id": "cost32",
+      "role": "Intent",
+      "args": [
+        "cost32"
+      ],
+      "history": "At size 32, clear [1,31) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "prediction": "One delegated range operation replaces 30 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=30|range=0|remaining=[0, 31]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 31]"
+        }
+      }
+    },
+    {
+      "id": "cost128",
+      "role": "Intent",
+      "args": [
+        "cost128"
+      ],
+      "history": "At size 128, clear [1,127) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "prediction": "One delegated range operation replaces 126 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=126|range=0|remaining=[0, 127]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 127]"
+        }
+      }
+    }
+  ]
+}

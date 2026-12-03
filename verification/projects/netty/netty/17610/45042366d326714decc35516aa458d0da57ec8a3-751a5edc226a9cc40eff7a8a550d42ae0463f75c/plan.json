@@ -1,0 +1,113 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/netty/netty/pull/17610",
+  "revisions": {
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3"
+  },
+  "routingSha256": "e49eb62fa2623de8d99f8a6678ce4993cf463476391494de4309fa783121fc11",
+  "summary": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+  "claims": [
+    {
+      "id": "ordinary",
+      "role": "Preservation",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Submit one distant task on a new timer, read pending before stop, and take back the unprocessed handles.",
+      "statement": "Exactly one queued handle is returned by identity and the task does not run.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        },
+        "fix": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Start and stop an empty timer; count returned handles and callbacks.",
+      "statement": "No handle or expiration is observed.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "unprocessed=0|fired=0"
+        },
+        "fix": {
+          "return": "unprocessed=0|fired=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "overlap",
+      "role": "Intent",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Submission interrupted by shutdown.",
+      "statement": "On the fixed implementation a rejected submission leaves no pending handle.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap.",
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "schedules",
+      "role": "General obligation",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "All supported thread histories.",
+      "statement": "Timer admission preserves lifecycle accounting across all schedules.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "No complete implementation schedule model has been registered.",
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/public",
+    "runtimeSha256": "ee07edc29bdf3cb4185ce0fe92f8621bfbe6be573c82c08c081c751abafc20f9",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "netty-common-4.2.19.Final-SNAPSHOT.jar": "48ef8ac7d76be9dd0616a688cf6d59c0e9648a23e42b633e1d6eaa8d94520fa6"
+        },
+        "fix": {
+          "netty-common-4.2.19.Final-SNAPSHOT.jar": "9fb0b7a1b9f4ec58643b79401ef0c736c06560e3cd937504fac87eb59a039db7"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "netty-17610"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

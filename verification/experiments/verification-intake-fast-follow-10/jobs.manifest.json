@@ -1,0 +1,415 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "verification-intake-fast-follow-10-evidence-1",
+  "created": "2026-12-03T12:15:00Z",
+  "title": "Verify nine executable comparisons from the ten-PR intake; JUnit documentation has its own source receipt.",
+  "template": {},
+  "rows": [
+    {
+      "row": "commons-codec-455",
+      "override": {
+        "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+        "description": "Strict quoted-printable output for every non-null array of at most two octets.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-codec-455-a0ba8fa70b89",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "4G",
+          "memoryLimit": "6G",
+          "duration": "18m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e d7258e8f496ccd9dd4fcd0f9e9419f5c3a907a4f28e8d90c83fedf888f29c77b",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "tika-3473",
+      "override": {
+        "title": "Review https://github.com/apache/tika/pull/3473 on the pinned landed change",
+        "description": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-tika-3473-d25f40fbe149",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "4G",
+          "memoryLimit": "6G",
+          "duration": "18m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6 7e4b08030594bd1e3786591817c6c0afebcf1b59a2fff938bcf5acceb6756ba6",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "spring-boot-52368",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/52368 on the pinned landed change",
+        "description": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-52368-b70dba0fcb3c",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "memoryLimit": "13G",
+          "duration": "30m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92 a6b1621864b281882ea0d9400005c2921e0671a848f142aa0ed55dd06387b630",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "micronaut-core-14581",
+      "override": {
+        "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+        "description": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-micronaut-core-14581-43bc1b9c2e6a",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "12G",
+          "memoryLimit": "16G",
+          "duration": "25m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057 4f834ed961c20462df8f416a733c49ebecedfd047226b49ee9b5f8887cb3bd0c",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "junit-framework-6322",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6322 on the pinned landed change",
+        "description": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-junit-framework-6322-a1b8e1f265ba",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "memoryLimit": "13G",
+          "duration": "30m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f ebe26acf5e1b6bcb60fd7d7224174258db0de4f148cccfc6ef0e2aaabd87bbcd",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "netty-17610",
+      "override": {
+        "title": "Review https://github.com/netty/netty/pull/17610 on the pinned landed change",
+        "description": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-netty-17610-d3625d5e91c4",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "4G",
+          "memoryLimit": "6G",
+          "duration": "18m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c 05a73c481b95791370a23552d107fdd2333541e48afd7546bee885ce450ccdaf",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "caffeine-2010",
+      "override": {
+        "title": "Review https://github.com/ben-manes/caffeine/pull/2010 on the pinned landed change",
+        "description": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-caffeine-2010-16dfa3c6ce6a",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "memoryLimit": "13G",
+          "duration": "30m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b 191d179acd9189986825a9734c246c15e461d1697da9470653cdfdbe9a8a112e",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "gson-3157",
+      "override": {
+        "title": "Review https://github.com/google/gson/pull/3157 on the pinned landed change",
+        "description": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-gson-3157-2aea7b47481c",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "4G",
+          "memoryLimit": "6G",
+          "duration": "18m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f bfee6e3e790036436aef405a81f55d2c163aae19f14f4f31ad12394dbe7e6ce0",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "logging-log4j2-4260",
+      "override": {
+        "title": "Review https://github.com/apache/logging-log4j2/pull/4260 on the pinned landed change",
+        "description": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-logging-log4j2-4260-5c3f90cc9ac1",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "5G",
+          "memoryLimit": "8G",
+          "duration": "18m",
+          "timeout": "50m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261 9abcc04b31981a0a214cf7da838c1e58a5326abe110f383bcadd8cfe827af16a",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

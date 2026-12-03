@@ -1,0 +1,162 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-codec/pull/455",
+  "revisions": {
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+  },
+  "routingSha256": "dba88ed78c0964a6c46b7dbda096ea3c089cc207d462f1472dd28de9fabf5d02",
+  "summary": "Strict quoted-printable output for every non-null array of at most two octets.",
+  "claims": [
+    {
+      "id": "uniform",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Enumerate the empty input, 256 one-byte inputs and 65,536 two-byte inputs exactly once on each original revision.",
+      "statement": "Every strict result agrees byte-for-byte with the independent encoder.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        },
+        "fix": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "empty",
+      "role": "Variation",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Pass an empty non-null byte array to the strict public method with the default printable set.",
+      "statement": "The empty witness returns null on the parent and an empty array on landed.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Encode a-space in lenient mode and abc in strict mode.",
+      "statement": "Lenient trailing space and the three-byte strict path preserve their literal ASCII bytes.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[97, 32]|[97, 98, 99]"
+        },
+        "fix": {
+          "return": "[97, 32]|[97, 98, 99]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "formal",
+      "role": "Formal obligation",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
+      "statement": "The strict checker establishes the same byte-sequence property from original method entry.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "control",
+      "blocker": "Qualify both original checker receipts against the independent full-domain JVM observations.",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/public",
+    "runtimeSha256": "bb5ff81b2efe2b1a01a2703a527e9633ae3b08566d807078875f2c7a27aebf0d",
+    "attestFreshBuild": true,
+    "formalAttempt": {
+      "claim": "formal",
+      "entry": "PublicCaller#conforms(int)",
+      "assume": "index >= 0 && index <= 65792",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "10"
+          ],
+          [
+            "62"
+          ],
+          [
+            "25121"
+          ],
+          [
+            "65792"
+          ]
+        ]
+      }
+    }
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+        },
+        "fix": {
+          "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+        },
+        "fix": {
+          "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "commons-codec-455"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

@@ -315,10 +315,12 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     directory = root / project_pr.folder(pair)
     plan_path = directory / "plan.json"
-    alternative = load(plan_path).get("sourceSetup") if not role_source and plan_path.is_file() else None
-    if not role_source and routing and plan_path.is_file() and not alternative:
+    declaration = load(plan_path) if not role_source and plan_path.is_file() else {}
+    alternative = declaration.get("sourceSetup")
+    observation = declaration.get("environments", {}).get("observation", {}) if routing else {}
+    if not role_source and routing and declaration and not alternative:
         import project_environment
-        environments = load(plan_path).get("environments",{})
+        environments = declaration.get("environments",{})
         need = environments.get("observation") or environments.get("checker",{})
         if need:
             alternative = project_environment.runtime_setup(root,pair,source,need)
@@ -334,9 +336,10 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         request, lock, case, folder = pinned_setup(root, pair, source, view)
     record = load(within(root, folder / "setup-record.json"))
     tools = {entry["id"]: entry for entry in lock["entries"] if entry["kind"] == "jdk"}
-    jdk = tools.get(jdk_id or "tool:" + case.get("jdk", ""))
+    selected_id = jdk_id or observation.get("jdkId") or "tool:" + case.get("jdk", "")
+    jdk = tools.get(selected_id)
     if not jdk:
-        raise project_pr.Problem("setup must pin the JDK used by this case")
+        raise project_pr.Problem(f"setup must pin the installed JDK used by this case: {selected_id}")
     jobs = {j["id"]: j for j in view["jobs"]}
     operations = {r["task"]: r["key"] for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
     ready = []
@@ -359,7 +362,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
-                      **({"lockedTools":row.get("lock", [])} if role_source else {})})
+                      **({"lockedTools":row.get("lock", [])} if role_source or observation.get("jdkId") else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
     prepared = {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
@@ -368,6 +371,8 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     if not role_source and routing and plan_path.is_file():
         plan = registered_plan(directory, pair)
         for role, need in plan.get("environments",{}).items():
+            if role in ("observation", "checker") and need.get("jdkId") == jdk["id"] and not need.get("setup"):
+                continue  # These roles use the actual launcher below, checked against the task's tool lock.
             if need.get("setup") or need.get("jdkId"):
                 if role not in ("compile","upstream-test"):
                     raise project_pr.Problem("the observation and checker must use the job's original deployment JDK")

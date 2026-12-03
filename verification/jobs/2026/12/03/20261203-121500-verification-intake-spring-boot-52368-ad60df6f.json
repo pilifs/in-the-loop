@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52368 on the pinned landed change",
+  "description": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-boot-52368-b70dba0fcb3c",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-evidence-1",
+    "row": "spring-boot-52368",
+    "work": "ad60df6ff006e6308e5d344d04bfa2f6ddac4f76514cd42ee950588d6778297d"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:15:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "memoryLimit": "13G",
+    "duration": "30m",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92 a6b1621864b281882ea0d9400005c2921e0671a848f142aa0ed55dd06387b630",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/runs"
+  ]
+}

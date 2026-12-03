@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-caffeine-2010-16dfa3c6ce6a-proof",
+  "created": "2026-12-03T11:46:52.291891+00:00",
+  "title": "Review https://github.com/ben-manes/caffeine/pull/2010 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/ben-manes/caffeine/pull/2010 on the pinned landed change",
+        "description": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-caffeine-2010-16dfa3c6ce6a",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b 191d179acd9189986825a9734c246c15e461d1697da9470653cdfdbe9a8a112e",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2010",
+  "revisions": {
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+  },
+  "trees": {
+    "parent": "d72d73e3091973210167b2a087dc381bcf7b1394",
+    "fix": "0e9c514396e18c8c8839ff2ec94fa21551f7f33a"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/CacheProxy.java",
+          "blob": "7c33a4115a3be1d80d8241fe7cf0643a6c176c96",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/CacheProxy.java",
+          "blob": "058aa18370df428694c131809d078fea53faba55",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/CacheProxyTest.java",
+          "blob": "edfeacbdd5fcfaf411de04ee436fb85e7b358d01",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/CacheProxyTest.java",
+          "blob": "cc75146fcd40dc849fff6747da4b2dff44687889",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/netty/netty/pull/17610",
+  "revisions": {
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+  },
+  "trees": {
+    "parent": "e236c3c6ac53a8923765ae700e99078700cacb19",
+    "fix": "843718abc393ca4d117802ec649ccce704fc4a64"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-9044406b01bc",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "common/src/main/java/io/netty/util/HashedWheelTimer.java",
+          "blob": "449bdbff63a503cd9b4b1f0985e3302070e4b170",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "netty-common",
+            "type": "jar",
+            "path": "common/pom.xml",
+            "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "common/src/main/java/io/netty/util/HashedWheelTimer.java",
+          "blob": "468001fd88a981aa7acb77dee192f5d21295e111",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "netty-common",
+            "type": "jar",
+            "path": "common/pom.xml",
+            "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-cd8c1790bd06",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "common/src/test/java/io/netty/util/HashedWheelTimerTest.java",
+          "blob": "dbd51d19d71b328f38be044443af170817f2c7ca",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "netty-common",
+            "type": "jar",
+            "path": "common/pom.xml",
+            "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "common/src/test/java/io/netty/util/HashedWheelTimerTest.java",
+          "blob": "8bd0c1a1949d41c2896f202412f68d5f4616fc27",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "netty-common",
+            "type": "jar",
+            "path": "common/pom.xml",
+            "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -149,9 +149,12 @@ def runtime_setup(root, pair, primary, requirement):
         if not candidates:
             continue
         candidate = candidates[0]
-        if not any(t["case"]==candidate["case"] and t["task"]==requirement["task"] for t in load(record).get("ready",[])):
+        task = next((t for t in load(record).get("ready", []) if
+                     t["case"] == candidate["case"] and t["task"] == requirement["task"]), None)
+        selected_id = requirement.get("jdkId") or "tool:" + candidate.get("jdk", "")
+        if not task or requirement.get("jdkId") and selected_id not in task.get("lock", []):
             continue
-        selected = next((t for t in load(lock_file)["entries"] if t["id"] == "tool:"+candidate.get("jdk","")), {})
+        selected = next((t for t in load(lock_file)["entries"] if t["id"] == selected_id and t["kind"] == "jdk"), {})
         release = selected.get("release", {})
         if (release.get("JAVA_RUNTIME_VERSION") == requirement["version"] and
                 requirement.get("vendor",release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR") and

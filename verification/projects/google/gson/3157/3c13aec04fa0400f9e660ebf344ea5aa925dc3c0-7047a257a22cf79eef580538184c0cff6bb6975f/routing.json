@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/gson/pull/3157",
+  "revisions": {
+    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+  },
+  "trees": {
+    "parent": "bb50de59b0c84e67f8b435b149ff09402e95d5ae",
+    "fix": "490956132bc4f017262a2969de71b7cf125e50da"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f300b85bc41f",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "gson/src/main/java/com/google/gson/internal/NonNullElementWrapperList.java",
+          "blob": "812d331945d616fdb5097e68a0d33ef2439dd961",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "gson",
+            "type": "jar",
+            "path": "gson/pom.xml",
+            "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "gson/src/main/java/com/google/gson/internal/NonNullElementWrapperList.java",
+          "blob": "8995dc70cd2c00dd9267daca06e6f315d539f018",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "gson",
+            "type": "jar",
+            "path": "gson/pom.xml",
+            "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-111f6520ea7e",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "gson/src/test/java/com/google/gson/JsonArrayAsListTest.java",
+          "blob": "04454138dc67b8ad069e3030023ad982c1dd7ab8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "gson",
+            "type": "jar",
+            "path": "gson/pom.xml",
+            "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "gson/src/test/java/com/google/gson/JsonArrayAsListTest.java",
+          "blob": "4dafffb48b6098720703acccdd87acd4a2ef44e9",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "gson",
+            "type": "jar",
+            "path": "gson/pom.xml",
+            "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

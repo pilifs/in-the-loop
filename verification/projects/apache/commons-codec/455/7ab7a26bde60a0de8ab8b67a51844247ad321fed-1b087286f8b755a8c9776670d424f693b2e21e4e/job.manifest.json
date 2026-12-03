@@ -1,0 +1,53 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-codec-455-a0ba8fa70b89-proof",
+  "created": "2026-12-03T11:41:13.025350+00:00",
+  "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+        "description": "Strict quoted-printable output for every non-null array of at most two octets.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-codec-455-a0ba8fa70b89",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e d7258e8f496ccd9dd4fcd0f9e9419f5c3a907a4f28e8d90c83fedf888f29c77b",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "upstream-regression-readback/v1",
+  "url": "https://github.com/netty/netty/pull/17610",
+  "revisions": {
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+  },
+  "basis": "Previously collected landed test and identical test transplanted onto the original parent. Retrospective supporting evidence.",
+  "test": {
+    "path": "common/src/test/java/io/netty/util/HashedWheelTimerTest.java",
+    "landedBlob": "8bd0c1a1949d41c2896f202412f68d5f4616fc27",
+    "method": "testNewTimeoutRacingWithStop"
+  },
+  "job": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+  "jobResult": "verification/results/2026/12/03/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/result.json",
+  "jobReceiptSha256": "89a3ddf85435dd6133cfbfd9b278f3d400736095b557d01740db0437e3a9091d",
+  "outputs": {
+    "fix": {
+      "collectorPath": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+      "sha256": "732d7ff1bab6fe16696ec2c4023055f6d8f306703a2ec4cc5d29752cfb1cc2a9",
+      "revision": "751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+      "testClass": [
+        "io.netty.util.HashedWheelTimerTest"
+      ],
+      "tests": 15,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0,
+      "failedMethods": []
+    },
+    "parent": {
+      "collectorPath": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+      "sha256": "661ba677720e230985dc1f7eaa1ac3ca6a52101f6f9e42cc8c86332c5797f5b2",
+      "revision": "45042366d326714decc35516aa458d0da57ec8a3",
+      "testClass": [
+        "io.netty.util.HashedWheelTimerTest"
+      ],
+      "tests": 14,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0,
+      "failedMethods": []
+    },
+    "transplant": {
+      "collectorPath": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json",
+      "sha256": "2b6cd062bcaf38cfc2d9e8e3c02a7eeb39bed44be79c1e238244e90719f8c1c7",
+      "revision": "45042366d326714decc35516aa458d0da57ec8a3",
+      "testClass": [
+        "io.netty.util.HashedWheelTimerTest"
+      ],
+      "tests": 15,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 2,
+      "failedMethods": [
+        "io.netty.util.HashedWheelTimerTest.testNewTimeoutRacingWithStop",
+        "io.netty.util.HashedWheelTimerTest.testTimerShouldThrowExceptionAfterShutdownForNewTimeouts"
+      ]
+    }
+  },
+  "failureLog": "verification/results/2026/12/03/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/logs/3-transplant.log",
+  "failureLogSha256": "654070926908a0ba68002f00f0ab4f51bac54cdfe20513fd979fb1168a8b5365",
+  "firstFailedAssertion": "[ERROR]   HashedWheelTimerTest.testNewTimeoutRacingWithStop:139 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.",
+  "scope": "One upstream lifecycle history. The parent stopped at the expected exception assertion. Its later unprocessed-set and pending-count assertions were not executed in that invocation."
+}

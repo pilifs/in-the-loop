@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/tika/pull/3473",
+  "revisions": {
+    "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6",
+    "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4"
+  },
+  "entry": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+  "questions": [
+    {
+      "id": "python",
+      "role": "Intent",
+      "args": [
+        "python"
+      ],
+      "history": "An in-memory env python3 first line followed by one ASCII print statement. No filename.",
+      "prediction": "The Python sample moves from the generic shell media type to Python.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      }
+    },
+    {
+      "id": "offset",
+      "role": "Variation",
+      "args": [
+        "offset"
+      ],
+      "history": "The same Python sample has a leading newline, with no filename.",
+      "prediction": "Moving the signature away from byte zero yields plain text.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      }
+    },
+    {
+      "id": "bash",
+      "role": "Control",
+      "args": [
+        "bash"
+      ],
+      "history": "An in-memory env bash first line and an echo statement, with no filename.",
+      "prediction": "The independent shell control keeps its shell media type and reads the original registry.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      }
+    }
+  ]
+}

@@ -294,6 +294,19 @@ class Routes(unittest.TestCase):
 
 
     def test_missing_inventory_and_rename_cannot_conclude_documentation(self):
+        path = "guide/modules/reference/partials/lifecycle.adoc"
+        descriptor = {"path": "guide/antora.yml", "blob": "a" * 40, "text": "name: guide\n"}
+        component = packet(change(path, "first", "second", antora="component"))
+        self.assertEqual(routing.classify(component)["decision"], "open")
+        component["packaging"]["component"] = descriptor
+        scope = routing.classify(component)
+        self.assertEqual(scope["decision"], "scope")
+        self.assertEqual(scope["rows"][0]["files"][0]["componentDescriptor"]["blob"], descriptor["blob"])
+        for item in component["files"][0].values():
+            if isinstance(item, dict):
+                item["mode"] = "100755"
+        self.assertEqual(routing.classify(component)["decision"], "open")
+        self.assertIsNone(routing.antora_descriptor("guide/modules/reference/examples/lifecycle.adoc"))
         missing = routing.classify({**packet(), "unknown": "pin the parent tree"})
         self.assertIsNone(missing["changedFiles"])
         self.assertEqual(missing["firstBlocker"], "pin the parent tree")
@@ -562,6 +575,12 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem,"prepared 17.0.10"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":{**req,"version":"17.0.21+9"}}},deployment)
         wrong = {**req,"artifacts":{side:{"jre.jar":side} for side in revisions}}
+        selected = {"environments": {"observation": {**req, "jdkId": "jdk"}}}
+        with self.assertRaisesRegex(project_pr.Problem, "task did not include"):
+            project_environment.qualify(root, PAIR, selected, deployment)
+        task = {**deployment["tasks"][0], "lockedTools": ["jdk"]}
+        result = project_environment.qualify(root, PAIR, selected, {**deployment, "tasks": [task]})
+        self.assertEqual(result["observation"]["resolved"]["treeSha256"], "tree")
         with self.assertRaisesRegex(project_pr.Problem,"artifact or flavor"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":wrong}},deployment)
         launch = {"deployments": {"pins": {"classpath": {s: [s + "/android.jar"] for s in revisions}}},

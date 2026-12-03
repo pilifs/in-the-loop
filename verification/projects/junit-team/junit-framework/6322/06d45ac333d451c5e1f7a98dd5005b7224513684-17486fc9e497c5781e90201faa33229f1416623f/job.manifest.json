@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-junit-framework-6322-a1b8e1f265ba-proof",
+  "created": "2026-12-03T11:44:38.675731+00:00",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6322 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6322 on the pinned landed change",
+        "description": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-junit-framework-6322-a1b8e1f265ba",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f ebe26acf5e1b6bcb60fd7d7224174258db0de4f148cccfc6ef0e2aaabd87bbcd",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

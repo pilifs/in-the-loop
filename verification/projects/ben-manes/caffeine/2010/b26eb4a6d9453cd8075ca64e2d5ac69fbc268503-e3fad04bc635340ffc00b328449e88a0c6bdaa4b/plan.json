@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2010",
+  "revisions": {
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+  },
+  "routingSha256": "3928f14c652ff75179c345da3fd33892cf8165dc03d8d5c8518c832d075069aa",
+  "summary": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+  "claims": [
+    {
+      "id": "management",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start a named cache with both features disabled, then disable management once through its cache manager.",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "statistics",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start a named cache with both features disabled, then disable statistics once through its cache manager.",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "positive",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Enable management on a fresh cache, verify its bean is present, disable it once, and independently query again.",
+      "statement": "Both systems reach the actual unregister operation once and remove the registered MBean.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        },
+        "fix": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/public",
+    "runtimeSha256": "2dda882e3eeb540d4066b581eae8df46f90608995e069e0abaf825934c02ffbd",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "jcache-3.3.0-SNAPSHOT.jar": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206"
+        },
+        "fix": {
+          "jcache-3.3.0-SNAPSHOT.jar": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f"
+        }
+      },
+      "jdkId": "tool:jdk-25.0.5-8-LTS"
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "caffeine-2010"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": [
+    "The changed JCache implementation is from each exact source revision. The supporting cache implementation is the explicitly pinned 3.2.4 dependency."
+  ]
+}
