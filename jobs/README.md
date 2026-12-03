@@ -297,8 +297,9 @@ that is one, has its entries digest beside its bytes' digest (`entries`: how man
 list of their names and contents), since two builds of one revision need not give the same bytes, and a check
 that knows the bytes alone reads the second as another build (VF-097 item 14). An output that is an inventory of
 the archives a task built (`{"path": "artifacts-fix.json", "archives": true}`: a JSON document with the rows
-`archives.py` reads) has each of them in the receipt at both levels too (`archives`), so a later build of the same
-revision is bound to this one without the files themselves. The receipt also says what the
+`archives.py` reads) has each of them in the receipt at both levels too (`archives`), with every entry's own digest
+where the inventory lists them (`members`), so a later build of the same revision is bound to this one without the
+files themselves, and one that is not bound is told apart by the entries that differ, by name. The receipt also says what the
 resolution took on disk (`disk`: the most its work folder and its staging held at a sample, what they hold at the
 end, and the bundle). Otherwise readiness is withheld, with the stage and a named outcome, and nothing is published:
 

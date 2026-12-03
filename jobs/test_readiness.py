@@ -210,9 +210,13 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         # An output that is an archive is recorded the same way; the bundle's own digest is of its files' bytes, as it was.
         self.assertEqual({o["path"]: o.get("entries") for o in receipt["offline"]["outputs"]}, {"built.txt": None, "built.jar": entries, "inventory.json": None})
         # An output that is an inventory of the archives a task built has each of them in the receipt at both levels,
-        # so that a later build of the same revision is bound to this one without the files themselves.
+        # with every entry's digest where the inventory lists them, so that a later build of the same revision is
+        # bound to this one without the files themselves, and one that is not bound is told apart by its entries.
         self.assertEqual(receipt["offline"]["outputs"][2]["archives"],
-                         [{"name": "built.jar", "sha256": "5" * 64, "entries": archives.entries_of({"g/Tool.class": "6" * 64})}])
+                         [{"name": "built.jar", "sha256": "5" * 64, "entries": archives.entries_of({"g/Tool.class": "6" * 64}), "members": {"g/Tool.class": "6" * 64}}])
+        later = {"built.jar": {"name": "built.jar", "sha256": "7" * 64, "members": {"g/Tool.class": "6" * 64, "META-INF/MANIFEST.MF": "8" * 64}}}
+        said = archives.bind({row["name"]: row for row in receipt["offline"]["outputs"][2]["archives"]}, later)
+        self.assertEqual((said["bound"], said["unbound"][0]["differences"]), (False, {"added": ["META-INF/MANIFEST.MF"], "removed": [], "changed": []}))
         (self.cwd / "build.sh").write_text(BUILD + 'echo "no inventory" > "$ITL_READINESS_OUT/inventory.json"\n')
         refused = self.resolve(self.operation(outputs=[{"path": "built.txt"}, {"path": "inventory.json", "archives": True}], describes={"task": "an inventory that is none"}), n=2)
         self.assertEqual((refused["state"], refused["outcome"], refused["why"]), ("failed", "output-mismatch", "inventory.json is not an inventory of archives"))

@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-080659-vf-097-items-1-and-2-replayed-the-free-d",
+  "title": "VF-097 items 1 and 2 replayed: the free-disk floor's report, the drain lever and prune's dry run",
+  "description": "The acceptance replay of the brief in-the-loop-vf097-runner-and-setup-lessons for the runner's part (VF-097 items 1 and 2), as a job and not inline. Each test starts a real runner (jobs/pipeline.py) on a throwaway repository of its own, with a file standing in for the machine's free disk, since this machine has 821 GiB free and its real queue never reaches the 64 GiB floor. Step 1 (jobs/test_disk_admission.py): in report mode the runner logs the admission it would have deferred, starts the job all the same and measures what it held on disk through collection; enforced, the job waits under the floor and starts once the recovery target is back; drain stops admission while the running job finishes and is collected, and admit lets the next one run. Step 2 (three tests of verification/test_pipeline.py): prune releases a failed attempt whose outputs were never captured once its result is committed and a later job superseded it, and its dry run lists each with its bytes and the rule. Nothing of this checkout's real queue, state or store is read or changed.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "finding": [
+      "VF-097"
+    ],
+    "brief": [
+      "in-the-loop-vf097-runner-and-setup-lessons"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/pipeline.py",
+      "jobs/test_disk_admission.py",
+      "verification/test_pipeline.py"
+    ]
+  },
+  "expected": "Both steps end with unittest's OK: 19 tests in the first, 3 in the second.",
+  "case": "vf097-items-1-2",
+  "submitted": {
+    "at": "2026-12-03T08:06:59+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-vf097-lessons"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "6m",
+    "timeout": "20m",
+    "notes": "the same two steps without a disk reservation: the runner at work is on the line before this change and takes a job that names resources.disk for no job of its format"
+  },
+  "steps": [
+    {
+      "name": "the floor reports first, a drain stops admission and nothing else",
+      "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_disk_admission.py",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    },
+    {
+      "name": "prune releases a never-captured failure that was superseded; its dry run lists it with its bytes",
+      "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v verification/test_pipeline.py -k never_captured -k prunes_dry_run -k committed_is_what_the_latest_commit",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false,
+  "supersedes": "20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f"
+}

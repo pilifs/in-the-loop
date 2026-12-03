@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T08:04:25.910Z",
-  "duration_seconds": 71935,
+  "ended": "2026-12-03T08:14:41.101Z",
+  "duration_seconds": 72550,
   "stats": {
-    "turns": 60,
-    "api_calls": 1470,
-    "tool_calls": 1565,
+    "turns": 61,
+    "api_calls": 1487,
+    "tool_calls": 1581,
     "tool_errors": 17,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3000,
-      "output_tokens": 2138584,
-      "cache_read_input_tokens": 460553493,
-      "cache_creation_input_tokens": 5129320
+      "input_tokens": 3036,
+      "output_tokens": 2150979,
+      "cache_read_input_tokens": 466829558,
+      "cache_creation_input_tokens": 5152717
     }
   },
   "tools": {
-    "Bash": 1310,
+    "Bash": 1326,
     "Read": 145,
     "Write": 60,
     "Edit": 25,
@@ -256,24 +256,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T08:04:25.910Z",
-      "turns": 14,
-      "api_calls": 159,
+      "ended": "2026-12-03T08:14:41.101Z",
+      "turns": 15,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 338,
-        "output_tokens": 126540,
-        "cache_read_input_tokens": 36666431,
-        "cache_creation_input_tokens": 341331
+        "input_tokens": 374,
+        "output_tokens": 138935,
+        "cache_read_input_tokens": 42942496,
+        "cache_creation_input_tokens": 364728
       },
-      "peak_context_tokens": 356569
+      "peak_context_tokens": 379966
     }
   ],
   "log": {
-    "sha256": "1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d",
-    "bytes": 42122667,
-    "lines": 15178,
-    "gzip_bytes": 7461433,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d.jsonl.gz"
+    "sha256": "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc",
+    "bytes": 42365242,
+    "lines": 15334,
+    "gzip_bytes": 7487843,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc.jsonl.gz"
   },
   "subagents": [
     {
@@ -975,9 +975,23 @@
       "summary": "Read a passed job's ignored outputs from its result's diff",
       "body": "Found by the replays of the brief in-the-loop-vf097-runner-and-setup-lessons. The setup record is where a domain agent reads what the task template decided (the parent side that became build-only, the agent that was preloaded, the profile settings applied, the JDK each side was built on, the level its archives are bound at), and it reads them from what the task's own job wrote, tests-STEP.json and artifacts-STEP.json. Those are under a setup's out/ folder, which the repository ignores: the collector applies a passed job's outputs to its own working copy, and no commit holds them. So for every job collected on the watcher's line the record said nothing of what the steps decided (fromJob: false), on the first seven ready replays.\n\njobs/setup.py now reads such an output back from the diff the job's result keeps of what it changed (changes.diff, or its gzipped form), for a file the job added, and only when the bytes are the ones the result recorded for that path: the digest decides, so a diff that was cut or a file it cannot give back whole gives nothing. It is the last place asked, after the result's outputs/ folder and the applied path, for a result on another head and for one collected here by another working copy.\n\nWith it, the record of verification/setups/vf097-replays (written again here by setup.py record) says, for the tasks ready so far: jackson-databind #6241 ran with Byte Buddy's agent 1.15.10 loaded at the start of its test JVM and no argLine of anyone's; jackson-core #1636's parent is build-only because its copy of the landed class ran no test, and Avro #3822's because it has none; Lucene #16382 and Log4j 2 #4245 applied their profiles' settings; Kafka #24440's job build is bound to its resolution's at the level of its entries (0 archives by their bytes, 1 by its entries), with the control on that jar refusing a changed class.\n\nVerified: jobs/test_template.py (16 tests; the new one reads two files back from a made-up diff, plain and gzipped, refuses another digest, no digest, a cut diff and a file the diff does not add, and reads one through output_of from a result on another head) and the run of the tests of everything changed pass (83 of 83); test_costs.py lint agrees with the inventory.",
       "log_sha256": "1d777ab3bbb17152cc0c8616ac2819d739d8e2deef6e7fa700886e457c95f31d"
+    },
+    {
+      "change_id": "tsxyqrsxrrmomoospluqqpwlprlwuxzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the entries two builds differ in (verification pending)",
+      "body": "Found by the replays of the brief in-the-loop-vf097-runner-and-setup-lessons, for VF-097 item 14. A receipt recorded each archive of a task's inventory by its bytes' digest and its entries digest. That binds two builds whose entries are the same (Kafka #24440's are: 408 entries at the fix, 407 at the parent, and the job's build is bound to the resolution's by its entries). Where they are not the same it could only say so: for JUnit #5852 the record reads that junit-jupiter-params has 223 entries on each side and two digests, and nothing names the entry. The receipt now keeps every entry's own digest for the archives an inventory output lists (members, where the inventory lists them), so that the record of a build that is not bound names what differs. The brief asks for per-entry digests beside each archive's hash; the bundle's own archives keep the two digests alone, as before, since a bundle holds hundreds.\n\nThe replay job of items 1 and 2 is asked for again as 20261203-080659-vf-097-items-1-and-2-replayed-the-free-d, superseding 20261203-072159-…-2072b24e639f, which stayed queued with no reason given: it names a disk reservation (resources.disk), which this brief added to a job's format, and the runner at work is the watcher's, on the line before this brief, whose format has no such field. The new job is the same two steps without the reservation. The older one runs once a runner on this line reads the queue.\n\nVerified: jobs/test_readiness.py (the receipt's inventory rows with their entries, and two builds told apart by an added entry's name) and the run of the tests of everything changed pass; the new job file is valid against the job format of both lines.",
+      "log_sha256": "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc"
     }
   ],
   "logs": {
+    "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc": {
+      "bytes": 42365242,
+      "lines": 15334,
+      "gzip_bytes": 7487843,
+      "url": null
+    },
     "019919c79e0c4c08c063d1d6a56aac7db9ab460fe6b9d5c36f4629023a59c603": {
       "bytes": 6706499,
       "lines": 2048,

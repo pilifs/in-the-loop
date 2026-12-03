@@ -1441,7 +1441,11 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
             # levels, so a later build of the same revision can be bound to this one without the files themselves.
             try:
                 listed = archives.rows_of(json.loads(path.read_text()))
-                row["archives"] = [{"name": name, "sha256": listed[name]["sha256"], "entries": archives.entries_in(listed[name])} for name in sorted(listed)]
+                # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
+                # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
+                # 223 entries on each side gave two digests.)
+                row["archives"] = [{"name": name, "sha256": listed[name]["sha256"], "entries": archives.entries_in(listed[name]),
+                                    **({"members": listed[name]["members"]} if isinstance(listed[name].get("members"), dict) else {})} for name in sorted(listed)]
             except (OSError, ValueError, AttributeError) as e:
                 row["problem"] = f"not an inventory of archives: {e}"[:200]
                 wrong.append(f"{spec['path']} is not an inventory of archives")
