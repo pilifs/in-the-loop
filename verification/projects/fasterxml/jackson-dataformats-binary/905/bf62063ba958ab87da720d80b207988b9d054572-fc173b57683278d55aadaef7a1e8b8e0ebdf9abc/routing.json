@@ -1,0 +1,253 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "revisions": {
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+  },
+  "trees": {
+    "parent": "5187ab7b3fdcd1257e99222684e3e1cefbe63412",
+    "fix": "1d9197be105858e006f3ed6cb3340e2595559287"
+  },
+  "changedFiles": 9,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed document is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "avro/README.md",
+          "blob": "ab8b63591ef888966e3ae6eac67111be41272fb0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "avro/README.md",
+          "blob": "5382e4c92c5077576fb8f97ef9956be7a4271ac6",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-a68f8d9bf218",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "5a1af1fcbd7280f5269693fed03605eb6519e0ca",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "c653b2c0832d87af2f5e1171425f8207c65ff7b7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+          "blob": "e2881c62343307560b5f2b3292596d4f036b46a8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+          "blob": "4f493f70133fa3b7f2e11527c57f7272d095504b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+          "blob": "544986e0c0c31b203c82bf1cc3b4229510efd6c3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+          "blob": "0366352a391b89cc682bfc740e9a7949d3f1df87",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+          "blob": "e6b5d64180c104708aeab4e9c63ee50973501ab4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+          "blob": "ca3dda63088704a239c962ca9da496ebe715fbc7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-a62da78b103c",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java",
+          "blob": "bb312c4c60d8e122b7dca74e6b6a5fc17deb0438",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "avro/src/test/java/tools/jackson/dataformat/avro/tofix/SingleObjectEncoding343Test.java",
+          "blob": "20ad613a1e692b4f576ac5d16dd9d9deec52f57a",
+          "mode": "100644",
+          "change": "D",
+          "module": {
+            "id": "jackson-dataformat-avro",
+            "type": "jar",
+            "path": "avro/pom.xml",
+            "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/CREDITS",
+          "blob": "3e01b3011c125194df06dd4444f945190fee4851",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/CREDITS",
+          "blob": "a0b8fe4b8a8e8ab768c7d120b0aa87c9940a8f89",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION",
+          "blob": "f36930879a14e6e3f4037a0ffbd62a0325348678",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "452aad4e5768c4fa209fc18f00b14790f207d24a",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
