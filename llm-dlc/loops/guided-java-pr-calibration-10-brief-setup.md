@@ -25,6 +25,23 @@ or index.
   plugin portal, central.sonatype.com, and Gradle's own `repo.gradle.org/gradle/libs-releases/` (not on the list;
   named because Gradle's build resolves its internal libraries there).
 
+- The first pin job (20261203-170600-guided-java-pr-calib-pin-90085505) passed and brought all twenty pins into the
+  mirrors. `expand` then read each build from them and added its tools: JDK 21 and Maven 3.10.0 for the seven Maven
+  builds, JDK 25 and the wrappers' Gradle 8.14.5 (gRPC) and 9.9.0-milestone-2 (Gradle). The second pin job pins
+  them.
+
 ## What I decided
 
-The judgment calls, each with its reason, are in the record below (`setup.py judge`).
+Where the template could not read a case from its diff alone, the case says what it needs:
+
+- **gRPC Java** runs on JDK 21, since its Gradle 8.14.5 does not run on 25. Its projects are named `grpc-FOLDER`,
+  and its codegen and Android projects are skipped.
+- **Gradle** names the brief's two architecture-test tasks, since the landing changed a build-logic script and no
+  module. Its task is ready at `builds`; what the build cache does is the domain work's experiment.
+- **XTable** keeps the `xtable-utilities` bundle, the jar the brief inspects, since the landing changed one line of
+  its POM.
+- **Maven** keeps `maven-core` and the `apache-maven` distribution module, each with its runtime closure, from which
+  a Maven of each pin is assembled. The older consumer is the machine's Maven 3.10.0, a pinned tool.
+- **SQLite JDBC**: nothing is fetched for the independent reader; Python's own SQLite is on the machine.
+
+Each call, with its full reason, is in the record below (`setup.py judge`).

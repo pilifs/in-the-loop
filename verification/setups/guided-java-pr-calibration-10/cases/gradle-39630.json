@@ -1,0 +1,34 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "gradle-39630",
+  "repository": "gradle/gradle",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/gradle.git",
+  "revisions": {
+    "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+    "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "gradleFlags": [
+          ":architecture-test:checkBinaryCompatibility",
+          ":architecture-test:checkSinceForNonPublicApi",
+          "-Dorg.gradle.isolated-projects=false"
+        ]
+      },
+      "reason": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name. gradle.properties turns isolated projects on, which needs the configuration cache the step turns off (--no-configuration-cache), so it is turned off for this run"
+    }
+  ],
+  "viewEnv": "GJC10_VIEW"
+}
