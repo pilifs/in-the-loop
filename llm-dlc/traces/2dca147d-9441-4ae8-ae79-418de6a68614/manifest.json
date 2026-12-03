@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -1011,8 +1011,8 @@
     },
     {
       "change_id": "xkklnmmpzzpzwplzmptuqkolwvzvoyup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e19df3272e658d25309f81113f1d51cd993562cd",
+      "immutable": true,
       "summary": "Ask for the fast-follow ten's setup: one request, pins first (verification pending)",
       "body": "The setup phase of llm-dlc/loops/verification-intake-fast-follow-10-brief.md, through /run-setup. One request (verification/setups/verification-intake-fast-follow-10/request.json) names the brief's ten merged pull requests (Commons Codec #455, Tika #3473, Spring Boot #52368, Micronaut Core #14581, JUnit #6322 and #6307, Netty #17610, Caffeine #2010, Gson #3157, Log4j 2 #4260), each with its fix and the fix's first parent as the brief's table gives them, all on the task template landed-tests. Five cases were expanded from mirrors that already hold both pins (Tika keeps its packaged tika-core jar; Log4j 2 keeps log4j-api and log4j-core and names its two landed *IT classes). The other five wait for the pin job, which fetches Spring Boot's and JUnit's pins into their mirrors and clones Netty and Micronaut Core from their own GitHub organisations, which are outside the machine's list and so warned and proposed.\n\nPin job: 20261203-093000-verification-intake-pin-65f803e5 (batch verification-intake-fast-follow-10-pin). Six judgment calls recorded with setup.py judge; the setup page llm-dlc/loops/verification-intake-fast-follow-10-brief-setup.md says what was asked. Checked with setup.py check and expand; nothing built or fetched inline.",
       "log_sha256": "11c4dca27755e8fba25a6381be91018710a0b945ba7362a223a57d912b5ba2ab"
