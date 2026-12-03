@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T11:18:23.280Z",
-  "duration_seconds": 1533057,
+  "ended": "2026-12-03T11:30:28.683Z",
+  "duration_seconds": 1533782,
   "stats": {
-    "turns": 2552,
-    "api_calls": 10632,
-    "tool_calls": 9226,
+    "turns": 2553,
+    "api_calls": 10634,
+    "tool_calls": 9229,
     "tool_errors": 104,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26596,
-      "output_tokens": 4176675,
-      "cache_read_input_tokens": 3543513114,
-      "cache_creation_input_tokens": 14425348
+      "input_tokens": 26602,
+      "output_tokens": 4177858,
+      "cache_read_input_tokens": 3544500491,
+      "cache_creation_input_tokens": 14426343
     }
   },
   "tools": {
-    "Bash": 8832,
+    "Bash": 8835,
     "SendMessage": 183,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T11:18:23.280Z",
-      "turns": 148,
-      "api_calls": 578,
+      "ended": "2026-12-03T11:30:28.683Z",
+      "turns": 149,
+      "api_calls": 580,
       "usage": {
-        "input_tokens": 1454,
-        "output_tokens": 163175,
-        "cache_read_input_tokens": 169631935,
-        "cache_creation_input_tokens": 465856
+        "input_tokens": 1460,
+        "output_tokens": 164358,
+        "cache_read_input_tokens": 170619312,
+        "cache_creation_input_tokens": 466851
       },
-      "peak_context_tokens": 493454
+      "peak_context_tokens": 494449
     }
   ],
   "log": {
-    "sha256": "afacd23deb541bfc017b86c0a3fdb6e175fb55ba9e31259466eb467b00812ea5",
-    "bytes": 159785612,
-    "lines": 94960,
-    "gzip_bytes": 24534081,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/afacd23deb541bfc017b86c0a3fdb6e175fb55ba9e31259466eb467b00812ea5.jsonl.gz"
+    "sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da",
+    "bytes": 159807542,
+    "lines": 94980,
+    "gzip_bytes": 24536282,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -25574,20 +25574,20 @@
       "log_sha256": "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b"
     },
     {
-      "change_id": "tuzlrknkuqsklmowrtqxnxkrvvzyxoyv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "afacd23deb541bfc017b86c0a3fdb6e175fb55ba9e31259466eb467b00812ea5"
-    },
-    {
       "change_id": "slruummvkypokytxquzovolqlqvwlsrp",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-093000-verification-intake-micronaut-core-14581-b5265a90: passed: 3 passed step(s) in 11m15s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "afacd23deb541bfc017b86c0a3fdb6e175fb55ba9e31259466eb467b00812ea5"
+    },
+    {
+      "change_id": "rotqzsxxkztozpyvxuzpwkonuqzkoqlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fifth stop of the fast-follow-10 setup",
+      "body": "D005: eight of nine cases were ready and Micronaut Core #14581's resolution was resubmitted from a commit holding its current case file; the watcher stopped the run to wait on it. The resolution passed at 11.9 GiB and the case's landed tests passed, so all nine buildable cases are ready.",
+      "log_sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da"
     }
   ],
   "logs": {
@@ -32297,6 +32297,12 @@
       "bytes": 159785612,
       "lines": 94960,
       "gzip_bytes": 24534081,
+      "url": null
+    },
+    "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da": {
+      "bytes": 159807542,
+      "lines": 94980,
+      "gzip_bytes": 24536282,
       "url": null
     },
     "b044fb2e4ea5721a2cb5bf85672fad1529d56d5aab2bd046f5f36b66677fc9d4": {
