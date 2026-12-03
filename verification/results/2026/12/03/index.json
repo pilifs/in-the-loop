@@ -3,6 +3,64 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-224500-proof-campaign-repla-pin-aab3164e",
+      "title": "Pin the inputs of the setup proof-campaign-replays",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 3.8s, peak 387.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pin",
+      "links": {},
+      "sourceCommit": "04888dc4d82de506f795b90d175d1162a4931f7a",
+      "finishedAt": "2026-12-03T23:27:32+00:00",
+      "wallSeconds": 3.8,
+      "peakMemoryBytes": 406482944,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 5400.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-224500-proof-campaign-repla-pin-aab3164e/result.json"
+    },
+    {
+      "id": "20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui",
+      "title": "Resolve readiness 07dbce55df52: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 3m28s, peak 3.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) exited 1, expected 0",
+        "this resolution fetched from https://repo.gradle.org/gradle/ (12 request(s), first https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom), https://storage.googleapis.com/r8-releases/ (18 request(s), first https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "grpc-java-13083",
+      "links": {
+        "jobs": [
+          "20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5"
+        ],
+        "paths": [
+          "verification/readiness/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json"
+        ]
+      },
+      "sourceCommit": "26c0351f0741348926d433e7ea8a251f7e26fb4c",
+      "finishedAt": "2026-12-03T23:26:57+00:00",
+      "wallSeconds": 208.1,
+      "peakMemoryBytes": 3945897984,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 3600.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui/result.json"
+    },
+    {
       "id": "20261203-231110-resolve-35900996701d-jackson-dataformats",
       "title": "Resolve readiness 35900996701d: jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-core, jackson-databind) from their own repositories",
       "status": "failed",

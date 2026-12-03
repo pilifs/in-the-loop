@@ -1,0 +1,262 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224500-proof-campaign-repla-pin-aab3164e",
+  "title": "Pin the inputs of the setup proof-campaign-replays",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.8s, peak 387.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224500-proof-campaign-repla-pin-aab3164e.json",
+    "sha256": "8455064a045360677b1689ac36602746bfb88c3b68244b2c4baf2758f8acec83",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224500-proof-campaign-repla-pin-aab3164e",
+      "title": "Pin the inputs of the setup proof-campaign-replays",
+      "description": "The pin job of the setup request verification/setups/proof-campaign-replays/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "proof-campaign-replays-pin",
+        "row": "pin",
+        "work": "aab3164e26b4386fc05646757f98fb2eb14a927b6ec9ccddfd913de90ec92650"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-03T22:45:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/proof-campaign-replays/request.json --run --out verification/setups/proof-campaign-replays/pins.json --inputs d9f19cbf49b78f0dd5c0870bc5572dd593da47e5e46d6ac8ae249061a4ce665d"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-campaign-replays/pins.json"
+      ],
+      "supersedes": "20261203-224500-proof-campaign-repla-pin-7ce32fb5"
+    }
+  },
+  "sourceCommit": "04888dc4d82de506f795b90d175d1162a4931f7a",
+  "startedAt": "2026-12-03T23:27:17+00:00",
+  "finishedAt": "2026-12-03T23:27:32+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 757956,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "89bf1f6ef5aebfea50fadf39dacb883ec6dc6a0c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 406482944,
+    "wallSeconds": 3.8,
+    "cpuSeconds": 1.7,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-campaign-replays/request.json --run --out verification/setups/proof-campaign-replays/pins.json --inputs d9f19cbf49b78f0dd5c0870bc5572dd593da47e5e46d6ac8ae249061a4ce665d",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 3.813,
+      "cpuSeconds": 1.668,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 406482944,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "208568b0b16765b46d7b09780b43ad4b39d984aaaab572bbf212085a1669f63e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 23 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/pins.json",
+      "change": "added",
+      "bytes": 14782,
+      "sha256": "5efcfc1d652a33e6b69e096b46af87400e32a67debd04367d0f729ed81666a9a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T23:28:16+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/setups/proof-campaign-replays/pins.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "46876100443814608a744e11853c246795868fd2e7939c791bc589ecc0e599e0",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 86016
+    }
+  },
+  "attempt": {
+    "id": "20261203-224500-proof-campaign-repla-pin-aab3164e.001.3022a8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-pin-aab3164e/001-3022a8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.1,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-pin-aab3164e.001.3022a8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2537.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 3.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T232732Z-230105f44f17bcbb",
+      "outputs": "20261203T232732Z-2522544a4220569f",
+      "diff": "20261203T232732Z-271852423d7bc5a3"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 783408500736,
+    "peakBytes": 2724835328,
+    "endBytes": 2724835328,
+    "retainedBytes": 77824,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

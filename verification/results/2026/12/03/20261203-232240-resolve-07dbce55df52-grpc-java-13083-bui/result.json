@@ -1,0 +1,357 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui",
+  "title": "Resolve readiness 07dbce55df52: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 3m28s, peak 3.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "this resolution fetched from https://repo.gradle.org/gradle/ (12 request(s), first https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom), https://storage.googleapis.com/r8-releases/ (18 request(s), first https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui.json",
+    "sha256": "70af61ca5fb290d535227be1fa6494074952371ba5f4922dab0edafba07fb4f1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui",
+      "title": "Resolve readiness 07dbce55df52: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5"
+        ],
+        "paths": [
+          "verification/readiness/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "grpc-java-13083",
+      "submitted": {
+        "at": "2026-12-03T23:22:40+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "26c0351f0741348926d433e7ea8a251f7e26fb4c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json --receipt verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "26c0351f0741348926d433e7ea8a251f7e26fb4c",
+  "startedAt": "2026-12-03T23:23:18+00:00",
+  "finishedAt": "2026-12-03T23:26:57+00:00",
+  "wallSeconds": 219.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 757956,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "89bf1f6ef5aebfea50fadf39dacb883ec6dc6a0c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3945897984,
+    "wallSeconds": 208.1,
+    "cpuSeconds": 423.0,
+    "memoryOfEstimate": 0.61,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json --receipt verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 208.058,
+      "cpuSeconds": 422.978,
+      "cpuThrottledSeconds": 18.975,
+      "peakMemoryBytes": 3945897984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 588,
+        "sha256": "a5faea1da51e70a60ba3b1cdcdae372a1aff09e3afdeb89b6694f403f9b1d2b7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 07dbce55df52: failed after 1 fetch run(s) and 1 round(s), 489 file(s) fetched; withheld at the fetch stage (unverifiable); withheld at the fetch stage (unverifiable): https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.jar is in the repository with no .sha1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json",
+      "change": "added",
+      "bytes": 294863,
+      "sha256": "14f65f5db925ecd47762be6ff1ef2a273d1c96e3b47dae35e9c7ece87aeebf01",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T23:28:16+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "b5a8d5d2bfa30e1d78e38ddbdad588dfad1ea32f3e4fb5084151b894eab32d42",
+    "disk": {
+      "resultBytes": 643072,
+      "retainedBytes": 659456
+    }
+  },
+  "attempt": {
+    "id": "20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui.001.7001f4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui/001-7001f4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui.001.7001f4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 38.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 219.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 208.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 423.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 208.1
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://repo.gradle.org/gradle/ (12 request(s), first https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom), https://storage.googleapis.com/r8-releases/ (18 request(s), first https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "07dbce55df5276def647160fd159641be4c3aee7b97b023da46d79cac1b6cef7",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "unverifiable",
+        "why": "https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.jar is in the repository with no .sha1 beside it, and no .sha256 or .sha512: nothing vouches for it. As it arrived it is 40718409 bytes with the sha256 88e704c9e80cf71da984a329a0e4e0c63bd3aab5065b967aa2ce27a406352143: a file whose digest the operation pins (`door.pins`, from its repository's profile) is taken by that digest",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 489,
+          "bytes": 239715548,
+          "seconds": 20.596,
+          "reused": 470,
+          "reusedBytes": 216138417,
+          "outside": {
+            "files": 19,
+            "bytes": 23577131
+          },
+          "doorAsked": {
+            "questions": 901,
+            "outside": 402
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+              "requests": 12
+            },
+            {
+              "folder": "https://storage.googleapis.com/r8-releases/",
+              "first": "https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+              "requests": 18
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": [
+          "this resolution fetched from https://repo.gradle.org/gradle/ (12 request(s), first https://repo.gradle.org/gradle/libs-releases/com/android/tools/r8/8.1.44/r8-8.1.44.pom), https://storage.googleapis.com/r8-releases/ (18 request(s), first https://storage.googleapis.com/r8-releases/raw/com/android/tools/r8/8.1.44/r8-8.1.44.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T232657Z-2613482385f98866",
+      "outputs": "20261203T232657Z-28185484f4a4cc39",
+      "diff": "20261203T232657Z-29978007426f7a08",
+      "workdir": "20261203T232702Z-3007183264831745"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui/001-7001f4/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 787458142208,
+    "peakBytes": 4549689344,
+    "endBytes": 2987655168,
+    "retainedBytes": 2724536320,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
