@@ -1,0 +1,199 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6322",
+  "revisions": {
+    "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+    "fix": "17486fc9e497c5781e90201faa33229f1416623f"
+  },
+  "trees": {
+    "parent": "24d21d7f9674151f34e47072ba76186db6ddfc49",
+    "fix": "349f024d004ae337f99c45cd03a05db30c070d7f"
+  },
+  "changedFiles": 10,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "documentation/modules/ROOT/pages/extensions/providing-invocation-contexts-for-test-templates.adoc",
+          "blob": "5dec4b7ffafa8e12931216f5ad5622ff78a6f334",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "documentation/modules/ROOT/pages/extensions/providing-invocation-contexts-for-test-templates.adoc",
+          "blob": "9f5872fe6f5ef8ecfefd391e26a31ba98dd5d875",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M2.adoc",
+          "blob": "84451762cccca1f767ab72287036cc50a50ec6df",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M2.adoc",
+          "blob": "854dd9a8ed1e5c6d4ef0d4b91a7bf0bd967b4a2e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    },
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "junit-jupiter-api/src/main/java/org/junit/jupiter/api/extension/TestTemplateInvocationContext.java",
+          "blob": "784d31411eb6225f819e9d24ccc72eb1d60e2123",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-api/src/main/java/org/junit/jupiter/api/extension/TestTemplateInvocationContext.java",
+          "blob": "3148c6c5713ee81a6f7e73eedf63b2426452b16d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/MethodBasedTestDescriptor.java",
+          "blob": "9a6ff0c0e087d180745f2c9eed7b82b45e9b4497",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/MethodBasedTestDescriptor.java",
+          "blob": "bee6cdb7334c1085f5c574b0869ecb7d0a0054ea",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestFactoryTestDescriptor.java",
+          "blob": "487cb678113ad92b4b32b67e980f06a9ff1909bf",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestFactoryTestDescriptor.java",
+          "blob": "03ba1d9cd9222e6eaf82dae0ce01486c8d7c5465",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.java",
+          "blob": "424a3b4abeea61364678e76e91943f0bf79d310a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.java",
+          "blob": "ac296d64a9ba9a5ab6c3d3277ebb830985507031",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestSourceSupport.java",
+          "blob": "f2822724bc225fa60512e299be4b324a55131ac7",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptor.java",
+          "blob": "b751e4a1b4b459c2eb75ccf3869eddb30d7bd032",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptor.java",
+          "blob": "aab1c9ebe688baa970255e673dba954232af6f8d",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/TestTemplateInvocationTests.java",
+          "blob": "286c5afa5907210d073885e0a82415bcee209a8c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/TestTemplateInvocationTests.java",
+          "blob": "887b33c8963ad147fcd7bff868dd1880604e3d13",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptorTests.java",
+          "blob": "a2ffdb1bcc3ae869f724158c103efd56a0715647",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptorTests.java",
+          "blob": "a208e0f5ba693a538cd3f5da24cbde3799187008",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
