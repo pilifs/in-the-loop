@@ -2,7 +2,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from project_evidence import digest, job_setup, load, original_jars, within
+from project_evidence import digest, exhausted_unwinding, job_setup, load, original_jars, within
 from project_pr import Problem, run_name
 from targets import interfaces, route, workflow, workflow_ingest
 from accept import same_target
@@ -31,6 +31,17 @@ def previous_bounds(anchor):
     return prior
 
 
+def covers_offer(anchor, earlier):
+    """A registered retry takes at least the bound its earlier strict receipt offered. That receipt names each loop
+    whose unwinding ran out and, where the trip count is a constant, the `--unwind` that covers it
+    (project_evidence.exhausted_unwinding). A retry below it would run out at the same loop again. A receipt that
+    offers none (written before 2026-12-04, or a loop with no constant trip count) asks nothing here."""
+    _, offered = exhausted_unwinding(next(iter(earlier.get("verdicts") or []), None))
+    checked(anchor["schema"] != "project-caller-target/v2" or offered is None or anchor["bounds"]["unwind"] >= offered,
+            f"the earlier strict receipt names an exhausted unwinding that --unwind {offered} covers: register at least that bound")
+    return offered
+
+
 def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous, *, output=None):
     """The caller is the fixture's original artifact. Its dependency is the actual upstream JAR."""
     side, claim_id, job = row["side"], row["claim"], raw["job"]
@@ -56,6 +67,7 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
     old = within(directory, native["path"])
     checked(digest(old.read_bytes()) == native["sha256"], "prior native receipt changed")
     raw_native = load(old)
+    covers_offer(anchor, raw_native)
     asset = within(root, plan["route"]["asset"])
     for name, sha in anchor["targetInputs"].items():
         path = within(asset, name)

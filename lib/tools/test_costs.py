@@ -32,11 +32,13 @@ Tiers (decision 1 of the brief): unit has no subprocess and runs under 1 s; tool
 spawns JBMC or TLC, or goes over the tool tier's limits.
 """
 import argparse
+import atexit
 import importlib
 import json
 import os
 import tempfile
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -674,7 +676,29 @@ PY_RAN_LINE = re.compile(r"^Ran \d+ tests? in [\d.]+s$", re.M)
 PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 
 
-def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None):
+# First on every test's PATH: `claude` and `codex` scripts that fail with the reason (lib/tools/test_guards).
+GUARDS = Path(__file__).resolve().parent / "test_guards"
+
+
+def tests_own(folder, environ=os.environ):
+    """The part of a test's environment that keeps it off what is this machine's and not the tests': FOLDER holds
+    what the tools would otherwise keep for the user.
+
+    - `ITL_UNDER_TEST`: the tools refuse a write into the traces of the checkout they run from
+      (llm-dlc/tools/sync.py, kept_from_tests), and a `jj` they run there snapshots nothing. A test that syncs gives
+      sync a repository and traces of its own; one that does not used to rewrite real sessions' manifests, and the
+      next commit then synced those sessions again.
+    - `XDG_STATE_HOME`: the tools' state (sync's caches, journal, locks and measurements, the detection store) is the
+      tests' own, also for a test that forgets to say so.
+    - `CODEX_HOME`: this machine's Codex sessions are not the tests' to read as a checkout's, and a Codex started by
+      mistake has no login.
+    - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
+    folder = Path(folder)
+    return {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
+            "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
+
+
+def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=None):
     """The commands that run TIER, as (label, argv, env, cwd): `cargo test` in lib/, then each Python test file the
     inventory DOC lists, in its own process. `default` is what runs inline: the unit and tool tiers and the
     `retier: pending` tests. `unit` is the unit tier alone. `proof` is the ignored Rust tests in release and the
@@ -688,8 +712,12 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None):
     # private archive (llm-dlc/tools/artifacts.py); the tests of capture itself use a spool of their own.
     # ITL_TRANSFERS_HOME: no test takes a slot of this host's transfer budget or writes into its measurements
     # (llm-dlc/tools/transfers.py).
+    # tests_own: no test writes this checkout's traces, this machine's state or Codex folder, or starts its clients.
+    # OWN is the folder that holds what the tests keep instead: one made for the run (run_tier), or, for a list of
+    # the commands, the name such a folder would have.
     env = {"JVMCONTRACT_TEST_TIER": value, "TEST_COST": value, "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1",
-           "ITL_TRANSFERS_HOME": os.path.join(tempfile.gettempdir(), "itl-transfers-of-tests")}
+           "ITL_TRANSFERS_HOME": os.path.join(tempfile.gettempdir(), "itl-transfers-of-tests"),
+           **tests_own(own or os.path.join(tempfile.gettempdir(), "itl-tests-own"))}
     runs = []
     if only in (None, "rust"):
         # The default and unit tiers in the test-fast profile (lib/Cargo.toml: dev, lightly optimised), the proof
@@ -1031,6 +1059,11 @@ def run_tier(tier, path=INVENTORY, root=ROOT, only=None, tests=(), test_threads=
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
         return 0
+    # A folder of this run's own for what the tools keep (tests_own), gone with the run: a state folder left by an
+    # earlier run could hold a journal of an operation its test never finished, for the next one to recover.
+    own = tempfile.mkdtemp(prefix="itl-tests-own-")
+    atexit.register(shutil.rmtree, own, True)
+    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
     failed, flaky = [], []
     cargo = next((r for r in runs if r[0] == "cargo test"), None)
     background = together = None
@@ -1043,7 +1076,6 @@ def run_tier(tier, path=INVENTORY, root=ROOT, only=None, tests=(), test_threads=
             cargo[1], cargo[2], cargo[3], rust_jobs, rust_seconds(doc), root))))
         thread.start()
     elif cargo and not serial and len(runs) > 1:
-        import tempfile
         log = tempfile.NamedTemporaryFile("w+", prefix="cargo-test-", suffix=".log", delete=False)
         print(f"$ {_shown(cargo[1], cargo[2])} (beside the Python files; its output when it ends)", flush=True)
         background = (subprocess.Popen(cargo[1], env={**os.environ, **cargo[2]}, cwd=cargo[3], stdout=log,

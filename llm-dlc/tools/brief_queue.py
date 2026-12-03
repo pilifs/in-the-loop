@@ -53,6 +53,11 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the run has not landed. A domain start that continues a session measures its context first (the settings
         `handover` and `handoverCompactAt`). On a line with an unresolved conflict `next` records nothing and takes
         no step: it prints why, with the files, and exits 1.
+        When a landing it made changed the queue's own code in its checkout, it takes no further step itself: the
+        same process becomes the landed code and does the rest, in one report (`handover`), with a line of the log.
+        A handover it cannot make (code that is not committed, or does not start) is said (`handoverRefused`) and
+        the call goes on as it is.
+  code                          the digest of the queue's own code in this checkout, which `next` hands over by
   reconcile [--dry-run] [--json]
         every Proof Workflow entry by name, pull request and assessment, with the report that is landed for it or
         its next step or blocker; and, as `next` does before it dispatches anything, each entry that has not started
@@ -98,7 +103,7 @@ import single_run
 
 REPO = Path(__file__).resolve().parents[2]
 QUEUE = "llm-dlc/loop-summaries/queue.json"
-LOG = "llm-dlc/loops/queue.jsonl"
+LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue.jsonl: a landing reads it too (landing.py, submission_sides)
 LOOPS = "llm-dlc/loops"
 PROMPT_TEMPLATE = "llm-dlc/loops/domain-prompt-{}.md"  # a template's two texts, as the setup agent's template has
 # What the user asked for with each brief from 2026-11-19 to 2026-11-23: an Opus 5.5 setup phase first (from
@@ -978,6 +983,19 @@ def commit_log(root: Path, report: dict, title: str, body: str) -> None:
         report["logNotCommitted"] = str(e)
 
 
+def own_reviews(root: Path, name: str, directory: Path, before: dict) -> None:
+    """Record in the queue's log the review files this submission itself just wrote in the watcher's checkout, each
+    with its digest (`wrote`): those whose bytes are no longer what they were BEFORE (project_pr.wrote, taken before
+    the submission rendered anything). The run that then does the work publishes at the same paths in its own
+    workspace, and its landing takes the run's side exactly where the line still holds these bytes (landing.py,
+    submission_sides): until 2026-12-04 nothing said which of two reviews was the submission's own, and such a
+    landing was taken back for a person to resolve. A review the submission found and left as it was is not its
+    own, and gets no line: it may be a run's, landed."""
+    files = {name_: digest for name_, digest in project_pr.wrote(root / directory).items() if before.get(name_) != digest}
+    if files:
+        log(root, "wrote", name, project=str(directory), files=files)
+
+
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None, correction=None) -> list[dict]:
     if assessment is not None:
         project_pr.assessment_key(assessment)
@@ -1128,11 +1146,13 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     if project_review.published_scope(path.parent, record):
                         result.append(project_status(root, url, selected=record))
                         continue
+            reviews_before = project_pr.wrote(root / directory)  # what stands at the review's paths before this submission writes
             if assessment and record.get("blocker"):
                 import project_review
                 if record.get("reuseFrom") != reuse_from:
                     raise Problem("this reassessment key is frozen to another evidence registration")
                 project_review.record_publication_stop(root, record, record["blocker"])
+                own_reviews(root, name, directory, reviews_before)
                 completed_files.append(str(directory))
             elif record.get("routingSha256") and (routing["decision"] == "scope" or reuse_from):
                 import project_evidence
@@ -1158,9 +1178,11 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     project_review.publish(root, record, collector or {"jobs": []})
                 except (project_evidence.job_setup.Problem, OSError, KeyError, ValueError) as exc:
                     project_review.record_publication_stop(root, record, str(exc))
+                    own_reviews(root, name, directory, reviews_before)
                     completed_files.append(str(directory))
                     result.append(project_status(root, url, selected=record))
                     continue
+                own_reviews(root, name, directory, reviews_before)
                 handoff_stage = "reuse-handoff" if reuse_from else "source-handoff"
                 generation = proof_line.digest([str(directory),record["routingSha256"],project_routing.digest(plan)])
                 immutable.publish(path.parent / "admission.json", immutable.encoded({
@@ -1184,8 +1206,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             elif record.get("blocker"):
                 review = directory / "review.md"
                 if not (root / review).exists():
-                    (root / review).write_text(f"# Proof Workflow review\n\n{url}\n\nOpen at revision discovery. "
-                                               f"{record['blocker']}.\n")
+                    (root / review).write_text(project_pr.open_placeholder(record))
+                    own_reviews(root, name, directory, reviews_before)
                 files.extend([str(seed.relative_to(root)), str(review)])
                 if not any(e["name"] == name for e in data["entries"]) and not (root / LOOPS / f"{name}-brief.md").exists():
                     made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL})
@@ -1213,11 +1235,11 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL}, recover=recover)
                 if recover:
                     made["recoveredGeneration"] = str(written.relative_to(root))
-                review = path.parent / "review.md"
-                if not review.exists():
-                    review.write_text(f"# Proof Workflow review\n\n{record['title']}\n\nQueued for brief generation. "
-                                      f"[Pinned {record['kind']} comparison]({record['compare']})\n")
-                    files.append(str(review.relative_to(root)))
+                # No review.md is written here. Until 2026-12-04 a five-line placeholder was ("Queued for brief
+                # generation"), at the path the review is later published at: a run that submits from inside itself
+                # publishes there in its own workspace, and three of three such landings on 2026-12-03 conflicted on
+                # it. The submission's record is the comparison, the routing and the list, which no publication
+                # writes; `report` says how the entry stands and where the review will be until there is one.
                 made.update(project=str(directory), projectFiles=files)
             # The watcher may run next immediately. Publish queue state only after its inputs are committed.
             if made:
@@ -1231,7 +1253,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                         prior["supersededBy"] = str(directory)
                 queued(root, made)
             elif record.get("blocker") and not assessment:
-                commit(root, files, f"Record the open project comparison for {url}", record["blocker"])
+                commit(root, [*files, LOG], f"Record the open project comparison for {url}", record["blocker"])
         result.append(project_status(root, url, selected=record))
     # The same URL list can later resolve to new heads. Retain each resolved batch and its original ordering.
     by_url = {r["url"]: r for r in result}
@@ -1605,13 +1627,190 @@ def steps_of(s: dict) -> tuple[str, ...]:
 START_STEPS = ("generate-start", "setup-start", "domain-start")
 
 
+# -- the queue's own code, and a `next` that lands it
+#
+# `next` runs the code it loaded. A step of it lands a run, and the run may have changed this very code: the `next`
+# that landed in-the-loop-run-lessons-fast-follow at 17:03Z on 2026-12-03 brought the rule that settles an entry
+# whose review is landed and reported, and did not settle the fifteen entries it had just made settleable; the next
+# `next` did, at 20:11Z. So after a landing, `next` asks whether the queue's code in its checkout is still what it
+# loaded, and when it is not, the same process becomes that code (os.execv) and does the rest: what it had done so
+# far goes along in a file and is in the one report, and the handover is a line of the queue's log.
+#
+# It is the runner's handover (jobs/pipeline.py, handed_over) and the uploader's: one digest of the code's files,
+# read when the call began and again after a landing (pipeline.code_digest, over the queue's files); the code must
+# be the checkout's last commit's, must start, and must still be what was seen. A handover that cannot be made never
+# ends a `next`: it says why, in the report and the log, and goes on as it is. It cannot go round: a call hands over
+# only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
+CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
+# What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
+OWN_CODE = (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
+HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
+HANDOVER_LIMIT = 8
+AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
+NEXT_ARGV = ["next"]  # what the landed code is started with: the rest of this call, with no run left to speak for
+ACCUMULATED = ("caseRules", "earlierWork")  # the report's maps that add up over a call; its other maps are states
+OWN = None  # the call of `next` under way, for a step that asks whether it landed the queue's code (code_landed)
+
+
+def own_code_files(root: Path | None = None) -> list[Path]:
+    root = Path(root or CODE_ROOT)
+    return sorted({p for folder, pattern in OWN_CODE for p in (root / folder).glob(pattern) if not p.name.startswith("test_")})
+
+
+def own_code_digest(root: Path | None = None) -> str | None:
+    """One digest of the queue's code in a checkout (names and bytes), as the runner digests its own; None where it
+    cannot be read."""
+    import pipeline  # jobs/pipeline.py, on the path since proof_line was imported
+    root = Path(root or CODE_ROOT)
+    return pipeline.code_digest(root, own_code_files(root))
+
+
+def own_code_committed(root: Path | None = None) -> bool | None:
+    """Whether the queue's code in the checkout is its last commit's: none of its files changed or new in the working
+    copy (an edit under way there is not a landing). None where git cannot say."""
+    root = Path(root or CODE_ROOT)
+    asked = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", *sorted({f for f, _ in OWN_CODE})],  # the folders: a new file counts
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if asked.returncode != 0:
+        return None
+    mine = {p.relative_to(root).as_posix() for p in own_code_files(root)}
+    return not [line for line in asked.stdout.splitlines() if line[3:].strip().strip('"').split(" -> ")[-1] in mine]
+
+
+def own_code_starts(entry: Path, root: Path) -> str | None:
+    """The digest the code on disk gives of itself when it is started (`code --json`), or None when it does not start."""
+    try:
+        asked = subprocess.run([sys.executable, str(entry), "code", "--json"], capture_output=True, text=True, timeout=120,
+                               cwd=root, stdin=subprocess.DEVNULL)
+        return json.loads(asked.stdout)["digest"] if asked.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return None
+
+
+class OwnCode:
+    """What one call of `next` knows of the queue's own code: the digest it loaded, the code this call has become
+    already (the calls before it in the same handover), and what it could not hand over to."""
+
+    def __init__(self, carried: dict | None):
+        self.loaded = own_code_digest() if AS_COMMAND else None
+        self.chain = [d for d in (carried or {}).get("to") or [] if isinstance(d, str)]
+        self.declined: set[str] = set()
+
+    def landed(self) -> str | None:
+        """The digest of the code on disk, when it is no longer what this call loaded and has not been declined."""
+        if not self.loaded:
+            return None
+        now = own_code_digest()
+        return now if now and now != self.loaded and now not in self.declined else None
+
+
+def code_landed() -> bool:
+    """Whether the call of `next` under way has landed code of the queue's own that it does not run: asked by the
+    Proof Workflow's dispatch after each landing (proof_line.admit), which then takes no further step itself."""
+    return OWN is not None and OWN.landed() is not None
+
+
+def merged_report(before: dict | None, after: dict) -> dict:
+    """One report of a call that handed over: what was done before it, then what the landed code did."""
+    out = dict(after)
+    for key, value in (before or {}).items():
+        if key not in out:
+            if isinstance(value, list) or key in ACCUMULATED:
+                out[key] = value
+        elif isinstance(value, list) and isinstance(out[key], list):
+            out[key] = value + out[key]
+        elif key in ACCUMULATED and isinstance(value, dict) and isinstance(out[key], dict):
+            out[key] = {**value, **out[key]}
+    return out
+
+
+def carried_handover(root: Path) -> dict | None:
+    """What the call this process was until a moment ago left for it, taken once: None for a `next` of its own."""
+    path = os.environ.pop(HANDOVER_ENV, None)
+    if not path:
+        return None
+    try:
+        carry = json.loads(Path(path).read_text())
+        Path(path).unlink()
+    except (OSError, ValueError):
+        return None
+    return carry if isinstance(carry, dict) and carry.get("root") == str(root) and isinstance(carry.get("report"), dict) else None
+
+
+def hand_over(root: Path, own: OwnCode, landed: str, so_far: dict) -> str:
+    """Become the queue's code as landed: the same process, started as `next` again, with SO_FAR for its report.
+    It does not return when it hands over. It returns why not otherwise, the reason is logged, and the call goes on
+    as it is."""
+    def declined(why: str) -> str:
+        own.declined.add(landed)
+        log(root, "handover-refused", None, code={"from": own.loaded, "to": landed}, why=why)
+        return f"not handing over to the queue's code on disk ({landed[:12]}): {why}; this call goes on as it is"
+
+    if landed in own.chain:
+        return declined("this call became that very code already")
+    if len(own.chain) >= HANDOVER_LIMIT:
+        return declined(f"this call has handed over {len(own.chain)} times already")
+    committed = own_code_committed()
+    if committed is None:
+        return declined("git does not say whether it is the checkout's last commit")
+    if not committed:
+        return declined("it is not the checkout's last commit (files of the queue's code are changed or new in the working copy)")
+    entry = Path(sys.argv[0]).resolve()
+    if own_code_starts(entry, root) != landed or own_code_digest() != landed:
+        return declined("it does not start, or changed again while it was looked at")
+    carry = root / "llm-dlc" / "loop-summaries" / f"queue-next-handover-{os.getpid()}.json"
+    try:
+        carry.parent.mkdir(parents=True, exist_ok=True)
+        carry.write_text(json.dumps({"root": str(root), "from": own.loaded, "to": [*own.chain, landed], "report": so_far}))
+    except OSError as e:
+        return declined(f"what this call did could not be left for it ({type(e).__name__}: {e})")
+    log(root, "handover", None, code={"from": own.loaded, "to": landed}, after=(so_far.get("steps") or [None])[-1])
+    os.environ[HANDOVER_ENV] = str(carry)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    try:
+        os.execv(sys.executable, [sys.executable, str(entry), *NEXT_ARGV])
+    except OSError as e:
+        os.environ.pop(HANDOVER_ENV, None)
+        carry.unlink(missing_ok=True)
+        return declined(f"{type(e).__name__}: {e}")
+    return declined("the handover returned")  # only a stand-in's execv comes back
+
+
 def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None) -> dict:
+    """`next`, and the report of all of it: when this process took over from a call that had landed the queue's own
+    code (hand_over), what that call did comes first, and `handover` says which code became which."""
+    global OWN
+    carried = carried_handover(root)
+    OWN = OwnCode(carried)
+    try:
+        report = next_steps(root, finished, carried, acknowledge=acknowledge, parked=parked, resume_run=resume_run)
+    finally:
+        OWN = None
+    if carried:
+        report = merged_report(carried["report"], report)
+        report["handover"] = {"from": carried.get("from"), "to": carried["to"][-1], "times": len(carried["to"]),
+                              "note": "a landing changed the queue's own code: the steps after it were taken by the landed code"}
+    return report
+
+
+def next_steps(root: Path, finished: bool, carried: dict | None = None, *, acknowledge=None, parked=None, resume_run=None) -> dict:
     # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
     if refusal := conflict_refusal(root, "next"):
         return refusal
     report = {"inbox": take_inbox(root), "done": [], "steps": []}
     admitted = None
+    pending = None  # the queue's code as a landing of this call left it, to hand over to once the queue is saved
+
+    def so_far() -> dict:
+        mine = report if admitted is None else {**admitted, **{k: report[k] for k in ("reconciled", "forTheUser", "handoverRefused") if k in report}}
+        return merged_report((carried or {}).get("report"), mine)
+
     while True:
+        if pending:
+            # Does not return when it hands over: the landed code then does everything below, from the queue as saved.
+            report.setdefault("handoverRefused", []).append(hand_over(root, OWN, pending, so_far()))
+            pending = None
         # Before anything is dispatched, in either queue mode and held or not: an entry whose review is landed and
         # reported is settled, and nothing starts for it. Each time round, since a landing this call made may have
         # brought the review.
@@ -1628,8 +1827,15 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
             if entry.get("project") and data.get("assembly"):
                 if finished and not acknowledge:
                     raise Problem("finish the exact project run with --finish RUN GENERATION")
-                admitted = proof_line.admit(root, data, sys.modules[__name__], proof_line.HostBudget(root),
-                                            acknowledge=acknowledge, parked=parked, resume=resume_run)
+                took = proof_line.admit(root, data, sys.modules[__name__], proof_line.HostBudget(root),
+                                        acknowledge=acknowledge, parked=parked, resume=resume_run)
+                # A landing of its own that changed the queue's code ends its dispatch there (code_landed): the
+                # queue is saved as it leaves this block, and the landed code admits what is next.
+                pending = OWN.landed() if took.pop("codeLanded", None) and OWN else None
+                admitted = took if admitted is None else merged_report(admitted, took)
+                if pending:
+                    finished, acknowledge, parked, resume_run = False, None, None, None
+                    continue
                 break
             if acknowledge or parked or resume_run:
                 raise Problem("that project run is outside the active Proof Workflow entries")
@@ -1666,6 +1872,9 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                 entry.pop("problem", None)
                 report["steps"].append(f"{entry['name']}: {name}")
                 finished = finished and name not in ("generate-land", "setup-land")  # --finished speaks for the run that had stopped
+                if name.endswith("-land") and OWN and (pending := OWN.landed()):
+                    stop = "handover"  # the landing brought the queue's own code: the steps after it are that code's
+                    break
             name = entry["name"]
             if stop is None:
                 entry["state"] = "done"
@@ -1679,6 +1888,8 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                 made_at = "right after it" if entry.get("queuedAt") == "next" else "at the end"
                 rules = entry.get("caseRules")
                 reuse = entry.get("earlierWork")
+        if stop == "handover":
+            continue  # with the queue saved: handed over at the top, or gone on with as it is
         if stop == "failed":
             log(root, "failed", name, step=report["failedAt"], problem=report["problem"])
             break
@@ -1721,8 +1932,8 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
         # The Proof Workflow's own report, with what was settled before it dispatched. Its steps commit the lines
         # they log themselves, so the log is committed here only for an entry this call settled: a watcher's look
         # at the queue that changes nothing runs no command that reads the working copy.
-        logged = bool(report.get("reconciled"))
-        report = {**admitted, **{k: report[k] for k in ("reconciled", "forTheUser") if k in report}}
+        logged = bool(report.get("reconciled") or report.get("handoverRefused") or carried)
+        report = {**admitted, **{k: report[k] for k in ("reconciled", "forTheUser", "handoverRefused") if k in report}}
         if not logged:
             return report
     # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
@@ -1813,8 +2024,12 @@ def describe(root: Path) -> dict:
             continue
         s = effective(data, e)
         runs = {k: f"{v} ({run_state(root, v)})" for k, v in e.get("runs", {}).items()}
+        # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
+        costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
+                 for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
         due = next((n for n in steps_of(s) if n not in e["done"]), None)
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
+                     **({"costs": costs} if costs else {}),
                      **({"problem": e["problem"]} if e.get("problem") else {}),
                      **({"disposition": e["disposition"]} if e.get("disposition") else {}),
                      **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else {}),
@@ -1852,6 +2067,7 @@ def cmd_report(root: Path) -> list[dict]:
 
 
 def main(argv: list[str] | None = None, root: Path = REPO) -> int:
+    global NEXT_ARGV
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -1913,6 +2129,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     d.add_argument("--last-session")
     d.add_argument("--last-session-client", help="the client of --last-session (default: the defaults' client)")
     d.add_argument("--last-generate-session")
+    code = sub.add_parser("code", help="the digest of the queue's own code in this checkout, which `next` hands over by")
+    code.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
     next_ = sub.add_parser("next", help="the handover: every step that is due")
     ack = next_.add_mutually_exclusive_group()
     ack.add_argument("--finished", action="store_true")
@@ -2030,7 +2248,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     runs = ", ".join(f"{k}: {v}" for k, v in r["runs"].items()) or "no run yet"
                     given = (f"{r['source']} ({r['pullRequests']} pull requests) -> {r['brief']}" if r.get("brief")
                              else r["source"] + (f" (generated by {r['generatedBy']})" if r.get("generatedBy") else ""))
+                    spent = ", ".join(f"{k} ${c['usd']:.2f} over {c['turns']} turn(s)"
+                                      + (f", {c['unknownTurns']} of them of unknown cost" if c.get("unknownTurns") else "")
+                                      for k, c in (r.get("costs") or {}).items())
                     print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+                          + (f"; cost by its own turns: {spent}" if spent else "")
                           + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
                           + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
                 if d["inboxNotYetAdded"]:
@@ -2189,14 +2411,27 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 return 0
             if args.controls or args.measured:
                 with locked(root) as data:
-                    measured = proof_line.configured({"setup": 2, "cpus": 12}) if args.measured else {}
+                    # The measured operating point changes its two controls and no other: given every default, as it
+                    # was until 2026-12-04, it put a spend cap or a reservation a person had set back to the default.
+                    measured = {"setup": 2, "cpus": 12} if args.measured else {}
                     policy = proof_line.configured({**data.get("assembly", {}), **measured, **settings(args.controls)})
                     proof_line.HostBudget(root).configure(policy)
                     data["assembly"] = policy
             state = read(root)
-            print(json.dumps({"policy": state.get("assembly"), "queue": str(root / QUEUE),
-                              "usage": state.get("assemblyLedger", {})}, indent=1))
+            # `spend` is the cap as it stands now: each phase at what its run's turns have reported (the turn's own
+            # cost, session_costs.py), or at its reservation while it runs or reported nothing. Read here, written
+            # into the ledger by the next `next`.
+            policy = {**proof_line.DEFAULTS, **state["assembly"]} if state.get("assembly") else None
+            from types import SimpleNamespace
+            usage = json.loads(json.dumps(state.get("assemblyLedger", {})))
+            print(json.dumps({"policy": policy, "queue": str(root / QUEUE),
+                              **({"spend": proof_line.settle_spend(usage, SimpleNamespace(spent=lambda run: proof_line.run_spent(root, run)), policy)}
+                                 if policy else {}),
+                              "usage": usage}, indent=1))
+        elif args.command == "code":
+            print(json.dumps({"digest": own_code_digest(), "files": len(own_code_files()), "root": str(CODE_ROOT)}, indent=1))
         elif args.command == "next":
+            NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
             report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)
             print(json.dumps(report, indent=1))
             if report.get("refused"):
@@ -2245,4 +2480,5 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
 
 
 if __name__ == "__main__":
+    AS_COMMAND = True
     sys.exit(main())

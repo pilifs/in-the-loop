@@ -356,6 +356,20 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
   operation's repositories under the fetch rule above, verifies and stages each file. Readiness is still decided
   by a run with no upstream. A Gradle task behind a door is run with the view's init script and **without**
   `--offline`; a Maven reads the settings laid in its empty home.
+- **Don't turn a project's own verification off, or edit its build, to get past a door** (2026-12-03). A door
+  stages a file its repository vouches for by a `.sha1`, a `.sha256` or a `.sha512`, a detached signature
+  (`.asc`) for the build to check itself, and a file with no checksum by the digest its repository's profile pins
+  (`pins`; a withheld receipt lists each such file with its digest under `unvouched`). An Ivy repository the
+  build names goes in the profile's `ivy`. Before that, one setup ran Gradle's own build with
+  `--dependency-verification=off` and another deleted a line of gRPC's `settings.gradle`, and only their record
+  said so. A setting that still does either is recorded by the step, and the review that uses the setup repeats
+  it under *Setup conditions*.
+- **An input the pin takes from its project's unreleased line is rebuilt, not looked for.** A parent POM or a
+  sibling repository's jar at a `-SNAPSHOT` version is gone from every repository within weeks. Give the case
+  `rebuild` rows (the input's repository, its branch, the version asked for): the pin job chooses the revision
+  by one rule and the lock records it, the task `rebuilt-inputs` builds it, and the case's other tasks read the
+  kept tree at their door once `setup.py tasks` is run again. Nobody picks the revision or copies a jar by hand,
+  and every record of the case says the input is a reconstruction.
 - **What a task may write, and what outlives a step.** In a resolution the task writes in its work tree, in
   `$ITL_READINESS_OUT` and in `$ITL_READINESS_SCRATCH`; no other folder of the attempt is there. What the fetch
   run writes in its work tree is thrown away with the run, so each run makes what it needs itself (a worktree,
@@ -566,6 +580,23 @@ merge that conflicts in real work and says in which files. Two ways on:
   A merge that does not come out clean is taken back (`jj abandon` the merge, with the working copy back on the
   line's last commit) and reported to the user.
 
+A review that the line holds only as a submission's own record is not such a conflict any more either (since
+2026-12-04). A run that calls `prove` from inside itself has the submission recorded on the watcher's line while it
+publishes the review in its own workspace, at the same path, and all three campaign landings of 2026-12-03 were
+taken back for it (03:10Z, 14:36Z, 21:16Z) and resolved by hand, each time by taking the run's side. Now:
+
+- `prove` writes no `review.md` for an entry it queues. The submission's record is `comparison.json`,
+  `routing.json` and the list, which no publication writes. `brief_queue.py report URL` says how the entry stands
+  and where the review will be.
+- Where the line still holds a placeholder from before that date, or a review `prove` itself rendered at
+  submission (a source disposition, reused evidence, a first stop), the landing takes the run's side for that file
+  and names it in the merge's message and in its result (`submissionReviews`). It decides by content alone: the
+  placeholder rendered again from the `comparison.json` beside it, byte for byte, or the digest the queue's log
+  recorded when `prove` wrote the file (a `wrote` line of `llm-dlc/loops/queue.jsonl`).
+- Anything else at a review's path is somebody's work, and the merge is taken back as before: a text one byte off,
+  a review the watcher published on the line (`project-publish`), a plan, a file the line deleted. Don't make a
+  review "match" to get a landing through; settle it as above.
+
 A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
 both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and
 the landing reads all three as settled. A landing that ends with "unrecognized jj conflict listing" on a line
@@ -574,6 +605,27 @@ from before 2026-12-03 is the same case met by older code, which read `jj resolv
 
 **Why:** until 2026-11-27 this procedure was written only on the page of the proof run's watcher, which is retired
 ([`retired.md`](retired.md)), and two skills pointed there for it.
+
+## A receipt too large to commit is slimmed before a line that holds it lands
+
+When `python3 jobs/pipeline.py status` says a readiness receipt in the checkout is over 16 MiB (one that lists
+every entry of a long archive), run `python3 jobs/readiness.py slim` there (it says what it would do), then `slim --apply`,
+before landing a line that holds the same receipt. When the checkout's own code is of a line before the command
+(the line that brings it has not landed yet), run it from the workspace that has it and name the checkout:
+`python3 jobs/readiness.py slim --root CHECKOUT --apply`. It keeps each long list in the readiness store (`entries/`) and
+the original whole (`originals/`, by its digest), reads both back, and only then replaces the file with the form
+that names the lists by digest. That form is made from the original's bytes alone, so it is byte for byte the file
+the run's line committed, and the landing then changes nothing at that path. Never delete such a file by hand, and
+never raise jj's limit to commit it.
+
+**Why:** XTable #906's receipt was 196 MB (two bundled jars of 582,962 entries each, every entry listed), so jj
+left it untracked in the default checkout and warned at every command (VF-103, 2026-12-03). Landed over, jj skips
+the update of that path ("1 of those updates were skipped") and its next snapshot records the large file as a
+change to the tracked receipt, because its size limit is for new files only: the old form would then be committed
+after all. Done in that order by mistake, `slim --apply` still settles it: the file becomes what the line holds,
+and the change is gone. A reader that finds a long list missing (`readiness.py entries RECEIPT` exits 1 and names
+it) takes it back with `entries RECEIPT --from FILE`, from the original receipt or a task's inventory out of the
+private archive.
 
 ## A landing renders the script inventory itself
 
@@ -625,15 +677,45 @@ defects) and two briefs waited behind them.
 
 ## A test of the trace tools writes nowhere in the checkout
 
-A test that calls `sync.cmd_sync`, `cmd_push` or `cmd_regenerate` either points `sync.TRACES` (and what is
-derived from it) at a folder of its own, or stands in for every step that writes under `llm-dlc/traces/`.
-After running such tests, `jj st` should list nothing under `llm-dlc/traces/` that you did not mean; if it
-does, `jj restore --from @- llm-dlc/traces` puts the files back, and the test is what to fix.
+A test that calls `sync.cmd_sync`, `cmd_push` or `cmd_regenerate` points `sync.TRACES` and `sync.REPO` at a
+folder of its own. Since 2026-12-04 this is held, not asked: the test runner starts every test with
+`ITL_UNDER_TEST=1`, and under it `sync.py` refuses a write into the traces of the checkout it runs from
+(`sync.kept_from_tests`, a `TestWroteTraces` where the write would happen), and a `jj` it runs on that checkout
+takes no snapshot of the working copy (`--ignore-working-copy`: a test that compares sync's answers with the
+real repository's reads it as it is). The runner also gives every test a
+state folder and a Codex folder of the run's own (`XDG_STATE_HOME`, `CODEX_HOME`) and puts
+`lib/tools/test_guards/` first on `PATH`, where `claude` and `codex` fail with the reason: a test that needs a
+client names its stand-in (`AGENT_CLIENT_CODEX=llm-dlc/tools/codex_standin.py`, a script of its own for Claude
+Code). To see what a test run leaves where a commit looks, run
+`python3 lib/tools/tests_leave_nothing.py` when nobody commits in the checkout (`--all` for every Python test
+file): it exits 0 only when no trace file, transcript or sync cache of the checkout differs afterwards, and
+names each one that does with the session the next commit would sync again.
 
 **Why:** `test_performance`'s `Sync` test stood in for some of a sync's steps and let the others run on the
 real tree. It went unseen while every commit kept the generated files current. Once rendering was deferred it
 rewrote the checkout's stale summaries on each run, and on 2026-11-21 a new rendering step rewrote all 207
-session files there in one test run (seen in `jj st` before the commit, and put back).
+session files there in one test run (seen in `jj st` before the commit, and put back). The rule above was then
+written into this page, and the test went on writing: on 2026-12-03 it marked `ended` two sessions whose
+manifests said `open` (`end_idle_elsewhere`, for every session that was not among its three made-up ones), so
+the next `sync.py commit` synced them again, a Codex session with a 190 MB log among them. The same run of
+the tests started this machine's own Codex once (`single_run.py generate` asks the client to render its
+prompt before it reads `--compact-at`, and the test gave it no stand-in), which wrote into `~/.codex` and
+fetched from the network.
+
+## A commit that syncs every session again says why
+
+A `sync.py commit` that takes minutes where it took one is syncing and checking every session. Read its first
+lines. `note  wrangler's OAuth token was refreshed since the last sync here` means that a wrangler command
+somewhere on the machine replaced its token: nothing in the checkout changed, each workspace pays once, and
+there is nothing to fix or to wait for. `note  this machine's protected literals changed` means a credential,
+a name or `redact.txt` did. No note, with every session listed: `sync.py`, `metrics.py`, `codex_rollout.py`,
+the summary template, the price list or the reviewed findings changed, which every commit that edits one of
+them pays once in each workspace. Run a long commit as a background task with a log; do not stop it.
+
+**Why:** on 2026-12-03 two commits minutes apart, in two workspaces, took 803 and 834 seconds, and the run
+they belonged to took it for the tests' doing. The tests had touched two sessions (above). What emptied every
+cache was a `wrangler pages deployment list` of another project at 15:46, which refreshed the token that the
+redactor's literal set holds ([`specification.md`](specification.md#storage)).
 
 ## Shell commands that set off the commit hook
 
@@ -677,6 +759,30 @@ over `handoverCompactAt` (450k), compacts it before the run's first text (`hando
 starts a new session (`handover=new`); `handover=off` leaves it as before. The measure is the usage of the
 session's last model call, read from its log; no text of the log is read. An agent in such a run still commits
 each finished slice as it goes: the handover compaction makes a mid-cycle one rarer, not impossible.
+
+## What a run cost: the turns' own costs, never a session's totals added up
+
+The two clients end a turn with a cost that means different things. Claude Code gives the session's running total,
+which it carries over a resume: session `2dca147d` read $225 at the end of `in-the-loop-promotion-design`, $409 after
+`in-the-loop-vf097-lessons` and $514 after `in-the-loop-run-lessons-fast-follow`, whose own share was about $105. The
+Codex binding gives the turn's own cost: `verification-intake-fast-follow-10`'s turns read $75.81, $0.61 and $17.66.
+Until 2026-12-04 a `turn done` line of `loop.log` printed the figure as it came, a run's `spent` left out the first
+cycle of a continued session and every turn that was not a cycle, and a Codex run's later cycles came out at nought.
+
+- Since that day `llm-dlc/tools/session_costs.py` records every turn once, as its own cost (`turnUsd`) with the
+  session's total beside it (`sessionUsd`), and the line reads `$85.21 this turn, session $494.04`. What a run cost
+  is the sum of its own turns: `single_run.py status` (`spent`, `turnCosts`), `brief_queue.py list`, or
+  `python3 llm-dlc/tools/session_costs.py run llm-dlc/loop-summaries/single-NAME`.
+- Never add up the figures of old `turn done` lines by hand. `python3 llm-dlc/tools/session_costs.py log FILE` says
+  what each line's figure means for the run's client and gives the turns' own costs; with no client it adds nothing up.
+- A cost that nobody reported stays unknown, and is counted as a turn of unknown cost: a client that gave none, a
+  turn that was ended from outside, the first turn of a resumed session with no earlier total on record. The first
+  turn of a session these records had not seen yet is counted from the last cost state its transcript held when the
+  turn began, and the row says so (`basis: cost-state`).
+- The Proof Workflow's spend cap is held against those records ([jobs/README.md](../jobs/README.md#concurrent-proof-workflow-jobs)).
+  At the costs of 2026-12-03 one case's three phases come to about $80, so the default cap of $500
+  (`maxSpendCents=50000`) is reached after about six cases: before a wave larger than that, read
+  `brief_queue.py assembly` and set the cap for the wave. Changing it is a person's decision.
 
 ## Verification jobs
 
@@ -735,6 +841,15 @@ budget it started with.
   files in the checkout a runner works in and expect it to pick them up. What
   the runner itself does (its floor, each result's `disk`) is measured only by a runner on a line that has it:
   a job that depends on that states the level too (`"format": N` in its file or its manifest row).
+- `brief_queue.py next` hands over the same way (since 2026-12-04): after a landing it made, it asks whether the
+  queue's code in its checkout is still what it loaded (`brief_queue.py code` prints that digest: the run tools,
+  `jobs/*.py` and the two shared modules under `verification/`), and when it is not, the same process becomes the
+  landed code and takes the remaining steps. Its one report has `handover`, and the queue's log a `handover` line.
+  On 2026-12-03 the `next` that landed the rule for reported reviews at 17:03Z ran the old code to its end, and
+  the fifteen entries were settled only by the next `next`, at 20:11Z. It hands over only to committed code that
+  starts, never twice to the same code; one it cannot make is in the report (`handoverRefused`) and the log, and
+  the call goes on as it is. The first `next` that lands this change is still the old code: run `next` once more
+  after it, as before.
 - A runner started from a line of before 2026-12-03 has no handover in it. The watcher restarts it once after
   that line lands (when nothing is running: `pipeline.py view` says `runner.reads.recorded: false` for it); from
   then on a landing needs no restart.

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183",
+  "title": "Proof-campaign replay: Commons Codec #455's strict attempt names the exhausted unwinding first",
+  "description": "The unwinding replay of the brief in-the-loop-proof-campaign-fast-follow. On 2026-12-03 the first strict attempt of apache/commons-codec #455 ran at --unwind 32 and named java.lang.Character.toUpperCase(char) at Utils.hexChar:62 as where it stopped; the cause was the static initializer of QuotedPrintableCodec, whose loop of 65 iterations ran out at the bound, and at unwind 96 a registered retry closed the proof. This job runs the same attempt again through the worker's own code, on the original jars the setup task rebuilds from its prepared inputs (readiness 588d6661a380, of guided-java-pr-calibration-10), and passes only when the landed side's first stop is the exhausted unwinding of QuotedPrintableCodec.<clinit> with its line, its trip count of 65 and the offer of a covering bound, both sides name that loop with the same trip count, and at the offered bound no unwinding runs out on either side and the landed side is verified. It writes the worker's receipts and a summary.json of the checks under its output folder, and nothing into the published review's folder.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "finding": [
+      "VF-104"
+    ],
+    "brief": [
+      "in-the-loop-proof-campaign-fast-follow"
+    ],
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "expected": "every check of summary.json holds",
+  "submitted": {
+    "at": "2026-12-03T23:40:19+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-proof-campaign-fast-follow"
+  },
+  "needs": [
+    {
+      "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "4G",
+    "duration": "18m",
+    "memoryLimit": "6G",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Rerun the first strict attempt, then the offered bound",
+      "run": "python3 verification/experiments/proof-campaign-fast-follow/codec_455_first_stop.py verification/experiments/proof-campaign-fast-follow/codec-455-first-stop",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop"
+  ]
+}

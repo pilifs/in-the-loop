@@ -26,6 +26,35 @@ conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
 waiter = None
 
+# What the turn cost (llm-dlc/tools/session_costs.py): the two clients mean different things by the cost a turn ends
+# with, so every turn is recorded there once, as the cost of the turn alone with the total of its session beside it,
+# and that is what the line of this display says. What is on record of the session is read now, before the client
+# has written anything of this turn. A checkout without that file, or a record that cannot be written, changes
+# nothing for the turn: the line then gives the figure of the client and says what it means.
+costs = seen_before = None
+results = 0
+try:
+    sys.dont_write_bytecode = True  # nothing of this display is left in the working copy of the session at work
+    sys.path.insert(0, "llm-dlc/tools")
+    import session_costs as costs
+    if os.environ.get("LOOP_TURN_SESSION"):
+        seen_before = costs.before(".", os.environ["LOOP_TURN_SESSION"], os.environ.get("LOOP_TURN_CLIENT"),
+                                   fork_of=os.environ.get("LOOP_TURN_FORK_OF") or None,
+                                   fresh=bool(os.environ.get("LOOP_TURN_FRESH")))
+except Exception:
+    costs = None
+
+def turn_cost(e):
+    if costs is None:
+        return None
+    try:
+        return costs.account(".", e, run_dir=conductor_dir or None, seen=seen_before,
+                             client=os.environ.get("LOOP_TURN_CLIENT") or None,
+                             kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"))
+    except Exception as err:
+        say("the cost of the turn could not be recorded (%s)" % err)
+        return None
+
 def last_change():
     # Without a snapshot: the working copy is the session at work.
     r = subprocess.run(["jj", "log", "--ignore-working-copy", "--no-graph", "-r", "@-", "-T", "change_id"],
@@ -162,18 +191,26 @@ def event(e):
     elif e.get("type") == "system" and e.get("subtype") == "task_notification":
         say("background task %s: %s" % (e.get("status", "done"), " ".join(str(e.get("summary", "")).split())[:100]))
     elif e.get("type") == "result":
-        if "total_cost_usd" in e and e["total_cost_usd"] is None:
+        global results, seen_before
+        results += 1
+        head = "turn done: %s, %s steps, %.1f min, " % (e.get("subtype"), e.get("num_turns"), e.get("duration_ms", 0) / 60000)
+        row = turn_cost(e)
+        seen_before = None  # a second result of this turn is counted from the row of the first
+        if row is not None and row.get("reportedUsd") is not None:
+            # The cost of this turn alone, and the total of its session beside it: the same for every client.
+            say(head + costs.said(row))
+        elif e.get("total_cost_usd") is None and e.get("turn_cost_usd") is None and ("total_cost_usd" in e or row is not None):
             # A client that reports tokens and no dollars (Codex): unknown stays unknown, and no figure is printed
             # that a reader of this line would add up.
             u = e.get("usage") or {}
             read = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0)
-            say("turn done: %s, %s steps, %.1f min, cost unknown (%s: %s tokens in, %s out)" % (
-                e.get("subtype"), e.get("num_turns"), e.get("duration_ms", 0) / 60000,
-                e.get("client") or "client", read, u.get("output_tokens") or 0))
+            say(head + "cost unknown (%s: %s tokens in, %s out)" % (e.get("client") or "client", read, u.get("output_tokens") or 0))
         else:
-            say("turn done: %s, %s steps, %.1f min, $%.2f" % (
-                e.get("subtype"), e.get("num_turns"),
-                e.get("duration_ms", 0) / 60000, e.get("total_cost_usd", 0)))
+            # Not recorded: the figure as the client gives it, with what that client means by it.
+            say(head + "$%.2f as the client reports it (%s)" % (
+                e.get("total_cost_usd", 0) or 0,
+                "the cost of this turn alone" if e.get("client") == "codex" or "turn_cost_usd" in e
+                else "the running total of its session, not the cost of this turn"))
 
 try:
     for line in sys.stdin:
@@ -183,6 +220,14 @@ try:
             pass
 except KeyboardInterrupt:
     pass
+# A turn of a run that ended with no result (ended from outside, or its client died) cost something nobody reported:
+# it is counted as a turn of unknown cost, so that what the run cost is not read as complete.
+if not results and costs is not None and conductor_dir and os.environ.get("LOOP_TURN_SESSION"):
+    try:
+        costs.missing(".", os.environ["LOOP_TURN_SESSION"], os.environ.get("LOOP_TURN_CLIENT") or None, run_dir=conductor_dir,
+                      kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"))
+    except Exception:
+        pass
 # A question still open when the turn ends is settled before the loop reads what came of it.
 over.set()
 if waiter is not None:

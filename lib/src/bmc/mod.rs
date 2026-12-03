@@ -138,6 +138,7 @@ mod byte_views;
 pub mod bytes;
 pub mod locale;
 mod loops;
+pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 mod regex;
 pub(crate) use regex::compiles_constant;
@@ -407,6 +408,9 @@ pub struct Outcome {
     /// The loops that go round more often than the bound and that an invariant covers ([`loops`]), each as
     /// `p.C.m at pc N`: a proof holds of all their iterations, and a witness past one is run before it is believed.
     pub loops: Vec<String>,
+    /// The loops whose unwinding ran out at the bound, covered by an invariant or not ([`loops::Exhausted`]): each
+    /// with how often it goes round and the bound that covers it, where its code says so.
+    pub exhausted: Vec<Exhausted>,
     /// In a pair of versions, how many places and reads past a summarized loop took the bits the other side's
     /// were given, and how many summaries were one made before from a state of the same key ([`ties`]).
     pub tied: u64,
@@ -484,6 +488,7 @@ impl Outcome {
             assumed: self.assumed.clone(),
             assumption_ids: self.assumption_ids.clone(),
             loops: self.loops.clone(),
+            exhausted_unwinding: self.exhausted.clone(),
             tied: self.tied,
             summaries_reused: self.summaries_reused,
             calls_as_one_function: self.calls_as_one_function,
@@ -554,6 +559,10 @@ pub struct Stats {
     /// The loops beyond the bound that an invariant covers ([`Outcome::loops`]); absent when there is none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub loops: Vec<String>,
+    /// The loops whose unwinding ran out at the bound ([`Outcome::exhausted`]), each with its class, method, line,
+    /// trip count and the `--unwind` that covers it where the checker reads one; absent when there is none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exhausted_unwinding: Vec<Exhausted>,
     /// In a pair of versions, the places and reads that took bits the other side's were given, and the loops'
     /// summaries that were one made before ([`Outcome::tied`]); absent when none.
     #[serde(skip_serializing_if = "is_zero")]
@@ -1494,6 +1503,14 @@ struct Engine<'a> {
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
+    /// The loops whose unwinding ran out at the bound, by class, method and head ([`loops::Exhausted`]).
+    exhausted: BTreeMap<(String, String, u32), Exhausted>,
+    /// The gaps met on a path that is past no loop's invariant: a gap that is not among them was met only where
+    /// what a loop writes is any value, and the exhausted unwinding is then the first stop, not the gap.
+    met_exactly: std::collections::BTreeSet<Gap>,
+    /// Whether the path that ended last was past a loop's invariant ([`Path::loose`]), for a stop the search reads
+    /// off how a path ended (a candidate counterexample nothing qualified).
+    ended_past: bool,
     /// While an iteration is run to find a loop's invariant: the arrays read or written at an index that is no
     /// constant, by allocation, each with the index ([`loops`]).
     indexed: Option<Vec<(u64, Bits)>>,
@@ -1631,6 +1648,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         trig_brackets: HashMap::new(),
         assumption_ids: Default::default(),
         loops: Default::default(),
+        exhausted: Default::default(),
+        met_exactly: Default::default(),
+        ended_past: false,
         known_loops: Default::default(),
         ties: Default::default(),
         indexed: None,
@@ -1702,6 +1722,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         assumed: engine.assumed.iter().map(|a| a.to_string()).collect(),
         assumption_ids: engine.assumption_ids.clone(),
         loops: engine.loops.iter().cloned().collect(),
+        exhausted: engine.exhausted.values().cloned().collect(),
         tied: engine.ties.shared,
         summaries_reused: engine.ties.reused,
         calls_as_one_function: engine.ties.calls,
@@ -1854,6 +1875,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         let mut best: Option<(usize, Input)> = None;
         let mut platform_failures = FALSE;
         let mut unqualified = None;
+        // Whether every such candidate was on a path past a loop's invariant: the exhausted unwinding is then the
+        // first stop ([`past_exhausted`]).
+        let mut unqualified_only_past = true;
         let violation = |engine: &Engine, best: Option<(usize, Input)>| {
             let (stage, input) = best.expect("a violation");
             let stage = STAGES.get(stage).map(|(lo, hi)| format!("[{lo}:{hi}]"));
@@ -1879,7 +1903,11 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     if let Some(why) = platform {
                         match engine.qualify_platform_failure(&mut cond, &mut platform_failures) {
                             Ok(true) => {}
-                            Ok(false) => { unqualified = Some(why); continue; }
+                            Ok(false) => {
+                                unqualified = Some(why);
+                                unqualified_only_past &= engine.ended_past;
+                                continue;
+                            }
                             Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
                         }
                     }
@@ -1923,10 +1951,14 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         if !engine.met.is_empty() && (engine.gap_mode.refuses() || engine.met.keys().any(|g| !g.kind.assumable())) {
             let refused: BTreeMap<Gap, std::collections::BTreeSet<Site>> = engine.met.iter().filter(|(g, _)| engine.gap_mode.refuses() || !g.kind.assumable()).map(|(g, s)| (g.clone(), s.clone())).collect();
             let problem = refused_gaps(&gaps::records(&refused, jdk.as_deref(), None), engine.gap_mode);
+            let exhausted: Vec<Exhausted> = engine.exhausted.values().cloned().collect();
+            let problem = past_exhausted(problem, &exhausted, refused.keys().all(|g| !engine.met_exactly.contains(g)));
             break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
         }
         if let Some(why) = unqualified {
             let problem = format!("a candidate counterexample on a path with {why} requires an independent JVM observation");
+            let exhausted: Vec<Exhausted> = engine.exhausted.values().cloned().collect();
+            let problem = past_exhausted(problem, &exhausted, unqualified_only_past);
             break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
         }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
@@ -1941,6 +1973,29 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
     }
     result
+}
+
+/// A reason for no verdict (a gap refused, a candidate counterexample nothing qualified) in a run in which the
+/// unwinding of loops ran out. Where everything the
+/// reason names was met only past such a loop (`only_past`), the exhausted unwinding is the first stop: the reason
+/// begins with it, each loop with its place, its trip count and the bound that covers it, and what was met past it
+/// follows, since with every iteration unwound it may not be reached at all (Commons Codec #455: a 65-iteration
+/// static initializer at `--unwind 32`, then a JDK call no run reaches). Otherwise the reason stands as it is, and
+/// the loops are named after it.
+pub fn past_exhausted(reason: String, exhausted: &[Exhausted], only_past: bool) -> String {
+    if exhausted.is_empty() {
+        return reason;
+    }
+    let loops = exhausted.iter().map(Exhausted::describe).collect::<Vec<_>>().join("; ");
+    let again = match covering_unwind(exhausted) {
+        Some(unwind) => format!("Run it again with --unwind {unwind} before closing anything else: with every iteration unwound, what follows may not be reached"),
+        None => "A larger --unwind follows more iterations exactly, and what follows may not be reached then".to_string(),
+    };
+    if only_past {
+        format!("{}, and that is the first stop: {loops}. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path {reason}. {again}", exhausted_text(exhausted))
+    } else {
+        format!("{reason}. Apart from that, {}: {loops}", exhausted_text(exhausted))
+    }
 }
 
 /// Why a run that refused gaps has no verdict: each gap by its id, with the call and where.
@@ -2175,7 +2230,10 @@ impl<'a> Engine<'a> {
             }
             match self.step(&mut path)? {
                 Some(End::Back(head, _)) if path.probing.as_ref().is_some_and(|probe| probe.is(path.frames.len(), head)) => return Ok(End::Back(head, Some(Box::new(path)))),
-                Some(end) => return Ok(end),
+                Some(end) => {
+                    self.ended_past = path.loose;
+                    return Ok(end);
+                }
                 None => {}
             }
         }
@@ -4861,7 +4919,11 @@ impl<'a> Engine<'a> {
     /// under assume the caller goes on with the approximation (`None`).
     fn meet(&mut self, path: &Path, kind: GapKind, owner: &str, name: &str, descriptor: &str) -> Option<End> {
         let site = site(path.frames.last().expect("a frame"));
-        self.met.entry(Gap { kind, owner: owner.to_string(), name: name.to_string(), descriptor: descriptor.to_string() }).or_default().insert(site);
+        let gap = Gap { kind, owner: owner.to_string(), name: name.to_string(), descriptor: descriptor.to_string() };
+        if !path.loose {
+            self.met_exactly.insert(gap.clone());
+        }
+        self.met.entry(gap).or_default().insert(site);
         (self.gap_mode.refuses() || !kind.assumable()).then_some(End::Gap)
     }
 
@@ -4881,6 +4943,9 @@ impl<'a> Engine<'a> {
                 let gap = self.contracts.iter().find(|(_, c)| c.contract.index == index).map(|(g, _)| g.clone()).ok_or_else(|| Stop::Unsupported(format!("no contract {index}")))?;
                 let caller = path.frames.len().checked_sub(2).map(|i| path.frames[i].clone()).ok_or_else(|| Stop::Unsupported("a contract's method called from nowhere".into()))?;
                 let assumable = gap.kind.assumable();
+                if !path.loose {
+                    self.met_exactly.insert(gap.clone());
+                }
                 self.met.entry(gap).or_default().insert(site(&caller));
                 if self.gap_mode.refuses() || !assumable {
                     return Ok(Some(End::Gap));
@@ -7483,6 +7548,153 @@ mod tests {
         assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
         assert_eq!(out.loops, ["Check.check at pc 3"]);
         assert!(out.assumed.is_empty(), "i grows: the loop ends: {:?}", out.assumed);
+    }
+
+    /// The one exhausted loop of a run of `check()` at `--unwind 4` with no invariant looked for: its trip count, the
+    /// bound that covers it, and the reason the run gave.
+    fn exhausted_at_4(cp: &ClassPath) -> (Option<u64>, Option<u32>, String) {
+        let out = check(cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
+        assert_eq!(out.exhausted.len(), 1, "{:?}", out.exhausted);
+        assert_eq!((out.exhausted[0].class.as_str(), out.exhausted[0].method.as_str(), out.exhausted[0].unwind), ("Check", "check", 4));
+        (out.exhausted[0].trips, out.exhausted[0].covering_unwind, out.problem.unwrap())
+    }
+
+    #[test]
+    fn an_exhausted_unwinding_names_its_trip_count_and_the_bound_that_covers_it() {
+        // for (i = 62; i <= 126; i++) {}: a static initializer's table loop (Commons Codec #455), tested at its head.
+        let counted = |from: i32, leave: Cond, limit: i32, step: i8| {
+            harness("(I)V", move |code, _, _| {
+                let (top, done) = (code.label(), code.label());
+                code.iconst(from);
+                code.store(Kind::Int, 1);
+                code.bind(top);
+                code.load(Kind::Int, 1);
+                code.iconst(limit);
+                code.if_icmp(leave, done);
+                code.iinc(1, step);
+                code.goto(top);
+                code.bind(done);
+            })
+        };
+        let cp = counted(62, Cond::Gt, 126, 1);
+        let (trips, covering, problem) = exhausted_at_4(&cp);
+        assert_eq!((trips, covering), (Some(65), Some(65)));
+        assert!(problem.starts_with("a loop was not fully unwound with --unwind 4 (Check.check at pc "), "{problem}");
+        assert!(problem.ends_with("; the loop goes round 65 times: --unwind 65 covers it)"), "{problem}");
+        assert_eq!(crate::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&problem)), crate::jbmc::Ending::UnwindingFailure);
+        // The offered bound is exact: the loop is unwound in full under it, and not under one less.
+        let out = check(&cp, "Check", "check", &Options { unwind: 65, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!((out.verdict, out.exhausted.len()), (Verdict::Verified, 0), "{:?}", out.problem);
+        let out = check(&cp, "Check", "check", &Options { unwind: 64, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Unverifiable);
+        assert_eq!(out.exhausted[0].covering_unwind, Some(65));
+        // Counting down by 3 from 100 while it is positive: 34 times.
+        assert_eq!(exhausted_at_4(&counted(100, Cond::Le, 0, -3)).0, Some(34));
+        // The limit is the parameter: no constant, and nothing is offered or said.
+        let cp = harness("(I)V", |code, _, _| {
+            let (top, done) = (code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.load(Kind::Int, 0);
+            code.if_icmp(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        let (trips, covering, problem) = exhausted_at_4(&cp);
+        assert_eq!((trips, covering), (None, None));
+        assert!(!problem.contains("covers it"), "{problem}");
+        // The limit is a local the loop does not write and an array's length, each a constant in the state: 9 and 12.
+        let cp = harness("(I)V", |code, _, _| {
+            let (top, done) = (code.label(), code.label());
+            code.iconst(9);
+            code.store(Kind::Int, 2);
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.load(Kind::Int, 2);
+            code.if_icmp(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(9));
+        let cp = harness("(I)V", |code, _, _| {
+            let (top, done) = (code.label(), code.label());
+            code.iconst(12);
+            code.op_u8(0xbc, 10); // newarray int
+            code.store(Kind::Ref, 2);
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.load(Kind::Ref, 2);
+            code.op(0xbe); // arraylength
+            code.if_icmp(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(12));
+        // do { i++; } while (i < 20): tested at its end, 20 times round on 19 back edges.
+        let cp = harness("(I)V", |code, _, _| {
+            let top = code.label();
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.op(0x00); // nop: the body
+            code.iinc(1, 1);
+            code.load(Kind::Int, 1);
+            code.iconst(20);
+            code.if_icmp(Cond::Lt, top);
+        });
+        let (trips, covering, _) = exhausted_at_4(&cp);
+        assert_eq!((trips, covering), (Some(20), Some(19)));
+        let out = check(&cp, "Check", "check", &Options { unwind: 19, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!((out.verdict, out.exhausted.len()), (Verdict::Verified, 0), "{:?}", out.problem);
+        // The counter is stepped only on one way round (if (p > 0) i++): how often the loop goes round is not the
+        // counter's to say, and nothing is offered.
+        let cp = harness("(I)V", |code, _, _| {
+            let (top, done, skip) = (code.label(), code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.iconst(20);
+            code.if_icmp(Cond::Ge, done);
+            code.load(Kind::Int, 0);
+            code.if_zero(Cond::Le, skip);
+            code.iinc(1, 1);
+            code.bind(skip);
+            code.goto(top);
+            code.bind(done);
+        });
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert!(out.exhausted.iter().all(|e| e.trips.is_none() && e.covering_unwind.is_none()), "{:?}", out.exhausted);
+    }
+
+    #[test]
+    fn a_reason_past_an_exhausted_unwinding_begins_with_the_loop_and_one_met_before_it_does_not() {
+        let table = Exhausted { class: "p.C".into(), method: "<clinit>".into(), pc: 38, line: Some(74), unwind: 32, trips: Some(65), covering_unwind: Some(65) };
+        let open = Exhausted { class: "p.C".into(), method: "fill".into(), pc: 9, line: None, unwind: 32, trips: None, covering_unwind: None };
+        assert_eq!(past_exhausted("the gap".into(), &[], true), "the gap");
+        let first = past_exhausted("the tool's own checker met 1 gap".into(), std::slice::from_ref(&table), true);
+        assert_eq!(first, "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: p.C.<clinit> (line 74, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached");
+        assert_eq!(crate::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&first)), crate::jbmc::Ending::UnwindingFailure);
+        // Two loops, one with no constant count: no single bound covers both, and none is offered for the run.
+        let both = past_exhausted("the tool's own checker met 1 gap".into(), &[table.clone(), open.clone()], true);
+        assert!(both.starts_with("the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: p.C.<clinit> (line 74, pc 38), which goes round 65 times: --unwind 65 covers it; p.C.fill (pc 9), for which no bound is offered: "), "{both}");
+        assert!(both.ends_with("A larger --unwind follows more iterations exactly, and what follows may not be reached then"), "{both}");
+        assert_eq!(covering_unwind(&[table.clone(), open]), None);
+        assert_eq!(covering_unwind(&[table.clone(), Exhausted { covering_unwind: Some(128), trips: Some(128), ..table.clone() }]), Some(128));
+        // A gap met where no unwinding had run out is the stop, and the run's ending stays a gap's.
+        let after = past_exhausted("the tool's own checker met 1 gap".into(), &[table], false);
+        assert!(after.starts_with("the tool's own checker met 1 gap. Apart from that, the unwinding of 1 loop was exhausted at --unwind 32: p.C.<clinit> (line 74, pc 38)"), "{after}");
+        assert_eq!(crate::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&after)), crate::jbmc::Ending::NoVerdict);
     }
 
     /// `for (i = 0; i < outer; i++) for (j = 0; j < inner(i); j++) s++;`, with `i` in slot 1, `j` in slot 2 and `s`

@@ -100,6 +100,13 @@ watcher's place reads `brief_queue.py status` and carries on.
   the entry and the queue's log carry what was measured and done (`handover`). A compaction that does not end well
   is said in the run's record and the first cycle starts all the same. On 2026-12-03 a session carried across
   three briefs compacted itself mid-cycle at 585,691 tokens with nothing committed since the cycle began.
+- **The Proof Workflow's spend cap counts what the phases really cost.** Each phase is charged what its run's turns
+  reported, each turn at its own cost (`llm-dlc/tools/session_costs.py`), and a reservation while it runs or has
+  reported nothing. `python3 llm-dlc/tools/brief_queue.py assembly` shows the cap as it stands (`spend`) and every
+  phase (`usage.phases`). When `next` reports `configured model spend budget exhausted`, nothing more is admitted:
+  what runs finishes and lands as usual. Tell the user the figures. Raising the cap (`assembly maxSpendCents=N`) is
+  theirs, never the watcher's. The ledger is not reset between waves: the cap is over everything the queue has
+  admitted since the ledger began.
 - **A hold pauses the queue between briefs.** When the user asks to pause after the run under way (to work on the
   code by hand, say), run `brief_queue.py hold --reason "..."`. The handover goes on as usual: `next --finished`
   still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run (no generation,

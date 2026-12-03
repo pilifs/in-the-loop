@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T23:32:30.903Z",
-  "duration_seconds": 127620,
+  "ended": "2026-12-03T23:42:39.647Z",
+  "duration_seconds": 128228,
   "stats": {
     "turns": 96,
-    "api_calls": 2059,
-    "tool_calls": 2170,
+    "api_calls": 2117,
+    "tool_calls": 2228,
     "tool_errors": 28,
     "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 4226,
-      "output_tokens": 2892729,
-      "cache_read_input_tokens": 657936126,
-      "cache_creation_input_tokens": 7173426
+      "input_tokens": 4342,
+      "output_tokens": 2940970,
+      "cache_read_input_tokens": 665522341,
+      "cache_creation_input_tokens": 7268326
     }
   },
   "tools": {
-    "Bash": 1855,
+    "Bash": 1912,
     "Read": 173,
-    "Write": 75,
+    "Write": 76,
     "Edit": 30,
     "Agent": 23,
     "ToolSearch": 7,
@@ -87,6 +87,7 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/proof-campaign/vf104.md",
     "~/.cache/in-the-loop/run-lessons/commit-1.sh",
     "~/.cache/in-the-loop/run-lessons/commit-2.sh",
     "~/.cache/in-the-loop/run-lessons/commit-3.sh",
@@ -341,24 +342,24 @@
     {
       "index": 15,
       "started": "2026-12-03T23:30:17.113Z",
-      "ended": "2026-12-03T23:32:30.903Z",
+      "ended": "2026-12-03T23:42:39.647Z",
       "turns": 1,
-      "api_calls": 8,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 4240,
-        "cache_read_input_tokens": 538919,
-        "cache_creation_input_tokens": 64285
+        "input_tokens": 132,
+        "output_tokens": 52481,
+        "cache_read_input_tokens": 8125134,
+        "cache_creation_input_tokens": 159185
       },
-      "peak_context_tokens": 79523
+      "peak_context_tokens": 174423
     }
   ],
   "log": {
-    "sha256": "2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b",
-    "bytes": 59551345,
-    "lines": 21796,
-    "gzip_bytes": 10512899,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b.jsonl.gz"
+    "sha256": "b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3",
+    "bytes": 60474865,
+    "lines": 22296,
+    "gzip_bytes": 10624082,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3.jsonl.gz"
   },
   "subagents": [
     {
@@ -1449,20 +1450,20 @@
       "log_sha256": "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b"
     },
     {
-      "change_id": "tuwsuqrsnzzyyllspytnyynmpnontzqq",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b"
-    },
-    {
       "change_id": "nyzxowsrsvslmzquqlspsqkvkxtvvxqy",
       "commit_id": null,
       "immutable": false,
       "summary": "Ask again for gRPC's and Jackson's replays (verification pending)",
       "body": "gRPC #13083's second replay (readiness 07dbce55df52) got as far as the brief asks: the settings script's class path now asks the door (996 requests where the first replay saw none), r8's POM was taken by its pin, and the one file withheld was r8-8.1.44.jar, which r8's repository serves with no checksum beside it. The receipt listed it as unvouched with its size and digest, so the profile now pins it too (a pin on first receipt: it says these are the bytes this machine saw, not that r8's project vouches for them). Job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e asks for the task again with both pins (readiness 82e04fb3505e), gRPC's settings.gradle untouched.\n\nJackson Dataformats Binary #905's first rebuild (readiness 35900996701d) built jackson-bom and stopped at jackson-core for want of com.fasterxml.jackson.core:jackson-annotations at 2.24-SNAPSHOT, a second unreleased input. The request gained a rebuild row for it (branch 2.x), the second pin job 20261203-224500-proof-campaign-repla-pin-aab3164e passed, and the lock (23 entries) records the revision chosen for each of the four inputs by the stated rule, each the branch head at the fix's commit time with nothing walked. Job 20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9 rebuilds the four (readiness 24c022caf3cd); the case's landed-tests task waits for that tree and is written by running setup.py tasks again.\n\nGradle #39630's task is unchanged and its resolution is still running. Verified here: setup.py lock composed the lock with no problem; the tasks' manifest wrote three rows, one already there.",
       "log_sha256": "2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b"
+    },
+    {
+      "change_id": "pvkrvrxmvkurkxoprzqqqkwlwsqxqkyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land own reviews, count each turn's cost once (verification pending)",
+      "body": "The rest of the brief in-the-loop-proof-campaign-fast-follow, beside the door, rebuilt inputs and receipts already on this line. Each item has a test that fails on the code before.\n\nLanding (section 1). A prove from a run's workspace commits a placeholder review.md in the default checkout, and the run then publishes the full review at the same path, so three of three PR-campaign landings conflicted. A submission now records what it wrote (each path with its digest, on the entry's row in llm-dlc/loops/queue.jsonl), and a landing takes the run's side where the default side is exactly those bytes; any other disagreement is refused as before (landing.py, project_pr.py, brief_queue.py; test_landing.ASubmissionsOwnReviews, WhatASubmissionWrote, test_brief_queue.AProveFromInsideARun).\n\nCosts (section 2). A turn-done line in loop.log carried the session's running total for Claude and the turn's own cost for Codex. Every client's line now gives the turn's own cost, the session's total beside it and how the first was got (session_costs.py, with a ledger a session under llm-dlc/loop-summaries/agent-sessions/costs/). The assembly ledger charged 500 cents a phase against a cap of 50000 while real phases cost 600 to 7600: it now reserves what such a phase cost on 2026-12-03 while it runs (generate 1200, setup 1600, domain 7600), charges what its turns reported from then on, and stops admitting when the real total reaches the cap (proof_line.py, brief_queue.py). For the user: at about 80 dollars a case the default cap of 500 stops a wave after about six cases, and the ledger is never reset between waves.\n\nSetup conditions (section 3). A setup that turned a project's own verification off, edited its build, or built an input itself now says so in the review that uses it, under Setup conditions, not only in the setup record (project_evidence.py, project_review.py, project_assessment.py; test_setup_conditions.py).\n\nThe door's signature rule, from the first real replay. Gradle #39630 with its own dependency verification on fetched 2,144 files and stopped at a second Ivy repository of its build that the profile had not named (ajax.googleapis.com, for jquery). Its receipt also listed fourteen signatures the door had turned away: twelve armored as PGP MESSAGE with the signature inside a compressed-data packet, as Bouncy Castle writes one, and two with no armor. The rule now reads the packets: the first one, or the first inside one compressed-data packet, must be a signature packet (readiness.signature_shape, with each form in test_door_vouching.py; the fourteen real files all pass it). Gradle's profile names the repository and pins jquery by the digest Gradle's own verification-metadata.xml states.\n\nSmaller things (section 6). A next that lands the queue's own code hands over to the landed code and settles at once. sync.py under test refuses to write this repository's traces, the test runner puts stand-in clients first on PATH, and lib/tools/tests_leave_nothing.py checks that a test run left nothing for the next commit to sync; a commit says when a rotated literal is why it reads every session again (that, a wrangler token refresh at 15:46:15, was the main cause of the two commits of over 800 s on 2026-12-03, not the tests). The strict checker names an exhausted unwinding, with its loop and trip count, as the first stop and offers the bound that covers a constant trip count; the worker may retry once at an offered bound (lib/src/bmc/loops.rs, equivalence.rs, jbmc.rs; project_worker.py; test_exhausted_unwinding.py).\n\nJobs, all waiting for the pipeline: 20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f (the stand-in replays, eleven steps, one an acceptance line), 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 (a test run leaves nothing to sync), 20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183 (Codec #455's first stop, on readiness 588d6661a380), and the third pin job of verification/setups/proof-campaign-replays (batch proof-campaign-replays-pin), which adds jackson-parent at 2.24-SNAPSHOT to Jackson #905's rebuild: the second rebuild (readiness 24c022caf3cd) was withheld as absent for it.\n\nFindings: VF-104 is new, one item a section, with what is left for the user (the assembly cap, two sources, the first-receipt pins of r8, a cache that survives a token refresh); VF-103 says how its stray file is resolved (readiness.py slim --apply, by the watcher, before the landing). ARCHITECTURE.md, the specification, the operating notes, project-proof.md, lib/README.md and the queue page of /orchestrate-run are updated with each change.\n\nVerified here: test_costs.py run --changed passed, 110 of 110 files with 59 Rust test binaries, before the signature rule changed; after it, jobs/test_door.py, test_door_vouching.py, test_rebuild.py, test_template.py, test_setup.py and test_readiness.py pass (136 tests); the cost lint and retired.py check report nothing.",
+      "log_sha256": "b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3"
     }
   ],
   "logs": {
@@ -1806,6 +1807,12 @@
       "bytes": 10292925,
       "lines": 3382,
       "gzip_bytes": 1875171,
+      "url": null
+    },
+    "b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3": {
+      "bytes": 60474865,
+      "lines": 22296,
+      "gzip_bytes": 10624082,
       "url": null
     },
     "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1": {

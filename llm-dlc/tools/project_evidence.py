@@ -26,6 +26,19 @@ def load(path):
     return json.loads(Path(path).read_bytes())
 
 
+def exhausted_unwinding(verdict):
+    """The loops whose unwinding ran out in a run of the strict checker, as its own numbers name them
+    (`search.native.exhausted_unwinding`: class, method, pc, line, the bound, and where the checker reads a constant
+    trip count, `trips` and the `covering_unwind`), and the least `--unwind` that covers them all: None when none ran
+    out, or one of them has no constant trip count. An exhausted unwinding is the first stop of such a run: past it
+    the checker goes on from an invariant, and a gap it then meets may be one no run reaches (Commons Codec #455)."""
+    native = ((verdict or {}).get("search") or {}).get("native") or {}
+    rows = [r for r in native.get("exhausted_unwinding") or [] if isinstance(r, dict) and isinstance(r.get("class"), str)]
+    covering = [r.get("covering_unwind") for r in rows]
+    offered = max(covering) if rows and all(type(n) is int and n > 0 for n in covering) else None
+    return rows, offered
+
+
 def within(directory, name):
     path = directory / name
     if not job_setup.inside(str(name)) or not path.resolve().is_relative_to(directory.resolve()):
@@ -368,6 +381,9 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
+                      # What the setup record says a review that uses this task must repeat: the build's own verification
+                      # turned off, its build files edited, an input that is a reconstruction.
+                      **({"conditions": row["conditions"]} if row.get("conditions") else {}),
                       **({"lockedTools":row.get("lock", [])} if role_source or observation.get("jdkId") else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")

@@ -215,6 +215,11 @@ from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, o
 REPO = Path(__file__).resolve().parents[2]
 CHANGES = REPO / "llm-dlc"
 TRACES = CHANGES / "traces"
+# The checkout this file is in and its traces, whatever a test points REPO and TRACES at: what no test may write
+# (kept_from_tests) and whose working copy no test snapshots (jj).
+OWN_REPO, OWN_TRACES = REPO, TRACES
+# Set by the test runner for every test it starts (lib/tools/test_costs.py, tier_runs).
+UNDER_TEST = "ITL_UNDER_TEST"
 # Where older commits keep their manifests: before the changes/ layout, then before llm-dlc/.
 LEGACY_TRACES = ("traces", "changes/traces")
 INDEX = CHANGES / "index.json"
@@ -375,6 +380,21 @@ def _hostnames() -> set[str]:
     return {n for n in names if len(n) >= 4 and n.lower() not in ("localhost",)}
 
 
+def rotating_literals() -> list[str]:
+    """The protected literals that change by themselves: wrangler's OAuth tokens, which wrangler replaces whenever a
+    command of it finds the access token expired (an hour after the last refresh), whoever runs that command and for
+    whichever project. They are redacted like every other secret (personal_literals). They are named apart because
+    every cached redaction, scan and check is filed under the literal set (Redactor.fingerprint), so a refresh makes
+    the next command in each workspace sync and check every session again (literals_note says so when it happens)."""
+    found = []
+    for cfg in WRANGLER_CONFIGS:
+        try:
+            found += re.findall(r'^(?:oauth_token|refresh_token)\s*=\s*"([^"]+)"', cfg.read_text(), re.M)
+        except OSError:
+            pass
+    return found
+
+
 def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     """(literal, replacement, re flags, kind) for this machine: home path, hostname, emails,
     account identifiers, and the secrets of the local tools. Emails match case-insensitively.
@@ -410,9 +430,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     # The private archive's tokens (artifacts.py): the writer's and each reader's.
     for credential in sorted(ORIGINALS_CREDENTIALS.glob("r2-originals-*")) if ORIGINALS_CREDENTIALS.is_dir() else []:
         secrets += [v for k, v in read_r2_credentials(credential).items() if k in ("access_key_id", "secret_access_key")]
-    for cfg in WRANGLER_CONFIGS:
-        if cfg.exists():
-            secrets += re.findall(r'^(?:oauth_token|refresh_token)\s*=\s*"([^"]+)"', cfg.read_text(), re.M)
+    secrets += rotating_literals()
     pairs += [(v, "[REDACTED:local-secret]", 0, "local-secret") for v in secrets if len(v) >= 12]
     if EXTRA_REDACTIONS.exists():
         for line in EXTRA_REDACTIONS.read_text().splitlines():
@@ -466,6 +484,18 @@ class Redactor(redactor.Redactor):
             return detections.loaded_fingerprint(self)
         except OSError:
             return super().fingerprint()
+
+    def lasting_fingerprint(self) -> str:
+        """fingerprint() of the same rules and literals less the ones that change by themselves (rotating_literals):
+        the same before and after wrangler refreshes its tokens. It keys no cache. It tells a literal set that
+        differs only by such a refresh from one a person changed (literals_note)."""
+        rotating = set(rotating_literals())
+        pairs, user = self.inputs
+        h = hashlib.sha256(f"{redactor.CACHE_VERSION}\0{sys.version}\0".encode())
+        for data in detections.LOADED or ():
+            h.update(data + b"\0")
+        h.update(json.dumps(([list(p) for p in pairs if p[0] not in rotating], user), ensure_ascii=False).encode())
+        return h.hexdigest()
 
 
 # --------------------------------------------------------------------------- transcripts
@@ -692,6 +722,31 @@ def load_log(sid: str, sha: str) -> bytes | None:
     perf.count("log loads")
     perf.count("log bytes decompressed", len(data))
     return data
+
+
+class TestWroteTraces(AssertionError):
+    """A test wrote, or was about to write, into the traces of the checkout its tools run from."""
+
+
+def kept_from_tests(path: Path) -> None:
+    """Refuses, under the test runner, a write into this checkout's own traces: a session's manifest, summary, metrics
+    or log, the folder's README. A test gives the functions it calls a folder of its own (TRACES, and REPO with it),
+    and one that does not would rewrite real sessions' files: until 2026-12-04 a test of cmd_sync marked every
+    session `ended` whose manifest said `open` and whose transcript was not among its three made-up ones, in the
+    working copy, and the next `sync.py commit` then synced those sessions again, a 190 MB log among them. The
+    guard makes that test fail where it writes, whoever writes the next one."""
+    if os.environ.get(UNDER_TEST) and Path(os.path.abspath(path)).is_relative_to(OWN_TRACES):
+        raise TestWroteTraces(f"a test was about to write {path}, a trace file of the checkout it runs from: point sync.TRACES (and "
+                              f"sync.REPO) at a folder of the test's own ({UNDER_TEST} is set, so this is a test run)")
+
+
+_write_atomically = atomic_write
+
+
+def atomic_write(path: Path, data: str | bytes, private: bool = False) -> None:  # noqa: F811
+    """redactor.atomic_write, which no test may point at this checkout's traces (kept_from_tests)."""
+    kept_from_tests(path)
+    _write_atomically(path, data, private)
 
 
 def write_if_changed(path: Path, text: str) -> bool:
@@ -975,6 +1030,38 @@ def sync_cache(redact: Redactor, trusted: bool = True) -> LocalCache:
     return LocalCache(SYNC_CACHE, h.hexdigest(), trusted=trusted and not full_audit([]))
 
 
+def literals_note(redact: Redactor, states: LocalCache) -> str | None:
+    """Why this command is about to sync and check every session again, when the reason is this machine's literal
+    set: the sync cache's file is of another literal set than the one in use. Beside the cache a small file keeps the
+    two fingerprints the cache was last saved under (no literal is in either). When only the rotating ones changed
+    (rotating_literals), the note names wrangler's token refresh, which nobody in this checkout did: on 2026-12-03 a
+    `wrangler pages deployment list` of another project refreshed the token at 15:46, and the next commit in each of
+    two workspaces took 803 and 834 seconds, almost all of it checking logs whose cached results were filed under the
+    old token. None, and nothing kept, for a redactor that is not this machine's (a test's stand-in)."""
+    lasting = getattr(type(redact), "lasting_fingerprint", None)
+    if lasting is None or states.path is None:
+        return None
+    now = {"all": redact.fingerprint(), "lasting": lasting(redact)}
+    kept = states.path.with_suffix(".literals.json")
+    try:
+        was = json.loads(kept.read_text())
+    except (OSError, ValueError):
+        was = None
+    if was != now:
+        try:
+            atomic_write(kept, json.dumps(now), private=True)
+        except OSError:
+            pass
+    if not isinstance(was, dict) or was.get("all") == now["all"]:
+        return None
+    if was.get("lasting") == now["lasting"]:
+        return ("note  wrangler's OAuth token was refreshed since the last sync here (by any wrangler command on this machine, of this "
+                "project or another). The token is one of the literals every cached redaction, scan and check is filed under, so "
+                "this command syncs and checks every session again: minutes, once in each workspace")
+    return ("note  this machine's protected literals changed since the last sync here (a credential, a name or redact.txt), so "
+            "this command syncs and checks every session again: minutes, once in each workspace")
+
+
 INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t" ++ empty ++ "\\t" ++ '
                   'current_working_copy ++ "\\t" ++ author.timestamp().utc().format("%s") ++ "\\t" ++ '
                   'json(description) ++ "\\n"')
@@ -1167,8 +1254,12 @@ def jj(*args: str) -> subprocess.CompletedProcess:
     started = time.perf_counter()
     if args and args[0] == "describe":
         _describes += 1
+    # A test that asks about the checkout it runs from (its commits, to compare with what sync works out) reads the
+    # repository as it is and snapshots nothing: until 2026-12-04 each such `jj log` took a snapshot of a working copy
+    # other sessions were writing, an operation of the real repository a call, a thousand calls a test run.
+    asis = ["--ignore-working-copy"] if os.environ.get(UNDER_TEST) and REPO == OWN_REPO else []
     try:
-        return subprocess.run([JJ, "--quiet", "--config", "snapshot.max-new-file-size=100MiB", *args],
+        return subprocess.run([JJ, "--quiet", *asis, "--config", "snapshot.max-new-file-size=100MiB", *args],
                               capture_output=True, text=True, timeout=60, cwd=REPO)
     finally:
         perf.count(f"subprocess jj {args[0]}")
@@ -3283,6 +3374,8 @@ def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None
         paths.append(mine)
     redact = redact or Redactor()
     cache, states = transcript_cache(redact, full), sync_cache(redact, trusted=not every)
+    if said := literals_note(redact, states):
+        print(said, flush=True)
     index, unchanged, synced = commit_index(), 0, []
     with journaled("sync", render=render):
         publish_runs(redact)  # before the sessions: their summaries list the copies

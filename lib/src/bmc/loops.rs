@@ -61,6 +61,74 @@ pub(super) const SMALL_ARRAY: usize = 4;
 /// The fewest cells of an array that a path past a summarized loop does not follow a computed index into.
 pub(super) const LOOSE_CELLS: usize = 64;
 
+/// The most iterations a loop's counter is followed for, to say how often the loop goes round ([`Engine::trips`]).
+const MOST_TRIPS: u64 = 1 << 24;
+
+/// A loop whose unwinding ran out at the bound: a path took its back edge once more than `--unwind` allows. From
+/// there the path goes on from an invariant, where one is found, and what the loop writes is then any value the
+/// invariant allows, so whatever stops the proof later on such a path (a gap, a witness no run reproduces) may be
+/// something no run reaches. The exhausted unwinding is the first stop, and it is named with where the loop is,
+/// how often it goes round where its code says so, and the bound that covers it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Exhausted {
+    /// The loop's class, with dots, and its method.
+    pub class: String,
+    pub method: String,
+    /// The pc of the loop's head, and its source line where the class has line numbers.
+    pub pc: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line: Option<u16>,
+    /// The bound the unwinding ran out at (`--unwind`).
+    pub unwind: u32,
+    /// How often the loop goes round, from its entry to where its counter leaves it, where that is a constant the
+    /// checker reads off the code ([`Engine::trips`]): none where the counter's start, step or limit depends on an
+    /// input or on what the loop computes, or the loop is of another shape.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trips: Option<u64>,
+    /// The least `--unwind` under which the loop is unwound in full: the back edges those trips take.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub covering_unwind: Option<u32>,
+}
+
+impl Exhausted {
+    /// The loop as [`Outcome::loops`] names it: `p.C.m at pc N`.
+    pub fn name(&self) -> String {
+        format!("{}.{} at pc {}", self.class, self.method, self.pc)
+    }
+
+    /// `p.C.m (line L, pc N), which goes round 65 times: --unwind 65 covers it`, or that no bound is offered.
+    pub fn describe(&self) -> String {
+        let at = match self.line {
+            Some(line) => format!("{}.{} (line {line}, pc {})", self.class, self.method, self.pc),
+            None => format!("{}.{} (pc {})", self.class, self.method, self.pc),
+        };
+        match (self.trips, self.covering_unwind) {
+            (Some(trips), Some(unwind)) => format!("{at}, which goes round {trips} time{}: --unwind {unwind} covers it", if trips == 1 { "" } else { "s" }),
+            _ => format!("{at}, for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape)"),
+        }
+    }
+}
+
+/// The exhausted unwindings as a verdict's reason names them: how many, at which bound, and each with what covers it.
+pub fn exhausted_text(exhausted: &[Exhausted]) -> String {
+    let n = exhausted.len();
+    let bound = exhausted.first().map_or(0, |e| e.unwind);
+    format!("the unwinding of {n} loop{} was exhausted at --unwind {bound}", if n == 1 { "" } else { "s" })
+}
+
+/// The least `--unwind` that covers every exhausted loop, where each has a constant trip count.
+pub fn covering_unwind(exhausted: &[Exhausted]) -> Option<u32> {
+    exhausted.iter().map(|e| e.covering_unwind).collect::<Option<Vec<u32>>>().and_then(|all| all.into_iter().max())
+}
+
+/// What a loop's test compares: its counter (a local one `iinc` of the loop steps), or a number that is the same
+/// in every iteration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Operand {
+    Counter(u16, i32),
+    Fixed(i32),
+}
+
 /// The loop an iteration of which is being run to find its invariant: the depth of its frame, its head and the
 /// last instruction that goes back to it (pcs). A path that leaves these has left the loop.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -706,12 +774,184 @@ impl Engine<'_> {
     /// invariant of the loop's further iterations and leaves the path at the head in the state that stands for
     /// them all, or ends it unwound, as it was before, with why none was found. See the module's notes.
     pub(super) fn summarize(&mut self, path: &mut Path, head: u32, from: u32) -> Step {
+        let offered = self.exhaust(path, head, from);
         let frame = path.frames.last().expect("a frame");
         let what = format!("{}.{} at pc {head}", frame.class.name.replace('/', "."), frame.method);
         if !self.invariants {
-            return Ok(Some(End::Unwound(what)));
+            return Ok(Some(End::Unwound(format!("{what}{offered}"))));
         }
-        Ok(self.covered(path, head, from)?.map(|why| End::Unwound(format!("{what}; no invariant was found that covers its further iterations: {why}"))))
+        Ok(self.covered(path, head, from)?.map(|why| End::Unwound(format!("{what}; no invariant was found that covers its further iterations: {why}{offered}"))))
+    }
+
+    /// Records that the unwinding of the loop headed at `head` ran out on this path ([`Exhausted`]), and gives
+    /// what a verdict that ends there adds to its reason: `; the loop goes round 65 times: --unwind 65 covers it`,
+    /// or nothing where the count is no constant. A loop met again keeps its count where the path says the same,
+    /// and has none where two paths differ. On a path that is past another loop's invariant, or in an iteration
+    /// run to find one, the state is not one a run is in: the loop is recorded, and a count is not read there.
+    fn exhaust(&mut self, path: &Path, head: u32, from: u32) -> String {
+        let frame = path.frames.last().expect("a frame");
+        let key = (frame.class.name.clone(), frame.method.clone(), head);
+        let exact = !path.loose && path.probing.is_none() && self.indexed.is_none();
+        let counted = if exact { self.trips(path, head, from) } else { None };
+        let line = frame.code.index.get(&head).and_then(|&at| frame.code.lines[at]);
+        let found = Exhausted { class: frame.class.name.replace('/', "."), method: frame.method.clone(), pc: head, line, unwind: self.unwind, trips: counted.map(|(trips, _)| trips), covering_unwind: counted.and_then(|(_, edges)| u32::try_from(edges).ok()) };
+        let said = match (found.trips, found.covering_unwind) {
+            (Some(trips), Some(unwind)) => format!("; the loop goes round {trips} time{}: --unwind {unwind} covers it", if trips == 1 { "" } else { "s" }),
+            _ => String::new(),
+        };
+        match self.exhausted.entry(key) {
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(found);
+            }
+            std::collections::btree_map::Entry::Occupied(mut entry) => {
+                if exact && (entry.get().trips, entry.get().covering_unwind) != (found.trips, found.covering_unwind) {
+                    let kept = entry.get_mut();
+                    kept.trips = None;
+                    kept.covering_unwind = None;
+                }
+            }
+        }
+        said
+    }
+
+    /// How often the loop headed at `head` goes round from its entry, and how many back edges that takes, where the
+    /// code says so and the state the path is in makes it a constant: the path has just taken the back edge at
+    /// `from` once more than the bound allows. Read off two shapes, which are what javac writes:
+    ///
+    /// - **tested at its head** (`for`, `while`): the head loads the counter and a number that no iteration
+    ///   changes (a constant, an `int` local the loop does not write, the length of an array a local the loop does
+    ///   not write holds), and leaves the loop on comparing them; the loop's one back edge is a `goto` right after
+    ///   the counter's one `iinc`, and nothing jumps to that `goto` past the `iinc`.
+    /// - **tested at its end** (`do … while`): the back edge is the comparison, right after the counter's `iinc`,
+    ///   and nothing jumps to the test past the `iinc`.
+    ///
+    /// The counter is then followed, as the `int` it is, from the value it has now to where the test fails. A loop
+    /// may leave earlier (a `break`, a `return`, an exception): the count is the most it goes round, which is what a
+    /// bound has to cover. None for any other shape, a counter or a limit that is no constant in this state, and a
+    /// counter that does not leave within [`MOST_TRIPS`].
+    pub(super) fn trips(&self, path: &Path, head: u32, from: u32) -> Option<(u64, u64)> {
+        use crate::classfile::bytecode::Kind;
+        let frame = path.frames.last()?;
+        let code = &frame.code;
+        let (first, last) = (*code.index.get(&head)?, *code.index.get(&from)?);
+        if first > last || code.loops.iter().find(|(h, _)| *h == head).map(|(_, l)| *l) != Some(from) {
+            return None;
+        }
+        let insns = &code.insns;
+        // One way back to the head: the edge just taken.
+        if (first..last).any(|at| insns[at].targets().contains(&head)) {
+            return None;
+        }
+        let taken = u64::from(*frame.back_edges.get(&head)?);
+        let written = |slot: u16| (first..=last).any(|at| matches!(insns[at], Insn::Store(_, s) | Insn::IInc(s, _) if s == slot));
+        let constant = |slot: u16| match frame.locals.get(usize::from(slot)) {
+            Some(Some(Val::I(bits))) => self.b.constant_value(bits).and_then(|v| i32::try_from(v).ok()),
+            _ => None,
+        };
+        // The counter: an int local that exactly one `iinc` of the loop writes, by a step that is not zero.
+        let counter = |slot: u16| {
+            let mut steps = (first..=last).filter_map(|at| match insns[at] {
+                Insn::IInc(s, by) if s == slot => Some(Some((at, i32::from(by)))),
+                Insn::Store(_, s) if s == slot => Some(None),
+                _ => None,
+            });
+            match (steps.next(), steps.next()) {
+                (Some(Some((at, by))), None) if by != 0 => Some((at, by)),
+                _ => None,
+            }
+        };
+        // The operand whose last instruction is at `at`: what it is, and where it begins.
+        let operand = |at: usize| -> Option<(Operand, usize)> {
+            match insns.get(at)? {
+                Insn::IConst(value) => Some((Operand::Fixed(*value), at)),
+                Insn::Load(Kind::Int, slot) if written(*slot) => counter(*slot).map(|(_, by)| (Operand::Counter(*slot, by), at)),
+                Insn::Load(Kind::Int, slot) => constant(*slot).map(|value| (Operand::Fixed(value), at)),
+                Insn::ArrayLength => match insns.get(at.checked_sub(1)?)? {
+                    Insn::Load(Kind::Ref, slot) if !written(*slot) => match frame.locals.get(usize::from(*slot)) {
+                        Some(Some(Val::R(Some(o)))) => {
+                            let length = &path.objects.get(*o)?.array.as_ref()?.length;
+                            self.b.constant_value(length).and_then(|v| i32::try_from(v).ok()).map(|value| (Operand::Fixed(value), at - 1))
+                        }
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                _ => None,
+            }
+        };
+        // The operands a comparison at `at` takes, the second read first.
+        let compared = |at: usize| -> Option<(Operand, Operand, Cond, u32, usize)> {
+            match insns.get(at)? {
+                Insn::IfICmp(cond, target) => {
+                    let (second, begins) = operand(at.checked_sub(1)?)?;
+                    let (one, begins) = operand(begins.checked_sub(1)?)?;
+                    Some((one, second, *cond, *target, begins))
+                }
+                Insn::If(cond, target) => {
+                    let (one, begins) = operand(at.checked_sub(1)?)?;
+                    Some((one, Operand::Fixed(0), *cond, *target, begins))
+                }
+                _ => None,
+            }
+        };
+        let targeted = |at: usize| (first..=last).any(|other| insns[other].targets().contains(&code.pcs[at])) || code.handlers.iter().any(|h| u32::from(h.handler_pc) == code.pcs[at]);
+        // (the comparison's operands and condition, whether the loop goes on when it holds, the counter's first
+        // value the test sees from here, and whether the test is at the loop's end)
+        let (one, second, cond, stays_when, at_end) = match insns[last] {
+            // Tested at its head: `head: load, load, if_icmp<leave> out; …; iinc; goto head`.
+            Insn::Goto(_) => {
+                let test = (first..last).find(|&at| matches!(insns[at], Insn::IfICmp(..) | Insn::If(..)))?;
+                let (one, second, cond, target, begins) = compared(test)?;
+                let outside = target > from || target < head;
+                if begins != first || !outside || !matches!(insns.get(last.checked_sub(1)?)?, Insn::IInc(..)) || targeted(last) {
+                    return None;
+                }
+                (one, second, cond, false, false)
+            }
+            // Tested at its end: `head: …; iinc; load, load, if_icmp<stay> head`.
+            Insn::IfICmp(..) | Insn::If(..) => {
+                let (one, second, cond, _, begins) = compared(last)?;
+                if !matches!(insns.get(begins.checked_sub(1)?)?, Insn::IInc(..)) || targeted(begins) {
+                    return None;
+                }
+                (one, second, cond, true, true)
+            }
+            _ => return None,
+        };
+        let (slot, by, limit, counter_first) = match (one, second) {
+            (Operand::Counter(slot, by), Operand::Fixed(limit)) => (slot, by, limit, true),
+            (Operand::Fixed(limit), Operand::Counter(slot, by)) => (slot, by, limit, false),
+            _ => return None,
+        };
+        // The `iinc` is the one right before the back edge or the test: it runs once in every iteration.
+        let (stepped, _) = counter(slot)?;
+        let expected = if at_end { compared(last)?.4.checked_sub(1)? } else { last.checked_sub(1)? };
+        if stepped != expected {
+            return None;
+        }
+        let stays = |value: i32| {
+            let holds = if counter_first { cond.holds(value.cmp(&limit)) } else { cond.holds(limit.cmp(&value)) };
+            holds == stays_when
+        };
+        // At its head the test sees the counter as it is now; at its end the counter as it is now has passed it,
+        // and the next test sees it one step on.
+        let mut value = constant(slot)?;
+        if at_end {
+            value = value.wrapping_add(by);
+        }
+        let mut more = 0u64;
+        while stays(value) {
+            more += 1;
+            if more > MOST_TRIPS {
+                return None;
+            }
+            value = value.wrapping_add(by);
+        }
+        let edges = taken + more;
+        // A loop tested at its end goes round once before its first test, unless it is entered at the test (a `for`
+        // some compilers write that way: a `goto` to the test right before the head).
+        let entered_at_test = at_end && first.checked_sub(1).is_some_and(|before| matches!(insns[before], Insn::Goto(target) if code.index.get(&target) == compared(last).map(|c| c.4).as_ref()));
+        Some((if at_end && !entered_at_test { edges + 1 } else { edges }, edges))
     }
 
     /// Whether the path is at the head of a loop that needed an invariant before in this run, entered afresh, on

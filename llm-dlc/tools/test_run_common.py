@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for run_common.py, what the tools of a run share: a run's state, the clock, what a turn cost, the commits a
+"""Tests for run_common.py, what the tools of a run share: a run's state, the clock, the commits a
 run made, the queue as a count, and the refusal to start a run from inside one.
 Run: python3 llm-dlc/tools/test_run_common.py"""
 from __future__ import annotations
@@ -34,13 +34,6 @@ class ARunsState(unittest.TestCase):
         self.assertFalse((self.run.dir / "watch.tmp").exists())
         (self.run.dir / "watch.json").write_text("not JSON")
         self.assertEqual(self.run.read(), {})  # a file that cannot be read is no state, never an error
-
-    def test_a_resumed_sessions_turn_costs_its_total_less_the_total_seen_before(self):
-        self.assertEqual(run_common.turn_cost(self.run, "s", 12.5, fresh=True), 12.5, "a new session's first turn is its total")
-        self.assertEqual(run_common.turn_cost(self.run, "s", 15.0, fresh=True), 2.5)
-        self.assertIsNone(run_common.turn_cost(self.run, "old", 211.0, fresh=False), "a resumed session's earlier total is unknown")
-        self.assertAlmostEqual(run_common.turn_cost(self.run, "old", 213.5, fresh=False), 2.5)
-        self.assertIsNone(run_common.turn_cost(self.run, None, 1.0, fresh=True))
 
     def test_times_are_printed_as_a_summary_reads_them_and_a_process_is_alive_or_not(self):
         self.assertEqual((run_common.span(59), run_common.span(600), run_common.span(3 * 3600 + 5 * 60)), ("0 min", "10 min", "3 h 05 min"))

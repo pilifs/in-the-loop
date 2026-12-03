@@ -410,8 +410,11 @@ trap 'note; note "Interrupted $(stamp) during cycle $cycle."; exit 130' INT TERM
 # A second argument names a file that receives the raw event stream as well.
 # With LOOP_WATCH_PID set, claude's pid goes into that file, for show_progress to
 # end the turn when a compaction finds no commit (see loop-common.sh).
+# A third argument says what kind of turn this is (cycle, compact, summary), for the record of what it cost:
+# show_progress is told the session, its client and whether the session begins here, and records the turn's own
+# cost with the session's total beside it (llm-dlc/tools/session_costs.py).
 run_claude() {
-  local session=(--resume "$SESSION_ID") compact=()
+  local session=(--resume "$SESSION_ID") compact=() fresh=$FRESH
   [[ -n "$FRESH" ]] && session=(--session-id "$SESSION_ID")
   [[ -n "$AUTOCOMPACT" ]] && compact=(--autocompact "$AUTOCOMPACT")
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
@@ -437,14 +440,14 @@ run_claude() {
     unset CODEX_THREAD_ID CODEX_SESSION_ID  # a Codex session that started this loop is not this session
     exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       --permission-mode auto --output-format stream-json --verbose </dev/null
-  ) | tee ${2:+"$2"} | show_progress
+  ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
 }
 
 # Compact the session now, as after every cycle: the client's own operation (run_claude sends Claude Code /compact
 # and asks Codex's app server). Sets $failure to why it did not end well, or to nothing. $1 says when, for the log.
 compact_session() {
   log "$1: compact"
-  run_claude "/compact" "$STATE.compact" || log "$1: compact exited with status $?"
+  run_claude "/compact" "$STATE.compact" compact || log "$1: compact exited with status $?"
   failure=$(turn_failure "$STATE.compact" compact)
   rm -f "$STATE.compact"
 }
@@ -542,7 +545,7 @@ summarize() {
   local stream
   stream=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop-summary.XXXXXX") || return 1
   log "summarizing the run into $SUMMARY"
-  run_claude "The feature loop is ending after $cycle cycle(s). Summarize the work this run committed, the revisions that \`jj log -r '$START..@-'\` lists, for the user, who was not watching and will read it later. For each commit say what it adds and how it was verified; then list the verification jobs still pending or failed (\`python3 verification/pipeline.py status\` and \`report\`), the warnings \`python3 llm-dlc/tools/sync.py check\` reports that they must judge before pushing, the work deferred because it needs their input, such as credentials or a decision, with what each item needs, and anything else that needs their attention. Reply with the summary in Markdown and nothing else. This turn only reports: don't edit files, commit, push or submit jobs." "$stream" ||
+  run_claude "The feature loop is ending after $cycle cycle(s). Summarize the work this run committed, the revisions that \`jj log -r '$START..@-'\` lists, for the user, who was not watching and will read it later. For each commit say what it adds and how it was verified; then list the verification jobs still pending or failed (\`python3 verification/pipeline.py status\` and \`report\`), the warnings \`python3 llm-dlc/tools/sync.py check\` reports that they must judge before pushing, the work deferred because it needs their input, such as credentials or a decision, with what each item needs, and anything else that needs their attention. Reply with the summary in Markdown and nothing else. This turn only reports: don't edit files, commit, push or submit jobs." "$stream" summary ||
     log "summary: claude exited with status $?"
   note
   note "## Summary"
@@ -656,7 +659,8 @@ fork_session() {
   log "starting session $SESSION_ID as a fork of $FORK_FROM"
   claude -p "$words" \
     --resume "$FORK_FROM" --fork-session --session-id "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
-    --setting-sources user --tools "" --output-format stream-json --verbose </dev/null | show_progress
+    --setting-sources user --tools "" --output-format stream-json --verbose </dev/null \
+    | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=claude LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress
   [[ -n "$copied" ]] && rm -f -- "${here:?}/${FORK_FROM:?}.jsonl"
   if [[ ! -f "$here/$SESSION_ID.jsonl" ]]; then
     log "the fork of session $FORK_FROM made no session $SESSION_ID"
@@ -738,7 +742,7 @@ while :; do
   [[ "$CLIENT" == codex ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
   # What the cycle is told, by digest: the same task given to another client shows the same one.
   log "cycle $cycle: the instruction is ${#INSTRUCTION} characters, sha256 $(printf '%s' "$INSTRUCTION" | sha256sum | cut -c1-16), carried by $CLIENT ($MODEL at $EFFORT effort)"
-  run_claude "$INSTRUCTION" "$STATE.turn" || log "cycle $cycle: $CLIENT exited with status $?"
+  run_claude "$INSTRUCTION" "$STATE.turn" cycle || log "cycle $cycle: $CLIENT exited with status $?"
   if [[ "$CLIENT" == codex && -z "$CODEX_THREAD" ]]; then
     CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
     if [[ -n "$CODEX_THREAD" ]]; then

@@ -52,7 +52,7 @@ FAKE_SYNC = textwrap.dedent('''\
     if sys.argv[1] == "commit":
         args = sys.argv[2:]
         paths = args[1:args.index("-m")] if args[0] == "--only" else []
-        message = args[args.index("-m") + 1]
+        message = "\\n\\n".join(args[i + 1] for i, a in enumerate(args) if a == "-m")  # each -m a paragraph, as sync.py takes them
         sys.exit(subprocess.run(["jj", "commit", "-m", message, *paths]).returncode)
 ''')
 MESSAGE = ("Merge the run made-up into the line", "Its agent worked in a workspace of its own while this line moved on.")
@@ -320,6 +320,136 @@ RECORDED_RENDER = textwrap.dedent('''
 
 
     if __name__ == "__main__":''')
+
+
+# A comparison as `prove` records one, made up, and where its review is published.
+PAIR = {"schema": "project-pr-comparison/v1", "url": "https://github.com/example/library/pull/17", "kind": "landed",
+        "title": "Keep the printed column aligned", "before": "1" * 40, "after": "2" * 40,
+        "compare": "https://github.com/example/library/compare/" + "1" * 40 + "..." + "2" * 40, "entry": "pr-library-17-made-up"}
+CASE = "verification/projects/example/library/17/" + "1" * 40 + "-" + "2" * 40
+REVIEW = "# Proof Workflow review\n\nThe run's own review, in full.\n"
+
+
+@cost("tool")
+class ASubmissionsOwnReviews(Fixture):
+    """The landing of a run that submitted pull requests from inside itself (the brief queue's `prove`). The watcher's
+    line holds the submission; the run published its reviews at the same paths in its own workspace. On 2026-12-03
+    three of three such landings were taken back and resolved by hand (03:10Z, 14:36Z and 21:16Z)."""
+
+    def submitted(self, review: str | None, more: dict[str, str] | None = None) -> None:
+        """The watcher's line after a submission: the comparison, and what stands at the review's path."""
+        import json
+        self.write(f"{CASE}/comparison.json", json.dumps(PAIR, indent=2) + "\n")
+        for name, text in (more or {}).items():
+            self.write(name, text)
+        if review is not None:
+            self.write(f"{CASE}/review.md", review)
+        self.jj(self.root, "commit", "-m", "Queue a brief to be generated from 1 pull requests")
+
+    def published(self, folder: Path, more: dict[str, str] | None = None) -> None:
+        """The run's line: the submission's record taken as it is, and the review published beside it."""
+        import json
+        self.write(f"{CASE}/comparison.json", json.dumps(PAIR, indent=2) + "\n", folder)
+        for name, text in (more or {}).items():
+            self.write(name, text, folder)
+        self.write(f"{CASE}/review.md", REVIEW, folder, "Publish the review")
+
+    @cost("tool")
+    def test_a_placeholder_the_line_holds_gives_way_to_the_runs_review_and_any_other_text_does_not(self):
+        import project_pr
+        folder = self.work()
+        self.published(folder)
+        self.submitted(project_pr.queued_placeholder(PAIR))
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual(out["submissionReviews"], [f"{CASE}/review.md"])
+        self.assertEqual((self.root / CASE / "review.md").read_text(), REVIEW)
+        self.assertIn(f"{CASE}/review.md", self.head("description"), "the merge says which file it took, and why")
+        self.assertIn("placeholder", self.head("description"))
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "and the review is in the merge, not left on top")
+        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "::@ & conflicts()", "-T", "commit_id"), "")
+
+    @cost("tool")
+    def test_a_review_the_line_holds_that_is_not_the_submissions_own_is_a_conflict_as_before(self):
+        import project_pr
+        folder = self.work()
+        self.published(folder)
+        # One word off the placeholder: somebody's text, whoever wrote it.
+        self.submitted(project_pr.queued_placeholder(PAIR).replace("Queued for", "Waiting for"))
+        before = self.head()
+        with self.assertRaises(run_common.Problem) as refused:
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertIn(f"conflicts in {CASE}/review.md: taken back", str(refused.exception))
+        self.assertEqual(self.head(), before)
+        self.assertIn("Waiting for", (self.root / CASE / "review.md").read_text())
+
+    @cost("tool")
+    def test_a_review_prove_rendered_at_submission_gives_way_by_the_digest_the_queues_log_recorded(self):
+        import hashlib
+        import json
+        import project_pr
+        first, later = '{"state": "reported", "claims": 1}\n', '{"state": "reported", "claims": 2}\n'
+        event = {"time": "2026-12-03T01:28:56Z", "action": "wrote", "name": PAIR["entry"], "project": CASE,
+                 "files": {"review.json": hashlib.sha256(first.encode()).hexdigest(),
+                           "review.md": hashlib.sha256(b"# Proof Workflow review\n\nFrom the registered evidence.\n").hexdigest()}}
+        folder = self.work()
+        self.published(folder, {f"{CASE}/review.json": later})
+        self.submitted("# Proof Workflow review\n\nFrom the registered evidence.\n",
+                       {f"{CASE}/review.json": first, project_pr.SUBMISSION_LOG: json.dumps(event) + "\n"})
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual(out["submissionReviews"], [f"{CASE}/review.json", f"{CASE}/review.md"])
+        self.assertEqual(((self.root / CASE / "review.json").read_text(), (self.root / CASE / "review.md").read_text()), (later, REVIEW))
+        self.assertIn("rendered at submission", self.head("description"))
+
+    @cost("tool")
+    def test_a_review_the_log_does_not_vouch_for_and_a_file_that_is_no_review_are_conflicts(self):
+        import json
+        import project_pr
+        folder = self.work()
+        # The same shape with no line of the log for these bytes, and a plan both lines wrote differently.
+        self.published(folder, {f"{CASE}/review.json": '{"claims": 2}\n', f"{CASE}/plan.json": '{"rows": 2}\n'})
+        self.submitted(project_pr.queued_placeholder(PAIR), {f"{CASE}/review.json": '{"claims": 1}\n', f"{CASE}/plan.json": '{"rows": 1}\n',
+                                                             project_pr.SUBMISSION_LOG: json.dumps({"action": "wrote", "project": CASE, "files": {"review.json": "0" * 64}}) + "\n"})
+        before = self.head()
+        with self.assertRaises(run_common.Problem) as refused:
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertIn(f"{CASE}/plan.json", str(refused.exception))
+        self.assertIn(f"{CASE}/review.json", str(refused.exception))
+        self.assertNotIn(f"{CASE}/review.md", str(refused.exception), "what the landing could settle is not named as the conflict")
+        self.assertEqual(self.head(), before, "and nothing of the merge is kept, the settled file included")
+        self.assertEqual((self.root / CASE / "review.md").read_text(), project_pr.queued_placeholder(PAIR))
+
+
+class WhatASubmissionWrote(unittest.TestCase):
+    """project_pr.submission_wrote: the one rule for which content at a review's path is a submission's own."""
+
+    def test_only_the_exact_placeholder_or_a_logged_digest_at_a_reviews_path_counts(self):
+        import hashlib
+        import json
+        import project_pr
+        placeholder = project_pr.queued_placeholder(PAIR).encode()
+        line = {f"{CASE}/comparison.json": json.dumps(PAIR).encode(), f"{CASE}/review.md": placeholder,
+                f"{CASE}/review.json": b'{"claims": 1}\n', f"{CASE}/plan.json": placeholder, "notes/review.md": placeholder}
+        self.assertIn("placeholder", project_pr.submission_wrote(line.get, f"{CASE}/review.md"))
+        self.assertIsNone(project_pr.submission_wrote(line.get, f"{CASE}/review.json"), "no line of the log names these bytes")
+        self.assertIsNone(project_pr.submission_wrote(line.get, f"{CASE}/plan.json"), "a plan is nobody's placeholder")
+        self.assertIsNone(project_pr.submission_wrote(line.get, "notes/review.md"), "nor a review outside the projects")
+        self.assertIsNone(project_pr.submission_wrote(line.get, f"{CASE}/assessments/one/review.md"), "nor a file the line lacks")
+        for other in (placeholder + b"\n", placeholder[:-1], placeholder.replace(b"landed", b"proposed")):
+            self.assertIsNone(project_pr.submission_wrote({**line, f"{CASE}/review.md": other}.get, f"{CASE}/review.md"))
+        self.assertIsNone(project_pr.submission_wrote({**line, f"{CASE}/comparison.json": b"not json"}.get, f"{CASE}/review.md"))
+        # A comparison whose revisions were not found has its own placeholder, and a logged digest vouches for its file alone.
+        stopped = {"url": PAIR["url"], "blocker": "the pull request has no merge base"}
+        folder = "verification/projects/example/library/17/unresolved"
+        opened = {f"{folder}/comparison.json": json.dumps(stopped).encode(), f"{folder}/review.md": project_pr.open_placeholder(stopped).encode()}
+        self.assertIn("without revisions", project_pr.submission_wrote(opened.get, f"{folder}/review.md"))
+        digest = hashlib.sha256(line[f"{CASE}/review.json"]).hexdigest()
+        log = b"not a line\n" + json.dumps({"action": "wrote", "project": CASE, "time": "T", "files": {"review.json": digest}}).encode() + b"\n"
+        self.assertIn("rendered at submission", project_pr.submission_wrote({**line, project_pr.SUBMISSION_LOG: log}.get, f"{CASE}/review.json"))
+        elsewhere = json.dumps({"action": "wrote", "project": CASE + "/assessments/one", "files": {"review.json": digest}}).encode()
+        self.assertIsNone(project_pr.submission_wrote({**line, project_pr.SUBMISSION_LOG: elsewhere}.get, f"{CASE}/review.json"))
+        named_md = json.dumps({"action": "wrote", "project": CASE, "files": {"review.md": digest}}).encode()
+        self.assertIsNone(project_pr.submission_wrote({**line, project_pr.SUBMISSION_LOG: named_md}.get, f"{CASE}/review.json"))
 
 
 @cost("tool")

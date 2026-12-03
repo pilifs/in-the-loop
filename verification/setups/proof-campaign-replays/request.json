@@ -39,6 +39,11 @@
       "name": "jackson-annotations",
       "url": "https://github.com/FasterXML/jackson-annotations.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git"
+    },
+    {
+      "name": "jackson-parent",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git"
     }
   ],
   "resolveFrom": [
@@ -361,6 +366,15 @@
             "tools.jackson:jackson-base"
           ],
           "why": "The parent POM tools.jackson:jackson-base (and the BOM it comes from) at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+        },
+        {
+          "source": "jackson-parent",
+          "branch": "2.x",
+          "version": "2.24-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-parent"
+          ],
+          "why": "com.fasterxml.jackson:jackson-parent at 2.24-SNAPSHOT is the parent POM jackson-annotations 2.24-SNAPSHOT names (one of the few Jackson modules whose parent is jackson-parent and not jackson-bom): the second rebuild (readiness 24c022caf3cd) was withheld as absent for it at every repository the request names"
         },
         {
           "source": "jackson-annotations",

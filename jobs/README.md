@@ -403,7 +403,8 @@ bundle's manifest says what did (`verifiedBy`) beside the file's own digest:
   one this machine first saw at that address; nothing else stands behind it, and the judgment says so;
 - **nothing, for a detached signature** (`.asc`) that its repository serves with no checksum: it is the build's
   own check of another file, made against the keys the build trusts, so it is staged as it arrived once it has a
-  signature's shape (small, an OpenPGP signature in ASCII armor), and anything else under that name is
+  signature's shape (small, and OpenPGP packets of which the first is a signature packet: armored or not, and
+  inside a compressed-data packet where its signer wrapped it so), and anything else under that name is
   `unverifiable`.
 
 Until 2026-12-03 only a `.sha1` vouched. Gradle's own build verifies signatures, so it asks for each `.asc`,

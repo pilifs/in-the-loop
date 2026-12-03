@@ -75,6 +75,8 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import base64
+import bz2
 import contextlib
 import datetime as dt
 import fcntl
@@ -92,6 +94,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import zlib
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
@@ -1215,22 +1218,69 @@ def incoming(staging: Path) -> Path:
 
 VOUCHERS = ("sha1", "sha256", "sha512")      # the checksums a repository may serve beside a file, in the order they are asked for
 BY_SIGNATURE = "nothing: a detached signature, which the build checks against its own keys"
-SIGNATURE_LIMIT = 64 * 1024                  # bytes: an armored signature is a few hundred
+SIGNATURE_LIMIT = 64 * 1024                  # bytes: a detached signature is a few hundred
+ARMORED = re.compile(rb"\A-----BEGIN PGP (SIGNATURE|MESSAGE)-----\n(.*?)\n-----END PGP \1-----\Z", re.S)
+SIGNATURE_PACKET, COMPRESSED_PACKET = 2, 8   # RFC 4880, 4.3: the tags of a signature packet and of compressed data
+
+
+def first_packet(packets: bytes) -> tuple[int | None, bytes]:
+    """The tag of the first OpenPGP packet in these bytes and the start of its body (RFC 4880, 4.2), or None when
+    they do not begin with a packet. Only the start of the body is wanted, so a body in several parts gives its first."""
+    if len(packets) < 2 or not packets[0] & 0x80:
+        return None, b""
+    first = packets[0]
+    if first & 0x40:                                    # the new format: the tag in the six low bits, then the length
+        n = packets[1]
+        skip = 2 if n < 192 or 224 <= n < 255 else 3 if n < 224 else 6
+        return first & 0x3F, packets[skip:]
+    return (first & 0x3C) >> 2, packets[1 + (1, 2, 4, 0)[first & 3]:]      # the old format: the tag in bits 5 to 2, the length's size in the last two
+
+
+def inflated(body: bytes, limit: int = 64) -> bytes | None:
+    """The first bytes of what a compressed-data packet holds (RFC 4880, 5.6), or None when they cannot be had."""
+    if not body:
+        return None
+    try:
+        how = {0: None, 1: lambda: zlib.decompressobj(-15), 2: zlib.decompressobj, 3: bz2.BZ2Decompressor}[body[0]]
+        return body[1:1 + limit] if how is None else how().decompress(body[1:], limit)
+    except (KeyError, OSError, ValueError, zlib.error):
+        return None
 
 
 def signature_shape(path: Path) -> str | None:
-    """Why a file a repository serves as a detached signature is not one, or None when it is: small, and an
-    OpenPGP signature in ASCII armor from its first line to its last. Whether it is a good signature is the
-    build's to say, against the keys it trusts: this only keeps a door from staging something else under the name."""
+    """Why a file a repository serves as a detached signature is not one, or None when it is: small, and OpenPGP
+    packets of which the first is a signature packet, as they are or in ASCII armor. Whether it is a good signature is
+    the build's to say, against the keys it trusts: this only keeps a door from staging something else under the name.
+
+    Three forms are served under `.asc` (Gradle #39630's replay, 2026-12-03: of the signatures Maven Central served
+    it, twelve were armored under the name `PGP MESSAGE` with the signature inside a compressed-data packet, as
+    Bouncy Castle writes one, and two were the packets themselves with no armor), so the rule reads the packets, not
+    the armor's first line, and looks inside one compressed-data packet."""
     try:
         size = path.stat().st_size
         if size > SIGNATURE_LIMIT:
             return f"it is {size} bytes, and a signature is at most {SIGNATURE_LIMIT}"
-        body = path.read_bytes().decode("ascii").strip()
-    except (OSError, UnicodeDecodeError):
-        return "it is not text"
-    if not (body.startswith("-----BEGIN PGP SIGNATURE-----") and body.endswith("-----END PGP SIGNATURE-----")):
-        return "it is not an OpenPGP signature in ASCII armor"
+        packets = path.read_bytes()
+    except OSError as e:
+        return f"it cannot be read ({e.strerror or e})"
+    armor = ARMORED.match(packets.replace(b"\r\n", b"\n").strip())
+    if armor:
+        # Armor (RFC 4880, 6.2): `Key: value` lines, an empty line, the packets in base64, and a checksum line (`=....`).
+        lines = armor.group(2).split(b"\n")
+        lines = lines[lines.index(b"") + 1:] if b"" in lines else lines
+        try:
+            packets = base64.b64decode(b"".join(line.strip() for line in lines if not line.startswith(b"=")), validate=True)
+        except ValueError:
+            return "it is not an OpenPGP signature: its armor does not hold base64"
+    tag, body = first_packet(packets)
+    inside = ""
+    if tag == COMPRESSED_PACKET:
+        held = inflated(body)
+        if held is None:
+            return "it is not an OpenPGP signature: its compressed-data packet cannot be read"
+        (tag, _), inside = first_packet(held), " inside its compressed data"
+    if tag != SIGNATURE_PACKET:
+        return "it is not an OpenPGP signature: " + (f"it does not begin with an OpenPGP packet{inside}" if tag is None else f"its first packet{inside} is not a signature packet (tag {tag})")
     return None
 
 

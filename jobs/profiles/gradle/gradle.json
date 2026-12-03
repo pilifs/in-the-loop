@@ -42,6 +42,27 @@
         "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
       ],
       "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03), in place of guided-java-pr-calibration-10 J14"
+    },
+    {
+      "url": "https://ajax.googleapis.com/ajax/libs/",
+      "reason": "build-logic-commons/basics/src/main/kotlin/gradlebuild/basics/repositories-extensions.kt declares the Ivy repository googleApisJs at https://ajax.googleapis.com/ajax/libs (artifact pattern [organization]/[revision]/[module].[ext], content jquery and flot alone), which every project of the build gets from gradlebuild.repositories: the build's reports take jquery.min.js from it. The case's first replay with verification on (readiness 9abbf4cc3b3b) stopped there, with the address asked for and no repository named.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03)"
+    }
+  ],
+  "pins": [
+    {
+      "url": "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+      "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+      "reason": "That repository serves no checksum beside its files. The digest is the one Gradle's own gradle/verification-metadata.xml states for jquery:jquery.min:3.7.1 (artifact jquery.min-3.7.1.js, origin \"Verified\", \"Artifact is not signed\") at both pinned revisions: the project vouches for these bytes, and the door takes the file only when it has them.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03): pinned by the digest the project's own verification metadata states, not by first receipt"
     }
   ]
 }

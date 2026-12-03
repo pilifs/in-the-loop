@@ -9,7 +9,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, pinned_runtime, target_side, verify_public_runtime, within, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, target_side, verify_public_runtime, within, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -278,8 +278,18 @@ def run_public(plan, handoff, task, asset, out, work, result):
         run_native_attempt(spec, asset, jdk, cache, bound["pins"], work, out, result)
 
 
-def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result):
-    """Record the strict checker and independent JVM readbacks on each registered original classpath."""
+# The first strict attempt's bounds. A loop that goes round more often is named in the row with the bound that covers
+# it (offered_retry), which a `project-caller-target/v2` registration then takes.
+NATIVE_BOUNDS = {"unwind": 32, "maxArrayLength": 96}
+# A row's blocker is the checker's reason, cut: long enough for an exhausted unwinding, the gap met past it and the
+# bound to run again with.
+BLOCKER_CHARS = 1600
+
+
+def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result, bounds=None):
+    """Record the strict checker and independent JVM readbacks on each registered original classpath, at the first
+    attempt's bounds (NATIVE_BOUNDS) unless BOUNDS says others: a replay at the bound an earlier receipt offered."""
+    bounds = bounds or NATIVE_BOUNDS
     classes = work / "checker-caller"
     classes.mkdir()
     before = os.pathsep.join(str(cache / f["file"]) for f in pins["parent"])
@@ -299,13 +309,15 @@ def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result):
         invocation = [os.environ["JVMCONTRACT"], "prove", spec["entry"], "--classes", str(classes),
                       "--classpath", classpath, "--engine", "native",
                       "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
-                      "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
+                      "--timeout", str(bounds.get("seconds", 60)), "--unwind", str(bounds["unwind"]),
+                      "--max-array-length", str(bounds["maxArrayLength"]), "--json"]
         try:
             run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
-                       "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
+                       "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True,
+                                 timeout=bounds.get("seconds", 60) + 40)
             code, stdout, stderr = run.returncode, run.stdout, run.stderr
         except subprocess.TimeoutExpired as exc:
-            code, stdout, stderr = None, exc.stdout or b"", (exc.stderr or b"") + b"\nchecker wall-time limit of 100 seconds"
+            code, stdout, stderr = None, exc.stdout or b"", (exc.stderr or b"") + f"\nchecker wall-time limit of {bounds.get('seconds', 60) + 40} seconds".encode()
         except OSError as exc:
             code, stdout, stderr = None, b"", f"start the declared checker: {exc}".encode()
         try:
@@ -319,8 +331,21 @@ def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result):
         first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
         blocker = (first.get("problem") or first.get("reason") or stderr.decode(errors="replace").strip()
                    or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
-        result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
-                               "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})
+        result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open", **offered_retry(first, bounds),
+                               "blocker": str(blocker)[:BLOCKER_CHARS], "receipt": f"runs/{result['job']}/{output}"})
+
+
+def offered_retry(verdict, bounds=None):
+    """What a strict run whose unwinding ran out adds to its row: the loops (`exhaustedUnwinding`), and, where every
+    one of them has a constant trip count, the bounds a registered retry can take (`offeredBounds`: the unwind that
+    covers them, the array bound as it was). The checker's reason, the row's `blocker`, begins with the same loops."""
+    loops, unwind = exhausted_unwinding(verdict)
+    if not loops:
+        return {}
+    kept = [{k: loop[k] for k in ("class", "method", "pc", "line", "unwind", "trips", "covering_unwind") if loop.get(k) is not None}
+            for loop in loops]
+    return {"exhaustedUnwinding": kept,
+            **({"offeredBounds": {"unwind": unwind, "maxArrayLength": (bounds or NATIVE_BOUNDS)["maxArrayLength"]}} if unwind else {})}
 
 
 def run_caller_targets(registration, claim, asset, jdk, cache, pins, out, work, result):

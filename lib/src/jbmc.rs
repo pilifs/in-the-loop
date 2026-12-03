@@ -93,6 +93,9 @@ impl Ending {
             Verdict::Violation => Ending::Counterexample,
             Verdict::Unverifiable => match problem {
                 Some(p) if p.contains("did not finish within") => Ending::Timeout,
+                // A gap met where no loop's unwinding had run out is the stop, though the reason goes on to name
+                // the loops that ran out elsewhere ([`crate::bmc::past_exhausted`]).
+                Some(p) if p.starts_with("the tool's own checker met") || p.starts_with("a candidate counterexample on a path with") => Ending::NoVerdict,
                 Some(p) if p.contains("not fully unwound") || p.contains("unwind") => Ending::UnwindingFailure,
                 _ => Ending::NoVerdict,
             },

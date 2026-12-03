@@ -114,6 +114,7 @@ import landing
 import loop_stats
 import queue_keeping
 import run_common
+import session_costs
 
 REPO = Path(__file__).resolve().parents[2]
 INTERVAL = 1800
@@ -698,6 +699,20 @@ def current_cycle(run: Run) -> dict | None:
     return started[-1] if started else None
 
 
+def cycle_cost(run: Run, folder: Path, event: dict, client: str | None, fresh: bool) -> float | None:
+    """What a cycle's turn cost by itself, whichever client carried it (session_costs.py): never the session's
+    running total, which a continued Claude Code session's result gives, and never a later Codex turn's cost less an
+    earlier one's. The loop's display has recorded the turn as its result arrived; the same events read here from
+    the turn's file give the same rows, and record them when the display could not. None when any part of it is
+    unknown: a first turn of a resumed session with no earlier total on record, or a client that reported no cost."""
+    rows = [session_costs.account(folder, e, run_dir=run.dir, fresh=fresh and i == 0, client=client, kind="cycle",
+                                  cycle=event.get("cycle"))
+            for i, e in enumerate(session_costs.results_of(event.get("turn")))]
+    if not rows or any(r.get("turnUsd") is None for r in rows):
+        return None
+    return sum(r["turnUsd"] for r in rows)
+
+
 def assessment(run: Run, event: dict) -> dict:
     """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository."""
     data = run.read()
@@ -708,7 +723,7 @@ def assessment(run: Run, event: dict) -> dict:
     costs = dict(data.get("cycleCosts") or {})
     if key not in costs:
         fresh = key == "1.1" and not data.get("continued") and not data.get("fork")
-        cost = run_common.turn_cost(run, result.get("session_id"), result.get("total_cost_usd"), fresh=fresh)
+        cost = cycle_cost(run, folder, event, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)
             run.update(cycleCosts=costs)
@@ -801,6 +816,7 @@ def state(run: Run) -> dict:
                      "lastOutput": run_common.span(run_common.now() - t["lastOutput"]) + " ago" if t["lastOutput"] else None}
     first = run_common.stamp((data.get("legs") or [{}])[0].get("started"))
     history = messages(run)
+    turns = session_costs.spent(run.dir)
     return {"name": run.name, "running": running, "pid": loop.get("pid") if running else None,
             "session": data.get("session"), "folder": str(folder), "workspace": data.get("workspace"),
             "client": data.get("client") or "claude", "model": data.get("model"),
@@ -811,8 +827,12 @@ def state(run: Run) -> dict:
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
             "commits": run_common.commits(folder, data.get("base")) if data.get("base") else [],
-            # dollars are known for the cycles a client reported them for: none yet, or a Codex run's, is not nought
-            "spent": round(sum(data["cycleCosts"].values()), 2) if data.get("cycleCosts") else None,
+            # What the run's turns reported, every one of them (its cycles, and the compactions, summaries and fork
+            # turn beside them), each at its own cost: none on record is not nought, and a turn of unknown cost is
+            # counted as one. A run older than that record (2026-12-04) has its cycles' costs alone.
+            "spent": round(turns["usd"], 2) if turns and turns["turns"] > turns["unknownTurns"]
+            else round(sum(data["cycleCosts"].values()), 2) if data.get("cycleCosts") else None,
+            "turnCosts": turns,
             "cycleCosts": data.get("cycleCosts") or {},
             "continueMessage": run.message.read_text().strip() if run.message.exists() else None,
             "messageSet": history[-1]["time"] if history else None, "messagesSet": len(history),
@@ -836,7 +856,14 @@ def summary(s: dict) -> str:
         lines.append(f"- a question is open ({s['question']['type']}, event {s['question']['n']}): the loop waits for its answer")
     commits = s["commits"]
     lines.append(f"- commits this run: {len(commits)}" + (f", the last: {commits[-1]}" if commits else ""))
-    if s["cycleCosts"]:
+    if (turns := s.get("turnCosts")) and turns["turns"] == turns["unknownTurns"]:
+        lines.append(f"- spend: not known: none of this run's {turns['turns']} turn(s) reported a cost")
+    elif turns:
+        unknown = f", and {turns['unknownTurns']} more whose cost is not known" if turns["unknownTurns"] else ""
+        stands = "; ".join(f"session {name[:8]} stands at ${total:.2f}" for name, total in sorted(turns["sessions"].items()))
+        lines.append(f"- spend: ${turns['usd']:.2f} for this run's own {turns['turns'] - turns['unknownTurns']} turn(s){unknown}"
+                     + (f" ({stands}, which is the session's total and not this run's)" if stands else ""))
+    elif s["cycleCosts"]:
         lines.append(f"- spend: ${s['spent']:.2f} over {len(s['cycleCosts'])} cycle(s) that have ended")
     jobs = s["jobs"]
     if jobs.get("unknown"):

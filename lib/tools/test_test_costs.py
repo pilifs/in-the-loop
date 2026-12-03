@@ -220,14 +220,65 @@ class RunningATier(unittest.TestCase):
             self.assertEqual([r[0] for r in runs], ["cargo test", "tools/targets/test_x.py", "tools/test_y.py"])
             label, argv, env, cwd = runs[0]
             self.assertEqual(argv, ["cargo", "test", "--manifest-path", "lib/Cargo.toml", "--profile", "test-fast"])
+            own = os.path.join(tempfile.gettempdir(), "itl-tests-own")
             self.assertEqual((env, cwd), ({"JVMCONTRACT_TEST_TIER": value, "TEST_COST": value, "VERIFY_MACHINE_CONFIG": "",
                                            "ITL_ORIGINALS_OFF": "1",
                                    # no test takes a slot of this host's transfer budget (llm-dlc/tools/transfers.py)
-                                   "ITL_TRANSFERS_HOME": os.path.join(tempfile.gettempdir(), "itl-transfers-of-tests")}, self.root))
+                                   "ITL_TRANSFERS_HOME": os.path.join(tempfile.gettempdir(), "itl-transfers-of-tests"),
+                                   # nor writes this checkout's traces, this machine's state or its Codex folder, nor
+                                   # starts its clients (tests_own)
+                                   **tc.tests_own(own)}, self.root))
             _, argv, env, _ = runs[1]
             self.assertEqual(argv[1:], ["-m", "unittest", "targets.test_x"])
             self.assertEqual(env["PYTHONPATH"], os.pathsep.join(["tools", "tools/targets"]))
             self.assertEqual(runs[2][2]["PYTHONPATH"], "tools")
+
+    @cost("tool")
+    def test_every_test_is_started_off_this_machines_sessions_state_and_clients(self):
+        # 2026-12-03: a test of cmd_sync rewrote real sessions' manifests in the working copy, so the next commit
+        # synced them again, and a test of `single_run.py generate` started this machine's own Codex.
+        with tempfile.TemporaryDirectory() as own:
+            given = tc.tests_own(own, {"PATH": "/usr/bin"})
+            self.assertEqual(given, {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": os.path.join(own, "state"),
+                                     "CODEX_HOME": os.path.join(own, "codex"), "PATH": f"{tc.GUARDS}{os.pathsep}/usr/bin"})
+            for label, argv, env, cwd in tc.tier_runs("default", self.DOC, self.root, own=own):
+                with self.subTest(run=label):
+                    self.assertEqual({k: env.get(k) for k in ("ITL_UNDER_TEST", "XDG_STATE_HOME", "CODEX_HOME")},
+                                     {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": os.path.join(own, "state"),
+                                      "CODEX_HOME": os.path.join(own, "codex")})
+                    self.assertEqual(env["PATH"].split(os.pathsep)[0], str(tc.GUARDS))
+            real = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+            self.assertNotEqual(Path(given["XDG_STATE_HOME"]), real)
+        # The guards are there, and each fails with the reason where the client would have started.
+        for client in ("claude", "codex"):
+            with self.subTest(client=client):
+                guard = tc.GUARDS / client
+                self.assertTrue(os.access(guard, os.X_OK), guard)
+                said = subprocess.run([str(guard), "exec", "made-up"], capture_output=True, text=True)
+                self.assertEqual(said.returncode, 97)
+                self.assertIn(f"a test reached this machine's real {client} client", said.stderr)
+                self.assertEqual(said.stdout, "")
+
+    @cost("tool")
+    def test_a_run_gives_its_tests_a_folder_of_its_own_that_goes_with_it(self):
+        seen = self.root / "seen.json"
+        (self.root / "tools/test_y.py").write_text(
+            "import json, os, unittest\nclass Y(unittest.TestCase):\n    def test_tool(self):\n"
+            "        own = os.path.dirname(os.environ['XDG_STATE_HOME'])\n"
+            "        self.assertTrue(os.path.isdir(own), own)\n"
+            f"        json.dump({{k: os.environ.get(k) for k in ('ITL_UNDER_TEST', 'XDG_STATE_HOME', 'CODEX_HOME', 'PATH')}}, open({str(seen)!r}, 'w'))\n")
+        inventory = self.root / "costs.json"
+        inventory.write_text(json.dumps({"python": [r for r in self.DOC["python"] if r["file"] == "tools/test_y.py"]}))
+        out = subprocess.run([sys.executable, "-c", "import sys, test_costs as tc; sys.exit(tc.run_tier("
+                              f"'default', {str(inventory)!r}, __import__('pathlib').Path({str(self.root)!r}), only='python', retry=False))"],
+                             cwd=HERE, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        env = json.loads(seen.read_text())
+        own = os.path.dirname(env["XDG_STATE_HOME"])
+        self.assertTrue(os.path.basename(own).startswith("itl-tests-own-"), own)
+        self.assertEqual((env["ITL_UNDER_TEST"], env["XDG_STATE_HOME"], env["CODEX_HOME"]), ("1", os.path.join(own, "state"), os.path.join(own, "codex")))
+        self.assertEqual(env["PATH"].split(os.pathsep)[0], str(tc.GUARDS))
+        self.assertFalse(os.path.exists(own), "the folder went with the run: no journal or lock is left for the next one")
 
     def test_the_proof_tier_runs_the_ignored_rust_tests_in_release_and_only_the_python_proof_tests(self):
         runs = tc.tier_runs("proof", self.DOC, self.root, tests=["heap"], test_threads=4)

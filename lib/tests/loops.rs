@@ -34,11 +34,11 @@ fn classes() -> Option<&'static Path> {
         if !has("javac") || !has("java") {
             return None;
         }
-        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loops/loops/Rounds.java");
+        let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loops/loops");
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops-classes");
         let _ = std::fs::remove_dir_all(&out);
         std::fs::create_dir_all(&out).unwrap();
-        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(source).status().expect("javac runs");
+        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).status().expect("javac runs");
         assert!(status.success(), "the loops fixture compiles");
         Some(out)
     })
@@ -143,4 +143,79 @@ fn a_loop_that_is_not_covered_says_why_and_one_not_shown_to_end_is_stated() {
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
     let stated = o.stated.as_ref().expect("a statement");
     assert!(stated.assumptions.iter().any(|a| a.text.contains("the loop of loops.Rounds.stuck at pc 4 ends")), "{:?}", stated.assumptions);
+}
+
+/// `loops.Table#METHOD` at `--unwind UNWIND`, with strict gaps as a project's caller is checked.
+fn table(classes: &Path, method: &str, assume: &str, assert: &str, unwind: u32) -> Outcome {
+    let mut o = property::Options::new(&[classes.to_path_buf()], &format!("loops.Table#{method}"));
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.unwind = unwind;
+    o.max_array_length = 12;
+    o.assume = Some(assume.into());
+    o.assert = Some(assert.into());
+    o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops").join(format!("table-{method}-{unwind}")));
+    run(&o)
+}
+
+/// A static initializer fills a table in 65 iterations (Commons Codec #455's `QuotedPrintableCodec`, at the project
+/// worker's `--unwind 32`). Past the bound the table's cells are any value, so a call the checker has no model of is
+/// reached that no run reaches. The first stop is the loop, not the call: the reason begins with the exhausted
+/// unwinding, with its class, method and line, how often it goes round, and the bound that covers it; the gap
+/// follows as what was met only past it; and at the offered bound the claim is proved.
+#[test]
+fn an_exhausted_unwinding_is_the_first_stop_with_its_trip_count_and_a_covering_bound() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = table(classes, "written", "b >= 62 && b <= 126", "true", 32);
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    let problem = o.problem.clone().expect("a reason");
+    assert!(problem.starts_with("the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it. "), "{problem}");
+    let gap_at = problem.find("jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I").expect("the gap is still named");
+    assert!(problem.find("loops.Table.<clinit>").unwrap() < gap_at, "{problem}");
+    assert!(problem.ends_with("Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"), "{problem}");
+    let search = o.search.as_ref().expect("a run");
+    assert_eq!(jvmcontract::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&problem)), jvmcontract::jbmc::Ending::UnwindingFailure, "the run ended at the unwinding, not at a gap");
+    let exhausted = &search.native.as_ref().expect("the own checker's numbers").exhausted_unwinding;
+    assert_eq!(exhausted.len(), 1, "{exhausted:?}");
+    assert_eq!((exhausted[0].class.as_str(), exhausted[0].method.as_str(), exhausted[0].line, exhausted[0].unwind, exhausted[0].trips, exhausted[0].covering_unwind), ("loops.Table", "<clinit>", Some(13), 32, Some(65), Some(65)), "{exhausted:?}");
+
+    // The offered bound covers the loop, and one less does not.
+    let o = table(classes, "written", "b >= 62 && b <= 126", "true", 65);
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert!(!o.output.contains("beyond the bound"), "{}", o.output);
+    assert!(o.search.as_ref().unwrap().native.as_ref().unwrap().exhausted_unwinding.is_empty());
+    let o = table(classes, "written", "b >= 62 && b <= 126", "true", 64);
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.problem.as_deref().unwrap_or_default().contains("which goes round 65 times: --unwind 65 covers it"), "{:?}", o.problem);
+}
+
+/// The same loop where what stops the proof past it is a witness no run reproduces: the reason names the exhausted
+/// unwinding as the first stop and offers the same bound.
+#[test]
+fn a_witness_past_an_exhausted_unwinding_names_the_loop_and_the_covering_bound() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = table(classes, "plain", "b >= 62 && b <= 126", "result == b", 32);
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("does not reproduce"), "{}", o.output);
+    assert!(o.output.contains("The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it. Run it again with --unwind 65, which follows every iteration exactly"), "{}", o.output);
+    let o = table(classes, "plain", "b >= 62 && b <= 126", "result == b", 65);
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+}
+
+/// A loop whose end is the caller's has no constant trip count: the exhausted unwinding is still the first stop,
+/// and the reason says that no bound is offered for it and why, beside the bound of the loop that has one.
+#[test]
+fn an_exhausted_unwinding_with_no_constant_trip_count_offers_no_bound_and_says_so() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = table(classes, "marked", "n >= 40 && n <= 200", "true", 32);
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    let problem = o.problem.clone().expect("a reason");
+    assert!(problem.starts_with("the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: "), "{problem}");
+    assert!(problem.contains("loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it"), "{problem}");
+    assert!(problem.contains("loops.Table.marked (line 40, pc 8), for which no bound is offered: how often it goes round is no constant the checker reads off its code"), "{problem}");
+    assert!(problem.ends_with("A larger --unwind follows more iterations exactly, and what follows may not be reached then"), "{problem}");
+    assert!(!problem.contains("Run it again with --unwind"), "{problem}");
 }

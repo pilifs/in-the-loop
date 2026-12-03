@@ -13,10 +13,20 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable
 
 STAGES = ("generate", "setup", "domain")
+# The spend cap (`maxSpendCents`) is held against what the phases' turns reported (session_costs.py, through the
+# budget's `spent`), not against a flat charge. A phase that has reported nothing yet, or is still running, is charged
+# a **reservation** instead: its stage's own (`generateReserveCents`, `setupReserveCents`, `domainReserveCents`), or
+# `phaseCents` where that is 0. The stages' defaults are the upper end of what a phase of each kind cost on
+# 2026-12-03 (a generation $7 to $11, a setup $6 to $16, a domain cycle $30 to $76 and up to $118): a reservation
+# under the real cost admits more at once than the cap allows, and one over it only delays an admission until the
+# phase has ended and its real cost stands in its place. Until 2026-12-04 `phaseCents` (500) was the whole charge of
+# a phase, whatever it cost, and a queue that stored its policy before then still holds that key: it is kept, and
+# read only for a stage whose own reservation is set to 0.
 DEFAULTS = {"mode": "pipeline", "generate": 1, "setup": 1, "domain": 1, "sessions": 3, "cpus": 8,
             "memoryGiB": 48, "memoryFloorGiB": 8, "downloads": 2, "spoolGiB": 24, "high": 3, "low": 1,
             "projectShare": 2, "maxStarts": 100, "sessionCPUs": 2, "sessionGiB": 8, "sessionSpoolGiB": 1,
-            "proofReserveCPUs": 1, "proofReserveGiB": 2, "phaseCents": 500, "maxSpendCents": 50000}
+            "proofReserveCPUs": 1, "proofReserveGiB": 2, "phaseCents": 500, "maxSpendCents": 50000,
+            "generateReserveCents": 1200, "setupReserveCents": 1600, "domainReserveCents": 7600}
 
 
 def configured(settings):
@@ -36,6 +46,50 @@ def configured(settings):
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def reservation(policy, stage):
+    """What a phase of this stage is charged before its turns have reported anything."""
+    own = policy.get(f"{stage}ReserveCents", DEFAULTS.get(f"{stage}ReserveCents", 0)) if stage in STAGES else 0
+    return own or policy.get("phaseCents", DEFAULTS["phaseCents"])
+
+
+def charge_of(phase):
+    """What one phase counts against the spend cap. Once it has ended with every turn's cost known: exactly what its
+    turns reported. While it runs, when it reported nothing, and when a turn of it ended with no cost reported (the
+    client gave none, or the turn was ended from outside): what was reported or its reservation, whichever is more."""
+    reported, reserved = phase.get("reportedCents"), phase.get("reservedCents", 0)
+    if reported is None:
+        return reserved
+    if phase.get("open") or phase.get("unknownTurns") or not phase.get("turns"):
+        return max(reported, reserved)
+    return reported
+
+
+def phases_of(ledger):
+    """The ledger's phases by run. A ledger written before 2026-12-04 has charges alone: each is kept as it stands."""
+    phases = ledger.setdefault("phases", {})
+    for run, cents in ledger.get("charges", {}).items():
+        phases.setdefault(run, {"stage": None, "reservedCents": cents, "admissions": 1, "open": False})
+    return phases
+
+
+def settle_spend(ledger, budget=None, policy=None):
+    """Bring every phase's charge up to what its run's turns have reported by now, and say where the cap stands.
+    Called before anything is admitted and after every landing, so a cost counts as soon as its turn reported it."""
+    phases, charges = phases_of(ledger), ledger.setdefault("charges", {})
+    for run, phase in phases.items():
+        said = budget.spent(run) if budget is not None and hasattr(budget, "spent") else None
+        if isinstance(said, dict) and said.get("turns"):
+            phase.update(reportedCents=int(said["cents"]), turns=int(said["turns"]), unknownTurns=int(said.get("unknownTurns") or 0),
+                         basis=said.get("basis") or "the run's turns")
+        charges[run] = charge_of(phase)
+    total = sum(charges.values())
+    reported = sum(p.get("reportedCents") or 0 for p in phases.values())
+    return {"chargedCents": total, "reportedCents": reported, "reservedBeyondReportedCents": total - reported,
+            "openPhases": sum(1 for p in phases.values() if p.get("open")),
+            "unknownTurns": sum(p.get("unknownTurns") or 0 for p in phases.values()),
+            **({"capCents": policy["maxSpendCents"]} if policy else {})}
 
 
 def group(directory):
@@ -73,8 +127,9 @@ def choose(rows, policy, ledger, held=False):
         return None, "session capacity"
     if ledger.get("starts", 0) >= policy["maxStarts"]:
         return None, "configured model admission budget exhausted"
-    if sum(ledger.get("charges", {}).values()) + policy["phaseCents"] > policy["maxSpendCents"]:
-        return None, "configured model spend budget exhausted"
+    spent, cap = sum(ledger.get("charges", {}).values()), policy["maxSpendCents"]
+    if spent >= cap:
+        return None, f"configured model spend budget exhausted: {spent} of {cap} cents are charged"
     mode = policy["mode"]
     if mode == "drain":
         if live:
@@ -98,7 +153,13 @@ def choose(rows, policy, ledger, held=False):
         candidates.append((priority, r["age"], r["case"], r))
     if not candidates:
         return None, "waiting for a case's gates or a stage slot"
-    return min(candidates, key=lambda x: x[:3])[-1], None
+    best = min(candidates, key=lambda x: x[:3])[-1]
+    # The phase that is next by priority must fit with its reservation. A cheaper phase behind it is not started in
+    # its place: a setup whose domain phase can no longer be paid for would be spent for nothing.
+    if spent + reservation(policy, best["stage"]) > cap:
+        return None, (f"configured model spend budget exhausted: {spent} of {cap} cents are charged, and the next "
+                      f"{best['stage']} phase reserves {reservation(policy, best['stage'])}")
+    return best, None
 
 
 def stamp(entry, pair, tools):
@@ -261,21 +322,27 @@ def resume_record(root, entry, key, run, action):
     return root / entry["project"] / "assembly" / entry["generation"] / (digest([run, "domain", action, key]) + ".json")
 
 
-def charge_admission(ledger, policy, run, continuation):
+def charge_admission(ledger, policy, run, continuation, stage=None):
+    """Count one admission of a run (its start, or one continuation of a parked run) once, and reserve for it. The
+    run's charge is then its reservation until its turns report (settle_spend): a run that is continued is one run
+    with one record of turns, so what it cost is never counted a second time."""
     token = digest([run, continuation])
     admissions = ledger.setdefault("admissions", {})
     if token not in admissions:
         admissions[token] = run
         ledger["starts"] = ledger.get("starts", 0) + 1
-        charges = ledger.setdefault("charges", {})
-        charges[run] = charges.get(run, 0) + policy["phaseCents"]
+        phase = phases_of(ledger).setdefault(run, {"stage": stage, "reservedCents": 0, "admissions": 0})
+        phase.update(reservedCents=phase.get("reservedCents", 0) + reservation(policy, stage),
+                     admissions=phase.get("admissions", 0) + 1, open=True)
+        ledger.setdefault("charges", {})[run] = charge_of(phase)
 
 
 def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None, tools=None):
     """Called with the single queue lock. The controller itself refuses a second live run of a given name."""
-    policy = data["assembly"]
+    policy = {**DEFAULTS, **data["assembly"]}  # a policy stored before a control existed takes that control's default
     ledger = data.setdefault("assemblyLedger", {})
     report = {"workflow": "Proof Workflow", "startedRuns": [], "steps": [], "done": [], "blocked": {}}
+    report["spend"] = settle_spend(ledger, budget, policy)
     if acknowledge:
         run, generation = acknowledge
         for e in data["entries"]:
@@ -298,7 +365,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 if intent.is_file() and budget.legs(run) > json.loads(intent.read_bytes())["priorLegs"]:
                     saved = event(root, entry, "resume", "domain", run, operation=key)
                     api.commit(root, [saved], "Recover the resumed project phase", run)
-                    charge_admission(ledger, policy, run, key)
+                    charge_admission(ledger, policy, run, key, "domain")
                     entry.pop("resumeReady", None)
                     del entry["parked"]
         # Retire only work that has not begun. An older running generation keeps its own finish and receipt.
@@ -379,10 +446,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 kind = due.split("-")[0]
                 run = entry["runs"][kind]
                 budget.release(run)
-                if hasattr(budget, "spent"):
-                    actual = budget.spent(run)
-                    if actual is not None:
-                        ledger.setdefault("charges", {})[run] = actual
+                # The phase has ended: from here its charge is what its turns reported, if every one of them did.
+                phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})["open"] = False
+                report["spend"] = settle_spend(ledger, budget, policy)
                 recorded = event(root, entry, "finish", kind, run)
                 api.commit(root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
                 entry.pop("finished", None)
@@ -400,6 +466,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 api.commit(root, [recorded, str(frozen), str(questions_path)], "Freeze the generated project brief",
                            "The domain handoff uses these exact authored questions.")
             report["steps"].append(entry["name"] + " " + due)
+            if due.endswith("-land") and getattr(api, "code_landed", lambda: False)():
+                # The landing changed the queue's own code, which this call does not run: it takes no further step,
+                # and its caller hands over to the landed code, which admits what is next (brief_queue.py, hand_over).
+                report["codeLanded"] = True
+                break
             continue
         for row in work:
             if (row["name"], row["due"]) in skipped:
@@ -459,9 +530,27 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             report["blocked"][entry["name"]] = entry["problem"] = str(exc)
             skipped.add((row["name"], row["due"]))
             continue
-        charge_admission(ledger, policy, run, continuation)
+        charge_admission(ledger, policy, run, continuation, kind)
         report["startedRuns"].append({"case": entry["project"], "stage": kind, "run": run, "generation": entry["generation"]})
+    report["spend"] = settle_spend(ledger, budget, policy)
     return report
+
+
+def run_spent(root, run):
+    """What a run's turns have reported so far, every one of them and each once (session_costs.py): {"cents",
+    "turns", "unknownTurns"}, or None while no turn of it is on record. A run from before that record has its
+    cycles' costs alone, where the watcher was asked about a cycle."""
+    import session_costs
+    import single_run
+    state = single_run.Run(Path(root), run)
+    said = session_costs.spent(state.dir)
+    if said:
+        return {"cents": said["cents"], "turns": said["turns"], "unknownTurns": said["unknownTurns"], "basis": "the run's turns"}
+    costs = state.read().get("cycleCosts")
+    if costs and all(isinstance(n, (float, int)) and not isinstance(n, bool) for n in costs.values()):
+        return {"cents": session_costs.cents(sum(costs.values())), "turns": len(costs), "unknownTurns": 0,
+                "basis": "the cycles the watcher was asked about"}
+    return None
 
 
 class HostBudget:
@@ -491,12 +580,7 @@ class HostBudget:
         self.capacity.release(self.state, run)
 
     def spent(self, run):
-        import single_run
-        costs = single_run.Run(self.root, run).read().get("cycleCosts")
-        if costs and all(isinstance(n, (float, int)) for n in costs.values()):
-            import math
-            return math.ceil(100 * sum(costs.values()))
-        return None
+        return run_spent(self.root, run)
 
     def legs(self, run):
         import single_run

@@ -1,0 +1,26 @@
+[
+  {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (session 2dca147d)",
+    "what": "r8's own repository (https://storage.googleapis.com/r8-releases/raw/) is named for gRPC #13083, a source outside the machine's list, and its two files r8-8.1.44.pom and r8-8.1.44.jar are pinned by the digests this machine received on 2026-12-03 (a pin on first receipt)",
+    "why": "gRPC's settings.gradle takes r8 from that repository for its settings class path, and the repository serves neither file with a checksum or a signature, so nothing upstream vouches for them. The earlier setup deleted the line of settings.gradle instead (J13 of guided-java-pr-calibration-10); the brief asks that the build be left as it is. The pins make every later fetch give the same bytes or stop; they do not say r8's project published these bytes, which a person with a second source can check. The source is proposed for the user's answer.",
+    "case": "grpc-java-13083",
+    "rely": "may",
+    "at": "2026-12-03T23:35:39+00:00"
+  },
+  {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (session 2dca147d)",
+    "what": "Gradle #39630 is resolved with its own dependency verification on, and Gradle's distribution repository (https://services.gradle.org/, an Ivy layout) is named for it",
+    "why": "The earlier setup ran Gradle with --dependency-verification=off because the door withheld the signature files Gradle's verification-metadata.xml asks for (J11 of guided-java-pr-calibration-10). The door now stages a detached signature for the build to check itself, so the profile's setting is removed. The two named tasks compare against a nightly distribution served from Gradle's own distribution repository in Ivy's layout, which the door now serves when an operation names it; the nightly itself, if no longer served, is the case's blocker beyond the door.",
+    "case": "gradle-39630",
+    "rely": "may",
+    "at": "2026-12-03T23:35:39+00:00"
+  },
+  {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (session 2dca147d)",
+    "what": "Jackson Dataformats Binary #905's four unreleased inputs (jackson-bom, jackson-core and jackson-databind at 3.4.0-SNAPSHOT on branch 3.x, jackson-annotations at 2.24-SNAPSHOT on branch 2.x) are rebuilt from their own repositories at the revisions the stated rule chose, one tree for both sides of the case",
+    "why": "No repository serves these snapshots any longer, and the case's fallback ladder ended without them (J15 of guided-java-pr-calibration-10). The rule (the last commit on the branch named at or before the commit time of the case's fix whose root POM states the version asked for) chose each branch's head at that time with nothing walked. What the case is then built against is a reconstruction: what each repository builds at that revision on this machine, not the snapshot its project published that day, and the parent side is built against the same tree as the fix. The branch of jackson-annotations (2.x) is this agent's reading of where 2.24-SNAPSHOT lives; the pin confirmed the version there.",
+    "case": "jackson-dataformats-binary-905",
+    "rely": "may",
+    "at": "2026-12-03T23:35:39+00:00"
+  }
+]

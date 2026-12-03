@@ -248,10 +248,14 @@ class Turn:
         self.started_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())  # the log's timestamps carry fractions
 
     def result(self, subtype: str, text: str, model: str | None = None) -> dict:
+        # Codex reports tokens, not dollars: priced here from the thread's log, call by call; unknown stays None.
+        # The figure is **this turn's own cost**, and `turn_cost_usd` says so by its name. `total_cost_usd` holds the
+        # same figure, as it has since 2026-11-27, though Claude Code means the session's running total by that
+        # field: nothing may add either client's up from it. session_costs.py records every turn under one meaning.
+        own = priced_turn(rollout_of(self.thread), self.started_at) if self.thread else None
         return {"type": "result", "subtype": subtype, "is_error": subtype != "success", "result": text,
                 "session_id": self.session, "num_turns": self.items, "duration_ms": int((time.monotonic() - self.started) * 1000),
-                # Codex reports tokens, not dollars: priced here from the thread's log, call by call; unknown stays None
-                "total_cost_usd": priced_turn(rollout_of(self.thread), self.started_at) if self.thread else None,
+                "total_cost_usd": own, "turn_cost_usd": own,
                 "usage": self.usage, "client": "codex", "thread_id": self.thread, "attempt": str(self.attempt),
                 **({"model": model} if model else {})}
 

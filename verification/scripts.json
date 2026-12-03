@@ -893,6 +893,7 @@
    },
    "tests": [
     "jobs/test_coexistence.py",
+    "llm-dlc/tools/test_brief_queue.py",
     "llm-dlc/tools/test_vm_inventory.py",
     "verification/test_capture.py",
     "verification/test_pipeline.py"
@@ -901,6 +902,7 @@
     "jobs/pipeline.py",
     "jobs/script_inventory.py",
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/vm_inventory.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
    ],
@@ -1598,6 +1600,26 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/proof-campaign-fast-follow/codec_455_first_stop.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/verification-intake-fast-follow-10/evaluate.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -1881,6 +1903,7 @@
     "jobs/test_coexistence.py",
     "jobs/test_script_inventory.py",
     "lib/benchmark/organic-java/test_run.py",
+    "llm-dlc/tools/test_brief_queue.py",
     "verification/test_layout.py",
     "verification/test_pipeline.py"
    ],
@@ -1894,6 +1917,7 @@
     "lib/benchmark/receiver-discovery/recovery_results.py",
     "lib/benchmark/trusted-kernel/recovery_table.py",
     "lib/tools/cost_inventory.py",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/promote.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
@@ -4543,13 +4567,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 181,
+  "of": 182,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 96,
-   "historical-only tool": 52,
+   "historical-only tool": 53,
    "orphan candidate": 23
   }
  }

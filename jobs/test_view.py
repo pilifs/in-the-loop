@@ -558,7 +558,6 @@ class TheReasonUnderItsName(View):
 
     batch, withheld = HeldWork.batch, HeldWork.withheld       # the fixtures, without that class's tests
 
-    @cost("tool")
     def test_a_blocked_job_s_reason_is_in_the_view_in_the_words_status_prints(self):
         repo = self.repo()
         self.withheld(repo)

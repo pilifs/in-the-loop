@@ -10,11 +10,14 @@ verification asks for each `.asc`; gRPC's, whose settings name a repository that
 nightly baseline, which is in an Ivy repository. Each test here fails on the code before.
 """
 
+import base64
+import bz2
 import hashlib
 import json
 import os
 import sys
 import unittest
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -27,8 +30,15 @@ import test_readiness as fixture  # noqa: E402
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-# (A made-up body, in pieces: nothing here is a signature of anything.)
-ARMOR = b"-----BEGIN PGP SIGNATURE-----\n\n" + b"-".join([b"made", b"up", b"body", b"of", b"a", b"test"]) + b"\n=AbCd\n-----END PGP SIGNATURE-----\n"
+# (Made up, in pieces: a signature packet's first octet and a body that is a signature of nothing.)
+PACKET = bytes([0xC2, 0x0C]) + b"-".join([b"made", b"up", b"body"])
+
+
+def armored(packets: bytes, name: bytes = b"SIGNATURE", headers: bytes = b"") -> bytes:
+    return b"-----BEGIN PGP " + name + b"-----\n" + headers + b"\n" + base64.b64encode(packets) + b"\n=AbCd\n-----END PGP " + name + b"-----\n"
+
+
+ARMOR = armored(PACKET)
 JAR = "g/nested-tool/2.0/nested-tool-2.0.jar"
 
 
@@ -64,12 +74,25 @@ class WhatADoorIsToldAndSays(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "a.asc"
-            path.write_bytes(ARMOR)
-            self.assertIsNone(readiness.signature_shape(path))
-            for wrong, why in ((b"#!/bin/sh\necho not a signature\n", "not an OpenPGP signature"), (ARMOR + b"x" * readiness.SIGNATURE_LIMIT, "at most"),
-                               (b"\xff\xfe binary", "not text")):
+            # The forms repositories serve under `.asc`: armored as a signature; armored as a message with the signature
+            # inside a compressed-data packet (as Bouncy Castle writes one: old format, of no stated length, stored or
+            # deflated); and the packets themselves, in the new format or the old.
+            old_format = bytes([0x89, 0x00, 0x0C]) + PACKET[2:]
+            wrapped = [bytes([0xA3, 0]) + old_format, bytes([0xA3, 1]) + zlib.compress(old_format, wbits=-15), bytes([0xA3, 2]) + zlib.compress(PACKET),
+                       bytes([0xC8, 0x40, 3]) + bz2.compress(PACKET)]
+            for one in (ARMOR, armored(PACKET, b"MESSAGE", b"Version: BCPG v1.79\n"), ARMOR.replace(b"\n", b"\r\n"), PACKET, old_format,
+                        *(armored(w, b"MESSAGE", b"Version: BCPG v1.79\n") for w in wrapped), wrapped[0]):
+                path.write_bytes(one)
+                self.assertIsNone(readiness.signature_shape(path), one[:40])
+            for wrong, why in ((b"#!/bin/sh\necho not a signature\n", "does not begin with an OpenPGP packet"), (ARMOR + b"x" * readiness.SIGNATURE_LIMIT, "at most"),
+                               (b"\xff\xfe binary", "not a signature packet (tag 63)"), (b"", "does not begin with an OpenPGP packet"),
+                               (armored(bytes([0xC1, 0x0C]) + PACKET[2:], b"MESSAGE"), "not a signature packet (tag 1)"),      # an encrypted message is not one
+                               (armored(bytes([0xA3, 1]) + zlib.compress(bytes([0xCB, 0x0C]) + PACKET[2:], wbits=-15), b"MESSAGE"), "inside its compressed data is not a signature packet (tag 11)"),
+                               (bytes([0xA3, 2]) + b"not deflated", "compressed-data packet cannot be read"), (bytes([0xA3, 9]) + PACKET, "compressed-data packet cannot be read"),
+                               (armored(PACKET).replace(base64.b64encode(PACKET), b"not base64 at all!"), "does not hold base64"),
+                               (b"-----BEGIN PGP PUBLIC KEY BLOCK-----\n\n" + base64.b64encode(PACKET) + b"\n-----END PGP PUBLIC KEY BLOCK-----\n", "does not begin with an OpenPGP packet")):
                 path.write_bytes(wrong)
-                self.assertIn(why, readiness.signature_shape(path))
+                self.assertIn(why, readiness.signature_shape(path) or "taken as a signature", wrong[:40])
 
     def test_gradles_init_script_points_ivy_repositories_and_the_settings_scripts_own_class_path_at_the_door(self):
         """What the script does is shown by a real Gradle (9.9.2, against a loopback server that logs what it is asked,

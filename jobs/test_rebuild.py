@@ -38,6 +38,8 @@ import test_setup  # noqa: E402
 
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 FOLDER = "verification/setups/made-up"
 POM = """<project><modelVersion>4.0.0</modelVersion>
@@ -202,6 +204,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertEqual((pins["state"], pins["problems"]), ("pinned", []))
         return {"schema": setup.LOCK, "batch": asked["batch"], "state": "pinned", "entries": pins["entries"], "problems": []}
 
+    @cost("tool")
     def test_the_revision_of_an_unreleased_input_is_the_last_on_its_branch_before_the_fix_that_states_the_version(self):
         at = self.now
         choose = lambda version, when=at: setup.chosen_revision(self.input, "3.x", when, version)      # noqa: E731
@@ -213,6 +216,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertIsNone(choose("3.4.0-SNAPSHOT", self.now - 10 * 86400))      # before the branch began
         self.assertIsNone(setup.chosen_revision(self.input, "no-such-branch", at, "3.4.0-SNAPSHOT"))
 
+    @cost("tool")
     def test_the_pin_job_brings_the_branch_up_to_date_chooses_by_the_rule_and_pins_the_choice_as_a_revision_of_the_case(self):
         asked = self.asked()
         self.assertEqual(setup.problems(asked), [])
@@ -241,6 +245,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
             bad["cases"][0]["rebuild"] = wrong
             self.assertIn("`rebuild` lists the unreleased inputs", " ".join(setup.problems(bad)), wrong)
 
+    @cost("tool")
     def test_a_case_gets_the_task_that_rebuilds_its_inputs_and_its_other_tasks_wait_for_the_tree_and_then_read_it_at_their_door(self):
         asked, made = self.expanded(self.asked())
         task = made["tasks"][0]
@@ -293,6 +298,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
             setup.operation_of(asked, asked["cases"][0], by_name["landed-tests"], lock)
         self.assertIn("not on this machine", str(gone.exception))
 
+    @cost("tool")
     def test_the_step_builds_what_the_lock_chose_and_leaves_what_the_builds_installed_and_nothing_they_downloaded(self):
         asked, made = self.expanded(self.asked())
         lock = self.lock_of(asked)
@@ -336,6 +342,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertEqual(code, 2)
         self.assertIn("names no revision of input chosen for this case's rebuild", printed)
 
+    @cost("tool")
     def test_what_a_preparation_changed_in_the_pins_own_files_is_told_from_what_it_only_created(self):
         tree = self.dir / "tree"
         case_task.checkout(str(self.mirror), self.case_fix, tree)

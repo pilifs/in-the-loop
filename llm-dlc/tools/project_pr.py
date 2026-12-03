@@ -176,6 +176,76 @@ def folder(record):
     return path
 
 
+# -- what a submission wrote where a publication writes
+#
+# `prove` records a submission on the watcher's line, and the run that does the work publishes its review in a
+# workspace of its own, at `review.md` and `review.json` of the same folder. Until 2026-12-04 `prove` also put a
+# five-line placeholder at `review.md` for every entry it queued, and the landing of every campaign that submitted
+# from inside its run then met its own reviews there and was taken back (three of three on 2026-12-03). A queued
+# entry now gets no such file: its record is the comparison, the routing and the list, which no publication writes.
+# The functions below say, exactly, what else a submission may have put at a review's path, so that a landing can
+# take the run's side there and nowhere else (landing.py, `submission_sides`):
+#   - the placeholder of an entry queued before that date, and of a comparison whose revisions could not be found,
+#     rendered again from the comparison beside it and compared byte for byte;
+#   - a review `prove` itself rendered at submission (a source disposition, reused evidence, a first stop), by the
+#     digests the queue's log recorded as it wrote them (`wrote`, below).
+SUBMISSION_LOG = "llm-dlc/loops/queue.jsonl"  # brief_queue.LOG: kept on the watcher's line, written by no run
+REVIEW_FILES = ("review.md", "review.json")
+
+
+def queued_placeholder(record):
+    """The review.md `prove` wrote, until 2026-12-04, for a comparison it queued for generation."""
+    return (f"# Proof Workflow review\n\n{record['title']}\n\nQueued for brief generation. "
+            f"[Pinned {record['kind']} comparison]({record['compare']})\n")
+
+
+def open_placeholder(record):
+    """The review.md `prove` writes for a comparison whose revisions it could not find."""
+    return f"# Proof Workflow review\n\n{record['url']}\n\nOpen at revision discovery. {record['blocker']}.\n"
+
+
+def wrote(directory):
+    """The review files in a comparison's folder, each with its digest: what a submission records of its own."""
+    return {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            for name in REVIEW_FILES if (directory / name).is_file()}
+
+
+def submission_wrote(read, path):
+    """Why the bytes of PATH that READ returns are exactly what a submission wrote there, or None. READ(path) gives a
+    file's bytes on one line (the watcher's, at a landing), or None where the line has no such file. Only a review
+    file in a comparison's folder is ever one; anything else, and any other content, is somebody's work."""
+    parts = Path(path).parts
+    if parts[:len(PROJECTS.parts)] != PROJECTS.parts or Path(path).name not in REVIEW_FILES:
+        return None
+    content = read(path)
+    if content is None:
+        return None
+    directory = Path(path).parent
+    if Path(path).name == "review.md":
+        try:
+            record = json.loads(read(str(directory / "comparison.json")) or b"null")
+            texts = {"the placeholder `prove` wrote when it queued the entry": queued_placeholder,
+                     "the placeholder `prove` wrote for a comparison without revisions": open_placeholder}
+            for why, render in texts.items():
+                try:
+                    if render(record).encode() == content:
+                        return why
+                except (KeyError, TypeError):
+                    continue
+        except ValueError:
+            pass
+    digest = hashlib.sha256(content).hexdigest()
+    for line in (read(SUBMISSION_LOG) or b"").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if (isinstance(event, dict) and event.get("action") == "wrote" and event.get("project") == str(directory)
+                and isinstance(event.get("files"), dict) and event["files"].get(Path(path).name) == digest):
+            return f"the review `prove` rendered at submission ({event.get('time') or 'no time recorded'})"
+    return None
+
+
 def assessment_key(value):
     if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", value):
         raise Problem("an assessment key needs 1–48 lowercase letters, digits or hyphens")
