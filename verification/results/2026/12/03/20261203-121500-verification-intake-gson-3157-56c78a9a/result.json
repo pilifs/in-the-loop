@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+  "title": "Review https://github.com/google/gson/pull/3157 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m16s, peak 915.4 MiB (estimated 18m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-121500-verification-intake-gson-3157-56c78a9a.json",
+    "sha256": "904068617051116b02b6bbc0303584fc54dc84db0d88c9a5f7b76b4c92086c7e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+      "title": "Review https://github.com/google/gson/pull/3157 on the pinned landed change",
+      "description": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-gson-3157-2aea7b47481c",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-evidence-1",
+        "row": "gson-3157",
+        "work": "56c78a9a4d3c25424d39fc20012860df9c5c3e010fd9145025cb660beae0059b"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:15:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "memoryLimit": "6G",
+        "duration": "18m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f bfee6e3e790036436aef405a81f55d2c163aae19f14f4f31ad12394dbe7e6ce0",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs"
+      ]
+    }
+  },
+  "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+  "startedAt": "2026-12-03T12:28:32+00:00",
+  "finishedAt": "2026-12-03T12:30:22+00:00",
+  "wallSeconds": 110.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2495312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 959844352,
+    "wallSeconds": 76.6,
+    "cpuSeconds": 139.9,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f bfee6e3e790036436aef405a81f55d2c163aae19f14f4f31ad12394dbe7e6ce0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 76.629,
+      "cpuSeconds": 139.895,
+      "cpuThrottledSeconds": 0.939,
+      "peakMemoryBytes": 959844352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 230,
+        "bytes": 19925,
+        "sha256": "9cd69f7d71bfba832941448639b025b15fbb7e45fbea7464c5cc8f5c9bc889fb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ gson ---",
+        "[INFO] Building jar: /tmp/project-proof-_3zjytqv/build/.build-gson-3157-parent-cw_jmq76/tree/gson/target/gson-2.15.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-info) @ gson ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ gson ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-_3zjytqv/build/.build-gson-3157-parent-cw_jmq76/tree/gson/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Gson Parent ........................................ SUCCESS [  0.603 s]",
+        "[INFO] Gson ............................................... SUCCESS [ 23.764 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  24.874 s",
+        "[INFO] Finished at: 2026-12-03T12:30:18Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gson-3157\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on gson-2.15.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/google/gson/internal/NonNullElementWrapperList.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1",
+        "pins parent clear {'return': '[]|[0, 5]|[0, 5]|[0,5]'}",
+        "pins parent insert {'return': '[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]'}",
+        "pins parent empty {'return': '[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]'}",
+        "pins parent cost8 {'return': 'single=6|range=0|remaining=[0, 7]'}",
+        "pins parent cost32 {'return': 'single=30|range=0|remaining=[0, 31]'}",
+        "pins parent cost128 {'return': 'single=126|range=0|remaining=[0, 127]'}",
+        "pins fix clear {'return': '[]|[0, 5]|[0, 5]|[0,5]'}",
+        "pins fix insert {'return': '[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]'}",
+        "pins fix empty {'return': '[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]'}",
+        "pins fix cost8 {'return': 'single=0|range=1|remaining=[0, 7]'}",
+        "pins fix cost32 {'return': 'single=0|range=1|remaining=[0, 31]'}",
+        "pins fix cost128 {'return': 'single=0|range=1|remaining=[0, 127]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/execution.json",
+      "change": "added",
+      "bytes": 4408,
+      "sha256": "791c9294313b825bb8f3f93dc824e66dba909048b3482230e75925af080517d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+      "change": "added",
+      "bytes": 3331,
+      "sha256": "fbc187d2961af860b4284b81fa3f86d713818f77397f4cc2d58d9352a0efc980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/runtime.json",
+      "change": "added",
+      "bytes": 729,
+      "sha256": "e52cf9ecc4d153d94aaa3fdac818a7a0b5f1bf7b54e94a323ae48e6ed18de9e2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T12:33:39+00:00",
+    "applied": [
+      "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/execution.json",
+      "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+      "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2d6b88943abba58237645da4023c8b79113be71c41c86a96875183d8c1d3753f",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 20402176
+    }
+  },
+  "attempt": {
+    "id": "20261203-121500-verification-intake-gson-3157-56c78a9a.001.9bd0e1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-gson-3157-56c78a9a/001-9bd0e1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-gson-3157-56c78a9a/001-9bd0e1/readiness/487076c1b3a7eece",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-gson-3157-56c78a9a/001-9bd0e1/readiness/487076c1b3a7eece/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-gson-3157-56c78a9a/001-9bd0e1/readiness/487076c1b3a7eece/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-gson-3157-56c78a9a/001-9bd0e1/readiness/487076c1b3a7eece/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "27f6cb4dd33060a2deec344de5341a907e67f04bfdbf6cae0152206f35db89cc",
+      "receiptAt": "2026-12-03T09:39:06+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/gson.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-487076c1b3a7-gson-3157-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 30.5,
+  "declared": [
+    {
+      "path": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-121500-verification-intake-gson-3157-56c78a9a.001.9bd0e1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 812.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 110.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 30.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 76.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 139.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 76.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T123022Z-526942e8ea14b645",
+      "outputs": "20261203T123022Z-58391674a6f6d280",
+      "diff": "20261203T123022Z-6194832e82d15284"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 835496833024,
+    "peakBytes": 2807939072,
+    "endBytes": 2681077760,
+    "retainedBytes": 20385792,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

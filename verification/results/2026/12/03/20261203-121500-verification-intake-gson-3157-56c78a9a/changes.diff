@@ -1,0 +1,320 @@
+--- /dev/null
++++ b/verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/execution.json
+@@ -0,0 +1,170 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/google/gson/pull/3157",
++  "revisions": {
++    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
++    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
++  },
++  "job": "20261203-121500-verification-intake-gson-3157-56c78a9a",
++  "planSha256": "0fae2d39ba5ffa93904f1fb14540f771af1ecca60c5e42cb6e09bc54286f03fa",
++  "handoffSha256": "77eaedd7d5143fe556f058aa96f8fcf6b43b403859a125cc29ce48067902e064",
++  "rows": [
++    {
++      "claim": "clear",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]|[0, 5]|[0, 5]|[0,5]"
++      }
++    },
++    {
++      "claim": "insert",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
++      }
++    },
++    {
++      "claim": "cost8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=6|range=0|remaining=[0, 7]"
++      }
++    },
++    {
++      "claim": "cost32",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=30|range=0|remaining=[0, 31]"
++      }
++    },
++    {
++      "claim": "cost128",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=126|range=0|remaining=[0, 127]"
++      }
++    },
++    {
++      "claim": "clear",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[]|[0, 5]|[0, 5]|[0,5]"
++      }
++    },
++    {
++      "claim": "insert",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
++      }
++    },
++    {
++      "claim": "cost8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=0|range=1|remaining=[0, 7]"
++      }
++    },
++    {
++      "claim": "cost32",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=0|range=1|remaining=[0, 31]"
++      }
++    },
++    {
++      "claim": "cost128",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=0|range=1|remaining=[0, 127]"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "clear",
++      "insert",
++      "empty",
++      "cost8",
++      "cost32",
++      "cost128",
++      "general-cost"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "gson-2.15.1-SNAPSHOT.jar": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
++            },
++            "fix": {
++              "gson-2.15.1-SNAPSHOT.jar": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22",
++        "jobReceiptSha256": "32a68755abcb1e3673ad9ec11ed7daa8df086246d9bee4f7be3884952a4876dc",
++        "revisions": {
++          "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
++          "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json
+@@ -0,0 +1,116 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "c2a82c0672f76658da52c3ea06395cc1152ddec0ef4622150fe8630329e8be89",
++  "runtimeSha256": "e52cf9ecc4d153d94aaa3fdac818a7a0b5f1bf7b54e94a323ae48e6ed18de9e2",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "872a5cd3e8ef3ed7d5c26f50b5dd4069c4b73d6cb9bba474bf7cb7a085e5e218"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Counted.class": "5c5f5a95eb821b4a13b1e073ffc6925f9209800440485a41a64d59f83795aabe",
++        "PublicCaller.class": "26ecde2c8d2264a001dc4504914d56e990ddebf127013c6ee4f8f5e87cbd3339",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "clear",
++          "outcome": {
++            "return": "[]|[0, 5]|[0, 5]|[0,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "insert",
++          "outcome": {
++            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "empty",
++          "outcome": {
++            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "cost8",
++          "outcome": {
++            "return": "single=6|range=0|remaining=[0, 7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "cost32",
++          "outcome": {
++            "return": "single=30|range=0|remaining=[0, 31]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "cost128",
++          "outcome": {
++            "return": "single=126|range=0|remaining=[0, 127]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "clear",
++          "outcome": {
++            "return": "[]|[0, 5]|[0, 5]|[0,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "insert",
++          "outcome": {
++            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "empty",
++          "outcome": {
++            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "cost8",
++          "outcome": {
++            "return": "single=0|range=1|remaining=[0, 7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "cost32",
++          "outcome": {
++            "return": "single=0|range=1|remaining=[0, 31]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "cost128",
++          "outcome": {
++            "return": "single=0|range=1|remaining=[0, 127]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/runs/20261203-121500-verification-intake-gson-3157-56c78a9a/runtime.json
+@@ -0,0 +1,25 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/gson-2.15.1-SNAPSHOT.jar": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874",
++    "fix/gson-2.15.1-SNAPSHOT.jar": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/gson-2.15.1-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/gson-2.15.1-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "com.google.gson.JsonArray": 0,
++        "com.google.gson.internal.NonNullElementWrapperList": 0
++      }
++    }
++  }
++}

@@ -1,0 +1,235 @@
+--- /dev/null
++++ b/verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/execution.json
+@@ -0,0 +1,129 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/logging-log4j2/pull/4260",
++  "revisions": {
++    "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
++    "fix": "c23805af3a14c5cadd95f71353c6b2c074260261"
++  },
++  "job": "20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81",
++  "planSha256": "6385f5bdfe94353c7f0ef708c3f8b690270dbc564a9335fa8c299d71b53c1209",
++  "handoffSha256": "17fed585101c1bced70086314fefd598a5c0ee231bc1fe8ccc44c912e48ab694",
++  "rows": [
++    {
++      "claim": "versioned",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
++      }
++    },
++    {
++      "claim": "base",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
++      }
++    },
++    {
++      "claim": "layout",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
++      }
++    },
++    {
++      "claim": "versioned",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
++      }
++    },
++    {
++      "claim": "base",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
++      }
++    },
++    {
++      "claim": "layout",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "versioned",
++      "base",
++      "layout",
++      "core-behavior"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "log4j-api-2.27.0-SNAPSHOT.jar": "f35a387d9dd77338b27bbf5a75e378e5bbe5c4fba92beaad81850d7a27c1e883",
++              "log4j-core-2.27.0-SNAPSHOT.jar": "8f5a43b237236ab0e764a461549bd6360553755f0c1d3f5e0d9ab1d6ff8b96c0"
++            },
++            "fix": {
++              "log4j-api-2.27.0-SNAPSHOT.jar": "1168467a991b228f4829adfd4cb57ef0f5a25d14b8d24797c0658c4e0d4b2e7a",
++              "log4j-core-2.27.0-SNAPSHOT.jar": "7ec94009b1a6faa1dbbe61f2069d1720a28208c04416081587d81b390d6ebbc0"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455",
++        "jobReceiptSha256": "1e744affb07d0c427f9114a8fe89af7a29b5d333bad2ac3118a741abbfc95d1c",
++        "revisions": {
++          "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
++          "fix": "c23805af3a14c5cadd95f71353c6b2c074260261"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/log4j-api-2.27.0-SNAPSHOT.jar",
++          "sha256": "f35a387d9dd77338b27bbf5a75e378e5bbe5c4fba92beaad81850d7a27c1e883"
++        },
++        {
++          "file": "parent/log4j-core-2.27.0-SNAPSHOT.jar",
++          "sha256": "8f5a43b237236ab0e764a461549bd6360553755f0c1d3f5e0d9ab1d6ff8b96c0"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/log4j-api-2.27.0-SNAPSHOT.jar",
++          "sha256": "1168467a991b228f4829adfd4cb57ef0f5a25d14b8d24797c0658c4e0d4b2e7a"
++        },
++        {
++          "file": "fix/log4j-core-2.27.0-SNAPSHOT.jar",
++          "sha256": "7ec94009b1a6faa1dbbe61f2069d1720a28208c04416081587d81b390d6ebbc0"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json
+@@ -0,0 +1,69 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "8f01ed8305d480c2087784f97277ecf6a07915bce6cc6d7d97873a582e5d64c1",
++  "runtimeSha256": "72645bb945e8669c2c46c80b65fe129414216ca60a87763b7266b24bcfe53d6a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "68f34ecb37155b2e8d7db2508f412a94634fd3632c2f7e76b25ed5eaa3e57e39",
++    "fixtures/LegacyFrame.java": "7c7900356a9c69cd90ee19959a48689bcb20dabc0fb3a61a4225e6b52dddce97"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Frame.class": "a82fa7f0c49df5438b5d686b7f4a07f11bfba4d7542d933d43743fbd06d82011",
++        "PublicCaller.class": "14bed2d66300312faa20dc6799d8feb1d1c39be57f329f58e773b9a6e2c9b414",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "versioned",
++          "outcome": {
++            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "base",
++          "outcome": {
++            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "layout",
++          "outcome": {
++            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "versioned",
++          "outcome": {
++            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "base",
++          "outcome": {
++            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "layout",
++          "outcome": {
++            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/log4j-api-2.27.0-SNAPSHOT.jar": "f35a387d9dd77338b27bbf5a75e378e5bbe5c4fba92beaad81850d7a27c1e883",
++    "parent/log4j-core-2.27.0-SNAPSHOT.jar": "8f5a43b237236ab0e764a461549bd6360553755f0c1d3f5e0d9ab1d6ff8b96c0",
++    "fix/log4j-api-2.27.0-SNAPSHOT.jar": "1168467a991b228f4829adfd4cb57ef0f5a25d14b8d24797c0658c4e0d4b2e7a",
++    "fix/log4j-core-2.27.0-SNAPSHOT.jar": "7ec94009b1a6faa1dbbe61f2069d1720a28208c04416081587d81b390d6ebbc0"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/log4j-api-2.27.0-SNAPSHOT.jar",
++          "parent/log4j-core-2.27.0-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/log4j-api-2.27.0-SNAPSHOT.jar",
++          "fix/log4j-core-2.27.0-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.logging.log4j.util.StackLocator": 0
++      }
++    }
++  }
++}

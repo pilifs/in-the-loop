@@ -1,0 +1,69 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "8f01ed8305d480c2087784f97277ecf6a07915bce6cc6d7d97873a582e5d64c1",
+  "runtimeSha256": "72645bb945e8669c2c46c80b65fe129414216ca60a87763b7266b24bcfe53d6a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "68f34ecb37155b2e8d7db2508f412a94634fd3632c2f7e76b25ed5eaa3e57e39",
+    "fixtures/LegacyFrame.java": "7c7900356a9c69cd90ee19959a48689bcb20dabc0fb3a61a4225e6b52dddce97"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Frame.class": "a82fa7f0c49df5438b5d686b7f4a07f11bfba4d7542d933d43743fbd06d82011",
+        "PublicCaller.class": "14bed2d66300312faa20dc6799d8feb1d1c39be57f329f58e773b9a6e2c9b414",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "versioned",
+          "outcome": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "base",
+          "outcome": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "layout",
+          "outcome": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "versioned",
+          "outcome": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "base",
+          "outcome": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "layout",
+          "outcome": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
