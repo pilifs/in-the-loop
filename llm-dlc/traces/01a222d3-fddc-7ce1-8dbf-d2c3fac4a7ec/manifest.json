@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-02T23:47:41.657Z",
-  "duration_seconds": 374512,
+  "ended": "2026-12-03T13:13:47.283Z",
+  "duration_seconds": 422877,
   "stats": {
-    "turns": 38,
-    "api_calls": 964,
-    "tool_calls": 1810,
+    "turns": 39,
+    "api_calls": 972,
+    "tool_calls": 1831,
     "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 2837756,
-      "output_tokens": 354512,
-      "cache_read_input_tokens": 268447232,
+      "input_tokens": 3013202,
+      "output_tokens": 357782,
+      "cache_read_input_tokens": 269586048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 863,
-    "exec": 852,
+    "Bash": 877,
+    "exec": 859,
     "wait": 69,
     "apply_patch": 22,
     "send_message_to_user_async": 3,
@@ -89,24 +89,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-02T23:47:41.657Z",
-      "turns": 4,
-      "api_calls": 102,
+      "ended": "2026-12-03T13:13:47.283Z",
+      "turns": 5,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 214289,
-        "output_tokens": 18343,
-        "cache_read_input_tokens": 8587776,
+        "input_tokens": 389735,
+        "output_tokens": 21613,
+        "cache_read_input_tokens": 9726592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140559
+      "peak_context_tokens": 184594
     }
   ],
   "log": {
-    "sha256": "53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3",
-    "bytes": 13397111,
-    "lines": 6813,
-    "gzip_bytes": 2467990,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3.jsonl.gz"
+    "sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1",
+    "bytes": 13760407,
+    "lines": 6879,
+    "gzip_bytes": 2543796,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1701,6 +1701,254 @@
       "summary": "Publish the strict parent proof under its recorded JVM startup",
       "body": "On Guava #8921 the original parent caller returns the identical terminal exception for every chain depth from zero through eight under the recorded Throwables initializer state. Two captures matched on Temurin 17.0.10+7. The standard target verified the original predicate in strict mode with complete bounds, a non-vacuity check and nine independent JVM controls. The earlier cold-start stop and the landed-only historical proof remain separately visible.\n\nPublication checks both state digests, the original class, caller, ordered JARs, JDK, unchanged claim and controls against the sealed job. Empty diagnostic streams can be recovered from their exact size and SHA-256. The public report retains the original capture, canonical target records and first publication stop. The proof job passed in 8.9 seconds. Altering the caller, state or initializer digest was rejected, and withholding the lookup control left the result open.\n\nAll 91 affected Python suites passed, 89 through changed selection and two additionally selected by tracking the full target records. The evaluator reproduced 26 publications, 217 links, 33 historical source records and all 20 collector outputs from the three new jobs. The ten original PRs retain their original historical denominators.",
       "log_sha256": "53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3"
+    },
+    {
+      "change_id": "wvwqtsnpvmqvzutnsxzmvqlyxmtzlztz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-codec-455-a0ba8fa70b89",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/pr-commons-codec-455-a0ba8fa70b89-urls.md is copied unchanged to verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/pr-commons-codec-455-a0ba8fa70b89-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-codec-455-a0ba8fa70b89-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "slrmttvprtvsuxzwnmrnrkvxzylovkmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-tika-3473-d25f40fbe149",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/pr-tika-3473-d25f40fbe149-urls.md is copied unchanged to verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/pr-tika-3473-d25f40fbe149-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-tika-3473-d25f40fbe149-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "pysulpqytllvlrlxzqoykotyslowmkur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-spring-boot-52368-b70dba0fcb3c",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/pr-spring-boot-52368-b70dba0fcb3c-urls.md is copied unchanged to verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/pr-spring-boot-52368-b70dba0fcb3c-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-spring-boot-52368-b70dba0fcb3c-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "mqkxszvuxwozoxpvvwxrvnutrzlponsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-micronaut-core-14581-43bc1b9c2e6a",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/pr-micronaut-core-14581-43bc1b9c2e6a-urls.md is copied unchanged to verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/pr-micronaut-core-14581-43bc1b9c2e6a-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-micronaut-core-14581-43bc1b9c2e6a-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "vpwsplnvmnqrxppmvxwqmktsxutyzzqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-junit-framework-6322-a1b8e1f265ba",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/pr-junit-framework-6322-a1b8e1f265ba-urls.md is copied unchanged to verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/pr-junit-framework-6322-a1b8e1f265ba-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-junit-framework-6322-a1b8e1f265ba-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "qmnnptoznqvrpzrrxzktlvumzvyozmyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-junit-framework-6307-9d98b7524908",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-junit-framework-6307-9d98b7524908-urls.md is copied unchanged to verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-junit-framework-6307-9d98b7524908-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-junit-framework-6307-9d98b7524908-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "soynqsoutznzysoummzlkxvxzmqurpvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-netty-17610-d3625d5e91c4",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/pr-netty-17610-d3625d5e91c4-urls.md is copied unchanged to verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/pr-netty-17610-d3625d5e91c4-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-netty-17610-d3625d5e91c4-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "syukntntzlontykoopmmvlyvppqpnmrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-caffeine-2010-16dfa3c6ce6a",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/pr-caffeine-2010-16dfa3c6ce6a-urls.md is copied unchanged to verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/pr-caffeine-2010-16dfa3c6ce6a-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-caffeine-2010-16dfa3c6ce6a-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "qlvvstonsylxyspwonunkkuvnlmxurzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-gson-3157-2aea7b47481c",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/pr-gson-3157-2aea7b47481c-urls.md is copied unchanged to verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/pr-gson-3157-2aea7b47481c-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-gson-3157-2aea7b47481c-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "smxvrtxrlzruyolurzvuqnnxqrylrnxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-logging-log4j2-4260-5c3f90cc9ac1",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/pr-logging-log4j2-4260-5c3f90cc9ac1-urls.md is copied unchanged to verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/pr-logging-log4j2-4260-5c3f90cc9ac1-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-logging-log4j2-4260-5c3f90cc9ac1-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "tlwkwvvxwptvxskwkqsvukyulknsytsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "xyuunlrrlxotysxsqxwrlryqnlxrnyll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the project review from its registered evidence",
+      "body": "https://github.com/junit-team/junit-framework/pull/6307",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "xllottvqnknutpkqoxxtxuktztnmzzmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "vzmmwqnlunwsqutssksqylopmrtqtvxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "tztnyzsqystznsumpklwoxzyupyopsvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-caffeine-2010-319f128df3cc",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/pr-caffeine-2010-319f128df3cc-urls.md is copied unchanged to verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/pr-caffeine-2010-319f128df3cc-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-caffeine-2010-319f128df3cc-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "kyzwrxwplupxsoznqxxqxrrpwuxzkrpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261203-121500-verification-intake-gson-3157-56c78a9a: passed: 1 passed step(s) in 1m16s, peak 915.4 MiB (estimated 18m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81: passed: 1 passed step(s) in 2m51s, peak 1.3 GiB (estimated 18m00s, 5.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "ouurkkvkutlxsmoqlvuppuzvromxnpxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "vrlklnwmxyxttvsnmvuykpvvyqoytxss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261203-121500-verification-intake-caffeine-2010-8bf88887: passed: 1 passed step(s) in 4m50s, peak 5.8 GiB (estimated 30m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261203-121500-verification-intake-netty-17610-5944f34d: passed: 1 passed step(s) in 1m41s, peak 1.1 GiB (estimated 18m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "kmolnlxzzwvvsmvkvwzkmrxmyrvvqxrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261203-121500-verification-intake-commons-codec-455-cebaa876: passed: 1 passed step(s) in 1m17s, peak 761.8 MiB (estimated 18m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-121500-verification-intake-junit-framework-6322-0823db3f: passed: 1 passed step(s) in 7m40s, peak 6.1 GiB (estimated 30m00s, 8.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "tlzmlszmuvtvpktpmpmpypwoqxrrmuyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-121500-verification-intake-tika-3473-c815df59: passed: 1 passed step(s) in 1m12s, peak 1.8 GiB (estimated 18m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "pomuyrqysqszlzysyplqupylxtmomxsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f: passed: 1 passed step(s) in 10m32s, peak 10.2 GiB (estimated 25m00s, 12.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "mpmsznvkmqsrqlkzxswppxwnnulqmwkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-run-lessons-fast-follow",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-run-lessons-fast-follow-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after verification-intake-fast-follow-10, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "tvqlvnrmxxtmtpptslnpotnpyqlsrtzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-121500-verification-intake-spring-boot-52368-ad60df6f: passed: 1 passed step(s) in 5m13s, peak 6.5 GiB (estimated 30m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "qusvzommumukxqqluvynuwvnkpywsyvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-micronaut-core-14581-100bd978158b",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/pr-micronaut-core-14581-100bd978158b-urls.md is copied unchanged to verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/pr-micronaut-core-14581-100bd978158b-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-micronaut-core-14581-100bd978158b-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "ozprrxsryztopwmrlnrrupnqmzzmkpyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-123150-resolve-9bd7887e05c6-build-and-retain-th: passed: 1 passed step(s) in 9m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "vmslyzlsnsosoumrvxrltmnmopmuwzsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "ltpykptylxrvnxtxkzwrxvyvlsuuwkpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-093000-verification-intake-caffeine-2010-with-c-89f44352: passed: 2 passed step(s) in 3m45s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "knvyvtlwzptpzwrktzqmnkwponvonmyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-codec-455-7d07005e9923",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/pr-commons-codec-455-7d07005e9923-urls.md is copied unchanged to verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/pr-commons-codec-455-7d07005e9923-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-codec-455-7d07005e9923-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "nwtquqqwqyymsotpukyyylyrzttyssqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "okynwtorntzrwvwskmzkvmwtqzumpmvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief java-pr-proof-transfer-20",
+      "body": "The brief ~/code/scripts/analysis/java-pr-proof-transfer-20-brief.md is copied unchanged to llm-dlc/loops/java-pr-proof-transfer-20-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after guided-java-pr-calibration-10, with its own settings {\"prompt\": \"aspirational-product\"}.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
+    },
+    {
+      "change_id": "xnwwwxtppxyskszqqrvkopvomkslprzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-125200-verification-intake-caffeine-2010-ea9aa388: passed: 1 passed step(s) in 4m24s, peak 5.2 GiB (estimated 25m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1"
     }
   ],
   "logs": {
@@ -2021,6 +2269,12 @@
       "lines": 3995,
       "gzip_bytes": 1577196,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/d827975d04f560d992e9a0ee8d7900938d32811873aa34ce64901517be2d1ab8.jsonl.gz"
+    },
+    "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1": {
+      "bytes": 13760407,
+      "lines": 6879,
+      "gzip_bytes": 2543796,
+      "url": null
     },
     "dd2162019f21943ecb79da89e18aee1d61b77fe69a21c585679394ae0ae2730b": {
       "bytes": 419843,

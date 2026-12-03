@@ -1,0 +1,393 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-125200-verification-intake-caffeine-2010-ea9aa388",
+  "title": "Review https://github.com/ben-manes/caffeine/pull/2010 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4m24s, peak 5.2 GiB (estimated 25m00s, 8.0 GiB); 3 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 3m04s by its 4-CPU quota in 4m24s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-125200-verification-intake-caffeine-2010-ea9aa388.json",
+    "sha256": "142e3bda6cf1a70d5bf1d1911232200b1fbdfcac8e2a882cac49cccbb81cf8cb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-125200-verification-intake-caffeine-2010-ea9aa388",
+      "title": "Review https://github.com/ben-manes/caffeine/pull/2010 on the pinned landed change",
+      "description": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-caffeine-2010-319f128df3cc",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-refinements",
+        "row": "caffeine-2010",
+        "work": "ea9aa388b319794df879eb7c73dc2dca65f2a02bee78b16f135b7ab729a0cd26"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:52:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "memoryLimit": "12G",
+        "duration": "25m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1 7e04e0d82ee0d46bbf93a34bf60e96ae01b72548536c2c64ca542b06b3ad3eeb",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+  "startedAt": "2026-12-03T13:08:22+00:00",
+  "finishedAt": "2026-12-03T13:13:08+00:00",
+  "wallSeconds": 286.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3354754,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 1500.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5632684032,
+    "wallSeconds": 265.0,
+    "cpuSeconds": 729.0,
+    "memoryOfEstimate": 0.66,
+    "durationOfEstimate": 0.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1 7e04e0d82ee0d46bbf93a34bf60e96ae01b72548536c2c64ca542b06b3ad3eeb",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 264.984,
+      "cpuSeconds": 729.035,
+      "cpuThrottledSeconds": 184.656,
+      "peakMemoryBytes": 5632684032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 146,
+        "bytes": 11273,
+        "sha256": "7071c9a2dd418ca14f7ad9a1a12d7ff1f99efc0740f44d89f355ea4e4757b119",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :jcache:processTestResources",
+        "> Task :caffeine:compileJavaPoetJava",
+        "> Task :caffeine:processJavaPoetResources",
+        "> Task :caffeine:javaPoetClasses",
+        "> Task :caffeine:generateLocalCaches",
+        "> Task :caffeine:generateNodes",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "> Task :jcache:compileJava",
+        "> Task :jcache:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :jcache:compileTestJava",
+        "> Task :jcache:jar",
+        "> Task :jcache:testClasses",
+        "> Task :jcache:test",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-1ubk99x2/build/.build-caffeine-2010-parent-eac98tw1/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 6s",
+        "24 actionable tasks: 24 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"caffeine-2010\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-temurin-26\", \"checkout\": \"each pin fetched by its id f",
+        "binding control on jcache-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/CacheProxy$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 6",
+        "pins parent management {'return': 'queries=1|unregisters=0|before=0|after=0'}",
+        "pins parent statistics {'return': 'queries=1|unregisters=0|before=0|after=0'}",
+        "pins parent positive {'return': 'queries=1|unregisters=1|before=1|after=0'}",
+        "pins fix management {'return': 'queries=0|unregisters=0|before=0|after=0'}",
+        "pins fix statistics {'return': 'queries=0|unregisters=0|before=0|after=0'}",
+        "pins fix positive {'return': 'queries=1|unregisters=1|before=1|after=0'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/execution.json",
+      "change": "added",
+      "bytes": 5256,
+      "sha256": "42f39a321db406d83709711050256cddf12af5de05e7f92693122b9ad68c2754",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json",
+      "change": "added",
+      "bytes": 2111,
+      "sha256": "3a96f0c5af923456677ed2cdfd9dcb7641c987d121bf559f972d47056662866f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/runtime.json",
+      "change": "added",
+      "bytes": 1871,
+      "sha256": "74c31cf6b63090107265ec040472cc87ad2b4ddffd4c0cf2d1b0a3498b38d62d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T13:14:07+00:00",
+    "applied": [
+      "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/execution.json",
+      "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json",
+      "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ea28f004989c77ec24bedaec198588be4bb85ce13513dd3d1eb3c194a451c256",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 28680192
+    }
+  },
+  "attempt": {
+    "id": "20261203-125200-verification-intake-caffeine-2010-ea9aa388.001.086363",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-caffeine-2010-ea9aa388/001-086363",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-caffeine-2010-ea9aa388/001-086363/readiness/9bd7887e05c6a57b",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-caffeine-2010-ea9aa388/001-086363/readiness/9bd7887e05c6a57b/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-caffeine-2010-ea9aa388/001-086363/readiness/9bd7887e05c6a57b/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-caffeine-2010-ea9aa388/001-086363/readiness/9bd7887e05c6a57b/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "c1e187f5f6f4e0e68eb87ca627a88b8807aa15467663e9842f51414c187461c0",
+      "receiptAt": "2026-12-03T12:43:33+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.6,
+  "declared": [
+    {
+      "path": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-125200-verification-intake-caffeine-2010-ea9aa388.001.086363"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 982.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 286.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 265.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 729.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 265.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T131308Z-7405468a50d5ffee",
+      "outputs": "20261203T131308Z-761149ed00220359",
+      "diff": "20261203T131308Z-779701c9a00f5dbc"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 829685018624,
+    "peakBytes": 4946382848,
+    "endBytes": 2692984832,
+    "retainedBytes": 28663808,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

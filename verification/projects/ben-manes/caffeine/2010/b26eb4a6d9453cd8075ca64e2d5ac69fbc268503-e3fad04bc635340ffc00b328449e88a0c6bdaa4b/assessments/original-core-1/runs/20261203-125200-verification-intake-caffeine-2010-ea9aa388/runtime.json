@@ -1,0 +1,41 @@
+{
+  "cache": "receipt-inputs",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {
+    "parent/jcache-3.3.0-SNAPSHOT.jar": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206",
+    "dependencies/cache-api-1.1.1.jar": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b",
+    "dependencies/config-1.4.9.jar": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37",
+    "dependencies/jakarta.inject-api-2.0.1.jar": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
+    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+    "fix/jcache-3.3.0-SNAPSHOT.jar": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f",
+    "parent/caffeine-3.3.0-SNAPSHOT.jar": "349e014b1b2d5f7debe8726c4eda7fa516d13fd77da3af63a491e035a01eeac4",
+    "fix/caffeine-3.3.0-SNAPSHOT.jar": "349e014b1b2d5f7debe8726c4eda7fa516d13fd77da3af63a491e035a01eeac4"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "parent": [
+          "parent/jcache-3.3.0-SNAPSHOT.jar",
+          "parent/caffeine-3.3.0-SNAPSHOT.jar",
+          "dependencies/cache-api-1.1.1.jar",
+          "dependencies/config-1.4.9.jar",
+          "dependencies/jakarta.inject-api-2.0.1.jar",
+          "dependencies/jspecify-1.0.1.jar"
+        ],
+        "fix": [
+          "fix/jcache-3.3.0-SNAPSHOT.jar",
+          "fix/caffeine-3.3.0-SNAPSHOT.jar",
+          "dependencies/cache-api-1.1.1.jar",
+          "dependencies/config-1.4.9.jar",
+          "dependencies/jakarta.inject-api-2.0.1.jar",
+          "dependencies/jspecify-1.0.1.jar"
+        ]
+      },
+      "providers": {
+        "com.github.benmanes.caffeine.jcache.CacheProxy": 0,
+        "com.github.benmanes.caffeine.cache.Caffeine": 1
+      }
+    }
+  }
+}
