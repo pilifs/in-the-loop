@@ -1,0 +1,458 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-190532-resolve-476504afab56-gradle-39630-build",
+  "title": "Resolve readiness 476504afab56: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 20m05s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "step 1 (resolve) was held back 12m17s by its 4-CPU quota in 20m05s: it would run faster with more CPUs (a JVM needs 2)",
+    "this resolution fetched from https://repo.gradle.org/gradle/ (55 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-190532-resolve-476504afab56-gradle-39630-build.json",
+    "sha256": "51f7ce2df292c50ab6af1ba60d9ee062091507b664dbc7de9778928355a5a17b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-190532-resolve-476504afab56-gradle-39630-build",
+      "title": "Resolve readiness 476504afab56: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587"
+        ],
+        "paths": [
+          "verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "gradle-39630",
+      "submitted": {
+        "at": "2026-12-03T19:05:32+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "10G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json --receipt verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67",
+  "startedAt": "2026-12-03T19:07:59+00:00",
+  "finishedAt": "2026-12-03T19:28:17+00:00",
+  "wallSeconds": 1218.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 934525,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "018de676b1dce20ccc33f71ffbe56678e9f324da",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 13143359488,
+    "wallSeconds": 1205.8,
+    "cpuSeconds": 3496.1,
+    "memoryOfEstimate": 1.22,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json --receipt verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 1205.795,
+      "cpuSeconds": 3496.106,
+      "cpuThrottledSeconds": 737.973,
+      "peakMemoryBytes": 13143359488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 863,
+        "sha256": "8a77cd5c19e7968080bbc376318020f019dce345679f69e79b225959f72bd90e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 476504afab56: failed after 1 fetch run(s) and 2 round(s), 1187 file(s) fetched; round 2 failed and asked for nothing a repository of the operation could still bring; withheld at the fetch stage (absent): gradle:gradle:9.9.0-20261024023353: file:///home/filip/.cache/in-the-loop/readiness-ga"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json",
+      "change": "added",
+      "bytes": 713966,
+      "sha256": "5e071ffc10b2a366ce31372527b85feb32f6bda06e0a28aec4aa898b955e97e2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T19:29:31+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "6826f12eb9c457b32bfa83a9989ab8182d719493e464018dc05a542a70b2717d",
+    "disk": {
+      "resultBytes": 1503232,
+      "retainedBytes": 1519616
+    }
+  },
+  "attempt": {
+    "id": "20261203-190532-resolve-476504afab56-gradle-39630-build.001.305162",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-190532-resolve-476504afab56-gradle-39630-build/001-305162",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-190532-resolve-476504afab56-gradle-39630-build.001.305162"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 147.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1218.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1205.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3496.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1205.8
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://repo.gradle.org/gradle/ (55 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "absent",
+        "why": "gradle:gradle:9.9.0-20261024023353: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom: no such file; https://repo.maven.apache.org/maven2/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom: HTTP 404; https://plugins.gradle.org/m2/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom: HTTP 404; https://central.sonatype.com/repository/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom: HTTP 404; https://repo.gradle.org/gradle/libs-releases/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom: HTTP 404",
+        "level": "builds",
+        "rounds": 2,
+        "fetch": {
+          "files": 1187,
+          "bytes": 431703193,
+          "seconds": 61.079,
+          "reused": 1097,
+          "reusedBytes": 430670902,
+          "outside": {
+            "files": 89,
+            "bytes": 1025164
+          },
+          "doorAsked": {
+            "questions": 2093,
+            "outside": 897
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar",
+              "requests": 55
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/gr8/com.gradleup.gr8.gradle.plugin/0.11.2/com.gradleup.gr8.gradle.plugin-0.11.2.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/gr8/com.gradleup.gr8.gradle.plugin/0.11.2/com.gradleup.gr8.gradle.plugin-0.11.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform/0.22-milestone-30/native-platform-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform/0.22-milestone-30/native-platform-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/buildtool/internal/configuration-cache-report/1.36/configuration-cache-report-1.36.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/buildtool/internal/configuration-cache-report/1.36/configuration-cache-report-1.36.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/buildtool/internal/configuration-cache-report/1.36/configuration-cache-report-1.36.module",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/buildtool/internal/configuration-cache-report/1.36/configuration-cache-report-1.36.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/fileevents/gradle-fileevents/0.2.8/gradle-fileevents-0.2.8.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/fileevents/gradle-fileevents/0.2.8/gradle-fileevents-0.2.8.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/fileevents/gradle-fileevents/0.2.8/gradle-fileevents-0.2.8.module",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/fileevents/gradle-fileevents/0.2.8/gradle-fileevents-0.2.8.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-amd64/0.22-milestone-30/native-platform-linux-amd64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-amd64/0.22-milestone-30/native-platform-linux-amd64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-amd64/0.22-milestone-30/native-platform-windows-amd64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-amd64/0.22-milestone-30/native-platform-windows-amd64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-aarch64/0.22-milestone-30/native-platform-windows-aarch64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-aarch64/0.22-milestone-30/native-platform-windows-aarch64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-amd64-ncurses6/0.22-milestone-30/native-platform-linux-amd64-ncurses6-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-amd64-ncurses6/0.22-milestone-30/native-platform-linux-amd64-ncurses6-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-freebsd-amd64-libcpp/0.22-milestone-30/native-platform-freebsd-amd64-libcpp-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-freebsd-amd64-libcpp/0.22-milestone-30/native-platform-freebsd-amd64-libcpp-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-aarch64/0.22-milestone-30/native-platform-linux-aarch64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-aarch64/0.22-milestone-30/native-platform-linux-aarch64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-amd64-min/0.22-milestone-30/native-platform-windows-amd64-min-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-amd64-min/0.22-milestone-30/native-platform-windows-amd64-min-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-aarch64-ncurses5/0.22-milestone-30/native-platform-linux-aarch64-ncurses5-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-aarch64-ncurses5/0.22-milestone-30/native-platform-linux-aarch64-ncurses5-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-aarch64-ncurses6/0.22-milestone-30/native-platform-linux-aarch64-ncurses6-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-aarch64-ncurses6/0.22-milestone-30/native-platform-linux-aarch64-ncurses6-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-osx-aarch64/0.22-milestone-30/native-platform-osx-aarch64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-osx-aarch64/0.22-milestone-30/native-platform-osx-aarch64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-i386-min/0.22-milestone-30/native-platform-windows-i386-min-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-i386-min/0.22-milestone-30/native-platform-windows-i386-min-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-aarch64-min/0.22-milestone-30/native-platform-windows-aarch64-min-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-aarch64-min/0.22-milestone-30/native-platform-windows-aarch64-min-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-windows-i386/0.22-milestone-30/native-platform-windows-i386-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-windows-i386/0.22-milestone-30/native-platform-windows-i386-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-linux-amd64-ncurses5/0.22-milestone-30/native-platform-linux-amd64-ncurses5-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-linux-amd64-ncurses5/0.22-milestone-30/native-platform-linux-amd64-ncurses5-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/rubygrapefruit/native-platform-osx-amd64/0.22-milestone-30/native-platform-osx-amd64-0.22-milestone-30.pom",
+              "to": "https://repo.maven.apache.org/maven2/net/rubygrapefruit/native-platform-osx-amd64/0.22-milestone-30/native-platform-osx-amd64-0.22-milestone-30.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/buildtool/internal/configuration-cache-report-jvm/1.36/configuration-cache-report-jvm-1.36.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/buildtool/internal/configuration-cache-report-jvm/1.36/configuration-cache-report-jvm-1.36.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/buildtool/internal/configuration-cache-report-jvm/1.36/configuration-cache-report-jvm-1.36.module",
+              "to": "https://repo.maven.apache.org/maven2/org/gradle/buildtool/internal/configuration-cache-report-jvm/1.36/configuration-cache-report-jvm-1.36.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom",
+              "to": "https://repo.maven.apache.org/maven2/gradle/gradle/9.9.0-20261024023353/gradle-9.9.0-20261024023353.pom",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": [
+          "this resolution fetched from https://repo.gradle.org/gradle/ (55 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T192817Z-291303dd1359a519",
+      "outputs": "20261203T192817Z-3206021ae902fa91",
+      "diff": "20261203T192817Z-3443666611145139",
+      "workdir": "20261203T192832Z-1786951aec35ff2c"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-190532-resolve-476504afab56-gradle-39630-build/001-305162/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 803176431616,
+    "peakBytes": 8292274176,
+    "endBytes": 7202705408,
+    "retainedBytes": 2710937600,
+    "samples": 75,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
