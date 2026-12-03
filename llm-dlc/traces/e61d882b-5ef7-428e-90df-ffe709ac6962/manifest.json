@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T03:01:22.586Z",
-  "duration_seconds": 1347819,
+  "ended": "2026-12-03T05:26:02.567Z",
+  "duration_seconds": 1356499,
   "stats": {
     "turns": 471,
-    "api_calls": 5040,
-    "tool_calls": 4420,
+    "api_calls": 5063,
+    "tool_calls": 4438,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111517,
-      "output_tokens": 3137209,
-      "cache_read_input_tokens": 1730560273,
-      "cache_creation_input_tokens": 9835456
+      "input_tokens": 111575,
+      "output_tokens": 3151851,
+      "cache_read_input_tokens": 1740432167,
+      "cache_creation_input_tokens": 9864531
     }
   },
   "tools": {
-    "Bash": 3931,
+    "Bash": 3949,
     "SendMessage": 171,
     "Edit": 93,
     "Read": 69,
@@ -361,24 +361,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T03:01:22.586Z",
+      "ended": "2026-12-03T05:26:02.567Z",
       "turns": 19,
-      "api_calls": 256,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 614,
-        "output_tokens": 180300,
-        "cache_read_input_tokens": 63307215,
-        "cache_creation_input_tokens": 386667
+        "input_tokens": 672,
+        "output_tokens": 194942,
+        "cache_read_input_tokens": 73179109,
+        "cache_creation_input_tokens": 415742
       },
-      "peak_context_tokens": 415176
+      "peak_context_tokens": 444251
     }
   ],
   "log": {
-    "sha256": "5965d7986cf42812a90d72fb79fec5f169a664c1a75c9856f51aad60f56dbea2",
-    "bytes": 86077637,
-    "lines": 41999,
-    "gzip_bytes": 14342107,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5965d7986cf42812a90d72fb79fec5f169a664c1a75c9856f51aad60f56dbea2.jsonl.gz"
+    "sha256": "41e7a88974f55e1caaf1230598e74240ed31c98e0bc524b69e5f4a3a38543630",
+    "bytes": 86352874,
+    "lines": 42175,
+    "gzip_bytes": 14377254,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/41e7a88974f55e1caaf1230598e74240ed31c98e0bc524b69e5f4a3a38543630.jsonl.gz"
   },
   "subagents": [
     {
@@ -22283,6 +22283,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "5965d7986cf42812a90d72fb79fec5f169a664c1a75c9856f51aad60f56dbea2"
+    },
+    {
+      "change_id": "rrtvsrnswsttnvzpwzuunylpwklpzpsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-workflow-integrity",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-workflow-integrity (llm-dlc/decisions/single-in-the-loop-workflow-integrity.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "41e7a88974f55e1caaf1230598e74240ed31c98e0bc524b69e5f4a3a38543630"
     }
   ],
   "logs": {
@@ -23149,6 +23157,12 @@
       "lines": 6798,
       "gzip_bytes": 3483031,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/40edb99b7730ce4e5ab371742082cf3e354ded7e324eed7393b296e324c8bca1.jsonl.gz"
+    },
+    "41e7a88974f55e1caaf1230598e74240ed31c98e0bc524b69e5f4a3a38543630": {
+      "bytes": 86352874,
+      "lines": 42175,
+      "gzip_bytes": 14377254,
+      "url": null
     },
     "421feb3d53a2766e37c6473e61df185fc27280a4691e3ed6e31bb0500d4659bd": {
       "bytes": 23129283,

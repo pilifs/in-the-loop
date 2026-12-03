@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T03:14:57.131Z",
-  "duration_seconds": 1504050,
+  "ended": "2026-12-03T05:27:05.090Z",
+  "duration_seconds": 1511978,
   "stats": {
-    "turns": 2480,
-    "api_calls": 10385,
-    "tool_calls": 9030,
+    "turns": 2486,
+    "api_calls": 10404,
+    "tool_calls": 9046,
     "tool_errors": 101,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25956,
-      "output_tokens": 4113276,
-      "cache_read_input_tokens": 3441874548,
-      "cache_creation_input_tokens": 14270555
+      "input_tokens": 26006,
+      "output_tokens": 4119153,
+      "cache_read_input_tokens": 3448419456,
+      "cache_creation_input_tokens": 14284298
     }
   },
   "tools": {
-    "Bash": 8638,
-    "SendMessage": 181,
+    "Bash": 8653,
+    "SendMessage": 182,
     "Edit": 60,
     "ToolSearch": 32,
     "Read": 28,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T03:14:57.131Z",
-      "turns": 76,
-      "api_calls": 331,
+      "ended": "2026-12-03T05:27:05.090Z",
+      "turns": 82,
+      "api_calls": 350,
       "usage": {
-        "input_tokens": 814,
-        "output_tokens": 99776,
-        "cache_read_input_tokens": 67993369,
-        "cache_creation_input_tokens": 311063
+        "input_tokens": 864,
+        "output_tokens": 105653,
+        "cache_read_input_tokens": 74538277,
+        "cache_creation_input_tokens": 324806
       },
-      "peak_context_tokens": 338319
+      "peak_context_tokens": 352064
     }
   ],
   "log": {
-    "sha256": "1fab936ccdb0da10b260431d2cf6b55f0c14107c7f931f5b99bfdeac5bd70586",
-    "bytes": 157154001,
-    "lines": 92883,
-    "gzip_bytes": 24201492,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1fab936ccdb0da10b260431d2cf6b55f0c14107c7f931f5b99bfdeac5bd70586.jsonl.gz"
+    "sha256": "f8ecdafe1dfd9fee23b2cb5a20ddc8b6bcc3b63db63550967ba9bfdc8ef15182",
+    "bytes": 157391143,
+    "lines": 93050,
+    "gzip_bytes": 24234908,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f8ecdafe1dfd9fee23b2cb5a20ddc8b6bcc3b63db63550967ba9bfdc8ef15182.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24943,19 +24943,27 @@
     },
     {
       "change_id": "msqrumourpusnsxoypnpolkrstpvzsmp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f375b9ee45e4563b6addabd0e289ad7e4b04081d",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "e3fbf646ff1bd71d17d6d88ab157f332bc0550b4e594d6e72e51f7a27faf4a31"
     },
     {
       "change_id": "zzqqptoypsqtxkwktquzskpuptooxotl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "56f70f8f3fefeb230c43ead1916685e893109986",
+      "immutable": true,
       "summary": "Add the PR-intake routing run's scripts to the verification script inventory",
       "body": "The in-the-loop-pr-intake-routing domain run landed new experiment scripts under verification/experiments/pr-intake-routing/ and elsewhere, and jobs/test_script_inventory.py failed against the committed inventory. Regenerated with python3 jobs/script_inventory.py --write; the test passes again.",
       "log_sha256": "1fab936ccdb0da10b260431d2cf6b55f0c14107c7f931f5b99bfdeac5bd70586"
+    },
+    {
+      "change_id": "rrtvsrnswsttnvzpwzuunylpwklpzpsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-workflow-integrity",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-workflow-integrity (llm-dlc/decisions/single-in-the-loop-workflow-integrity.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "f8ecdafe1dfd9fee23b2cb5a20ddc8b6bcc3b63db63550967ba9bfdc8ef15182"
     }
   ],
   "logs": {
@@ -34174,6 +34182,12 @@
       "lines": 55715,
       "gzip_bytes": 15542877,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f8e66c331803e717ca4619316a4c1e266c6bc37637a15adaadd93913494a2425.jsonl.gz"
+    },
+    "f8ecdafe1dfd9fee23b2cb5a20ddc8b6bcc3b63db63550967ba9bfdc8ef15182": {
+      "bytes": 157391143,
+      "lines": 93050,
+      "gzip_bytes": 24234908,
+      "url": null
     },
     "f913ddcfca8a32dfe97b1d2e5fe5b912a907ffee1b07196ad22f795ff9cdb1a6": {
       "bytes": 95657298,
