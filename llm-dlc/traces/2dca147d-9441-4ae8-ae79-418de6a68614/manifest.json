@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -1277,8 +1277,8 @@
     },
     {
       "change_id": "vskkvnosynumlvxnsrlxwpznyozmpqpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b7ddf9a96d31c9bea34a147dbc76f03baeef6e5",
+      "immutable": true,
       "summary": "Ask for the guided Java PR calibration's setup: ten cases pinned (verification pending)",
       "body": "The setup request of llm-dlc/loops/guided-java-pr-calibration-10-brief.md: ten merged PRs from ten projects, both sides by full commit id. Commons CLI #453 is pinned only (the brief wants a documentation-only disposition with no build); the other nine use the landed-tests template, eight of them keeping their runtime closure for the JVM observations the brief names. None of the pins is in a mirror here, so the pin job fetches or clones each, three of them from GitHub organisations outside the machine's list (xerial, grpc, gradle), which are warned and proposed.\n\nPin job 20261203-170600-guided-java-pr-calib-pin-90085505 (batch guided-java-pr-calibration-10-pin). Checked with setup.py check; expand waits for the pins.",
       "log_sha256": "1aede617b54bc214653e58a86f5cc6356372c9b3c36ebc2577cb10dcabdb9d94"

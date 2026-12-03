@@ -13,5 +13,40 @@
     "why": "Each is the project's own repository (SQLite JDBC, gRPC Java, Gradle) or the repository Gradle's own build resolves its internal libraries from; there is no mirror on this machine holding the pins. Under fetch_unlisted = warn their fetches are warned and the sources proposed for the user.",
     "rely": "may",
     "at": "2026-12-03T17:06:52+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "gRPC Java is built on JDK 21 (template option jdk: 21), with its projects named grpc-FOLDER and -PskipCodegen=true -PskipAndroid=true (case set)",
+    "why": "Its wrapper names Gradle 8.14.5, which runs on Java up to 24, so the template's default of 25 for a Gradle build with no daemon JVM criteria would not start; 21 is on this machine. settings.gradle maps :grpc-core to core/ and builds the C++ codegen and the Android projects unless the two switches are set; RetriableStream and its test are in grpc-core and need neither.",
+    "case": "grpc-java-13083",
+    "at": "2026-12-03T17:25:07+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Gradle's task names :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi (case set gradleFlags), with -Dorg.gradle.isolated-projects=false; it is ready at the level builds, with no runtime closure",
+    "why": "The landing changed only build-logic/binary-compatibility/src/main/groovy/gradlebuild.binary-compatibility.gradle: no module jar or landed test names a task, and the brief's experiment is on these two tasks at both pins. gradle.properties turns isolated projects on, which needs the configuration cache the template's step turns off. A receipt shows the tasks ran offline at both pins; it shows nothing about build-cache reuse, which is the domain work's experiment (the step runs with --no-build-cache).",
+    "case": "gradle-39630",
+    "at": "2026-12-03T17:25:07+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "XTable keeps the jar of xtable-utilities (jarModules), at the level builds",
+    "why": "The landing is one line of xtable-utilities/pom.xml (a ServicesResourceTransformer in the shade plugin), so no production class changed and the template would build the whole reactor and keep no jar. The shade plugin replaces the module's main jar with the bundle (original-*.jar is not kept), which is the artifact the brief inspects at each pin. The landing changed no test, so the task builds and runs none.",
+    "case": "xtable-906",
+    "at": "2026-12-03T17:25:07+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Maven keeps impl/maven-core and apache-maven (jarModules), each with its runtime closure; the older consumer is the machine's Maven 3.10.0 tree, already a pinned tool of the request",
+    "why": "The brief needs a runnable Maven at each pin. apache-maven is the distribution's pom module: building it with -am builds every module of the distribution, and its runtime closure lists each one's jar at the pin and every other lib entry by digest, from which the domain work assembles the Maven of that pin; its zip is not kept (the step keeps jars). Maven 3.10.0 is older than 4.1.0-SNAPSHOT at both pins and is the one Maven this machine holds, pinned by the lock as a tool.",
+    "case": "maven-12744",
+    "at": "2026-12-03T17:25:07+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "No SQLite reader is fetched: this machine has no sqlite3 command, and Python's sqlite3 module (SQLite 3.46.1) is the independent reader at hand",
+    "why": "The brief asks for a fixed independent reader after reopening. Python's standard library links its own SQLite, separate from the driver's bundled native library; choosing it or another reader is the domain work's, and nothing for it needs to be prepared.",
+    "case": "sqlite-jdbc-1486",
+    "at": "2026-12-03T17:25:07+00:00"
   }
 ]

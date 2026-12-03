@@ -105,7 +105,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-numbers-225: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json",
+              "sha256": "a7344b004efadf3b96983a02fd2112e64ecdd629e8e95beffecddffd1bbc3924"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-numbers",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json fix verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json parent verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json transplant verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "hop-9538",
@@ -118,7 +228,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "hop-9538: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json",
+              "sha256": "52e6192dc74a6529e09ed6993919aeb47fd6ffeb8864820c5c626d3112801c4d"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/hop",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json transplant verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "sqlite-jdbc-1486",
@@ -131,7 +351,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "sqlite-jdbc-1486: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json",
+              "sha256": "548128afa1ecbc0f3e23a95a9a2f3b6a7582f931afb3145ae7f75b885c3ac84b"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "xerial/sqlite-jdbc",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json fix verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json parent verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json transplant verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "jackson-dataformats-binary-905",
@@ -144,7 +474,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-dataformats-binary-905: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json",
+              "sha256": "d0de3f46f4b59b54ae71e8895fd48a3ad4bba3aec5eb01b9868dc3589872c3e2"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-dataformats-binary",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json fix verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json parent verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json transplant verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "arrow-java-1459",
@@ -157,7 +597,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "arrow-java-1459: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json",
+              "sha256": "1ea6652e7e7a1831ac681ebe43d79c2601cbb5b50610f912823b3ac0e9a205fe"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/arrow-java",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json fix verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json parent verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json transplant verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "grpc-java-13083",
@@ -169,8 +719,130 @@
       },
       "template": {
         "task": "landed-tests",
-        "runtime": true
-      }
+        "runtime": true,
+        "jdk": 21,
+        "set": {
+          "gradleProject": "grpc-{folder}",
+          "gradleFlags": [
+            "-PskipCodegen=true",
+            "-PskipAndroid=true"
+          ]
+        },
+        "why": "gRPC's settings.gradle names each project grpc-FOLDER (core is :grpc-core), and builds the C++ protoc plugin and the Android projects unless skipCodegen and skipAndroid are set (its own message: 'To avoid building Android projects, set -PskipAndroid=true'); neither is needed for grpc-core's jar and RetriableStreamTest"
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "gradle-8.14.5"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json",
+              "sha256": "469cd78a33631df85abc6015a0dbaab71f47b03d5d3ea5f57e8d0f9876251386"
+            },
+            "build": "gradle on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "grpc/grpc-java",
+              "settings": [
+                "this-case"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json transplant verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "xtable-906",
@@ -182,8 +854,108 @@
       },
       "template": {
         "task": "landed-tests",
-        "runtime": true
-      }
+        "runtime": true,
+        "jarModules": [
+          "xtable-utilities"
+        ]
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "title": "xtable-906: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json",
+              "sha256": "e35d3dbad40be7b8b9f564dbfe369cc33e97a5cf97320d80c29d5ecae84b2a03"
+            },
+            "build": "maven on JDK 21",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/incubator-xtable",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json transplant verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "maven-12744",
@@ -195,8 +967,122 @@
       },
       "template": {
         "task": "landed-tests",
-        "runtime": true
-      }
+        "runtime": true,
+        "jarModules": [
+          "impl/maven-core",
+          "apache-maven"
+        ]
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "maven-12744: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json",
+              "sha256": "73731b07d86336213c20ef3c51948db215aa17dac9c39c70409626143bf51118"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/maven",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json transplant verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "gradle-39630",
@@ -206,8 +1092,153 @@
         "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
         "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
       },
-      "template": "landed-tests"
+      "template": {
+        "task": "landed-tests",
+        "set": {
+          "gradleFlags": [
+            ":architecture-test:checkBinaryCompatibility",
+            ":architecture-test:checkSinceForNonPublicApi",
+            "-Dorg.gradle.isolated-projects=false"
+          ]
+        },
+        "why": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name. gradle.properties turns isolated projects on, which needs the configuration cache the step turns off (--no-configuration-cache), so it is turned off for this run"
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.0-milestone-2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "title": "gradle-39630: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+            "spec": {
+              "path": "verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json",
+              "sha256": "0231e213464169202d5025a1816052210973634051c4eb5ec2e2b6931119da84"
+            },
+            "build": "gradle on JDK 25",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "gradle/gradle",
+              "settings": [
+                "this-case"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json fix verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json parent verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json transplant verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-fix.json",
+              "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-parent.json",
+              "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     }
   ],
-  "tools": []
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-8.14.5",
+      "kind": "gradle-distribution",
+      "version": "8.14.5",
+      "wrapperOf": {
+        "source": "grpc-java",
+        "revision": "b73115867acdc501984e037440702a01498cffaa"
+      },
+      "as": "downloads/gradle-8.14.5-bin.zip"
+    },
+    {
+      "id": "gradle-9.9.0-milestone-2",
+      "kind": "gradle-distribution",
+      "version": "9.9.0-milestone-2",
+      "wrapperOf": {
+        "source": "gradle",
+        "revision": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
+      },
+      "as": "downloads/gradle-9.9.0-milestone-2-bin.zip"
+    }
+  ]
 }
