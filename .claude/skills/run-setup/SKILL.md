@@ -66,7 +66,18 @@ setup made, and each is now a default that is recorded where a domain agent read
      settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
      introduced it. Start from it. When a withheld log teaches you a setting the project needs, add it to the
      profile with those three things, in the commit that uses it; a setting only this case needs goes in the
-     case's `template` as `set` with `why`;
+     case's `template` as `set` with `why`. **A setting that made the task ready is the profile's**, not the
+     case's: `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
+     more memory than its task states (a profile's `resources`), until the profile has it. A profile also states
+     the files a task of the build fetches by itself (`prepared`: Caffeine's `downloadCaffeine`), which the pin
+     job pins and the step answers for on loopback, so that the task runs; don't leave such a task out with a
+     flag unless the case must go without the file (`"withoutPrepared": [ID]`, which takes the profile's
+     recorded alternative and says so in the record);
+   - **the runtime closure**, when the brief names a runtime observation: say `"runtime": true` in the case's
+     template options. The step then keeps each changed module's sibling jars at the same pin and records its
+     resolved runtime scope, and a caller's class path is taken from the receipt (`python3 jobs/classpath.py
+     write RECEIPT --module MODULE`), never listed by hand; a jar beside that scope is a declared exception
+     with its reason;
    - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
      (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
      publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case

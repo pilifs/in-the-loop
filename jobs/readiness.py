@@ -1388,7 +1388,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
                      "workTree": tree_is}
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
            (operation.get("view") or {}).get("env", "ITL_READINESS_VIEW"): str(view), "ITL_READINESS_VIEW": str(view),
-           "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), **equip(view, operation, fetched)}
+           "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), "ITL_READINESS_KEY": key(operation), **equip(view, operation, fetched)}
     timeout = float(operation["task"].get("timeout") or 3600)
     behind = None       # how a command is started behind this run's door: (the command, what Popen takes) -> its exit code
     if spec:
@@ -1440,7 +1440,12 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
             # An inventory of the archives the task built (jobs/archives.py, `rows_of`): each is in the receipt at both
             # levels, so a later build of the same revision can be bound to this one without the files themselves.
             try:
-                listed = archives.rows_of(json.loads(path.read_text()))
+                inventory = json.loads(path.read_text())
+                listed = archives.rows_of(inventory)
+                # The resolved runtime scope of each module the task kept, where its inventory states one: what a
+                # caller's class path is made from (jobs/classpath.py), so that nobody lists its jars by hand.
+                if isinstance(inventory, dict) and isinstance(inventory.get("runtime"), dict):
+                    row["runtime"] = inventory["runtime"]
                 # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
                 # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
                 # 223 entries on each side gave two digests.)

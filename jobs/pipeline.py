@@ -1837,6 +1837,7 @@ class Runner:
         for laid in result.get("readiness") or []:   # where each prepared bundle is, as its operation names it
             env[laid["env"]] = laid["view"]
             env["ITL_READINESS_VIEW"] = laid["view"]
+            env["ITL_READINESS_KEY"] = laid["key"]   # which operation's bundle this is: a step can hold what it reads to what that operation describes
             env.update(laid.get("tools") or {})   # the view's Maven-layout folder, and the init script for a Gradle build
         env.update({k: str(v) for k, v in job_env(job).items()})
         if batch.assembly_records.identity(job):

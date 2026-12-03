@@ -16,6 +16,7 @@ operation runs the step, and so does the job that consumes it.
                        the changed module compiled from its exact pinned sources, resources and version template with
                        javac alone, for a pin whose build can no longer be configured (a SNAPSHOT parent that has gone)
   OUT   reports/STEP/**/TEST-*.xml, tests-STEP.json, artifacts-STEP.json, and for Maven classpath-STEP/MODULE.txt
+        (artifacts-STEP.json holds, for a case that asks for it, each kept module's resolved runtime scope: `runtime`)
 
 What the template decides, each recorded in tests-STEP.json (`decisions`) so that the setup record can say it:
 
@@ -43,6 +44,18 @@ What the template decides, each recorded in tests-STEP.json (`decisions`) so tha
   allowed it (`aliases`), and the record of the step repeats it.
 - **The repository's build profile**: each setting the spec carries has its reason and where it was seen; one with a
   condition (`when`) is applied only where the checked-out tree meets it, and `profile` lists what was applied.
+- **A prepared file** is a file a task of the build fetches by itself, outside dependency resolution, where no door
+  answers (VF-097 item 15). The view holds it, pinned by its checksum; the step lays it at the paths the profile
+  states, or serves it on loopback and gives every JVM an agent that opens that address where the task opens the
+  one it was written with. The task runs as written. `prepared` says what was laid and how often the build asked;
+  a setting that is a prepared file's alternative (`when.withoutPrepared`: leaving the task out) applies only to a
+  case that says it goes without the file.
+- **The runtime closure**, for a case whose brief names a runtime observation (`runtime` in the spec): each kept
+  module's resolved runtime scope is recorded in the inventory, its sibling modules' jars at the same pin are kept
+  beside its own, and every other entry is named by its coordinates with the digest of the bytes the build read.
+  A caller's class path is made from that and the receipt that records it (jobs/classpath.py), not by hand.
+- **The spec the operation describes** is the spec the step reads: where a resolution or a job names its operation
+  (`ITL_READINESS_KEY`), the step holds the file to the digest that operation states, and stops on another.
 
 Standard library only.
 """
@@ -50,6 +63,7 @@ from __future__ import annotations
 
 import glob
 import hashlib
+import http.server
 import json
 import os
 import re
@@ -58,6 +72,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -72,6 +87,7 @@ TEST_FILE = re.compile(r"^(?:(.*)/)?src/test/(?:java/)?(.+)\.java$")
 TEST_NAME = re.compile(r"^(Test\w*|\w*Tests?|\w*TestCase)$")           # what Surefire's default includes take
 MAIN_FILE = re.compile(r"^(?:(.*)/)?src/(?:main/)?java/(.+)\.java$")
 DEFAULT_LAYOUT = (MAIN_FILE, TEST_FILE)
+DEFAULT_NAME = TEST_NAME
 CHECKOUT = "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out"
 # The checks of a build that say nothing about what its jars hold or what its tests show, and that an offline run
 # cannot always make (a schema read from a project's site, a baseline fetched from a repository).
@@ -190,6 +206,136 @@ gradle.allprojects { project ->
 }
 '''
 
+# A JVM's agent that answers the build's own download of a prepared file. A task that opens an address by itself,
+# outside dependency resolution, is seen by no door (Caffeine's `downloadCaffeine` opens Maven Central with
+# `URI.toURL().openStream()`: VF-097 item 15). The step serves the pinned file on loopback and names, in a file, each
+# address it stands for; this provider gives the JVM an https handler that opens the loopback address for those and
+# hands every other address to the JDK's own handler. The task runs as written, against bytes held to their digest.
+PREPARED = r"""
+import java.io.FileWriter;
+import java.io.IOException;
+import java.lang.instrument.Instrumentation;
+import java.net.Proxy;
+import java.net.URL;
+import java.net.URLConnection;
+import java.net.URLStreamHandler;
+import java.net.spi.URLStreamHandlerProvider;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+public final class ItlPrepared extends URLStreamHandlerProvider {
+    private static volatile Map<String, String> served = Collections.emptyMap();
+    private static volatile String log = "";
+    private static volatile URLStreamHandler builtin;
+
+    public static void premain(String map, Instrumentation instrumentation) {
+        try {
+            Map<String, String> read = new HashMap<String, String>();
+            for (String line : Files.readAllLines(Paths.get(map), StandardCharsets.UTF_8)) {
+                String[] parts = line.split("\t");
+                if (parts.length == 2 && parts[0].equals("log")) {
+                    log = parts[1];
+                } else if (parts.length == 2) {
+                    read.put(parts[0], parts[1]);
+                }
+            }
+            try {
+                // The JDK's own https handler, for every address that is not a prepared file's: its package is
+                // opened to this agent alone, which is what an agent's instrumentation is for.
+                Module base = Object.class.getModule();
+                Map<String, Set<Module>> mine = Collections.singletonMap("sun.net.www.protocol.https", Collections.singleton(ItlPrepared.class.getModule()));
+                instrumentation.redefineModule(base, Collections.<Module>emptySet(), mine, mine, Collections.<Class<?>>emptySet(),
+                                               Collections.<Class<?>, java.util.List<Class<?>>>emptyMap());
+                builtin = (URLStreamHandler) Class.forName("sun.net.www.protocol.https.Handler").getDeclaredConstructor().newInstance();
+            } catch (Throwable closed) {
+                note("no handler of the JDK's own for other addresses: " + closed);
+            }
+            served = read;
+        } catch (Throwable problem) {
+            note("failed " + problem);
+        }
+    }
+
+    @Override
+    public URLStreamHandler createURLStreamHandler(String protocol) {
+        if (!"https".equals(protocol) || served.isEmpty()) {
+            return null;
+        }
+        return new URLStreamHandler() {
+            @Override
+            protected URLConnection openConnection(URL url) throws IOException {
+                return open(url, null);
+            }
+
+            @Override
+            protected URLConnection openConnection(URL url, Proxy proxy) throws IOException {
+                return open(url, proxy);
+            }
+        };
+    }
+
+    @SuppressWarnings("deprecation")
+    private static URLConnection open(URL url, Proxy proxy) throws IOException {
+        String asked = url.toExternalForm();
+        String where = served.get(asked);
+        if (where != null) {
+            note("opened " + asked);
+            return new URL(where).openConnection(Proxy.NO_PROXY);
+        }
+        if (builtin == null) {
+            throw new IOException(asked + " is not a prepared file of this step, and the JDK's own handler could not be reached");
+        }
+        URL plain = new URL(null, asked, builtin);
+        return proxy == null ? plain.openConnection() : plain.openConnection(proxy);
+    }
+
+    private static void note(String line) {
+        if (log.isEmpty()) {
+            return;
+        }
+        try (FileWriter out = new FileWriter(log, true)) {
+            out.write("jvm " + ProcessHandle.current().pid() + " " + line + "\n");
+        } catch (Throwable ignored) {
+            // nowhere to say it: a build is never failed by this note
+        }
+    }
+}
+"""
+
+# For a Gradle build: what each module's runtime class path resolved to, one line an artifact (a sibling project's
+# jar, a module of a repository, a file), written by a task of the step's own that the module's jars are built for.
+GRADLE_RUNTIME = r"""
+gradle.allprojects { project ->
+    project.plugins.withId('java') {
+        project.tasks.register('itlRuntimeClasspath') { task ->
+            def scope = project.configurations.getByName('runtimeClasspath')
+            task.inputs.files(scope)
+            task.doLast {
+                def lines = []
+                scope.incoming.artifacts.artifacts.each { artifact ->
+                    def id = artifact.id.componentIdentifier
+                    if (id instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier) {
+                        lines << "project\t${id.projectPath}\t${artifact.file}"
+                    } else if (id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                        lines << "module\t${id.group}:${id.module}:${id.version}\t${artifact.file}"
+                    } else {
+                        lines << "file\t\t${artifact.file}"
+                    }
+                }
+                def into = new File(System.getenv('ITL_RUNTIME_OUT'))
+                into.mkdirs()
+                new File(into, (project.path == ':' ? '_' : project.path.replace(':', '_')) + '.txt').text = lines.join('\n') + (lines ? '\n' : '')
+            }
+        }
+    }
+}
+"""
+
 
 class Stop(Exception):
     """The step cannot go on, and says why."""
@@ -219,9 +365,10 @@ def git_bytes(repo, *args) -> bytes:
 def use_layout(layout: dict | None) -> None:
     """Read changed files by a project's own source layout (a build profile's `layout`), where its production and
     test sources are not under src/main/java and src/test/java: Guava's are MODULE/src and MODULE/test."""
-    global MAIN_FILE, TEST_FILE
+    global MAIN_FILE, TEST_FILE, TEST_NAME
     MAIN_FILE = re.compile(layout["main"]) if layout else DEFAULT_LAYOUT[0]
     TEST_FILE = re.compile(layout["test"]) if layout else DEFAULT_LAYOUT[1]
+    TEST_NAME = re.compile(layout["names"]) if layout and layout.get("names") else DEFAULT_NAME
 
 
 def test_class(path: str) -> tuple[str, str] | None:
@@ -261,8 +408,9 @@ def plan(tree: Path, files: list[str], explicit: list[str] = (), skip: list[str]
         if not is_abstract((tree / f).read_text(errors="replace"), simple):
             chosen.append((module, name))
             continue
-        root = tree / f[: len(f) - len(name.replace(".", "/") + ".java")].rstrip("/")
-        texts = {p: p.read_text(errors="replace") for p in root.rglob("*.java")}
+        suffix = Path(f).suffix                                  # .java, or a profile's layout's (.groovy for a Spock specification)
+        root = tree / f[: len(f) - len(name.replace(".", "/") + suffix)].rstrip("/")
+        texts = {p: p.read_text(errors="replace") for p in root.rglob("*" + suffix)}
         frontier, known = [simple], {simple}
         while frontier:
             parent = frontier.pop()
@@ -304,10 +452,14 @@ def modules_of(changed: list[str]) -> tuple[list[str], list[str]]:
 
 # ------------------------------------------------------------------------------------------------- the profile
 
-def applies(setting: dict, tree: Path) -> str | None:
+def applies(setting: dict, tree: Path, given: set | frozenset = frozenset()) -> str | None:
     """Why a profile's setting does not apply to this tree, or None when it does. `when`: the paths the tree must
-    hold (`pathExists`) and must not (`pathAbsent`)."""
+    hold (`pathExists`) and must not (`pathAbsent`), and the prepared files the step must be without
+    (`withoutPrepared`: the setting is their recorded alternative, as leaving a download out is to answering it)."""
     when = setting.get("when") or {}
+    for name in when.get("withoutPrepared") or []:
+        if name in given:
+            return f"the step is given the prepared file {name}, and this is its alternative"
     for path in when.get("pathExists") or []:
         if not (tree / path).exists():
             return f"the tree has no {path}"
@@ -317,13 +469,13 @@ def applies(setting: dict, tree: Path) -> str | None:
     return None
 
 
-def settled(settings: list[dict], tree: Path) -> tuple[dict, list[dict]]:
+def settled(settings: list[dict], tree: Path, given: set | frozenset = frozenset()) -> tuple[dict, list[dict]]:
     """A spec's profile settings as one set of values for this tree, and what became of each. Lists add up (flags,
     modules, commands to prepare with), a mapping is merged, anything else is the last one said."""
     values: dict = {}
     said = []
     for setting in settings:
-        why_not = applies(setting, tree)
+        why_not = applies(setting, tree, given)
         said.append({"id": setting.get("id"), "applied": why_not is None, **({"why": why_not} if why_not else {})})
         if why_not:
             continue
@@ -437,6 +589,154 @@ def preloads(log: Path) -> dict:
             **({"failed": failed[:5]} if failed else {})}
 
 
+# ------------------------------------------------------------------------------------------------- prepared files
+
+def prepared_agent(java_home: Path, scratch: Path) -> Path | None:
+    """The agent that answers a build's own download of a prepared file, compiled once into the scratch folder."""
+    folder = scratch / "itl-prepared"
+    jar = folder / "itl-prepared.jar"
+    if jar.is_file():
+        return jar
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / "classes/META-INF/services").mkdir(parents=True)
+    (folder / "ItlPrepared.java").write_text(PREPARED)
+    (folder / "classes/META-INF/services/java.net.spi.URLStreamHandlerProvider").write_text("ItlPrepared\n")
+    (folder / "manifest.txt").write_text("Premain-Class: ItlPrepared\n")
+    for release in (["--release", "11"], ["--release", "17"], []):
+        done = run([java_home / "bin/javac", *release, "-nowarn", "-d", folder / "classes", folder / "ItlPrepared.java"], capture_output=True)
+        if done.returncode == 0:
+            break
+    else:
+        print(f"the agent that answers a build's own download did not compile: {done.stderr.strip()[-300:]}")
+        return None
+    packed = folder / "packing.jar"
+    if run([java_home / "bin/jar", "cfm", packed, folder / "manifest.txt", "-C", folder / "classes", "."], capture_output=True).returncode:
+        return None
+    os.replace(packed, jar)
+    return jar
+
+
+def serve(files: list[tuple[str, Path]]):
+    """The prepared files on loopback, each under its number: the server, and the addresses asked of it, as they
+    were asked. Loopback is all a step's network holds, and the files are the view's, held to their digests."""
+    asked: list[str] = []
+
+    class Answer(http.server.BaseHTTPRequestHandler):
+        def do_GET(self, body: bool = True):      # noqa: N802
+            try:
+                address, path = files[int(self.path.strip("/").split("/")[0])]
+                data = path.read_bytes()
+            except (ValueError, IndexError, OSError):
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            if body:
+                self.wfile.write(data)
+                asked.append(address)
+
+        def do_HEAD(self):      # noqa: N802
+            self.do_GET(body=False)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, asked
+
+
+def lay_prepared(rows: list[dict], view: Path | None, root: Path, java_home: Path, scratch: Path, work: Path, env: dict):
+    """A side's prepared files, each where the build's own task finds it: laid at the paths the profile states, or
+    answered on loopback at the address the task opens (the step's server, and an agent that every JVM the `java`
+    launcher starts is given through JDK_JAVA_OPTIONS). Returns what was done with each, the server to close, and
+    the addresses asked of it."""
+    said, files = [], []
+    for row in rows:
+        if view is None or not (view / row["path"]).is_file():
+            raise Stop(f"the prepared file {row['id']} is not pinned at {row['path']} in the view ({view})")
+        held = view / row["path"]
+        entry = {"id": row["id"], "opens": row["opens"], "from": row.get("from"), "sha256": hashlib.sha256(held.read_bytes()).hexdigest(), "bytes": held.stat().st_size}
+        for path in row.get("at") or []:
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(held, target)
+            entry.setdefault("laidAt", []).append(path)
+        if row.get("serve"):
+            files.append((row["opens"], held))
+        said.append(entry)
+    if not files:
+        return said, None, []
+    agent = prepared_agent(java_home, scratch)
+    if agent is None:
+        raise Stop("the agent that answers the build's own download could not be compiled, so its prepared files cannot be served")
+    server, asked = serve(files)
+    log = work / "prepared.log"
+    (work / "prepared.map").write_text(f"log\t{log}\n" + "".join(f"{address}\thttp://127.0.0.1:{server.server_address[1]}/{n}/{path.name}\n"
+                                                                    for n, (address, path) in enumerate(files)))
+    env["JDK_JAVA_OPTIONS"] = f"{env.get('JDK_JAVA_OPTIONS', '')} -javaagent:{agent}={work / 'prepared.map'}".strip()
+    return said, server, asked
+
+
+# ------------------------------------------------------------------------------------------------- the runtime scope
+
+def runtime_rows(lines: list[tuple[str, str, Path]], keep: Path) -> list[dict]:
+    """A module's resolved runtime scope as rows: a sibling module's jar at the same pin (kept beside the module's
+    own), a module of a repository by its coordinates, or a file, each with the digest of the bytes the build
+    read. A caller's class path is made from these and the receipt that records them (jobs/classpath.py)."""
+    rows = []
+    for kind, name, path in lines:
+        if not path.is_file():
+            rows.append({"kind": kind, **({"project" if kind == "project" else "coordinates": name} if name else {}), "path": path.name, "unpacked": True})
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if kind == "project":
+            if not (keep / path.name).is_file():
+                shutil.copy(path, keep)
+            rows.append({"kind": "project", "project": name, "jar": path.name, "sha256": digest})
+        elif kind == "module":
+            rows.append({"kind": "module", "coordinates": name, "file": path.name, "sha256": digest})
+        else:
+            rows.append({"kind": "file", "file": path.name, "sha256": digest})
+    return rows
+
+
+def maven_runtime(listed: Path, root: Path, repositories: list[Path]) -> list[tuple[str, str, Path]]:
+    """What Maven's `dependency:build-classpath` wrote for a module, as (kind, name, file): an entry under a local
+    repository is a module by the coordinates of its place there, one inside the work tree a sibling module."""
+    lines = []
+    for entry in [e for e in listed.read_text().strip().split(os.pathsep) if e]:
+        path = Path(entry)
+        repository = next((r for r in repositories if r in path.parents), None)
+        if repository is not None:
+            parts = path.relative_to(repository).parts
+            lines.append(("module", f"{'.'.join(parts[:-3])}:{parts[-3]}:{parts[-2]}", path) if len(parts) >= 4 else ("file", "", path))
+        elif root in path.parents:
+            inside = path.relative_to(root).as_posix()
+            lines.append(("project", inside.split("/target/")[0] if "/target/" in inside else ".", path))
+        else:
+            lines.append(("file", "", path))
+    return lines
+
+
+def gradle_runtime(listed: Path) -> list[tuple[str, str, Path]]:
+    return [(kind, name, Path(path)) for kind, name, path in (line.split("\t") for line in listed.read_text().splitlines() if line.count("\t") == 2)]
+
+
+def gradle_project(module: str, named=None) -> str:
+    """The Gradle path of the project in a module's folder: the folder's own, unless the profile says how the build
+    names its projects (`gradleProject`: a name with `{folder}`, and the folder prefixes that keep their names)."""
+    if module == ".":
+        return ""
+    if not named:
+        return ":" + module.replace("/", ":")
+    pattern, plain = (named, ()) if isinstance(named, str) else (named.get("name") or "{folder}", tuple(named.get("plainPrefixes") or ()))
+    folder = module.replace("/", "-")
+    return ":" + (folder if plain and folder.startswith(plain) else pattern.replace("{folder}", folder))
+
+
 # ------------------------------------------------------------------------------------------------- the step
 
 def checkout(mirror: str, revision: str, tree: Path) -> None:
@@ -516,16 +816,45 @@ def main(argv=None) -> int:
     if len(argv) != 3 or argv[1] not in STEPS:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
-    spec = json.loads(Path(argv[0]).read_text())
+    raw = Path(argv[0]).read_bytes()
+    spec = json.loads(raw)
     if spec.get("schema") != SPEC:
         print(f"{argv[0]} is not a case's spec ({SPEC})", file=sys.stderr)
         return 2
+    other = another_spec(argv[0], spec)
+    if other:
+        print(f"case_task: {other}")
+        if os.environ.get("ITL_READINESS_SCRATCH"):
+            return 2          # a resolution: no receipt is made for a task the operation does not describe
+        spec = {**spec, "notTheOperations": other}   # a job on a bundle that exists goes on, and its record says so
     use_layout(spec.get("layout"))
     try:
         return step_of(spec, argv[1], Path(argv[2]))
     except Stop as e:
         print(f"case_task: {e}")
         return 2
+
+
+def another_spec(path: str, spec: dict) -> str | None:
+    """Why the spec at hand is not the one the step's operation describes, or None. A resolution names its operation
+    (`ITL_READINESS_KEY`), whose file is in the work tree; that operation states the digest of the spec it was
+    written for. A job that runs at a commit holding another spec built another task under this operation's name
+    (Micronaut Core #14581's resolution ran a spec of folder names under the key of one of project names, and its
+    receipt named a digest nothing had compared: fast-follow-10's J19 and J20)."""
+    key = os.environ.get("ITL_READINESS_KEY")
+    if not key:
+        return None
+    try:
+        described = (json.loads(Path("verification/readiness", f"{key}.json").read_text()).get("describes") or {}).get("spec") or {}
+    except (OSError, ValueError):
+        return None                      # no operation file here to hold it to: nothing is claimed
+    if described.get("path") != path or not described.get("sha256"):
+        return None
+    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+    if digest != described["sha256"]:
+        return (f"the spec at {path} ({digest[:12]}) is not the one the operation {key[:12]} describes ({described['sha256'][:12]}): this commit holds "
+                "another spec of the case. Ask for the task again from the commit that holds the spec it was written for (`setup.py tasks`)")
+    return None
 
 
 def step_of(spec: dict, step: str, out: Path) -> int:
@@ -557,7 +886,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     changed = [g for f in git(mirror, "diff", "--no-renames", "--name-only", spec["revisions"]["parent"], spec["revisions"]["fix"]).split() if (g := inside(f))]
     at_fix = {g for f in git(mirror, "ls-tree", "-r", "--name-only", spec["revisions"]["fix"]).split() if (g := inside(f))}
     root = tree / base if base else tree
-    values, profile = settled(spec.get("settings") or [], root)
+    prepared = [p for p in spec.get("prepared") or [] if side in (p.get("sides") or [])]
+    values, profile = settled(spec.get("settings") or [], root, {p["id"] for p in prepared})
     if step.startswith("source-"):
         return from_sources(spec, step, revision, mirror, view, scratch, work, out, root, changed, values, profile)
     files = landed(changed, at_fix)
@@ -592,6 +922,12 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             raise Stop(f"a step of the profile's preparation failed: {' '.join(argv)[:200]}")
     preload_log = work / "preload.log"
     env["ITL_PRELOAD_LOG"] = str(preload_log)
+    laid, serving, asked = lay_prepared(prepared, view, root, java_home, scratch, work, env)
+    for row in laid:
+        print(f"prepared file {row['id']} ({row['sha256'][:12]}, {row['bytes']} bytes): " + " and ".join(
+            ([f"laid at {', '.join(row['laidAt'])}"] if row.get("laidAt") else []) + ([f"answered on loopback for {row['opens']}"] if serving else [])))
+    wants_runtime = spec.get("runtime") and step != "transplant"
+    runtime_of = (lambda module: wants_runtime is True or spec["runtime"] is True or module in spec["runtime"]) if wants_runtime else (lambda module: False)
     wanted = bool(chosen) and values.get("agentPreload", "auto") != "off"
     door = os.environ.get("ITL_READINESS_DOOR")
     if tool == "maven":
@@ -607,9 +943,12 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             home_chains.write_text(chains.read_text())
         if wanted and (agent := preload_agent(java_home, scratch)):
             env["JDK_JAVA_OPTIONS"] = f"{env.get('JDK_JAVA_OPTIONS', '')} -javaagent:{agent}={preload_log}".strip()
+        named = None
         modules = sorted({m for m in [*jar_modules, *test_modules, *(values.get("alsoModules") or [])] if m != "."})
         selection = [f"-Dtest={','.join(f'{c},{c}$*' for _, c in chosen)}", "-Dsurefire.failIfNoSpecifiedTests=false"] if chosen else ["-DskipTests"]
-        classpath = [] if step == "transplant" else ["dependency:build-classpath", "-Dmdep.includeScope=runtime", "-Dmdep.outputFile=target/itl-runtime-classpath.txt"]
+        # (The plugin reads its scope from `includeScope` and its file from `mdep.outputFile`: with `mdep.includeScope`,
+        # as this said until 2026-12-03, every scope was listed, the tests' included.)
+        classpath = [] if step == "transplant" else ["dependency:build-classpath", "-DincludeScope=runtime", "-Dmdep.outputFile=target/itl-runtime-classpath.txt"]
         cmd = [maven / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if door else ["-o"]),
                *(["-Dmaven.test.failure.ignore=true"] if allow_failures else []), *(["-pl", ",".join(modules), "-am"] if modules else []),
                "--global-toolchains", chains, "--toolchains", chains, *(f"-D{name}.skip=true" for name in MAVEN_SKIPS),
@@ -647,15 +986,24 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         if wanted:
             (work / "preload.init.gradle").write_text(GRADLE_PRELOAD)
             inits.append(str(work / "preload.init.gradle"))
+        # A build whose projects are not named as their folders says how (Micronaut Core's standardized names: the
+        # project of the folder X is :micronaut-X); the jars are still looked for in the folder.
+        named = values.get("gradleProject")
+        project = lambda module: gradle_project(module, named)      # noqa: E731
+        if wants_runtime:
+            (work / "runtime.init.gradle").write_text(GRADLE_RUNTIME)
+            inits.append(str(work / "runtime.init.gradle"))
+            env["ITL_RUNTIME_OUT"] = str(work / "runtime")
         tasks, previous = [], None
         for module, name in sorted(chosen):
-            path = ":" + module.replace("/", ":") if module != "." else ""
+            path = project(module)
             if path != previous:
                 tasks.append(f"{path}:test")
                 previous = path
             tasks += ["--tests", name]
         if step != "transplant":
-            tasks += [(":" + m.replace("/", ":") if m != "." else "") + ":jar" for m in jar_modules]
+            tasks += [project(m) + ":jar" for m in jar_modules]
+            tasks += [project(m) + ":itlRuntimeClasspath" for m in jar_modules if runtime_of(m)]
         cmd = [dist / f"gradle-{version}/bin/gradle", *([] if door else ["--offline"]), *(a for init in inits for a in ("-I", init)),
                "--no-daemon", "--console=plain", "--max-workers=4", "--no-build-cache", "-Dorg.gradle.caching=false", "--no-configuration-cache", "--no-scan",
                "-Pkotlin.compiler.execution.strategy=in-process", "-Porg.gradle.java.installations.auto-detect=false",
@@ -666,8 +1014,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         jar_dir = "build/libs"
     print("build: " + " ".join(str(c) for c in cmd)[:4000])
     sys.stdout.flush()
-    code = run(cmd, cwd=root, env=env).returncode
+    try:
+        code = run(cmd, cwd=root, env=env).returncode
+    finally:
+        if serving is not None:
+            serving.shutdown()
+            serving.server_close()
     print(f"build-exit={code}")
+    for row in laid:
+        if serving is not None and any(p["id"] == row["id"] and p.get("serve") for p in prepared):
+            row["served"] = asked.count(row["opens"])
+            print(f"prepared file {row['id']}: the build asked for {row['opens']} {row['served']} time(s), and was answered with the pinned file")
     reports = out / "reports" / step
     shutil.rmtree(reports, ignore_errors=True)
     reports.mkdir(parents=True)
@@ -678,20 +1035,35 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             shutil.copy(report, into)
     counts, failing = counted(reports)
     ran = counts["tests"] - counts["skipped"]
-    keep = None
+    keep, runtime = None, {}
     if step != "transplant":
         keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / step
         shutil.rmtree(keep, ignore_errors=True)
         keep.mkdir(parents=True)
         for module in jar_modules:
+            own = []
             for jar in sorted((root / module / jar_dir).glob("*.jar")):
                 if not jar.name.endswith(("-sources.jar", "-javadoc.jar", "-tests.jar", "-test.jar", "-test-fixtures.jar")) and not jar.name.startswith("original-"):
                     shutil.copy(jar, keep)
+                    own.append(jar.name)
             listed = root / module / "target/itl-runtime-classpath.txt"
             if tool == "maven" and listed.is_file():
                 (out / f"classpath-{step}").mkdir(exist_ok=True)
                 text = listed.read_text().replace(str(Path.home() / ".m2/repository"), "$M2").replace(os.environ.get("ITL_READINESS_M2") or "/nonexistent", "$M2")
                 (out / f"classpath-{step}" / (module.replace("/", "_") + ".txt")).write_text(text)
+            # The module's resolved runtime scope, for a case whose brief names a runtime observation: its sibling
+            # modules' jars at this pin are kept beside its own, and every other entry is named with its digest.
+            if runtime_of(module):
+                if tool == "maven":
+                    repositories = [Path(p) for p in (os.environ.get("ITL_READINESS_M2"), str(Path.home() / ".m2/repository")) if p]
+                    lines = maven_runtime(listed, root, repositories) if listed.is_file() else None
+                else:
+                    written = work / "runtime" / ((project(module).replace(":", "_") or "_") + ".txt")
+                    lines = gradle_runtime(written) if written.is_file() else None
+                if lines is not None:
+                    # (`own`: the module's own jar, which a caller's class path starts with: the one the build made
+                    # for it, and not a jar of test resources it packs beside it.)
+                    runtime[module] = {"own": [n for n in own if not n.endswith("-test-resources.jar")], "entries": runtime_rows(lines, keep)}
     parent = parent_side(step, files, chosen, ran)
     record = {"case": case, "step": step, "revision": revision, "buildExit": code, "landedClasses": [c for _, c in chosen], **counts, "failing": failing,
               "decisions": {"checkout": CHECKOUT, "jdks": releases, "buildOn": spec["jdk"], "profile": profile,
@@ -699,6 +1071,11 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                             **({"parentSide": parent} if parent else {}),
                             **({"notAtThisPin": absent} if absent else {}),
                             **({"gradleHome": "the step's own, " + ("kept from run to run" if scratch != work else "removed with the step")} if tool == "gradle" else {}),
+                            **({"prepared": laid} if laid else {}),
+                            **({"specNotTheOperations": spec["notTheOperations"]} if spec.get("notTheOperations") else {}),
+                            **({"withoutPrepared": spec["withoutPrepared"]} if spec.get("withoutPrepared") else {}),
+                            **({"runtime": {m: {"entries": len(scope["entries"]), "siblings": sorted(r["jar"] for r in scope["entries"] if r.get("jar"))}
+                                            for m, scope in runtime.items()}} if wants_runtime else {}),
                             "agentPreload": {"asked": wanted, **preloads(preload_log)}}}
     if step == "transplant":
         record["verdict"] = "fails" if failing else ("passes" if ran and code == 0 else "does-not-build")
@@ -707,6 +1084,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     kept = None
     if keep is not None:
         kept = inventory(case, step, revision, keep, main_classes, f"{tool} on {releases[spec['jdk']]['version']}")
+        if wants_runtime:
+            kept["runtime"] = runtime
         control = binding_control(kept, keep, work)
         if control:
             kept["bindingControl"] = control
@@ -726,7 +1105,9 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     # (Gradle ends a build with a failed test in failure whatever else it built; where failures are allowed, the
     # tests that ran and the jars that are there decide.)
     whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
-    return 0 if whole and (not failing or allow_failures) and has_jars else 1
+    # A case that asked for its runtime closure has one for every module it keeps jars of.
+    closed = not wants_runtime or all(m in runtime for m in jar_modules if runtime_of(m))
+    return 0 if whole and (not failing or allow_failures) and has_jars and closed else 1
 
 
 # ------------------------------------------------------------------------------------------------- exact sources

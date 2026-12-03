@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,28 +12,28 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T09:07:04.002Z",
-  "duration_seconds": 75693,
+  "ended": "2026-12-03T15:11:51.768Z",
+  "duration_seconds": 97581,
   "stats": {
-    "turns": 69,
-    "api_calls": 1528,
-    "tool_calls": 1619,
+    "turns": 70,
+    "api_calls": 1597,
+    "tool_calls": 1697,
     "tool_errors": 18,
     "compactions": 11,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3124,
-      "output_tokens": 2198903,
-      "cache_read_input_tokens": 481789793,
-      "cache_creation_input_tokens": 5292369
+      "input_tokens": 3264,
+      "output_tokens": 2363896,
+      "cache_read_input_tokens": 503486918,
+      "cache_creation_input_tokens": 5762971
     }
   },
   "tools": {
-    "Bash": 1361,
-    "Read": 145,
-    "Write": 63,
-    "Edit": 25,
-    "Agent": 14,
+    "Bash": 1423,
+    "Read": 150,
+    "Write": 67,
+    "Edit": 28,
+    "Agent": 18,
     "ToolSearch": 6,
     "TaskStop": 3,
     "SendMessage": 2
@@ -44,7 +44,9 @@
     "jobs/README.md",
     "jobs/archives.py",
     "jobs/case_task.py",
+    "jobs/classpath.py",
     "jobs/template.py",
+    "jobs/test_classpath.py",
     "jobs/test_template.py",
     "jobs/test_view.py",
     "llm-dlc/README.md",
@@ -57,6 +59,7 @@
     "llm-dlc/tools/release.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
+    "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_promotion.py",
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/test_review.py",
@@ -81,6 +84,7 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/run-lessons/commit-1.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-12.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-2.sh",
@@ -273,24 +277,24 @@
     {
       "index": 11,
       "started": "2026-12-03T09:05:26.923Z",
-      "ended": "2026-12-03T09:07:04.002Z",
-      "turns": 4,
-      "api_calls": 6,
+      "ended": "2026-12-03T15:11:51.768Z",
+      "turns": 5,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 7701,
-        "cache_read_input_tokens": 350602,
-        "cache_creation_input_tokens": 66562
+        "input_tokens": 152,
+        "output_tokens": 172694,
+        "cache_read_input_tokens": 22047727,
+        "cache_creation_input_tokens": 537164
       },
-      "peak_context_tokens": 81800
+      "peak_context_tokens": 482441
     }
   ],
   "log": {
-    "sha256": "11c4dca27755e8fba25a6381be91018710a0b945ba7362a223a57d912b5ba2ab",
-    "bytes": 43809371,
-    "lines": 15774,
-    "gzip_bytes": 7773688,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/11c4dca27755e8fba25a6381be91018710a0b945ba7362a223a57d912b5ba2ab.jsonl.gz"
+    "sha256": "a2fc45732319405a099fa3506dbcd60f06ddc26051fee3fbe2554a7fc578205e",
+    "bytes": 47107931,
+    "lines": 16805,
+    "gzip_bytes": 8397517,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/a2fc45732319405a099fa3506dbcd60f06ddc26051fee3fbe2554a7fc578205e.jsonl.gz"
   },
   "subagents": [
     {
@@ -345,6 +349,33 @@
         "lines": 498,
         "gzip_bytes": 440791,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/373d652a01a3a22ff4ad78c7dd8f03ad0b26a437b7d26b61f1ab7964b9a13761.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a1f1d7bc76cb5ad4a",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 73,
+        "tool_calls": 83,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 321741,
+        "usage": {
+          "input_tokens": 146,
+          "output_tokens": 61591,
+          "cache_read_input_tokens": 14618250,
+          "cache_creation_input_tokens": 321739
+        }
+      },
+      "log": {
+        "sha256": "953913b8a2b691415e003faab467a66ca91591500d679f71252aa873894c67d5",
+        "bytes": 1629735,
+        "lines": 413,
+        "gzip_bytes": 356911,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/953913b8a2b691415e003faab467a66ca91591500d679f71252aa873894c67d5.jsonl.gz"
       }
     },
     {
@@ -564,6 +595,33 @@
       }
     },
     {
+      "agent": "agent-aab0fd27a5c30d200",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 111,
+        "tool_calls": 121,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 353600,
+        "usage": {
+          "input_tokens": 222,
+          "output_tokens": 67956,
+          "cache_read_input_tokens": 24191889,
+          "cache_creation_input_tokens": 353598
+        }
+      },
+      "log": {
+        "sha256": "c57f31342955d7aeb3353e4f5fb5c42769f708372696f546c36fccd97618df0d",
+        "bytes": 1913808,
+        "lines": 598,
+        "gzip_bytes": 348301,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/c57f31342955d7aeb3353e4f5fb5c42769f708372696f546c36fccd97618df0d.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-aca628a3b3f11a245",
       "models": [
         "claude-fable-5-2"
@@ -669,6 +727,60 @@
         "lines": 474,
         "gzip_bytes": 404387,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/aad9811a4e270afc18416f9aecb7207e1440256e932cb441b71a827008e60711.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-af46aaf5edf550f6e",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 80,
+        "tool_calls": 93,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 318537,
+        "usage": {
+          "input_tokens": 160,
+          "output_tokens": 52745,
+          "cache_read_input_tokens": 17190534,
+          "cache_creation_input_tokens": 318535
+        }
+      },
+      "log": {
+        "sha256": "ef3cebff3429ffd019f61d3a6c120e19d28d2aa5d6712141ed91793966b134ad",
+        "bytes": 1875670,
+        "lines": 488,
+        "gzip_bytes": 407509,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/ef3cebff3429ffd019f61d3a6c120e19d28d2aa5d6712141ed91793966b134ad.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-af5ed769eb0ab9b23",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 56,
+        "tool_calls": 65,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 337145,
+        "usage": {
+          "input_tokens": 112,
+          "output_tokens": 104772,
+          "cache_read_input_tokens": 12514976,
+          "cache_creation_input_tokens": 337143
+        }
+      },
+      "log": {
+        "sha256": "41b5d821746d29035f8b6146710527e0af4305cee80f6b2ee254b2f27c18e4f0",
+        "bytes": 1759047,
+        "lines": 276,
+        "gzip_bytes": 421168,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/41b5d821746d29035f8b6146710527e0af4305cee80f6b2ee254b2f27c18e4f0.jsonl.gz"
       }
     }
   ],
@@ -1016,6 +1128,22 @@
       "summary": "Ask for the fast-follow ten's setup: one request, pins first (verification pending)",
       "body": "The setup phase of llm-dlc/loops/verification-intake-fast-follow-10-brief.md, through /run-setup. One request (verification/setups/verification-intake-fast-follow-10/request.json) names the brief's ten merged pull requests (Commons Codec #455, Tika #3473, Spring Boot #52368, Micronaut Core #14581, JUnit #6322 and #6307, Netty #17610, Caffeine #2010, Gson #3157, Log4j 2 #4260), each with its fix and the fix's first parent as the brief's table gives them, all on the task template landed-tests. Five cases were expanded from mirrors that already hold both pins (Tika keeps its packaged tika-core jar; Log4j 2 keeps log4j-api and log4j-core and names its two landed *IT classes). The other five wait for the pin job, which fetches Spring Boot's and JUnit's pins into their mirrors and clones Netty and Micronaut Core from their own GitHub organisations, which are outside the machine's list and so warned and proposed.\n\nPin job: 20261203-093000-verification-intake-pin-65f803e5 (batch verification-intake-fast-follow-10-pin). Six judgment calls recorded with setup.py judge; the setup page llm-dlc/loops/verification-intake-fast-follow-10-brief-setup.md says what was asked. Checked with setup.py check and expand; nothing built or fetched inline.",
       "log_sha256": "11c4dca27755e8fba25a6381be91018710a0b945ba7362a223a57d912b5ba2ab"
+    },
+    {
+      "change_id": "ppqqzxrtlnmzpnquonmrvmzmrywluzzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "a2fc45732319405a099fa3506dbcd60f06ddc26051fee3fbe2554a7fc578205e"
+    },
+    {
+      "change_id": "xpopzosynnknpmltnqsvooxxlwltvywk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep what readied a task in its profile; take class paths from receipts",
+      "body": "Sections 1 and 2 of the brief in-the-loop-run-lessons-fast-follow (VF-097 item 15). The runs of 2026-12-02 and 2026-12-03 left the settings that made a setup task ready in one case's record, left a build task out because no door could serve what it downloads by itself, and wrote callers' class paths by hand. This is the first of the brief's commits; the test-cost inventory, the operating notes and the findings come with the later ones.\n\nProfiles hold what the fast-follow setup found. jobs/profiles/ gains Spring Boot (buildSrc's own tests left out, its J16) and Micronaut Core (its Gradle projects are :micronaut-FOLDER, a new setting gradleProject; its regression tests are Spock specifications, a layout with names; a test run needs a 12G estimate and a 16G cap, its J13, J9, J19 and J20), and Caffeine's gains the file its downloadCaffeine fetches. A profile's resources may state a memoryLimit, with its reason like a setting, and both the resolution job and the task's job take it. python3 jobs/setup.py record flags every case-level setting no profile holds, and a resolution given more memory than its task states, in the record (unprofiled, and on the page under Not yet in a build profile) and on its output, until the profile holds it. The record no longer says a case starts from a profile whose only setting is the case's own.\n\nPrepared files (VF-097 item 15). Caffeine's downloadCaffeine opens Maven Central with URI.toURL().openStream() from the build's own JVM, outside dependency resolution, so behind a door it failed with an unknown host and the setup left the task out by hand. A profile now states such a file (prepared: the address the task opens, where it is fetched from, where the pinned tree states its version). setup.py expand makes it a tool of the request, a file pinned by its publisher's checksum (a sha256 beside it, or a sha1 beside it that the bytes the pin job fetches must meet) and fetched by a resolution. The step (jobs/case_task.py) lays it at the paths the profile states or answers for it on loopback: it serves the view's file from a port of its own and gives every JVM the java launcher starts an agent whose https handler opens that loopback address where the task opens the one it was written with, and hands every other address to the JDK's own handler. The task runs as the build has it, and the step records how often the build asked. Leaving the task out stays the recorded alternative: a setting with when.withoutPrepared applies only to a case that says withoutPrepared.\n\nCallers from what setup resolved. A case whose brief names a runtime observation says runtime in its template options. The step then asks the build for each kept module's resolved runtime class path (Maven's dependency:build-classpath, whose scope property was misnamed until now, so every scope was listed; for Gradle a task of the step's own over runtimeClasspath), keeps the sibling modules' jars at the same pin beside the module's own, and records the scope in its inventory; the readiness receipt repeats it. jobs/classpath.py writes a caller's class path from that receipt (write) and lays each entry held to it (lay); a jar beside the receipt's scope is a declared exception with its reason and must be a file of the receipt's bundle. The Proof Workflow's worker reads the same: a deployment of runtime.json may name a module in place of two lists of jars, and a route that names a module needs no runtime.json for its class path (project_worker.scoped). Six observations of Tika #3543 threw NoClassDefFoundError over a hand-written list that left out a jar the sealed bundle held, and Caffeine #2010's lacked its sibling core jar.\n\nAlso: a resolution and a job on a bundle name their operation to their steps (ITL_READINESS_KEY), and the template's step holds the spec it reads to the digest that operation states. A resolution that would run another spec under the operation's name stops; a job on an existing bundle goes on and its record says so. Micronaut Core #14581's first resolution ran a spec of folder names under the key of one of project names (the fast-follow setup's J19 and J20 left that gap to the owner of jobs/).\n\nVerified: jobs/test_case_task.py (21 tests; the agent on a real JVM answers a hard-coded https address from loopback with the pinned bytes and leaves another address to the JDK's own handler; a whole Gradle step on a stand-in launcher is answered, keeps its sibling's jar and records its runtime scope), jobs/test_template.py (22; the three profiles, a case expanded with a prepared file whose version each pin states, a file pinned by a repository's sha1, the record's flag on a stand-in setup and its absence once the profile holds the setting), jobs/test_classpath.py (6), llm-dlc/tools/test_project_classpath.py (2), and jobs/test_setup.py (26), test_readiness.py (38), test_delayed_setup.py (9), test_door.py (28) and test_formats.py (15) unchanged, all passing. Each new test calls a function or reads a profile that did not exist before. No real build has run through any of this yet: the replays of Caffeine, Tika, Spring Boot and Micronaut are jobs of a later commit.",
+      "log_sha256": "a2fc45732319405a099fa3506dbcd60f06ddc26051fee3fbe2554a7fc578205e"
     }
   ],
   "logs": {
@@ -1113,6 +1241,12 @@
       "bytes": 2193409,
       "lines": 498,
       "gzip_bytes": 440791,
+      "url": null
+    },
+    "41b5d821746d29035f8b6146710527e0af4305cee80f6b2ee254b2f27c18e4f0": {
+      "bytes": 1759047,
+      "lines": 276,
+      "gzip_bytes": 421168,
       "url": null
     },
     "566faf9ab3bcd8ed9f3fab850eab0cb8785a54247b8857a482ae93e0e5297c47": {
@@ -1217,6 +1351,12 @@
       "gzip_bytes": 782330,
       "url": null
     },
+    "953913b8a2b691415e003faab467a66ca91591500d679f71252aa873894c67d5": {
+      "bytes": 1629735,
+      "lines": 413,
+      "gzip_bytes": 356911,
+      "url": null
+    },
     "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa": {
       "bytes": 19848605,
       "lines": 7429,
@@ -1227,6 +1367,12 @@
       "bytes": 1630148,
       "lines": 408,
       "gzip_bytes": 344451,
+      "url": null
+    },
+    "a2fc45732319405a099fa3506dbcd60f06ddc26051fee3fbe2554a7fc578205e": {
+      "bytes": 47107931,
+      "lines": 16805,
+      "gzip_bytes": 8397517,
       "url": null
     },
     "a5b723453b23ca5868ae8cedbd6fa78c301f6aa791e032f3cc0c685bef7510e7": {
@@ -1269,6 +1415,12 @@
       "bytes": 22090727,
       "lines": 8034,
       "gzip_bytes": 3839617,
+      "url": null
+    },
+    "c57f31342955d7aeb3353e4f5fb5c42769f708372696f546c36fccd97618df0d": {
+      "bytes": 1913808,
+      "lines": 598,
+      "gzip_bytes": 348301,
       "url": null
     },
     "c6422772c91cf1a426519afd690897374ea59cf4737a0c3af781c1af4aaa1e2a": {
@@ -1317,6 +1469,12 @@
       "bytes": 12240242,
       "lines": 4373,
       "gzip_bytes": 2111174,
+      "url": null
+    },
+    "ef3cebff3429ffd019f61d3a6c120e19d28d2aa5d6712141ed91793966b134ad": {
+      "bytes": 1875670,
+      "lines": 488,
+      "gzip_bytes": 407509,
       "url": null
     },
     "f6041c915feabea84fd2b04267889a37d24c5e580034b6b928efeee1b1dc60f6": {

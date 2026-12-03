@@ -1,0 +1,50 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "micronaut-projects/micronaut-core",
+  "note": "What verification-intake-fast-follow-10 found for Micronaut Core #14581 (its J9, J13, J19 and J20), which stayed in that case's request: the Gradle projects are not named as their folders, the regression tests are Spock specifications, and a test run needs more memory than the template's estimate.",
+  "tool": "gradle",
+  "jdk": 25,
+  "layout": {
+    "main": "^(?:(.*)/)?src/main/java/(.+)\\.java$",
+    "test": "^(?:(.*)/)?src/test/(?:java|groovy)/(.+)\\.(?:java|groovy)$",
+    "names": "^(Test\\w*|\\w*Tests?|\\w*TestCase|\\w*Spec)$",
+    "reason": "Most of the project's tests are Spock specifications, MODULE/src/test/groovy/**/*Spec.groovy, which the default pattern (Java files named as Surefire takes them) does not see: #14581's landed regression was two specs, and its task would have been builds alone (verification-intake-fast-follow-10 J9 named them by hand)."
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "12G",
+    "memoryLimit": "16G",
+    "duration": "60m",
+    "reason": "The Gradle daemon has -Xmx4g by the project's gradle.properties and inject-java forks up to four test JVMs at -Xmx2048m: the first resolution of #14581 was killed at the 9 GiB cap of the template's 6G estimate while its tests were passing, and the one asked again with a 12G estimate and a 16G cap peaked at 11.9 GiB.",
+    "seenAt": [
+      "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+      "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+    ],
+    "judgment": "verification-intake-fast-follow-10 J19, J20 (receipt cace8dac3e38)"
+  },
+  "settings": [
+    {
+      "id": "standardized-project-names",
+      "set": {
+        "gradleProject": {
+          "name": "micronaut-{folder}",
+          "plainPrefixes": [
+            "test-",
+            "benchmarks"
+          ]
+        }
+      },
+      "when": {
+        "pathExists": [
+          "settings.gradle"
+        ]
+      },
+      "reason": "settings.gradle says `useStandardizedProjectNames = true` with nonStandardProjectNamePrefixes test- and benchmarks, so the Gradle project of the folder X is :micronaut-X: ':inject-java:test' was refused ('project inject-java not found', readiness 80453884ec0a). A task's path is made from this name; the jars and the test reports are still under the folder.",
+      "seenAt": [
+        "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+        "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J13 (which linked each folder X to micronaut-X in the step's tree, for want of this setting)"
+    }
+  ]
+}

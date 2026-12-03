@@ -41,7 +41,9 @@ SCRIPT = "jobs/case_task.py"
 TASK, SOURCES = "landed-tests", "exact-sources"
 # What a profile's setting may set, and what the step does with each (jobs/case_task.py).
 SETS = {"mavenFlags": list, "gradleFlags": list, "alsoModules": list, "prepare": list, "env": dict, "gradleTmp": str, "agentPreload": str,
-        "sourceTemplate": dict, "sourceDependencies": list, "javacRelease": (str, int)}
+        "sourceTemplate": dict, "sourceDependencies": list, "javacRelease": (str, int), "gradleProject": (str, dict)}
+# Who said a thing in a profile and where it was seen: what every decision of a profile carries beside what it sets.
+SAID = ("reason", "seenAt", "judgment")
 CENTRAL = "https://repo.maven.apache.org/maven2/"
 DECISION = "the user's standing decision of 2026-11-26: a pin whose build cannot be configured from public sources is set up from released inputs"
 
@@ -84,12 +86,62 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
     layout = profile.get("layout")
     if layout is not None:
         try:
-            fits = isinstance(layout, dict) and set(layout) <= {"main", "test", "reason"} and all(re.compile(layout[k]).groups == 2 for k in ("main", "test"))
+            fits = isinstance(layout, dict) and set(layout) <= {"main", "test", "names", "reason"} and all(re.compile(layout[k]).groups == 2 for k in ("main", "test")) \
+                and (layout.get("names") is None or re.compile(layout["names"]) is not None)
         except (re.error, KeyError, TypeError):
             fits = False
         if not fits or not str(layout.get("reason") or "").strip():
             found.append("`layout` is {\"main\", \"test\": each an expression over a changed file's path with two groups, the module's folder and the "
-                         "class's path, \"reason\"}: where a project's sources are when they are not under src/main/java and src/test/java")
+                         "class's path, \"names\": optionally an expression a test class's simple name matches, \"reason\"}: where a project's sources "
+                         "are when they are not under src/main/java and src/test/java, or its test classes are not named as Surefire's defaults take them")
+
+    def said(what: str, row: dict) -> None:
+        """A decision of a profile says why it is there, where it was seen and which judgment call introduced it."""
+        for key in ("reason", "judgment"):
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                found.append(f"{what}: `{key}` says " + ("why it is there" if key == "reason" else "which judgment call of which setup introduced it"))
+        if not isinstance(row.get("seenAt"), list) or not row["seenAt"] or not all(isinstance(r, str) and re.fullmatch(r"[0-9a-f]{40}", r) for r in row["seenAt"]):
+            found.append(f"{what}: `seenAt` lists the revisions it was seen at, each a full commit id")
+
+    resources = profile.get("resources")
+    if resources is not None:
+        if not isinstance(resources, dict) or not set(resources) <= {"cpus", "memory", "memoryLimit", "duration", *SAID}:
+            found.append("`resources` is the estimate of a task of this project: cpus, memory, memoryLimit, duration, and who said so (reason, seenAt, judgment)")
+        elif resources.get("memoryLimit") is not None or any(k in resources for k in SAID):
+            # A cap of its own is a finding about the project (a resolution killed at the default): it says where it was seen.
+            said("`resources`", resources)
+    prepared_ids = set()
+    for row in profile.get("prepared") or []:
+        name = row.get("id") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) or name in prepared_ids:
+            found.append(f"a prepared file has an `id` of its own (lower-case letters, digits, hyphens): {json.dumps(row)[:80]}")
+            continue
+        prepared_ids.add(name)
+        said(f"prepared file {name}", row)
+        if not set(row) <= {"id", "url", "from", "version", "serve", "at", "sha256", *SAID}:
+            found.append(f"prepared file {name}: it says `url` (the address the build's own task opens), `from` (where it is fetched, when that is another "
+                         "address of the same file), `version` ({\"path\", \"pattern\"}: where the pinned tree states the {version} of the address), `serve` "
+                         "(true: answered on loopback at `url`), `at` (paths of the work tree it is laid at), and `sha256` ({version: digest}) where known")
+        if not (isinstance(row.get("url"), str) and row["url"].startswith("https://")):
+            found.append(f"prepared file {name}: `url` is the https address the build's own task opens")
+        if row.get("from") is not None and not (isinstance(row["from"], str) and re.match(r"https?://", row["from"])):
+            # (Whether it may be fetched from is the fetcher's rule to say, as for every source: an allowed one, or a mirror on this machine.)
+            found.append(f"prepared file {name}: `from` is the address it is fetched from")
+        version = row.get("version")
+        try:
+            fits = version is None or (isinstance(version, dict) and set(version) == {"path", "pattern"} and re.compile(version["pattern"]).groups == 1)
+        except (re.error, TypeError):
+            fits = False
+        if not fits:
+            found.append(f"prepared file {name}: `version` is {{\"path\": a file of the pinned tree, \"pattern\": an expression with one group, the version}}")
+        at = row.get("at")
+        if at is not None and not (isinstance(at, list) and at and all(isinstance(p, str) and p and not p.startswith("/") and ".." not in p.split("/") for p in at)):
+            found.append(f"prepared file {name}: `at` lists paths inside the work tree")
+        if row.get("serve") is not True and not at:
+            found.append(f"prepared file {name}: it is served on loopback (`\"serve\": true`), laid in the work tree (`at`), or both")
+        sums = row.get("sha256")
+        if sums is not None and not (isinstance(sums, dict) and all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in sums.values())):
+            found.append(f"prepared file {name}: `sha256` is {{version: the file's digest}}")
     ids = set()
     for setting in profile.get("settings") or []:
         name = setting.get("id") if isinstance(setting, dict) else None
@@ -97,11 +149,7 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
             found.append(f"a setting has an `id` of its own (lower-case letters, digits, hyphens): {json.dumps(setting)[:80]}")
             continue
         ids.add(name)
-        for key in ("reason", "judgment"):
-            if not isinstance(setting.get(key), str) or not setting[key].strip():
-                found.append(f"setting {name}: `{key}` says " + ("why it is there" if key == "reason" else "which judgment call of which setup introduced it"))
-        if not isinstance(setting.get("seenAt"), list) or not setting["seenAt"] or not all(isinstance(r, str) and re.fullmatch(r"[0-9a-f]{40}", r) for r in setting["seenAt"]):
-            found.append(f"setting {name}: `seenAt` lists the revisions it was seen at, each a full commit id")
+        said(f"setting {name}", setting)
         sets = setting.get("set")
         if not isinstance(sets, dict) or not sets:
             found.append(f"setting {name}: `set` is what it sets")
@@ -112,10 +160,79 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
             elif not isinstance(value, SETS[key]):
                 found.append(f"setting {name}: `{key}` is not of the kind a step expects")
         when = setting.get("when")
-        if when is not None and not (isinstance(when, dict) and set(when) <= {"pathExists", "pathAbsent"}
+        if when is not None and not (isinstance(when, dict) and set(when) <= {"pathExists", "pathAbsent", "withoutPrepared"}
                                      and all(isinstance(v, list) and all(isinstance(p, str) for p in v) for v in when.values())):
-            found.append(f"setting {name}: `when` is {{\"pathExists\": [paths the tree must hold], \"pathAbsent\": [paths it must not]}}")
+            found.append(f"setting {name}: `when` is {{\"pathExists\": [paths the tree must hold], \"pathAbsent\": [paths it must not], "
+                         "\"withoutPrepared\": [prepared files the step was not given: the setting is their recorded alternative]}")
+        elif when and not set(when.get("withoutPrepared") or []) <= prepared_ids:
+            found.append(f"setting {name}: `withoutPrepared` names prepared files of this profile")
     return found
+
+
+def holds(profile: dict, sets: dict) -> list[str]:
+    """What of a case's own settings (`set`, in a profile's words) no setting of the profile holds: each key, with
+    the values of a list the profile lacks. A setting that readied a task is a fact about its repository, and the
+    next setup of the project starts from the profile, not from a case's record (47's Caffeine, Spring Boot and
+    Micronaut settings stayed in one case's request)."""
+    known: dict = {}
+    for setting in profile.get("settings") or []:
+        for key, value in (setting.get("set") or {}).items():
+            if isinstance(value, list):
+                known.setdefault(key, []).extend(json.dumps(v, sort_keys=True) for v in value)
+            elif isinstance(value, dict):
+                known.setdefault(key, {}).update({k: json.dumps(v, sort_keys=True) for k, v in value.items()})
+            else:
+                known[key] = json.dumps(value, sort_keys=True)
+    lacking = []
+    for key, value in (sets or {}).items():
+        if isinstance(value, list):
+            have = known.get(key) if isinstance(known.get(key), list) else []
+            rest = [v for v in value if json.dumps(v, sort_keys=True) not in have]
+            if rest:
+                lacking.append(f"{key}: {' '.join(v if isinstance(v, str) else json.dumps(v) for v in rest)}")
+        elif isinstance(value, dict):
+            have = known.get(key) if isinstance(known.get(key), dict) else {}
+            rest = {k: v for k, v in value.items() if have.get(k) != json.dumps(v, sort_keys=True)}
+            if rest:
+                lacking.append(f"{key}: {json.dumps(rest, sort_keys=True)}")
+        elif known.get(key) != json.dumps(value, sort_keys=True):
+            lacking.append(f"{key}: {value}")
+    return lacking
+
+
+def prepared_for(profile: dict, mirror: Path, revisions: dict, base: str, without: list[str]) -> tuple[list[dict], list[dict]]:
+    """A profile's prepared files for one case: a file a task of the build fetches by itself, outside dependency
+    resolution, where no door can answer it (Caffeine's `downloadCaffeine` opens Maven Central from the build's own
+    JVM: VF-097 item 15). Each is a tool of the request, a file pinned by its checksum and fetched by a resolution
+    from a source the machine allows, and a row of the spec that says where the step lays it or at which address
+    it answers. The address may state a `{version}` the pinned tree names, read here from the mirror at each pin."""
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    tools, rows = [], {}
+    for entry in profile.get("prepared") or []:
+        if entry["id"] in without:
+            continue
+        for side, commit in sorted(revisions.items()):
+            version = None
+            if entry.get("version"):
+                text = show(mirror, commit, prefix + entry["version"]["path"])
+                m = re.search(entry["version"]["pattern"], text or "", re.M)
+                if not m:
+                    continue        # this pin's tree does not state it: its build has no such task to answer
+                version = m.group(1)
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", version):
+                    raise Problem(f"the prepared file {entry['id']}: {entry['version']['path']} at {commit} states a version that is no part of an address: {version!r}")
+            fill = lambda text: text.replace("{version}", version or "")      # noqa: E731
+            opens, fetched = fill(entry["url"]), fill(entry.get("from") or entry["url"])
+            name = tool_id(f"prepared-{entry['id']}" + (f"-{version}" if version else ""))
+            where = f"downloads/prepared/{entry['id']}/{version or 'file'}/{opens.rsplit('/', 1)[-1] or 'file'}"
+            if name not in rows:
+                digest = (entry.get("sha256") or {}).get(version or "")
+                tools.append({"id": name, "kind": "file", "url": fetched, "as": where, **({"sha256": digest} if digest else {})})
+                rows[name] = {"id": entry["id"], "tool": name, "opens": opens, "from": fetched, "path": where, "sides": [],
+                              **({"version": version} if version else {}), **({"serve": True} if entry.get("serve") else {}),
+                              **({"at": [fill(p) for p in entry["at"]]} if entry.get("at") else {})}
+            rows[name]["sides"].append(side)
+    return tools, list(rows.values())
 
 
 # ------------------------------------------------------------------------------------------------- the mirror
@@ -257,8 +374,11 @@ def options_of(case: dict) -> dict | None:
     or `{"task": "landed-tests", ...}` with what only the case can say: `tests` (MODULE:CLASS, for a landing that
     changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
-    `aliases` ([{"offeredAs", "jdk", "judgment"}]), and `set` with `why`: settings of this case alone, in a profile's
-    words (a flag only this case's claims need)."""
+    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
+    closure, for a brief that names a runtime observation), `withoutPrepared` (the profile's prepared files this
+    case leaves out, taking their recorded alternative), and `set` with `why`: settings of this case alone, in a
+    profile's words (a flag only this case's claims need; one that readied the task belongs in the profile, and the
+    record says so until it is there)."""
     said = case.get("template")
     if said is None:
         return None
@@ -299,6 +419,12 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     held = machine_jdks()
     jdks = [jdk_for(feature, exact.get(feature), held) for feature in features]
     tools = [{"id": j["id"], "kind": "jdk", "path": j["path"]} if j["kind"] == "jdk" else dict(j) for j in jdks]
+    without = list(options.get("withoutPrepared") or [])
+    unknown = [name for name in without if name not in {p["id"] for p in profile.get("prepared") or []}]
+    if unknown:
+        raise Problem(f"case {case['case']}: `withoutPrepared` names no prepared file of {repository}'s profile: {', '.join(unknown)}")
+    files, prepared = prepared_for(profile, mirror, revisions, base, without)
+    tools += files
     spec = {"schema": "itl-case-task/v1", "case": case["case"], "repository": repository, "mirror": source["mirror"], "revisions": revisions, "tool": tool,
             "jdk": next(j["id"] for j in jdks if j["feature"] == run_on),
             "jdks": [{"id": j["id"], "feature": j["feature"], **({"version": j["version"]} if j.get("version") else {}),
@@ -307,8 +433,9 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                         + ([{"id": "this-case", "set": options["set"], "reason": options.get("why") or "the request says so for this case"}] if options.get("set") else []),
             **({"viewEnv": (request.get("operation") or {}).get("view", {}).get("env")} if (request.get("operation") or {}).get("view", {}).get("env") else {}),
             **({"aliases": aliases} if aliases else {}), **({"base": base} if base else {}),
-            **({"layout": {k: profile["layout"][k] for k in ("main", "test")}} if profile.get("layout") else {}),
-            **{k: options[k] for k in ("tests", "skipTests", "jarModules", "parentFailures") if options.get(k)}}
+            **({"layout": {k: profile["layout"][k] for k in ("main", "test", "names") if profile["layout"].get(k)}} if profile.get("layout") else {}),
+            **({"prepared": prepared} if prepared else {}), **({"withoutPrepared": without} if without else {}),
+            **{k: options[k] for k in ("tests", "skipTests", "jarModules", "parentFailures", "runtime") if options.get(k)}}
     if tool == "maven":
         maven = maven_tree()
         if maven is None:
@@ -340,7 +467,8 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"]}}
         consumer.append(row)
     heavy = tool == "gradle"
-    resources = profile.get("resources") or ({"cpus": 4, "memory": "6G", "duration": "60m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "30m"})
+    stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
+    resources = stated or ({"cpus": 4, "memory": "6G", "duration": "60m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "30m"})
     outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")]
     # An inventory of the archives a side built: its receipt then records each archive at both levels, so that the
     # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py).
@@ -355,6 +483,12 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                           "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
                           "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
                           **({"gradleHome": "the step's own, kept between a resolution's rounds"} if heavy else {}),
+                          **({"prepared": [{k: p[k] for k in ("id", "opens", "from", "sides") if k in p} | {"how": " and ".join(
+                              ([f"answered on loopback at the address the build opens"] if p.get("serve") else []) + ([f"laid at {', '.join(p['at'])}"] if p.get("at") else []))}
+                              for p in prepared]} if prepared else {}),
+                          **({"withoutPrepared": without} if without else {}),
+                          **({"runtime": "the runtime closure of " + ("each changed module" if options["runtime"] is True else ", ".join(options["runtime"]))
+                              + " is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest"} if options.get("runtime") else {}),
                           "profile": {"repository": repository, "settings": [s["id"] for s in spec["settings"]]},
                           **({"aliases": aliases} if aliases else {})},
             "consumer": {"stopOnFailure": False, "steps": consumer, "outputs": [f"{out}/{o}" for o in outputs] + [f"{out}/tests-transplant.json"]}}

@@ -28,6 +28,7 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools |
 | [`setup.py`](setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
 | [`template.py`](template.py), [`case_task.py`](case_task.py), [`profiles/`](profiles/README.md) | the task template of a merged pull request's two pins: what `setup.py expand` writes for a case from the mirror, the repository's build profile and this machine's JDKs, and the step that checks a pin out, builds it and runs the landed test classes, deciding the parent side, the agent preload and the profile's settings itself; the ladder for a SNAPSHOT parent that has gone. [`test_template.py`](test_template.py), [`test_case_task.py`](test_case_task.py) |
+| [`classpath.py`](classpath.py) | a caller's runtime class path taken from a readiness receipt's resolved runtime scope, with every jar beside that scope a declared exception, and each entry laid and held to the receipt; [`test_classpath.py`](test_classpath.py) |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
 | [`test_audit.py`](test_audit.py) | tests both, on a made-up corpus with one fault at a time and on the corpus of the pinned revision |
@@ -608,7 +609,72 @@ ready and what may be relied on:
   with one changed class altered it must not be bound, by that class alone. A step whose control does not hold
   fails;
 - **a Gradle build with `--continue`,** so that a task that fails does not stop the others and a round of a
-  resolution asks its door for everything the build can reach, not for the first thing it lacks.
+  resolution asks its door for everything the build can reach, not for the first thing it lacks;
+- **a prepared file,** for a task of the build that fetches a file by itself, outside dependency resolution, where
+  no door can answer it (`prepared`). Caffeine's `downloadCaffeine` opens Maven Central with
+  `URI.toURL().openStream()` from the build's own JVM; behind a door it failed with an unknown host, in the fetch
+  run and offline alike, and the setup that met it left the task out by hand (VF-097 item 15). A profile now
+  states the file: the address the task opens, where the file is fetched from when that is another address of
+  it, and where the pinned tree states the version in the address. `expand` makes it a tool of the request, a
+  file the pin job pins by its publisher's checksum (a sha256 beside it, or a sha1 beside it that the bytes the
+  pin job fetches must meet) and a resolution fetches into the view. The step then lays it at the paths the
+  profile states (`at`), or answers for it on loopback (`serve`): it serves the view's file from a port of its own
+  and gives every JVM the `java` launcher starts an agent, through `JDK_JAVA_OPTIONS`, whose https handler opens
+  the loopback address where the task opens the one it was written with, and hands every other address to the
+  JDK's own handler. The task runs as the build has it, on bytes held to their digest, and `decisions.prepared`
+  says how often the build asked. Leaving the task out stays possible as the recorded alternative: a setting of
+  the profile with `"when": {"withoutPrepared": [ID]}` applies only to a case that says `"withoutPrepared": [ID]`
+  in its template options, and the record then says what was not done;
+- **the runtime closure,** for a case whose brief names a runtime observation (`"runtime": true` in the case's
+  template options, or the modules). The step asks the build for each kept module's resolved runtime class path
+  (Maven's `dependency:build-classpath` with `includeScope=runtime`; for Gradle a task of the step's own over
+  `runtimeClasspath`, which the sibling modules' jars are built for), keeps the sibling modules' jars at the same
+  pin beside the module's own, and records the scope in `artifacts-STEP.json` (`runtime`): the module's own jar,
+  each sibling by its project, each dependency by its coordinates with the digest of the bytes the build read.
+  The receipt repeats it (`offline.outputs[].runtime`). A case that asks for a closure the build did not give is
+  not ready;
+- **a Gradle project's name,** where the build does not name its projects as their folders (`gradleProject` in a
+  profile's setting: Micronaut Core's standardized names make the project of the folder `X` `:micronaut-X`), and
+  **test classes that are not Java files** named as Surefire takes them (a profile's `layout`, with `names`: a
+  Spock specification under `src/test/groovy`);
+- **the spec the operation describes.** A resolution and a job on a bundle name their operation to their steps
+  (`ITL_READINESS_KEY`), and the step holds the spec it reads to the digest that operation states. A resolution
+  that would run another spec under the operation's name stops; a job on a bundle that exists goes on and its
+  record says so (`specNotTheOperations`). (Micronaut Core #14581's first resolution ran a spec of folder names
+  under the key of one of project names.)
+
+**A caller's class path comes from the receipt.** A run that observes a caller on a JVM does not list its jars
+by hand. Six observations of Tika #3543 threw `NoClassDefFoundError` over such a list, which left out a
+dependency of the MIME registry reader that the sealed bundle held; Caffeine #2010's kept the changed JCache jar
+without its sibling core jar, and setup was asked again mid-run (2026-12-02, 2026-12-03). For a task that kept
+its runtime closure:
+
+```sh
+python3 jobs/classpath.py write RECEIPT --module MODULE [--side fix] [--out FILE]      # the class path document
+python3 jobs/classpath.py lay FILE --jars DIR --m2 "$ITL_READINESS_M2" --to DIR        # in a job: each entry laid, held to the receipt
+```
+
+`write` gives, for each side, the module's own jar, its siblings and its dependencies in the build's order, each
+with its digest and, for a dependency, its place in the bundle. What is not the receipt's scope is an exception,
+declared with its reason and recorded with the document, never slipped in: `--without WHAT --why TEXT`,
+`--replace WHAT=BUNDLE-PATH --why TEXT` (a released jar in a sibling's place is another runtime configuration,
+and says so), `--extra BUNDLE-PATH --why TEXT`. An exception is a file of the receipt's bundle; a jar from
+elsewhere cannot be named. `lay` copies each entry under its name and holds it to the document: a dependency by
+its bytes, a jar the job built again by its bytes or by its entries. The Proof Workflow's worker reads the same
+thing: a deployment of a caller's `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (with
+`without`, `replace` or `extra`, each a list with its reason) in place of the two lists of jars, and a route
+that names a `module` needs no `runtime.json` for its class path at all
+([`project_worker.py`](../llm-dlc/tools/project_worker.py), `scoped`). A receipt whose task kept no closure says
+what to ask for.
+
+**A setting that made a task ready goes into the profile, in the commit of the record that shows it.** A
+case may carry a setting of its own (`set` with `why`), and that is where a setup first tries one. Once it has
+made the task ready it is a fact about the repository: `setup.py record` flags every case-level setting that no
+profile holds, and a resolution that was given more memory than its task states, in the record (`unprofiled`, and
+on the page under *Not yet in a build profile*) and on its own output, until the profile holds it. A profile
+carries what a task needs to run as well as how to build it: `resources` with a `memoryLimit` of its own says why
+and where it was seen, like a setting (Micronaut Core's test run needed a 16 GiB cap after it was killed at the
+9 GiB the default estimate gives).
 
 **A SNAPSHOT parent that has gone.** A template case whose task was withheld at `fetch` as `absent` for a
 `-SNAPSHOT` (Jackson 3.1's build parent, which its snapshot repository had expired) has a ladder, and `setup.py

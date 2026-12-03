@@ -6,5 +6,46 @@
   "toolchains": [
     11
   ],
-  "settings": []
+  "settings": [
+    {
+      "id": "error-prone-off-without-its-download",
+      "set": {
+        "gradleFlags": [
+          "-Plint=false",
+          "-x",
+          "downloadCaffeine"
+        ]
+      },
+      "when": {
+        "withoutPrepared": [
+          "caffeine-release-for-error-prone"
+        ]
+      },
+      "reason": "The alternative to answering downloadCaffeine: the project's own switch lint=false (ProjectExtensions.kt, isLintEnabled) turns Error Prone off, the one user of the downloaded jar, and -x leaves the download out. Error Prone checks code and writes nothing into the classes, so the classes built and the tests run are the same; no Error Prone or NullAway result may be cited from such a build. Applied only to a case that says it goes without the prepared file.",
+      "seenAt": [
+        "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J14, J18 (Caffeine #2010 ready so, receipt 24eb54c71d47)"
+    }
+  ],
+  "prepared": [
+    {
+      "id": "caffeine-release-for-error-prone",
+      "url": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/{version}/caffeine-{version}.jar",
+      "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/{version}/caffeine-{version}.jar",
+      "version": {
+        "path": "gradle/libs.versions.toml",
+        "pattern": "^caffeine = \"([^\"]+)\""
+      },
+      "serve": true,
+      "reason": "gradle/plugins/src/main/kotlin/quality/errorprone.caffeine.gradle.kts registers downloadCaffeine in every module: it opens the released Caffeine jar at repo1.maven.org with a URL of its own (URI.toURL().openStream()), outside Gradle's resolution, and puts it on Error Prone's processor path. No door sees that request, so behind one the task fails with UnknownHostException and nothing compiles. The jar is fetched here from Maven Central's allowed address (the same file), pinned by its checksum, and answered on loopback at the address the task opens, so the task and Error Prone run as the build has them.",
+      "seenAt": [
+        "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+        "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J14 (which left the task out); VF-097 item 15 (the replay of Caffeine #1982, readiness d30bd2ea0545)"
+    }
+  ]
 }

@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""The proof worker takes a caller's class path from its task's readiness receipt (project_worker.scoped).
+
+In process, on a made-up receipt: a deployment that names a module in place of a list of jars is written out from
+the receipt's resolved runtime scope, two configurations of one caller differ by a declared exception, and a list
+written by hand is left as it is.
+
+    python3 llm-dlc/tools/test_project_classpath.py
+"""
+import hashlib
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "jobs"))
+import archives  # noqa: E402
+import project_worker  # noqa: E402
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+class ACallersRuntime(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="project-classpath-test-"))
+        self.addCleanup(shutil.rmtree, self.root, True)
+        members = {"jcache.jar": {"j/CacheProxy.class": "1" * 64}, "caffeine.jar": {"c/Caffeine.class": "2" * 64}}
+        # What the resolution built, as its receipt records it, and what the task's own job built of the same pins:
+        # the sibling's jar has other bytes there and the same entries.
+        proved = [{"name": name, "sha256": sha(name.encode()), "entries": archives.entries_of(listed)} for name, listed in sorted(members.items())]
+        self.jars = {side: [{"name": "jcache.jar", "sha256": sha(b"jcache.jar"), "members": members["jcache.jar"]},
+                            {"name": "caffeine.jar", "sha256": sha(b"built again"), "members": members["caffeine.jar"]}] for side in ("fix", "parent")}
+        scope = {"own": ["jcache.jar"], "entries": [{"kind": "project", "project": ":caffeine", "jar": "caffeine.jar", "sha256": sha(b"caffeine.jar")},
+                                                    {"kind": "module", "coordinates": "javax.cache:cache-api:1.1.1", "file": "cache-api-1.1.1.jar", "sha256": sha(b"the API")}]}
+        bundle = {"m2/javax/cache/cache-api/1.1.1/cache-api-1.1.1.jar": b"the API", "m2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar": b"the released core"}
+        receipt = {"key": "9bd7" * 16, "state": "ready", "bundle": {"digest": "b" * 64, "files": [{"path": p, "sha256": sha(d), "bytes": len(d)} for p, d in bundle.items()]},
+                   "offline": {"outputs": [{"path": f"artifacts-{side}.json", "runtime": {"jcache": scope}, "archives": proved} for side in ("fix", "parent")]}}
+        path = self.root / "verification/readiness/receipts" / f"{receipt['key']}.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(receipt))
+        self.task = {"receipt": f"verification/readiness/receipts/{receipt['key']}.json", "receiptKey": receipt["key"]}
+        root = unittest.mock.patch.object(project_worker, "ROOT", self.root)
+        root.start()
+        self.addCleanup(root.stop)
+
+    def test_a_deployment_that_names_a_module_gets_its_class_path_from_the_tasks_receipt(self):
+        """Caffeine #2010's two runtime configurations were two hand-written lists, and the second needed setup asked
+        again mid-run for the sibling core jar: here both come from one receipt, and the one that is not the build's
+        own scope says so with its reason."""
+        released = "m2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar"
+        runtime = {"cache": "prepared", "jdk": "jdk-25", "jdkReleaseSha256": "r" * 64, "sha256": {}, "deployments": {
+            "pins": {"classpath": {"receipt": {"module": "jcache"}}, "providers": {"j.CacheProxy": 0, "c.Caffeine": 1}},
+            "released-core": {"classpath": {"receipt": {"module": "jcache", "replace": [[":caffeine", released, "the adapter as published, over the released core"]]}},
+                              "providers": {"j.CacheProxy": 0}}}}
+        result = {}
+        written = project_worker.scoped(runtime, self.task, self.jars, result)
+        self.assertEqual(written["deployments"]["pins"], {"classpath": {side: [f"{side}/jcache.jar", f"{side}/caffeine.jar", "dependencies/cache-api-1.1.1.jar"] for side in ("fix", "parent")},
+                                                          "providers": {"j.CacheProxy": 0, "c.Caffeine": 1}})
+        self.assertEqual(written["deployments"]["released-core"]["classpath"]["fix"], ["fix/jcache.jar", "dependencies/caffeine-3.2.4.jar", "dependencies/cache-api-1.1.1.jar"])
+        # A dependency is named by the digest the receipt records; a jar the task built by the task's own inventory, as before.
+        self.assertEqual(written["sha256"], {"dependencies/cache-api-1.1.1.jar": sha(b"the API"), "dependencies/caffeine-3.2.4.jar": sha(b"the released core")})
+        self.assertEqual(result["classpathFrom"], {"pins": {"receipt": "9bd7" * 16, "module": "jcache", "exceptions": []},
+                                                   "released-core": {"receipt": "9bd7" * 16, "module": "jcache", "exceptions": [
+                                                       {"how": "replace", "what": ":caffeine", "by": released, "sha256": sha(b"the released core"), "why": "the adapter as published, over the released core"}]}})
+        self.assertIn("receipt", runtime["deployments"]["pins"]["classpath"])      # what was registered is not changed in place
+
+    def test_a_list_written_by_hand_is_left_as_it_is_and_a_scope_the_task_cannot_meet_is_refused(self):
+        by_hand = {"sha256": {"fix/jcache.jar": "x"}, "deployments": {"pins": {"classpath": {"fix": ["fix/jcache.jar"], "parent": ["parent/jcache.jar"]}, "providers": {}}}}
+        self.assertIs(project_worker.scoped(by_hand, self.task, self.jars), by_hand)
+        self.assertIsNone(project_worker.scoped(None, self.task, self.jars))
+        asked = {"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache"}}, "providers": {}}}}
+        without_sibling = {side: rows[:1] for side, rows in self.jars.items()}
+        with self.assertRaisesRegex(project_worker.Problem, "the task's inventory of the fix does not hold fix/caffeine.jar as its receipt records it"):
+            project_worker.scoped(asked, self.task, without_sibling)
+        another = {side: [rows[0], {**rows[1], "members": {"c/Caffeine.class": "9" * 64}}] for side, rows in self.jars.items()}
+        with self.assertRaisesRegex(project_worker.Problem, "does not hold fix/caffeine.jar as its receipt records it"):
+            project_worker.scoped(asked, self.task, another)
+        with self.assertRaisesRegex(project_worker.Problem, "records no runtime scope of core at the fix"):
+            project_worker.scoped({"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "core"}}}}}, self.task, self.jars)
+        with self.assertRaisesRegex(project_worker.Problem, "an exception says why"):
+            project_worker.scoped({"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache", "without": [[":caffeine", ""]]}}}}}, self.task, self.jars)
+
+
+if __name__ == "__main__":
+    unittest.main()
