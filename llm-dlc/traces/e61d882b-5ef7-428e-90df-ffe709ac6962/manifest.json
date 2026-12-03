@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T14:01:26.136Z",
-  "duration_seconds": 1387423,
+  "ended": "2026-12-03T14:25:29.606Z",
+  "duration_seconds": 1388866,
   "stats": {
     "turns": 476,
-    "api_calls": 5158,
-    "tool_calls": 4513,
+    "api_calls": 5161,
+    "tool_calls": 4515,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111813,
-      "output_tokens": 3212580,
-      "cache_read_input_tokens": 1787948424,
-      "cache_creation_input_tokens": 9982642
+      "input_tokens": 111821,
+      "output_tokens": 3213559,
+      "cache_read_input_tokens": 1789641087,
+      "cache_creation_input_tokens": 9984993
     }
   },
   "tools": {
-    "Bash": 4020,
+    "Bash": 4022,
     "SendMessage": 173,
     "Edit": 93,
     "Read": 70,
@@ -362,24 +362,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T14:01:26.136Z",
+      "ended": "2026-12-03T14:25:29.606Z",
       "turns": 24,
-      "api_calls": 374,
+      "api_calls": 377,
       "usage": {
-        "input_tokens": 910,
-        "output_tokens": 255671,
-        "cache_read_input_tokens": 120695366,
-        "cache_creation_input_tokens": 533853
+        "input_tokens": 918,
+        "output_tokens": 256650,
+        "cache_read_input_tokens": 122388029,
+        "cache_creation_input_tokens": 536204
       },
-      "peak_context_tokens": 563322
+      "peak_context_tokens": 565673
     }
   ],
   "log": {
-    "sha256": "2a0ded2f452d77123d5442fb1fed0172e45e4110bd67eaaf4e545a45e84b2d7e",
-    "bytes": 87631586,
-    "lines": 42929,
-    "gzip_bytes": 14561645,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2a0ded2f452d77123d5442fb1fed0172e45e4110bd67eaaf4e545a45e84b2d7e.jsonl.gz"
+    "sha256": "e5d10c75cb0d71265098be8f9ac8061a5568f0f6bc9fad1f56e3489f8010b418",
+    "bytes": 87659892,
+    "lines": 42952,
+    "gzip_bytes": 14564495,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e5d10c75cb0d71265098be8f9ac8061a5568f0f6bc9fad1f56e3489f8010b418.jsonl.gz"
   },
   "subagents": [
     {
@@ -23148,6 +23148,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-125200-verification-intake-micronaut-core-14581-377dee78: passed: 1 passed step(s) in 9m46s, peak 10.0 GiB (estimated 25m00s, 12.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
       "log_sha256": "520de6159a6684c821af2e17921e63f7b4c64510ee4bf13903b9a47cb5773fae"
+    },
+    {
+      "change_id": "lzknulsywnzzsqqyukyknpkuxklypwwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-125200-verification-intake-commons-codec-455-c6ceb732: passed: 1 passed step(s) in 47.5s, peak 747.5 MiB (estimated 4m00s, 4.0 GiB); 30 output file(s) changed Applied 30 output(s). Collected by the watcher of the verification-intake-fast-follow-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "e5d10c75cb0d71265098be8f9ac8061a5568f0f6bc9fad1f56e3489f8010b418"
+    },
+    {
+      "change_id": "lxtmtloukroysxqprqwknzpnsmunrxup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on verification-intake-fast-follow-10",
+      "body": "The watcher's verdicts on the single-agent run verification-intake-fast-follow-10 (llm-dlc/decisions/single-verification-intake-fast-follow-10.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "e5d10c75cb0d71265098be8f9ac8061a5568f0f6bc9fad1f56e3489f8010b418"
     }
   ],
   "logs": {
@@ -23648,12 +23664,6 @@
       "lines": 3353,
       "gzip_bytes": 1654229,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/2a0af9ae7d54f52acd588c05f38d30539cd486dc2b9d02e36dbd14745d900064.jsonl.gz"
-    },
-    "2a0ded2f452d77123d5442fb1fed0172e45e4110bd67eaaf4e545a45e84b2d7e": {
-      "bytes": 87631586,
-      "lines": 42929,
-      "gzip_bytes": 14561645,
-      "url": null
     },
     "2a36bd799f2bcd088ae87d4eefebb07ee81df49975ff32c9dd24a773671351e5": {
       "bytes": 32523870,
@@ -26322,6 +26332,12 @@
       "lines": 7283,
       "gzip_bytes": 3687944,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e54363ad2a75d03170605edd2a7971417e1d05355b4b1440da71135e3be78d32.jsonl.gz"
+    },
+    "e5d10c75cb0d71265098be8f9ac8061a5568f0f6bc9fad1f56e3489f8010b418": {
+      "bytes": 87659892,
+      "lines": 42952,
+      "gzip_bytes": 14564495,
+      "url": null
     },
     "e60dad397d532c002dd2f60d737c4a426b161914a879a433f2674299b4d9232a": {
       "bytes": 81186749,
