@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093000-verification-intake-pin-701ed4c2",
+  "title": "Pin the inputs of the setup verification-intake-fast-follow-10",
+  "description": "The pin job of the setup request verification/setups/verification-intake-fast-follow-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "verification-intake-fast-follow-10"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-pin",
+    "row": "pin",
+    "work": "701ed4c231bfd407dd5266dbafde05d9709eaeb97b55f4cdafdc0862e1dd822a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T09:30:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/verification-intake-fast-follow-10/request.json --run --out verification/setups/verification-intake-fast-follow-10/pins.json --inputs 6d3cc39ac5fdd6d87aa935f66fa084cf5732ef25c729d087953436e9a121d6ab"
+    }
+  ],
+  "outputs": [
+    "verification/setups/verification-intake-fast-follow-10/pins.json"
+  ],
+  "supersedes": "20261203-093000-verification-intake-pin-65f803e5"
+}

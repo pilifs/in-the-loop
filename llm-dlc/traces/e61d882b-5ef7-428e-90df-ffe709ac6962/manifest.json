@@ -22659,6 +22659,22 @@
       "summary": "Record the watcher's second stop of the fast-follow-10 setup to collect its second pin",
       "body": "D002: the second pin job (Codec from its full mirror, the five waiting cases expanded) had finished when the cycle ended; the watcher stopped the run so the result could be collected on this line and landed into the workspace before the next leg. The pin passed.",
       "log_sha256": "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f"
+    },
+    {
+      "change_id": "rysmuyponwrzskpslwvuqxrxztvvpkuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the fast-follow ten again: Codec from its full mirror, the five waiting cases expanded (verification pending)",
+      "body": "The first pin job (20261203-093000-verification-intake-pin-65f803e5) blocked: this machine's commons-codec.git mirror is a partial clone that lacks 144 objects of both Codec pins. The request now names commons-codec-full.git, a full mirror of the same upstream that holds both commits with nothing missing (J7). The lock composed from that job (blocked) is committed as setup.py lock wrote it.\n\nThe other five cases were expanded once their pins were in the mirrors. Spring Boot #52368 keeps the jars of the four modules whose configuration metadata moved, and the metadata consumer library, at builds (J8). Micronaut Core #14581 runs the landing's two Spock specifications at tests-run, which the template's Java-only test pattern would miss, and keeps the processor path's jars (J9). JUnit #6322 keeps the launcher and platform jars (J10). JUnit #6307 is pinned with no build task, since the brief wants its scope settled without an engine build (J11). Netty #17610 runs HashedWheelTimerTest at tests-run on the template's defaults.\n\nNew pin job: 20261203-093000-verification-intake-pin-701ed4c2 (batch verification-intake-fast-follow-10-pin), superseding 65f803e5. Checked with setup.py check and expand; nothing fetched or built inline.",
+      "log_sha256": "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f"
+    },
+    {
+      "change_id": "lkntsxkqqrpywonwktvvrzylvyoynzyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
+      "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f"
     }
   ],
   "logs": {

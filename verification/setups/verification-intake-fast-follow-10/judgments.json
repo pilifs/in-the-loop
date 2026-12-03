@@ -39,5 +39,45 @@
     "what": "resolveFrom: this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, repo.spring.io and central.sonatype.com's repositories, all on the machine's list",
     "why": "The same order the earlier Spring Boot, JUnit, Caffeine and Log4j setups resolved from; Spring Boot's build reads repo.spring.io, and Micronaut's snapshots, if any, are on central.sonatype.com",
     "at": "2026-12-03T09:13:51+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Commons Codec is pinned from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git",
+    "why": "The first pin job (20261203-093000-verification-intake-pin-65f803e5) blocked both Codec revisions: commons-codec.git is a partial clone that lacks 144 objects of their trees. commons-codec-full.git, which the java-pr-fast-follow setup used, holds both commits with no object missing (git rev-list --missing=print, read on this machine). Same upstream (github.com/apache/commons-codec), so no stand-in.",
+    "case": "commons-codec-455",
+    "rely": "may",
+    "at": "2026-12-03T09:23:43+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Spring Boot keeps the packaged jars of module/spring-boot-mongodb, module/spring-boot-data-mongodb, module/spring-boot-hazelcast, module/spring-boot-r2dbc and configuration-metadata/spring-boot-configuration-metadata, at the level builds",
+    "why": "The landing changes only additional-spring-configuration-metadata.json in four modules, so the template would keep no jar; the brief asks for META-INF/spring-configuration-metadata.json as packaged (the processor merges the additional file at build time), read by a metadata consumer, with and without spring-boot-data-mongodb, and the Hazelcast and R2DBC entries in their own artifacts. The consumer library is kept at the same pin. The landing changed no test, and the brief needs no test run (no MongoDB server), so builds is the level its claims need.",
+    "case": "spring-boot-52368",
+    "rely": "may",
+    "at": "2026-12-03T09:23:43+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Micronaut Core runs the landing's two Spock specifications ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec (inject-java) at tests-run, and keeps the jars of inject-java, core-processor, inject, aop, core and core-reactive",
+    "why": "The landed regression is in Groovy specs, which the template's test pattern (Java files only) does not see, so it would have been builds alone; the user asked for tests-run where a regression must be seen to run. Both specs exist at the parent too, so the parent runs its own copies. The brief compiles fixtures with each pinned processor, whose path is inject-java (the javac processor) over core-processor (the changed class) and their project dependencies, so those jars are kept on both sides.",
+    "case": "micronaut-core-14581",
+    "rely": "may",
+    "at": "2026-12-03T09:23:43+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "JUnit #6322 keeps the jars of junit-jupiter-api, junit-jupiter-engine, junit-platform-commons, junit-platform-engine and junit-platform-launcher",
+    "why": "The brief runs a real Jupiter test-template provider under a launcher listener on both pins; the template would keep only the two changed modules, and the launcher and platform engine at the same pin are what a launcher consumer loads. The fix-side jars are also #6307's parent-side engine (the same commit, 17486fc9e4).",
+    "case": "junit-framework-6322",
+    "rely": "may",
+    "at": "2026-12-03T09:23:43+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "JUnit #6307 is pinned on both sides with no build task",
+    "why": "It changes only documentation pages and Java/Kotlin examples in documentation/src/test, and the brief says its scope assessment should finish without an engine build: the pinned sources are what that needs. Its parent is #6322's fix, whose engine jars #6322's task keeps. The optional example audit is not a template task: :documentation:test includes only the vintage engine and the timeout tag, and the Jupiter *Demo classes run under :documentation:consoleLauncherTest, so a domain agent who takes the audit asks for that task mid-proof (setup.py add).",
+    "case": "junit-framework-6307",
+    "rely": "may",
+    "at": "2026-12-03T09:23:43+00:00"
   }
 ]
