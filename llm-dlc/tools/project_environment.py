@@ -66,11 +66,16 @@ def admission(root, pair, plan, handoff):
             prepared.update(qualify(root, pair, {"environments":{role:requirement}}, handoff))
         except project_pr.Problem as exc:
             stops[role] = str(exc)
+    native = plan.get("route", {}).get("formalAttempt")
+    if native and (native.get("claim") not in {q["id"] for q in plan["claims"]} or "checker" not in environments):
+        raise project_pr.Problem("bind the strict attempt to a registered question and checker environment")
     allowed, blocked = [], {}
     for q in plan["claims"]:
         roles = q.get("requiresRoles", list(environments))
         if not isinstance(roles,list) or any(r not in environments for r in roles):
             raise project_pr.Problem(f"{q['id']}: register each required role before admission")
+        if native and q["id"] == native["claim"] and "checker" not in roles:
+            roles = [*roles, "checker"]
         why = next((stops[r] for r in roles if r in stops),None)
         if why:
             blocked[q["id"]] = why
@@ -81,6 +86,28 @@ def admission(root, pair, plan, handoff):
             blocked[q["id"]] = "independent control is blocked: " + blocked[q["control"]]
             allowed.remove(q["id"])
     return {"eligible":allowed,"blocked":blocked,"prepared":prepared,"roleStops":stops}
+
+
+def execution_admission(root, pair, plan, handoff, execution):
+    """Reopen the gate for every routed attempt, including numbered targets without a JVM observations file."""
+    gate = admission(root, pair, plan, handoff)
+    recorded = execution.get("roleAdmission")
+    # Early routed workers did not write the gate when running the entire registration.
+    if (recorded is not None or gate["blocked"]) and recorded != gate:
+        raise project_pr.Problem("the admitted questions differ from their registered environment requirements")
+    withheld = {(ident, side) for ident in gate["blocked"] for side in ("parent", "fix")}
+    for row in execution["rows"]:
+        ident, side = row["claim"], row["side"]
+        if side not in ("parent", "fix") or (ident not in gate["eligible"] and ident not in gate["blocked"]):
+            raise project_pr.Problem("the execution contains an unregistered question or revision side")
+        if ident in gate["blocked"]:
+            if (row["kind"] != "open" or row.get("receipt") or (ident, side) not in withheld
+                    or row.get("blocker") != gate["blocked"][ident]):
+                raise project_pr.Problem("an environment-blocked question must keep its admission reason on each side")
+            withheld.remove((ident, side))
+    if withheld:
+        raise project_pr.Problem("the execution omits an environment-blocked question or revision side")
+    return gate
 
 
 def runtime_setup(root, pair, primary, requirement):

@@ -79,6 +79,10 @@ JDK tree digest and a map of original artifact names to SHA-256 per side. The do
 check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
 observation environment.
 
+For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
+The strict claim always requires its checker role. When only the JVM questions are eligible, the manifest requests
+a test job with Java and javac. The review links both withheld sides to the recorded admission decision.
+
 Reconstruct the counts for a recorded submission with
 `python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/BATCH/EDITION.json`.
 Each position retains its assessment, and repeated positions share their qualified claim evidence.

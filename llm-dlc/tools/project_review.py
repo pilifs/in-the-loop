@@ -124,6 +124,17 @@ def current_public_caller(root, asset, observations, revision, selected=None):
     return current
 
 
+def admitted_public_questions(original, gate, selected, observations):
+    raw = selected.read_bytes()
+    questions = [q for q in original["questions"] if q["id"] in gate["eligible"]]
+    if digest(raw) != observations["comparisonSha256"] or json.loads(raw) != {**original, "questions": questions}:
+        raise Problem("the subset measured is not the exact admitted set of original questions")
+    ids = {q["id"] for q in questions}
+    if any(row["id"] not in ids for d in observations["deployments"].values() for row in d["observations"]):
+        raise Problem("the JVM measured a history outside the admitted public comparison")
+    return {**original, "questions": questions}
+
+
 def paired_claims(root, path, directory, plan, raw, observations, registration=None):
     """Check a collected application change plan against this caller's independent original-JVM evidence."""
     from targets import change_plan
@@ -214,9 +225,16 @@ def earlier_stops(root, directory, path, raw, revision):
     observations = load(within(path.parent.parent, raw["observations"]))
     if digest((path.parent.parent / "runtime.json").read_bytes()) != observations["runtimeSha256"]:
         raise Problem("the earlier JVM observations identify another runtime")
-    if comparison is None or digest(comparison) != observations["comparisonSha256"]:
+    if comparison is None:
         raise Problem("the earlier public registration does not match its job source")
-    conclusions = paired_claims(root, path, directory, plan, raw, observations, json.loads(comparison))
+    gate = raw.get("roleAdmission") or {}
+    if gate.get("blocked"):
+        registration = admitted_public_questions(json.loads(comparison), gate, path.parent.parent / "selected-comparison.json", observations)
+    elif digest(comparison) == observations["comparisonSha256"]:
+        registration = json.loads(comparison)
+    else:
+        raise Problem("the earlier public registration does not match its job source")
+    conclusions = paired_claims(root, path, directory, plan, raw, observations, registration)
     return {key: result for key, result in conclusions.items() if result["status"] == "open"}
 
 
@@ -319,24 +337,23 @@ def collect(root, pair, view):
         if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
             attempt.setdefault("blocker", next(iter(receipt.get("attention", [])), "the job did not fulfill its outputs"))
             continue
+        blocked = {}
+        selected = None
+        if routing:
+            from project_environment import execution_admission
+            gate = execution_admission(root, pair, plan, handoff, raw)
+            blocked = gate["blocked"]
         observations = load(out / "observations.json") if raw.get("observations") else {}
         if observations:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
+            registration = None
             if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
                 raise Problem("finite JVM observations do not bind the executed runtime")
-            selected = None
-            if gate := raw.get("roleAdmission"):
-                from project_environment import admission
-                if gate != admission(root,pair,plan,handoff):
-                    raise Problem("the admitted questions differ from their registered environment requirements")
-                if gate["blocked"]:
-                    selected = out/"selected-comparison.json"
-                    original = load(asset/"comparison.json")
-                    if load(selected) != {**original,"questions":[q for q in original["questions"] if q["id"] in gate["eligible"]]}:
-                        raise Problem("the subset measured is not the exact admitted set of original questions")
-                    if any(row["kind"] != "open" and row["claim"] not in gate["eligible"] for row in raw["rows"]):
-                        raise Problem("an environment-blocked question cannot contribute evidence")
+            if blocked:
+                selected = out / "selected-comparison.json"
+                original = load(asset / "comparison.json")
+                registration = admitted_public_questions(original, gate, selected, observations)
             if not current_public_caller(root, asset, observations, receipt["sourceCommit"], selected):
                 attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
                 attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
@@ -369,7 +386,7 @@ def collect(root, pair, view):
                     f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}" for c in changes
                 ]
             if change_path.is_file():
-                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations)
+                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations, registration)
                 attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
                 for ident, answer in next_pairs.items():
                     previous = paired.get(ident)
@@ -381,7 +398,9 @@ def collect(root, pair, view):
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
-            if row["kind"] == "finite" and row["side"] in ops:
+            if row["claim"] in blocked:
+                answer = {**row, "conclusion": "withheld at admission", "admissionReceipt": attempt["evidence"]}
+            elif row["kind"] == "finite" and row["side"] in ops:
                 stop = ops[row["side"]]
                 answer = {"claim":row["claim"],"side":row["side"],"kind":"open","conclusion":"operational failure",
                           "blocker":stop["exception"],"receipt":stop["evidence"]}
@@ -474,6 +493,14 @@ def render(review):
                   "| Subject | Registered method |", "|---|---|"]
         lines += [f"| {r['subject']} | {r['method']} |" for r in review["routing"]["rows"]]
         lines += ["", "[Pinned source and consumers](routing.json)", ""]
+        blocked = review.get("environmentAdmission", {}).get("blocked", {})
+        if blocked:
+            lines += ["**Withheld at admission**", ""]
+            for claim in review["claims"]:
+                if claim["id"] in blocked:
+                    path = next((s["admissionReceipt"] for s in claim["sides"].values() if s.get("admissionReceipt")), "handoff.json")
+                    lines.append(f"- `{claim['id']}` · {blocked[claim['id']]}. [Admission decision]({path})")
+            lines.append("")
     if review.get("questions"):
         lines += ["## Maintainer input", ""]
         for question in review["questions"]:
@@ -536,6 +563,8 @@ def render(review):
                     message += f" The strict checker remains open at `{row['checkerBlocker']}`."
             if row.get("receipt"):
                 message += f" [Evidence]({row['receipt']})"
+            if row.get("admissionReceipt"):
+                message += f" [Admission decision]({row['admissionReceipt']})"
             if row.get("correspondence"):
                 message += f" [Adapter correspondence]({row['correspondence']})"
             lines.append(message)

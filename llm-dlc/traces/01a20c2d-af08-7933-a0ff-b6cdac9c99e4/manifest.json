@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-02T23:45:25.127Z",
-  "duration_seconds": 754474,
+  "ended": "2026-12-03T00:24:05.912Z",
+  "duration_seconds": 756795,
   "stats": {
-    "turns": 64,
-    "api_calls": 10581,
-    "tool_calls": 25457,
-    "tool_errors": 528,
-    "compactions": 44,
+    "turns": 65,
+    "api_calls": 10654,
+    "tool_calls": 25684,
+    "tool_errors": 533,
+    "compactions": 45,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14148951,
-      "output_tokens": 6215509,
-      "cache_read_input_tokens": 2913411584,
+      "input_tokens": 14354070,
+      "output_tokens": 6252522,
+      "cache_read_input_tokens": 2927467136,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13680,
-    "exec": 10124,
-    "apply_patch": 1353,
+    "Bash": 13824,
+    "exec": 10195,
+    "apply_patch": 1365,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -438,6 +438,7 @@
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
+    "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_observations.py",
     "llm-dlc/tools/project_pr.py",
@@ -573,6 +574,7 @@
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/evidence-notes.md",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public/caller/PublicCaller.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/caller/PublicCaller.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/comparison.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/evidence-notes.md",
@@ -1512,24 +1514,38 @@
     {
       "index": 44,
       "started": "2026-12-02T22:57:37.482Z",
-      "ended": "2026-12-02T23:45:25.127Z",
+      "ended": "2026-12-02T23:48:45.141Z",
       "turns": 1,
-      "api_calls": 199,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 219365,
-        "output_tokens": 79401,
-        "cache_read_input_tokens": 44289792,
+        "input_tokens": 220913,
+        "output_tokens": 84902,
+        "cache_read_input_tokens": 46680576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297260
+      "peak_context_tokens": 300595
+    },
+    {
+      "index": 45,
+      "started": "2026-12-02T23:48:45.146Z",
+      "ended": "2026-12-03T00:24:05.912Z",
+      "turns": 1,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 203571,
+        "output_tokens": 31512,
+        "cache_read_input_tokens": 11664768,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 243443
     }
   ],
   "log": {
-    "sha256": "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530",
-    "bytes": 171663204,
-    "lines": 82958,
-    "gzip_bytes": 31259735,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530.jsonl.gz"
+    "sha256": "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57",
+    "bytes": 174106014,
+    "lines": 83568,
+    "gzip_bytes": 31777641,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6271,6 +6287,22 @@
       "summary": "Publish the strict parent proof under its recorded JVM startup",
       "body": "On Guava #8921 the original parent caller returns the identical terminal exception for every chain depth from zero through eight under the recorded Throwables initializer state. Two captures matched on Temurin 17.0.10+7. The standard target verified the original predicate in strict mode with complete bounds, a non-vacuity check and nine independent JVM controls. The earlier cold-start stop and the landed-only historical proof remain separately visible.\n\nPublication checks both state digests, the original class, caller, ordered JARs, JDK, unchanged claim and controls against the sealed job. Empty diagnostic streams can be recovered from their exact size and SHA-256. The public report retains the original capture, canonical target records and first publication stop. The proof job passed in 8.9 seconds. Altering the caller, state or initializer digest was rejected, and withholding the lookup control left the result open.\n\nAll 91 affected Python suites passed, 89 through changed selection and two additionally selected by tracking the full target records. The evaluator reproduced 26 publications, 217 links, 33 historical source records and all 20 collector outputs from the three new jobs. The ten original PRs retain their original historical denominators.",
       "log_sha256": "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530"
+    },
+    {
+      "change_id": "lmrqnnyzumvrqxsrmsyqlkmqnwpvsoxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57"
+    },
+    {
+      "change_id": "tupnrprywmpymxpwwxlskqpqkqkstkuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep eligible callers off a blocked checker queue (verification pending)",
+      "body": "A mixed project plan now requests a checker only when an admitted question needs it. Publication reopens the eligibility decision on public and numbered routes, validates the selected histories and records a withheld side with its admission reason and execution receipt. It can still reopen older complete registrations and earlier partial attempts.\n\nTika #3543 went through the regular per-PR reassessment on its original landed pair. Four finite histories register the detector-supplied, former, current and unset media types, container metadata and independently inventoried ZIP members before execution. Its strict base-type predicate deliberately requests Temurin 17.0.10+7 to exercise partial admission. Job 20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e requests Java and javac on the existing 17.0.21+9 setup.\n\nAll 83 affected Python suites and the tier inventory lint passed. The worker job manifest and its second submission reproduced the same registration. Missing, substituted and duplicate blocked rows, attempted proof credit and out-of-scope JVM observations were rejected in regression tests. The previous ten-comparison study still reproduced its 63 historical obligations and 36 rerun histories.",
+      "log_sha256": "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57"
     }
   ],
   "logs": {
@@ -6969,6 +7001,12 @@
       "lines": 16039,
       "gzip_bytes": 5068590,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/712de7148230e4d90f38f7fef825b7f852f355cc2babe647117ae63b169e3a86.jsonl.gz"
+    },
+    "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57": {
+      "bytes": 174106014,
+      "lines": 83568,
+      "gzip_bytes": 31777641,
+      "url": null
     },
     "720638100b6cfac23c68e493183f917d1c0893bd2e61022c564047468b72b7b6": {
       "bytes": 112066242,

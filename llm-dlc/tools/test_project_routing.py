@@ -34,6 +34,59 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_mixed_job_reserves_a_checker_only_for_an_admitted_strict_claim(self):
+        import project_environment
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        pair = {**PAIR, "entry": "example", "submittedAt": "2026-12-02T00:00:00Z"}
+        directory = root / project_pr.folder(pair)
+        revisions = {"parent": pair["before"], "fix": pair["after"]}
+        project_evidence.write(root / "lock.json", {"entries": [{"id": "jdk", "kind": "jdk", "tree": {"sha256": "tree"},
+            "release": {"JAVA_VERSION": "17", "JAVA_RUNTIME_VERSION": "17.0.21+9"}}]})
+        handoff = {"lock": "lock.json", "lockSha256": project_evidence.digest((root / "lock.json").read_bytes()),
+                   "revisions": revisions, "jdk": {"id": "jdk", "treeSha256": "tree"},
+                   "tasks": [{"task": "built", "jobStatus": "passed", "receiptKey": "prepared", "jobReceiptSha256": "receipt"}]}
+        project_evidence.write(directory / "handoff.json", handoff)
+        runtime = {"task": "built", "match": "exact", "version": "17.0.21+9"}
+        plan = {"summary": "Partial admission", "environments": {"observation": runtime, "checker": {**runtime, "version": "17.0.10+7"}},
+                "route": {"kind": "public-comparison", "setupTask": "built", "formalAttempt": {"claim": "strict"}},
+                "claims": [{"id": "caller", "control": "stable", "requiresRoles": ["observation"]},
+                           {"id": "stable", "requiresRoles": ["observation"]},
+                           {"id": "strict", "control": "stable", "requiresRoles": ["observation"]}]}
+        def job():
+            with (patch.object(project_evidence, "registered_plan", return_value=plan),
+                  patch.object(routing, "checked", return_value={"decision": "build-proof"}), patch.object(project_evidence, "work_key")):
+                return project_evidence.job_manifest(root, pair)["rows"][0]["override"]
+        spec = job()
+        self.assertEqual((spec["purpose"], spec["workload"], spec["requires"]), ("test", "generic", ["java", "javac"]))
+        gate = project_environment.admission(root, pair, plan, handoff)
+        self.assertEqual(gate["eligible"], ["caller", "stable"])
+        stopped = [{"claim": "strict", "side": side, "kind": "open", "blocker": gate["blocked"]["strict"]} for side in revisions]
+        qualified = {"roleAdmission": gate, "rows": stopped}
+        def reopen(artifact):
+            return project_environment.execution_admission(root, pair, plan, handoff, artifact)
+        self.assertEqual(reopen(qualified), gate)
+        for malformed in ({"rows": stopped}, {**qualified, "rows": stopped[:1]}, {**qualified, "rows": stopped * 2},
+                          {**qualified, "rows": [stopped[0], {**stopped[1], "blocker": "different"}]},
+                          {**qualified, "rows": [stopped[0], {**stopped[1], "kind": "target", "receipt": "strict.json"}]}):
+            with self.subTest(malformed=malformed), self.assertRaises(project_pr.Problem):
+                reopen(malformed)
+        selected = root / "selected-comparison.json"
+        original = {"questions": [{"id": "caller"}, {"id": "strict"}]}
+        project_evidence.write(selected, {"questions": [{"id": "caller"}]})
+        measured = {"comparisonSha256": project_evidence.digest(selected.read_bytes()),
+                    "deployments": {"pins": {"observations": [{"id": "caller"}]}}}
+        self.assertEqual(project_review.admitted_public_questions(original, gate, selected, measured), project_evidence.load(selected))
+        measured["deployments"]["pins"]["observations"].append({"id": "strict"})
+        with self.assertRaisesRegex(project_pr.Problem, "outside the admitted"):
+            project_review.admitted_public_questions(original, gate, selected, measured)
+        project_evidence.write(selected, original)
+        with self.assertRaisesRegex(project_pr.Problem, "exact admitted set"):
+            project_review.admitted_public_questions(original, gate, selected, measured)
+        plan["environments"]["checker"] = runtime
+        self.assertEqual(job()["workload"], "verification")
+        self.assertIn("jvmcontract", job()["requires"])
+        self.assertEqual(reopen({"rows": []})["blocked"], {})
+
     def test_recorded_initializer_requires_the_same_original_bytes_and_one_engine_state(self):
         from project_startup_qualification import records_state
         owner, original, state = "example.Registry", "1" * 64, "2" * 64

@@ -358,13 +358,16 @@ def job_manifest(root, pair):
     task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)
     if not task:
         raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
+    formal = plan["route"]["kind"] == "numbered-target"
+    native = plan["route"].get("formalAttempt")
+    checker = formal or bool(native)
     if routing:
         import project_environment
         gate = project_environment.admission(root, pair, plan, ready)
         if not gate["eligible"]:
             raise project_pr.Problem(next(iter(gate["blocked"].values()), "no eligible question in the registered domain"))
-    formal = plan["route"]["kind"] == "numbered-target"
-    checker = formal or bool(plan["route"].get("formalAttempt"))
+        if native and not formal:
+            checker = native["claim"] in gate["eligible"]
     # The source-only route rechecks the locked reads and both output digests inside the checker job.
     # Every other fresh checkout can rebuild from its dependency bundle in an empty job home.
     needs = ([{"job": task["job"]}] if plan["route"].get("sourceOnly") else

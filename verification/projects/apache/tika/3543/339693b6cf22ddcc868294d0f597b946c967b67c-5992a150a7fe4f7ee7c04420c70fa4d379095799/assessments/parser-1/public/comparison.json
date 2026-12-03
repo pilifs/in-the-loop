@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/tika/pull/3543",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "entry": "Direct ZipParser metadata and extracted member names on the original 3MF fixture.",
+  "questions": [
+    {
+      "id": "detected",
+      "role": "Intent",
+      "args": [
+        "detected"
+      ],
+      "history": "Pass the media type returned by the original OPC detector to a fresh direct ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "prediction": "The detector-to-parser history preserves the former 3MF name on the parent and model/3mf on the landed revision. Both return the three embedded member names from the archive with no container exception.",
+      "basis": "The project regression expects the 3MF container label on each revision and an embedded 3D/3dmodel.model entry.",
+      "refutation": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      }
+    },
+    {
+      "id": "legacy",
+      "role": "Variation",
+      "args": [
+        "legacy"
+      ],
+      "history": "Supply the former 3MF name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "prediction": "The parent preserves the former 3MF label and the landed parser writes application/zip. Both return the three embedded member names from the archive with no container exception.",
+      "basis": "The parent lists the former name among ZIP specializations. The landed parser removes it.",
+      "refutation": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      }
+    },
+    {
+      "id": "canonical",
+      "role": "Variation",
+      "args": [
+        "canonical"
+      ],
+      "history": "Supply the registered model/3mf name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "prediction": "The parent writes application/zip and the landed parser preserves model/3mf. Both return the three embedded member names from the archive with no container exception.",
+      "basis": "The landed parser adds model/3mf to its ZIP specializations. The parent omits it.",
+      "refutation": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      }
+    },
+    {
+      "id": "untyped",
+      "role": "Control",
+      "args": [
+        "untyped"
+      ],
+      "history": "Leave the input content type unset before parsing the same original fixture. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "prediction": "Both parsers assign application/zip with no incoming label. Both return the three embedded member names from the archive with no container exception.",
+      "basis": "Both parsers assign application/zip to this ordinary container when no incoming specialization is present. The Java ZIP directory independently identifies its three file members.",
+      "refutation": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      }
+    }
+  ]
+}

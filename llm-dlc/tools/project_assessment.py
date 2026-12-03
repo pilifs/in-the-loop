@@ -130,6 +130,8 @@ def question_result(claim, subject, old_dir, directory):
         receipt = row.get("receipt")
         sides[side] = {"outcome": row["conclusion"], "receipt": link(receipt) if receipt else None,
                        **({"observed":row["observation"]} if "observation" in row else {})}
+        if row.get("admissionReceipt"):
+            sides[side]["admissionReceipt"] = link(row["admissionReceipt"])
         qualified = row.get("targetQualification", {})
         if qualified:
             formal[side] = {k:qualified[k] for k in ("status", "bounds", "assume", "assert", "checkedEntry", "jdk", "firstOperation") if k in qualified}
