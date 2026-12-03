@@ -3,6 +3,70 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-163519-run-lessons-replay-caffeine-2010-s-calle-2f6025df55b4",
+      "title": "Run-lessons replay: Caffeine #2010's caller on its two runtime configurations, each class path from the receipt",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 5m33s, peak 6.6 GiB (estimated 1h00m, 6.0 GiB); 6 output file(s) changed",
+      "attention": [
+        "step 1 (build both sides, then observe each configuration on its class path from the receipt) was held back 3m37s by its 4-CPU quota in 5m33s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "caffeine-2010",
+      "links": {
+        "paths": [
+          "jobs/classpath.py",
+          "verification/setups/run-lessons-replays/classpaths/caffeine-2010-original-core.json",
+          "verification/setups/run-lessons-replays/classpaths/caffeine-2010-released-core.json",
+          "verification/setups/run-lessons-replays-callers/observe.sh"
+        ]
+      },
+      "sourceCommit": "6e9551872c1ed6edf64b1c5af33cc8deffda83a4",
+      "finishedAt": "2026-12-03T16:42:28+00:00",
+      "wallSeconds": 333.7,
+      "peakMemoryBytes": 7136423936,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 3600.0,
+        "notes": "one step: a step of a job on a bundle has a /tmp of its own, so the jars the builds keep there (CASE_JARS_TO) are gone for a later step; the first job laid no class path for that reason"
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-163519-run-lessons-replay-caffeine-2010-s-calle-2f6025df55b4/result.json"
+    },
+    {
+      "id": "20261203-163439-resolve-0903d737ca8c-tika-3543-build-the",
+      "title": "Resolve readiness 0903d737ca8c: tika-3543: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 4m54s, peak 5.1 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back 14m41s by its 4-CPU quota in 4m54s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "tika-3543",
+      "links": {
+        "jobs": [
+          "20261203-200000-run-lessons-replays-tika-3543-landed-tes-635e48db"
+        ],
+        "paths": [
+          "verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json"
+        ]
+      },
+      "sourceCommit": "0741681cb667a83c0595a1868ce9690c315fc7e5",
+      "finishedAt": "2026-12-03T16:41:47+00:00",
+      "wallSeconds": 294.9,
+      "peakMemoryBytes": 5487833088,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-163439-resolve-0903d737ca8c-tika-3543-build-the/result.json"
+    },
+    {
       "id": "20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff",
       "title": "Run-lessons replay: Caffeine #2010's caller on its two runtime configurations, each class path from the receipt",
       "status": "failed",
