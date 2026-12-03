@@ -1,0 +1,336 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458",
+  "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "out-of-memory",
+  "summary": "out-of-memory: 1 out-of-memory step(s) in 21m47s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was killed at its 9.0 GiB memory limit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-101753-resolve-cace8dac3e38-micronaut-core-1458.json",
+    "sha256": "6ef561b241665e49b55ca3fd5b5f3f401f184852cb0d869ee4729d2ebf860dca",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458",
+      "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-b5265a90.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-micronaut-core-14581-b5265a90"
+        ],
+        "paths": [
+          "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "micronaut-core-14581",
+      "submitted": {
+        "at": "2026-12-03T10:17:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "7e327574f2eba82f20f83778a66ef04c74e243a0"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "7e327574f2eba82f20f83778a66ef04c74e243a0",
+  "startedAt": "2026-12-03T10:19:58+00:00",
+  "finishedAt": "2026-12-03T10:41:59+00:00",
+  "wallSeconds": 1321.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 637695,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9663746048,
+    "wallSeconds": 1307.5,
+    "cpuSeconds": 3032.2,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.36
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "cwd": ".",
+      "status": "out-of-memory",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 1307.548,
+      "cpuSeconds": 3032.185,
+      "cpuThrottledSeconds": 479.975,
+      "peakMemoryBytes": 9663746048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 3,
+      "limitOoms": 9,
+      "memoryHighEvents": 21256,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 677,
+        "sha256": "963cf49e9c588e7c7b39916075b2e0b5dec10695084523d31afa15a5cc764111",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness cace8dac3e38: failed after 1 fetch run(s) and 1 round(s), 1003 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: ConfigurationJsonSchemaS"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "change": "added",
+      "bytes": 578977,
+      "sha256": "12a63056390480da1a4164a22c8efb4906cbeffdecaec632a685c6452e74bf7c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T10:43:00+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+    ],
+    "why": "not applied: the job out-of-memory",
+    "staged": "8f48a38a0eedac9b5a24f52cd7cd5a6574d06f8d572c53107077d32b354485fe",
+    "disk": {
+      "resultBytes": 1216512,
+      "retainedBytes": 1232896
+    }
+  },
+  "attempt": {
+    "id": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458.001.db2b77",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-101753-resolve-cace8dac3e38-micronaut-core-1458/001-db2b77",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458.001.db2b77"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "out-of-memory",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "memory-limit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "memory-limit"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 125.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1321.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1307.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3032.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1307.5
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: ConfigurationJsonSchemaSpec\"], \"reports\": 0, \"revision\": \"e63b92c178b05bc16a590bf53d94937ab1c5e91b\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} binding control on micronaut-core-processor-5.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/micronaut/inject/configuration/ConfigurationMetadataBuilder.class changed it is not bound 6 jar(s) kept; changed classes found: 1",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1003,
+          "bytes": 485287602,
+          "seconds": 262.179,
+          "reused": 785,
+          "reusedBytes": 458712961,
+          "outside": {
+            "files": 203,
+            "bytes": 25219477
+          },
+          "doorAsked": {
+            "questions": 1744,
+            "outside": 731
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T104159Z-95629256e0b397a8",
+      "outputs": "20261203T104159Z-9859209b0d342b08",
+      "diff": "20261203T104200Z-0078151051fe3dff",
+      "workdir": "20261203T104234Z-376915ac96a7d923"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-101753-resolve-cace8dac3e38-micronaut-core-1458/001-db2b77/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 852326600704,
+    "peakBytes": 5667213312,
+    "endBytes": 4925411328,
+    "retainedBytes": 2644234240,
+    "samples": 77,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
