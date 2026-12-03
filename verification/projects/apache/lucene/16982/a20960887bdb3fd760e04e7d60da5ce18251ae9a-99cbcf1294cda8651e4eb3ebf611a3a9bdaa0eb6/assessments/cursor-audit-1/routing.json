@@ -1,0 +1,57 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "trees": {
+    "parent": "61bce82542f0e56bb5695c3224e956dafdde9f4e",
+    "fix": "8ec5eac6855541f08a4dbb901f24162d019292c0"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "contract-audit",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the requested audit's original implementation and independent oracle",
+      "rationale": [
+        "The complete Java sources have identical code after lexing comments."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+          "blob": "29234921bc42f16663453a844345671cd98c8196",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+          "blob": "f3319d972f55ba9b80a63e050a3b6d5791b71ebb",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "changedDocumentation": [
+        "+   * <p>This method may be called several times on the same bulk scorer with increasing ranges of",
+        "+   * doc IDs, where {@code min} is greater than or equal to the {@code max} of the previous call.",
+        "+   * Implementations must keep their position between calls instead of scoring from the start, like",
+        "+   * the example below does.",
+        "+   *"
+      ],
+      "question": "What does the change to documentation mean for API readers?"
+    }
+  ],
+  "decision": "focused",
+  "auditRequested": true,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
