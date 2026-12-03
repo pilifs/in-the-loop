@@ -1,0 +1,51 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/hop/pull/9538",
+  "revisions": {
+    "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+    "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+  },
+  "entry": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+  "questions": [
+    {
+      "id": "legacy",
+      "role": "Intent",
+      "args": [
+        "legacy"
+      ],
+      "history": "Named calibration.client.LegacyField, legacy string field name, TYPE_STRING (2).",
+      "prediction": "One external class compiled against landed receives the parent access error and succeeds on landed.",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "refutation": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.IllegalAccessError"
+        },
+        "fix": {
+          "return": "legacy|2"
+        }
+      }
+    },
+    {
+      "id": "factory",
+      "role": "Control",
+      "args": [
+        "factory"
+      ],
+      "history": "Register the original annotated ValueMetaString plugin with the original registry before calling ValueMetaFactory.",
+      "prediction": "The public factory returns the original named string field on both sides.",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "refutation": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "return": "factory|2"
+        },
+        "fix": {
+          "return": "factory|2"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1533 @@
+{
+  "schema": "guided-java-pr-calibration/v1",
+  "workflowBase": "62937c3f680f65854fa29b077aad61fb626b99c8",
+  "firstPublication": "80245d2bfabb635d4acb28363161c49d57958b60",
+  "submission": "verification/project-submissions/4cd76e22eda8e2bd837b5ea1c6b1feb856b39587b9e664db32af4a40855c6f73/bf0e74bf90b964a16a30234757da0fbfefe0e7b885abe7f66704462422f98d2b.json",
+  "setupRecord": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+  "inputLock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+  "inputLockSha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0",
+  "classifier": {
+    "implementationSha256": "7de48a02d0be68227cd9a6ecbd7734b870209f447f085b1f51cd388974b46e14",
+    "input": "pinned source and packaging",
+    "isolated": true,
+    "priorPlansRead": false,
+    "projectHintsRead": false
+  },
+  "guidedCaller": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation.",
+  "settled": true,
+  "totals": {
+    "primary": {
+      "scope": 1,
+      "covered": 5,
+      "open": 1,
+      "partial": 3
+    },
+    "strictParent": 0,
+    "strictFix": 1,
+    "strictPairs": 0,
+    "originalFiniteQuestions": 11,
+    "attempts": 10,
+    "passed": 10,
+    "failed": 0,
+    "pending": 0,
+    "seconds": 322.6,
+    "strictCounterexamples": 1,
+    "strictQualifiedPairs": 1,
+    "resolverCount": 2,
+    "resolverSeconds": 59.0
+  },
+  "setupResolvers": [
+    {
+      "job": "20261203-203813-resolve-ef1eda585203-prepare-an-independ",
+      "task": "independent-avro-writer",
+      "operation": "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8",
+      "status": "passed",
+      "receiptSha256": "ad6bf0993fed878d85529a2df8d510e79c0485abcd047e3c41010e23f90a8c06",
+      "seconds": 18.3
+    },
+    {
+      "job": "20261203-203813-resolve-becfb5c97e41-measure-receipt-rel",
+      "task": "normalization-fixture",
+      "operation": "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119",
+      "status": "passed",
+      "receiptSha256": "5912edc02801cdc8c42a72396c3a6f37a451211ceca84405042efdbaab33529f",
+      "seconds": 40.7
+    }
+  ],
+  "positions": [
+    {
+      "position": 1,
+      "id": "commons-cli-453",
+      "url": "https://github.com/apache/commons-cli/pull/453",
+      "revisions": {
+        "parent": "03b21f541501ef8c13cb3ad4a2aa96dd600d2b45",
+        "fix": "8d48071cf5c9b1050799ed4663fcfa9b7d342464"
+      },
+      "first": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md",
+      "officialReview": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md",
+      "workflowOutcome": "source scope established",
+      "plan": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/plan.json",
+      "initialRoute": "scope",
+      "firstSubjects": [
+        {
+          "subject": "documentation",
+          "consumer": "API readers",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "commons-cli-453",
+        "position": 1,
+        "claim": "The complete OptionBuilder change is one editorial hyperlink in its Javadoc.",
+        "observer": "Compare both trees, both Git blobs, comment-free declarations and the adjacent thread-safety sentence.",
+        "domain": "All changed paths in this landing.",
+        "control": "The unchanged thread-safety sentence and Java declarations.",
+        "falsifier": "An executable or contract change, or another changed path.",
+        "ceiling": "Source disposition with zero runtime admissions."
+      },
+      "firstAssistance": "The source classifier completed the review from the Git trees.",
+      "suggestedRefinement": "Keep the Javadoc link-only regression and its nearby unchanged contract.",
+      "firstSetupRequest": null,
+      "evidence": [
+        "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/routing.json",
+        "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/handoff.json"
+      ],
+      "jobs": [],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "OptionBuilder Javadoc as read by API documentation users",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [
+        "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md"
+      ],
+      "reusedSetup": [],
+      "outcome": "scope",
+      "readback": "Only OptionBuilder.java changed. Its Javadoc hyperlink and displayed URL changed. The adjacent contract and Java declarations are unchanged.",
+      "remaining": "The external website's availability is outside this source disposition.",
+      "finiteQuestions": 0,
+      "final": "verification/projects/apache/commons-cli/453/03b21f541501ef8c13cb3ad4a2aa96dd600d2b45-8d48071cf5c9b1050799ed4663fcfa9b7d342464/review.md"
+    },
+    {
+      "position": 2,
+      "id": "commons-numbers-225",
+      "url": "https://github.com/apache/commons-numbers/pull/225",
+      "revisions": {
+        "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+        "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+      },
+      "first": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/first-assessment.md",
+      "officialReview": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/review.md",
+      "workflowOutcome": "refuted",
+      "plan": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "original-jvm",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "published-test-tooling",
+          "consumer": "downstream consumers of the attached test JAR",
+          "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?",
+          "method": "artifact-check",
+          "decision": "focused"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "commons-numbers-225",
+        "position": 2,
+        "claim": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+        "observer": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+        "domain": "All eight integer exponents 55 through 62 on the pinned JDK.",
+        "control": "The mirrored positive fractions and exact -1 on both pins.",
+        "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+        "ceiling": "Strict bounded checker when qualified; otherwise exhaustive finite observations and the first checker operation."
+      },
+      "firstAssistance": "Wrote one caller and an exact rational oracle. Reused the original core build.",
+      "suggestedRefinement": "Retain explicit exact fractions as a control for future numeric narrowing reviews.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "commons-numbers-225",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 60.0,
+          "sha256": "3dfec22dd595dfe392d1c5622617a32e91129f01911e07356baaea2ccfc9c445",
+          "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+          "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/result.json",
+          "attention": []
+        },
+        {
+          "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 60.0,
+          "sha256": "9504f9237912f3e1ac6793e128ff43165f808376ac1651a1bc50c97d11811092",
+          "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+          "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [
+        "fix"
+      ],
+      "strictPair": false,
+      "artifactAndConsumer": "DD.longValue() in commons-numbers-core as called on a double-double sum",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+          "receipt": "verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+          "tests": 35865
+        }
+      ],
+      "outcome": "covered",
+      "readback": "The original parent JVM disagreed with the fraction oracle on 8/8 inputs. Landed matched on 8/8. Both controls passed. The strict checker proved the landed property and refuted it on parent at k=62.",
+      "remaining": "The full DD domain and saturation are open. The proof covers the registered eight exact binary fractions.",
+      "finiteQuestions": 3,
+      "fractions": {
+        "oracle": {
+          "55": 0,
+          "56": 0,
+          "57": 0,
+          "58": 0,
+          "59": 0,
+          "60": 0,
+          "61": 0,
+          "62": 0
+        },
+        "observed": {
+          "parent": {
+            "55": -1,
+            "56": -1,
+            "57": -1,
+            "58": -1,
+            "59": -1,
+            "60": -1,
+            "61": -1,
+            "62": -1
+          },
+          "fix": {
+            "55": 0,
+            "56": 0,
+            "57": 0,
+            "58": 0,
+            "59": 0,
+            "60": 0,
+            "61": 0,
+            "62": 0
+          }
+        },
+        "controls": true
+      },
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "stop": null,
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json"
+        },
+        "fix": {
+          "status": "established",
+          "stop": null,
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json"
+        }
+      },
+      "strictCounterexample": {
+        "side": "parent",
+        "k": 62,
+        "value": -1,
+        "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json"
+      },
+      "final": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/evidence-notes.md"
+    },
+    {
+      "position": 3,
+      "id": "hop-9538",
+      "url": "https://github.com/apache/hop/pull/9538",
+      "revisions": {
+        "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+        "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+      },
+      "first": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/first-assessment.md",
+      "officialReview": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/review.md",
+      "workflowOutcome": "covered",
+      "plan": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "original-jvm",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "question": "What does the change to unresolved mean for unknown?",
+          "method": "unknown",
+          "decision": "open"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "hop-9538",
+        "position": 3,
+        "claim": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+        "observer": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+        "domain": "A non-subclass client in a different package, TYPE_STRING and a fixed field name.",
+        "control": "The public value-meta factory creates a named string field on both pins.",
+        "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+        "ceiling": "One binary client and the measured factory startup."
+      },
+      "firstAssistance": "Compiled the external client once against landed and initialized the real string-plugin factory.",
+      "suggestedRefinement": "A binary-compatibility regression should check identical caller class bytes and distinguish access errors from a failed factory.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "hop-9538",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-202000-guided-java-pr-calib-hop-9538-42a8244f",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 103.9,
+          "sha256": "056184e1a9b8adc4cf66af9dffa8b2f4ccc58902d4ba1af4f57ca8c5205fd669",
+          "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+          "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The hop-core ValueMetaBase constructor as invoked by an existing external binary",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49",
+          "receipt": "verification/readiness/receipts/ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc.json",
+          "tests": 4
+        }
+      ],
+      "outcome": "covered",
+      "readback": "The same external client raised IllegalAccessError on parent and read legacy|2 on landed. The original public factory returned factory|2 on both.",
+      "remaining": "One external binary client and one metadata type. Fresh source compatibility is separate.",
+      "finiteQuestions": 2,
+      "externalClientSha256": "f368eb649ebd633d331bc0d434860babe733a541d44a079ebe5feae2ff6d0107",
+      "final": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/evidence-notes.md"
+    },
+    {
+      "position": 4,
+      "id": "sqlite-jdbc-1486",
+      "url": "https://github.com/xerial/sqlite-jdbc/pull/1486",
+      "revisions": {
+        "parent": "77ea1b1a9b6238f3c7c64fc46e90af2f7206c286",
+        "fix": "201218fa2e0aa974529bc9b283d9a33b54289f9f"
+      },
+      "first": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/first-assessment.md",
+      "officialReview": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/review.md",
+      "workflowOutcome": "covered",
+      "plan": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "original-jvm",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "sqlite-jdbc-1486",
+        "position": 4,
+        "claim": "The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.",
+        "observer": "Close the JDBC writer after each transaction, reopen its on-disk database with Python sqlite3; record row id, nullness, storage type and length alongside bind exceptions.",
+        "domain": "setBinaryStream(int,InputStream,int) with null at 0 and 1, empty and nonempty streams, and negative length.",
+        "control": "A non-null empty stream and a nonempty sentinel use the same setter and fixed independent reader.",
+        "falsifier": "A different bind or row observation, failure of a positive control or a reader still sharing the writer connection.",
+        "ceiling": "Durable SQLite rows on the recorded native platform and reader."
+      },
+      "firstAssistance": "Added a separate read-only database process and retained the database image in the observation.",
+      "suggestedRefinement": "Require an independent post-close query whenever immediate null or empty values are ambiguous.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "sqlite-jdbc-1486",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 42.4,
+          "sha256": "165518bff773c651b1dcf1339fb515ccc949cfd5a58381d756718b6f6541d3ce",
+          "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+          "receipt": "verification/results/2026/12/03/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The SQLite JDBC three-argument binary-stream setter as observed by a second database reader",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16",
+          "receipt": "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+          "tests": 100
+        }
+      ],
+      "outcome": "covered",
+      "readback": "The independent reader reopened both databases. A null stream of length zero became an empty BLOB on parent. Length one raised NullPointerException at bind and left no row. Landed committed SQL NULL at both lengths. Both pins preserved the BLOB controls and rejected negative length.",
+      "remaining": "Only the binary InputStream setter on the recorded platform and native versions.",
+      "finiteQuestions": 2,
+      "durableRows": {
+        "parent": {
+          "nulls": {
+            "bind": "1:committed,2:bind-java.lang.NullPointerException,5:bind-java.sql.SQLException,3:committed,4:committed",
+            "rows": [
+              [
+                1,
+                0,
+                "blob",
+                0,
+                ""
+              ],
+              [
+                3,
+                0,
+                "blob",
+                0,
+                ""
+              ],
+              [
+                4,
+                0,
+                "blob",
+                2,
+                "1234"
+              ]
+            ],
+            "reader": "3.46.1",
+            "native": "3.53.4",
+            "driver": "3.53.4.1-SNAPSHOT",
+            "platform": "Linux/amd64",
+            "databaseSha256": "098de62bf3435d4373bfaae2e1f45d4350e2a946695848870daa460fb0fbcf82"
+          },
+          "nonnull": {
+            "bind": "3:committed,4:committed",
+            "rows": [
+              [
+                3,
+                0,
+                "blob",
+                0,
+                ""
+              ],
+              [
+                4,
+                0,
+                "blob",
+                2,
+                "1234"
+              ]
+            ],
+            "reader": "3.46.1",
+            "native": "3.53.4",
+            "driver": "3.53.4.1-SNAPSHOT",
+            "platform": "Linux/amd64",
+            "databaseSha256": "250b0dd842d237eccae8ab8e8aee2d577a0684cb0a82b589ddbe806d4171511b"
+          }
+        },
+        "fix": {
+          "nulls": {
+            "bind": "1:committed,2:committed,5:bind-java.sql.SQLException,3:committed,4:committed",
+            "rows": [
+              [
+                1,
+                1,
+                "null",
+                null,
+                ""
+              ],
+              [
+                2,
+                1,
+                "null",
+                null,
+                ""
+              ],
+              [
+                3,
+                0,
+                "blob",
+                0,
+                ""
+              ],
+              [
+                4,
+                0,
+                "blob",
+                2,
+                "1234"
+              ]
+            ],
+            "reader": "3.46.1",
+            "native": "3.53.4",
+            "driver": "3.53.4.1-SNAPSHOT",
+            "platform": "Linux/amd64",
+            "databaseSha256": "0bbf98ecb8ca0060a51735ed078a67ea4029c6943a03547b12ad790df23992c8"
+          },
+          "nonnull": {
+            "bind": "3:committed,4:committed",
+            "rows": [
+              [
+                3,
+                0,
+                "blob",
+                0,
+                ""
+              ],
+              [
+                4,
+                0,
+                "blob",
+                2,
+                "1234"
+              ]
+            ],
+            "reader": "3.46.1",
+            "native": "3.53.4",
+            "driver": "3.53.4.1-SNAPSHOT",
+            "platform": "Linux/amd64",
+            "databaseSha256": "250b0dd842d237eccae8ab8e8aee2d577a0684cb0a82b589ddbe806d4171511b"
+          }
+        }
+      },
+      "final": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/evidence-notes.md"
+    },
+    {
+      "position": 5,
+      "id": "jackson-dataformats-binary-905",
+      "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+      "revisions": {
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+      },
+      "first": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/first-assessment.md",
+      "officialReview": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "documentation",
+          "consumer": "API readers",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "controlled-schedule",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        },
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "question": "What does the change to unresolved mean for unknown?",
+          "method": "unknown",
+          "decision": "open"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "jackson-dataformats-binary-905",
+        "position": 5,
+        "claim": "Apache Avro single-object messages, including concatenated messages and an aliased reader schema, decode on landed with opt-in; parent lacks the option.",
+        "observer": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+        "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+        "control": "Apache Avro independently reads its output and both Jackson defaults must accept the unframed negative integer.",
+        "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+        "ceiling": "Producer evidence alone leaves original decoder behavior open."
+      },
+      "firstAssistance": "Reopened both withheld original build routes and release matches. Requested only the independent Apache Avro writer.",
+      "suggestedRefinement": "Register producer and consumer separately when one side of a wire comparison cannot be prepared.",
+      "firstSetupRequest": {
+        "request": "verification/setups/pr-jackson-datafor-905-ad819507ced2/request.json",
+        "case": "pr-905",
+        "created": true,
+        "record": "verification/setups/pr-jackson-datafor-905-ad819507ced2/setup-record.json"
+      },
+      "evidence": [
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/producer.json",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/concatenated.avro",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/reader.avsc",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/record-42.avro",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/record-7.avro",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/unframed.avro",
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/measurements/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/writer.avsc"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 8.1,
+          "sha256": "b5b6807014fd9a9bf87670e028e1cf7f810ef2e648368630eca1fd4783ac70f4",
+          "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+          "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The Jackson Avro parser and feature enum as consumed by readers of Apache Avro messages",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [],
+      "outcome": "open",
+      "readback": "Apache Avro independently produced and decoded two records, verified the writer fingerprint under the reader alias, and distinguished unframed −98. Both original Jackson runtime matrices remain unmeasured.",
+      "remaining": "The 3.4.0-SNAPSHOT build parent is absent, exact-source javac lacks Jackson core, and neither 3.4 release matched. Parent opt-in is unavailable in source. Default and landed opt-in behavior require original decoder artifacts.",
+      "finiteQuestions": 0,
+      "featureAvailability": {
+        "fix": {
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "c653b2c0832d87af2f5e1171425f8207c65ff7b7",
+          "optInDeclared": true
+        },
+        "parent": {
+          "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+          "blob": "5a1af1fcbd7280f5269693fed03605eb6519e0ca",
+          "optInDeclared": false
+        }
+      },
+      "decoderMatrix": {
+        "parentDefault": "original runtime withheld",
+        "parentOptIn": "API unavailable",
+        "fixDefault": "original runtime withheld",
+        "fixOptIn": "original runtime withheld"
+      },
+      "producer": {
+        "schema": "guided-apache-avro-producer/v1",
+        "version": "1.12.2",
+        "producer": "org.apache.avro.message.BinaryMessageEncoder",
+        "jarSha256": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df",
+        "writerFingerprint": "1aedafb33a8308fc",
+        "readerField": "reading",
+        "decoded": [
+          7,
+          42
+        ],
+        "unframed": -98
+      },
+      "final": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/evidence-notes.md"
+    },
+    {
+      "position": 6,
+      "id": "arrow-java-1459",
+      "url": "https://github.com/apache/arrow-java/pull/1459",
+      "revisions": {
+        "fix": "1c571606649af3065d3352a8499d7ab811ac9670",
+        "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+      },
+      "first": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/first-assessment.md",
+      "officialReview": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "original-jvm",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "arrow-java-1459",
+        "position": 6,
+        "claim": "The original binder returns allocator ownership after failed handoff; a successful handoff retains readable values until close.",
+        "observer": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+        "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+        "control": "A populated successful statement can read the values before release, with baseline accounting after explicit close.",
+        "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+        "ceiling": "Only independently recorded ownership facts. Wider memory safety remains open."
+      },
+      "firstAssistance": "Reused the original upstream tests and registered an ordinary successful statement handoff.",
+      "suggestedRefinement": "Record allocator identity, exact observation time and a positive value read before teardown.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "arrow-java-1459",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json",
+        "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 2.8,
+          "sha256": "1d5dd9dccecdbcbf79c60b92c29a1a8cfa0222b2ebc2514ccb74c190e7b3ec0c",
+          "source": "153dd226647930921b071761f577a1c8dc31987e",
+          "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "AvaticaParameterBinder in the Flight SQL JDBC driver as observed by a statement and its allocator",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+          "receipt": "verification/readiness/receipts/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json",
+          "tests": 8
+        }
+      ],
+      "outcome": "partial",
+      "readback": "The retained failed-handoff tests passed on landed. On parent the two assertions observed 512 and 49,156 bytes outstanding. The independent successful handoff retained the value on both pins and returned both allocators to baseline after close.",
+      "remaining": "The upstream rejecting-statement case reads the root allocator after its statement scope. Its pre-teardown child-allocator observation remains open.",
+      "finiteQuestions": 1,
+      "reusedUpstream": {
+        "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+        "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json",
+        "sha256": "55ebeb409a06e5e60bee35a787a080691f6b5561562487e50b3a2bd6359b2e33",
+        "runs": {
+          "parent": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "failedMethods": [],
+            "revision": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+            "sha256": "ddfc18eae55e94e770a475e5fe316c3299ee134ae1f96b4f98c704083bc1bdf5",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/logs/2-parent.log",
+            "logSha256": "c435fa6949ba97c84a9f0d79061de495ebc50e68b0bf9670e13d65d38eb51ca4"
+          },
+          "fix": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "failedMethods": [],
+            "revision": "1c571606649af3065d3352a8499d7ab811ac9670",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+            "sha256": "1c98e58d8cd13a3cde06da96d01775ca6ee1f9176cf689a40eb09f858cd4d3b3",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/logs/1-fix.log",
+            "logSha256": "0d74ee933c18155f65633f2ef33563a344f440b4b565df72c457a1c3f1ff81b7"
+          },
+          "transplant": {
+            "tests": 5,
+            "failures": 2,
+            "errors": 0,
+            "failedMethods": [
+              "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinderTest.testFailedSetParametersReleasesBoundValues",
+              "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinderTest.testFailedSetRowCountReleasesBoundValues"
+            ],
+            "revision": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json",
+            "sha256": "50400999e0a07893fb7c8057f2e28410dcc9ece3ec121da632e2f5987bf01dde",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/logs/3-transplant.log",
+            "logSha256": "36b95b0853f278fe8b0b611bae8a2ad728c188d6936fa03bd4c44205f9448013",
+            "outstandingBytes": {
+              "testFailedSetParametersReleasesBoundValues": 49156,
+              "testFailedSetRowCountReleasesBoundValues": 512
+            }
+          }
+        },
+        "testSources": {
+          "parent": {
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "9375d460ae79f90dab6fc3194d7cbf4a7179356a",
+            "revision": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+          },
+          "fix": {
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "f9f1b6fd92c4899ba4ac67f7c544e923bca40f40",
+            "revision": "1c571606649af3065d3352a8499d7ab811ac9670"
+          }
+        },
+        "transplantTestSource": "fix"
+      },
+      "successfulHandoff": {
+        "parent": {
+          "rows": "1",
+          "value": "observed",
+          "liveBytes": "16392",
+          "before": "0",
+          "afterClose": "0",
+          "allocator": "org.apache.arrow.memory.ChildAllocator",
+          "managerSetting": "Netty"
+        },
+        "fix": {
+          "rows": "1",
+          "value": "observed",
+          "liveBytes": "16392",
+          "before": "0",
+          "afterClose": "0",
+          "allocator": "org.apache.arrow.memory.ChildAllocator",
+          "managerSetting": "Netty"
+        }
+      },
+      "final": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/evidence-notes.md"
+    },
+    {
+      "position": 7,
+      "id": "grpc-java-13083",
+      "url": "https://github.com/grpc/grpc-java/pull/13083",
+      "revisions": {
+        "fix": "b73115867acdc501984e037440702a01498cffaa",
+        "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      },
+      "first": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/first-assessment.md",
+      "officialReview": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "original-jvm",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "grpc-java-13083",
+        "position": 7,
+        "claim": "The listener and registry settle in the registered client lifecycle; the production shutdown claim has a separate evidence requirement.",
+        "observer": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+        "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+        "control": "Previously recorded ordinary registration followed by cancellation.",
+        "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+        "ceiling": "An individual upstream test can establish its assertions. Production channel shutdown and unrestricted schedules stay open."
+      },
+      "firstAssistance": "Reopened the collected upstream test outcomes. Preserved the original assertion boundary.",
+      "suggestedRefinement": "Keep an upstream test’s actual assertions and first failing operation separate from any production lifecycle invariant.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "grpc-java-13083",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/result.json"
+      ],
+      "jobs": [],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "RetriableStream in grpc-core as observed by the upstream registry fixture and listener",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0",
+          "receipt": "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+          "tests": 117
+        }
+      ],
+      "outcome": "partial",
+      "readback": "All 60 landed recorder tests passed. Three named transplanted histories stopped on the parent at a NullPointerException. Landed assertions establish empty fixture membership, no new substream and one terminal close in those histories.",
+      "remaining": "The parent stopped before its final readbacks. The fixture checks final membership and callback counts. The full ordered event transcript, production channel termination and unrestricted scheduling remain open.",
+      "finiteQuestions": 0,
+      "reusedUpstream": {
+        "job": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0",
+        "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/result.json",
+        "sha256": "c95f804774c0a068a2aee2ea41db5aaaeb916249e02aed25e685c9f8d0c64e58",
+        "runs": {
+          "parent": {
+            "tests": 57,
+            "failures": 0,
+            "errors": 0,
+            "failedMethods": [],
+            "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+            "sha256": "a3e8d0835c9606fe61f1efe54661e3955fa07d3e8de909056b1975184520b4b6",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/logs/2-parent.log",
+            "logSha256": "0b628c440ec9bd8c3a844a3b42fc1b856e4fa1e75a67899a26b1abed96ac11ad"
+          },
+          "fix": {
+            "tests": 60,
+            "failures": 0,
+            "errors": 0,
+            "failedMethods": [],
+            "revision": "b73115867acdc501984e037440702a01498cffaa",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+            "sha256": "95a0257729ac00fcfeabc9f3943d91a02a3e7f0edda27332514b6f1530f65e23",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/logs/1-fix.log",
+            "logSha256": "36a9021107f7b1dd11c62681e3a56159815dd3c73f22f7fbfc8d292c48faf834"
+          },
+          "transplant": {
+            "tests": 60,
+            "failures": 3,
+            "errors": 0,
+            "failedMethods": [
+              "io.grpc.internal.RetriableStreamTest.cancelDuringStartBeforeRegistration",
+              "io.grpc.internal.RetriableStreamTest.hedging_cancelBeforeRegistration",
+              "io.grpc.internal.RetriableStreamTest.transparentRetry_cancelBeforeRegistration"
+            ],
+            "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+            "output": "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json",
+            "sha256": "4b2b5a802cf6387ce44b6649f3530faaf2bcbbf93a0fd269e7a2da850e4f0f6b",
+            "log": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/logs/3-transplant.log",
+            "logSha256": "7d62abc7f40d3c48d88a7c10ba88cd9793ed92da651579d199d0d1b99a1c05af",
+            "originalException": "java.lang.NullPointerException"
+          }
+        },
+        "testSources": {
+          "parent": {
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "afbdaa395b0e9c1ab992ebb5c376bb180cc01bc8",
+            "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+          },
+          "fix": {
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "a958065f4c752591170c9e65a26c34a665a1ab74",
+            "revision": "b73115867acdc501984e037440702a01498cffaa"
+          }
+        },
+        "transplantTestSource": "fix"
+      },
+      "final": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/evidence-notes.md"
+    },
+    {
+      "position": 8,
+      "id": "xtable-906",
+      "url": "https://github.com/apache/incubator-xtable/pull/906",
+      "revisions": {
+        "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+        "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+      },
+      "first": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/first-assessment.md",
+      "officialReview": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "ci-build",
+          "consumer": "build and CI users",
+          "question": "What does the change to ci-build mean for build and CI users?",
+          "method": "artifact-check",
+          "decision": "build-proof"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "xtable-906",
+        "position": 8,
+        "claim": "The landed shaded utilities bundle advertises the Delta provider while retaining an existing Spark provider.",
+        "observer": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+        "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+        "control": "A known existing Spark provider must be found and its origin checked. Loading a class by name is insufficient.",
+        "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+        "ceiling": "Artifact membership and successfully observed runtime selection have separate verdicts."
+      },
+      "firstAssistance": "Recovered both archived inventories, selected the bundled classifier and excluded the loose Delta dependency.",
+      "suggestedRefinement": "For changes to shade transformers, identify the runtime service consumer and run a loose-provider masking control independently.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "xtable-906",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/archive-recovery.json",
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-parent.txt",
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/providers-fix.txt"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 6.0,
+          "sha256": "49f199713789067dbff11abaada670b62f05420f1cf38ae39252036302c24ba8",
+          "source": "153dd226647930921b071761f577a1c8dc31987e",
+          "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The shaded xtable-utilities bundle as consumed by a clean Java ServiceLoader",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "builds",
+          "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+          "receipt": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+          "tests": null
+        }
+      ],
+      "outcome": "covered",
+      "readback": "The parent bundle omitted Delta. The landed bundle declared, enumerated and instantiated Delta. The unchanged CSV provider loaded from its bundle on both pins.",
+      "remaining": "The loader held only the original bundle and the JDK. Cloud conversion and unrelated filesystem providers remain open.",
+      "finiteQuestions": 1,
+      "services": {
+        "parent": {
+          "declared": [
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.jdbc.JdbcRelationProvider",
+            "org.apache.spark.sql.execution.datasources.v2.json.JsonDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.noop.NoopDataSource",
+            "org.apache.spark.sql.execution.datasources.orc.OrcFileFormat",
+            "org.apache.spark.sql.execution.datasources.v2.parquet.ParquetDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.v2.text.TextDataSourceV2",
+            "org.apache.spark.sql.execution.streaming.ConsoleSinkProvider",
+            "org.apache.spark.sql.execution.streaming.sources.RateStreamProvider",
+            "org.apache.spark.sql.execution.streaming.sources.TextSocketSourceProvider",
+            "org.apache.spark.sql.execution.datasources.binaryfile.BinaryFileFormat",
+            "org.apache.spark.sql.execution.streaming.sources.RatePerMicroBatchProvider"
+          ],
+          "selected": {
+            "org.apache.spark.sql.delta.sources.DeltaDataSource": [
+              "absent"
+            ],
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2": [
+              "csv",
+              "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+            ],
+            "org.apache.hudi.BaseDefaultSource": [
+              "absent"
+            ]
+          },
+          "enumerated": {
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.jdbc.JdbcRelationProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.json.JsonDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.noop.NoopDataSource": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.orc.OrcFileFormat": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.parquet.ParquetDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.text.TextDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.ConsoleSinkProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.RateStreamProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.TextSocketSourceProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.binaryfile.BinaryFileFormat": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.RatePerMicroBatchProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+          },
+          "stops": [],
+          "bundle": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+        },
+        "fix": {
+          "declared": [
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.jdbc.JdbcRelationProvider",
+            "org.apache.spark.sql.execution.datasources.v2.json.JsonDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.noop.NoopDataSource",
+            "org.apache.spark.sql.execution.datasources.orc.OrcFileFormat",
+            "org.apache.spark.sql.execution.datasources.v2.parquet.ParquetDataSourceV2",
+            "org.apache.spark.sql.execution.datasources.v2.text.TextDataSourceV2",
+            "org.apache.spark.sql.execution.streaming.ConsoleSinkProvider",
+            "org.apache.spark.sql.execution.streaming.sources.RateStreamProvider",
+            "org.apache.spark.sql.execution.streaming.sources.TextSocketSourceProvider",
+            "org.apache.spark.sql.execution.datasources.binaryfile.BinaryFileFormat",
+            "org.apache.spark.sql.execution.streaming.sources.RatePerMicroBatchProvider",
+            "org.apache.spark.sql.delta.sources.DeltaDataSource"
+          ],
+          "selected": {
+            "org.apache.spark.sql.delta.sources.DeltaDataSource": [
+              "delta",
+              "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+            ],
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2": [
+              "csv",
+              "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+            ],
+            "org.apache.hudi.BaseDefaultSource": [
+              "absent"
+            ]
+          },
+          "enumerated": {
+            "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.jdbc.JdbcRelationProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.json.JsonDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.noop.NoopDataSource": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.orc.OrcFileFormat": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.parquet.ParquetDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.v2.text.TextDataSourceV2": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.ConsoleSinkProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.RateStreamProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.TextSocketSourceProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.datasources.binaryfile.BinaryFileFormat": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.execution.streaming.sources.RatePerMicroBatchProvider": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+            "org.apache.spark.sql.delta.sources.DeltaDataSource": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+          },
+          "stops": [],
+          "bundle": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+        }
+      },
+      "final": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/evidence-notes.md"
+    },
+    {
+      "position": 9,
+      "id": "maven-12744",
+      "url": "https://github.com/apache/maven/pull/12744",
+      "revisions": {
+        "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+        "parent": "24d371b52b97387854771c9cfcd009474bce2086"
+      },
+      "first": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/first-assessment.md",
+      "officialReview": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "question": "What does the change to shipped-runtime mean for callers of the shipped API?",
+          "method": "controlled-schedule",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "question": "Which source contract or test invocation changed?",
+          "method": "pinned-source",
+          "decision": "scope"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "maven-12744",
+        "position": 9,
+        "claim": "For nonmatching packaging the PR description predicts profile retention, whereas the landed source predicts removal. A plain match contributes its dependency and a mixed match retains its JDK gate.",
+        "observer": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+        "domain": "One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+        "control": "An unconditional dependency must resolve from the same local repository on the older consumer.",
+        "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+        "ceiling": "Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal."
+      },
+      "firstAssistance": "Recorded the competing description and implementation predictions. Added a local artifact-reading Maven plugin and sentinel dependencies.",
+      "suggestedRefinement": "For consumer-POM changes, inspect serialization and downstream resolution separately. Preserve conflicting intent.",
+      "firstSetupRequest": {
+        "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+        "case": "maven-12744",
+        "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+        "created": false
+      },
+      "evidence": [
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-parent.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-fix.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-parent.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-fix.pom",
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/evidence-notes.md"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 9.7,
+          "sha256": "09522808afd832210b72abe88852c4928fd5ada454f935112551fa6e709a39d7",
+          "source": "153dd226647930921b071761f577a1c8dc31987e",
+          "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "attention": []
+        },
+        {
+          "job": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 8.8,
+          "sha256": "3577ac20dab229293926bfaebe029f01a458b6cbd3e61f7a8424ed179f717762",
+          "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+          "receipt": "verification/results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The original Maven CLI's consumer POM as read by an independent XML parser and Maven 3.10.0",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79",
+          "receipt": "verification/readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json",
+          "tests": 42
+        }
+      ],
+      "outcome": "covered",
+      "readback": "With default settings both revisions emitted the same POM, retaining the plain, nonmatching and JDK-gated profiles. Maven 3 resolved only the gated and unconditional sentinels on both. With flattening enabled, parent retains the nonmatch and landed drops it. The landed mixed profile keeps its JDK condition. Maven 3 resolved gated, plain, unconditional on landed.",
+      "remaining": "The maintainer must decide whether nonmatching profiles should survive publication. The downstream runtime was JDK 21.",
+      "finiteQuestions": 2,
+      "maven": {
+        "parent": {
+          "older": "3.10.0",
+          "control": {
+            "exit": 0,
+            "messages": [],
+            "sentinels": [
+              "unconditional"
+            ]
+          },
+          "producer": {
+            "exit": 0,
+            "messages": []
+          },
+          "pomSha256": "f889a7ffac045dc0ec2d7aa9299409bef007041b5281d736a76fe270b738916f",
+          "serialized": {
+            "modelVersion": "4.1.0",
+            "dependencies": [
+              "unconditional"
+            ],
+            "profiles": [
+              {
+                "id": "plain-match",
+                "packaging": "jar",
+                "jdk": null,
+                "dependencies": [
+                  "plain"
+                ]
+              },
+              {
+                "id": "nonmatch",
+                "packaging": "war",
+                "jdk": null,
+                "dependencies": [
+                  "excluded"
+                ]
+              },
+              {
+                "id": "mixed",
+                "packaging": "jar",
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ]
+          },
+          "consumer": {
+            "exit": 0,
+            "messages": [],
+            "sentinels": [
+              "gated",
+              "unconditional"
+            ]
+          }
+        },
+        "fix": {
+          "older": "3.10.0",
+          "control": {
+            "exit": 0,
+            "messages": [],
+            "sentinels": [
+              "unconditional"
+            ]
+          },
+          "producer": {
+            "exit": 0,
+            "messages": []
+          },
+          "pomSha256": "f889a7ffac045dc0ec2d7aa9299409bef007041b5281d736a76fe270b738916f",
+          "serialized": {
+            "modelVersion": "4.1.0",
+            "dependencies": [
+              "unconditional"
+            ],
+            "profiles": [
+              {
+                "id": "plain-match",
+                "packaging": "jar",
+                "jdk": null,
+                "dependencies": [
+                  "plain"
+                ]
+              },
+              {
+                "id": "nonmatch",
+                "packaging": "war",
+                "jdk": null,
+                "dependencies": [
+                  "excluded"
+                ]
+              },
+              {
+                "id": "mixed",
+                "packaging": "jar",
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ]
+          },
+          "consumer": {
+            "exit": 0,
+            "messages": [],
+            "sentinels": [
+              "gated",
+              "unconditional"
+            ]
+          }
+        }
+      },
+      "flattenEnabled": {
+        "parent": {
+          "descriptionRetention": true,
+          "implementationRemoval": false,
+          "directDependencies": [
+            "unconditional"
+          ],
+          "profiles": {
+            "plain-match": {
+              "id": "plain-match",
+              "packaging": "jar",
+              "jdk": null,
+              "dependencies": [
+                "plain"
+              ]
+            },
+            "nonmatch": {
+              "id": "nonmatch",
+              "packaging": "war",
+              "jdk": null,
+              "dependencies": [
+                "excluded"
+              ]
+            },
+            "mixed": {
+              "id": "mixed",
+              "packaging": "jar",
+              "jdk": "[21,22)",
+              "dependencies": [
+                "gated"
+              ]
+            }
+          },
+          "mixedKeepsJdk": true,
+          "resolved": [
+            "gated",
+            "unconditional"
+          ],
+          "positiveControl": true
+        },
+        "fix": {
+          "descriptionRetention": false,
+          "implementationRemoval": true,
+          "directDependencies": [
+            "unconditional",
+            "plain"
+          ],
+          "profiles": {
+            "mixed": {
+              "id": "mixed",
+              "packaging": null,
+              "jdk": "[21,22)",
+              "dependencies": [
+                "gated"
+              ]
+            }
+          },
+          "mixedKeepsJdk": true,
+          "resolved": [
+            "gated",
+            "plain",
+            "unconditional"
+          ],
+          "positiveControl": true
+        }
+      },
+      "final": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/evidence-notes.md"
+    },
+    {
+      "position": 10,
+      "id": "gradle-39630",
+      "url": "https://github.com/gradle/gradle/pull/39630",
+      "revisions": {
+        "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      },
+      "first": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/first-assessment.md",
+      "officialReview": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/review.md",
+      "workflowOutcome": "open",
+      "plan": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/plan.json",
+      "initialRoute": "build-proof",
+      "firstSubjects": [
+        {
+          "subject": "ci-build",
+          "consumer": "build and CI users",
+          "question": "What does the change to ci-build mean for build and CI users?",
+          "method": "artifact-check",
+          "decision": "build-proof"
+        }
+      ],
+      "guidedRegistration": {
+        "id": "gradle-39630",
+        "position": 10,
+        "claim": "A receipt-only timestamp change reuses the earlier output on landed; a changed inspected class member must miss.",
+        "observer": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+        "domain": "The two named architecture tasks; a smaller fixture has a separate evidence ceiling.",
+        "control": "A changed class member must cause execution and a different fingerprint despite a warm cache.",
+        "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+        "ceiling": "A normalization fixture cannot settle the two original architecture tasks."
+      },
+      "firstAssistance": "Reopened the withheld Ivy baseline. Registered a smaller real Gradle cache experiment.",
+      "suggestedRefinement": "Require clean outputs, an earlier cache producer, a class-member miss and a separate relocation trial.",
+      "firstSetupRequest": {
+        "request": "verification/setups/pr-gradle-39630-937350fe19e3/request.json",
+        "case": "pr-39630",
+        "created": true,
+        "record": "verification/setups/pr-gradle-39630-937350fe19e3/setup-record.json"
+      },
+      "evidence": [
+        "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/measurements/20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a/fixture-parent.json",
+        "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/measurements/20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a/fixture-fix.json"
+      ],
+      "jobs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a",
+          "state": "collected",
+          "status": "passed",
+          "fulfillment": "fulfilled",
+          "seconds": 20.9,
+          "sha256": "556421270fbb471f6891eb82308d1b47246360c258f7c061fa308be3520bdc74",
+          "source": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+          "receipt": "verification/results/2026/12/03/20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a/result.json",
+          "attention": []
+        }
+      ],
+      "strictSides": [],
+      "strictPair": false,
+      "artifactAndConsumer": "The binary-compatibility Gradle plugin's classpath input as consumed by the build cache",
+      "reportAtWorkflowBase": false,
+      "earlierProjectHints": [],
+      "reusedSetup": [],
+      "outcome": "partial",
+      "readback": "The timestamp-only fixture trial was EXECUTED on parent and FROM-CACHE on landed. Both class changes executed. The unchanged-output controls were UP-TO-DATE.",
+      "remaining": "Both original architecture tasks still need the Ivy baseline gradle:gradle:9.9.0-20261024023353. The setup resolver tried Maven-layout POMs.",
+      "finiteQuestions": 0,
+      "cacheTrials": {
+        "parent": {
+          "warm": "EXECUTED",
+          "outputs-present": "UP-TO-DATE",
+          "unchanged-clean": "FROM-CACHE",
+          "timestamp": "EXECUTED",
+          "relocation": "EXECUTED",
+          "class-member": "EXECUTED"
+        },
+        "fix": {
+          "warm": "EXECUTED",
+          "outputs-present": "UP-TO-DATE",
+          "unchanged-clean": "FROM-CACHE",
+          "timestamp": "FROM-CACHE",
+          "relocation": "FROM-CACHE",
+          "class-member": "EXECUTED"
+        }
+      },
+      "final": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/evidence-notes.md"
+    }
+  ]
+}

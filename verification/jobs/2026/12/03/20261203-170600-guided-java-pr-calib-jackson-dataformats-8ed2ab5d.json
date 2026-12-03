@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d",
+  "title": "jackson-dataformats-binary-905: independent-avro-writer on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-dataformats-binary-905",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "jackson-dataformats-binary-905-independent-avro-writer",
+    "work": "8ed2ab5d18536503e22b911cdd0a3d9ae9bfa4ef44730be840f9666e23d83a98"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "produce",
+      "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer\" && python3 verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer/producer.json"
+  ]
+}

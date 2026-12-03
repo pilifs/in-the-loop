@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>calibration</groupId>
+  <artifactId>product</artifactId>
+  <version>1</version>
+  <dependencies>
+    <dependency>
+      <groupId>calibration</groupId>
+      <artifactId>unconditional</artifactId>
+      <version>1</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>calibration</groupId>
+      <artifactId>plain</artifactId>
+      <version>1</version>
+    </dependency>
+  </dependencies>
+  <profiles>
+    <profile>
+      <id>mixed</id>
+      <activation>
+        <jdk>[21,22)</jdk>
+      </activation>
+      <dependencies>
+        <dependency>
+          <groupId>calibration</groupId>
+          <artifactId>gated</artifactId>
+          <version>1</version>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
+</project>

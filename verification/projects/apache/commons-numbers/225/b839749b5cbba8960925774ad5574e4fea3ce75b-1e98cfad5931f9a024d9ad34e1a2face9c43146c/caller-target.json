@@ -1,0 +1,67 @@
+{
+  "schema": "project-caller-target/v2",
+  "url": "https://github.com/apache/commons-numbers/pull/225",
+  "revisions": {
+    "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+    "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+  },
+  "claim": "formal",
+  "control": "mirror",
+  "domain": "All eight k in [55,62] at original DD entry through PublicCaller.conforms.",
+  "falsifier": "An in-domain checked mismatch observed on the original JVM.",
+  "sourceJob": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
+  "sourceJobReceiptSha256": "3dfec22dd595dfe392d1c5622617a32e91129f01911e07356baaea2ccfc9c445",
+  "planSha256": "2d334586ef0c88c2b63f44e3ba634a469581cb4b0dbe30d80986e4b51ed3a308",
+  "handoffSha256": "0440eb3af08888c5772630357bae161b31b9057b1f548268ff987e62a8e18401",
+  "callerSha256": "e975261733821abe2f5ccbf80367a4b984cb23b7cecfd5085e52a27d34ec4c80",
+  "tasks": {
+    "parent": "fraction-parent",
+    "fix": "fraction-fix"
+  },
+  "previousBounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "seconds": 60,
+  "reason": "The first strict run returned a landed proof candidate and a parent violation. Keep both bounds, exact caller and predicate and qualify the standard targets using independent rational, mirror, exact-integer and class-origin readbacks for all eight inputs.",
+  "previousReceipts": {
+    "parent": {
+      "path": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json",
+      "sha256": "e4139856de48b342bc96e9d1fc71c1182fe1557cd6f9acc0a957b2ad56f2b05e",
+      "callerClasses": {
+        "PublicCaller.class": "0b0ac66f9dc582f5645d413a9e0e3e579beb7365f0dc36f16cede15d7463bf9e"
+      },
+      "classpath": [
+        {
+          "file": "parent/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+        }
+      ]
+    },
+    "fix": {
+      "path": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json",
+      "sha256": "41db504012961a7bb5dff1638ddf2a7e00ed538b9e994fd07735b373b21d0419",
+      "callerClasses": {
+        "PublicCaller.class": "0b0ac66f9dc582f5645d413a9e0e3e579beb7365f0dc36f16cede15d7463bf9e"
+      },
+      "classpath": [
+        {
+          "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+        }
+      ]
+    }
+  },
+  "targetInputs": {
+    "caller/PublicCaller.java": "e975261733821abe2f5ccbf80367a4b984cb23b7cecfd5085e52a27d34ec4c80",
+    "target.json": "741b8aab6b645e64016aed90ac9bd329ad604b54a5de057a6baed29afb220f63",
+    "claims/formal.json": "2193cc624052296d76183a353dcd6cd1558cd12b561d9c58721b7b0a14011011",
+    "controls/libraries.json": "bf23a9041d580244292aac1a286af92340fc4132b2ba1d6df5f00d72cf8107d8",
+    "controls/FractionControl.java": "5b2b10c28e9ea2d193e75c5c1cd9bdf563eb69eb45421aba5b0fa58e2b5ec9eb",
+    "controls/fraction_oracle.py": "3a348412395f2536f319d9eea784f71ffd5e8f5079121c9e1242a3049ca77ee7"
+  }
+}

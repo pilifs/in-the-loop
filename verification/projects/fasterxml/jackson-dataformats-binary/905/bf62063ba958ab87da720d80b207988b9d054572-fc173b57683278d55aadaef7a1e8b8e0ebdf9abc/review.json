@@ -1,0 +1,488 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "kind": "landed",
+  "summary": "Apache Avro single-object messages, including concatenated messages and an aliased reader schema, decode on landed with opt-in; parent lacks the option.",
+  "revisions": {
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+  },
+  "compare": "https://github.com/fasterxml/jackson-dataformats-binary/compare/bf62063ba958ab87da720d80b207988b9d054572...fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+  "submittedHead": "8307538a370eefb3fc949bf10a12ea108cf5c8ef",
+  "targetTip": "bf62063ba958ab87da720d80b207988b9d054572",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "wire",
+      "role": "Intent",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Landed opt-in decodes independent SOE single, concatenated and writer-fingerprint alias cases.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "No original Jackson decoder archive is ready.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No original Jackson decoder archive is ready."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No original Jackson decoder archive is ready."
+        }
+      }
+    },
+    {
+      "id": "default",
+      "role": "Control",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Both default decoders read the unframed integer -98.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "Original Jackson runtime unavailable on both pins.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Original Jackson runtime unavailable on both pins."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Original Jackson runtime unavailable on both pins."
+        }
+      }
+    },
+    {
+      "id": "producer",
+      "role": "Variation",
+      "subjectId": "subject-a68f8d9bf218",
+      "statement": "Apache Avro creates two records and independently resolves the writer fingerprint and reader alias.",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "blocker": "Read the independent-avro-writer receipt separately.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read the independent-avro-writer receipt separately."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read the independent-avro-writer receipt separately."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "default"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 6
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "0d449637b199322537bb69bdecbe332e71e6178c989e3949c993e9960ab0a23b",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "No original Jackson decoder archive is ready.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "landed-tests jackson-dataformats-binary-905",
+        "path": "../../../../../results/2026/12/03/20261203-173555-resolve-224fd81ec6d0-jackson-dataformats/outputs/verification/readiness/receipts/224fd81ec6d05af94ac18995ebb16788245d6f06ff27fe5fee3f92ed2a5b485a.json",
+        "sha256": "299173642519b888142d505799a9c3111bc1cc0061668199f3597011d59d589e"
+      },
+      {
+        "title": "exact-sources jackson-dataformats-binary-905",
+        "path": "../../../../../results/2026/12/03/20261203-190532-resolve-b628117db151-jackson-dataformats/outputs/verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+        "sha256": "81bbe6ec03c0190d070483d2d7a19cb16f643fed0d6c027ad25dbdd3c5790039"
+      }
+    ]
+  },
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "ed6cccd53152d283bdd70a48192874c233405dbd6d54f609d10b45d2f03ee6ee"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+    "revisions": {
+      "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+      "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+    },
+    "trees": {
+      "parent": "5187ab7b3fdcd1257e99222684e3e1cefbe63412",
+      "fix": "1d9197be105858e006f3ed6cb3340e2595559287"
+    },
+    "changedFiles": 9,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "avro/README.md",
+            "blob": "ab8b63591ef888966e3ae6eac67111be41272fb0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "avro/README.md",
+            "blob": "5382e4c92c5077576fb8f97ef9956be7a4271ac6",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-a68f8d9bf218",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "controlled-schedule",
+        "decision": "build-proof",
+        "minimumInput": "original implementation and a registered concurrency invariant",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+            "blob": "5a1af1fcbd7280f5269693fed03605eb6519e0ca",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+            "blob": "c653b2c0832d87af2f5e1171425f8207c65ff7b7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+            "blob": "e2881c62343307560b5f2b3292596d4f036b46a8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+            "blob": "4f493f70133fa3b7f2e11527c57f7272d095504b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+            "blob": "544986e0c0c31b203c82bf1cc3b4229510efd6c3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+            "blob": "0366352a391b89cc682bfc740e9a7949d3f1df87",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+            "blob": "e6b5d64180c104708aeab4e9c63ee50973501ab4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+            "blob": "ca3dda63088704a239c962ca9da496ebe715fbc7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a62da78b103c",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java",
+            "blob": "bb312c4c60d8e122b7dca74e6b6a5fc17deb0438",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/test/java/tools/jackson/dataformat/avro/tofix/SingleObjectEncoding343Test.java",
+            "blob": "20ad613a1e692b4f576ac5d16dd9d9deec52f57a",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/CREDITS",
+            "blob": "3e01b3011c125194df06dd4444f945190fee4851",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/CREDITS",
+            "blob": "a0b8fe4b8a8e8ab768c7d120b0aa87c9940a8f89",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "f36930879a14e6e3f4037a0ffbd62a0325348678",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "452aad4e5768c4fa209fc18f00b14790f207d24a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "wire",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Landed opt-in decodes independent SOE single, concatenated and writer-fingerprint alias cases.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "No original Jackson decoder archive is ready."
+    },
+    {
+      "id": "default",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both default decoders read the unframed integer -98.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Original Jackson runtime unavailable on both pins."
+    },
+    {
+      "id": "producer",
+      "domain": "One named schema, two small records, one reader alias and unframed integer -98. Record decoder and input form.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Apache Avro creates two records and independently resolves the writer fingerprint and reader alias.",
+      "basis": "Generate a benign writer record and parsing fingerprint independently with Apache Avro, then observe each original Jackson decoder with default and opt-in settings.",
+      "falsifier": "Wrong fingerprint, values or record count, or original runtime missing. Feature availability is separate from behavior.",
+      "control": "default",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Read the independent-avro-writer receipt separately."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 3
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Producer evidence alone leaves original decoder behavior open."
+}

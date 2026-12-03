@@ -1,0 +1,54 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-numbers-225-f4b8ab6442a6-proof",
+  "created": "2026-12-03T20:15:42.156614+00:00",
+  "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+        "description": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-numbers-225-f4b8ab6442a6",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "target:replay"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c 4ae7f41a7b543f174a4ef6d487f44611884455ba9d11976bf5793dd178628c3b",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs"
+        ],
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
+      }
+    }
+  ]
+}

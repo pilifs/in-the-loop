@@ -1,0 +1,474 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/maven/pull/12744",
+  "kind": "landed",
+  "summary": "With consumer POM flattening explicitly enabled, observe nonmatching profile retention versus removal, JDK-gated serialization and the Maven 3 dependency readback.",
+  "revisions": {
+    "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+    "parent": "24d371b52b97387854771c9cfcd009474bce2086"
+  },
+  "compare": "https://github.com/apache/maven/compare/24d371b52b97387854771c9cfcd009474bce2086...dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+  "submittedHead": "7a6b75a668e3cb394c76afc62d773b00c2602a09",
+  "targetTip": "f289f00be823a56b2334a46733d29c407b3a2d3c",
+  "previousReport": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "keep",
+      "role": "Intent",
+      "subjectId": "subject-f370690f4bb8",
+      "statement": "A WAR-only profile survives publication unchanged as the PR description predicts.",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "blocker": "Inspect actual emitted profile on both revisions.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect actual emitted profile on both revisions."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect actual emitted profile on both revisions."
+        }
+      }
+    },
+    {
+      "id": "drop",
+      "role": "Intent",
+      "subjectId": "subject-f370690f4bb8",
+      "statement": "Landed omits that nonmatching profile as its implementation predicts.",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "blocker": "The emitted profile itself distinguishes this from a retained inactive profile.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The emitted profile itself distinguishes this from a retained inactive profile."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The emitted profile itself distinguishes this from a retained inactive profile."
+        }
+      }
+    },
+    {
+      "id": "matching",
+      "role": "Variation",
+      "subjectId": "subject-f370690f4bb8",
+      "statement": "The plain match contributes its sentinel and the mixed match keeps its JDK gate.",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "blocker": "Open emitted POM and inspect the older Maven runtime resolution.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Open emitted POM and inspect the older Maven runtime resolution."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Open emitted POM and inspect the older Maven runtime resolution."
+        }
+      }
+    },
+    {
+      "id": "resolve",
+      "role": "Control",
+      "subjectId": "subject-f370690f4bb8",
+      "statement": "Maven 3 resolves the unconditional sentinel JAR and reads its contents in isolation.",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "blocker": "Require an independent positive project and the same local repository.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require an independent positive project and the same local repository."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require an independent positive project and the same local repository."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "resolve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 8
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Should a nonmatching packaging profile survive publication, as the PR description requests, or be dropped, as the landed transformation specifies?"
+  ],
+  "priorWork": "Default-mode publication on the same pair retained all three named profiles. Its source, emitted bytes, controls and first receipts remain in the original comparison.",
+  "planSha256": "f31e0695cfcfb3d8fa95c6e8168296bb3a1194aa43368feef9ce1e084857ecc7",
+  "assessment": "flatten-1",
+  "previousAssessment": "../../review.md",
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/result.json",
+        "sha256": "6cf8856cca9a609941e1a3f3a1eeae68d64584ec12561bc843986ba9d4b0fb75"
+      }
+    ]
+  },
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "658fc21e83d915a679ca703814f9e6194ac19f70abe56b2e8488d621dc7b801a"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/maven/pull/12744",
+    "revisions": {
+      "parent": "24d371b52b97387854771c9cfcd009474bce2086",
+      "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a"
+    },
+    "trees": {
+      "parent": "4ec52bb32b56b760ff2a7c7f6b14b7e7ef44364b",
+      "fix": "fb41c05e327d64417d0b4e2d8b6a873aab43258b"
+    },
+    "changedFiles": 5,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-f370690f4bb8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "controlled-schedule",
+        "decision": "build-proof",
+        "minimumInput": "original implementation and a registered concurrency invariant",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java",
+            "blob": "da2997a031ab84594e8c89df59ebe936495b8d2a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-core",
+              "type": "jar",
+              "path": "impl/maven-core/pom.xml",
+              "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java",
+            "blob": "e7a771126ca20fbf58e270c1fe61253f9b1b893d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-core",
+              "type": "jar",
+              "path": "impl/maven-core/pom.xml",
+              "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-11d03fc98329",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "impl/maven-core/src/test/java/org/apache/maven/internal/transformation/impl/ConsumerPomBuilderTest.java",
+            "blob": "7d7da413bc8fb8fb9018477f1bceac3a65127e96",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-core",
+              "type": "jar",
+              "path": "impl/maven-core/pom.xml",
+              "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "impl/maven-core/src/test/java/org/apache/maven/internal/transformation/impl/ConsumerPomBuilderTest.java",
+            "blob": "1b81b7daefc2ff52a9ffad3939768cbe48109ae5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-core",
+              "type": "jar",
+              "path": "impl/maven-core/pom.xml",
+              "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-1c3ba75410d5",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-bom-profiles/pom.xml",
+            "blob": "176d83dddf89cf054f9e00ed3d9f0786bee7a8fd",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "packaging-bom-profiles-test",
+              "type": "bom",
+              "path": "impl/maven-core/src/test/resources/consumer/packaging-bom-profiles/pom.xml",
+              "blob": "176d83dddf89cf054f9e00ed3d9f0786bee7a8fd"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-64c1cfec7a2a",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-parent-profiles/pom.xml",
+            "blob": "91adafe02764ee662d507ece2306627b749b64e4",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "packaging-parent-profiles-test",
+              "type": "pom",
+              "path": "impl/maven-core/src/test/resources/consumer/packaging-parent-profiles/pom.xml",
+              "blob": "91adafe02764ee662d507ece2306627b749b64e4"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-3e6edc043fd2",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-profiles/pom.xml",
+            "blob": "44932fb1b45dae826a9219aa791441698141a5e6",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "packaging-profiles-test",
+              "type": "jar",
+              "path": "impl/maven-core/src/test/resources/consumer/packaging-profiles/pom.xml",
+              "blob": "44932fb1b45dae826a9219aa791441698141a5e6"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "keep",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "A WAR-only profile survives publication unchanged as the PR description predicts.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Inspect actual emitted profile on both revisions."
+    },
+    {
+      "id": "drop",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Landed omits that nonmatching profile as its implementation predicts.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The emitted profile itself distinguishes this from a retained inactive profile."
+    },
+    {
+      "id": "matching",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The plain match contributes its sentinel and the mixed match keeps its JDK gate.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Open emitted POM and inspect the older Maven runtime resolution."
+    },
+    {
+      "id": "resolve",
+      "domain": "Producer CLI with maven.consumer.pom.flatten=true. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Maven 3 resolves the unconditional sentinel JAR and reads its contents in isolation.",
+      "basis": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies.",
+      "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
+      "control": "resolve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Require an independent positive project and the same local repository."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 4
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal."
+}

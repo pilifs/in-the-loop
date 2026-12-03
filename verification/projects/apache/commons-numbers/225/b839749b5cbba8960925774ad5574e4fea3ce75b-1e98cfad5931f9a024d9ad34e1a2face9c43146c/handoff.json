@@ -1,0 +1,208 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-numbers/pull/225",
+  "revisions": {
+    "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+    "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+  },
+  "setup": {
+    "request": "verification/setups/guided-java-pr-calibration-10/request.json",
+    "case": "commons-numbers-225",
+    "record": "verification/setups/guided-java-pr-calibration-10/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+  "lockSha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+      "receipt": "verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+      "receiptKey": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109",
+      "job": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "cd8ae1091d907d41cda15a94995c206b6a9933bfa3fe2bc1ef5bd465e70fe898",
+      "testsExecuted": 35865,
+      "outputs": [
+        {
+          "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+          "sha256": "162ccc22082227c8ab277172cfbb62c146e641b7d1eacbad85bc2c4c721dd09b",
+          "contents": {
+            "bindingControl": {
+              "archive": "commons-numbers-core-1.4-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "org/apache/commons/numbers/core/DD.class"
+                ],
+                "removed": []
+              },
+              "entry": "org/apache/commons/numbers/core/DD.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "commons-numbers-225",
+            "changedSources": [
+              "org/apache/commons/numbers/core/DD"
+            ],
+            "how": "maven on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 39979,
+                "changedClasses": {
+                  "org/apache/commons/numbers/core/DD.class": "44f4f91c313f9a775b5afe8af65ae3e42c0d0bf1c9c66bfeeef9540f6683a103"
+                },
+                "entries": {
+                  "count": 35,
+                  "sha256": "6447a9c040464eb265031b9ed531a7105c10145293fb2ad5fcc70c6c23f960bc"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+                  "META-INF/MANIFEST.MF": "0a128bbb776462adae68bc9f8eeaac3b714461f82be2ec3bf02075d790ea4164",
+                  "META-INF/NOTICE": "4433a818613bed8897391295e3ca83d093733d85cf1b4a37c4eaead08224727e",
+                  "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/pom.properties": "e7a84a5c3d9a6c2d4663ade151ac18624175a77ed29dcdade5e613dc007394c0",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/pom.xml": "98ea05a2a6767942e40ad928e5b778829846f34afc621e6496d5386bf9b990fe",
+                  "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/module-info.class": "769d452b4337ee04518bdadd42812ae3f011936415b7ef66645b49f1c453948c",
+                  "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/core/Addition.class": "eb1015beea5324b8c38ee65756702a34ee09881af5bc448fd781c8cbdf4289e3",
+                  "org/apache/commons/numbers/core/ArithmeticUtils$NumbersArithmeticException.class": "6637334fbdc3559013784ba04e5fcab2468656a0677055b4bcfc1725c3df46ad",
+                  "org/apache/commons/numbers/core/ArithmeticUtils.class": "8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2",
+                  "org/apache/commons/numbers/core/DD.class": "44f4f91c313f9a775b5afe8af65ae3e42c0d0bf1c9c66bfeeef9540f6683a103",
+                  "org/apache/commons/numbers/core/DDMath$MDD.class": "fa9429f064774a376fe253d16e81d7bd759722d929f787c620b2e52f100809f1",
+                  "org/apache/commons/numbers/core/DDMath.class": "34db8f23aa1c7e7d739aefe33f26f868e9f39105785f513b22689aeadf8a78eb",
+                  "org/apache/commons/numbers/core/ExtendedPrecision.class": "25da7ef94d5797cffd453c5aa4a801f22a01fe9e3fc35121c8c591b951b167b0",
+                  "org/apache/commons/numbers/core/Multiplication.class": "3ddcf3aabc4295658d14aa11b08a604e105734bab9643eb03d79ec9dc8a1ac3e",
+                  "org/apache/commons/numbers/core/NativeOperators.class": "098b720ae5b83e5e88435d23ab99d706608884776f4be451aed74a9bb7b944d1",
+                  "org/apache/commons/numbers/core/Norm$Array.class": "8b08b661e5a1f5177865748ceae31b364748ea512aadc9bf3e8b6f38402d809d",
+                  "org/apache/commons/numbers/core/Norm$Three.class": "0e6991b81b270a9dd1f9e44c2ad99862786c6d9b4d569133d6a56ef913b1dc0e",
+                  "org/apache/commons/numbers/core/Norm$Two.class": "0c8d9eeb9f3d6fc25c6ae392d6897e4cf5cf3bb2173e119a10ce769495ce1f53",
+                  "org/apache/commons/numbers/core/Norm.class": "9b5842ef104f5e04f3ff883ad103e7ecca79e2bd007f5781cba3210bf4823c99",
+                  "org/apache/commons/numbers/core/Precision$1.class": "506cd565b722417951028a1c6bd88bb7e703c87486a62c508cf5a884e83d0b8b",
+                  "org/apache/commons/numbers/core/Precision$DoubleEquivalence.class": "2ecccc02dc70312e2493d2ebf4a6e826018301a0cd0890ff19d9b0f1658dbc55",
+                  "org/apache/commons/numbers/core/Precision.class": "4342278da81f7a1e3ad795ba0d9c12bbcccfdccb79c78b79e8a7a3980bb16bd7",
+                  "org/apache/commons/numbers/core/Sum.class": "8ceca5682f356ad5f17339712aaac5af46c7b4293f2ba0154b078ac0f0c518a0",
+                  "org/apache/commons/numbers/core/package-info.class": "de2bffd78c1c2c73416a1e72b78a8b4766e9819c59911611dc1dc9795ecc50c2"
+                },
+                "name": "commons-numbers-core-1.4-SNAPSHOT.jar",
+                "sha256": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+              }
+            ],
+            "revision": "1e98cfad5931f9a024d9ad34e1a2face9c43146c",
+            "runtime": {
+              "commons-numbers-core": {
+                "entries": [],
+                "own": [
+                  "commons-numbers-core-1.4-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+          "sha256": "3ecebd6f56601ff64abbf1057666388822d404982f2f5ab048720d31cee1d15b",
+          "contents": {
+            "bindingControl": {
+              "archive": "commons-numbers-core-1.4-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "org/apache/commons/numbers/core/DD.class"
+                ],
+                "removed": []
+              },
+              "entry": "org/apache/commons/numbers/core/DD.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "commons-numbers-225",
+            "changedSources": [
+              "org/apache/commons/numbers/core/DD"
+            ],
+            "how": "maven on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 39980,
+                "changedClasses": {
+                  "org/apache/commons/numbers/core/DD.class": "32203755b3055e9cb13332da12928d5f5de6d78a287c164825bfc763d09f8860"
+                },
+                "entries": {
+                  "count": 35,
+                  "sha256": "dba26e315f5498ba8f7c3a6102979e31669f6ab71159fec5222ced207bdf8560"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+                  "META-INF/MANIFEST.MF": "0a128bbb776462adae68bc9f8eeaac3b714461f82be2ec3bf02075d790ea4164",
+                  "META-INF/NOTICE": "4433a818613bed8897391295e3ca83d093733d85cf1b4a37c4eaead08224727e",
+                  "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/pom.properties": "e7a84a5c3d9a6c2d4663ade151ac18624175a77ed29dcdade5e613dc007394c0",
+                  "META-INF/maven/org.apache.commons/commons-numbers-core/pom.xml": "98ea05a2a6767942e40ad928e5b778829846f34afc621e6496d5386bf9b990fe",
+                  "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/module-info.class": "769d452b4337ee04518bdadd42812ae3f011936415b7ef66645b49f1c453948c",
+                  "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/numbers/core/Addition.class": "eb1015beea5324b8c38ee65756702a34ee09881af5bc448fd781c8cbdf4289e3",
+                  "org/apache/commons/numbers/core/ArithmeticUtils$NumbersArithmeticException.class": "6637334fbdc3559013784ba04e5fcab2468656a0677055b4bcfc1725c3df46ad",
+                  "org/apache/commons/numbers/core/ArithmeticUtils.class": "8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2",
+                  "org/apache/commons/numbers/core/DD.class": "32203755b3055e9cb13332da12928d5f5de6d78a287c164825bfc763d09f8860",
+                  "org/apache/commons/numbers/core/DDMath$MDD.class": "fa9429f064774a376fe253d16e81d7bd759722d929f787c620b2e52f100809f1",
+                  "org/apache/commons/numbers/core/DDMath.class": "34db8f23aa1c7e7d739aefe33f26f868e9f39105785f513b22689aeadf8a78eb",
+                  "org/apache/commons/numbers/core/ExtendedPrecision.class": "25da7ef94d5797cffd453c5aa4a801f22a01fe9e3fc35121c8c591b951b167b0",
+                  "org/apache/commons/numbers/core/Multiplication.class": "3ddcf3aabc4295658d14aa11b08a604e105734bab9643eb03d79ec9dc8a1ac3e",
+                  "org/apache/commons/numbers/core/NativeOperators.class": "098b720ae5b83e5e88435d23ab99d706608884776f4be451aed74a9bb7b944d1",
+                  "org/apache/commons/numbers/core/Norm$Array.class": "8b08b661e5a1f5177865748ceae31b364748ea512aadc9bf3e8b6f38402d809d",
+                  "org/apache/commons/numbers/core/Norm$Three.class": "0e6991b81b270a9dd1f9e44c2ad99862786c6d9b4d569133d6a56ef913b1dc0e",
+                  "org/apache/commons/numbers/core/Norm$Two.class": "0c8d9eeb9f3d6fc25c6ae392d6897e4cf5cf3bb2173e119a10ce769495ce1f53",
+                  "org/apache/commons/numbers/core/Norm.class": "9b5842ef104f5e04f3ff883ad103e7ecca79e2bd007f5781cba3210bf4823c99",
+                  "org/apache/commons/numbers/core/Precision$1.class": "506cd565b722417951028a1c6bd88bb7e703c87486a62c508cf5a884e83d0b8b",
+                  "org/apache/commons/numbers/core/Precision$DoubleEquivalence.class": "2ecccc02dc70312e2493d2ebf4a6e826018301a0cd0890ff19d9b0f1658dbc55",
+                  "org/apache/commons/numbers/core/Precision.class": "4342278da81f7a1e3ad795ba0d9c12bbcccfdccb79c78b79e8a7a3980bb16bd7",
+                  "org/apache/commons/numbers/core/Sum.class": "8ceca5682f356ad5f17339712aaac5af46c7b4293f2ba0154b078ac0f0c518a0",
+                  "org/apache/commons/numbers/core/package-info.class": "de2bffd78c1c2c73416a1e72b78a8b4766e9819c59911611dc1dc9795ecc50c2"
+                },
+                "name": "commons-numbers-core-1.4-SNAPSHOT.jar",
+                "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+              }
+            ],
+            "revision": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+            "runtime": {
+              "commons-numbers-core": {
+                "entries": [],
+                "own": [
+                  "commons-numbers-core-1.4-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

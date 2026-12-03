@@ -283,6 +283,40 @@
       }
     },
     {
+      "row": "jackson-dataformats-binary-905-independent-avro-writer",
+      "override": {
+        "title": "jackson-dataformats-binary-905: independent-avro-writer on the prepared inputs",
+        "case": "jackson-dataformats-binary-905",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "produce",
+            "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer\" && python3 verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/independent-avro-writer/producer.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "arrow-java-1459-landed-tests",
       "override": {
         "title": "arrow-java-1459: landed-tests on the prepared inputs",
@@ -548,6 +582,46 @@
         },
         "requires": [],
         "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "gradle-39630-normalization-fixture",
+      "override": {
+        "title": "gradle-39630: normalization-fixture on the prepared inputs",
+        "case": "gradle-39630",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture\" && python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture\" && python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture/fixture-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture/fixture-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "requires": [],
         "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     }

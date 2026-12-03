@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-202000-guided-java-pr-calib-hop-9538-42a8244f",
+  "title": "Review https://github.com/apache/hop/pull/9538 on the pinned landed change",
+  "description": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-hop-9538-6805a45dd45d",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-callers",
+    "row": "hop-9538",
+    "work": "42a8244f5a8108bfd3cb05c6818b8bf96d436228a4510e92f84d1e768822802c"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:20:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "22m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449 5304ffa62fbbc490ce73e9b6f38bfc18b4ccef31f69dc20b27cc8cfd03b4234e",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs"
+  ]
+}

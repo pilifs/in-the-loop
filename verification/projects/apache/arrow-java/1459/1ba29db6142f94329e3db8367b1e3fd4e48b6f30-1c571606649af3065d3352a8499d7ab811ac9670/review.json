@@ -1,0 +1,334 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/arrow-java/pull/1459",
+  "kind": "landed",
+  "summary": "The original binder returns allocator ownership after failed handoff; a successful handoff retains readable values until close.",
+  "revisions": {
+    "fix": "1c571606649af3065d3352a8499d7ab811ac9670",
+    "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+  },
+  "compare": "https://github.com/apache/arrow-java/compare/1ba29db6142f94329e3db8367b1e3fd4e48b6f30...1c571606649af3065d3352a8499d7ab811ac9670",
+  "submittedHead": "8f91938b8d36d8b089b0b2ec658d61433dd2f2f5",
+  "targetTip": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "allocation",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The registered original allocation-failure test preserves the expected exception and inspects child allocation before teardown.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown."
+        }
+      }
+    },
+    {
+      "id": "handoff",
+      "role": "Intent",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "The recorded failed statement handoff preserves the exception and discharges allocation.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Require evidence of the timing of the allocator read.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require evidence of the timing of the allocator read."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require evidence of the timing of the allocator read."
+        }
+      }
+    },
+    {
+      "id": "success",
+      "role": "Control",
+      "subjectId": "subject-6dfc5666bef0",
+      "statement": "A normal handoff retains readable text then returns the child allocator to its original baseline.",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "blocker": "Original JVM observer reads the statement before close and the child allocator afterwards.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Original JVM observer reads the statement before close and the child allocator afterwards."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Original JVM observer reads the statement before close and the child allocator afterwards."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "success"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 6
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "23b1ac65b6fd9ff30ef3bb7dfe485a217dc81807879478c4a2afc5d0890d0810",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/result.json",
+        "sha256": "55ebeb409a06e5e60bee35a787a080691f6b5561562487e50b3a2bd6359b2e33"
+      }
+    ]
+  },
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "53534af6d0e15a5e3b5130f888f3053764dd5dd96a67f77568d08a2186982db9"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/arrow-java/pull/1459",
+    "revisions": {
+      "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+      "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+    },
+    "trees": {
+      "parent": "b25f8e394a767192061d64e53bbc70bd6f115c00",
+      "fix": "33dfb659709afd91988118167bdb5bd387746f9c"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-6dfc5666bef0",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "flight/flight-sql-jdbc-core/src/main/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.java",
+            "blob": "e2a05c3c44a0e094b2901d9546a2405ae8f38c7e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "flight/flight-sql-jdbc-core/src/main/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.java",
+            "blob": "02e5c40146ab7de40fb62e3a9876ffa974687931",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ab05ff9fb280",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "9375d460ae79f90dab6fc3194d7cbf4a7179356a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "f9f1b6fd92c4899ba4ac67f7c544e923bca40f40",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "allocation",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The registered original allocation-failure test preserves the expected exception and inspects child allocation before teardown.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Recover the existing upstream assertions and outcomes. Separate pre-teardown child bytes from root bytes after teardown."
+    },
+    {
+      "id": "handoff",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The recorded failed statement handoff preserves the exception and discharges allocation.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Require evidence of the timing of the allocator read."
+    },
+    {
+      "id": "success",
+      "domain": "Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "role": "Control",
+      "population": "new",
+      "statement": "A normal handoff retains readable text then returns the child allocator to its original baseline.",
+      "basis": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert.",
+      "falsifier": "Wrong exception, no pre-teardown accounting, wrong values or missing positive control.",
+      "control": "success",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Original JVM observer reads the statement before close and the child allocator afterwards."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 3
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Only independently recorded ownership facts. Wider memory safety remains open."
+}

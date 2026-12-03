@@ -1,0 +1,87 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/hop/pull/9538",
+  "revisions": {
+    "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+    "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+  },
+  "routingSha256": "7250fcced2ef0124b39db0342364bec5c27a48c0b3750c9916f467782d95e42d",
+  "summary": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+  "claims": [
+    {
+      "id": "legacy",
+      "role": "Intent",
+      "statement": "One external class compiled against landed receives the parent access error and succeeds on landed.",
+      "domain": "Named calibration.client.LegacyField, legacy string field name, TYPE_STRING (2).",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.IllegalAccessError"
+        },
+        "fix": {
+          "return": "legacy|2"
+        }
+      },
+      "subjectId": "subject-057c667c5a87",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "factory",
+      "role": "Control",
+      "statement": "The public factory returns the original named string field on both sides.",
+      "domain": "Register the original annotated ValueMetaString plugin with the original registry before calling ValueMetaFactory.",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "return": "factory|2"
+        },
+        "fix": {
+          "return": "factory|2"
+        }
+      },
+      "subjectId": "subject-057c667c5a87",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/public",
+    "runtimeSha256": "9c5dca47004edc01cb63e1cb4d0fc7ed1d229b977938f1604061c87fe1ca3b63",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "hop-core-2.21.0-SNAPSHOT.jar": "57bf4b85e6db1f643152851e72feb156be487a1e3795ec555080f2a1c6b1597d"
+        },
+        "fix": {
+          "hop-core-2.21.0-SNAPSHOT.jar": "a58db0449c3464b31f86ad4b9f1219a4fc5e144875d295d1770f84bb8afb6ff3"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "guided-java-pr-calibration-10-callers",
+    "row": "hop-9538"
+  },
+  "authoring": "The isolated source classifier saw the pinned diffs and packaging only. Its unedited subject, question, consumer, minimum input and method are in first-routing.json. The caller author read the full guided brief, including evaluator expectations and setup judgments, before registering these narrower questions. No claim of blind generation.",
+  "limitations": [
+    "One binary client and the measured factory startup."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-sqlite-jdbc-1486-59059ca861a3-proof",
+  "created": "2026-12-03T20:17:11.000916+00:00",
+  "title": "Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+        "description": "The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-sqlite-jdbc-1486-59059ca861a3",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f a904c5bb27098116988e27031eb25ecae3bac5006390ae501a375e90966614db",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

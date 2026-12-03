@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+  "title": "Observe xtable-906 on its original prepared artifacts",
+  "description": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites. The two original utility bundles, one service and a loader excluding loose Delta providers.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-incubator-xtabl-906-3d43e269b280",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-observers",
+    "row": "xtable-906",
+    "work": "87e34054807f4d310122a040199c17659d80e064064de99b89319e1aea4e4ea4"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:36:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7 958bffc783831c4e261e43625419757f7d9ea6a2005611b07579d82a726a3928",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements"
+  ]
+}

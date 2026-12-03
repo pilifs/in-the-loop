@@ -75,6 +75,19 @@
     {
       "case": "jackson-dataformats-binary-905",
       "source": "jackson-dataformats-binary",
+      "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+      "revisions": {
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+      },
+      "task": "independent-avro-writer",
+      "level": "builds",
+      "missing": "Both original Jackson deployments are withheld. Prepare the independently produced schema, wire payloads, alias readback and unframed control.",
+      "askedBy": "guided calibration caller author"
+    },
+    {
+      "case": "jackson-dataformats-binary-905",
+      "source": "jackson-dataformats-binary",
       "revisions": {
         "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
         "parent": "bf62063ba958ab87da720d80b207988b9d054572"
@@ -152,6 +165,19 @@
       },
       "task": "landed-tests",
       "level": "builds"
+    },
+    {
+      "case": "gradle-39630",
+      "source": "gradle",
+      "pullRequest": "https://github.com/gradle/gradle/pull/39630",
+      "revisions": {
+        "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      },
+      "task": "normalization-fixture",
+      "level": "builds",
+      "missing": "The real architecture tasks lack the Ivy nightly. The separate fixture reads the input declarations from each original plugin and measures real Gradle cache outcomes with a must-miss.",
+      "askedBy": "guided calibration caller author"
     }
   ],
   "ready": [
@@ -547,6 +573,48 @@
           }
         }
       }
+    },
+    {
+      "case": "jackson-dataformats-binary-905",
+      "task": "independent-avro-writer",
+      "level": "builds",
+      "key": "ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8",
+      "operation": "verification/readiness/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json",
+      "job": {
+        "id": "20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/ef1eda5852033b9a730d990b3b3b49a8ca1300b5e9a6070ac646423b8515bbc8.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 241,
+        "bytes": 23544061,
+        "seconds": 0.351,
+        "reused": 241,
+        "reusedBytes": 23544061,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 370,
+          "outside": 129
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:jackson-dataformats-binary@bf62063ba958ab87da720d80b207988b9d054572",
+        "revision:jackson-dataformats-binary@fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "06712f7f44e5187371d83521f7b4eee3ee575d906d307a427e93d6ef6c723cdf"
     },
     {
       "case": "arrow-java-1459",
@@ -1252,6 +1320,49 @@
           }
         }
       }
+    },
+    {
+      "case": "gradle-39630",
+      "task": "normalization-fixture",
+      "level": "builds",
+      "key": "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119",
+      "operation": "verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json",
+      "job": {
+        "id": "20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1,
+        "bytes": 134587359,
+        "seconds": 0.263,
+        "reused": 1,
+        "reusedBytes": 134587359,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:gradle@bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "revision:gradle@edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+        "tool:gradle-9.9.0-milestone-2",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "77d3bb32d831218ad740da042dd9f53c69457ac21cc445b42d116bfc54648efa"
     }
   ],
   "withheld": [
@@ -1477,6 +1588,7 @@
       "sqlite-jdbc-1486 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 9c0c35dfd65a --module MODULE`), not by hand.",
       "sqlite-jdbc-1486 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "sqlite-jdbc-1486 landed-tests: the job's build of the parent is bound to the build its resolution proved: 8 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "jackson-dataformats-binary-905 independent-avro-writer: ready at `builds` by receipt `ef1eda585203`: the task ran through with no network on the base and the bundle the receipt names.",
       "arrow-java-1459 landed-tests: ready at `tests-run` by receipt `d509b39b1f85`: the task ran through with no network on the base and the bundle the receipt names, and 8 test(s) executed.",
       "arrow-java-1459 landed-tests: at the fix, the runtime closure was kept: flight/flight-sql-jdbc-core: 68 entries, with the sibling jar(s) arrow-format-20.0.0-SNAPSHOT.jar, arrow-memory-core-20.0.0-SNAPSHOT.jar, arrow-memory-netty-20.0.0-SNAPSHOT.jar, arrow-memory-netty-buffer-patch-20.0.0-SNAPSHOT.jar, arrow-vector-20.0.0-SNAPSHOT.jar, flight-core-20.0.0-SNAPSHOT.jar, flight-sql-20.0.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write d509b39b1f85 --module MODULE`), not by hand.",
       "arrow-java-1459 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1502,6 +1614,7 @@
       "maven-12744 landed-tests: at the parent, the runtime closure was kept: apache-maven: 86 entries, with the sibling jar(s) maven-api-annotations-4.1.0-SNAPSHOT.jar, maven-api-cli-4.1.0-SNAPSHOT.jar, maven-api-core-4.1.0-SNAPSHOT.jar, maven-api-di-4.1.0-SNAPSHOT.jar, maven-api-metadata-4.1.0-SNAPSHOT.jar, maven-api-model-4.1.0-SNAPSHOT.jar, maven-api-plugin-4.1.0-SNAPSHOT.jar, maven-api-settings-4.1.0-SNAPSHOT.jar, maven-api-spi-4.1.0-SNAPSHOT.jar, maven-api-toolchain-4.1.0-SNAPSHOT.jar, maven-api-xml-4.1.0-SNAPSHOT.jar, maven-artifact-4.1.0-SNAPSHOT.jar, maven-builder-support-4.1.0-SNAPSHOT.jar, maven-cli-4.1.0-SNAPSHOT.jar, maven-compat-4.1.0-SNAPSHOT.jar, maven-core-4.1.0-SNAPSHOT.jar, maven-di-4.1.0-SNAPSHOT.jar, maven-embedder-4.1.0-SNAPSHOT.jar, maven-impl-4.1.0-SNAPSHOT.jar, maven-jline-4.1.0-SNAPSHOT.jar, maven-logging-4.1.0-SNAPSHOT.jar, maven-model-4.1.0-SNAPSHOT.jar, maven-model-builder-4.1.0-SNAPSHOT.jar, maven-plugin-api-4.1.0-SNAPSHOT.jar, maven-repository-metadata-4.1.0-SNAPSHOT.jar, maven-resolver-provider-4.1.0-SNAPSHOT.jar, maven-settings-4.1.0-SNAPSHOT.jar, maven-settings-builder-4.1.0-SNAPSHOT.jar, maven-support-4.1.0-SNAPSHOT.jar, maven-toolchain-builder-4.1.0-SNAPSHOT.jar, maven-toolchain-model-4.1.0-SNAPSHOT.jar, maven-xml-4.1.0-SNAPSHOT.jar; impl/maven-core: 48 entries, with the sibling jar(s) maven-api-annotations-4.1.0-SNAPSHOT.jar, maven-api-core-4.1.0-SNAPSHOT.jar, maven-api-di-4.1.0-SNAPSHOT.jar, maven-api-metadata-4.1.0-SNAPSHOT.jar, maven-api-model-4.1.0-SNAPSHOT.jar, maven-api-plugin-4.1.0-SNAPSHOT.jar, maven-api-settings-4.1.0-SNAPSHOT.jar, maven-api-spi-4.1.0-SNAPSHOT.jar, maven-api-toolchain-4.1.0-SNAPSHOT.jar, maven-api-xml-4.1.0-SNAPSHOT.jar, maven-artifact-4.1.0-SNAPSHOT.jar, maven-builder-support-4.1.0-SNAPSHOT.jar, maven-di-4.1.0-SNAPSHOT.jar, maven-impl-4.1.0-SNAPSHOT.jar, maven-jline-4.1.0-SNAPSHOT.jar, maven-logging-4.1.0-SNAPSHOT.jar, maven-model-4.1.0-SNAPSHOT.jar, maven-model-builder-4.1.0-SNAPSHOT.jar, maven-plugin-api-4.1.0-SNAPSHOT.jar, maven-repository-metadata-4.1.0-SNAPSHOT.jar, maven-settings-4.1.0-SNAPSHOT.jar, maven-support-4.1.0-SNAPSHOT.jar, maven-toolchain-model-4.1.0-SNAPSHOT.jar, maven-xml-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 73631777f435 --module MODULE`), not by hand.",
       "maven-12744 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "maven-12744 landed-tests: the job's build of the parent is bound to the build its resolution proved: 32 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "gradle-39630 normalization-fixture: ready at `builds` by receipt `becfb5c97e41`: the task ran through with no network on the base and the bundle the receipt names.",
       "revision `8d48071cf5c9b1050799ed4663fcfa9b7d342464` of commons-cli: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `1e98cfad5931f9a024d9ad34e1a2face9c43146c` of commons-numbers: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `e4602eca94bec2a89788b90252ec2c0903402449` of hop: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",

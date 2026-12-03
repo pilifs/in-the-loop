@@ -1,0 +1,140 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "guided-java-pr-calibration-10-callers",
+  "created": "2026-12-03T20:20:00Z",
+  "title": "Observe bounded arithmetic, binary linkage and durable SQLite values on both pinned revisions",
+  "template": {},
+  "rows": [
+    {
+      "row": "commons-numbers-225",
+      "override": {
+        "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+        "description": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-numbers-225-f4b8ab6442a6",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "target:replay"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "5G",
+          "duration": "18m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c 4ae7f41a7b543f174a4ef6d487f44611884455ba9d11976bf5793dd178628c3b",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs"
+        ],
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
+      }
+    },
+    {
+      "row": "hop-9538",
+      "override": {
+        "title": "Review https://github.com/apache/hop/pull/9538 on the pinned landed change",
+        "description": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-hop-9538-6805a45dd45d",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "22m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449 5304ffa62fbbc490ce73e9b6f38bfc18b4ccef31f69dc20b27cc8cfd03b4234e",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "sqlite-jdbc-1486",
+      "override": {
+        "title": "Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+        "description": "The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-sqlite-jdbc-1486-59059ca861a3",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "18m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f a904c5bb27098116988e27031eb25ecae3bac5006390ae501a375e90966614db",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

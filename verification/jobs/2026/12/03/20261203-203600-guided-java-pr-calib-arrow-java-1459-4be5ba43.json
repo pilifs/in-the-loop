@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43",
+  "title": "Observe arrow-java-1459 on its original prepared artifacts",
+  "description": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert. Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-arrow-java-1459-3785d51e9992",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-observers",
+    "row": "arrow-java-1459",
+    "work": "4be5ba4311fe4d989c1cd618e0ec5d83afc9bce734d97c9f17b18b179bffa4a3"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:36:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670 7b2330bc214d38df52e4a084ac16887cfc044c446dc7facd8c044d22d119897b",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements"
+  ]
+}

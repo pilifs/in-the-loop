@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+  "title": "Observe maven-12744 on its original prepared artifacts",
+  "description": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-maven-12744-97b6a5ef03d4",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-observers",
+    "row": "maven-12744",
+    "work": "4cf15068bd4e6243bad31b7000695c8ecadddf6da9620721874835ee5cf6ae98"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:36:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a 58ffeef6a53ea7cfdc0829df887ab97c50aec85dba01ebd502c190c252c34da0",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements"
+  ]
+}
