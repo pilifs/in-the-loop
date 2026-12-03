@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-163439-resolve-0903d737ca8c-tika-3543-build-the",
+  "title": "Resolve readiness 0903d737ca8c: tika-3543: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-200000-run-lessons-replays-tika-3543-landed-tes-635e48db.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-200000-run-lessons-replays-tika-3543-landed-tes-635e48db"
+    ],
+    "paths": [
+      "verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "tika-3543",
+  "submitted": {
+    "at": "2026-12-03T16:34:39+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-run-lessons-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "0741681cb667a83c0595a1868ce9690c315fc7e5"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json --receipt verification/readiness/receipts/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
