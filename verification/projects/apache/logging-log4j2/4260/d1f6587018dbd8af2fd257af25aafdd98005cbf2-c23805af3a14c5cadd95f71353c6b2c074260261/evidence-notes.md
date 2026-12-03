@@ -1,0 +1,3 @@
+# Runtime selection
+
+The fixed caller frame was recovered on both revisions on Java 21 and Java 8. The Java 21 observation selected the Java 9 member of the packaged API. The Java 8 JVM independently hashed the base member it actually loaded. Offering that base observation to the versioned-member check withheld it on each side. The two API members have different digests even though both callers returned the expected frame. Both core manifests and five base/versioned class pairs were inspected. Behavior of callers using those core variants remains open. [Selection and negative controls](variant-control.json)

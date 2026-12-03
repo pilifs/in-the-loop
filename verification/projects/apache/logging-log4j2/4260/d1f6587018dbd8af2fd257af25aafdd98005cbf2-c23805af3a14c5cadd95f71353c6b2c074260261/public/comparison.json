@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4260",
+  "revisions": {
+    "fix": "c23805af3a14c5cadd95f71353c6b2c074260261",
+    "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2"
+  },
+  "entry": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+  "questions": [
+    {
+      "id": "versioned",
+      "role": "Intent",
+      "args": [
+        "versioned"
+      ],
+      "history": "One direct StackLocator.getCallerClass(1) from a fixed Java 21 frame on each packaged API.",
+      "prediction": "The versioned bytes and expected original caller frame are both selected.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        },
+        "fix": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        }
+      }
+    },
+    {
+      "id": "base",
+      "role": "Variation",
+      "args": [
+        "base"
+      ],
+      "history": "Compile the fixed base caller with the setup-locked JDK 8 and invoke it on the original API JAR.",
+      "prediction": "JDK 8 selects the base bytes and identifies the fixed base caller.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        },
+        "fix": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        }
+      }
+    },
+    {
+      "id": "layout",
+      "role": "Control",
+      "args": [
+        "layout"
+      ],
+      "history": "Read both original JAR manifests and the base and Java 9 members from their ZIP directories.",
+      "prediction": "API variants have distinct bytes, both manifests select multi-release semantics, and five core class pairs exist.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        },
+        "fix": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        }
+      }
+    }
+  ]
+}

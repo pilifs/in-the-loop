@@ -1,0 +1,114 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6322",
+  "revisions": {
+    "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+    "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+  },
+  "routingSha256": "6cd0df97139d5144f1d567902a39ebdf77049d397cd81dcadfcb857d076c03e8",
+  "summary": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+  "claims": [
+    {
+      "id": "custom",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "One template provider supplies classpath:/test.js?line=42&column=21 on the first invocation.",
+      "statement": "The custom dynamic descriptor changes from the template method to a positioned resource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "test.js@42,21"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "default",
+      "role": "Preservation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The second invocation supplies no custom source.",
+      "statement": "The engine keeps the test template MethodSource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "PublicCaller$Fixture#invocation"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "execution",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Read the body counter and the launcher's independent finished statuses.",
+      "statement": "Two distinct invocations execute successfully.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "2|[true, true]"
+        },
+        "fix": {
+          "return": "2|[true, true]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/public",
+    "runtimeSha256": "0ad96de1e948ce538a6aa375852321dc85669dd32c175b2ba3395cafb8761806",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "junit-jupiter-api-6.2.0-SNAPSHOT.jar": "f6dc9dda67672c3a82a1c503be093c4a3f6f2a24bb9410f06cf0b97becce575a",
+          "junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "4a0b99a0f50cb27ff4204ebfae3bd5a9a73c8b0cd59ee02bf1d58a20baaf7222",
+          "junit-platform-commons-6.2.0-SNAPSHOT.jar": "f101393ab5b8a28acdfe3ddfa534ec131feae74c114cee37387668a0e3bf04a5",
+          "junit-platform-engine-6.2.0-SNAPSHOT.jar": "6dc3b7f8413375d2511d31171875d26f94afcf5040561d9e9974669937b553cb",
+          "junit-platform-launcher-6.2.0-SNAPSHOT.jar": "e2443abdd88a1fd5ee07d9ffb5e7809c831a40b9561310eb83d1458e536312d7"
+        },
+        "fix": {
+          "junit-jupiter-api-6.2.0-SNAPSHOT.jar": "514da44b990415bd8ae62058474ec0345e78f00d5513cccf533813621c374d40",
+          "junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "fcf9b73d24956bf7fabb887e829dd54f64b7930d8ce117aa0b18885048c35d5b",
+          "junit-platform-commons-6.2.0-SNAPSHOT.jar": "7578a6bbc9d9f35558588f6a9e230716c003b4124b1c3767c39f3679210cc3b1",
+          "junit-platform-engine-6.2.0-SNAPSHOT.jar": "fa58c6e5476369c1f5ce0ead35bfbaba978875a17db6c1c5412a36b00959ddbf",
+          "junit-platform-launcher-6.2.0-SNAPSHOT.jar": "ceebbfc8dd58e7a4f9b293fab645a19a2a0519b08e9b8635358c3a12aed9cd42"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "junit-framework-6322"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

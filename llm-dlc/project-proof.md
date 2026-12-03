@@ -28,6 +28,8 @@ The watcher writes that handoff when it lands setup. The project agent freezes `
 
 A public comparison can register the same invocation's stdout, files and exception chain alongside its primary outcome. Set `stdoutBytes` to canonical base64, including `""` for empty output. Under `files`, map each path relative to the fresh trial directory to its SHA-256 or to `null` for absence. A directory or symbolic link at that path refutes either prediction. On a `throws` prediction, `causes` lists the observed exception types from the outer exception inward, up to 16 throwable objects. Each declared field participates in the finite JVM verdict. The separate change-plan verifier currently accepts return values and exception types for these callers. A paired conclusion requires independent readbacks covering the full prediction. [Spring Boot T05.4 registration](../verification/merged-pr-links/t01-t10/t05-effects/comparison.json)
 
+A public caller history and its project claim can select a named `deployment` from the frozen runtime manifest. This lets a working processor path and its missing-dependency control use the same caller bytes. The collector retains the JVM exception type chain and the binary name of a missing class. Publication checks which deployment actually ran each selected history.
+
 A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks.
 
 A follow-up numbered target can qualify that same predicate on the original caller bytecode. The comparison’s `caller-target.json` identifies the frozen plan, earlier native receipts, target sources, bounds and controls. The publisher checks the ordered upstream dependencies against the original setup, verifies the target receipt and applies the registered oracle to the independently observed JVM inputs. The review retains both the prior readbacks and the new formal result for each revision. A case may link supporting upstream tests and its remaining obligations from `evidence-notes.md`.
@@ -37,6 +39,8 @@ The worker runs `brief_queue.py project-job URL --revision SHA`, submits the pri
 For a cohort submitted in one verification manifest, the plan can name its `verificationBatch` with the batch `name` and the comparison's `row`. Publication follows that row's complete job history and checks that each collected job names this comparison.
 
 Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)
+
+For a public caller whose first strict attempt reached its loop limit or summarized an initializer, a `project-caller-target/v2` registration in `caller-target.json` records `previousBounds`, the target `bounds` and a `reason`. The standard project job can rerun the caller target with a larger unwind limit. Publication checks that the original JARs, caller bytecode, precondition, assertion, array bound and independent JVM predicates still match the original attempt. The resulting review links both receipts.
 
 ## Classify and reassess a pinned change
 

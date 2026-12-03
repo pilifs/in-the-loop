@@ -1,0 +1,478 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/2010",
+  "kind": "landed",
+  "summary": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+  "revisions": {
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503...e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+  "submittedHead": "cd6d795f7892efd804eca83a8b8ce60b843ebc25",
+  "targetTip": "735681a8c8531270ba20d8151e0df6e705dd3a60",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "management",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start a named cache with both features disabled, then disable management once through its cache manager.",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "management",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        },
+        "fix": {
+          "claim": "management",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        }
+      }
+    },
+    {
+      "id": "statistics",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start a named cache with both features disabled, then disable statistics once through its cache manager.",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "statistics",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        },
+        "fix": {
+          "claim": "statistics",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        }
+      }
+    },
+    {
+      "id": "positive",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Enable management on a fresh cache, verify its bean is present, disable it once, and independently query again.",
+      "statement": "Both systems reach the actual unregister operation once and remove the registered MBean.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        },
+        "fix": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "positive",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        },
+        "fix": {
+          "claim": "positive",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-caffeine-2010-8bf88887",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:33:58+00:00",
+      "receiptSha256": "e4069ab607ac4e48bdaa04893b2a4e1f182949cb5ecc6d7f3ed93521779b1a26",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-caffeine-2010-8bf88887.json",
+      "wallSeconds": 290.8,
+      "evidence": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c.json",
+        "job": "20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "positive"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 2825.708109,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "1664f105c25dc7ddcd7040cd3e2d5075537d5aa1aebb2f320386cbbdc188cb1b",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "018d414a3ff4e9e92785707f6404e75db83adbd3842561905b445de547c5db3c"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/ben-manes/caffeine/pull/2010",
+    "revisions": {
+      "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+      "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+    },
+    "trees": {
+      "parent": "d72d73e3091973210167b2a087dc381bcf7b1394",
+      "fix": "0e9c514396e18c8c8839ff2ec94fa21551f7f33a"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/CacheProxy.java",
+            "blob": "7c33a4115a3be1d80d8241fe7cf0643a6c176c96",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/CacheProxy.java",
+            "blob": "058aa18370df428694c131809d078fea53faba55",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/CacheProxyTest.java",
+            "blob": "edfeacbdd5fcfaf411de04ee436fb85e7b358d01",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/CacheProxyTest.java",
+            "blob": "cc75146fcd40dc849fff6747da4b2dff44687889",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "management",
+      "domain": "Start a named cache with both features disabled, then disable management once through its cache manager.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "statistics",
+      "domain": "Start a named cache with both features disabled, then disable statistics once through its cache manager.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "positive",
+      "domain": "Enable management on a fresh cache, verify its bean is present, disable it once, and independently query again.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both systems reach the actual unregister operation once and remove the registered MBean.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        },
+        "fix": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-caffeine-2010-8bf88887/observations.json",
+          "observed": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "management",
+      "statistics",
+      "positive"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "jcache-3.3.0-SNAPSHOT.jar": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206"
+            },
+            "fix": {
+              "jcache-3.3.0-SNAPSHOT.jar": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f"
+            }
+          },
+          "jdkId": "tool:jdk-25.0.5-8-LTS"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c",
+        "jobReceiptSha256": "e92d1252ed715a1340fccbedb1ad876062c4c25806d2793d3c58ff5eb458dfd1",
+        "revisions": {
+          "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+          "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The changed JCache implementation is from each exact source revision. The supporting cache implementation is the explicitly pinned 3.2.4 dependency."
+}

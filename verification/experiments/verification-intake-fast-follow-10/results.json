@@ -1,0 +1,2298 @@
+{
+  "schema": "verification-intake-fast-follow-10/v1",
+  "submission": "verification/project-submissions/399727e3a7f2882333bb411e61d9298e181027a312d9ea6020a15a65aa9f5e06/9f23a706d98b779aa24d48dc1f6400c7873ee0cb61d514537ad6bc73482e5603.json",
+  "positions": [
+    {
+      "position": 1,
+      "url": "https://github.com/apache/commons-codec/pull/455",
+      "revisions": {
+        "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+        "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+      },
+      "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/review.md",
+      "plan": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/plan.json",
+      "initialRouting": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "commons-codec-455",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": null,
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Strict quoted-printable output for every non-null array of at most two octets.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b.json",
+          "job": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "refuted",
+      "attempts": [
+        {
+          "job": "20261203-125200-verification-intake-commons-codec-455-79c68804",
+          "status": "passed",
+          "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+          "wallSeconds": 78.3,
+          "blocker": null,
+          "evidence": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json",
+          "receiptSha256": "a61a3d9a746694ba545bef942aaa6a94cb43730319eb57c3ea98a8c455035d3f",
+          "firstStopReceipt": null
+        },
+        {
+          "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+          "status": "passed",
+          "sourceCommit": "ef973d4b35d859c2e2951b8327756f12fccb12fb",
+          "wallSeconds": 47.5,
+          "blocker": null,
+          "evidence": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/execution.json",
+          "receiptSha256": "6c51e07b43f7cefc626104edcb700a0f8f4e8fa2927fe483ba0402792a6caf6c",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "uniform",
+          "role": "Intent",
+          "domain": "Enumerate the empty input, 256 one-byte inputs and 65,536 two-byte inputs exactly once on each original revision.",
+          "control": "control",
+          "verdict": "refuted",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "unexpected difference",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+              "finiteVerdict": "refuted"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+              "finiteVerdict": "established"
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "role": "Variation",
+          "domain": "Pass an empty non-null byte array to the strict public method with the default printable set.",
+          "control": "control",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+            }
+          }
+        },
+        {
+          "id": "control",
+          "role": "Control",
+          "domain": "Encode a-space in lenient mode and abc in strict mode.",
+          "control": "control",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+            }
+          }
+        },
+        {
+          "id": "formal",
+          "role": "Formal obligation",
+          "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
+          "control": "control",
+          "verdict": "refuted",
+          "method": "strict bounded bytecode with JVM controls",
+          "firstOperation": null,
+          "formal": {
+            "parent": {
+              "status": "refuted",
+              "bounds": {
+                "unwind": 96,
+                "maxArrayLength": 96
+              },
+              "assume": "index >= 0 && index <= 65792",
+              "assert": "result",
+              "checkedEntry": "PublicCaller#conforms(I)Z",
+              "jdk": "21.0.13+9-LTS",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json"
+            },
+            "fix": {
+              "status": "established",
+              "bounds": {
+                "unwind": 96,
+                "maxArrayLength": 96
+              },
+              "assume": "index >= 0 && index <= 65792",
+              "assert": "result",
+              "checkedEntry": "PublicCaller#conforms(I)Z",
+              "jdk": "21.0.13+9-LTS",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json"
+            }
+          },
+          "sides": {
+            "parent": {
+              "outcome": "refuted by original JVM",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json"
+            },
+            "fix": {
+              "outcome": "matched on every replayed input",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json"
+            }
+          }
+        }
+      ],
+      "remaining": "Inputs of three or more bytes and caller-supplied printable sets are outside the proved domain.",
+      "initialClaims": [
+        "uniform",
+        "empty",
+        "control",
+        "formal"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "bb07db6922021c869e98806a590bff3e1c844724ec0029e355fafa25033ff566",
+        "outcome": "open",
+        "attempts": [
+          "20261203-121500-verification-intake-commons-codec-455-cebaa876"
+        ]
+      },
+      "previousReview": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.md",
+      "previousOutcome": "refuted",
+      "reusedCallerFiles": {
+        "caller/PublicCaller.java": "2ad3d2a24c0cffa5a60ac901203c9d81e268af7722857a6f2243d575893423e0"
+      },
+      "previousAttempts": [
+        {
+          "job": "20261203-121500-verification-intake-commons-codec-455-cebaa876",
+          "status": "passed",
+          "receiptSha256": "86ccb5a896b09c310f40dc284517ea3695b2f9424ea8e5759d3147169c8be451",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "blocker": null,
+          "wallSeconds": 77.7
+        }
+      ],
+      "uniformProperty": {
+        "method": "original JVM with independent byte oracle",
+        "inputsPerSide": 65793,
+        "sides": {
+          "parent": "refuted by the empty input",
+          "fix": "established by exhaustive finite execution"
+        },
+        "claim": "uniform",
+        "witness": "empty"
+      },
+      "strictTarget": {
+        "parent": {
+          "formalConclusion": "refuted",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+          "witnesses": [
+            [
+              "0"
+            ],
+            [
+              "10"
+            ],
+            [
+              "62"
+            ],
+            [
+              "25121"
+            ],
+            [
+              "65792"
+            ]
+          ],
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json",
+            "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 96,
+              "maxArrayLength": 96
+            },
+            "assume": "index >= 0 && index <= 65792",
+            "assert": "result",
+            "upstreamCommit": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+            "upstreamJars": [
+              "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            ],
+            "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+            "jdk": "21.0.13+9-LTS",
+            "control": "control",
+            "observations": 5,
+            "jvmClassOrigins": {
+              "PublicCaller": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+              "org.apache.commons.codec.net.QuotedPrintableCodec": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+            "reason": "The original quoted-printable initializer sets indices 62 through 126 in a 65-iteration loop. The first strict receipt summarized that loop at unwind 32. A diagnostic on the landed caller reached a non-vacuous verification at unwind 96. Register that distinct proof budget for both sides and retain the first receipts.",
+            "counterexamples": [
+              [
+                {
+                  "name": "index",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          },
+          "previousCheckerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
+        },
+        "fix": {
+          "formalConclusion": "established",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+          "witnesses": [],
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json",
+            "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 96,
+              "maxArrayLength": 96
+            },
+            "assume": "index >= 0 && index <= 65792",
+            "assert": "result",
+            "upstreamCommit": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+            "upstreamJars": [
+              "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            ],
+            "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+            "jdk": "21.0.13+9-LTS",
+            "control": "control",
+            "observations": 5,
+            "jvmClassOrigins": {
+              "PublicCaller": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+              "org.apache.commons.codec.net.QuotedPrintableCodec": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+            "reason": "The original quoted-printable initializer sets indices 62 through 126 in a 65-iteration loop. The first strict receipt summarized that loop at unwind 32. A diagnostic on the landed caller reached a non-vacuous verification at unwind 96. Register that distinct proof budget for both sides and retain the first receipts."
+          },
+          "previousCheckerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
+        }
+      },
+      "readbacks": {
+        "uniform": {
+          "parent": "tried=65793|matched=0|firstMismatch=0",
+          "fix": "tried=65793|matched=65793|firstMismatch=-1"
+        },
+        "empty": {
+          "parent": "null",
+          "fix": "[]"
+        },
+        "control": {
+          "parent": "[97, 32]|[97, 98, 99]",
+          "fix": "[97, 32]|[97, 98, 99]"
+        }
+      }
+    },
+    {
+      "position": 2,
+      "url": "https://github.com/apache/tika/pull/3473",
+      "revisions": {
+        "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
+        "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
+      },
+      "review": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/review.md",
+      "plan": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/plan.json",
+      "initialRouting": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "tika-3473",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "documentation",
+        "shipped-resource",
+        "published-test-tooling"
+      ],
+      "replayedSubjects": [
+        "documentation",
+        "shipped-resource",
+        "published-test-tooling"
+      ],
+      "originalDecision": "focused",
+      "replayedDecision": "focused",
+      "firstClassificationStop": null,
+      "selectedDecision": "focused",
+      "artifacts": [
+        {
+          "subject": "documentation",
+          "consumer": "API readers",
+          "method": "pinned-source",
+          "minimumInput": "changed source blobs",
+          "decision": "scope"
+        },
+        {
+          "subject": "shipped-resource",
+          "consumer": "consumers of the packaged resource",
+          "method": "artifact-check",
+          "minimumInput": "packaged resource and its reader",
+          "decision": "focused"
+        },
+        {
+          "subject": "published-test-tooling",
+          "consumer": "downstream consumers of the attached test JAR",
+          "method": "artifact-check",
+          "minimumInput": "the tika-core:tests test JAR, its member inventory and a consumer",
+          "decision": "focused"
+        }
+      ],
+      "objective": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209.json",
+          "job": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/first-handoff-attempt.json",
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-tika-3473-c815df59",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 72.5,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-tika-3473-c815df59/execution.json",
+          "receiptSha256": "b673ff2205279a03c8e62d722539c03c57ec8652e3161e18ebd7041f50da3a24",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "python",
+          "role": "Intent",
+          "domain": "An in-memory env python3 first line followed by one ASCII print statement. No filename.",
+          "control": "bash",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            }
+          }
+        },
+        {
+          "id": "offset",
+          "role": "Variation",
+          "domain": "The same Python sample has a leading newline, with no filename.",
+          "control": "bash",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            }
+          }
+        },
+        {
+          "id": "bash",
+          "role": "Control",
+          "domain": "An in-memory env bash first line and an echo statement, with no filename.",
+          "control": "bash",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+            }
+          }
+        }
+      ],
+      "remaining": "Custom registries, filename hints and other encodings fall outside these three byte fixtures.",
+      "initialClaims": [
+        "python",
+        "offset",
+        "bash"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "3c5f6acac276b02a65714ec87b0bb2ab1e63867055cb9ea4bbdff27d0ceca349",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-tika-3473-c815df59"
+        ]
+      },
+      "readbacks": {
+        "python": {
+          "parent": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1",
+          "fix": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        },
+        "offset": {
+          "parent": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1",
+          "fix": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        },
+        "bash": {
+          "parent": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1",
+          "fix": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      }
+    },
+    {
+      "position": 3,
+      "url": "https://github.com/spring-projects/spring-boot/pull/52368",
+      "revisions": {
+        "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
+        "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
+      },
+      "review": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/review.md",
+      "plan": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/plan.json",
+      "initialRouting": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "spring-boot-52368",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-resource"
+      ],
+      "replayedSubjects": [
+        "shipped-resource"
+      ],
+      "originalDecision": "focused",
+      "replayedDecision": "focused",
+      "firstClassificationStop": null,
+      "selectedDecision": "focused",
+      "artifacts": [
+        {
+          "subject": "shipped-resource",
+          "consumer": "consumers of the packaged resource",
+          "method": "artifact-check",
+          "minimumInput": "packaged resource and its reader",
+          "decision": "focused"
+        }
+      ],
+      "objective": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "builds",
+          "receipt": "verification/readiness/receipts/97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81.json",
+          "job": "20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-25.0.5-8-LTS",
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 313.9,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/execution.json",
+          "receiptSha256": "eb055b961bdbadfdb5fb0251f3a117bc19338a105457418eb9aaf585e4f963b9",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "alone",
+          "role": "Intent",
+          "domain": "Resource classpath includes mongodb, hazelcast and r2dbc. The data-mongodb JAR is absent from this loader.",
+          "control": "control",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            }
+          }
+        },
+        {
+          "id": "both",
+          "role": "Variation",
+          "domain": "Add the original data-mongodb JAR to the same consumer classpath.",
+          "control": "control",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            }
+          }
+        },
+        {
+          "id": "extra",
+          "role": "Variation",
+          "domain": "Independently enumerate the Hazelcast and R2DBC modules' health entries.",
+          "control": "control",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            }
+          }
+        },
+        {
+          "id": "control",
+          "role": "Control",
+          "domain": "Read the existing Mongo command-metrics alias through the same metadata builder and module loader.",
+          "control": "control",
+          "verdict": "established",
+          "method": "packaged resource check",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+            }
+          }
+        }
+      ],
+      "remaining": "These are packaged consumer metadata checks. Runtime health checks and configuration binding remain open.",
+      "initialClaims": [
+        "alone",
+        "both",
+        "extra",
+        "control"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "fc8454062ea92dc5b593640019cf67747e359c658b5573eb6d9901fc72d61798",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-spring-boot-52368-ad60df6f"
+        ]
+      },
+      "readbacks": {
+        "alone": {
+          "parent": "[]",
+          "fix": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "both": {
+          "parent": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]",
+          "fix": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "extra": {
+          "parent": "[]",
+          "fix": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+        },
+        "control": {
+          "parent": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]",
+          "fix": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        }
+      }
+    },
+    {
+      "position": 4,
+      "url": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+      "revisions": {
+        "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+        "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057"
+      },
+      "review": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md",
+      "plan": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/plan.json",
+      "initialRouting": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "micronaut-core-14581",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": null,
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+          "job": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-25.0.5-8-LTS",
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "partial",
+      "attempts": [
+        {
+          "job": "20261203-125200-verification-intake-micronaut-core-14581-377dee78",
+          "status": "passed",
+          "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+          "wallSeconds": 586.6,
+          "blocker": null,
+          "evidence": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/execution.json",
+          "receiptSha256": "07a482043eb7aa574487fdbd27960083cd254bbe49838ede8fc54f8c05bcd76c",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "metadata",
+          "role": "Intent",
+          "domain": "The same Alpha and Zeta configurations are compiled in opposite discovery orders, with the same declaration bytes.",
+          "control": "control",
+          "verdict": "refuted",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "unexpected difference",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+              "finiteVerdict": "refuted"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+              "finiteVerdict": "established"
+            }
+          }
+        },
+        {
+          "id": "schema",
+          "role": "Intent",
+          "domain": "Compile @EachProperty with host and port declared in opposite order, keeping source discovery fixed.",
+          "control": "control",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            }
+          }
+        },
+        {
+          "id": "control",
+          "role": "Control",
+          "domain": "Parse both generated metadata files with a separate JSON library and compare property names and Java types against the fixture.",
+          "control": "control",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            }
+          }
+        },
+        {
+          "id": "missing-annotation",
+          "role": "Admission control",
+          "domain": "The original failed processor path, using the identical control invocation on both revisions.",
+          "control": "control",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+            }
+          }
+        }
+      ],
+      "remaining": "Only these source-discovery and declaration permutations and these two generated files are covered.",
+      "initialClaims": [
+        "metadata",
+        "schema",
+        "control"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "d93ce08900f2313865339b1a405b837b05e75a04cd8c3d0cf9f6b498933a6686",
+        "outcome": "open",
+        "attempts": [
+          "20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f"
+        ]
+      },
+      "previousReview": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/review.md",
+      "previousOutcome": "open",
+      "reusedCallerFiles": {
+        "caller/PublicCaller.java": "17257f50fe449dd884ab17df58184edd59079d10e35f8a929f1e37db8dbf6561"
+      },
+      "previousAttempts": [
+        {
+          "job": "20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f",
+          "status": "passed",
+          "receiptSha256": "5ef7ecb88f6411ac199186d07367cadedc8f1370e5b189d59f9a3a0e25c56af8",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "blocker": null,
+          "wallSeconds": 632.6
+        }
+      ],
+      "generatedFiles": {
+        "metadata": {
+          "parent": {
+            "equal": true,
+            "files": [
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/metadata-parent-1.json",
+                "bytes": 307,
+                "sha256": "0f44ab2f5d3a3b7fb40ab87999ce3e2d08197ca26b292fb1b7aa286afbfda6b8",
+                "properties": {
+                  "zeta.*.port": "int",
+                  "zeta.*.host": "java.lang.String",
+                  "alpha.port": "int"
+                }
+              },
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/metadata-parent-2.json",
+                "bytes": 307,
+                "sha256": "0f44ab2f5d3a3b7fb40ab87999ce3e2d08197ca26b292fb1b7aa286afbfda6b8",
+                "properties": {
+                  "zeta.*.port": "int",
+                  "zeta.*.host": "java.lang.String",
+                  "alpha.port": "int"
+                }
+              }
+            ],
+            "control": true
+          },
+          "fix": {
+            "equal": true,
+            "files": [
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/metadata-fix-1.json",
+                "bytes": 307,
+                "sha256": "9e6df4dad04744c61e2fbedd2937d99fc89a90369808b3faf6bd7fce44a7f0ac",
+                "properties": {
+                  "alpha.port": "int",
+                  "zeta.*.host": "java.lang.String",
+                  "zeta.*.port": "int"
+                }
+              },
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/metadata-fix-2.json",
+                "bytes": 307,
+                "sha256": "9e6df4dad04744c61e2fbedd2937d99fc89a90369808b3faf6bd7fce44a7f0ac",
+                "properties": {
+                  "alpha.port": "int",
+                  "zeta.*.host": "java.lang.String",
+                  "zeta.*.port": "int"
+                }
+              }
+            ],
+            "control": true
+          }
+        },
+        "schema": {
+          "parent": {
+            "equal": false,
+            "files": [
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/schema-parent-1.json",
+                "bytes": 614,
+                "sha256": "dd68bdaaf82fd86c57722389b1762ad9cf294cb2ba1b470ca2785b71d7091057",
+                "properties": {
+                  "port": "integer",
+                  "host": "string"
+                }
+              },
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/schema-parent-2.json",
+                "bytes": 614,
+                "sha256": "abd4f66ea343679879ab73141a215a87165ea44cca7609c45fb39ad1ad38f874",
+                "properties": {
+                  "host": "string",
+                  "port": "integer"
+                }
+              }
+            ],
+            "control": true
+          },
+          "fix": {
+            "equal": true,
+            "files": [
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/schema-fix-1.json",
+                "bytes": 614,
+                "sha256": "abd4f66ea343679879ab73141a215a87165ea44cca7609c45fb39ad1ad38f874",
+                "properties": {
+                  "host": "string",
+                  "port": "integer"
+                }
+              },
+              {
+                "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/generated/20261203-125200-verification-intake-micronaut-core-14581-377dee78/schema-fix-2.json",
+                "bytes": 614,
+                "sha256": "abd4f66ea343679879ab73141a215a87165ea44cca7609c45fb39ad1ad38f874",
+                "properties": {
+                  "host": "string",
+                  "port": "integer"
+                }
+              }
+            ],
+            "control": true
+          }
+        }
+      },
+      "upstreamOrderTests": {
+        "methods": {
+          "ConfigurationMetadataSpec": "test configuration metadata does not depend on the order the classes are visited",
+          "ConfigurationJsonSchemaSpec": "test schema properties are written in a reproducible order"
+        },
+        "sides": {
+          "fix": {
+            "job": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
+            "stage": "fix",
+            "outcome": "passed",
+            "sourceRevision": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+            "log": "verification/results/2026/12/03/20261203-093000-verification-intake-micronaut-core-14581-b5265a90/logs/1-fix.log",
+            "logSha256": "5b2815bbc2155252f7c1b8bf3201d70a449df5819ff86d8bf9f5df0327c51364",
+            "tests": 25,
+            "failures": 0,
+            "outputPath": "verification/setups/verification-intake-fast-follow-10/out/micronaut-core-14581/landed-tests/tests-fix.json",
+            "outputSha256": "b137907edddf4bac36731dd5d1cfc80b1e732e600c9aeae3fae65104abec0f46"
+          },
+          "parent": {
+            "job": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
+            "stage": "transplant",
+            "outcome": "failed",
+            "sourceRevision": "e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+            "log": "verification/results/2026/12/03/20261203-093000-verification-intake-micronaut-core-14581-b5265a90/logs/3-transplant.log",
+            "logSha256": "6973f75628f46943ee54c196e5d80a43ca74f0538c39db066245d90f7f3d5d35",
+            "tests": 25,
+            "failures": 11,
+            "outputPath": "verification/setups/verification-intake-fast-follow-10/out/micronaut-core-14581/landed-tests/tests-transplant.json",
+            "outputSha256": "c538ec02a89f19407c1558d7c217ce4b6c9c5f00ebbe48d47a422c0292fb4ec8"
+          }
+        },
+        "jobReceiptSha256": "65848831b746b1a6d9224cb3d0853e6810b7b4fbc5b820cd84bc72da9c811fe5"
+      },
+      "processorPathControl": {
+        "parent": {
+          "deployment": "first-path",
+          "exceptionContext": {
+            "types": [
+              "java.lang.RuntimeException",
+              "java.lang.NoClassDefFoundError",
+              "java.lang.ClassNotFoundException"
+            ],
+            "missingClass": "org.jspecify.annotations.Nullable"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+          "conclusion": "matched"
+        },
+        "fix": {
+          "deployment": "first-path",
+          "exceptionContext": {
+            "types": [
+              "java.lang.RuntimeException",
+              "java.lang.NoClassDefFoundError",
+              "java.lang.ClassNotFoundException"
+            ],
+            "missingClass": "org.jspecify.annotations.Nullable"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+          "conclusion": "matched"
+        }
+      },
+      "readbacks": {
+        "metadata": {
+          "parent": "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}",
+          "fix": "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        },
+        "schema": {
+          "parent": "equal=false|left={host=string, port=integer}|right={host=string, port=integer}",
+          "fix": "equal=true|left={host=string, port=integer}|right={host=string, port=integer}"
+        },
+        "control": {
+          "parent": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}",
+          "fix": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        }
+      }
+    },
+    {
+      "position": 5,
+      "url": "https://github.com/junit-team/junit-framework/pull/6322",
+      "revisions": {
+        "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+        "fix": "17486fc9e497c5781e90201faa33229f1416623f"
+      },
+      "review": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/review.md",
+      "plan": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/plan.json",
+      "initialRouting": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "junit-framework-6322",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "unresolved",
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "documentation",
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": "Identify this file's consumer from the pinned packaging or a built artifact.",
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "method": "unknown",
+          "minimumInput": "complete pinned source or packaging evidence",
+          "decision": "open"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836.json",
+          "job": "20261203-093000-verification-intake-junit-framework-6322-e1d5a3e9",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-25.0.5-8-LTS",
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "freshBuildAttestations": [
+        "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/fresh-builds.json"
+      ],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-junit-framework-6322-0823db3f",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 460.6,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/execution.json",
+          "receiptSha256": "19f56d66986885fab2288522034b5a4309534d0a071c970e41b8074b9aded8eb",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "custom",
+          "role": "Intent",
+          "domain": "One template provider supplies classpath:/test.js?line=42&column=21 on the first invocation.",
+          "control": "execution",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            }
+          }
+        },
+        {
+          "id": "default",
+          "role": "Preservation",
+          "domain": "The second invocation supplies no custom source.",
+          "control": "execution",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            }
+          }
+        },
+        {
+          "id": "execution",
+          "role": "Control",
+          "domain": "Read the body counter and the launcher's independent finished statuses.",
+          "control": "execution",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+            }
+          }
+        }
+      ],
+      "remaining": "Other URI forms, providers, engines and IDE adapters remain open.",
+      "initialClaims": [
+        "custom",
+        "default",
+        "execution"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "bdc842eba8432a19a314f7d0e92d873867ac0ed01d760fd6f4df1f5efeb61640",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-junit-framework-6322-0823db3f"
+        ]
+      },
+      "readbacks": {
+        "custom": {
+          "parent": "PublicCaller$Fixture#invocation",
+          "fix": "test.js@42,21"
+        },
+        "default": {
+          "parent": "PublicCaller$Fixture#invocation",
+          "fix": "PublicCaller$Fixture#invocation"
+        },
+        "execution": {
+          "parent": "2|[true, true]",
+          "fix": "2|[true, true]"
+        }
+      }
+    },
+    {
+      "position": 6,
+      "url": "https://github.com/junit-team/junit-framework/pull/6307",
+      "revisions": {
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f",
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1"
+      },
+      "review": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/assessments/documentation-1/review.md",
+      "plan": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/assessments/documentation-1/plan.json",
+      "initialRouting": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/pr-junit-framework-6307-9d98b7524908/request.json",
+        "case": "pr-6307",
+        "created": true,
+        "record": "verification/setups/pr-junit-framework-6307-9d98b7524908/setup-record.json"
+      },
+      "originalSubjects": [
+        "unresolved",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "documentation",
+        "repository-test"
+      ],
+      "originalDecision": "open",
+      "replayedDecision": "scope",
+      "firstClassificationStop": "Identify this file's consumer from the pinned packaging or a built artifact.",
+      "selectedDecision": "scope",
+      "artifacts": [
+        {
+          "subject": "documentation",
+          "consumer": "API readers",
+          "method": "pinned-source",
+          "minimumInput": "changed source blobs",
+          "decision": "scope"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Document sharing state with test class constructors",
+      "setup": [],
+      "jdk": null,
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": true,
+      "workflowOutcome": "source scope established",
+      "attempts": [],
+      "claims": [],
+      "remaining": "The optional Java/Kotlin documentation-example lifecycle audit was not commissioned as a separate assessment.",
+      "initialClaims": [],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "db60b0747d47f801f83fdb1666d344a52c9f132b529e1efa848280c09cb60e14",
+        "outcome": "open",
+        "attempts": []
+      },
+      "readbacks": {}
+    },
+    {
+      "position": 7,
+      "url": "https://github.com/netty/netty/pull/17610",
+      "revisions": {
+        "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+        "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+      },
+      "review": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/review.md",
+      "plan": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/plan.json",
+      "initialRouting": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "netty-17610",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": null,
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8.json",
+          "job": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "freshBuildAttestations": [
+        "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json"
+      ],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "open",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-netty-17610-5944f34d",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 101.8,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/execution.json",
+          "receiptSha256": "ef83b912480f181f14710b00bd232b95d5083c003f9c8bdb5d9f7463cec20d24",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "ordinary",
+          "role": "Preservation",
+          "domain": "Submit one distant task on a new timer, read pending before stop, and take back the unprocessed handles.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "role": "Control",
+          "domain": "Start and stop an empty timer; count returned handles and callbacks.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+            }
+          }
+        },
+        {
+          "id": "overlap",
+          "role": "Intent",
+          "domain": "Submission interrupted by shutdown.",
+          "control": "empty",
+          "verdict": "open",
+          "method": "unmeasured",
+          "firstOperation": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap.",
+          "sides": {
+            "parent": {
+              "outcome": "open",
+              "receipt": null
+            },
+            "fix": {
+              "outcome": "open",
+              "receipt": null
+            }
+          }
+        },
+        {
+          "id": "schedules",
+          "role": "General obligation",
+          "domain": "All supported thread histories.",
+          "control": "empty",
+          "verdict": "open",
+          "method": "unmeasured",
+          "firstOperation": "No complete implementation schedule model has been registered.",
+          "sides": {
+            "parent": {
+              "outcome": "open",
+              "receipt": null
+            },
+            "fix": {
+              "outcome": "open",
+              "receipt": null
+            }
+          }
+        }
+      ],
+      "remaining": "The parent stopped at the upstream exception assertion. Its subsequent observations in that history and an invariant over all schedules remain open.",
+      "initialClaims": [
+        "ordinary",
+        "empty",
+        "overlap",
+        "schedules"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "e8740200c1fc63f7bba8fe29b94cb67e1d5187382ffbc73bb3e8aff2e22408e6",
+        "outcome": "open",
+        "attempts": [
+          "20261203-121500-verification-intake-netty-17610-5944f34d"
+        ]
+      },
+      "upstream": {
+        "method": "reused landed regression and parent transplant",
+        "parent": "refuted at the expected rejection",
+        "fix": "passed the upstream overlap assertions",
+        "receipt": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/upstream-regression.json",
+        "scope": "One upstream lifecycle history. The parent stopped at the expected exception assertion. Its later unprocessed-set and pending-count assertions were not executed in that invocation."
+      },
+      "readbacks": {
+        "ordinary": {
+          "parent": "pendingBeforeStop=1|returned=true|size=1|fired=0",
+          "fix": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        },
+        "empty": {
+          "parent": "unprocessed=0|fired=0",
+          "fix": "unprocessed=0|fired=0"
+        }
+      }
+    },
+    {
+      "position": 8,
+      "url": "https://github.com/ben-manes/caffeine/pull/2010",
+      "revisions": {
+        "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+        "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+      },
+      "review": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/review.md",
+      "plan": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/plan.json",
+      "initialRouting": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "caffeine-2010",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": null,
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+      "setup": [
+        {
+          "task": "with-core",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+          "job": "20261203-093000-verification-intake-caffeine-2010-with-c-89f44352",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-25.0.5-8-LTS",
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/first-handoff-attempt.json",
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-125200-verification-intake-caffeine-2010-ea9aa388",
+          "status": "passed",
+          "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+          "wallSeconds": 265.0,
+          "blocker": null,
+          "evidence": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/execution.json",
+          "receiptSha256": "a79b077c6dd25c4175115087bfea139a5f5fbe6a926feed750ef13dc551d6326",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "management",
+          "role": "Intent",
+          "domain": "Start a named cache with both features disabled, then disable management once through its cache manager.",
+          "control": "positive",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            }
+          }
+        },
+        {
+          "id": "statistics",
+          "role": "Intent",
+          "domain": "Start a named cache with both features disabled, then disable statistics once through its cache manager.",
+          "control": "positive",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            }
+          }
+        },
+        {
+          "id": "positive",
+          "role": "Control",
+          "domain": "Enable management on a fresh cache, verify its bean is present, disable it once, and independently query again.",
+          "control": "positive",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json"
+            }
+          }
+        }
+      ],
+      "remaining": "The boundary counts cover two disabled operations and one fresh-cache enable/disable control. Other cache histories remain open.",
+      "initialClaims": [
+        "management",
+        "statistics",
+        "positive"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "bd5a8d9cb991767253e1f0ea2b5852d5f9a5b355a41c9de4acdee2b9e6b7df1a",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-caffeine-2010-8bf88887"
+        ]
+      },
+      "previousReview": "verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/review.md",
+      "previousOutcome": "covered",
+      "reusedCallerFiles": {
+        "caller/PublicCaller.java": "752bedbb4fa64b9765fc7f6640f1602625ba21aed0e30fbdc8796cc84534b19f"
+      },
+      "previousAttempts": [
+        {
+          "job": "20261203-121500-verification-intake-caffeine-2010-8bf88887",
+          "status": "passed",
+          "receiptSha256": "e4069ab607ac4e48bdaa04893b2a4e1f182949cb5ecc6d7f3ed93521779b1a26",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "blocker": null,
+          "wallSeconds": 290.8
+        }
+      ],
+      "boundaryCounts": {
+        "management": {
+          "parent": "queries=1|unregisters=0|before=0|after=0",
+          "fix": "queries=0|unregisters=0|before=0|after=0"
+        },
+        "statistics": {
+          "parent": "queries=1|unregisters=0|before=0|after=0",
+          "fix": "queries=0|unregisters=0|before=0|after=0"
+        },
+        "positive": {
+          "parent": "queries=1|unregisters=1|before=1|after=0",
+          "fix": "queries=1|unregisters=1|before=1|after=0"
+        }
+      },
+      "readbacks": {
+        "management": {
+          "parent": "queries=1|unregisters=0|before=0|after=0",
+          "fix": "queries=0|unregisters=0|before=0|after=0"
+        },
+        "statistics": {
+          "parent": "queries=1|unregisters=0|before=0|after=0",
+          "fix": "queries=0|unregisters=0|before=0|after=0"
+        },
+        "positive": {
+          "parent": "queries=1|unregisters=1|before=1|after=0",
+          "fix": "queries=1|unregisters=1|before=1|after=0"
+        }
+      }
+    },
+    {
+      "position": 9,
+      "url": "https://github.com/google/gson/pull/3157",
+      "revisions": {
+        "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+        "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+      },
+      "review": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/review.md",
+      "plan": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/plan.json",
+      "initialRouting": "verification/projects/google/gson/3157/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0-7047a257a22cf79eef580538184c0cff6bb6975f/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "gson-3157",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "replayedSubjects": [
+        "shipped-runtime",
+        "repository-test"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": null,
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        }
+      ],
+      "objective": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json",
+          "job": "20261203-093000-verification-intake-gson-3157-landed-tes-928514b3",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 76.6,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/execution.json",
+          "receiptSha256": "3fa3eae8463cc74413e63f758092c62b54df93985eb9b39b4bab6e4120a946a0",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "clear",
+          "role": "Preservation",
+          "domain": "Clear the nested middle [1,5) of an array containing 0 through 5.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "insert",
+          "role": "Preservation",
+          "domain": "Insert 7 through the cleared nested view of the same six elements.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "role": "Control",
+          "domain": "Clear the nested empty range [1,1) and read all four views.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "cost8",
+          "role": "Intent",
+          "domain": "At size 8, clear [1,7) through JsonArray.asList() backed by a counting ArrayList subclass.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "cost32",
+          "role": "Intent",
+          "domain": "At size 32, clear [1,31) through JsonArray.asList() backed by a counting ArrayList subclass.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "cost128",
+          "role": "Intent",
+          "domain": "At size 128, clear [1,127) through JsonArray.asList() backed by a counting ArrayList subclass.",
+          "control": "empty",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+            }
+          }
+        },
+        {
+          "id": "general-cost",
+          "role": "General obligation",
+          "domain": "Arbitrary array sizes, JVMs and list histories.",
+          "control": "empty",
+          "verdict": "open",
+          "method": "unmeasured",
+          "firstOperation": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result.",
+          "sides": {
+            "parent": {
+              "outcome": "open",
+              "receipt": null
+            },
+            "fix": {
+              "outcome": "open",
+              "receipt": null
+            }
+          }
+        }
+      ],
+      "remaining": "Delegate operation counts at three sizes provide a bounded cost result. General complexity and wall-time performance remain open.",
+      "initialClaims": [
+        "clear",
+        "insert",
+        "empty",
+        "cost8",
+        "cost32",
+        "cost128",
+        "general-cost"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "a261cfa130afa02f01c6784b81dab7727d62aa2b02182d62c56b5a9ebee2684a",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-gson-3157-56c78a9a"
+        ]
+      },
+      "readbacks": {
+        "clear": {
+          "parent": "[]|[0, 5]|[0, 5]|[0,5]",
+          "fix": "[]|[0, 5]|[0, 5]|[0,5]"
+        },
+        "insert": {
+          "parent": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]",
+          "fix": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        },
+        "empty": {
+          "parent": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]",
+          "fix": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        },
+        "cost8": {
+          "parent": "single=6|range=0|remaining=[0, 7]",
+          "fix": "single=0|range=1|remaining=[0, 7]"
+        },
+        "cost32": {
+          "parent": "single=30|range=0|remaining=[0, 31]",
+          "fix": "single=0|range=1|remaining=[0, 31]"
+        },
+        "cost128": {
+          "parent": "single=126|range=0|remaining=[0, 127]",
+          "fix": "single=0|range=1|remaining=[0, 127]"
+        }
+      }
+    },
+    {
+      "position": 10,
+      "url": "https://github.com/apache/logging-log4j2/pull/4260",
+      "revisions": {
+        "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
+        "fix": "c23805af3a14c5cadd95f71353c6b2c074260261"
+      },
+      "review": "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/review.md",
+      "plan": "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/plan.json",
+      "initialRouting": "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/routing.json",
+      "firstSetupRequest": {
+        "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+        "case": "logging-log4j2-4260",
+        "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+        "created": false
+      },
+      "originalSubjects": [
+        "unresolved",
+        "ci-build",
+        "shipped-runtime",
+        "repository-test",
+        "unresolved",
+        "unresolved",
+        "shipped-runtime",
+        "shipped-runtime",
+        "repository-test",
+        "repository-test",
+        "shipped-runtime"
+      ],
+      "replayedSubjects": [
+        "unresolved",
+        "ci-build",
+        "shipped-runtime",
+        "repository-test",
+        "unresolved",
+        "unresolved",
+        "shipped-runtime",
+        "shipped-runtime",
+        "repository-test",
+        "repository-test",
+        "shipped-runtime"
+      ],
+      "originalDecision": "build-proof",
+      "replayedDecision": "build-proof",
+      "firstClassificationStop": "Identify this file's consumer from the pinned packaging or a built artifact.",
+      "selectedDecision": "build-proof",
+      "artifacts": [
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "method": "unknown",
+          "minimumInput": "complete pinned source or packaging evidence",
+          "decision": "open"
+        },
+        {
+          "subject": "ci-build",
+          "consumer": "build and CI users",
+          "method": "artifact-check",
+          "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        },
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "method": "unknown",
+          "minimumInput": "complete pinned source or packaging evidence",
+          "decision": "open"
+        },
+        {
+          "subject": "unresolved",
+          "consumer": "unknown",
+          "method": "unknown",
+          "minimumInput": "complete pinned source or packaging evidence",
+          "decision": "open"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        },
+        {
+          "subject": "repository-test",
+          "consumer": "upstream test authors",
+          "method": "pinned-source",
+          "minimumInput": "test invocation or oracle in the pinned blobs",
+          "decision": "scope"
+        },
+        {
+          "subject": "shipped-runtime",
+          "consumer": "callers of the shipped API",
+          "method": "original-jvm",
+          "minimumInput": "original module, ordered dependencies and observation JVM",
+          "decision": "build-proof"
+        }
+      ],
+      "objective": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+      "setup": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "receipt": "verification/readiness/receipts/5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455.json",
+          "job": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8",
+          "jobStatus": "passed"
+        }
+      ],
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "freshBuildAttestations": [],
+      "firstHandoffAttempt": null,
+      "sourceAssessment": false,
+      "workflowOutcome": "covered",
+      "attempts": [
+        {
+          "job": "20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81",
+          "status": "passed",
+          "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+          "wallSeconds": 171.6,
+          "blocker": null,
+          "evidence": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/execution.json",
+          "receiptSha256": "8f7e4dce2ba7c65bdf732bd6b095e0221c27204d2874bec9b6111d06fa918f49",
+          "firstStopReceipt": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "versioned",
+          "role": "Intent",
+          "domain": "One direct StackLocator.getCallerClass(1) from a fixed Java 21 frame on each packaged API.",
+          "control": "layout",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            }
+          }
+        },
+        {
+          "id": "base",
+          "role": "Variation",
+          "domain": "Compile the fixed base caller with the setup-locked JDK 8 and invoke it on the original API JAR.",
+          "control": "layout",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            }
+          }
+        },
+        {
+          "id": "layout",
+          "role": "Control",
+          "domain": "Read both original JAR manifests and the base and Java 9 members from their ZIP directories.",
+          "control": "layout",
+          "verdict": "established",
+          "method": "finite original JVM",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+            }
+          }
+        },
+        {
+          "id": "core-behavior",
+          "role": "General obligation",
+          "domain": "All callers using core Java 9 variants.",
+          "control": "layout",
+          "verdict": "open",
+          "method": "unmeasured",
+          "firstOperation": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured.",
+          "sides": {
+            "parent": {
+              "outcome": "open",
+              "receipt": null
+            },
+            "fix": {
+              "outcome": "open",
+              "receipt": null
+            }
+          }
+        }
+      ],
+      "remaining": "Core archive membership is checked. Correspondence for core runtime behaviors beyond the StackLocator API caller remains open.",
+      "initialClaims": [
+        "versioned",
+        "base",
+        "layout",
+        "core-behavior"
+      ],
+      "firstPublication": {
+        "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+        "pageSha256": "1c922dcc565d21f7aef8b2dafcaf4c7aa68993a00f0ab207972b98b0ab71167d",
+        "outcome": "covered",
+        "attempts": [
+          "20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81"
+        ]
+      },
+      "variantEvidence": {
+        "fix": {
+          "positive": {
+            "verdict": "qualified",
+            "reason": null,
+            "jdkFeature": 21,
+            "observedEntry": "META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class",
+            "observedSha256": "3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c",
+            "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+          },
+          "negative": {
+            "verdict": "withheld",
+            "reason": "org.apache.logging.log4j.util.StackLocator: the checker would inspect log4j-api-2.27.0-SNAPSHOT.jar!org/apache/logging/log4j/util/StackLocator.class (sha256 bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695, selected by the original JVM on JDK 8), and the preparation bound log4j-api-2.27.0-SNAPSHOT.jar (sha256 3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c)",
+            "jdkFeature": 8,
+            "observedEntry": "org/apache/logging/log4j/util/StackLocator.class",
+            "observedSha256": "bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695",
+            "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+          }
+        },
+        "parent": {
+          "positive": {
+            "verdict": "qualified",
+            "reason": null,
+            "jdkFeature": 21,
+            "observedEntry": "META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class",
+            "observedSha256": "3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c",
+            "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+          },
+          "negative": {
+            "verdict": "withheld",
+            "reason": "org.apache.logging.log4j.util.StackLocator: the checker would inspect log4j-api-2.27.0-SNAPSHOT.jar!org/apache/logging/log4j/util/StackLocator.class (sha256 bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695, selected by the original JVM on JDK 8), and the preparation bound log4j-api-2.27.0-SNAPSHOT.jar (sha256 3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c)",
+            "jdkFeature": 8,
+            "observedEntry": "org/apache/logging/log4j/util/StackLocator.class",
+            "observedSha256": "bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695",
+            "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+          }
+        }
+      },
+      "readbacks": {
+        "versioned": {
+          "parent": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c",
+          "fix": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        },
+        "base": {
+          "parent": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695",
+          "fix": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        },
+        "layout": {
+          "parent": "multi=true|distinct=true|coreMulti=true|corePairs=5",
+          "fix": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        }
+      }
+    }
+  ],
+  "inputLock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+  "setupRecord": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+  "coldClassification": "verification/experiments/verification-intake-fast-follow-10/first-routing.json",
+  "replayedClassification": "verification/experiments/verification-intake-fast-follow-10/routing.json",
+  "callerAuthor": "Assisted by the evaluator notes. The independent classifier saw pinned source and packaging only.",
+  "verificationBatches": [
+    "verification-intake-fast-follow-10-evidence-1",
+    "verification-intake-fast-follow-10-refinements"
+  ],
+  "setupCosts": {
+    "reusedOriginalTasks": 9,
+    "newReadinessReceipt": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+    "upstreamTestsExecuted": 206,
+    "extraJobs": {
+      "resolution": {
+        "job": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th",
+        "status": "passed",
+        "receiptSha256": "8879646849ce8d81056f68ec2b1449d3293e2babe009ba65ef00729655e6f5e2",
+        "wallSeconds": 568.3
+      },
+      "consumer": {
+        "job": "20261203-093000-verification-intake-caffeine-2010-with-c-89f44352",
+        "status": "passed",
+        "receiptSha256": "90e784fde9918db6362561c50cd6ad90072a86e3d5ecfe2d8a3fc2f4a0e5c7d3",
+        "wallSeconds": 225.6
+      }
+    }
+  },
+  "sharedJunitRevision": "17486fc9e497c5781e90201faa33229f1416623f",
+  "totals": {
+    "comparisons": 10,
+    "initialClaims": 35,
+    "claims": 36,
+    "controls": 9,
+    "additionalControls": 1,
+    "roles": {
+      "intent": 13,
+      "variation": 5,
+      "control": 9,
+      "formal obligation": 1,
+      "admission control": 1,
+      "preservation": 4,
+      "general obligation": 3
+    },
+    "attempts": 13,
+    "executionSeconds": 3175.5,
+    "workflowOutcomes": {
+      "refuted": 1,
+      "covered": 6,
+      "partial": 1,
+      "source scope established": 1,
+      "open": 1
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-micronaut-core-14581-43bc1b9c2e6a-proof",
+  "created": "2026-12-03T11:43:55.352893+00:00",
+  "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+        "description": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-micronaut-core-14581-43bc1b9c2e6a",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057 4f834ed961c20462df8f416a733c49ebecedfd047226b49ee9b5f8887cb3bd0c",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

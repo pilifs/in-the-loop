@@ -1,0 +1,324 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2010",
+  "revisions": {
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+  },
+  "setup": {
+    "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+    "case": "caffeine-2010",
+    "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+  "lockSha256": "7475768a494c7451ea802fceffcc86b0b49454d2d16aaef23a6cb76aee492d8f",
+  "jdk": {
+    "id": "tool:jdk-25.0.5-8-LTS",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c.json",
+      "receipt": "verification/readiness/receipts/24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c.json",
+      "receiptKey": "24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c",
+      "job": "20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "e92d1252ed715a1340fccbedb1ad876062c4c25806d2793d3c58ff5eb458dfd1",
+      "testsExecuted": 206,
+      "outputs": [
+        {
+          "path": "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-fix.json",
+          "sha256": "ff3797b870bc5a0da42b8646fa2d5afe34efe899b375402b12e49484b40f83e4",
+          "contents": {
+            "bindingControl": {
+              "archive": "jcache-3.3.0-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class"
+                ],
+                "removed": []
+              },
+              "entry": "com/github/benmanes/caffeine/jcache/CacheProxy$1.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "caffeine-2010",
+            "changedSources": [
+              "com/github/benmanes/caffeine/jcache/CacheProxy"
+            ],
+            "how": "gradle on 26.0.2.1+1",
+            "jars": [
+              {
+                "bytes": 563,
+                "changedClasses": {},
+                "entries": {
+                  "count": 4,
+                  "sha256": "156bf89a548b1fc9a39324d60aae63209659116d823208674074765213de9940"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "566ad1a80220026d05099562645ce968ff0e7c36cde22634332605bb34cc3eff",
+                  "extra-invalid.conf": "a3f1a5ddb8aaba6ec9f348ef72f2f72eebb7b59b374a2ec84d2981d08ac79d66",
+                  "extra.properties": "3b6e467f2df52056cb772f6e20c24f613088814f954cffc571b52e51f813e25d"
+                },
+                "name": "jcache-3.3.0-SNAPSHOT-test-resources.jar",
+                "sha256": "99167f9f0c5591bceefe35d8c5816f6045ad3717fbf99b9732a5e09065ad49ec"
+              },
+              {
+                "bytes": 127932,
+                "changedClasses": {
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class": "23645ce11a00a5cb2be9f524446b67e9a9cd84764c9744631cfb79ab19fe2953",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$CopiedEntry.class": "6d8f584c69ca81fa4df6448575373065d14cee4410e709e2c6c060b28a6ed44c",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$EntryIterator.class": "2ca75a9c693c8ea667490e668bb63be56bafab827e75cd56729ec07f705d7208",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$NullCompletionListener.class": "c15c60b98dac9834d296e9ed5850b0639d776cac053b0577056b5d912e454912",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$PutResult.class": "d48d0ccf7eb0c2894b20322811b3aec01caa78bc93cdd5973a5073ec6f195517",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy.class": "981c07adf893f0127720885e2b9a5f0a8f368b9bde54ba193508432ad877f08e"
+                },
+                "entries": {
+                  "count": 76,
+                  "sha256": "149687f1b587c2576f4888f6a06c1c5348ea97bc5012f6b84cb9928219a9f776"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+                  "META-INF/MANIFEST.MF": "55b6f7bc3022ebfb5717ec356e529a7260b787cee4fe54290f7526ffb7f6c6f4",
+                  "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/services/javax.cache.spi.CachingProvider": "8f84185ccc9d73db603c5eefe81de2dfcc38148bfca409768d7410ecac1183c3",
+                  "OSGI-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "OSGI-INF/com.github.benmanes.caffeine.jcache.spi.CaffeineCachingProvider.xml": "3b7bd7c866e316aef6f5f85c9caf4336bc9bf6335bd7c63395f18e232a2264e0",
+                  "com/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$Builder.class": "79e35c0358b12f34091d48f7e5c03df51427c28f2e4f62721e368a80575a38f4",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$ExpirableToExpiry.class": "e9ec7b7bfb9c4ab00335b84b5defc468bf54894e9bda1c537a629912f1ed81ee",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$ExpiryAdapter.class": "062dac858228b56295da82fafb85cf0128948f27935f11c8a4daa22651e85ae7",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory.class": "65286677bf1154bdea65a21a89e251454ac3fa85378b225ccec309d278974692",
+                  "com/github/benmanes/caffeine/jcache/CacheManagerImpl.class": "838cb17deb96d98d53061a5a687c78aba9f2f70d9de412b27a5110854cfa11ca",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class": "23645ce11a00a5cb2be9f524446b67e9a9cd84764c9744631cfb79ab19fe2953",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$CopiedEntry.class": "6d8f584c69ca81fa4df6448575373065d14cee4410e709e2c6c060b28a6ed44c",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$EntryIterator.class": "2ca75a9c693c8ea667490e668bb63be56bafab827e75cd56729ec07f705d7208",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$NullCompletionListener.class": "c15c60b98dac9834d296e9ed5850b0639d776cac053b0577056b5d912e454912",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$PutResult.class": "d48d0ccf7eb0c2894b20322811b3aec01caa78bc93cdd5973a5073ec6f195517",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy.class": "981c07adf893f0127720885e2b9a5f0a8f368b9bde54ba193508432ad877f08e",
+                  "com/github/benmanes/caffeine/jcache/EntryProxy.class": "99a1b5ab17138013bdb32e5bf068fb5523f1880fe3211ab8752bc6e66f0fe8d9",
+                  "com/github/benmanes/caffeine/jcache/Expirable.class": "0c50282e1d8a6724bce2a85738b87d09529315038216bdcdfb001d86e6b25489",
+                  "com/github/benmanes/caffeine/jcache/LoadingCacheProxy.class": "42ade9be5cc03a924384c578474141260d6bd03ac2037373d001a6d90e7060fe",
+                  "com/github/benmanes/caffeine/jcache/configuration/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration$UnmodifiableIterable$1.class": "9932d67b34929d92165b3297740eafa8beeb5af9f6353371b1748f1c6401e3c5",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration$UnmodifiableIterable.class": "1d30b00beca0537473313162b61ecfb3a5201aad8b11ac283483b598a7551a12",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration.class": "6da855ac9f2c6ccd6d88a14aa8c7b2f517ba1c635f6d1d606583aed4a8738cc4",
+                  "com/github/benmanes/caffeine/jcache/configuration/ConfigSource.class": "9a2391965e1919bf91b90a59b44049ecbb2845d15c0c5c2e140e287f555f4506",
+                  "com/github/benmanes/caffeine/jcache/configuration/FactoryCreator.class": "ded78faa43b86ccca178ae12cc8cc906bcd149b7d318db81e1d2c144163f2153",
+                  "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator$Configurator.class": "1cf0626ecf8084b1e811ff518997003d195df5bb2070700dd3255edf7ab4661d",
+                  "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.class": "448dded6f322c8d9e6cdc34b7115d46e7fb188315dc2206ac3c88dba595d25b3",
+                  "com/github/benmanes/caffeine/jcache/configuration/package-info.class": "3a57ffbaa3c1440e14701a89e0889baacb99e03a42cbfbd89a14d2feb8d40160",
+                  "com/github/benmanes/caffeine/jcache/copy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/copy/AbstractCopier.class": "b40c4e0c6d1a28ed8fe990be3ab8c0680f9b4df4d06fc61577adcce7a9de004d",
+                  "com/github/benmanes/caffeine/jcache/copy/Copier.class": "0c9e64f5beb57172128d4d7cfab85cf3cc15a89ed77a1892afb1132254bc44bf",
+                  "com/github/benmanes/caffeine/jcache/copy/IdentityCopier.class": "2968fca34cb22558c27259b0d2b954cf0efb98a9aa1616226d3549448542795f",
+                  "com/github/benmanes/caffeine/jcache/copy/JavaSerializationCopier$ClassLoaderAwareObjectInputStream.class": "13b12d0e91199d2499319c37f7a558dfec738e2b4a88a8d71105bb8a9665ea53",
+                  "com/github/benmanes/caffeine/jcache/copy/JavaSerializationCopier.class": "720f51bb847a9eae3125ec2b8e9736d97f6f81b4e226d6c2632bac5c034b5e05",
+                  "com/github/benmanes/caffeine/jcache/copy/package-info.class": "cb9eca2c01d7693bfd661e25c900e717036d381881f9373f8a35a77285370c8d",
+                  "com/github/benmanes/caffeine/jcache/event/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/event/EventDispatcher$1.class": "2b3702e5d09a6212b5f24d8fcbf0de1468683c4cc52cb791e61821a630e8da73",
+                  "com/github/benmanes/caffeine/jcache/event/EventDispatcher.class": "72bf93c9007e36c2c84481f0db7d614b2d0fb79a5576a90b1f504ca5c8ef3201",
+                  "com/github/benmanes/caffeine/jcache/event/EventTypeAwareListener$1.class": "614af39b43c2f978f35e57874dc2309b43e83d7ff841ca33803954f83c079047",
+                  "com/github/benmanes/caffeine/jcache/event/EventTypeAwareListener.class": "321e6589efdd256fbc89f92937e6c887b5684a32d07dfe9c0c34f299102a7461",
+                  "com/github/benmanes/caffeine/jcache/event/GuardedCacheEntryEventFilter.class": "51f43fb68d32c3565c2ad44a99e38ce1fee397d5f50a16fa2b30da3c3826cd67",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEntryEvent$1.class": "75dad4104a245bba641b570e82b2ba3c64bbe4e6ce92e9e0ba73687296eab569",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEntryEvent.class": "6db45fe1fff3f1102aa738a1e9d34ff99fb941e702c9d96d4869328320ad9c83",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEvictionListener.class": "a88e7653fff9950637b886e16698e42e63db965d2d45f97e034ed21594023cfb",
+                  "com/github/benmanes/caffeine/jcache/event/Registration.class": "47bdc93bb2c60bdb7a17363704fe6977a08c25e759e5d5bc7fc861ef7600ab31",
+                  "com/github/benmanes/caffeine/jcache/event/package-info.class": "d24c4c1f513923c4ffbba8844937f7b2344f59cf80480391fefec396b4710549",
+                  "com/github/benmanes/caffeine/jcache/expiry/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/expiry/JCacheExpiryPolicy.class": "613a7d8633ec4e38fc536a686db97c4b237422facdcc59817cd6fd2c21dbb515",
+                  "com/github/benmanes/caffeine/jcache/expiry/package-info.class": "6881d80f140055cd3b2f2056bbb85cec97f0d023d2fe3fa7d684d1f62f151be2",
+                  "com/github/benmanes/caffeine/jcache/integration/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/integration/DisabledCacheWriter.class": "eebcabc9b1e28461d07d7e5d9a2ccfe306d5b004f35f858cb507ab864498a73b",
+                  "com/github/benmanes/caffeine/jcache/integration/JCacheLoaderAdapter.class": "8a7ec46a7158fc3186a80098e3bbb5dc8a23a3393c6fd35167913bc60f7be2d6",
+                  "com/github/benmanes/caffeine/jcache/integration/package-info.class": "382ec2957e1aecd9d545a667b7055dbaa3f95ac732985c1b2bd2ff7f2830eced",
+                  "com/github/benmanes/caffeine/jcache/management/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/management/JCacheMXBean.class": "3aefedd4a35f5bbd48a69dcbe34d67037cb46656e42bc0b926d91ffa255d68dc",
+                  "com/github/benmanes/caffeine/jcache/management/JCacheStatisticsMXBean.class": "7b91baf8d6e59dad021eb19a19aefff288320cbe51eff82cd7ca8fdc56a887e3",
+                  "com/github/benmanes/caffeine/jcache/management/JmxRegistration$MBeanType.class": "8155a58e8a1b2e5ddbf5b9a3aa4985a1ef164ac304d973982ebe77410a3f5051",
+                  "com/github/benmanes/caffeine/jcache/management/JmxRegistration.class": "709b4faa43f20f87453ba4775a76f2aefa24f0f95cacc47de022e1b77de6ceb6",
+                  "com/github/benmanes/caffeine/jcache/management/package-info.class": "b34d1b00b6d7a459f4c2a9c7d07d47cb29b3debc074364417979310ebee13c5a",
+                  "com/github/benmanes/caffeine/jcache/package-info.class": "57bba7c834d27272fe5b479629dccbeb8b927b4b2b95e11a13af9128e590d934",
+                  "com/github/benmanes/caffeine/jcache/processor/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/processor/Action.class": "78872a3f42fea640b7ca68fe90ddab370254e374a9eb758cd1a0dc1f357b7693",
+                  "com/github/benmanes/caffeine/jcache/processor/EntryProcessorEntry.class": "dfe1ece14cbfaf3118bfb79671fc3668d72c6ac2340890797d94e1721a69dbbe",
+                  "com/github/benmanes/caffeine/jcache/processor/package-info.class": "90bb97998a5738c6da4ecd0c19f6e8df919b057582104c627307fa2b70dbdbca",
+                  "com/github/benmanes/caffeine/jcache/spi/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/spi/CaffeineCachingProvider$JCacheClassLoader.class": "06ca57ff8129c0b6037f41528af0a2e72a5307219558216f90ce63019a0c67c3",
+                  "com/github/benmanes/caffeine/jcache/spi/CaffeineCachingProvider.class": "0e984890c37401663e0e958705838ab961cb94ae54538a69778b194e3203c189",
+                  "com/github/benmanes/caffeine/jcache/spi/package-info.class": "62d74d8d69a16f823ce4470bfc047be55d1569818c4c21b7bbba691cd436718a",
+                  "reference.conf": "22fb5c31964ae2a138d41cc0bddc1340c853236d82e5400796d6c4b389f08bc8"
+                },
+                "name": "jcache-3.3.0-SNAPSHOT.jar",
+                "sha256": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f"
+              }
+            ],
+            "revision": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-parent.json",
+          "sha256": "e00ee04642c3f5d25ff04fa15a0b7eded1f51402e9caca19aa45d69b7ac39cd0",
+          "contents": {
+            "bindingControl": {
+              "archive": "jcache-3.3.0-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class"
+                ],
+                "removed": []
+              },
+              "entry": "com/github/benmanes/caffeine/jcache/CacheProxy$1.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "caffeine-2010",
+            "changedSources": [
+              "com/github/benmanes/caffeine/jcache/CacheProxy"
+            ],
+            "how": "gradle on 26.0.2.1+1",
+            "jars": [
+              {
+                "bytes": 563,
+                "changedClasses": {},
+                "entries": {
+                  "count": 4,
+                  "sha256": "156bf89a548b1fc9a39324d60aae63209659116d823208674074765213de9940"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "566ad1a80220026d05099562645ce968ff0e7c36cde22634332605bb34cc3eff",
+                  "extra-invalid.conf": "a3f1a5ddb8aaba6ec9f348ef72f2f72eebb7b59b374a2ec84d2981d08ac79d66",
+                  "extra.properties": "3b6e467f2df52056cb772f6e20c24f613088814f954cffc571b52e51f813e25d"
+                },
+                "name": "jcache-3.3.0-SNAPSHOT-test-resources.jar",
+                "sha256": "99167f9f0c5591bceefe35d8c5816f6045ad3717fbf99b9732a5e09065ad49ec"
+              },
+              {
+                "bytes": 127896,
+                "changedClasses": {
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class": "23645ce11a00a5cb2be9f524446b67e9a9cd84764c9744631cfb79ab19fe2953",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$CopiedEntry.class": "6d8f584c69ca81fa4df6448575373065d14cee4410e709e2c6c060b28a6ed44c",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$EntryIterator.class": "2ca75a9c693c8ea667490e668bb63be56bafab827e75cd56729ec07f705d7208",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$NullCompletionListener.class": "c15c60b98dac9834d296e9ed5850b0639d776cac053b0577056b5d912e454912",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$PutResult.class": "d48d0ccf7eb0c2894b20322811b3aec01caa78bc93cdd5973a5073ec6f195517",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy.class": "400bddc55902e917e91fac3515828cf582a7d3ae6904e268be7710e946bf6767"
+                },
+                "entries": {
+                  "count": 76,
+                  "sha256": "1322e6e2cea745be8a87b50dccb1482a7e6f622b2ab2111676b8d7987f320847"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+                  "META-INF/MANIFEST.MF": "55b6f7bc3022ebfb5717ec356e529a7260b787cee4fe54290f7526ffb7f6c6f4",
+                  "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/services/javax.cache.spi.CachingProvider": "8f84185ccc9d73db603c5eefe81de2dfcc38148bfca409768d7410ecac1183c3",
+                  "OSGI-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "OSGI-INF/com.github.benmanes.caffeine.jcache.spi.CaffeineCachingProvider.xml": "3b7bd7c866e316aef6f5f85c9caf4336bc9bf6335bd7c63395f18e232a2264e0",
+                  "com/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$Builder.class": "79e35c0358b12f34091d48f7e5c03df51427c28f2e4f62721e368a80575a38f4",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$ExpirableToExpiry.class": "e9ec7b7bfb9c4ab00335b84b5defc468bf54894e9bda1c537a629912f1ed81ee",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory$ExpiryAdapter.class": "062dac858228b56295da82fafb85cf0128948f27935f11c8a4daa22651e85ae7",
+                  "com/github/benmanes/caffeine/jcache/CacheFactory.class": "65286677bf1154bdea65a21a89e251454ac3fa85378b225ccec309d278974692",
+                  "com/github/benmanes/caffeine/jcache/CacheManagerImpl.class": "838cb17deb96d98d53061a5a687c78aba9f2f70d9de412b27a5110854cfa11ca",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$1.class": "23645ce11a00a5cb2be9f524446b67e9a9cd84764c9744631cfb79ab19fe2953",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$CopiedEntry.class": "6d8f584c69ca81fa4df6448575373065d14cee4410e709e2c6c060b28a6ed44c",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$EntryIterator.class": "2ca75a9c693c8ea667490e668bb63be56bafab827e75cd56729ec07f705d7208",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$NullCompletionListener.class": "c15c60b98dac9834d296e9ed5850b0639d776cac053b0577056b5d912e454912",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy$PutResult.class": "d48d0ccf7eb0c2894b20322811b3aec01caa78bc93cdd5973a5073ec6f195517",
+                  "com/github/benmanes/caffeine/jcache/CacheProxy.class": "400bddc55902e917e91fac3515828cf582a7d3ae6904e268be7710e946bf6767",
+                  "com/github/benmanes/caffeine/jcache/EntryProxy.class": "99a1b5ab17138013bdb32e5bf068fb5523f1880fe3211ab8752bc6e66f0fe8d9",
+                  "com/github/benmanes/caffeine/jcache/Expirable.class": "0c50282e1d8a6724bce2a85738b87d09529315038216bdcdfb001d86e6b25489",
+                  "com/github/benmanes/caffeine/jcache/LoadingCacheProxy.class": "42ade9be5cc03a924384c578474141260d6bd03ac2037373d001a6d90e7060fe",
+                  "com/github/benmanes/caffeine/jcache/configuration/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration$UnmodifiableIterable$1.class": "9932d67b34929d92165b3297740eafa8beeb5af9f6353371b1748f1c6401e3c5",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration$UnmodifiableIterable.class": "1d30b00beca0537473313162b61ecfb3a5201aad8b11ac283483b598a7551a12",
+                  "com/github/benmanes/caffeine/jcache/configuration/CaffeineConfiguration.class": "6da855ac9f2c6ccd6d88a14aa8c7b2f517ba1c635f6d1d606583aed4a8738cc4",
+                  "com/github/benmanes/caffeine/jcache/configuration/ConfigSource.class": "9a2391965e1919bf91b90a59b44049ecbb2845d15c0c5c2e140e287f555f4506",
+                  "com/github/benmanes/caffeine/jcache/configuration/FactoryCreator.class": "ded78faa43b86ccca178ae12cc8cc906bcd149b7d318db81e1d2c144163f2153",
+                  "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator$Configurator.class": "1cf0626ecf8084b1e811ff518997003d195df5bb2070700dd3255edf7ab4661d",
+                  "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.class": "448dded6f322c8d9e6cdc34b7115d46e7fb188315dc2206ac3c88dba595d25b3",
+                  "com/github/benmanes/caffeine/jcache/configuration/package-info.class": "3a57ffbaa3c1440e14701a89e0889baacb99e03a42cbfbd89a14d2feb8d40160",
+                  "com/github/benmanes/caffeine/jcache/copy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/copy/AbstractCopier.class": "b40c4e0c6d1a28ed8fe990be3ab8c0680f9b4df4d06fc61577adcce7a9de004d",
+                  "com/github/benmanes/caffeine/jcache/copy/Copier.class": "0c9e64f5beb57172128d4d7cfab85cf3cc15a89ed77a1892afb1132254bc44bf",
+                  "com/github/benmanes/caffeine/jcache/copy/IdentityCopier.class": "2968fca34cb22558c27259b0d2b954cf0efb98a9aa1616226d3549448542795f",
+                  "com/github/benmanes/caffeine/jcache/copy/JavaSerializationCopier$ClassLoaderAwareObjectInputStream.class": "13b12d0e91199d2499319c37f7a558dfec738e2b4a88a8d71105bb8a9665ea53",
+                  "com/github/benmanes/caffeine/jcache/copy/JavaSerializationCopier.class": "720f51bb847a9eae3125ec2b8e9736d97f6f81b4e226d6c2632bac5c034b5e05",
+                  "com/github/benmanes/caffeine/jcache/copy/package-info.class": "cb9eca2c01d7693bfd661e25c900e717036d381881f9373f8a35a77285370c8d",
+                  "com/github/benmanes/caffeine/jcache/event/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/event/EventDispatcher$1.class": "2b3702e5d09a6212b5f24d8fcbf0de1468683c4cc52cb791e61821a630e8da73",
+                  "com/github/benmanes/caffeine/jcache/event/EventDispatcher.class": "72bf93c9007e36c2c84481f0db7d614b2d0fb79a5576a90b1f504ca5c8ef3201",
+                  "com/github/benmanes/caffeine/jcache/event/EventTypeAwareListener$1.class": "614af39b43c2f978f35e57874dc2309b43e83d7ff841ca33803954f83c079047",
+                  "com/github/benmanes/caffeine/jcache/event/EventTypeAwareListener.class": "321e6589efdd256fbc89f92937e6c887b5684a32d07dfe9c0c34f299102a7461",
+                  "com/github/benmanes/caffeine/jcache/event/GuardedCacheEntryEventFilter.class": "51f43fb68d32c3565c2ad44a99e38ce1fee397d5f50a16fa2b30da3c3826cd67",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEntryEvent$1.class": "75dad4104a245bba641b570e82b2ba3c64bbe4e6ce92e9e0ba73687296eab569",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEntryEvent.class": "6db45fe1fff3f1102aa738a1e9d34ff99fb941e702c9d96d4869328320ad9c83",
+                  "com/github/benmanes/caffeine/jcache/event/JCacheEvictionListener.class": "a88e7653fff9950637b886e16698e42e63db965d2d45f97e034ed21594023cfb",
+                  "com/github/benmanes/caffeine/jcache/event/Registration.class": "47bdc93bb2c60bdb7a17363704fe6977a08c25e759e5d5bc7fc861ef7600ab31",
+                  "com/github/benmanes/caffeine/jcache/event/package-info.class": "d24c4c1f513923c4ffbba8844937f7b2344f59cf80480391fefec396b4710549",
+                  "com/github/benmanes/caffeine/jcache/expiry/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/expiry/JCacheExpiryPolicy.class": "613a7d8633ec4e38fc536a686db97c4b237422facdcc59817cd6fd2c21dbb515",
+                  "com/github/benmanes/caffeine/jcache/expiry/package-info.class": "6881d80f140055cd3b2f2056bbb85cec97f0d023d2fe3fa7d684d1f62f151be2",
+                  "com/github/benmanes/caffeine/jcache/integration/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/integration/DisabledCacheWriter.class": "eebcabc9b1e28461d07d7e5d9a2ccfe306d5b004f35f858cb507ab864498a73b",
+                  "com/github/benmanes/caffeine/jcache/integration/JCacheLoaderAdapter.class": "8a7ec46a7158fc3186a80098e3bbb5dc8a23a3393c6fd35167913bc60f7be2d6",
+                  "com/github/benmanes/caffeine/jcache/integration/package-info.class": "382ec2957e1aecd9d545a667b7055dbaa3f95ac732985c1b2bd2ff7f2830eced",
+                  "com/github/benmanes/caffeine/jcache/management/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/management/JCacheMXBean.class": "3aefedd4a35f5bbd48a69dcbe34d67037cb46656e42bc0b926d91ffa255d68dc",
+                  "com/github/benmanes/caffeine/jcache/management/JCacheStatisticsMXBean.class": "7b91baf8d6e59dad021eb19a19aefff288320cbe51eff82cd7ca8fdc56a887e3",
+                  "com/github/benmanes/caffeine/jcache/management/JmxRegistration$MBeanType.class": "8155a58e8a1b2e5ddbf5b9a3aa4985a1ef164ac304d973982ebe77410a3f5051",
+                  "com/github/benmanes/caffeine/jcache/management/JmxRegistration.class": "709b4faa43f20f87453ba4775a76f2aefa24f0f95cacc47de022e1b77de6ceb6",
+                  "com/github/benmanes/caffeine/jcache/management/package-info.class": "b34d1b00b6d7a459f4c2a9c7d07d47cb29b3debc074364417979310ebee13c5a",
+                  "com/github/benmanes/caffeine/jcache/package-info.class": "57bba7c834d27272fe5b479629dccbeb8b927b4b2b95e11a13af9128e590d934",
+                  "com/github/benmanes/caffeine/jcache/processor/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/processor/Action.class": "78872a3f42fea640b7ca68fe90ddab370254e374a9eb758cd1a0dc1f357b7693",
+                  "com/github/benmanes/caffeine/jcache/processor/EntryProcessorEntry.class": "dfe1ece14cbfaf3118bfb79671fc3668d72c6ac2340890797d94e1721a69dbbe",
+                  "com/github/benmanes/caffeine/jcache/processor/package-info.class": "90bb97998a5738c6da4ecd0c19f6e8df919b057582104c627307fa2b70dbdbca",
+                  "com/github/benmanes/caffeine/jcache/spi/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "com/github/benmanes/caffeine/jcache/spi/CaffeineCachingProvider$JCacheClassLoader.class": "06ca57ff8129c0b6037f41528af0a2e72a5307219558216f90ce63019a0c67c3",
+                  "com/github/benmanes/caffeine/jcache/spi/CaffeineCachingProvider.class": "0e984890c37401663e0e958705838ab961cb94ae54538a69778b194e3203c189",
+                  "com/github/benmanes/caffeine/jcache/spi/package-info.class": "62d74d8d69a16f823ce4470bfc047be55d1569818c4c21b7bbba691cd436718a",
+                  "reference.conf": "22fb5c31964ae2a138d41cc0bddc1340c853236d82e5400796d6c4b389f08bc8"
+                },
+                "name": "jcache-3.3.0-SNAPSHOT.jar",
+                "sha256": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206"
+              }
+            ],
+            "revision": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+            "step": "parent"
+          }
+        }
+      ],
+      "lockedTools": [
+        "revision:caffeine@b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+        "revision:caffeine@e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "tool:gradle-9.7.1",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-25.0.5-8-LTS",
+        "tool:jdk-temurin-26"
+      ]
+    }
+  ]
+}

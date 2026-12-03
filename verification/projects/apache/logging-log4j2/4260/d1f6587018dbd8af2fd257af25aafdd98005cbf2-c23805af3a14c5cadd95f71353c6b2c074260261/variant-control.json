@@ -1,0 +1,42 @@
+{
+  "question": "A versioned-runtime claim requires the observed Java 9 member of the selected API JAR on the same side. Offer the real base-runtime observation to that qualification as an independent negative control.",
+  "registration": "../../../../../experiments/verification-intake-fast-follow-10/qualification.json",
+  "sides": {
+    "fix": {
+      "positive": {
+        "verdict": "qualified",
+        "reason": null,
+        "jdkFeature": 21,
+        "observedEntry": "META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class",
+        "observedSha256": "3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c",
+        "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+      },
+      "negative": {
+        "verdict": "withheld",
+        "reason": "org.apache.logging.log4j.util.StackLocator: the checker would inspect log4j-api-2.27.0-SNAPSHOT.jar!org/apache/logging/log4j/util/StackLocator.class (sha256 bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695, selected by the original JVM on JDK 8), and the preparation bound log4j-api-2.27.0-SNAPSHOT.jar (sha256 3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c)",
+        "jdkFeature": 8,
+        "observedEntry": "org/apache/logging/log4j/util/StackLocator.class",
+        "observedSha256": "bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695",
+        "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+      }
+    },
+    "parent": {
+      "positive": {
+        "verdict": "qualified",
+        "reason": null,
+        "jdkFeature": 21,
+        "observedEntry": "META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class",
+        "observedSha256": "3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c",
+        "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+      },
+      "negative": {
+        "verdict": "withheld",
+        "reason": "org.apache.logging.log4j.util.StackLocator: the checker would inspect log4j-api-2.27.0-SNAPSHOT.jar!org/apache/logging/log4j/util/StackLocator.class (sha256 bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695, selected by the original JVM on JDK 8), and the preparation bound log4j-api-2.27.0-SNAPSHOT.jar (sha256 3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c)",
+        "jdkFeature": 8,
+        "observedEntry": "org/apache/logging/log4j/util/StackLocator.class",
+        "observedSha256": "bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695",
+        "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+      }
+    }
+  }
+}

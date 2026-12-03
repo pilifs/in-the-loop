@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-codec/pull/455",
+  "revisions": {
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+  },
+  "entry": "Strict quoted-printable output for every non-null array of at most two octets.",
+  "questions": [
+    {
+      "id": "uniform",
+      "role": "Intent",
+      "args": [
+        "uniform"
+      ],
+      "history": "Enumerate the empty input, 256 one-byte inputs and 65,536 two-byte inputs exactly once on each original revision.",
+      "prediction": "Every strict result agrees byte-for-byte with the independent encoder.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        },
+        "fix": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Variation",
+      "args": [
+        "empty"
+      ],
+      "history": "Pass an empty non-null byte array to the strict public method with the default printable set.",
+      "prediction": "The empty witness returns null on the parent and an empty array on landed.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "args": [
+        "control"
+      ],
+      "history": "Encode a-space in lenient mode and abc in strict mode.",
+      "prediction": "Lenient trailing space and the three-byte strict path preserve their literal ASCII bytes.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[97, 32]|[97, 98, 99]"
+        },
+        "fix": {
+          "return": "[97, 32]|[97, 98, 99]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/tika/pull/3473",
+  "kind": "landed",
+  "summary": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+  "revisions": {
+    "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6",
+    "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4"
+  },
+  "compare": "https://github.com/apache/tika/compare/716b9b6832296cf608b9b777c5d1e0b89811b8e4...2c68426fc910d6461de6f8b31621a060b5165ec6",
+  "submittedHead": "435181f3adfdccd12a6c5650398eb6e05ae2c33c",
+  "targetTip": "9f8b48425fea3630020924f6ae96e98eabb9ce12",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "python",
+      "role": "Intent",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "An in-memory env python3 first line followed by one ASCII print statement. No filename.",
+      "statement": "The Python sample moves from the generic shell media type to Python.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "python",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        },
+        "fix": {
+          "claim": "python",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        }
+      }
+    },
+    {
+      "id": "offset",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "The same Python sample has a leading newline, with no filename.",
+      "statement": "Moving the signature away from byte zero yields plain text.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "offset",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        },
+        "fix": {
+          "claim": "offset",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        }
+      }
+    },
+    {
+      "id": "bash",
+      "role": "Control",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "An in-memory env bash first line and an echo statement, with no filename.",
+      "statement": "The independent shell control keeps its shell media type and reads the original registry.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "bash",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        },
+        "fix": {
+          "claim": "bash",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-tika-3473-c815df59",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:37:56+00:00",
+      "receiptSha256": "b673ff2205279a03c8e62d722539c03c57ec8652e3161e18ebd7041f50da3a24",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-tika-3473-c815df59.json",
+      "wallSeconds": 72.5,
+      "evidence": "runs/20261203-121500-verification-intake-tika-3473-c815df59/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209.json",
+        "job": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "bash"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 3343.60637,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "a527d12cbab169ba26fc55e6bd234cfe1030b06c17b4b5665596a71eb34d3306",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/tika/pull/3473",
+    "revisions": {
+      "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
+      "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
+    },
+    "trees": {
+      "parent": "440c04c349daf6189e3be63b388219f2b24c5e59",
+      "fix": "46f7635822d856b6167c523482ea9620c72bed2b"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "CHANGES.txt",
+            "blob": "f8fdf8c16455ce1ee5c95680ad73459cd0f98dec",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "CHANGES.txt",
+            "blob": "b8a32f721b7d7f06b444d76dc7c4bd18a71bc21e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-0dc5bf881f19",
+        "subject": "shipped-resource",
+        "consumer": "consumers of the packaged resource",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "packaged resource and its reader",
+        "rationale": [
+          "The main source set packages this resource for application consumers."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+            "blob": "37be9a47b754c4ce5e0f49fa7c6de983e6e00b19",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+            "blob": "be233e391fdf2d4012f5c4b89d118e237bb8fc6a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-resource mean for consumers of the packaged resource?"
+      },
+      {
+        "id": "subject-1618813c7f8b",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the tika-core:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "tika-core/src/test/java/org/apache/tika/mime/PythonShebangDetectionTest.java",
+            "blob": "4b279f8ec04c0a7a7339169c92ecbc8d98067d20",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "tika-core",
+              "type": "bundle",
+              "path": "tika-core/pom.xml",
+              "blob": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "focused",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "python",
+      "domain": "An in-memory env python3 first line followed by one ASCII print statement. No filename.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The Python sample moves from the generic shell media type to Python.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "offset",
+      "domain": "The same Python sample has a leading newline, with no filename.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Moving the signature away from byte zero yields plain text.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "bash",
+      "domain": "An in-memory env bash first line and an echo statement, with no filename.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The independent shell control keeps its shell media type and reads the original registry.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-tika-3473-c815df59/observations.json",
+          "observed": {
+            "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "packaged resource check": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "python",
+      "offset",
+      "bash"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "tika-core-4.3.0-SNAPSHOT.jar": "3344899bb57daaf372220a2308a724326bffc5b2d580bdb659ad12b1c0c2bd35"
+            },
+            "fix": {
+              "tika-core-4.3.0-SNAPSHOT.jar": "60724a5e3befd6f19b491a1882be5e78aa88f09e4f47df8af6a0177be33c8751"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209",
+        "jobReceiptSha256": "2ca6942df8c8b945fe0a008603e997db9deb2f856f56963313cf6660483cbbee",
+        "revisions": {
+          "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4",
+          "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments."
+}

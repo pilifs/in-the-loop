@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81",
+  "title": "Review https://github.com/apache/logging-log4j2/pull/4260 on the pinned landed change",
+  "description": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-logging-log4j2-4260-5c3f90cc9ac1",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-evidence-1",
+    "row": "logging-log4j2-4260",
+    "work": "de1a5d8171aa60e5e8f77422ceadcf87f0898f86438bcee4f6588ed7a33433bc"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:15:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "5G",
+    "memoryLimit": "8G",
+    "duration": "18m",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261 9abcc04b31981a0a214cf7da838c1e58a5326abe110f383bcadd8cfe827af16a",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/logging-log4j2/4260/d1f6587018dbd8af2fd257af25aafdd98005cbf2-c23805af3a14c5cadd95f71353c6b2c074260261/runs"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-121500-verification-intake-tika-3473-c815df59",
+  "title": "Review https://github.com/apache/tika/pull/3473 on the pinned landed change",
+  "description": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-tika-3473-d25f40fbe149",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-evidence-1",
+    "row": "tika-3473",
+    "work": "c815df59222cb4ef76a4f1734ff8f0f038531bb2aac9b0139d7dfa8d1ebc3795"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:15:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "4G",
+    "memoryLimit": "6G",
+    "duration": "18m",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6 7e4b08030594bd1e3786591817c6c0afebcf1b59a2fff938bcf5acceb6756ba6",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/runs"
+  ]
+}

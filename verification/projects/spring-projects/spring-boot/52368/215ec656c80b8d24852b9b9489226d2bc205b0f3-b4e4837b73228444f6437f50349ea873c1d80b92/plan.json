@@ -1,0 +1,137 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52368",
+  "revisions": {
+    "fix": "b4e4837b73228444f6437f50349ea873c1d80b92",
+    "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+  },
+  "routingSha256": "3e3bab3cefe31bcb1e462a5a7effdd0b4871b7d9054b98c6d6e90a36d8e55659",
+  "summary": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+  "claims": [
+    {
+      "id": "alone",
+      "role": "Intent",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Resource classpath includes mongodb, hazelcast and r2dbc. The data-mongodb JAR is absent from this loader.",
+      "statement": "Both MongoDB entries become discoverable from mongodb alone.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "both",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Add the original data-mongodb JAR to the same consumer classpath.",
+      "statement": "Each entry occurs once and its provider moves from data-mongodb to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "extra",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Independently enumerate the Hazelcast and R2DBC modules' health entries.",
+      "statement": "The two added Boolean health switches default to true in their own JARs.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Read the existing Mongo command-metrics alias through the same metadata builder and module loader.",
+      "statement": "The unchanged alias is still attributed to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        },
+        "fix": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/public",
+    "runtimeSha256": "743476dea4a06fed197f78926a293e9467e8db76979d653885adcc0bc462b4ee",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
+          "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "e7f3b2ccfe17878a466b9f441d3d1e74a300a4dd708514d506ea1a57b847bd51",
+          "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "edba0a16652a87f08aac1b1ca220e266dc1b06e522864fee59a0e7a158ef1b23",
+          "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6807332018c515d02b58b5184c0b4ec5604fa231b3c937e833856a1d74a11192",
+          "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "ed2ae390f4d0d11af60ebe1c34b8293117634f1e20d73d1a4d030ba1f5a3ee57"
+        },
+        "fix": {
+          "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
+          "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "394ac92954b27a38a4f44e5bd606f36e56fbc70e148a102e7f1a7ed543fc816c",
+          "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "852641f077e618f90220872fa736706df8dbfc81ad9bf111b515fb15dc197526",
+          "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6558c70d78474b5bd03f32b0c1c1024b53632cb6e7fa11f74b56076088cb0cfd",
+          "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "b6b024357c7ee95c7508f902d30f5d839cb5f5e2219484d93367443f24c07ce8"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "spring-boot-52368"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": [
+    "Packaged configuration metadata. Runtime health indicator execution is outside this comparison."
+  ]
+}

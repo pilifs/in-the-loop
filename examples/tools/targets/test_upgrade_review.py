@@ -75,14 +75,25 @@ class UpgradeReviewTest(unittest.TestCase):
             for mode, outcome in [("throw", {"throws": expected["throws"]}), ("return", {"return": "done"})]:
                 questions.append({"id": mode, "args": [mode], "basis": "legacy outcome",
                                   "expected": {"parent": outcome}, "omit": {"fix": "parent control"}})
+            for q in questions:
+                q["deployment"] = "other" if q["id"] == "return" else "fixture"
             (root / "comparison.json").write_text(json.dumps({"schema": "public-comparison/v1",
                 "revisions": {"parent": "old", "fix": "new"}, "questions": questions}))
             (root / "runtime.json").write_text(json.dumps({"cache": "fixture", "jdk": jdk.name,
                 "jdkReleaseSha256": upgrade_replay.sha(jdk / "release"), "sha256": {jar: upgrade_replay.sha(root / jar)},
-                "deployments": {"fixture": {"classpath": {"parent": [jar], "fix": [jar]}, "providers": {"dep.Number": 0}}}}))
+                "deployments": {name: {"classpath": {"parent": [jar], "fix": [jar]}, "providers": {"dep.Number": 0}}
+                                for name in ("fixture", "other")}}))
             with patch.dict(os.environ, PUBLIC_COMPARISON_CACHE=str(root), PUBLIC_COMPARISON_JDK=str(jdk)):
                 receipt = public_comparison.replay(root, record=True)
-            original, diagnostic, created, thrown, returned = receipt["deployments"]["fixture"]["observations"]
+            original, diagnostic, created, thrown = receipt["deployments"]["fixture"]["observations"]
+            returned, = receipt["deployments"]["other"]["observations"]
+            self.assertEqual(thrown["exceptionContext"]["types"], expected["causes"])
+            types = ["java.lang.RuntimeException", "java.lang.ClassNotFoundException"]
+            records = ["UPGRADE-CAUSE " + t for t in types]
+            for message, missing in (("dep/Annotation", "dep.Annotation"), ("a diagnostic message", None)):
+                encoded = base64.b64encode(message.encode("utf-16-be")).decode()
+                detail = public_comparison.exception_context(records + ["UPGRADE-LAST-CAUSE " + encoded], {"throws": types[0]})
+                self.assertEqual(detail.get("missingClass"), missing)
             self.assertEqual((original["prediction"], original["outcome"]), ("matched", expected))
             self.assertEqual((diagnostic["prediction"], diagnostic["outcome"]),
                              ("refuted", dict(expected, stdoutBytes="AA0K")))

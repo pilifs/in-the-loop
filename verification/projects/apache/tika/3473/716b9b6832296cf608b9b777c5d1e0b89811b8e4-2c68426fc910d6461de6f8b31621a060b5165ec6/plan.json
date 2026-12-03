@@ -1,0 +1,106 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/tika/pull/3473",
+  "revisions": {
+    "fix": "2c68426fc910d6461de6f8b31621a060b5165ec6",
+    "parent": "716b9b6832296cf608b9b777c5d1e0b89811b8e4"
+  },
+  "routingSha256": "3f1f3b5d05fb334cb0f4c4031476749beff07680c09acea3396c4c5dd5f77d77",
+  "summary": "Filename-free Tika detection with the registry loaded from each original core JAR.",
+  "claims": [
+    {
+      "id": "python",
+      "role": "Intent",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "An in-memory env python3 first line followed by one ASCII print statement. No filename.",
+      "statement": "The Python sample moves from the generic shell media type to Python.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/x-python|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "offset",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "The same Python sample has a leading newline, with no filename.",
+      "statement": "Moving the signature away from byte zero yields plain text.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "text/plain|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "bash",
+      "role": "Control",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "An in-memory env bash first line and an echo statement, with no filename.",
+      "statement": "The independent shell control keeps its shell media type and reads the original registry.",
+      "basis": "The original MIME rule and generic shell signature have different priorities. The defining loader must select the unique registry whose bytes match the setup inventory.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed bash control.",
+      "control": "bash",
+      "expected": {
+        "parent": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|5c31e5366a848709766c59286d70dfa2c97f9f3deb19a3a9a6aeda810adf77f1"
+        },
+        "fix": {
+          "return": "application/x-sh|org/apache/tika/mime/tika-mimetypes.xml|b68edbf69b652d0c380de0f46187a0db63d0ae79fead62510d4b6090fe807959"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/apache/tika/3473/716b9b6832296cf608b9b777c5d1e0b89811b8e4-2c68426fc910d6461de6f8b31621a060b5165ec6/public",
+    "runtimeSha256": "32c791811f6e807d64fcbba8baea7152197561d12c5b0ce22db2b7c92cce4270",
+    "attestFreshBuild": true
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "3344899bb57daaf372220a2308a724326bffc5b2d580bdb659ad12b1c0c2bd35"
+        },
+        "fix": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "60724a5e3befd6f19b491a1882be5e78aa88f09e4f47df8af6a0177be33c8751"
+        }
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "verification-intake-fast-follow-10-evidence-1",
+    "row": "tika-3473"
+  },
+  "authoring": "The source classifier was isolated. The caller author saw the evaluator notes before registration.",
+  "limitations": []
+}

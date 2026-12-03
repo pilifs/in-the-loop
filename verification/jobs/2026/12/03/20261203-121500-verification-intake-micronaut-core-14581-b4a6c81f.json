@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f",
+  "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+  "description": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-micronaut-core-14581-43bc1b9c2e6a",
+  "batch": {
+    "id": "verification-intake-fast-follow-10-evidence-1",
+    "row": "micronaut-core-14581",
+    "work": "b4a6c81f904d66393ad1c5a5049a2f9d68619578fad11602a1f07683f4fa3c0c"
+  },
+  "submitted": {
+    "at": "2026-12-03T12:15:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "12G",
+    "memoryLimit": "16G",
+    "duration": "25m",
+    "timeout": "50m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057 4f834ed961c20462df8f416a733c49ebecedfd047226b49ee9b5f8887cb3bd0c",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/runs"
+  ]
+}

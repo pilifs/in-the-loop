@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/ben-manes/caffeine/pull/2010",
+  "revisions": {
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+  },
+  "entry": "Observe JCache disable calls at the real JMX query and unregister boundary.",
+  "questions": [
+    {
+      "id": "management",
+      "role": "Intent",
+      "args": [
+        "management"
+      ],
+      "history": "Start a named cache with both features disabled, then disable management once through its cache manager.",
+      "prediction": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      }
+    },
+    {
+      "id": "statistics",
+      "role": "Intent",
+      "args": [
+        "statistics"
+      ],
+      "history": "Start a named cache with both features disabled, then disable statistics once through its cache manager.",
+      "prediction": "The parent queries for candidate beans. Landed skips that query. The registry is empty on both sides.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=0|before=0|after=0"
+        },
+        "fix": {
+          "return": "queries=0|unregisters=0|before=0|after=0"
+        }
+      }
+    },
+    {
+      "id": "positive",
+      "role": "Control",
+      "args": [
+        "positive"
+      ],
+      "history": "Enable management on a fresh cache, verify its bean is present, disable it once, and independently query again.",
+      "prediction": "Both systems reach the actual unregister operation once and remove the registered MBean.",
+      "basis": "The platform MBeanServerBuilder wraps the real server and forwards every call. Counts are scoped to the named cache and the manager operation, with independent before/after queries outside that interval.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed positive control.",
+      "control": "positive",
+      "expected": {
+        "parent": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        },
+        "fix": {
+          "return": "queries=1|unregisters=1|before=1|after=0"
+        }
+      }
+    }
+  ]
+}

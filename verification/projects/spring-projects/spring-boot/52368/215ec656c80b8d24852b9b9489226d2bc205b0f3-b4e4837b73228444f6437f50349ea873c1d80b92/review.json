@@ -1,0 +1,567 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52368",
+  "kind": "landed",
+  "summary": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+  "revisions": {
+    "fix": "b4e4837b73228444f6437f50349ea873c1d80b92",
+    "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/215ec656c80b8d24852b9b9489226d2bc205b0f3...b4e4837b73228444f6437f50349ea873c1d80b92",
+  "submittedHead": "0676d0608832a60e348e74eb54c6c9d7bda01da6",
+  "targetTip": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "alone",
+      "role": "Intent",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Resource classpath includes mongodb, hazelcast and r2dbc. The data-mongodb JAR is absent from this loader.",
+      "statement": "Both MongoDB entries become discoverable from mongodb alone.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "alone",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        },
+        "fix": {
+          "claim": "alone",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "both",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Add the original data-mongodb JAR to the same consumer classpath.",
+      "statement": "Each entry occurs once and its provider moves from data-mongodb to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "both",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        },
+        "fix": {
+          "claim": "both",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "extra",
+      "role": "Variation",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Independently enumerate the Hazelcast and R2DBC modules' health entries.",
+      "statement": "The two added Boolean health switches default to true in their own JARs.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "extra",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        },
+        "fix": {
+          "claim": "extra",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-0dc5bf881f19",
+      "domain": "Read the existing Mongo command-metrics alias through the same metadata builder and module loader.",
+      "statement": "The unchanged alias is still attributed to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        },
+        "fix": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "control",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        },
+        "fix": {
+          "claim": "control",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-spring-boot-52368-ad60df6f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:41:57+00:00",
+      "receiptSha256": "eb055b961bdbadfdb5fb0251f3a117bc19338a105457418eb9aaf585e4f963b9",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-spring-boot-52368-ad60df6f.json",
+      "wallSeconds": 313.9,
+      "evidence": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81.json",
+        "job": "20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 3527.439404,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "1f92c0d0cf52612711140f8f57399ca59f61c6f7477e94f567f3b6de1ca2093e",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52368",
+    "revisions": {
+      "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
+      "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
+    },
+    "trees": {
+      "parent": "769d475d827b1a8b73796fea9a37a12d6bb94c27",
+      "fix": "312b617c13e59b80417e171c522fe2f227cdd4e5"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-0dc5bf881f19",
+        "subject": "shipped-resource",
+        "consumer": "consumers of the packaged resource",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "packaged resource and its reader",
+        "rationale": [
+          "The main source set packages this resource for application consumers."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-data-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "fda36d09bb5a210386af5be998f4f4dce4f94a53",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-data-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "06a0b612ba0d2bc439aa3a445a9f31d75e97029d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-hazelcast/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "1b8fa6e4b95e1dae96e416ed7c5fa16af06642b4",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "module/spring-boot-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "89b70709ac9d821ec08a8c33551400ecf2190bda",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "54f2aa6f16cbff82ce9d91dd766d5da231f31978",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-r2dbc/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+            "blob": "0572475e5c45db6acbeedd4368931fde5fa20ec4",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "What does the change to shipped-resource mean for consumers of the packaged resource?"
+      }
+    ],
+    "decision": "focused",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "alone",
+      "domain": "Resource classpath includes mongodb, hazelcast and r2dbc. The data-mongodb JAR is absent from this loader.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both MongoDB entries become discoverable from mongodb alone.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "both",
+      "domain": "Add the original data-mongodb JAR to the same consumer classpath.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Each entry occurs once and its provider moves from data-mongodb to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "extra",
+      "domain": "Independently enumerate the Hazelcast and R2DBC modules' health entries.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The two added Boolean health switches default to true in their own JARs.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "control",
+      "domain": "Read the existing Mongo command-metrics alias through the same metadata builder and module loader.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The unchanged alias is still attributed to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        },
+        "fix": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-spring-boot-52368-ad60df6f/observations.json",
+          "observed": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "packaged resource check": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "alone",
+      "both",
+      "extra",
+      "control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
+              "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "e7f3b2ccfe17878a466b9f441d3d1e74a300a4dd708514d506ea1a57b847bd51",
+              "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "edba0a16652a87f08aac1b1ca220e266dc1b06e522864fee59a0e7a158ef1b23",
+              "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6807332018c515d02b58b5184c0b4ec5604fa231b3c937e833856a1d74a11192",
+              "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "ed2ae390f4d0d11af60ebe1c34b8293117634f1e20d73d1a4d030ba1f5a3ee57"
+            },
+            "fix": {
+              "spring-boot-configuration-metadata-4.0.10-SNAPSHOT.jar": "ed3e0fe06e708d6f9ddf435ee628a89de4aca11bfa2c7b550f6ea8b6a29ae487",
+              "spring-boot-mongodb-4.0.10-SNAPSHOT.jar": "394ac92954b27a38a4f44e5bd606f36e56fbc70e148a102e7f1a7ed543fc816c",
+              "spring-boot-data-mongodb-4.0.10-SNAPSHOT.jar": "852641f077e618f90220872fa736706df8dbfc81ad9bf111b515fb15dc197526",
+              "spring-boot-hazelcast-4.0.10-SNAPSHOT.jar": "6558c70d78474b5bd03f32b0c1c1024b53632cb6e7fa11f74b56076088cb0cfd",
+              "spring-boot-r2dbc-4.0.10-SNAPSHOT.jar": "b6b024357c7ee95c7508f902d30f5d839cb5f5e2219484d93367443f24c07ce8"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "97b9de7146fed8306aa633fea8a34a782217e56ffd57c8f82548aa38f16f5f81",
+        "jobReceiptSha256": "c11b9d90a6d83ba052dfc0e9fed25c1c78afd3f7f3a2dd5473bbd63ecd94e65a",
+        "revisions": {
+          "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
+          "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Packaged configuration metadata. Runtime health indicator execution is outside this comparison."
+}

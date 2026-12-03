@@ -1,0 +1,87 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "commons-codec-455-short-strict",
+    "family": "commons-codec",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "parent": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "codec-parent"
+        ],
+        "runtimeLibraries": [
+          "codec-parent"
+        ]
+      },
+      "fix": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "codec-fix"
+        ],
+        "runtimeLibraries": [
+          "codec-fix"
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "21"
+    ],
+    "libraryCatalog": "controls/libraries.json"
+  },
+  "tasks": [
+    {
+      "id": "short-strict-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "parent",
+      "target": "PublicCaller#conforms(I)Z",
+      "claim": "claims/formal.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "refuted"
+    },
+    {
+      "id": "short-strict-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "fix",
+      "target": "PublicCaller#conforms(I)Z",
+      "claim": "claims/formal.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "original-encodings",
+      "kind": "driver",
+      "path": "controls/EncodingControl.java"
+    },
+    {
+      "id": "short-byte-oracle",
+      "kind": "oracle",
+      "path": "controls/encoding_oracle.py"
+    }
+  ]
+}

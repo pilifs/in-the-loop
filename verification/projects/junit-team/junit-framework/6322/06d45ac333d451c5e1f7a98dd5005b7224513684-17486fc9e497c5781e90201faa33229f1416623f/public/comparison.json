@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/junit-team/junit-framework/pull/6322",
+  "revisions": {
+    "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+    "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+  },
+  "entry": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+  "questions": [
+    {
+      "id": "custom",
+      "role": "Intent",
+      "args": [
+        "custom"
+      ],
+      "history": "One template provider supplies classpath:/test.js?line=42&column=21 on the first invocation.",
+      "prediction": "The custom dynamic descriptor changes from the template method to a positioned resource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "test.js@42,21"
+        }
+      }
+    },
+    {
+      "id": "default",
+      "role": "Preservation",
+      "args": [
+        "default"
+      ],
+      "history": "The second invocation supplies no custom source.",
+      "prediction": "The engine keeps the test template MethodSource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "PublicCaller$Fixture#invocation"
+        }
+      }
+    },
+    {
+      "id": "execution",
+      "role": "Control",
+      "args": [
+        "execution"
+      ],
+      "history": "Read the body counter and the launcher's independent finished statuses.",
+      "prediction": "Two distinct invocations execute successfully.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "2|[true, true]"
+        },
+        "fix": {
+          "return": "2|[true, true]"
+        }
+      }
+    }
+  ]
+}

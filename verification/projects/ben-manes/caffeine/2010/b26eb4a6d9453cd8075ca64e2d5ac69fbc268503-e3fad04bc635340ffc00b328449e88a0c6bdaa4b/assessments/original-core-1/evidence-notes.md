@@ -1,0 +1,5 @@
+# Exact core and JCache runtime
+
+Both original modules were built together for each revision. The core JAR has identical bytes across the pair. The changed JCache JARs ran on the selected JDK 25. Each already-disabled flag caused one real MBeanServer query on the parent and zero on landed. No actual unregister operation was needed for the empty registry on either side. On a fresh enabled cache, both managers queried once and unregistered the bean once. Independent reads found the bean before disabling it and found it absent afterward. [Original JVM observations](runs/20261203-125200-verification-intake-caffeine-2010-ea9aa388/observations.json) · [Additional setup receipt](../../../../../../../readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json)
+
+The first deployment used the prepared released core dependency. The same caller and all three registered histories produced the same observations after substituting the exact sibling module. [First assessment](../../review.md)

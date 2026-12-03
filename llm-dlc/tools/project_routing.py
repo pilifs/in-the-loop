@@ -73,6 +73,17 @@ def maven_test_input(path):
                for i in range(len(parts) - 2))
 
 
+def antora_descriptor(path):
+    """An Antora pages or partials family is relative to its own component descriptor."""
+    file = PurePosixPath(path)
+    if file.suffix != ".adoc":
+        return None
+    for family in file.parents:
+        if family.name in ("pages", "partials") and family.parent.parent.name == "modules":
+            return str(family.parent.parent.parent / "antora.yml")
+    return None
+
+
 def tree_packet(pair, mirror):
     """Only source objects at the two named commits enter this packet. No project review or history input."""
     revisions = {side: project_pr.sha(pair[key], key) for side, key in (("parent", "before"), ("fix", "after"))}
@@ -112,6 +123,17 @@ def tree_packet(pair, mirror):
             if mode not in ("100644", "100755"):
                 continue
             item["text"] = read(oid)
+            if descriptor := antora_descriptor(path):
+                key = side + ":" + descriptor
+                if key not in packet["packaging"]:
+                    entry = git(mirror, "ls-tree", "-z", revisions[side], "--", descriptor)
+                    match = re.match(rb"100644 blob ([0-9a-f]{40})\t", entry)
+                    packet["packaging"][key] = None
+                    if match:
+                        ref = match[1].decode()
+                        packet["packaging"][key] = {"path": descriptor, "blob": ref, "text": read(ref)}
+                if packet["packaging"][key]:
+                    item["antora"] = key
             if not path.endswith(".java") and not maven_test_input(path):
                 continue
             for directory in PurePosixPath(path).parents:
@@ -175,7 +197,7 @@ def pom_artifact(manifest, test_input=False):
     return None
 
 
-def subject(item, both_comments, packaging):
+def subject(item, both_comments, packaging, component=None):
     path = PurePosixPath(item["path"])
     parts = [p.lower() for p in path.parts]
     name = parts[-1]
@@ -197,6 +219,10 @@ def subject(item, both_comments, packaging):
         return "ci-build", "The changed input is consumed by a workflow or build system."
     if both_comments:
         return "documentation", "The complete Java sources have identical code after lexing comments."
+    if (component and component["path"] == antora_descriptor(item["path"]) and
+            re.search(r"^name:[ \t]+[\w.-]+[ \t]*$", component.get("text") or "", re.M) and
+            item["mode"] == "100644" and not item["text"].startswith("#!")):
+        return "documentation", "The pinned Antora component publishes this AsciiDoc page or partial."
     prose = name.endswith((".md", ".rst", ".adoc"))
     named_document = name.split(".", 1)[0] in ("readme", "changes", "changelog") and (
         "." not in name or prose or name.endswith(".txt"))
@@ -233,7 +259,8 @@ def classify(packet, *, audit=False):
                 continue
             manifest = packet["packaging"].get(item.get("pom"))
             pom = pom_artifact(manifest, maven_test_input(item["path"]))
-            kind, why = subject(item, comments, pom)
+            component = packet["packaging"].get(item.get("antora"))
+            kind, why = subject(item, comments, pom, component)
             # Preserve both consumers when a rename crosses source sets or a module's packaging changes.
             if old and new and old["mode"] != new["mode"]:
                 kind, why = "unresolved", "Determine the effect of the changed Git mode before concluding scope."
@@ -270,6 +297,8 @@ def classify(packet, *, audit=False):
             if why not in row["rationale"]:
                 row["rationale"].append(why)
             ref = {k: item[k] for k in ("path", "blob", "mode")}
+            if component and kind == "documentation":
+                ref["componentDescriptor"] = {k: component[k] for k in ("path", "blob")}
             row["files"].append({"side": side, **ref, "change": change["status"], **({"module": pom} if pom else {})})
     result = list(rows.values())
     unknown = packet.get("unknown") or ("Inspect why these two pinned trees have no changed members." if not result else None)

@@ -1,12 +1,14 @@
 """Join a pinned project comparison to setup and to the original outputs the runner recorded."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import zlib
 
 import project_pr
 import project_routing
@@ -191,6 +193,12 @@ def ordered_inputs(root, pair, plan, handoff):
         launches["pins"] = sides
     elif (asset / "runtime.json").is_file():
         runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
+        selected = {c["id"]: c["deployment"] for c in plan.get("claims", []) if "deployment" in c}
+        if selected or (asset / "comparison.json").is_file():
+            trials = load(asset / "comparison.json").get("questions", [])
+            requested = {q["id"]: q["deployment"] for q in trials if "deployment" in q}
+            if requested != selected or any(not isinstance(d, str) or d not in runtime["deployments"] for d in selected.values()):
+                raise project_pr.Problem("the caller and its claims must select the same registered deployments")
         for name, deploy in runtime["deployments"].items():
             launches[name] = {}
             for side, order in deploy["classpath"].items():
@@ -270,7 +278,13 @@ class JobOutput:
             if data is not None and digest(data) == item["sha256"] and len(data) == item["bytes"]:
                 return data
         if self.diff is None:
-            self.diff = self.read(self.directory / "changes.diff") or b""
+            if self.receipt.get("changesDiff") == "changes.diff.gz":
+                try:
+                    self.diff = gzip.decompress(self.read(self.directory / "changes.diff.gz") or b"")
+                except (EOFError, OSError, zlib.error) as exc:
+                    raise project_pr.Problem(f"{self.receipt['id']}: recover the intact compressed collector patch") from exc
+            else:
+                self.diff = self.read(self.directory / "changes.diff") or b""
         data = added_file(self.diff, name)
         if data is not None and digest(data) == item["sha256"] and len(data) == item["bytes"]:
             return data
@@ -307,10 +321,12 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     directory = root / project_pr.folder(pair)
     plan_path = directory / "plan.json"
-    alternative = load(plan_path).get("sourceSetup") if not role_source and plan_path.is_file() else None
-    if not role_source and routing and plan_path.is_file() and not alternative:
+    declaration = load(plan_path) if not role_source and plan_path.is_file() else {}
+    alternative = declaration.get("sourceSetup")
+    observation = declaration.get("environments", {}).get("observation", {}) if routing else {}
+    if not role_source and routing and declaration and not alternative:
         import project_environment
-        environments = load(plan_path).get("environments",{})
+        environments = declaration.get("environments",{})
         need = environments.get("observation") or environments.get("checker",{})
         if need:
             alternative = project_environment.runtime_setup(root,pair,source,need)
@@ -326,9 +342,10 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         request, lock, case, folder = pinned_setup(root, pair, source, view)
     record = load(within(root, folder / "setup-record.json"))
     tools = {entry["id"]: entry for entry in lock["entries"] if entry["kind"] == "jdk"}
-    jdk = tools.get(jdk_id or "tool:" + case.get("jdk", ""))
+    selected_id = jdk_id or observation.get("jdkId") or "tool:" + case.get("jdk", "")
+    jdk = tools.get(selected_id)
     if not jdk:
-        raise project_pr.Problem("setup must pin the JDK used by this case")
+        raise project_pr.Problem(f"setup must pin the installed JDK used by this case: {selected_id}")
     jobs = {j["id"]: j for j in view["jobs"]}
     operations = {r["task"]: r["key"] for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
     ready = []
@@ -351,7 +368,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
-                      **({"lockedTools":row.get("lock", [])} if role_source else {})})
+                      **({"lockedTools":row.get("lock", [])} if role_source or observation.get("jdkId") else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
     prepared = {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
@@ -360,6 +377,8 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     if not role_source and routing and plan_path.is_file():
         plan = registered_plan(directory, pair)
         for role, need in plan.get("environments",{}).items():
+            if role in ("observation", "checker") and need.get("jdkId") == jdk["id"] and not need.get("setup"):
+                continue  # These roles use the actual launcher below, checked against the task's tool lock.
             if need.get("setup") or need.get("jdkId"):
                 if role not in ("compile","upstream-test"):
                     raise project_pr.Problem("the observation and checker must use the job's original deployment JDK")
@@ -378,7 +397,11 @@ def work_key(root, directory):
     if not asset.is_relative_to(root):
         raise project_pr.Problem("project assets must be inside this checkout")
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
+    if (directory / "caller-target.json").is_file():
+        inputs.append(directory / "caller-target.json")
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
+    if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
+        inputs += [root / "examples/tools/targets" / name for name in ("public_comparison.py", "java/UpgradeObservation.java")]
     if plan.get("routingSha256"):
         inputs += [root/"llm-dlc/tools"/name for name in ("project_environment.py","project_routing.py")]
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
@@ -423,5 +446,10 @@ def job_manifest(root, pair):
             "steps": [{"name": "Check registered project claims", "run": command, "phase": "proof" if formal else "other"}],
             "outputs": [str(directory / "runs")],
             "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."}
+    registration = root / directory / "caller-target.json"
+    if native and checker and registration.is_file() and load(registration).get("schema") == "project-caller-target/v2":
+        spec["labels"]["capability"] = ["jvmcontract:prove", "target:replay"]
+        spec["steps"][0].update(name="Qualify the registered caller target on both original deployments", phase="proof")
+        spec["expected"] = "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
     return {"schema": "itl-job-batch/v1", "batch": pair["entry"] + "-proof", "created": pair["submittedAt"],
             "title": spec["title"], "template": {}, "rows": [{"row": "review", "override": spec}]}

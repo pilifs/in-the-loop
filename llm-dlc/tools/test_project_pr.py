@@ -122,8 +122,18 @@ class ProjectComparison(unittest.TestCase):
             self.assertEqual(project_evidence.JobOutput(root, job).output("empty.stderr"), b"")
             with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
                 project_evidence.JobOutput(root, job).output("invalid.stderr")
+            import gzip
+            receipt = base / "result.json"
+            receipt.write_text(json.dumps({**json.loads(receipt.read_text()), "changesDiff": "changes.diff.gz"}))
+            compressed = base / "changes.diff.gz"
+            compressed.write_bytes(gzip.compress(patch_file.read_bytes()))
             patch_file.write_text(patch_file.read_text().replace("+{}", "+[]"))
+            self.assertEqual(project_evidence.JobOutput(root, job).output(rel), original)
+            compressed.write_bytes(gzip.compress(patch_file.read_bytes()))
             with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
+                project_evidence.JobOutput(root, job).output(rel)
+            compressed.write_bytes(compressed.read_bytes()[:-4])
+            with self.assertRaisesRegex(project_pr.Problem, "intact compressed collector patch"):
                 project_evidence.JobOutput(root, job).output(rel)
     def test_rebased_series_checks_the_entire_patch_and_refuses_an_ambiguous_range(self):
         change = {"filename": "A.java", "status": "modified", "sha": B, "additions": 1, "deletions": 1,
@@ -214,7 +224,24 @@ class ProjectComparison(unittest.TestCase):
             answer = project_review.finite(directory, retry["rows"][0], project_evidence.load(directory / "plan.json"),
                                             retry, observations)
             self.assertEqual(answer["kind"], "finite original JVM")
+            original = retry["rows"][0]
+            plan = project_evidence.load(directory / "plan.json")
+            bound = next(c for c in plan["claims"] if c["id"] == original["claim"])
+            bound["deployment"] = "other-classpath"
+            with self.assertRaisesRegex(project_pr.Problem, "different registered deployment"):
+                project_review.finite(directory, original, plan, retry, observations)
             self.assertIn(stop["blocker"], project_review.render(review))
+            missing = {"types": ["java.lang.RuntimeException", "java.lang.NoClassDefFoundError",
+                                 "java.lang.ClassNotFoundException"], "missingClass": "example.Annotation"}
+            controls = {"claims": [{"id": "oracle", "role": "Control", "expected": {"fix": {"return": "ready"}}}]}
+            trial = {"id": "oracle", "side": "fix", "outcome": {"throws": "java.lang.RuntimeException"},
+                     "exceptionContext": missing}
+            seen = {"deployments": {"pins": {"observations": [trial]}}}
+            diagnosed = project_review.linkage_stops(Path("run"), controls, seen)["fix"]
+            self.assertEqual((diagnosed["exception"], diagnosed["missingClass"]),
+                             ("java.lang.NoClassDefFoundError", "example.Annotation"))
+            controls["claims"][0]["expected"]["fix"] = {"throws": "java.lang.RuntimeException"}
+            self.assertEqual(project_review.linkage_stops(Path("run"), controls, seen), {})
 
     def test_rebuilt_jars_report_member_content_and_missing_baselines(self):
         import project_worker

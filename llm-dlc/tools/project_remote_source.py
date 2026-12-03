@@ -12,7 +12,7 @@ MAX_BYTES = 4 * 1024 * 1024
 
 
 def inventory(pair, get):
-    from project_routing import maven_test_input
+    from project_routing import antora_descriptor, maven_test_input
     repository = "/".join(project_pr.identity(pair["url"])[:2])
     revs = {"parent":pair["before"], "fix":pair["after"]}
     result = {"url":pair["url"],"revisions":revs,"trees":{},"files":[],"packaging":{}}
@@ -84,6 +84,12 @@ def inventory(pair, get):
                 if e["mode"] not in ("100644","100755"):
                     continue
                 item["text"]=blob(e)
+                descriptor = antora_descriptor(path)
+                component = trees[side].get(descriptor)
+                if component and component.get("type") == "blob" and component["mode"] == "100644":
+                    key = side + ":" + descriptor
+                    result["packaging"][key] = {"path": descriptor, "blob": component["sha"], "text": blob(component)}
+                    item["antora"] = key
                 if path.endswith(".java") or maven_test_input(path):
                     for directory in PurePosixPath(path).parents:
                         manifest=str(directory/"pom.xml")

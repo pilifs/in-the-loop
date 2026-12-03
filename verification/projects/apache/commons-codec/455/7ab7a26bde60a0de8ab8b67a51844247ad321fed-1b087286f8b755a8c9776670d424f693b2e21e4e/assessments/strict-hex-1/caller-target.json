@@ -1,0 +1,67 @@
+{
+  "schema": "project-caller-target/v2",
+  "url": "https://github.com/apache/commons-codec/pull/455",
+  "revisions": {
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+  },
+  "claim": "formal",
+  "control": "control",
+  "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
+  "falsifier": "An in-domain outcome contrary to the registered statement.",
+  "sourceJob": "20261203-125200-verification-intake-commons-codec-455-79c68804",
+  "sourceJobReceiptSha256": "a61a3d9a746694ba545bef942aaa6a94cb43730319eb57c3ea98a8c455035d3f",
+  "planSha256": "598c6ffc03f3adcbafe82383139d84771b29f7b30fc6d5f214d9fd5d06975b5f",
+  "handoffSha256": "7926b8abfd3c73033f39db369e6aa1700258bab75a844845e3d6620f2b70bd22",
+  "callerSha256": "2ad3d2a24c0cffa5a60ac901203c9d81e268af7722857a6f2243d575893423e0",
+  "tasks": {
+    "parent": "short-strict-parent",
+    "fix": "short-strict-fix"
+  },
+  "previousBounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "bounds": {
+    "unwind": 96,
+    "maxArrayLength": 96
+  },
+  "seconds": 60,
+  "reason": "The original quoted-printable initializer sets indices 62 through 126 in a 65-iteration loop. The first strict receipt summarized that loop at unwind 32. A diagnostic on the landed caller reached a non-vacuous verification at unwind 96. Register that distinct proof budget for both sides and retain the first receipts.",
+  "previousReceipts": {
+    "parent": {
+      "path": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+      "sha256": "27bb83ca590f9bb621bc3ada3572084e223c794b0a4eef3713183ac181d71888",
+      "callerClasses": {
+        "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+      },
+      "classpath": [
+        {
+          "file": "parent/commons-codec-1.23.1-SNAPSHOT.jar",
+          "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+        }
+      ]
+    },
+    "fix": {
+      "path": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+      "sha256": "003080e713a688f815038a33eb5208ce855015a013e751b788775b2703dc97dd",
+      "callerClasses": {
+        "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+      },
+      "classpath": [
+        {
+          "file": "fix/commons-codec-1.23.1-SNAPSHOT.jar",
+          "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+        }
+      ]
+    }
+  },
+  "targetInputs": {
+    "caller/PublicCaller.java": "2ad3d2a24c0cffa5a60ac901203c9d81e268af7722857a6f2243d575893423e0",
+    "target.json": "0db35cd097dc495226d492b5d8c1dc1ee5a3bdce4c397e772f33ebfb9a1b4983",
+    "claims/formal.json": "33c736af782a9f5c38b181e436d428d8eb8ea801f5ce0df6ea11c6449680a1ce",
+    "controls/EncodingControl.java": "e24392123940627a7f7f14f484280ef7b776f6e60399e82da5a09ef13f1c5345",
+    "controls/encoding_oracle.py": "06b47c459bea917ccd775e6827f1d72d25e0234d81abf862889e6394b8a168e5",
+    "controls/libraries.json": "cc55f095e93e60ac3f88eb1a6e8eae01350fbd0b9581621c5b8821f1f537b39c"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-codec-455-7d07005e9923-proof",
+  "created": "2026-12-03T12:49:41.507100+00:00",
+  "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+        "description": "Strict quoted-printable output for every non-null array of at most two octets.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-codec-455-7d07005e9923",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "target:replay"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 9fc521a6f71960d5a5e34298c01a19f4e7d67feea3cff41ca0d1795477a5903c",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs"
+        ],
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
+      }
+    }
+  ]
+}

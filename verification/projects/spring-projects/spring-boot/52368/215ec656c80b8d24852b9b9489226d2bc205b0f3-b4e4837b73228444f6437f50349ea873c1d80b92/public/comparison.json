@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52368",
+  "revisions": {
+    "fix": "b4e4837b73228444f6437f50349ea873c1d80b92",
+    "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+  },
+  "entry": "Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.",
+  "questions": [
+    {
+      "id": "alone",
+      "role": "Intent",
+      "args": [
+        "alone"
+      ],
+      "history": "Resource classpath includes mongodb, hazelcast and r2dbc. The data-mongodb JAR is absent from this loader.",
+      "prediction": "Both MongoDB entries become discoverable from mongodb alone.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      }
+    },
+    {
+      "id": "both",
+      "role": "Variation",
+      "args": [
+        "both"
+      ],
+      "history": "Add the original data-mongodb JAR to the same consumer classpath.",
+      "prediction": "Each entry occurs once and its provider moves from data-mongodb to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        },
+        "fix": {
+          "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+        }
+      }
+    },
+    {
+      "id": "extra",
+      "role": "Variation",
+      "args": [
+        "extra"
+      ],
+      "history": "Independently enumerate the Hazelcast and R2DBC modules' health entries.",
+      "prediction": "The two added Boolean health switches default to true in their own JARs.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "args": [
+        "control"
+      ],
+      "history": "Read the existing Mongo command-metrics alias through the same metadata builder and module loader.",
+      "prediction": "The unchanged alias is still attributed to mongodb.",
+      "basis": "The pinned module metadata names the new owner, default and deprecated replacement. A parentless resource loader enumerates every record, preserving its supplying JAR.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        },
+        "fix": {
+          "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+        }
+      }
+    }
+  ]
+}

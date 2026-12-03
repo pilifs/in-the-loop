@@ -294,6 +294,19 @@ class Routes(unittest.TestCase):
 
 
     def test_missing_inventory_and_rename_cannot_conclude_documentation(self):
+        path = "guide/modules/reference/partials/lifecycle.adoc"
+        descriptor = {"path": "guide/antora.yml", "blob": "a" * 40, "text": "name: guide\n"}
+        component = packet(change(path, "first", "second", antora="component"))
+        self.assertEqual(routing.classify(component)["decision"], "open")
+        component["packaging"]["component"] = descriptor
+        scope = routing.classify(component)
+        self.assertEqual(scope["decision"], "scope")
+        self.assertEqual(scope["rows"][0]["files"][0]["componentDescriptor"]["blob"], descriptor["blob"])
+        for item in component["files"][0].values():
+            if isinstance(item, dict):
+                item["mode"] = "100755"
+        self.assertEqual(routing.classify(component)["decision"], "open")
+        self.assertIsNone(routing.antora_descriptor("guide/modules/reference/examples/lifecycle.adoc"))
         missing = routing.classify({**packet(), "unknown": "pin the parent tree"})
         self.assertIsNone(missing["changedFiles"])
         self.assertEqual(missing["firstBlocker"], "pin the parent tree")
@@ -562,6 +575,12 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem,"prepared 17.0.10"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":{**req,"version":"17.0.21+9"}}},deployment)
         wrong = {**req,"artifacts":{side:{"jre.jar":side} for side in revisions}}
+        selected = {"environments": {"observation": {**req, "jdkId": "jdk"}}}
+        with self.assertRaisesRegex(project_pr.Problem, "task did not include"):
+            project_environment.qualify(root, PAIR, selected, deployment)
+        task = {**deployment["tasks"][0], "lockedTools": ["jdk"]}
+        result = project_environment.qualify(root, PAIR, selected, {**deployment, "tasks": [task]})
+        self.assertEqual(result["observation"]["resolved"]["treeSha256"], "tree")
         with self.assertRaisesRegex(project_pr.Problem,"artifact or flavor"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":wrong}},deployment)
         launch = {"deployments": {"pins": {"classpath": {s: [s + "/android.jar"] for s in revisions}}},
@@ -579,6 +598,16 @@ class Routes(unittest.TestCase):
         self.assertFalse(project_assessment.paired_formal({"formalRelation":"difference"},{"fix":proof,"parent":proof}))
         self.assertFalse(project_assessment.paired_formal(registered, {"fix": proof, "parent": {**proof, "jdk": "17.0.21+9"}}))
         self.assertTrue(project_assessment.paired_formal(registered,{"fix":proof,"parent":proof}))
+        from project_caller_qualification import previous_bounds
+        first = {"unwind": 32, "maxArrayLength": 96}
+        retry = {"schema": "project-caller-target/v2", "previousBounds": first,
+                 "bounds": {**first, "unwind": 96}, "reason": "Fully unwind the original initializer."}
+        self.assertEqual(previous_bounds({"schema": "project-caller-target/v1", "bounds": first}), first)
+        self.assertEqual(previous_bounds(retry), first)
+        for update in ({"bounds": {**first, "unwind": 16}}, {"bounds": {**first, "maxArrayLength": 64}},
+                       {"previousBounds": {"unwind": True, "maxArrayLength": 96}}, {"reason": ""}):
+            with self.subTest(bound_change=update), self.assertRaises(project_pr.Problem):
+                previous_bounds({**retry, **update})
         side = {"kind": "finite original JVM", "conclusion": "matched", "receipt": "observations.json"}
         finite = {"id": "q", "role": "Intent", "domain": "one named caller input", "statement": "returns one",
                   "basis": "the public contract", "falsifier": "returns a different value", "subjectId": "runtime",
@@ -591,6 +620,34 @@ class Routes(unittest.TestCase):
                 self.assertEqual(project_assessment.live_summary(
                     {"claims": [finite, {**control, "sides": missing}]}, decisions)["primaryOutcome"], "open")
         full = project_assessment.live_summary({"claims": [finite, control]}, decisions)
+        observed = {**finite, "sides": {"fix": {**side, "observation": {"return": "1"}},
+                    "parent": {**side, "conclusion": "unexpected difference", "observation": {"return": "0"}}}}
+        counterexample = project_assessment.live_summary({"claims": [observed, control]}, decisions)
+        self.assertEqual(counterexample["primaryOutcome"], "refuted")
+        self.assertEqual([counterexample["qualifiedQuestions"][0]["sides"][s]["finiteVerdict"] for s in ("parent", "fix")],
+                         ["refuted", "established"])
+        self.assertEqual(counterexample["pairedProductProofs"], 0)
+        forecast = {**observed, "expected": {"parent": {"contains": ["before"]}, "fix": {"contains": ["1"]}}}
+        def qualify_forecast(registration, basis=control):
+            return project_assessment.live_summary({"claims": [registration, basis]}, decisions)["qualifiedQuestions"][0]
+        split = qualify_forecast(forecast)
+        self.assertEqual((split["expectedRelation"], split["verdict"]), ("predicted difference", "refuted"))
+        self.assertEqual([split["sides"][s]["finiteVerdict"] for s in ("parent", "fix")], ["refuted", "established"])
+        self.assertEqual(qualify_forecast(forecast, {**control, "expected": forecast["expected"]})["verdict"], "open")
+        for incomplete in ({"contains": []}, {"contains": "before"}, {"return": "before", "files": {}}, {"throws": "E"}):
+            self.assertEqual(qualify_forecast({**forecast, "expected": {**forecast["expected"], "parent": incomplete}})["verdict"], "open")
+        formal = {**finite, "role": "Formal obligation", "expected": None, "sides": {
+            s: {**side, "checkerBlocker": "old assertion setting", "targetQualification": {**proof, "status": status}}
+            for s, status in (("parent", "refuted"), ("fix", "established"))}}
+        finished = qualify_forecast(formal)
+        self.assertEqual((finished["verdict"], finished["firstOperation"]), ("refuted", None))
+        formal["sides"]["fix"]["targetQualification"].update(status="unresolved", firstOperation="new strict stop")
+        self.assertEqual(qualify_forecast(formal)["firstOperation"], "new strict stop")
+        for missing_control in ({}, {"parent": side}, {"parent": side, "fix": {**side, "receipt": None}}):
+            self.assertEqual(project_assessment.live_summary(
+                {"claims": [observed, {**control, "sides": missing_control}]}, decisions)["primaryOutcome"], "open")
+        observed["sides"]["parent"]["observation"] = {"throws": "java.lang.RuntimeException"}
+        self.assertEqual(project_assessment.live_summary({"claims": [observed, control]}, decisions)["primaryOutcome"], "open")
         self.assertEqual((full["primaryOutcome"], full["pairedProductProofs"]), ("covered", 0))
         from project_observations import assess_measurement
         answers = {(qid, side): True for qid in ("q", "c") for side in ("parent", "fix")}
