@@ -1197,8 +1197,19 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     beside.write_text(text)
     # What the brief shows of the four case rules is counted and said, and refuses nothing: a person compares it.
     entry["caseRules"] = case_rules(text)
+    # So is what the brief names of the lookup of earlier work its author was told to run (earlier_work.py, VF-097
+    # item 6), when the lookup is there beside it: a count for the watcher's judgment, and never a refusal.
+    lookup = brief.with_name(brief.name.removesuffix(".md") + ".earlier-work.json")
+    entry.pop("earlierWork", None)
+    if lookup.is_file():
+        import earlier_work
+        try:
+            entry["earlierWork"] = earlier_work.named(json.loads(lookup.read_text()), text)
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            entry["earlierWork"] = {"unread": f"{lookup.relative_to(root)}: {type(e).__name__}: {e}"[:300]}
     log(root, "brief", entry["name"], brief=entry["brief"], copy=entry["beside"],
-        pullRequests=len(entry.get("pullRequests") or []), caseRules=entry["caseRules"])
+        pullRequests=len(entry.get("pullRequests") or []), caseRules=entry["caseRules"],
+        **({"earlierWork": entry["earlierWork"]} if "earlierWork" in entry else {}))
     # The list's own settings, but the generation's; and a brief, whatever it looks like (one that is only links
     # and headings would otherwise be taken for another list).
     own = {**{k: v for k, v in entry.get("settings", {}).items() if not k.startswith("generate")}, "generate": "none"}
@@ -1280,6 +1291,7 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                 made = entry.get("queued")
                 made_at = "right after it" if entry.get("queuedAt") == "next" else "at the end"
                 rules = entry.get("caseRules")
+                reuse = entry.get("earlierWork")
         if stop == "failed":
             log(root, "failed", name, step=report["failedAt"], problem=report["problem"])
             break
@@ -1299,6 +1311,12 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
                 if rules:
                     report.setdefault("caseRules", {})[made] = rules
                     report["forTheUser"].append(f"{made}, by the four case rules its author was given: {rules_note(rules)}")
+                if reuse:
+                    import earlier_work
+                    report.setdefault("earlierWork", {})[made] = reuse
+                    report["forTheUser"].append(
+                        f"{made}, by the lookup of earlier work beside it: " + (earlier_work.named_note(reuse) if "unread" not in reuse
+                                                                               else f"it could not be read ({reuse['unread']})"))
             else:
                 report.setdefault("forTheUser", []).append(
                     f"{name} is landed and on develop: promoting main and running the default tests are yours to decide")

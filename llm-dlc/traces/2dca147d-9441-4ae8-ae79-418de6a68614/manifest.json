@@ -12,34 +12,40 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T05:19:30.394Z",
-  "duration_seconds": 62039,
+  "ended": "2026-12-03T06:49:00.609Z",
+  "duration_seconds": 67409,
   "stats": {
-    "turns": 36,
-    "api_calls": 1145,
-    "tool_calls": 1224,
-    "tool_errors": 11,
-    "compactions": 7,
+    "turns": 44,
+    "api_calls": 1308,
+    "tool_calls": 1408,
+    "tool_errors": 12,
+    "compactions": 9,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2322,
-      "output_tokens": 1682303,
-      "cache_read_input_tokens": 382242320,
-      "cache_creation_input_tokens": 3914413
+      "input_tokens": 2654,
+      "output_tokens": 2011104,
+      "cache_read_input_tokens": 422876505,
+      "cache_creation_input_tokens": 4785902
     }
   },
   "tools": {
-    "Bash": 1027,
-    "Read": 118,
-    "Write": 47,
-    "Edit": 20,
-    "Agent": 7,
-    "ToolSearch": 3,
-    "TaskStop": 2
+    "Bash": 1165,
+    "Read": 143,
+    "Write": 56,
+    "Edit": 21,
+    "Agent": 14,
+    "ToolSearch": 5,
+    "TaskStop": 3,
+    "SendMessage": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "CLAUDE.md",
+    "jobs/README.md",
+    "jobs/archives.py",
+    "jobs/case_task.py",
+    "jobs/template.py",
+    "jobs/test_template.py",
     "jobs/test_view.py",
     "llm-dlc/README.md",
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
@@ -75,6 +81,11 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
+    "~/.cache/in-the-loop/vf097-lessons/commit-2.sh",
+    "~/.cache/in-the-loop/vf097-lessons/commit-3.sh",
+    "~/.cache/in-the-loop/vf097-lessons/commit-4.sh",
+    "~/.cache/in-the-loop/vf097-lessons/patch_binding.py",
     "~/.cache/in-the-loop/workflow-integrity/commit-1.sh",
     "~/.cache/in-the-loop/workflow-integrity/commit-3.sh",
     "~/.cache/in-the-loop/workflow-integrity/commit-4.sh",
@@ -199,24 +210,52 @@
     {
       "index": 7,
       "started": "2026-12-03T05:07:53.023Z",
-      "ended": "2026-12-03T05:19:30.394Z",
-      "turns": 2,
-      "api_calls": 35,
+      "ended": "2026-12-03T05:24:13.889Z",
+      "turns": 3,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 28380,
-        "cache_read_input_tokens": 3475181,
-        "cache_creation_input_tokens": 113335
+        "input_tokens": 78,
+        "output_tokens": 30343,
+        "cache_read_input_tokens": 3733047,
+        "cache_creation_input_tokens": 115089
       },
-      "peak_context_tokens": 128613
+      "peak_context_tokens": 130367
+    },
+    {
+      "index": 8,
+      "started": "2026-12-03T05:25:22.004Z",
+      "ended": "2026-12-03T06:24:18.047Z",
+      "turns": 5,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 146,
+        "output_tokens": 223965,
+        "cache_read_input_tokens": 20584277,
+        "cache_creation_input_tokens": 548806
+      },
+      "peak_context_tokens": 560645
+    },
+    {
+      "index": 9,
+      "started": "2026-12-03T06:27:08.416Z",
+      "ended": "2026-12-03T06:49:00.609Z",
+      "turns": 2,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 102873,
+        "cache_read_input_tokens": 19792042,
+        "cache_creation_input_tokens": 320929
+      },
+      "peak_context_tokens": 336167
     }
   ],
   "log": {
-    "sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68",
-    "bytes": 30980508,
-    "lines": 11419,
-    "gzip_bytes": 5270737,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68.jsonl.gz"
+    "sha256": "3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d",
+    "bytes": 38723318,
+    "lines": 13615,
+    "gzip_bytes": 6921818,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d.jsonl.gz"
   },
   "subagents": [
     {
@@ -244,6 +283,33 @@
         "lines": 282,
         "gzip_bytes": 300243,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2e4829f2bc0e01a45734f9d17a26c33b7cf87d523a653e3855b924d2297e6d41.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a1681189946db31d8",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 80,
+        "tool_calls": 97,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 348615,
+        "usage": {
+          "input_tokens": 160,
+          "output_tokens": 115960,
+          "cache_read_input_tokens": 19769868,
+          "cache_creation_input_tokens": 348613
+        }
+      },
+      "log": {
+        "sha256": "373d652a01a3a22ff4ad78c7dd8f03ad0b26a437b7d26b61f1ab7964b9a13761",
+        "bytes": 2193409,
+        "lines": 498,
+        "gzip_bytes": 440791,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/373d652a01a3a22ff4ad78c7dd8f03ad0b26a437b7d26b61f1ab7964b9a13761.jsonl.gz"
       }
     },
     {
@@ -328,6 +394,60 @@
       }
     },
     {
+      "agent": "agent-a4b2f16db560ba7bf",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 95,
+        "tool_calls": 112,
+        "tool_errors": 2,
+        "compactions": 0,
+        "peak_context_tokens": 283972,
+        "usage": {
+          "input_tokens": 190,
+          "output_tokens": 50685,
+          "cache_read_input_tokens": 16107640,
+          "cache_creation_input_tokens": 283970
+        }
+      },
+      "log": {
+        "sha256": "5c678ac215e6da003f3622edbbad7ab39b4d41aada1ccb09fd822cfb42dbd9be",
+        "bytes": 1779351,
+        "lines": 581,
+        "gzip_bytes": 333723,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/5c678ac215e6da003f3622edbbad7ab39b4d41aada1ccb09fd822cfb42dbd9be.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a4b9d99349abce838",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 87,
+        "tool_calls": 106,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 335495,
+        "usage": {
+          "input_tokens": 174,
+          "output_tokens": 57635,
+          "cache_read_input_tokens": 18071136,
+          "cache_creation_input_tokens": 335493
+        }
+      },
+      "log": {
+        "sha256": "fa56984e687350bc40abe38898f1aac442a3d93ba5ad869f5ad1e69c2b394ca7",
+        "bytes": 1925146,
+        "lines": 544,
+        "gzip_bytes": 408809,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/fa56984e687350bc40abe38898f1aac442a3d93ba5ad869f5ad1e69c2b394ca7.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a54a8fc4444872cd2",
       "models": [
         "claude-fable-5-2"
@@ -352,6 +472,33 @@
         "lines": 517,
         "gzip_bytes": 409277,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/a5b723453b23ca5868ae8cedbd6fa78c301f6aa791e032f3cc0c685bef7510e7.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a612dffc2c66bb166",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 108,
+        "tool_calls": 120,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 337421,
+        "usage": {
+          "input_tokens": 216,
+          "output_tokens": 59582,
+          "cache_read_input_tokens": 22395025,
+          "cache_creation_input_tokens": 337419
+        }
+      },
+      "log": {
+        "sha256": "614ec89d0aac5464cf32e0bf8b0f0b35936e642128e045484dd1bc52803cfee9",
+        "bytes": 1920383,
+        "lines": 621,
+        "gzip_bytes": 368682,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/614ec89d0aac5464cf32e0bf8b0f0b35936e642128e045484dd1bc52803cfee9.jsonl.gz"
       }
     },
     {
@@ -406,6 +553,87 @@
         "lines": 357,
         "gzip_bytes": 312804,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b100c2c737424206d9bb3bae537d4e38ad91b9a50802df445f5a17a038df91a9.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-adc410d3b57e65531",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 48,
+        "tool_calls": 76,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 279992,
+        "usage": {
+          "input_tokens": 96,
+          "output_tokens": 47896,
+          "cache_read_input_tokens": 8484227,
+          "cache_creation_input_tokens": 279990
+        }
+      },
+      "log": {
+        "sha256": "05c5b825c6635d183275d1e495ce10f38261495de371c24d23a29aa5871aef82",
+        "bytes": 1669061,
+        "lines": 360,
+        "gzip_bytes": 395293,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/05c5b825c6635d183275d1e495ce10f38261495de371c24d23a29aa5871aef82.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-ae2e9b71d25aee859",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 6,
+        "tool_calls": 11,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 124473,
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 1757,
+          "cache_read_input_tokens": 343501,
+          "cache_creation_input_tokens": 124471
+        }
+      },
+      "log": {
+        "sha256": "23f9865e6faf72f5433a6b2771f131b1bb6242f8f5751b09d2b06bc48934827e",
+        "bytes": 684250,
+        "lines": 64,
+        "gzip_bytes": 205455,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/23f9865e6faf72f5433a6b2771f131b1bb6242f8f5751b09d2b06bc48934827e.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-ae627bd2f02c93f6d",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 68,
+        "tool_calls": 100,
+        "tool_errors": 2,
+        "compactions": 0,
+        "peak_context_tokens": 318651,
+        "usage": {
+          "input_tokens": 138,
+          "output_tokens": 134391,
+          "cache_read_input_tokens": 14381502,
+          "cache_creation_input_tokens": 311545
+        }
+      },
+      "log": {
+        "sha256": "aad9811a4e270afc18416f9aecb7207e1440256e932cb441b71a827008e60711",
+        "bytes": 1965205,
+        "lines": 474,
+        "gzip_bytes": 404387,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/aad9811a4e270afc18416f9aecb7207e1440256e932cb441b71a827008e60711.jsonl.gz"
       }
     }
   ],
@@ -604,43 +832,59 @@
     },
     {
       "change_id": "otvzxyzqssturoxmrlnptmzmosxrrrpq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e4d35b1f767419ebac2df935e07d7af072d09115",
+      "immutable": true,
       "summary": "Bind a commit to the session that makes it, wherever its transcript is",
       "body": "Section 1 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, four gaps in how a commit is tied to its session, each with a test that fails on the code before.\n\nA commit from a second workspace carried no trace line of the session making it: a sync read only the checkout's own project folder, so a session started in one workspace and committing from another (the advisor's, 2026-12-02) left commits without its line, and check said nothing. sync.py commit now syncs the running session (CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID) from wherever its transcript is on the machine, writes that session's manifest alone, and renders no other session. The command and the commit hook record which session made which change (commits-made.jsonl in the state folder the workspaces share), and check warns of a change of the line that a session is on record as having made and that carries no line of it, with the command that stamps it; once a checkpoint has published the change it is a note.\n\nOne session's manifest written from two workspaces conflicted at every landing. sync.py regenerate now merges it as a union (trace_publication.union): what is derived from the log is the later snapshot's, the commits are both sides', the logs are every one the result still refers to, and a withdrawal on either side stands. Only a real disagreement about one log is left in conflict.\n\nA log missing locally was an error until someone ran adopt-logs. check, and so the check after a commit, now asks the private archive by the digest, then the other workspaces, then the store (the places adopt-logs asks, factored out as LogSources) before it calls a log neither stored nor uploaded, and notes where it took it from.\n\nA bump of the redaction policy rewrote every manifest inside the next feature commit (455 of them on 2026-12-02). A manifest now keeps the version its current log was made under while that log is unchanged, so a bump that changes no log rewrites no manifest.\n\nVerified: seven new tests (test_performance.py RunningSession and PolicyVersion; test_workspaces.py ManifestUnion, the union at a real jj merge, the check that takes a sealed log from the archive, the warning for a recorded commit without its line). The tests chosen from the change passed, 40 of 40 files (test_costs.py run --changed). The specification, ARCHITECTURE.md and the operating notes say the same.",
       "log_sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363"
     },
     {
       "change_id": "uoyuymsznxqrmxlyqqlmnqzozqtslmlr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "86f0414fa2750438fce939512943203a057e7917",
+      "immutable": true,
       "summary": "Read commits' trees one file at a time, and once for good",
       "body": "The check after the previous commit of this run was killed in the run's 20 GB of memory, and again alone under 14 GB: the commit stood and its check never finished. check_trailers reads, for every commit with a trace line, the manifest in that commit's tree, and tree_files held git's whole answer in memory and again in the slices taken from it. A session's manifest grows with each of its commits, this repository has 3,818 traced commits, and the record of what was read (TrailerCursor) was kept by the digest of the tools, so every commit that changed sync.py, metrics.py or codex_rollout.py read all of them again. That was the 211 s of each such commit on 2026-12-02 and is now more memory than a run has: any agent that changes sync.py would have met it.\n\ntree_files now reads git's answers one at a time and, with reduce, keeps of each file only what the caller asks (check_trailers keeps the log a manifest names; listed_elsewhere the logs it lists). The cursor is kept by the checkout and a version of the record (CURSOR_VERSION), not by the tools' digest, so a change to the tools reads no published commit again.\n\nMeasured on this repository with the cursor empty: the same check reads all 3,818 traced commits in 22 s and peaks at 779 MiB (it was over 14 GB), and reports 0 errors. Verified by test_performance.py (tree_files reduced as read gives the same as whole) and test_workspaces.py (a change of the tools leaves the published commits read); the tests chosen from the working copy passed in 37 of 38 files, and the one that failed, test_checkpoint.py, fails on a change to checkpoint.py that is not in this commit and is the next one's. The specification's Local caches section describes the cursor.",
       "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
     },
     {
       "change_id": "lnuqzoslrropwrployzynnmpqpkxkknt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "06eb93fcaa627f2a43bb211dd0ff722c8856745c",
+      "immutable": true,
       "summary": "Refuse what a checkpoint cannot read; let archive records be withdrawn",
       "body": "Sections 2 and 3 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: what a checkpoint does not see (VF-101 items 6, 8, 9, 10 and 11c) and the private archive's hygiene (a person's withdrawal, tests kept out of the machine's archive, the uploader's code and environment, VF-101 items 4 and the second half of 5). Each item has a test that fails on the code before, and VF-101 is updated item by item with what is fixed and what is left.\n\nA checkpoint now applies the redaction decisions of the commit it pushes, not of the checkout it is asked from, and review --checkpoint lists and accepts against the same. It opens zip, xz, zstd and bzip2 (nested, within the 512 MiB it opens) and reads UTF-16 text, and refuses what it cannot open (an encrypted zip, a 7z), which no acceptance clears. A replace ref or a graft stops it before anything is read. A summary is held to its size at every path its bytes are committed under. Its policy version is 6, so verdicts kept under 5 are read again.\n\nA log's name is worked out from its file a piece at a time in stored_digest, _from_workspace and judge_sealed. The check cache knows a file by its change time too, so bytes rewritten in place under their old time are read again. Each row of the detection store carries an HMAC of its content under the key in the state folder, and a row whose check does not hold is content never scanned; a masked value of four characters or fewer shows none of them. That stops an accident and a tool without the key, not a process of the same user that reads the key, and the pages say so. The wrangler fallback asks the bucket before it puts and never writes over an object; the test that relied on the replacement now models the bucket and what the CDN serves apart.\n\nIn the archive nothing is deleted, and what nobody should read is marked. artifacts.py withdraw marks named occurrences as withdrawn: out of the upload queue, out of list, refused by fetch, here at once and elsewhere once the uploader has published the mark. It is a person's command, refused from an agent's session, where --dry-run looks. A redacted log is closed to readers when it is withdrawn from publication, or when a later check's rules refuse it (until they pass it again): the recording of either fact tells the archive, and log_from_archive hands out no closed log, so no adoption or landing takes one. Readers elsewhere find a log's marks by name, with no listing. What a mark does not do is remove bytes the store already holds: that stays a person's, in the bucket.\n\nUnder a test harness (a test_*.py file, python -m unittest, pytest, and what they start) capture does nothing unless the test named an archive of its own, and no slot of the host's transfer budget is taken unless it named a budget: a made-up test file run three ways seals nothing where the same code as a tool does. The uploader of the machine's own archive is started as the default checkout's code under the host's environment, records its code's digest, hands over to the landed code between two passes, and is a case in transfers.py attention while it runs other code. The canary's probes and tool_time.py --fetch are admitted by the budget and measured.\n\nVerified: 23 new tests, and existing ones extended, in test_checkpoint.py, test_detections.py, test_performance.py, test_workspaces.py, test_artifacts.py and test_tool_time.py. The tests chosen from the change passed in 50 of 51 files (test_costs.py run --changed); the one that failed, jobs/test_script_inventory.py, fails on the line before this change too: four scripts another line added under verification/ have no row in the inventory. The specification, ARCHITECTURE.md, CLAUDE.md and the operating notes say the same as the code.",
       "log_sha256": "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274"
     },
     {
       "change_id": "rmoylptmxoyunpzzwprxwswqumksstmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85f0ed5ce764c99b58f577b19232cac973c39532",
+      "immutable": true,
       "summary": "Give a run its stopping point, and a queued brief the texts of its kind",
       "body": "Section 4 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: how a loop ends a cycle, what the watcher's verdict is weighed against, and how a queued brief gets its texts. Each item has a test that fails on the code before.\n\nA client error after a finished turn no longer stops the loop as a failed turn. When the cycle committed and the last thing in the turn is the agent's own closing message, feature-loop.sh records the client's error and puts the cycle to the watcher as any other (on 2026-12-03 a cycle that had committed and written its summary ended the loop when Codex reported a model at capacity, and the session was started again). The question carries the error, and the report is the agent's message, not the client's. An error that comes while a call is still out, or with no commit, is a failed turn as before.\n\nThe watcher's question now carries what the verdict is weighed against: the stopping point the run's brief or its results page states under a Stopping point heading (the results page first: it is the later word), and the briefs queued behind the run. The run skill says to judge a report against the stopping point and not against the agent's list of what is not built, and to weigh further cycles against the briefs that wait.\n\nbrief_queue.py set NAME first=... continue=... keeps a brief's two texts with its entry (setupFirst and setupContinue for its setup run), each checked when it is set: it names the brief, holds no placeholder that is not filled in, and a setup's first text says where the record goes. set NAME prompt=X now refuses a template that is not there. With nothing named, a brief gets the texts of its kind: the aspirational texts for a brief that proves pull requests (a list of them, the brief generated from one, a campaign that names them), and the aspirational-product texts, without the sentence about the last runs, for a product brief; add prints the kind it took the brief for. An entry that names its texts, and one queued before kinds were recorded, keep what they had. add warns of a brief whose text tells its reader to queue or start it.\n\npipeline.py view gives each job its submittedAt beside its id, status adds when a job was submitted to the line of one whose id is of another day, and report says it for every job: an id is stable, so a job made again from an earlier request keeps that request's date.\n\nVerified: test_brief_queue.py (class TextsAndKinds, three tests), test_single_run.py (the client error after a closing message, with two new modes of the Codex stand-in; the stopping point and what waits behind a run), jobs/test_view.py (the submission time). The tests chosen from the change (test_costs.py run --changed) passed in 93 of 96 files. Two of the three failures were this change's: the report's line for a passed job no longer ended as verification/test_pipeline.py reads it, and single_run.py setup took any text of its own where it used to refuse them. The line keeps its shape with the submission after it, and a setup run's own text must name the brief and the record; both files, test_brief_queue.py and jobs/test_view.py pass when run again. The third, jobs/test_script_inventory.py, fails on the line before this run (VF-097 item 8). The run skill's pages, llm-dlc/README.md, jobs/README.md, project-proof.md and ARCHITECTURE.md say the same.",
       "log_sha256": "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12"
     },
     {
       "change_id": "twtpxlyopxzwrqotrxqxzkykuvkqsztk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8051134706f0832bc74293bbc58bd70a8a84a71a",
+      "immutable": true,
       "summary": "Land a line whose session committed on both sides; the run's results",
       "body": "The acceptance replays of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, run in a throwaway repository with stand-ins for the remote, the archive, its store and the state folder, found three defects the tests of the four sections had not. Each is fixed here with a test that fails on the code before, and the results page records the six replays as they then went.\n\nA landing read jj's list of conflicts wrongly. jj 0.47 pads the path column only up to 35 characters, and landing.py expected at least two spaces after a path, so any longer path (every trace file's) made the landing fail with an unrecognized listing before anything was regenerated. landing.listed_conflicts reads a line as sync.py does, and a listing is unrecognized only when a line is not understood.\n\nA session's first commit on two lines left its summary.md and metrics.json in conflict. A commit writes the two only for a session that has none, so when a session committed in a second workspace while the default checkout committed for it too, both lines wrote them, from two snapshots. sync.py regenerate united the manifest (the first commit of this run) and then refused for the other two, and the landing was taken back. It now renders them again from the merged manifest and its current log, taking the log as adopt-logs takes it when it is not stored here. A session whose log has no verified copy keeps the two in conflict, and the refusal names the log: a summary of some other log is not written in its place.\n\nAn upload pass ended on the first error the system raised (a store folder that cannot be written): only the store's own errors were caught, and the uploader that stays died of it. Such an error now fails the one record, which backs off as any other.\n\nllm-dlc/loops/in-the-loop-workflow-integrity-brief-results.md is the run's results page: its stopping point (reached, with the withdrawal of the made-up archive records left to the user, as the brief has it), what was built for each item and the test that shows it, the six replays with their output, what is the user's to do, and what is left. The operating notes gain the rule that a run's results page states its stopping point, and what a landing does with one session's files from two lines; the specification and ARCHITECTURE.md say what regenerate renders.\n\nVerified: test_landing.py (class ConflictListing, two tests), test_workspaces.py (a session both lines rendered is rendered again from the united manifest, and not when its log has no copy), test_artifacts.py (a store that fails as the system does fails one record and not the pass). The second replay, which had failed twice, then passed: the landing merged, no conflict was left, the second workspace's log was taken with no adopt-logs by hand, and the check reported 0 errors. The tests chosen from the change passed, 89 of 89 files (test_costs.py run --changed); jobs/test_script_inventory.py, which fails on the line before this run (VF-097 item 8), was not among them this time and is unchanged.",
       "log_sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68"
+    },
+    {
+      "change_id": "wrsmyqqmznxopsnuktxmtkopvxpussvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d"
+    },
+    {
+      "change_id": "yvwksmpwtntpqtvwkrrmmuxvkonqrtvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look up earlier work before a brief; render the inventory at landing",
+      "body": "VF-097 items 6 and 8, the fourth section of the brief in-the-loop-vf097-runner-and-setup-lessons. This is the first of four commits of that brief; the pages every part shares (ARCHITECTURE.md, jobs/README.md, llm-dlc/operating-notes.md) and the test-cost inventory are in the fourth, with the runner's commands, so that no page names a file a commit before it lacks.\n\nEarlier work on the same project. A generated brief wrote each case alone: Commons IO #874 and #905 and Spring #37394 and #37401 got separate fixtures, and nothing pointed at example 403's Lucene index, the Proof Workflow's Commons IO control or the Log4j 2 class-path discovery. llm-dlc/tools/earlier_work.py is a deterministic lookup that reads no network and runs no model: for each repository of a list of pull requests it finds the catalog examples, the records under verification/projects/, the setup records and results pages, and a small registry (verification/projects/earlier-evidence.json) for evidence that names no repository; from the pins in this machine's mirrors it says which cases of the list touch the same file, the same test class or the same package, and proposes a shared fixture for those. The generation prompt calls it before the brief is written, keeps its document beside the brief (NAME.earlier-work.json), and asks the run to record what it reused and at which revision; brief_queue.py notes whether a generated brief has one.\n\nThe script inventory at landing. A run's own scripts under verification/ reached the line with no rows in verification/scripts.md and scripts.json, and the inventory test failed until someone ran the writer by hand (five times on 2026-12-01). landing.py now renders it after a landing, in a follow-up commit of its own as it does the test-cost projection, and only when the landed line has a script the inventory lacks or lacks one it lists: the comparison takes about 0.1 s and the render about 65 s, so a landing that adds no script pays nothing. A render that fails is reported and the landing stands; the next landing renders it. (The finding said the cost projection is made in the landing's own commit: it is a follow-up commit, for proof-line workspaces only, and the inventory follows that form.)\n\nVerified: llm-dlc/tools/test_earlier_work.py (19 tests) and llm-dlc/tools/test_landing.py (22 tests, the inventory's three on a throwaway repository with the real tool) pass, and so does the run of the tests of everything this brief changed (test_costs.py run --changed). The lookup was replayed on the list of java-pr-project-depth, read-only: every pin was in the mirrors (50 of 50 cases); it puts Spring #37394 and #37401 together (the same test class, CompositeMapTests) and Commons IO #874 and #905 in one package, points #905 at example 338 and at the Proof Workflow's control on BOMInputStream, Lucene #16582 at example 403, and lists the Log4j 2 registry entry. The run's results page records it.",
+      "log_sha256": "3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d"
     }
   ],
   "logs": {
@@ -654,6 +898,12 @@
       "bytes": 5230686,
       "lines": 1418,
       "gzip_bytes": 1045406,
+      "url": null
+    },
+    "05c5b825c6635d183275d1e495ce10f38261495de371c24d23a29aa5871aef82": {
+      "bytes": 1669061,
+      "lines": 360,
+      "gzip_bytes": 395293,
       "url": null
     },
     "0c357350ca362f310fff1c98c856a85aaf4e47623ede62675000fd86e5e5c196": {
@@ -672,6 +922,12 @@
       "bytes": 30980508,
       "lines": 11419,
       "gzip_bytes": 5270737,
+      "url": null
+    },
+    "23f9865e6faf72f5433a6b2771f131b1bb6242f8f5751b09d2b06bc48934827e": {
+      "bytes": 684250,
+      "lines": 64,
+      "gzip_bytes": 205455,
       "url": null
     },
     "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632": {
@@ -704,16 +960,40 @@
       "gzip_bytes": 3320645,
       "url": null
     },
+    "3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d": {
+      "bytes": 38723318,
+      "lines": 13615,
+      "gzip_bytes": 6921818,
+      "url": null
+    },
+    "373d652a01a3a22ff4ad78c7dd8f03ad0b26a437b7d26b61f1ab7964b9a13761": {
+      "bytes": 2193409,
+      "lines": 498,
+      "gzip_bytes": 440791,
+      "url": null
+    },
     "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363": {
       "bytes": 24266542,
       "lines": 8850,
       "gzip_bytes": 4180657,
       "url": null
     },
+    "5c678ac215e6da003f3622edbbad7ab39b4d41aada1ccb09fd822cfb42dbd9be": {
+      "bytes": 1779351,
+      "lines": 581,
+      "gzip_bytes": 333723,
+      "url": null
+    },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
       "bytes": 1190165,
       "lines": 230,
       "gzip_bytes": 276511,
+      "url": null
+    },
+    "614ec89d0aac5464cf32e0bf8b0f0b35936e642128e045484dd1bc52803cfee9": {
+      "bytes": 1920383,
+      "lines": 621,
+      "gzip_bytes": 368682,
       "url": null
     },
     "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {
@@ -782,6 +1062,12 @@
       "gzip_bytes": 409277,
       "url": null
     },
+    "aad9811a4e270afc18416f9aecb7207e1440256e932cb441b71a827008e60711": {
+      "bytes": 1965205,
+      "lines": 474,
+      "gzip_bytes": 404387,
+      "url": null
+    },
     "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230": {
       "bytes": 25158457,
       "lines": 9251,
@@ -846,6 +1132,12 @@
       "bytes": 12643255,
       "lines": 4583,
       "gzip_bytes": 2157232,
+      "url": null
+    },
+    "fa56984e687350bc40abe38898f1aac442a3d93ba5ad869f5ad1e69c2b394ca7": {
+      "bytes": 1925146,
+      "lines": 544,
+      "gzip_bytes": 408809,
       "url": null
     },
     "fcb1e371a6dd9fa803fc7042da72548bee2bffaa55af58f8c71bbb4e52e78de2": {

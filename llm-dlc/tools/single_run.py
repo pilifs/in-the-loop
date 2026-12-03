@@ -1020,9 +1020,14 @@ def cmd_land(run: Run) -> int:
     except run_common.Problem as e:
         raise Problem(str(e))
     run.update(landed=out.get("commit"))
-    out["next"] = ("run the default test run inline (`python3 lib/tools/test_costs.py run`), as CLAUDE.md asks after a merge"
+    # Until 2026-12-03 a merge was followed here by "run the default test run inline, as CLAUDE.md asks after a merge".
+    # CLAUDE.md and the operating notes have said otherwise since 2026-11-21: that run is owed at a promotion to
+    # `main` alone, which runs it itself.
+    out["next"] = ("merged, and no test run is owed for it: the default test run belongs to a promotion to `main`, which runs "
+                   "it itself when no passed run covers the commit (CLAUDE.md, Tests). Run it only when the merge raises a "
+                   "question it would answer: `python3 lib/tools/default_run.py after-merge`"
                    if out.get("landed", "").startswith("merged") else
-                   "the line moved forward to the run's commits: nothing was merged, so nothing needs a test run for the merge's sake")
+                   "the line moved forward to the run's commits: nothing was merged, and no test run is owed for a landing")
     print(json.dumps(out, indent=1))
     return 0
 

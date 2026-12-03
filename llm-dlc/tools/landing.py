@@ -10,7 +10,10 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
   - trace output left uncommitted in the default working copy is nobody's work: it is dropped, and the next sync.py
     run writes it again;
   - a line that changes what only a person decides (the allow list, the reviewed findings) is not landed at all;
-  - the session logs the landed commits name are taken from the workspace that stores them (sync.py adopt-logs).
+  - the session logs the landed commits name are taken from the workspace that stores them (sync.py adopt-logs);
+  - when the landed line has a script under verification/ that the inventory lacks, or lacks one it lists, the
+    inventory is rendered again (jobs/script_inventory.py --write) in a commit of its own, so that a run's new
+    script has its row without anyone's hand.
 
 `onto_line` is the other direction: an idle workspace moved to the line's last commit, so that the next run there
 starts from everything landed. `trial_merge` says which files two commits would conflict in, beside every working
@@ -257,7 +260,89 @@ def integrate(run, workspace, message, at_work):
                                    capture_output=True, text=True)
             if wrote.returncode:
                 raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
+    # After the cost projection: lib/tests/costs.json is a page that names scripts, so a render reads it too.
+    if (inventory := script_inventory(run.root, workspace)) is not None:
+        out["scriptInventory"] = inventory
     return out
+
+
+# What jobs/script_inventory.py --write writes: the document first, then its page.
+SCRIPT_INVENTORY = ("verification/scripts.json", "verification/scripts.md")
+# The scripts the inventory tool itself counts, from Git's index and nothing else: its own two functions, run in
+# the landed checkout, so that what is a script is decided in one place. No caller is looked for.
+TRACKED_SCRIPTS = ("import json, sys\nfrom pathlib import Path\nsys.path.insert(0, 'jobs')\nimport script_inventory as s\n"
+                   "print(json.dumps(s.scripts(s.tracked(Path.cwd()))))")
+
+
+def listed_scripts(root: Path, committed: bool = False) -> set[str]:
+    """The scripts the inventory has a row for, on disk or (COMMITTED) on the line's last commit; none when there is
+    no inventory yet."""
+    try:
+        text = jj(root, "file", "show", "-r", "@-", SCRIPT_INVENTORY[0], snapshot=False).stdout if committed \
+            else (root / SCRIPT_INVENTORY[0]).read_text()
+        return {row["script"] for row in json.loads(text)["scripts"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
+
+
+def script_inventory(root: Path, workspace: str) -> dict | None:
+    """Bring the inventory of the scripts under verification/ up to the landed tree when a script was added or
+    removed, and commit it.
+
+    A run's own scripts reached the line with no row in verification/scripts.md and scripts.json, and
+    jobs/test_script_inventory.py failed there until someone ran `jobs/script_inventory.py --write`: five times by
+    hand on 2026-12-01 (VF-097 item 8). Every landing now asks, whatever the workspace, and also one that finds
+    nothing to land, so that a landing whose inventory failed is mended by landing again.
+
+    It asks cheaply first: the scripts Git tracks (the tool's own listing, about 0.1 s on this repository's 76,742
+    tracked files, measured 2026-12-03) against the scripts the committed inventory lists. Only when the two sets
+    differ is the inventory rendered. The full render reads every tracked file and every job for callers (about
+    65 s on the real checkout, measured the same day), and the landing holds the line's locks meanwhile; a missing
+    or stale row of a script is what fails the test, and that is a difference of the sets. The rows of scripts
+    already listed (who calls one, which job last ran it) are brought up to date by whoever next renders it.
+
+    The render is a commit of its own after the landing, as the cost projection is, and not part of the landing's
+    commit: the inventory reads the tracked files from Git's index, which holds the landed tree only once the
+    landing is committed (and a line that moved forward makes no commit to put it in). VF-097 item 8 says "in the
+    same commit", which was written before anyone read how the projection is committed.
+
+    Returns what changed, with the scripts whose rows were added or removed; None where the checkout has no
+    inventory tool (an older line, a test's made-up checkout). A failure is a Problem that says the source landed."""
+    tool = root / "jobs" / "script_inventory.py"
+    if not tool.exists():
+        return None
+    # -B: importing the tool must leave no bytecode in the line's working copy for someone's commit to pick up.
+    asked = subprocess.run([sys.executable, "-B", "-c", TRACKED_SCRIPTS], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    try:
+        there = set(json.loads(asked.stdout)) if asked.returncode == 0 else None
+    except (ValueError, TypeError):
+        there = None
+    if there is None:
+        raise Problem(f"source landed, the script inventory is still due: its scripts could not be listed: "
+                      f"{(asked.stderr or asked.stdout).strip()[-500:]}")
+    before = listed_scripts(root, committed=True)
+    if there == before:
+        return {"changed": False, "added": [], "removed": []}
+    made = subprocess.run([sys.executable, str(tool), "--write"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if made.returncode:
+        raise Problem(f"source landed, the script inventory is still due: {(made.stderr or made.stdout).strip()[-500:]}")
+    after = listed_scripts(root)
+    added, removed = sorted(after - before), sorted(before - after)
+    changed = bool(jj(root, "diff", "--name-only", "--", *SCRIPT_INVENTORY).stdout.strip())
+    if changed:
+        what = "; ".join(f"{word} {', '.join(names)}" for word, names in (("added", added), ("removed", removed)) if names)
+        wrote = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *SCRIPT_INVENTORY,
+                                "-m", "Bring the script inventory up to the landed scripts",
+                                "-m", f"The landing of the workspace {workspace} left verification/scripts.md and scripts.json behind "
+                                      f"the scripts under verification/ ({what}). landing.py rendered them again with "
+                                      f"`jobs/script_inventory.py --write`, as it does when a landed line has a script the "
+                                      f"inventory lacks or lacks one it lists (VF-097 item 8), so that "
+                                      f"jobs/test_script_inventory.py holds on the line without anyone running it by hand."],
+                               cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if wrote.returncode:
+            raise Problem(f"source landed, the script inventory is still due: it is rendered, and recording it needs attention: "
+                          f"{(wrote.stderr or wrote.stdout).strip()[-500:]}")
+    return {"changed": changed, "added": added, "removed": removed}
 
 
 def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bool = False) -> dict:

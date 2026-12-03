@@ -144,6 +144,7 @@ class Landing(Fixture):
         (self.root / "theirs.txt").write_text("another session's, uncommitted\n")
         out = landing.land(self.run, "ws", MESSAGE)
         self.assertIn("moved forward", out["landed"])
+        self.assertNotIn("scriptInventory", out)  # this made-up checkout has no jobs/script_inventory.py: nothing to render
         self.assertIn("the run's work: a shared piece", out["commit"])
         self.assertEqual((self.root / "lib-work.txt").read_text(), "shared\n")
         self.assertIn("the run's work: a shared piece", self.head("description"))
@@ -302,6 +303,127 @@ class Landing(Fixture):
         self.assertTrue(landing.regenerable(self.root, "llm-dlc/decisions/made-up.md"))
         self.assertFalse(landing.regenerable(self.root, "llm-dlc/decisions/made-up.jsonl"))
         self.assertFalse(landing.regenerable(self.root, "llm-dlc/loops/made-up.md"))
+
+
+# The repository's own jobs/script_inventory.py with its render wrapped: each render is recorded, and one can be made
+# to fail. What it lists as a script, and what a render writes, are the real tool's.
+REAL_INVENTORY = (TOOLS.parents[1] / "jobs" / "script_inventory.py").read_text()
+RECORDED_RENDER = textwrap.dedent('''
+    _render = inventory
+
+
+    def inventory(root=ROOT):
+        open(os.environ["STATUSES"] + "/rendered", "a").write("rendered\\n")
+        if os.environ.get("STANDIN_RENDER") == "fails":
+            sys.exit("the made-up render fell over")
+        return _render(root)
+
+
+    if __name__ == "__main__":''')
+
+
+@cost("tool")
+class TheScriptInventory(Fixture):
+    """A landing brings the inventory of the scripts under verification/ up to the landed tree when a script was
+    added or removed, and only then (VF-097 item 8). The made-up checkout has the repository's own
+    jobs/script_inventory.py, copied in, so these fail when its command or its listing changes: it reads the tracked
+    files from Git's index, which is why the landing's follow-up commit and not the landing holds the render."""
+    FILES = {"jobs/script_inventory.py": REAL_INVENTORY.replace('\nif __name__ == "__main__":', RECORDED_RENDER),
+             "verification/old/kept.sh": "#!/bin/sh\necho kept\n", "verification/old/gone.sh": "#!/bin/sh\necho gone\n",
+             "verification/README.md": "Run `old/kept.sh` and `old/gone.sh` from here.\n"}
+    SUMMARY = "Bring the script inventory up to the landed scripts"
+
+    def setUp(self):
+        super().setUp()
+        self.assertIn("_render = inventory", self.FILES["jobs/script_inventory.py"], "the real tool still ends as the wrapper expects")
+        os.environ.pop("STANDIN_RENDER", None)
+        subprocess.run([sys.executable, "jobs/script_inventory.py", "--write"], cwd=self.root, check=True, capture_output=True)
+        self.jj(self.root, "commit", "-m", "base: the inventory of the two scripts there are")
+        self.assertEqual(landing.listed_scripts(self.root), {"verification/old/kept.sh", "verification/old/gone.sh"})
+        (self.statuses / "rendered").unlink()  # the base's own render
+
+    def renders(self) -> int:
+        """How often the inventory was rendered since the base was made."""
+        return len((self.statuses / "rendered").read_text().splitlines()) if (self.statuses / "rendered").exists() else 0
+
+    def tracked_scripts(self) -> set[str]:
+        """What jobs/test_script_inventory.py holds the inventory to: the scripts Git tracks under verification/."""
+        files = subprocess.run(["git", "ls-files"], cwd=self.root, check=True, capture_output=True, text=True).stdout.splitlines()
+        return {f for f in files if f.startswith("verification/") and f.endswith((".py", ".sh"))}
+
+    def scripted(self, name: str = "ws") -> Path:
+        """A run's work that adds a script of its own under verification/ and removes one."""
+        folder = self.work(name)
+        self.write("verification/made-up/probe.sh", "#!/bin/sh\necho probe\n", folder)
+        (folder / "verification/old/gone.sh").unlink()
+        self.write("verification/made-up/README.md", "`probe.sh` asks the made-up question.\n", folder, "the run's own script")
+        return folder
+
+    @cost("tool")
+    def test_a_landed_runs_new_script_has_its_row_in_a_commit_of_its_own_after_the_landing(self):
+        self.scripted()
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("moved forward", out["landed"])
+        self.assertEqual(out["scriptInventory"], {"changed": True, "added": ["verification/made-up/probe.sh"], "removed": ["verification/old/gone.sh"]})
+        self.assertEqual(self.head("description").splitlines()[0], self.SUMMARY)
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@-", "--name-only").split(), ["verification/scripts.json", "verification/scripts.md"])
+        self.assertIn("the run's own script", self.jj(self.root, "log", "--no-graph", "-r", "@--", "-T", "description"))
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "")  # nothing is left for anyone's hand
+        self.assertEqual(landing.listed_scripts(self.root), {"verification/old/kept.sh", "verification/made-up/probe.sh"})
+        self.assertEqual(landing.listed_scripts(self.root), self.tracked_scripts(), "what the inventory's own test compares")
+        self.assertEqual(landing.listed_scripts(self.root, committed=True), self.tracked_scripts(), "and the line's last commit holds it")
+        page = (self.root / "verification/scripts.md").read_text()
+        self.assertIn("| `made-up/probe.sh` | made-up |", page)
+        self.assertNotIn("old/gone.sh", page)
+        self.assertEqual(self.renders(), 1)
+        again = landing.land(self.run, "ws", MESSAGE)  # and landing again finds the sets equal: nothing is rendered
+        self.assertIn("nothing to land", again["landed"])
+        self.assertEqual((again["scriptInventory"], self.renders()), ({"changed": False, "added": [], "removed": []}, 1))
+
+    @cost("tool")
+    def test_a_landing_that_adds_no_script_renders_nothing_and_a_merged_one_that_adds_one_gets_it_after_the_merge(self):
+        self.work("plain")
+        # No script is added or removed: the render is not run at all. Had it been, it would have failed the landing.
+        with mock.patch.dict(os.environ, {"STANDIN_RENDER": "fails"}):
+            out = landing.land(self.run, "plain", MESSAGE)
+        self.assertEqual((out["scriptInventory"], self.renders()), ({"changed": False, "added": [], "removed": []}, 0))
+        self.assertIn("the run's work: a shared piece", self.head("description"))  # the landing's own commit is the last
+        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", f'description(substring:"{self.SUMMARY}")', "-T", "change_id"), "")
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "")
+        # Nor is it for a row that is merely out of date: a page that names a script changes who calls it, not the set.
+        self.write("docs/usage.md", "Run `verification/old/kept.sh` first.\n", message="the line gains a caller of a listed script")
+        self.scripted()  # made after that, and then the line moves on: its commits come in by a merge
+        self.write("lib.txt", "two\n", message="the line moves")
+        self.assertEqual(self.renders(), 0)
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual((out["scriptInventory"]["added"], self.renders()), (["verification/made-up/probe.sh"], 1))
+        self.assertEqual(self.head("description").splitlines()[0], self.SUMMARY)
+        self.assertIn(MESSAGE[0], self.jj(self.root, "log", "--no-graph", "-r", "@--", "-T", "description"))
+        self.assertEqual(landing.listed_scripts(self.root), self.tracked_scripts())
+        self.assertIn("docs/usage.md", (self.root / "verification/scripts.json").read_text(), "a render brings the other rows up to date too")
+
+    @cost("tool")
+    def test_a_render_that_fails_is_a_problem_the_landing_stands_and_landing_again_renders_it(self):
+        self.scripted()
+        with mock.patch.dict(os.environ, {"STANDIN_RENDER": "fails"}):
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("source landed, the script inventory is still due", str(raised.exception))
+        self.assertIn("the made-up render fell over", str(raised.exception))
+        self.assertTrue((self.root / "verification/made-up/probe.sh").exists())  # the landing stands
+        self.assertIn("the run's own script", self.head("description"))
+        self.assertNotEqual(landing.listed_scripts(self.root), self.tracked_scripts())
+        out = landing.land(self.run, "ws", MESSAGE)  # the render works again: landing again finds the row still missing
+        self.assertIn("nothing to land", out["landed"])
+        self.assertEqual(out["scriptInventory"], {"changed": True, "added": ["verification/made-up/probe.sh"], "removed": ["verification/old/gone.sh"]})
+        self.assertEqual((landing.listed_scripts(self.root, committed=True), self.renders()), (self.tracked_scripts(), 2))
+        # A tool that cannot even list its scripts is said the same way, and nothing is taken for unchanged.
+        self.write("jobs/script_inventory.py", "import sys\nsys.exit('the made-up tool fell over')\n", message="the tool is broken on the line")
+        with self.assertRaises(run_common.Problem) as raised:
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("the script inventory is still due: its scripts could not be listed", str(raised.exception))
+        self.assertIn("the made-up tool fell over", str(raised.exception))
 
 
 @cost("tool")
