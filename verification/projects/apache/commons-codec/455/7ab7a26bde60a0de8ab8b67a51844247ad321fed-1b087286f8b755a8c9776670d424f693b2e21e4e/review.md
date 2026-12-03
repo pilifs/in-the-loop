@@ -2,7 +2,7 @@
 
 Strict quoted-printable output for every non-null array of at most two octets.
 
-**Primary intent — open.** a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation
+**Primary intent — refuted.** a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation
 
 | Subject | Registered method |
 |---|---|
@@ -11,9 +11,9 @@ Strict quoted-printable output for every non-null array of at most two octets.
 
 [Pinned source and consumers](routing.json)
 
-**Parent `7ab7a26bde60`.** The original JVM observation was `{"return": "tried=65793|matched=0|firstMismatch=0"}`.
+**Parent `7ab7a26bde60`.** The registered finite prediction was refuted. The original JVM observation was `{"return": "tried=65793|matched=0|firstMismatch=0"}`.
 
-**Landed revision `1b087286f8b7`.** The original JVM observation was `{"return": "tried=65793|matched=65793|firstMismatch=-1"}`.
+**Landed revision `1b087286f8b7`.** The registered finite prediction was established. The original JVM observation was `{"return": "tried=65793|matched=65793|firstMismatch=-1"}`.
 
 [Landed comparison](https://github.com/apache/commons-codec/compare/7ab7a26bde60a0de8ab8b67a51844247ad321fed...1b087286f8b755a8c9776670d424f693b2e21e4e) · [Submitted PR](https://github.com/apache/commons-codec/pull/455) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

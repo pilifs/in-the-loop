@@ -536,7 +536,10 @@ def render(review):
                 lines.append(f"**{label}.** The strict {row['engine']} checker established the property for "
                              f"`{row['assume']}`. {primary['domain']}")
             elif "observation" in row:
-                lines.append(f"**{label}.** The original JVM observation was `{json.dumps(row['observation'], ensure_ascii=False)}`.")
+                qualified = next((q for q in review.get("qualifiedQuestions", []) if q["id"] == primary["id"]), {})
+                finite_verdict = qualified.get("sides", {}).get(side, {}).get("finiteVerdict")
+                conclusion = f"The registered finite prediction was {finite_verdict}. " if finite_verdict else ""
+                lines.append(f"**{label}.** {conclusion}The original JVM observation was `{json.dumps(row['observation'], ensure_ascii=False)}`.")
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")

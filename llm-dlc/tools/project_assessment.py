@@ -390,6 +390,11 @@ def paired_formal(claim, formal):
 
 
 def live_summary(review, routing):
+    def matched_on_both(claim):
+        return (set(claim["sides"]) == {"parent", "fix"} and set(claim.get("expected") or {}) == {"parent", "fix"}
+                and all(row["kind"] == "finite original JVM" and row["conclusion"] == "matched" and row.get("receipt")
+                        for row in claim["sides"].values()))
+
     subjects = {r["id"]:r["subject"] for r in routing["rows"]}
     questions = []
     by_id = {c["id"]:c for c in review["claims"]}
@@ -401,11 +406,21 @@ def live_summary(review, routing):
         expected = claim.get("expected") or {}
         if (record["verdict"] == "open" and set(expected) == {"parent","fix"} and control
                 and control["role"].lower() in ("control", "preservation") and claim.get("falsifier") and claim.get("domain")
-                and (claim["id"] != control["id"] or claim["role"].lower() == "control")):
-            if all(set(c["sides"]) == {"parent", "fix"} and set(c.get("expected") or {}) == {"parent", "fix"}
-                   and all(row["kind"] == "finite original JVM" and row["conclusion"] == "matched" and row.get("receipt")
-                           for row in c["sides"].values()) for c in (claim, control)):
+                and (claim["id"] != control["id"] or claim["role"].lower() == "control") and matched_on_both(control)):
+            if matched_on_both(claim):
                 record["verdict"] = "established"
+            elif (claim["id"] != control["id"] and control["expected"]["parent"] == control["expected"]["fix"]
+                  and isinstance(expected["parent"], dict) and expected["parent"] == expected["fix"]
+                  and set(expected["parent"]) == {"return"} and set(claim["sides"]) == {"parent", "fix"}
+                  and all(row["kind"] == "finite original JVM" and row.get("receipt") and
+                          isinstance(row.get("observation"), dict) and set(row["observation"]) == {"return"}
+                          for row in claim["sides"].values())):
+                matches = {s: row["observation"] == expected[s] for s, row in claim["sides"].items()}
+                if not all(matches.values()) and all(claim["sides"][s]["conclusion"] ==
+                        ("matched" if agreed else "unexpected difference") for s, agreed in matches.items()):
+                    for s, agreed in matches.items():
+                        record["sides"][s]["finiteVerdict"] = "established" if agreed else "refuted"
+                    record["verdict"] = "refuted"
         questions.append(record)
     outcome = primary_outcome(questions, covered="covered")
     counts = Counter(q["evidenceClass"] for q in questions)

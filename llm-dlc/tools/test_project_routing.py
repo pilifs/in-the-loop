@@ -610,6 +610,18 @@ class Routes(unittest.TestCase):
                 self.assertEqual(project_assessment.live_summary(
                     {"claims": [finite, {**control, "sides": missing}]}, decisions)["primaryOutcome"], "open")
         full = project_assessment.live_summary({"claims": [finite, control]}, decisions)
+        observed = {**finite, "sides": {"fix": {**side, "observation": {"return": "1"}},
+                    "parent": {**side, "conclusion": "unexpected difference", "observation": {"return": "0"}}}}
+        counterexample = project_assessment.live_summary({"claims": [observed, control]}, decisions)
+        self.assertEqual(counterexample["primaryOutcome"], "refuted")
+        self.assertEqual([counterexample["qualifiedQuestions"][0]["sides"][s]["finiteVerdict"] for s in ("parent", "fix")],
+                         ["refuted", "established"])
+        self.assertEqual(counterexample["pairedProductProofs"], 0)
+        for missing_control in ({}, {"parent": side}, {"parent": side, "fix": {**side, "receipt": None}}):
+            self.assertEqual(project_assessment.live_summary(
+                {"claims": [observed, {**control, "sides": missing_control}]}, decisions)["primaryOutcome"], "open")
+        observed["sides"]["parent"]["observation"] = {"throws": "java.lang.RuntimeException"}
+        self.assertEqual(project_assessment.live_summary({"claims": [observed, control]}, decisions)["primaryOutcome"], "open")
         self.assertEqual((full["primaryOutcome"], full["pairedProductProofs"]), ("covered", 0))
         from project_observations import assess_measurement
         answers = {(qid, side): True for qid in ("q", "c") for side in ("parent", "fix")}
