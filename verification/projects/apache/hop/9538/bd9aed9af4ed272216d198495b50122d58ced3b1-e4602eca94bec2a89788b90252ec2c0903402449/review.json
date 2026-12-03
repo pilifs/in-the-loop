@@ -1,0 +1,407 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/hop/pull/9538",
+  "kind": "landed",
+  "summary": "The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.",
+  "revisions": {
+    "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+    "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+  },
+  "compare": "https://github.com/apache/hop/compare/bd9aed9af4ed272216d198495b50122d58ced3b1...e4602eca94bec2a89788b90252ec2c0903402449",
+  "submittedHead": "83ba081b484c379de977537d12ac91d415ec1709",
+  "targetTip": "d50979f8972f1996099b900b599153a66f2d78cf",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "legacy",
+      "role": "Intent",
+      "statement": "One external class compiled against landed receives the parent access error and succeeds on landed.",
+      "domain": "Named calibration.client.LegacyField, legacy string field name, TYPE_STRING (2).",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.IllegalAccessError"
+        },
+        "fix": {
+          "return": "legacy|2"
+        }
+      },
+      "subjectId": "subject-057c667c5a87",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "legacy",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "throws": "java.lang.IllegalAccessError"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json",
+          "exceptionContext": {
+            "types": [
+              "java.lang.IllegalAccessError"
+            ]
+          }
+        },
+        "fix": {
+          "claim": "legacy",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "legacy|2"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "factory",
+      "role": "Control",
+      "statement": "The public factory returns the original named string field on both sides.",
+      "domain": "Register the original annotated ValueMetaString plugin with the original registry before calling ValueMetaFactory.",
+      "control": "factory",
+      "expected": {
+        "parent": {
+          "return": "factory|2"
+        },
+        "fix": {
+          "return": "factory|2"
+        }
+      },
+      "subjectId": "subject-057c667c5a87",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "factory",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "factory|2"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json"
+        },
+        "fix": {
+          "claim": "factory",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "factory|2"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-202000-guided-java-pr-calib-hop-9538-42a8244f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+      "finishedAt": "2026-12-03T20:42:27+00:00",
+      "receiptSha256": "056184e1a9b8adc4cf66af9dffa8b2f4ccc58902d4ba1af4f57ca8c5205fd669",
+      "specification": "../../../../../jobs/2026/12/03/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f.json",
+      "wallSeconds": 103.9,
+      "evidence": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc.json",
+        "job": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "factory"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 4
+    },
+    "timeToFirstUsefulSeconds": 1562.108411,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "f90dc23879bee44d281f749c5a88715ee3708adcd3d28b58d44261d8b3c88833",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "a0e88840915fad762f296ecd25e246fef1515899753d6572aed78921e1a506fb"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/hop/pull/9538",
+    "revisions": {
+      "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+      "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+    },
+    "trees": {
+      "parent": "4f6b8105c7a7655defff0c1e918ceabe26dc0382",
+      "fix": "17844bc30c02ed755f30f123fce7b04e5cb54f1d"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-057c667c5a87",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/src/main/java/org/apache/hop/core/row/value/ValueMetaBase.java",
+            "blob": "a954fcf350da283accaa547bb0a70c15a64f29f7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hop-core",
+              "type": "jar",
+              "path": "core/pom.xml",
+              "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "core/src/main/java/org/apache/hop/core/row/value/ValueMetaBase.java",
+            "blob": "d6d1a58de4e652cf18459b68e9d97d3b2b12e51b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hop-core",
+              "type": "jar",
+              "path": "core/pom.xml",
+              "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-edd6df81e3f6",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Inspect the effective Maven test packaging and the artifact member inventory for this file."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "core/src/test/java/org/apache/hop/core/row/ValueMetaBaseCompatibilityTest.java",
+            "blob": "2c752fd015757f569582cdd4ed5819c74526f4f3",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "hop-core",
+              "type": "jar",
+              "path": "core/pom.xml",
+              "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501",
+              "testArchiveUnresolved": true
+            }
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Inspect the effective Maven test packaging and the artifact member inventory for this file.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "legacy",
+      "domain": "Named calibration.client.LegacyField, legacy string field name, TYPE_STRING (2).",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One external class compiled against landed receives the parent access error and succeeds on landed.",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "control": "factory",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.IllegalAccessError"
+        },
+        "fix": {
+          "return": "legacy|2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json",
+          "observed": {
+            "throws": "java.lang.IllegalAccessError"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json",
+          "observed": {
+            "return": "legacy|2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "factory",
+      "domain": "Register the original annotated ValueMetaString plugin with the original registry before calling ValueMetaFactory.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The public factory returns the original named string field on both sides.",
+      "basis": "Compile once against landed, hash the external class, observe invocation and class origin in each original JVM.",
+      "falsifier": "Different caller bytes, another linkage outcome, a wrong field or a failed factory control.",
+      "control": "factory",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "factory|2"
+        },
+        "fix": {
+          "return": "factory|2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json",
+          "observed": {
+            "return": "factory|2"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-hop-9538-42a8244f/observations.json",
+          "observed": {
+            "return": "factory|2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "legacy",
+      "factory"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "hop-core-2.21.0-SNAPSHOT.jar": "57bf4b85e6db1f643152851e72feb156be487a1e3795ec555080f2a1c6b1597d"
+            },
+            "fix": {
+              "hop-core-2.21.0-SNAPSHOT.jar": "a58db0449c3464b31f86ad4b9f1219a4fc5e144875d295d1770f84bb8afb6ff3"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc",
+        "jobReceiptSha256": "8d7a8c00ac0cbaab5587df68ab47539dd4370b6e9a1e873c0c049c2e6815241a",
+        "revisions": {
+          "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+          "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "One binary client and the measured factory startup."
+}

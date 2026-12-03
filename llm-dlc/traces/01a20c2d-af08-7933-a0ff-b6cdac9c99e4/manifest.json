@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T20:41:23.983Z",
-  "duration_seconds": 829833,
+  "ended": "2026-12-03T20:56:18.413Z",
+  "duration_seconds": 830728,
   "stats": {
     "turns": 72,
-    "api_calls": 11576,
-    "tool_calls": 27945,
-    "tool_errors": 575,
+    "api_calls": 11623,
+    "tool_calls": 28045,
+    "tool_errors": 577,
     "compactions": 50,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 16432089,
-      "output_tokens": 6774236,
-      "cache_read_input_tokens": 3186482688,
+      "input_tokens": 16457049,
+      "output_tokens": 6807332,
+      "cache_read_input_tokens": 3202269056,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15021,
-    "exec": 11077,
-    "apply_patch": 1519,
+    "Bash": 15064,
+    "exec": 11124,
+    "apply_patch": 1529,
     "wait": 156,
     "sleep": 125,
     "send_message": 35,
@@ -481,6 +481,7 @@
     "verification/blind-caller/timezones.py",
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
+    "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
     "verification/experiments/java-pr-intake-2026-11-30/audit.py",
@@ -584,6 +585,8 @@
     "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/controls/encoding_oracle.py",
     "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/public/caller/PublicCaller.java",
     "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/caller/PublicCaller.java",
+    "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/controls/FractionControl.java",
+    "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/controls/fraction_oracle.py",
     "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/public/caller/PublicCaller.java",
     "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/public/caller/calibration/client/LegacyField.java",
     "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/observer/Providers.java",
@@ -1639,24 +1642,24 @@
     {
       "index": 50,
       "started": "2026-12-03T14:29:26.969Z",
-      "ended": "2026-12-03T20:41:23.983Z",
+      "ended": "2026-12-03T20:56:18.413Z",
       "turns": 2,
-      "api_calls": 118,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 318075,
-        "output_tokens": 68984,
-        "cache_read_input_tokens": 25384320,
+        "input_tokens": 343035,
+        "output_tokens": 102080,
+        "cache_read_input_tokens": 41170688,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 304225
+      "peak_context_tokens": 358568
     }
   ],
   "log": {
-    "sha256": "ae9e26ee3cd7866f44babcbfb73a796d6b0c3b29ba9f35b21683cbd09ca453fd",
-    "bytes": 192291058,
-    "lines": 90774,
-    "gzip_bytes": 35284227,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ae9e26ee3cd7866f44babcbfb73a796d6b0c3b29ba9f35b21683cbd09ca453fd.jsonl.gz"
+    "sha256": "64254df28d4be5c324a77334b7b5dbff5cf4304a238e3a516af302dd5d842c41",
+    "bytes": 192904804,
+    "lines": 91125,
+    "gzip_bytes": 35388270,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/64254df28d4be5c324a77334b7b5dbff5cf4304a238e3a516af302dd5d842c41.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6878,6 +6881,70 @@
       "summary": "Bind shaded, allocator and Maven observers (verification pending)",
       "body": "Retain six more registered plans, including both interpretations of the Maven PR and the first blocked original inputs for Jackson and Gradle. Check original artifact bytes before observing the normal Arrow handoff, the shaded XTable service and two Maven consumers. The XTable registration recovers both 90 MB artifact inventories from the ordinary archive and excludes every loose provider from the loader.\n\nJobs 20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43, 20261203-203600-guided-java-pr-calib-xtable-906-87e34054 and 20261203-203600-guided-java-pr-calib-maven-12744-4cf15068 run the case-owned observers. Verified the original bundle digests, compiled all three observer classes, parsed the fixture code and checked all six plans against their pinned source routing. The 85 selected suites had passed on the same test sources in the preceding 93-suite run.",
       "log_sha256": "ae9e26ee3cd7866f44babcbfb73a796d6b0c3b29ba9f35b21683cbd09ca453fd"
+    },
+    {
+      "change_id": "nvznkkpvoyxxsnkuplknytsnomxskton",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "wxmmnknprpptrwnwvmsyxokvpolqsmow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-203813-resolve-ef1eda585203-prepare-an-independ: passed: 1 passed step(s) in 18.3s, peak 352.8 MiB (estimated 12m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "okwknuqnnrpwxmquuppxsutmvunwpnlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261203-170600-guided-java-pr-calib-jackson-dataformats-8ed2ab5d: passed: 1 passed step(s) in 8.1s, peak 213.1 MiB (estimated 12m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261203-202000-guided-java-pr-calib-hop-9538-42a8244f: passed: 1 passed step(s) in 1m43s, peak 1.8 GiB (estimated 22m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261203-203813-resolve-becfb5c97e41-measure-receipt-rel: passed: 1 passed step(s) in 40.7s, peak 1.2 GiB (estimated 12m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "xtxpxxsvsoolvwsutxtpvknrsynsrmvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 5 of the 5 job(s). 20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a: passed: 2 passed step(s) in 20.9s, peak 627.9 MiB (estimated 12m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be: passed: 1 passed step(s) in 42.4s, peak 848.5 MiB (estimated 18m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43: passed: 1 passed step(s) in 2.8s, peak 113.0 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261203-203600-guided-java-pr-calib-maven-12744-4cf15068: passed: 1 passed step(s) in 9.7s, peak 176.4 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261203-203600-guided-java-pr-calib-xtable-906-87e34054: passed: 1 passed step(s) in 6.0s, peak 519.7 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "owuvtlqqlopkwoyynqqwmysuozxzuqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2: passed: 1 passed step(s) in 60.0s, peak 1.2 GiB (estimated 18m00s, 5.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the guided-java-pr-calibration-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "ruztwnxwzknoqrrpqwvyzwuxowkrqokw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-maven-12744-e0f732507136",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/pr-maven-12744-e0f732507136-urls.md is copied unchanged to verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/pr-maven-12744-e0f732507136-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-maven-12744-e0f732507136-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26"
+    },
+    {
+      "change_id": "xsstnqpkqpqswqtkkkuqzvpovmytouzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "1e232cf2aa8b3c13e50a9986314f5583eb9b32dba4bc42f7752fcd22ca79de06"
+    },
+    {
+      "change_id": "zpupwmotpmnzzvryozsmrklwoosnyskx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish first measurements and test two refinements (verification pending)",
+      "body": "The first eight jobs fulfilled their outputs. Reopening the original databases distinguished NULL from an empty BLOB, the Hop client retained one class digest, the shaded XTable bundle supplied Delta, and both original Arrow binders retained readable data through a successful handoff. Apache Avro independently decoded the payloads. The Gradle fixture separated cache hits, unchanged outputs, relocation and a real class-member miss.\n\nDefault Maven retained all three profiles on both pins. Register flattening under a separate assessment and preserve the emitted POMs. Job 20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7 changes only the producer setting. Job 20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746 qualifies the first native proof and parent violation through standard targets at their original bounds; all eight independent JVM controls on both pins passed and rejected reversed predicates.\n\nThe ten-row index reopens collector results, original registrations, emitted POMs, Avro wire bytes and SQLite images. All 196 checked local report links resolved. All 98 selected suites passed across the slices. An extra Rust timing test failed under load and passed on retry.",
+      "log_sha256": "64254df28d4be5c324a77334b7b5dbff5cf4304a238e3a516af302dd5d842c41"
     }
   ],
   "logs": {
@@ -7060,6 +7127,12 @@
       "lines": 26270,
       "gzip_bytes": 8953030,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/1cf619e4632afb711a8c764f797cfcd80daf43adb999388d0955d65a8267412f.jsonl.gz"
+    },
+    "1e232cf2aa8b3c13e50a9986314f5583eb9b32dba4bc42f7752fcd22ca79de06": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb": {
       "bytes": 136926344,
@@ -7576,6 +7649,12 @@
       "lines": 52931,
       "gzip_bytes": 19584819,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/63603b53449dd99fe374b5cb8e38760e4bb91002d617e5d6bc3543b663c30a92.jsonl.gz"
+    },
+    "64254df28d4be5c324a77334b7b5dbff5cf4304a238e3a516af302dd5d842c41": {
+      "bytes": 192904804,
+      "lines": 91125,
+      "gzip_bytes": 35388270,
+      "url": null
     },
     "6440f50c2fd6772622566822f76b2c569a0653a99165770a6fb848e8a6b3ac54": {
       "bytes": 27277312,
@@ -8715,6 +8794,12 @@
       "bytes": 191182974,
       "lines": 90205,
       "gzip_bytes": 35106503,
+      "url": null
+    },
+    "f1418fd791d4a7b0516c85cacfc37734daa536e4ad9644c3b5207770cd3b1f26": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "f1435fdd5f6f5d23601af89851c385789bf80124ca42fe8244de046d1438e82e": {

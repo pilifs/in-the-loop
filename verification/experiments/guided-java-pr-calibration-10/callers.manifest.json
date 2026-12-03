@@ -15,7 +15,8 @@
         "case": "pr-commons-numbers-225-f4b8ab6442a6",
         "labels": {
           "capability": [
-            "public:jvm"
+            "jvmcontract:prove",
+            "target:replay"
           ]
         },
         "requires": [
@@ -38,15 +39,15 @@
         },
         "steps": [
           {
-            "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c b07df69c5cdd7bbfadfc58d4a6e53ebb055bfa1b9eebe0f723df47254245601b",
-            "phase": "other"
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c 4ae7f41a7b543f174a4ef6d487f44611884455ba9d11976bf5793dd178628c3b",
+            "phase": "proof"
           }
         ],
         "outputs": [
           "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs"
         ],
-        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
       }
     },
     {

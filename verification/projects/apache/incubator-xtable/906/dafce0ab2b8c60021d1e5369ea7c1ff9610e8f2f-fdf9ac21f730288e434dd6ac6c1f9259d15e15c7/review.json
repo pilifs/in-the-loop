@@ -1,0 +1,281 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "kind": "landed",
+  "summary": "The landed shaded utilities bundle advertises the Delta provider while retaining an existing Spark provider.",
+  "revisions": {
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+  },
+  "compare": "https://github.com/apache/incubator-xtable/compare/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f...fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+  "submittedHead": "6d918feb178f67fa0d1de183d3891cbb0048c02c",
+  "targetTip": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "descriptor",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Read the concrete descriptor in the specific bundled classifier archive.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+        }
+      }
+    },
+    {
+      "id": "runtime",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Observe enumeration, short name and class origin separately.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Observe enumeration, short name and class origin separately."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Observe enumeration, short name and class origin separately."
+        }
+      }
+    },
+    {
+      "id": "baseline",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "baseline"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 6
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "146ce795905971a9cddaab56949181b20204fd3b723a6e9a4143073e0622769c",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
+        "sha256": "de7b2ee83005d7d89f448cb70b41b2e9a42aea3152f1c82fc2324e04dfd2d07e"
+      }
+    ]
+  },
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "6b50b4985ceef8cbaf808f01b3624800b27730b09e3da613da3c7fa3640f75d4"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/incubator-xtable/pull/906",
+    "revisions": {
+      "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+      "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7"
+    },
+    "trees": {
+      "parent": "a303aa05cbd7f074686056cb878fd31f23e74dd4",
+      "fix": "ee63e233514529dbe2f738ecbce4dc0e12635d70"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-f534c12bd008",
+        "subject": "ci-build",
+        "consumer": "build and CI users",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+        "rationale": [
+          "The changed input is consumed by a workflow or build system."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "xtable-utilities/pom.xml",
+            "blob": "d584b0705aebad494ee342fa27459d73cf68c6a7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "xtable-utilities/pom.xml",
+            "blob": "3e644b7d6f6e38a5b057cf7a6cc29dd98e1d9523",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to ci-build mean for build and CI users?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "descriptor",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "ci-build",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Read the concrete descriptor in the specific bundled classifier archive."
+    },
+    {
+      "id": "runtime",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "ci-build",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Observe enumeration, short name and class origin separately."
+    },
+    {
+      "id": "baseline",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Control",
+      "population": "new",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "ci-build",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 3
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Artifact membership and successfully observed runtime selection have separate verdicts."
+}

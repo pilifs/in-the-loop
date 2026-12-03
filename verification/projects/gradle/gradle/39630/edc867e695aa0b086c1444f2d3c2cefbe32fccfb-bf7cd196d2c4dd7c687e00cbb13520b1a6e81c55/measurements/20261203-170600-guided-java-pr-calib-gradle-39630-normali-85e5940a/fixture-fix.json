@@ -1,0 +1,100 @@
+{
+  "schema": "guided-gradle-normalization-fixture/v1",
+  "side": "fix",
+  "revision": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+  "pluginSha256": "d5bc436449dfae1b1b81b1e6014de5484b5d93046f00cad9685eb0843528ded7",
+  "gradle": "9.9.0-milestone-2",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "task": ":inspectInput",
+  "normalization": "normalization {\n    runtimeClasspath {\n        ignore(\"org/gradle/build-receipt.properties\")\n    }\n}",
+  "inputDeclaration": "inputs.files(currentClasspath)\n            .withPropertyName(\"currentClasspath\")\n            .withNormalizer(ClasspathNormalizer)",
+  "trials": [
+    {
+      "trial": "warm",
+      "outcome": "EXECUTED",
+      "key": "83ca1f1ca19ddbc49dc18b2bd02bb05a",
+      "outputSha256": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+      "stored": true,
+      "loaded": false,
+      "members": {
+        "Demo.class": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+        "org/gradle/build-receipt.properties": "4a63f2af9a92b87546cc14a5016f9c63e3b72a0259ab70819e19e84c539fe75a"
+      },
+      "workspace": "first",
+      "cleanOutputs": false
+    },
+    {
+      "trial": "outputs-present",
+      "outcome": "UP-TO-DATE",
+      "key": "83ca1f1ca19ddbc49dc18b2bd02bb05a",
+      "outputSha256": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+      "stored": false,
+      "loaded": false,
+      "members": {
+        "Demo.class": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+        "org/gradle/build-receipt.properties": "4a63f2af9a92b87546cc14a5016f9c63e3b72a0259ab70819e19e84c539fe75a"
+      },
+      "workspace": "first",
+      "cleanOutputs": false
+    },
+    {
+      "trial": "unchanged-clean",
+      "outcome": "FROM-CACHE",
+      "key": "83ca1f1ca19ddbc49dc18b2bd02bb05a",
+      "outputSha256": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+      "stored": false,
+      "loaded": true,
+      "members": {
+        "Demo.class": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+        "org/gradle/build-receipt.properties": "4a63f2af9a92b87546cc14a5016f9c63e3b72a0259ab70819e19e84c539fe75a"
+      },
+      "workspace": "first",
+      "cleanOutputs": true,
+      "producer": "warm"
+    },
+    {
+      "trial": "timestamp",
+      "outcome": "FROM-CACHE",
+      "key": "83ca1f1ca19ddbc49dc18b2bd02bb05a",
+      "outputSha256": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+      "stored": false,
+      "loaded": true,
+      "members": {
+        "Demo.class": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+        "org/gradle/build-receipt.properties": "ddc19321dda88127e1f9540feca2ffa2dba3f581e6da92b2748f1001acc78c33"
+      },
+      "workspace": "first",
+      "cleanOutputs": true,
+      "producer": "warm"
+    },
+    {
+      "trial": "relocation",
+      "outcome": "FROM-CACHE",
+      "key": "83ca1f1ca19ddbc49dc18b2bd02bb05a",
+      "outputSha256": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+      "stored": false,
+      "loaded": true,
+      "members": {
+        "Demo.class": "5a8649c7fc8bcf228993e41ba82d38c3b0ebd3442483f2ebed3d388f7b5e85a4",
+        "org/gradle/build-receipt.properties": "ddc19321dda88127e1f9540feca2ffa2dba3f581e6da92b2748f1001acc78c33"
+      },
+      "workspace": "relocated",
+      "cleanOutputs": true,
+      "producer": "warm"
+    },
+    {
+      "trial": "class-member",
+      "outcome": "EXECUTED",
+      "key": "a83a7abcdf0061aab70f8cb11482e1cf",
+      "outputSha256": "cbedc421e5984797a3c1c57ac6699b6fa27d19fac59190a917e23b78665c6b46",
+      "stored": true,
+      "loaded": false,
+      "members": {
+        "Demo.class": "cbedc421e5984797a3c1c57ac6699b6fa27d19fac59190a917e23b78665c6b46",
+        "org/gradle/build-receipt.properties": "ddc19321dda88127e1f9540feca2ffa2dba3f581e6da92b2748f1001acc78c33"
+      },
+      "workspace": "relocated",
+      "cleanOutputs": true
+    }
+  ]
+}

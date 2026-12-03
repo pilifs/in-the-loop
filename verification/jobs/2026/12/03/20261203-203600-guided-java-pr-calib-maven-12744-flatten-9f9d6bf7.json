@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+  "title": "Compare original Maven consumer POMs with flattening enabled",
+  "description": "With consumer POM flattening explicitly enabled, observe nonmatching profile retention versus removal, JDK-gated serialization and the Maven 3 dependency readback.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-maven-12744-e0f732507136",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-observers",
+    "row": "maven-12744-flatten",
+    "work": "9f9d6bf722abf4c25ca90f4c8fe5eed4b4eda3528e3647200701732b353a5f4a"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:36:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Enable flattening only on each original producer and inspect its publication using Maven 3",
+      "phase": "other",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1 e61c1d973605e0a2184da65896c6f00661d4810def07a7e68bde42e9779c73cf"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements"
+  ]
+}

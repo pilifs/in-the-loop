@@ -1,0 +1,187 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/maven/pull/12744",
+  "revisions": {
+    "parent": "24d371b52b97387854771c9cfcd009474bce2086",
+    "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a"
+  },
+  "trees": {
+    "parent": "4ec52bb32b56b760ff2a7c7f6b14b7e7ef44364b",
+    "fix": "fb41c05e327d64417d0b4e2d8b6a873aab43258b"
+  },
+  "changedFiles": 5,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f370690f4bb8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java",
+          "blob": "da2997a031ab84594e8c89df59ebe936495b8d2a",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-core",
+            "type": "jar",
+            "path": "impl/maven-core/pom.xml",
+            "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java",
+          "blob": "e7a771126ca20fbf58e270c1fe61253f9b1b893d",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-core",
+            "type": "jar",
+            "path": "impl/maven-core/pom.xml",
+            "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-11d03fc98329",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "impl/maven-core/src/test/java/org/apache/maven/internal/transformation/impl/ConsumerPomBuilderTest.java",
+          "blob": "7d7da413bc8fb8fb9018477f1bceac3a65127e96",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-core",
+            "type": "jar",
+            "path": "impl/maven-core/pom.xml",
+            "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "impl/maven-core/src/test/java/org/apache/maven/internal/transformation/impl/ConsumerPomBuilderTest.java",
+          "blob": "1b81b7daefc2ff52a9ffad3939768cbe48109ae5",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-core",
+            "type": "jar",
+            "path": "impl/maven-core/pom.xml",
+            "blob": "07ffa6662b125a3f7d22d0b4ad5671656ad268c6"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-1c3ba75410d5",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "impl/maven-core/src/test/resources/consumer/packaging-bom-profiles/pom.xml",
+          "blob": "176d83dddf89cf054f9e00ed3d9f0786bee7a8fd",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "packaging-bom-profiles-test",
+            "type": "bom",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-bom-profiles/pom.xml",
+            "blob": "176d83dddf89cf054f9e00ed3d9f0786bee7a8fd"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-64c1cfec7a2a",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "impl/maven-core/src/test/resources/consumer/packaging-parent-profiles/pom.xml",
+          "blob": "91adafe02764ee662d507ece2306627b749b64e4",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "packaging-parent-profiles-test",
+            "type": "pom",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-parent-profiles/pom.xml",
+            "blob": "91adafe02764ee662d507ece2306627b749b64e4"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-3e6edc043fd2",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "impl/maven-core/src/test/resources/consumer/packaging-profiles/pom.xml",
+          "blob": "44932fb1b45dae826a9219aa791441698141a5e6",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "packaging-profiles-test",
+            "type": "jar",
+            "path": "impl/maven-core/src/test/resources/consumer/packaging-profiles/pom.xml",
+            "blob": "44932fb1b45dae826a9219aa791441698141a5e6"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

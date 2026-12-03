@@ -1,0 +1,735 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-numbers/pull/225",
+  "kind": "landed",
+  "summary": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+  "revisions": {
+    "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+    "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+  },
+  "compare": "https://github.com/apache/commons-numbers/compare/b839749b5cbba8960925774ad5574e4fea3ce75b...1e98cfad5931f9a024d9ad34e1a2face9c43146c",
+  "submittedHead": "a881e48255cc2acd17334e738afecea41185644d",
+  "targetTip": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+  "previousReport": null,
+  "state": "waiting for jobs",
+  "claims": [
+    {
+      "id": "negative",
+      "role": "Intent",
+      "statement": "The original DD conversion agrees at every exponent with exact integer-fraction truncation toward zero.",
+      "domain": "k = 55 through 62, DD.ofSum(-1.0, 2^-k).",
+      "control": "mirror",
+      "expected": {
+        "parent": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        },
+        "fix": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        }
+      },
+      "subjectId": "subject-2d2f7f820c34",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "negative",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "55=-1,56=-1,57=-1,58=-1,59=-1,60=-1,61=-1,62=-1"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        },
+        "fix": {
+          "claim": "negative",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        }
+      }
+    },
+    {
+      "id": "mirror",
+      "role": "Control",
+      "statement": "The reflected positive values truncate to zero at all eight exponents.",
+      "domain": "k = 55 through 62, DD.ofSum(1.0, -2^-k).",
+      "control": "mirror",
+      "expected": {
+        "parent": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        },
+        "fix": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        }
+      },
+      "subjectId": "subject-2d2f7f820c34",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "mirror",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        },
+        "fix": {
+          "claim": "mirror",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        }
+      }
+    },
+    {
+      "id": "integer",
+      "role": "Preservation",
+      "statement": "Exact minus one remains minus one.",
+      "domain": "DD.of(-1.0).",
+      "control": "mirror",
+      "expected": {
+        "parent": {
+          "return": "-1"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      },
+      "subjectId": "subject-2d2f7f820c34",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "integer",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        },
+        "fix": {
+          "claim": "integer",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1"
+          },
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+        }
+      }
+    },
+    {
+      "id": "formal",
+      "role": "Formal obligation",
+      "subjectId": "subject-2d2f7f820c34",
+      "domain": "All eight k in [55,62] at original DD entry through PublicCaller.conforms.",
+      "statement": "The returned long equals mathematical truncation toward zero for each negative fraction.",
+      "basis": "The exact numerator 1 - 2^k is strictly between -2^k and zero.",
+      "falsifier": "An in-domain checked mismatch observed on the original JVM.",
+      "control": "mirror",
+      "blocker": "Qualify each strict receipt against the original JVM observations.",
+      "requiresRoles": [
+        "checker",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "formal",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "55"
+            ],
+            [
+              "56"
+            ],
+            [
+              "57"
+            ],
+            [
+              "58"
+            ],
+            [
+              "59"
+            ],
+            [
+              "60"
+            ],
+            [
+              "61"
+            ],
+            [
+              "62"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "55"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "56"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "57"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "58"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "59"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "60"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "61"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "62"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate violation independently"
+        },
+        "fix": {
+          "claim": "formal",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "55"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "56"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "57"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "58"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "59"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "60"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "61"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "62"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate verified independently"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+      "finishedAt": "2026-12-03T20:45:25+00:00",
+      "receiptSha256": "3dfec22dd595dfe392d1c5622617a32e91129f01911e07356baaea2ccfc9c445",
+      "specification": "../../../../../jobs/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2.json",
+      "wallSeconds": 60.0,
+      "evidence": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/execution.json"
+    },
+    {
+      "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+      "state": "unknown",
+      "blocker": "awaiting a collected job receipt"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+        "job": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "mirror"
+    ],
+    "unexpectedDifferences": [
+      "negative"
+    ],
+    "contradictedProperties": [
+      "formal"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1782.843386,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "2d334586ef0c88c2b63f44e3ba634a469581cb4b0dbe30d80986e4b51ed3a308",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "df3ac9e7a596ee748b44d319fcb5b7ff19ca47dbd4c7947fad3e24fc5e3f4570"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-numbers/pull/225",
+    "revisions": {
+      "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+      "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+    },
+    "trees": {
+      "parent": "93bed10e74f9bd38587e6dcb942eab02b25cec63",
+      "fix": "ff2bdff781a172ef022c39938172f9557d9c90af"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-2d2f7f820c34",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/DD.java",
+            "blob": "13f5f87c2af32a9a436d78b957935ad8d13d1fee",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-numbers-core",
+              "type": "jar",
+              "path": "commons-numbers-core/pom.xml",
+              "blob": "a498c2544108cc283ae760557471df970a9b3eb8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/DD.java",
+            "blob": "615404901a411355cd7b06b2c1211738df929ad4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-numbers-core",
+              "type": "jar",
+              "path": "commons-numbers-core/pom.xml",
+              "blob": "a498c2544108cc283ae760557471df970a9b3eb8"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-73b231cf1b1c",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-numbers-core:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "commons-numbers-core/src/test/java/org/apache/commons/numbers/core/DDTest.java",
+            "blob": "ae18f54553329f09823afecdf0ec2abe1db24c54",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-numbers-core",
+              "type": "jar",
+              "path": "commons-numbers-core/pom.xml",
+              "blob": "a498c2544108cc283ae760557471df970a9b3eb8",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "commons-numbers-core/src/test/java/org/apache/commons/numbers/core/DDTest.java",
+            "blob": "c2cd5d33a4ba313feb5a4fbda46c7907df92b68b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-numbers-core",
+              "type": "jar",
+              "path": "commons-numbers-core/pom.xml",
+              "blob": "a498c2544108cc283ae760557471df970a9b3eb8",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "negative",
+      "domain": "k = 55 through 62, DD.ofSum(-1.0, 2^-k).",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The original DD conversion agrees at every exponent with exact integer-fraction truncation toward zero.",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "control": "mirror",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        },
+        "fix": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "55=-1,56=-1,57=-1,58=-1,59=-1,60=-1,61=-1,62=-1"
+          },
+          "finiteVerdict": "refuted"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "finiteVerdict": "established"
+        }
+      },
+      "verdict": "refuted",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "mirror",
+      "domain": "k = 55 through 62, DD.ofSum(1.0, -2^-k).",
+      "role": "Control",
+      "population": "new",
+      "statement": "The reflected positive values truncate to zero at all eight exponents.",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "control": "mirror",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        },
+        "fix": {
+          "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "integer",
+      "domain": "DD.of(-1.0).",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "Exact minus one remains minus one.",
+      "basis": "One caller using the original DD.ofSum and longValue; an independent signed-integer fraction oracle for each exponent.",
+      "falsifier": "A nonzero result for any negative fraction, or failure of the controls.",
+      "control": "mirror",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "-1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+          "observed": {
+            "return": "-1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "formal",
+      "domain": "All eight k in [55,62] at original DD entry through PublicCaller.conforms.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The returned long equals mathematical truncation toward zero for each negative fraction.",
+      "basis": "The exact numerator 1 - 2^k is strictly between -2^k and zero.",
+      "falsifier": "An in-domain checked mismatch observed on the original JVM.",
+      "control": "mirror",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "qualify the checker candidate violation independently"
+    }
+  ],
+  "primaryOutcome": "refuted",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "negative",
+      "mirror",
+      "integer",
+      "formal"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-numbers-core-1.4-SNAPSHOT.jar": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+            },
+            "fix": {
+              "commons-numbers-core-1.4-SNAPSHOT.jar": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109",
+        "jobReceiptSha256": "cd8ae1091d907d41cda15a94995c206b6a9933bfa3fe2bc1ef5bd465e70fe898",
+        "revisions": {
+          "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+          "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-numbers-core-1.4-SNAPSHOT.jar": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+            },
+            "fix": {
+              "commons-numbers-core-1.4-SNAPSHOT.jar": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109",
+        "jobReceiptSha256": "cd8ae1091d907d41cda15a94995c206b6a9933bfa3fe2bc1ef5bd465e70fe898",
+        "revisions": {
+          "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+          "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Strict bounded checker when qualified; otherwise exhaustive finite observations and the first checker operation."
+}

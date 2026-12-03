@@ -1,0 +1,67 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "242d01e6d4b285b31659e68d258cc1d265d8322d00f93f8005440ef5b119650e",
+  "runtimeSha256": "72391825ab6670a798a5b5fc67b7022f6088c5312facd1f230943897352f5aae",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "e975261733821abe2f5ccbf80367a4b984cb23b7cecfd5085e52a27d34ec4c80"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "082c877615043e1b7d5cb6fce6c2132c4b4ad03360975229235b894c7d7a7d62",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "negative",
+          "outcome": {
+            "return": "55=-1,56=-1,57=-1,58=-1,59=-1,60=-1,61=-1,62=-1"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "mirror",
+          "outcome": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "integer",
+          "outcome": {
+            "return": "-1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "negative",
+          "outcome": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "mirror",
+          "outcome": {
+            "return": "55=0,56=0,57=0,58=0,59=0,60=0,61=0,62=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "integer",
+          "outcome": {
+            "return": "-1"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

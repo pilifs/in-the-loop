@@ -1,0 +1,261 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/19b842e35b91ab7df614bb868df25cf785449c17/jvmcontract",
+    "prove",
+    "PublicCaller#conforms(int)",
+    "--classes",
+    "/tmp/project-proof-8sntvqcx/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-8sntvqcx/classpath/fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "k >= 55 && k <= 62",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 0,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "verified",
+      "target": "PublicCaller#conforms(int)",
+      "domain": "k: int",
+      "assume": "k >= 55 && k <= 62",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+      "problem": null,
+      "statement": "/tmp/jvmcontract-property-732-1796330725143305886-0/harness/PropertyHarness.java",
+      "findings": [],
+      "output": "✓ PublicCaller#conforms(int) satisfies `result` on every input where k >= 55 && k <= 62 (jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: conforms(k=60) reaches the calls\n",
+      "work": "/tmp/jvmcontract-property-732-1796330725143305886-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.004497098,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 10,
+          "merges": 0,
+          "solver_calls": 10,
+          "solving_seconds": 9.1e-05,
+          "gates_evaluated": 365,
+          "evaluating_seconds": 8.496e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 428,
+          "clauses": 1247,
+          "seconds": 0.003847116,
+          "loading_seconds": 0.000267271,
+          "decoding_seconds": 5.7806e-05,
+          "encoding_seconds": 0.00039702,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.004,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 428,
+              "clauses": 1247
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.995,
+            "seconds": 0.002,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.002,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 378,
+              "clauses": 1182
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.018,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.006,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.01
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "k",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "k: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "k >= 55 && k <= 62",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": true
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null,
+        "vacuity": {
+          "status": "non-vacuous",
+          "basis": "probe",
+          "text": "Some input in the domain reaches the calls: the tool's own checker found conforms(k=60).",
+          "witness": "conforms(k=60)"
+        }
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "55"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "56"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "57"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "58"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "59"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "60"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "61"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "62"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "0b0ac66f9dc582f5645d413a9e0e3e579beb7365f0dc36f16cede15d7463bf9e"
+  },
+  "classpath": [
+    {
+      "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "sha256": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"verified\",\n    \"target\": \"PublicCaller#conforms(int)\",\n    \"domain\": \"k: int\",\n    \"assume\": \"k >= 55 && k <= 62\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": \"jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int in 0.0 s; loops unwound 32 times with unwinding assertions\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-732-1796330725143305886-0/harness/PropertyHarness.java\",\n    \"findings\": [],\n    \"output\": \"✓ PublicCaller#conforms(int) satisfies `result` on every input where k >= 55 && k <= 62 (jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int in 0.0 s; loops unwound 32 times with unwinding assertions)\\n  not vacuous: conforms(k=60) reaches the calls\\n\",\n    \"work\": \"/tmp/jvmcontract-property-732-1796330725143305886-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.004497098,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 10,\n        \"merges\": 0,\n        \"solver_calls\": 10,\n        \"solving_seconds\": 0.000091,\n        \"gates_evaluated\": 365,\n        \"evaluating_seconds\": 8.496e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 428,\n        \"clauses\": 1247,\n        \"seconds\": 0.003847116,\n        \"loading_seconds\": 0.000267271,\n        \"decoding_seconds\": 0.000057806,\n        \"encoding_seconds\": 0.00039702,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.004,\n          \"ended\": \"verified\",\n          \"ending\": \"verified\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.003,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 428,\n            \"clauses\": 1247\n          }\n        },\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"probe\",\n          \"stage\": null,\n          \"budget_seconds\": 59.995,\n          \"seconds\": 0.002,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.002,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 378,\n            \"clauses\": 1182\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.018,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.006,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.01\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"k\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"k: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"k >= 55 && k <= 62\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": true\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null,\n      \"vacuity\": {\n        \"status\": \"non-vacuous\",\n        \"basis\": \"probe\",\n        \"text\": \"Some input in the domain reaches the calls: the tool's own checker found conforms(k=60).\",\n        \"witness\": \"conforms(k=60)\"\n      }\n    }\n  }\n]\n",
+  "stderr": ""
+}

@@ -1,0 +1,310 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/grpc/grpc-java/pull/13083",
+  "kind": "landed",
+  "summary": "The listener and registry settle in the registered client lifecycle; the production shutdown claim has a separate evidence requirement.",
+  "revisions": {
+    "fix": "b73115867acdc501984e037440702a01498cffaa",
+    "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+  },
+  "compare": "https://github.com/grpc/grpc-java/compare/a74c3982e3d547ce6dc481d9f9e6489c1ce61810...b73115867acdc501984e037440702a01498cffaa",
+  "submittedHead": "8ace0ad8ea8f25252b16920be2e3b10885a9d297",
+  "targetTip": "cf50cf8f2e778bf08f4665a007c504b8efa25bc6",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "registry",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "The registered upstream history establishes the fixture registry, terminal listener and transport observations it records.",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "blocker": "Inspect original collector results; the parent stopped at its first failed assertion.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect original collector results; the parent stopped at its first failed assertion."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Inspect original collector results; the parent stopped at its first failed assertion."
+        }
+      }
+    },
+    {
+      "id": "normal",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Ordinary registration and cancellation produce the expected terminal close.",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "blocker": "Require the actual ordinary test and its result.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require the actual ordinary test and its result."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Require the actual ordinary test and its result."
+        }
+      }
+    },
+    {
+      "id": "shutdown",
+      "role": "General obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "The production channel terminates over the broader concurrency domain.",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "blocker": "No independent production shutdown or unrestricted schedule evidence.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No independent production shutdown or unrestricted schedule evidence."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No independent production shutdown or unrestricted schedule evidence."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "normal"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 6
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "5af03533f187adbdd86aa40ebd19d69472b55e512fb7421df8722e305c79331f",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0/result.json",
+        "sha256": "c95f804774c0a068a2aee2ea41db5aaaeb916249e02aed25e685c9f8d0c64e58"
+      }
+    ]
+  },
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "99a6312faef901fecac70b062e53c2f5dbb27e3a98c44388e2c735f05eda6a55"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/grpc/grpc-java/pull/13083",
+    "revisions": {
+      "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+      "fix": "b73115867acdc501984e037440702a01498cffaa"
+    },
+    "trees": {
+      "parent": "c1920c33c9f9d298ab2d8c86a879f35494e31ca4",
+      "fix": "41388bf82ad045b64a635997ce6e65443ed6f465"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/src/main/java/io/grpc/internal/RetriableStream.java",
+            "blob": "0c37a0beaca9f2d351b0c950ef9c566c5923631f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/src/main/java/io/grpc/internal/RetriableStream.java",
+            "blob": "eec53360853312362a498fc6b74ddac487d7cc3d",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "afbdaa395b0e9c1ab992ebb5c376bb180cc01bc8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "a958065f4c752591170c9e65a26c34a665a1ab74",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "registry",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The registered upstream history establishes the fixture registry, terminal listener and transport observations it records.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Inspect original collector results; the parent stopped at its first failed assertion."
+    },
+    {
+      "id": "normal",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Ordinary registration and cancellation produce the expected terminal close.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Require the actual ordinary test and its result."
+    },
+    {
+      "id": "shutdown",
+      "domain": "The named upstream deterministic fixture and its ordinary registration control.",
+      "role": "General obligation",
+      "population": "new",
+      "statement": "The production channel terminates over the broader concurrency domain.",
+      "basis": "Inspect existing two-revision upstream recorder receipts for callback order, membership, number of substreams and terminal close.",
+      "falsifier": "A mismatching or unrecorded event, or an unavailable independent registry control.",
+      "control": "normal",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "No independent production shutdown or unrestricted schedule evidence."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 3
+  },
+  "pairedProductProofs": 0,
+  "limitation": "An individual upstream test can establish its assertions. Production channel shutdown and unrestricted schedules stay open."
+}
