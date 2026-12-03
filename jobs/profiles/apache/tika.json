@@ -1,12 +1,12 @@
 {
   "schema": "itl-build-profile/v1",
   "repository": "apache/tika",
-  "note": "A landing in Tika's standard parsers builds a long chain: tika-core, the parser modules the change touches and, where it changed their tests, tika-parsers-standard-integration-tests, which depends on every standard parser module (-am builds them all). The setup of 2026-11-30 wrote Tika #3543's task by hand with these figures and it came ready so (readiness d9ee518881df: 948 files through the door, 166 of them from outside the machine's mirror). A landing in tika-core alone (#3473) ran at the template's default in the fast-follow setup; these figures are the larger case's.",
+  "note": "A landing in Tika's standard parsers builds a long chain: tika-core, the parser modules the change touches and, where it changed their tests, tika-parsers-standard-integration-tests, which depends on every standard parser module (-am builds them all). The setup of 2026-11-30 wrote Tika #3543's task by hand with 4 CPUs, 8G and 90 minutes. Through the task template on 2026-12-03 the same case's job took 4m44s and 3.8 GiB at its peak for both sides (job 20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2, readiness 470f5f21582e, whose offline proof took 162 s): the template's default for a Maven task, 4G, is that peak with no room, so the profile states 6G on 4 CPUs. A landing in tika-core alone (#3473) ran at the default in the fast-follow setup.",
   "tool": "maven",
   "resources": {
     "cpus": 4,
-    "memory": "8G",
-    "duration": "90m"
+    "memory": "6G",
+    "duration": "30m"
   },
-  "timeout": 7200
+  "timeout": 5400
 }

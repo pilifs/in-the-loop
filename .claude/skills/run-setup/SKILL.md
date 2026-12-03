@@ -77,7 +77,9 @@ setup made, and each is now a default that is recorded where a domain agent read
      template options. The step then keeps each changed module's sibling jars at the same pin and records its
      resolved runtime scope, and a caller's class path is taken from the receipt (`python3 jobs/classpath.py
      write RECEIPT --module MODULE`), never listed by hand; a jar beside that scope is a declared exception
-     with its reason;
+     with its reason. A sibling the module takes as `provided` or `compileOnly` is no entry of its scope: name it
+     as a module too (`--module` again), which the same receipt holds when the landing changed it or the case
+     lists it under `runtime`;
    - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
      (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
      publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case

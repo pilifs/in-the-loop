@@ -79,6 +79,34 @@ class FromAReceipt(unittest.TestCase):
         self.assertEqual(document["sha256"]["dependencies/cache-api-1.1.1.jar"], sha(b"the API"))
         self.assertEqual(classpath.written(self.receipt, "jcache", sides=("fix",))["classpath"].keys(), {"fix"})
 
+    def test_several_modules_give_one_class_path_each_ones_jar_and_scope_in_turn_and_nothing_twice(self):
+        """Tika #3543's parser modules depend on tika-core as `provided`: Maven's runtime scope of a parser module
+        has no entry for it, and a class path of that scope alone threw NoClassDefFoundError for every Tika class. The
+        caller names tika-core as a module of its own, and both scopes come from the one receipt."""
+        for output in self.receipt["offline"]["outputs"]:
+            # The core as a changed module with a scope of its own; the adapter's scope leaves it to its host.
+            output["runtime"]["caffeine"] = {"own": ["caffeine-3.3.0-SNAPSHOT.jar"], "entries": [
+                {"kind": "module", "coordinates": "com.typesafe:config:1.4.9", "file": "config-1.4.9.jar", "sha256": sha(b"config")}]}
+            output["runtime"]["jcache"] = {"own": ["jcache-3.3.0-SNAPSHOT.jar"], "entries": [
+                {"kind": "module", "coordinates": "javax.cache:cache-api:1.1.1", "file": "cache-api-1.1.1.jar", "sha256": sha(b"the API")}]}
+        alone = classpath.written(self.receipt, "jcache")
+        self.assertEqual(alone["classpath"]["fix"], ["fix/jcache-3.3.0-SNAPSHOT.jar", "dependencies/cache-api-1.1.1.jar"])       # no core: the build leaves it to the host
+        document = classpath.written(self.receipt, ["caffeine", "jcache"])
+        self.assertEqual(document["classpath"], {side: [f"{side}/caffeine-3.3.0-SNAPSHOT.jar", f"{side}/jcache-3.3.0-SNAPSHOT.jar", "dependencies/config-1.4.9.jar",
+                                                        "dependencies/cache-api-1.1.1.jar"] for side in ("fix", "parent")})
+        self.assertEqual((document["module"], document["modules"], document["exceptions"], document["from"]),
+                         ("caffeine", ["caffeine", "jcache"], [], "the receipt's resolved runtime scopes of 2 modules, in the order given"))
+        self.assertEqual([(r["kind"], r.get("module")) for r in document["sides"]["fix"][:2]], [("own", "caffeine"), ("own", "jcache")])
+        # A module that is also another's sibling is there once, as its own jar.
+        for output in self.receipt["offline"]["outputs"]:
+            output["runtime"]["jcache"]["entries"].insert(0, {"kind": "project", "project": ":caffeine", "jar": "caffeine-3.3.0-SNAPSHOT.jar", "sha256": "x"})
+        again = classpath.written(self.receipt, ["jcache", "caffeine"])
+        self.assertEqual(again["classpath"]["fix"], ["fix/jcache-3.3.0-SNAPSHOT.jar", "fix/caffeine-3.3.0-SNAPSHOT.jar", "dependencies/cache-api-1.1.1.jar", "dependencies/config-1.4.9.jar"])
+        with self.assertRaisesRegex(classpath.Problem, "records no runtime scope of core"):
+            classpath.written(self.receipt, ["jcache", "core"])
+        with self.assertRaisesRegex(classpath.Problem, "at least one module"):
+            classpath.written(self.receipt, [])
+
     def test_what_is_not_the_receipts_scope_is_a_declared_exception_with_its_reason_or_is_refused(self):
         """Caffeine #2010's first observation ran the changed JCache jar over the *released* core: a configuration of
         its own, which is now said as one."""

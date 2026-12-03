@@ -325,6 +325,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # The task is the product's step on the case's spec, whose digest is part of what the operation is.
         self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
+        # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
+        # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
+        self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "case_task.py").read_bytes()).hexdigest())
         self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
         # Each side's inventory of archives is an output whose receipt records every archive at both levels.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},

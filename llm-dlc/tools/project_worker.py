@@ -50,7 +50,8 @@ def rebuilt_jar(path, setup, actual, fresh):
 def scoped(runtime, task, jars, result=None):
     """A caller's runtime whose deployments take their class path from the task's readiness receipt, written out.
 
-    A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` in place of a list of jars
+    A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (or `"modules": [...]`, each
+    module's own jar and scope in turn: what one leaves to its host as `provided`, another brings) in place of a list of jars
     for each side: the class path is then the module's resolved runtime scope as the receipt of the task records it
     (jobs/classpath.py): its own jar, its sibling modules' jars at the same revision, and its dependencies in the
     build's order. Anything beside that scope is declared with its reason (`without`, `replace`, `extra`) and is
@@ -67,7 +68,7 @@ def scoped(runtime, task, jars, result=None):
     try:
         receipt = scopes.receipt_at(str(ROOT / task["receipt"]) if (ROOT / str(task.get("receipt"))).is_file() else task["receiptKey"])
         for name, spec in asked.items():
-            document = scopes.written(receipt, spec["module"], without=[tuple(x) for x in spec.get("without") or []],
+            document = scopes.written(receipt, spec.get("modules") or spec["module"], without=[tuple(x) for x in spec.get("without") or []],
                                       replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []])
             for side, rows in document["sides"].items():
                 products = {row["name"]: row for row in jars[side]}
@@ -80,7 +81,8 @@ def scoped(runtime, task, jars, result=None):
                         raise Problem(f"the runtime names {row['file']} by another digest than the receipt's scope")
             runtime["deployments"][name]["classpath"] = document["classpath"]
             if result is not None:
-                result.setdefault("classpathFrom", {})[name] = {"receipt": document["receipt"], "module": spec["module"], "exceptions": document["exceptions"]}
+                result.setdefault("classpathFrom", {})[name] = {"receipt": document["receipt"], "module": document["module"],
+                                                                **({"modules": document["modules"]} if document.get("modules") else {}), "exceptions": document["exceptions"]}
     except scopes.Problem as e:
         raise Problem(str(e)) from None
     return runtime

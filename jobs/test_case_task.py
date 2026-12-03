@@ -146,6 +146,12 @@ class TheDecisions(unittest.TestCase):
         self.assertEqual([case_task.test_class(f) for f in case_task.landed(changed, set(changed))], [("guava-tests", "com.google.common.base.ThrowablesTest")])
         case_task.use_layout(None)
         self.assertEqual(case_task.modules_of(["m/src/main/java/g/A.java"]), (["m"], ["g/A"]))
+        # A module the landing changed by a packed resource alone is a changed module for the jars a step keeps and
+        # the runtime scopes it records (Tika #3543: tika-core, by its MIME registry), and no production class.
+        tika = ["CHANGES.txt", "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml", "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java",
+                "tika-parsers/m/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java", "x/src/test/resources/fixture.zip"]
+        self.assertEqual(case_task.modules_of(tika), (["tika-parsers/m/tika-parser-pkg-module"], ["org/apache/tika/parser/pkg/ZipParser"]))
+        self.assertEqual(case_task.modules_of(tika, resources=True), (["tika-core", "tika-parsers/m/tika-parser-pkg-module"], ["org/apache/tika/parser/pkg/ZipParser"]))
 
     def test_the_parent_side_is_build_only_by_itself_where_it_has_no_landed_class_or_its_copies_run_nothing(self):
         """VF-097 item 10: jackson-core #1636 and Avro #3822 were given CASE_PARENT_TESTS=none by hand."""

@@ -633,7 +633,12 @@ ready and what may be relied on:
   pin beside the module's own, and records the scope in `artifacts-STEP.json` (`runtime`): the module's own jar,
   each sibling by its project, each dependency by its coordinates with the digest of the bytes the build read.
   The receipt repeats it (`offline.outputs[].runtime`). A case that asks for a closure the build did not give is
-  not ready;
+  not ready. A module counts as changed, for the jars kept and the scopes recorded, when the landing changed a
+  production class of it **or a resource its jar packs** (`src/main/resources/`): Tika #3543 changed tika-core by
+  its MIME registry alone, and the first replay of it kept neither that jar nor its scope;
+- **the step's own code is part of the operation** (`describes.templateSha256`, the digest of `case_task.py` when
+  `expand` wrote the case). A step that has learned to keep more is another operation and is resolved again; a
+  request that is not expanded again keeps its operations and their receipts;
 - **a Gradle project's name,** where the build does not name its projects as their folders (`gradleProject` in a
   profile's setting: Micronaut Core's standardized names make the project of the folder `X` `:micronaut-X`), and
   **test classes that are not Java files** named as Surefire takes them (a profile's `layout`, with `names`: a
@@ -656,7 +661,13 @@ python3 jobs/classpath.py lay FILE --jars DIR --m2 "$ITL_READINESS_M2" --to DIR 
 ```
 
 `write` gives, for each side, the module's own jar, its siblings and its dependencies in the build's order, each
-with its digest and, for a dependency, its place in the bundle. What is not the receipt's scope is an exception,
+with its digest and, for a dependency, its place in the bundle. **A runtime scope leaves out what the build
+expects its host to bring**: a sibling a module depends on as `provided` (Maven) or `compileOnly` (Gradle) is no
+entry of it. Tika's parser modules take tika-core that way, so a class path of a parser module's scope alone has
+no Tika class to call. The caller, which is that host, names the sibling as a module of its own: `--module` is
+repeatable (`"modules": [...]` in a deployment), each module's own jar and scope follow the ones before from the
+same receipt, and an entry is there once. A `provided` dependency that is no module the task kept is declared
+with `--extra`. What is not the receipt's scope is an exception,
 declared with its reason and recorded with the document, never slipped in: `--without WHAT --why TEXT`,
 `--replace WHAT=BUNDLE-PATH --why TEXT` (a released jar in a sibling's place is another runtime configuration,
 and says so), `--extra BUNDLE-PATH --why TEXT`. An exception is a file of the receipt's bundle; a jar from

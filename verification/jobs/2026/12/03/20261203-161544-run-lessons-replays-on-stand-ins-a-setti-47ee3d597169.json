@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169",
+  "title": "Run-lessons replays on stand-ins: a setting no profile holds, held work, the runner's handover, the queue's reconciliation",
+  "description": "The acceptance replays of the brief in-the-loop-run-lessons-fast-follow that need no real build: each step runs, at this job's commit, the tests that replay one of the brief's cases on throwaway repositories, stand-in runners, a stand-in dispatcher and a stand-in client. Setup: a stand-in setup that needs a setting no profile holds is flagged by `setup.py record`, and a case starts from its profile's prepared file, project names and memory with nothing set by hand. Held work: for a batch with a withheld job and a job naming a word its runner does not read, `wait --batch` returns at once with both reasons; `unhang` recognizes a stuck wait on such a batch; VF-097 item 19 (a finished job staged in another workspace read as settled) is reproduced and no longer settles. Runner version: a stand-in runner on an older line names the format mismatch and hands over after a landing. Queue: a `prove` from a run's workspace leaves no generation for a review the run lands, `next` refuses on a conflicted line, and the reconciliation replay (an original and a named reassessment on the same pins, one published in a run's workspace and then landed; the reverse; the queue free and held) starts no session for the reported entry and keeps the other eligible. Session handover: a session near its compaction point is compacted before the first text. No real promotion, push, upload, queue or runner is touched: every repository and process is the tests' own.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "finding": [
+      "VF-097"
+    ],
+    "brief": [
+      "in-the-loop-run-lessons-fast-follow"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/pipeline.py",
+      "jobs/batch.py",
+      "jobs/test_view.py",
+      "jobs/test_template.py",
+      "llm-dlc/tools/brief_queue.py",
+      "llm-dlc/tools/single_run.py",
+      "llm-dlc/tools/test_brief_queue.py",
+      "llm-dlc/tools/test_single_run.py"
+    ]
+  },
+  "expected": "Every step ends with unittest's OK: 3, 4, 4, 2, 5, 22 and 7 tests or more.",
+  "case": "run-lessons-stand-ins",
+  "submitted": {
+    "at": "2026-12-03T16:15:44+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-run-lessons-fast-follow"
+  },
+  "requires": [
+    "git",
+    "jj"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "15m",
+    "timeout": "45m",
+    "notes": "the whole test files take about 40 s (jobs/test_view.py) and 110 s (test_single_run) on this machine; the jj repositories of the queue's replays about 60 s"
+  },
+  "steps": [
+    {
+      "name": "a setting no profile holds is flagged by setup.py record; a case starts from its profile with nothing set by hand",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_template.py -k the_record_flags -k starts_from_its_profiles -k the_record_says_which_prepared",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    },
+    {
+      "name": "a wait on a batch of held and withheld jobs returns at once with both reasons; item 19 reproduced",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k HeldWork",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "unhang recognizes a stuck wait on a held batch",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_single_run.HungWaits",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "a stand-in runner on an older line names the format mismatch and hands over after a landing",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k ARunnersCode",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 2
+        }
+      }
+    },
+    {
+      "name": "a prove from a run's workspace leaves no generation for a landed review; next refuses on a conflicted line",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AProveFromInsideARun test_brief_queue.AConflictedLine test_brief_queue.AConflictedAssemblyLine test_brief_queue.ALandingThatLeavesAConflict",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 5
+        }
+      }
+    },
+    {
+      "name": "the queue reconciliation replay, one after the other and on the assembly line, free and held",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AReportedReview test_brief_queue.Reconciling test_brief_queue.TheReplayOneAfterTheOther test_brief_queue.TheReplayOnTheAssemblyLine test_brief_queue.TheGeneratorRun",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 22
+        }
+      }
+    },
+    {
+      "name": "a session near its compaction point is compacted before the first text, or left for a new one",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.TheHandoverOfASession test_single_run.TheContextOfASession test_single_run.SingleRunTest.test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 7
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false
+}

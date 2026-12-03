@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff",
+  "title": "Run-lessons replay: Caffeine #2010's caller on its two runtime configurations, each class path from the receipt",
+  "description": "The callers replay of the brief in-the-loop-run-lessons-fast-follow for Caffeine #2010. On the bundle of readiness ef2123d5ad53 (the setup run-lessons-replays, resolved with downloadCaffeine answered from the prepared file) the task's own two steps build the jars of caffeine and jcache again at the fix and at the parent. Then the callers of the two reviews of this pull request are compiled as they are and run on class paths laid from two documents that `jobs/classpath.py write` made from that receipt's resolved runtime scope of jcache: the build's own scope (the adapter over the sibling core at the same pin, the configuration of the assessment original-core-1) and the same scope with the sibling replaced by the released core 3.2.4, a file of the bundle, declared as an exception with its reason (the configuration of the first review). No jar is listed by hand: on 2026-12-03 both lists were, and setup was asked again mid-run for the sibling's jar. Each history prints what it observed, to be read against the reviews' registered returns (management and statistics: queries=1 at the parent, 0 at the fix; positive: queries=1|unregisters=1|before=1|after=0 at both).",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "finding": [
+      "VF-097"
+    ],
+    "brief": [
+      "in-the-loop-run-lessons-fast-follow"
+    ],
+    "setup": [
+      "run-lessons-replays"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/classpath.py",
+      "verification/setups/run-lessons-replays/classpaths/caffeine-2010-original-core.json",
+      "verification/setups/run-lessons-replays/classpaths/caffeine-2010-released-core.json",
+      "verification/setups/run-lessons-replays-callers/observe.sh"
+    ]
+  },
+  "expected": "Both builds pass, each class path is laid with every entry bound to the receipt, and twelve observations are printed (two configurations, two sides, three histories), none throwing.",
+  "case": "caffeine-2010",
+  "submitted": {
+    "at": "2026-12-03T16:24:35+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-run-lessons-fast-follow"
+  },
+  "needs": [
+    {
+      "readiness": "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json fix verification/setups/run-lessons-replays/out/caffeine-2010/observation",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json parent verification/setups/run-lessons-replays/out/caffeine-2010/observation",
+      "phase": "build"
+    },
+    {
+      "name": "the adapter over the sibling core at the same pin (the build's own runtime scope)",
+      "run": "CASE_JARS_TO=/tmp/jars bash verification/setups/run-lessons-replays-callers/observe.sh verification/setups/run-lessons-replays/classpaths/caffeine-2010-original-core.json verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/assessments/original-core-1/public \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\" management statistics positive",
+      "phase": "test"
+    },
+    {
+      "name": "the adapter over the released core (a declared exception: a file of the bundle in the sibling's place)",
+      "run": "CASE_JARS_TO=/tmp/jars bash verification/setups/run-lessons-replays-callers/observe.sh verification/setups/run-lessons-replays/classpaths/caffeine-2010-released-core.json verification/projects/ben-manes/caffeine/2010/b26eb4a6d9453cd8075ca64e2d5ac69fbc268503-e3fad04bc635340ffc00b328449e88a0c6bdaa4b/public \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\" management statistics positive",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/setups/run-lessons-replays/out/caffeine-2010/observation"
+  ]
+}

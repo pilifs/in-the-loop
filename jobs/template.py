@@ -477,7 +477,11 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
             **({"tests": {"reports": ["reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
-            "describes": {"template": SCRIPT, "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
+            # (The step's own code is part of what an operation describes: a receipt says that this step made the task
+            # ready, and a step that has learned to keep more since is another operation, resolved again. Until
+            # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)
+            "describes": {"template": SCRIPT, "templateSha256": hashlib.sha256((Path(__file__).resolve().parent / "case_task.py").read_bytes()).hexdigest(),
+                          "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
                           **({} if runs_tests else {"tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"}),
                           "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
                           "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",

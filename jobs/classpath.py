@@ -12,7 +12,7 @@ A task of the template that is asked for it (`"runtime": true` in a case's templ
 module's resolved runtime scope in its inventory, keeps the sibling modules' jars beside the module's own, and the
 receipt of its resolution repeats that scope (`offline.outputs[].runtime`). This file makes the class path from it:
 
-    python3 jobs/classpath.py write RECEIPT --module MODULE [--side fix --side parent]
+    python3 jobs/classpath.py write RECEIPT --module MODULE [--module MODULE ...] [--side fix --side parent]
                               [--without WHAT --why TEXT] [--replace WHAT=BUNDLE-PATH --why TEXT] [--extra BUNDLE-PATH --why TEXT]
                               [--out FILE]
     python3 jobs/classpath.py lay DOCUMENT --jars DIR --m2 DIR [--view DIR] --to DIR [--json]
@@ -21,6 +21,11 @@ receipt of its resolution repeats that scope (`offline.outputs[].runtime`). This
 from (the module's own jar, a sibling module's, a module of a repository by its coordinates and its place in the
 bundle, a file), its digest, and the two things a caller's runtime file is made of: `classpath` (the names, a side)
 and `sha256` (each name's digest). RECEIPT is a receipt's file or its key.
+
+A build's runtime scope leaves out what it expects its host to bring: a sibling a module depends on as `provided`
+(Maven) or `compileOnly` (Gradle) is no entry of it. A caller that is that host names the sibling as a module of its
+own (`--module` again): each module's own jar and scope follow the ones before, from the same receipt, and nothing
+is listed by hand. Tika's parser modules take tika-core that way.
 
 Anything that is not the receipt's scope is an exception, declared and recorded with its reason, never slipped in:
 `--without` leaves an entry out (a sibling by its project, a module by GROUP:ARTIFACT), `--replace` puts a file of
@@ -98,9 +103,17 @@ def matches(row: dict, what: str) -> bool:
     return what in (row.get("project"), row.get("jar"), row.get("file"), row.get("coordinates"), ":".join(str(row.get("coordinates") or "").split(":")[:2]))
 
 
-def written(receipt: dict, module: str, sides=SIDES, without=(), replace=(), extra=()) -> dict:
-    """The class path document of one module from one receipt. `without`: [(what, why)]; `replace`: [(what, bundle
-    path, why)]; `extra`: [(bundle path, why)]."""
+def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()) -> dict:
+    """The class path document of one module from one receipt, or of several in the order given: each module's own
+    jar and resolved scope after the ones before it, an entry already there not repeated. `without`: [(what, why)];
+    `replace`: [(what, bundle path, why)]; `extra`: [(bundle path, why)].
+
+    Several modules are how a caller gets what a build's runtime scope leaves to its host: a module that depends on
+    a sibling as `provided` (Maven) or `compileOnly` (Gradle) has no entry for it, and the caller names the sibling
+    as a module of its own, whose scope the same receipt holds."""
+    modules = [module] if isinstance(module, str) else list(module)
+    if not modules:
+        raise Problem("a class path is of at least one module")
     bundle = {f["path"]: f for f in (receipt.get("bundle") or {}).get("files") or []}
     by_digest = {f["sha256"]: f["path"] for f in bundle.values() if f["path"].startswith("m2/")}
 
@@ -114,13 +127,20 @@ def written(receipt: dict, module: str, sides=SIDES, without=(), replace=(), ext
 
     out, exceptions = {}, []
     for side in sides:
-        scope, kept = scope_of(receipt, side, module)
-        rows, used = [], set()
-        for name in scope.get("own") or []:
-            if name not in kept:
-                raise Problem(f"the receipt's inventory of the {side} does not hold {module}'s own jar {name}")
-            rows.append({"kind": "own", "file": f"{side}/{name}", "sha256": kept[name]["sha256"], **({"entries": kept[name]["entries"]} if kept[name].get("entries") else {})})
-        for entry in scope.get("entries") or []:
+        rows, used, entries = [], set(), []
+        for module in modules:
+            scope, kept = scope_of(receipt, side, module)
+            for name in scope.get("own") or []:
+                if name not in kept:
+                    raise Problem(f"the receipt's inventory of the {side} does not hold {module}'s own jar {name}")
+                rows.append({"kind": "own", "file": f"{side}/{name}", "sha256": kept[name]["sha256"], **({"module": module} if len(modules) > 1 else {}),
+                             **({"entries": kept[name]["entries"]} if kept[name].get("entries") else {})})
+            entries += scope.get("entries") or []
+        own = {row["file"] for row in rows}
+        module = modules[0] if len(modules) == 1 else ", ".join(modules)
+        for entry in entries:
+            if entry.get("kind") == "project" and f"{side}/{entry.get('jar')}" in own:
+                continue        # a sibling that is one of the modules asked for: its own jar is there already
             if entry.get("unpacked"):
                 raise Problem(f"{module}'s runtime scope at the {side} has an entry that was no file when the build read it ({entry.get('path')}): "
                               "a class path cannot be made of it")
@@ -151,11 +171,13 @@ def written(receipt: dict, module: str, sides=SIDES, without=(), replace=(), ext
         unused = [f"--without {w[0]}" for w in without if ("without", w[0]) not in used] + [f"--replace {r[0]}" for r in replace if ("replace", r[0]) not in used]
         if unused:
             raise Problem(f"{module}'s runtime scope at the {side} has no entry these name: {', '.join(unused)}")
-        seen = {}
+        seen, once = {}, []
         for row in rows:
+            if row["file"] not in seen:
+                once.append(row)
             if seen.setdefault(row["file"], row["sha256"]) != row["sha256"]:
                 raise Problem(f"two entries of {module}'s class path at the {side} are named {row['file']} and are not the same bytes")
-        out[side] = rows
+        out[side] = once
     exceptions += [{"how": "without", "what": w[0], "why": w[1].strip()} for w in without]
     exceptions += [{"how": "replace", "what": r[0], "by": r[1], "sha256": bundle[r[1]]["sha256"], "why": r[2].strip()} for r in replace]
     exceptions += [{"how": "extra", "what": e[0], "sha256": bundle[e[0]]["sha256"], "why": e[1].strip()} for e in extra]
@@ -165,8 +187,10 @@ def written(receipt: dict, module: str, sides=SIDES, without=(), replace=(), ext
         for row in rows:
             if digests.setdefault(row["file"], row["sha256"]) != row["sha256"]:
                 raise Problem(f"{row['file']} is not the same bytes at both sides: a name of a class path has one digest")
-    return {"schema": SCHEMA, "receipt": receipt["key"], "bundle": (receipt.get("bundle") or {}).get("digest"), "module": module,
-            "from": "the receipt's resolved runtime scope" + ("" if not exceptions else f", with {len(exceptions)} declared exception(s)"),
+    return {"schema": SCHEMA, "receipt": receipt["key"], "bundle": (receipt.get("bundle") or {}).get("digest"), "module": modules[0],
+            **({"modules": modules} if len(modules) > 1 else {}),
+            "from": ("the receipt's resolved runtime scope" if len(modules) == 1 else f"the receipt's resolved runtime scopes of {len(modules)} modules, in the order given")
+                    + ("" if not exceptions else f", with {len(exceptions)} declared exception(s)"),
             "exceptions": exceptions, "sides": out, "classpath": names, "sha256": digests}
 
 
@@ -229,7 +253,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     w = sub.add_parser("write")
     w.add_argument("receipt")
-    w.add_argument("--module", required=True)
+    w.add_argument("--module", required=True, action="append", help="repeatable: each module's own jar and scope, in the order given")
     w.add_argument("--side", action="append", choices=SIDES)
     for flag in ("--without", "--replace", "--extra"):
         w.add_argument(flag, action=_Exception)
@@ -261,7 +285,7 @@ def main(argv=None) -> int:
             if args.out:
                 Path(args.out).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.out).write_text(text)
-                print(f"{args.out}: {document['module']} from receipt {document['receipt'][:12]}: " + ", ".join(f"{len(rows)} entries at the {side}" for side, rows in document["sides"].items())
+                print(f"{args.out}: {', '.join(document.get('modules') or [document['module']])} from receipt {document['receipt'][:12]}: " + ", ".join(f"{len(rows)} entries at the {side}" for side, rows in document["sides"].items())
                       + (f"; {len(document['exceptions'])} declared exception(s)" if document["exceptions"] else "; no exception"))
             else:
                 sys.stdout.write(text)

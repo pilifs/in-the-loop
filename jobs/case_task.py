@@ -86,6 +86,7 @@ STEPS = ("fix", "parent", "transplant", "source-fix", "source-parent")
 TEST_FILE = re.compile(r"^(?:(.*)/)?src/test/(?:java/)?(.+)\.java$")
 TEST_NAME = re.compile(r"^(Test\w*|\w*Tests?|\w*TestCase)$")           # what Surefire's default includes take
 MAIN_FILE = re.compile(r"^(?:(.*)/)?src/(?:main/)?java/(.+)\.java$")
+MAIN_RESOURCE = re.compile(r"^(?:(.*)/)?src/main/resources/.+$")        # a file a module's jar packs: the jar changed with it
 DEFAULT_LAYOUT = (MAIN_FILE, TEST_FILE)
 DEFAULT_NAME = TEST_NAME
 CHECKOUT = "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out"
@@ -443,11 +444,15 @@ def parent_side(step: str, landed_files: list[str], chosen: list, ran: int | Non
     return {"mode": "tests", "ran": ran} if ran is not None else {"mode": "tests"}
 
 
-def modules_of(changed: list[str]) -> tuple[list[str], list[str]]:
-    """The modules whose production code the landing changed, and the changed production classes by their path."""
+def modules_of(changed: list[str], resources: bool = False) -> tuple[list[str], list[str]]:
+    """The modules whose production code the landing changed, and the changed production classes by their path. With
+    `resources`, a module whose jar the landing changed by a packed resource alone is one too: Tika #3543 changed
+    tika-core by its MIME registry (src/main/resources/.../tika-mimetypes.xml), and a step that read production
+    classes alone neither kept that jar nor recorded its runtime scope."""
     found = [MAIN_FILE.match(f) for f in changed]
     found = [m for f, m in zip(changed, found) if m and "/src/test/" not in "/" + f and not TEST_FILE.match(f)]
-    return sorted({m.group(1) or "." for m in found}), [m.group(2) for m in found]
+    packed = [m for m in map(MAIN_RESOURCE.match, changed) if m] if resources else []
+    return sorted({m.group(1) or "." for m in [*found, *packed]}), [m.group(2) for m in found]
 
 
 # ------------------------------------------------------------------------------------------------- the profile
@@ -902,7 +907,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                 target.unlink(missing_ok=True)
                 print(f"removed {f} (deleted by the landing)")
     chosen, absent = plan(root, files, spec.get("tests") or [], spec.get("skipTests") or [])
-    main_modules, main_classes = modules_of(changed)
+    main_modules, main_classes = modules_of(changed, resources=True)
     jar_modules = spec.get("jarModules") or main_modules
     test_modules = sorted({m for m, _ in chosen})
     allow_failures = step == "transplant" or (step == "parent" and spec.get("parentFailures") == "allowed")

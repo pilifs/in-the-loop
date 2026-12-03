@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T15:59:48.756Z",
-  "duration_seconds": 100458,
+  "ended": "2026-12-03T16:24:45.062Z",
+  "duration_seconds": 101954,
   "stats": {
-    "turns": 73,
-    "api_calls": 1757,
-    "tool_calls": 1859,
-    "tool_errors": 23,
+    "turns": 74,
+    "api_calls": 1803,
+    "tool_calls": 1905,
+    "tool_errors": 24,
     "compactions": 12,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3588,
-      "output_tokens": 2549335,
-      "cache_read_input_tokens": 549572876,
-      "cache_creation_input_tokens": 6232781
+      "input_tokens": 3682,
+      "output_tokens": 2593195,
+      "cache_read_input_tokens": 570207686,
+      "cache_creation_input_tokens": 6318433
     }
   },
   "tools": {
-    "Bash": 1580,
+    "Bash": 1625,
     "Read": 151,
-    "Write": 70,
+    "Write": 71,
     "Edit": 28,
     "Agent": 19,
     "ToolSearch": 6,
@@ -86,6 +86,7 @@
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
     "~/.cache/in-the-loop/run-lessons/commit-1.sh",
     "~/.cache/in-the-loop/run-lessons/commit-2.sh",
+    "~/.cache/in-the-loop/run-lessons/commit-3.sh",
     "~/.cache/in-the-loop/run-lessons/results-draft.md",
     "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-12.sh",
@@ -293,24 +294,24 @@
     {
       "index": 12,
       "started": "2026-12-03T15:22:00.652Z",
-      "ended": "2026-12-03T15:59:48.756Z",
-      "turns": 3,
-      "api_calls": 138,
+      "ended": "2026-12-03T16:24:45.062Z",
+      "turns": 4,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 280,
-        "output_tokens": 140648,
-        "cache_read_input_tokens": 34779859,
-        "cache_creation_input_tokens": 397358
+        "input_tokens": 374,
+        "output_tokens": 184508,
+        "cache_read_input_tokens": 55414669,
+        "cache_creation_input_tokens": 483010
       },
-      "peak_context_tokens": 409197
+      "peak_context_tokens": 494849
     }
   ],
   "log": {
-    "sha256": "fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790",
-    "bytes": 51342195,
-    "lines": 18420,
-    "gzip_bytes": 9064559,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790.jsonl.gz"
+    "sha256": "7f09f55013cae53956d66ad4aca422411e64bb87ef7077f8af3db2ffa88c4d6d",
+    "bytes": 52112225,
+    "lines": 18822,
+    "gzip_bytes": 9150365,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7f09f55013cae53956d66ad4aca422411e64bb87ef7077f8af3db2ffa88c4d6d.jsonl.gz"
   },
   "subagents": [
     {
@@ -1203,6 +1204,14 @@
       "summary": "Say why held work is held, hand the runner over, reconcile the queue",
       "body": "Sections 3 to 6 of the brief in-the-loop-run-lessons-fast-follow (VF-097 items 17, 19 and 20, and the queue and session lessons of the runs of 2026-12-02 and 2026-12-03). Each change has a test that fails on the code before it; the stand-in replays as a job, the findings and the results page come with the next commits.\n\nHeld work (section 3). Every word a job's format gained has the level it came with (jobs/schema/job-format.json: level 2 resources.disk, level 3 the word format, which a job states from that level on; a test holds both job schemas to the list). A job that needs a higher level than the code that runs the repository's jobs reads is held, a new state of the lifecycle view: view and status name both levels, the words that make it so and whose code it is, and a job waiting for a held one is held too. A runner that records no code is read from its checkout's schema, so the runner at work today, on the line that added resources.disk, is not taken for one that cannot read such a job; a runner that published a decision about a job has read it; and when the runner's checkout has the line and the runner hands over, the job is deferred, not held. A runner in another workspace that refused a job is quoted from its own scheduling decisions. resubmit ID --drop FIELD asks for the same work without a word. wait --batch returns with exit 5 as soon as every row left is held (a newer runner needed, a drain), names what each waits for, and prints the reason of every row that will not start. single_run.py unhang recognizes a wait on such a batch among a run's processes, by asking the pipeline where the wait runs, twice, and ends it: the two waits of 2026-12-02 that the watcher ended by hand.\n\nItem 19, reproduced and fixed. wait --batch printed 'settled: 1 finished' for a job that had finished in the watcher's workspace and was not collected there, so the lock composed next found none of its outputs; the finding had read it as a job still queued. Such a row is no longer settled: the wait stays open until the result is in a commit, and at its timeout names the row and the workspace that holds it. A stale batch map is read through supersededBy. A second defect met on the way: the status of a result recorded on another head was never read for a prerequisite, so a job waiting for a readiness read 'resolution job has not finished' for as long as the resolver's failed result was only on the watcher's line. It now reads as withheld, which is what kept two landed-tests waits open.\n\nThe runner's line (section 4). The runner writes STATE/runner.json, before it publishes its pid, with the digest of the pipeline's files, its checkout's commit and the format level it reads, prints it, and writes it into every result (runner.code); pipeline.py format prints it for a checkout. At each look at the queue it compares its checkout's files with the ones it started with. It hands over, by replacing itself with that code under the same pid and arguments, when they changed, have been the same for a poll interval, no job runs and no worker is still releasing one, the code is the checkout's last commit's and it starts; each handover, made or refused, is a line of STATE/runner-handovers.jsonl, and one that cannot be made never ends the runner. It stops admitting only when a queued job needs the landed code. [runner] handover = off turns it off. A runner started before this line has no handover in it and is restarted once after it lands.\n\nThe queue around the Proof Workflow (section 5), written by a subagent of this session and reviewed here. Before brief_queue.py next dispatches anything, in either queue mode and held or not, it settles as reported each entry that has not started and whose review.json is on the watcher's landed line in state reported for the same canonical pull request, parent, landed commit and assessment key (the original has none, and a named assessment never settles it, nor the reverse). The entry keeps its batch position, files and submission, nothing is charged to the dispatch budget, and no session starts; a review present only in a run's workspace settles nothing. brief_queue.py reconcile [--dry-run] lists every entry by name, pull request and assessment with its landed report or its next step; the dry run takes no lock and writes nothing. A prove from inside a run records the run on its entries (generatorRun), and the queue starts nothing for them while that run has not landed. next refuses, with exit 1, to record anything while the line has an unresolved conflict, and a step of its own that leaves one is not followed by the handover commit. Read against the live queue with the dry run alone: the rule would settle 15 entries (run 44's three among them) and leaves JUnit #6307's original open.\n\nLong-continued sessions (section 6), by the same subagent. A domain start that continues a session measures its context from the usage counts of its log. At or over handoverCompactAt (450k) the queue's setting handover decides: compact starts the run with single_run.py start --compact-first, which compacts the session before the first text (feature-loop.sh, FEATURE_LOOP_COMPACT_FIRST); new starts a new session and says why; off measures nothing. What was measured and done is in the start's report, the entry and the queue's log.\n\nDocumentation in the same commit: jobs/README.md (the held state, the wait's outcomes, format levels and the runner's record and handover), verification/README.md, ARCHITECTURE.md (ownership, two new question rows), llm-dlc/operating-notes.md (the item 17 note rewritten, a wait on a held batch, proving from inside a run, a session carried across briefs, next on a conflicted line), llm-dlc/specification.md (a compaction before a run's first text), and the orchestrate-run, run-verification and run-setup skills. lib/tests/costs.json has the tiers of every test of this brief so far, sections 1 and 2 included.\n\nVerified: python3 lib/tools/test_costs.py run --changed passed over the files of this commit, 101 test files, once before an independent review of the pipeline's diff and once after its findings were fixed. The review found, and this commit fixes: a handover that an error or a stop could turn into the runner's end, and that took whatever was on disk for landed code; jobs with resources.disk read as held under today's runner, which reads them; a moment at a runner's start in which a view found it with no record; jobs still held after their line had landed; and a scoped job refused at resubmission for the format word alone. The six new tests of jobs/test_view.py were run against the pipeline as it was at the commit before the work (3 failures, 3 errors, among them the reproduction 'batch replays: settled: 1 finished'), and the subagent ran its 36 new tests against the sources as they were (6 failures, 30 errors). No real runner has handed over yet, and no real queue was changed: both wait for the landing.",
       "log_sha256": "fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790"
+    },
+    {
+      "change_id": "wokmvkuznpzzlkutuxwxtxyunoqwryyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a resource-changed module; a class path of several modules (verification pending)",
+      "body": "The first replays of the brief in-the-loop-run-lessons-fast-follow ran through real builds (batch run-lessons-replays, readiness receipts in the runner's store). Three resolutions are ready with nothing set by hand: Spring Boot #52368 (7bcaf9135cdc, level builds; its job 20261203-180000-run-lessons-replays-spring-boot-52368-la-97d27d94 passed in 6m45s), Micronaut Core #14581 (69df2a0db8d3, tests-run, from the profile's project names, Spock layout and memory) and Tika #3543 (470f5f21582e, tests-run; its job ...tika-3543-landed-tes-d6a960c2 passed in 4m44s at a peak of 3.8 GiB). Caffeine #2010 is ready too (ef2123d5ad53, tests-run): with no flag in the case and Error Prone on, downloadCaffeine ran in both modules, asked for the released jar twice a step and was answered with the pinned file, in the fetch run and in the proof with no network alike.\n\nTika's receipt showed what the class path of a caller still lacked. Its parser modules depend on tika-core as provided, so Maven's runtime scope of a parser module has no entry for it; and the landing changed tika-core by a packed resource alone (its MIME registry), which the step did not count as a changed module, so that jar was not kept and its scope not recorded. Three changes: (1) jobs/case_task.py counts a module the landing changed by a file under src/main/resources as changed, for the jars it keeps and the runtime scopes it records; (2) jobs/classpath.py write takes --module more than once (a deployment's modules in the worker): each module's own jar and scope follow the ones before from the same receipt, an entry is there once, and nothing is listed by hand, which is how a caller that is the host brings what a build leaves to its host; (3) the digest of the step's own code is part of what a template case's operation describes (describes.templateSha256), so a step that has learned to keep more is resolved again and does not meet the receipt of the step before, ready, with nothing run. A request that is not expanded again keeps its operations.\n\nTika's profile now states what its task measured (6G on 4 CPUs, 30 minutes) in place of the figures of the hand-written task of 2026-11-30. jobs/README.md and the /run-setup skill say the three changes.\n\nJobs asked for here. 20261203-200000-run-lessons-replays-pin-3471e0af pins a second, small setup, verification/setups/run-lessons-replays-callers: Tika #3543 alone, expanded by the changed step, for the caller replay (its class path from one receipt: tika-core, then the two parser modules). 20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169 runs the stand-in replays of the brief's acceptance in seven steps, each promising its tests: a setting no profile holds flagged by setup.py record; a wait on a batch of held and withheld jobs returning at once with both reasons, and item 19 reproduced; unhang on a stuck batch wait; a stand-in runner on an older line naming the mismatch and handing over after a landing; a prove from a run's workspace and next on a conflicted line; the queue reconciliation replay in both queue modes, free and held; and a session compacted before its first text.\n\nCaffeine's two runtime configurations are written from its one receipt (verification/setups/run-lessons-replays/classpaths/): the build's own runtime scope of jcache, which has the sibling core at the same pin (12 entries a side, no exception), and the same scope with the sibling replaced by the released core 3.2.4, a file of the bundle, as one declared exception with its reason. Job 20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff builds both sides again on that bundle and runs the callers of the two reviews of the pull request, as they are, on class paths laid from the two documents (verification/setups/run-lessons-replays-callers/observe.sh): three histories a side and configuration, to be read against the reviews' registered returns.\n\nVerified: python3 lib/tools/test_costs.py run --changed passed over this commit's files (86 test files). New assertions: jobs/test_case_task.py (a resource-only module is changed with resources and is not without), jobs/test_classpath.py (several modules, one class path, nothing twice; 7 tests), jobs/test_template.py (the step's digest in the operation). Each fails on the commit before: modules_of takes no such argument, written takes one module, and describes has no templateSha256.",
+      "log_sha256": "7f09f55013cae53956d66ad4aca422411e64bb87ef7077f8af3db2ffa88c4d6d"
     }
   ],
   "logs": {
@@ -1378,6 +1387,12 @@
       "bytes": 1413247,
       "lines": 306,
       "gzip_bytes": 314304,
+      "url": null
+    },
+    "7f09f55013cae53956d66ad4aca422411e64bb87ef7077f8af3db2ffa88c4d6d": {
+      "bytes": 52112225,
+      "lines": 18822,
+      "gzip_bytes": 9150365,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
