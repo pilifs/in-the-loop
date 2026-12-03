@@ -1,0 +1,130 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PCR_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ],
+    "pins": [
+      {
+        "path": "com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+        "sha256": "6410aa87dda13f21231a3f73bd3f5cba86818194680f5b1b09f592fd8895013a"
+      }
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/",
+    "https://storage.googleapis.com/r8-releases/raw/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "grpc-java-13083",
+  "describes": {
+    "batch": "proof-campaign-replays",
+    "case": "grpc-java-13083",
+    "project": "https://github.com/grpc/grpc-java.git",
+    "pullRequest": "https://github.com/grpc/grpc-java/pull/13083",
+    "revisions": {
+      "fix": "b73115867acdc501984e037440702a01498cffaa",
+      "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "in-the-loop-proof-campaign-fast-follow",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/proof-campaign-replays/cases/grpc-java-13083.json",
+      "sha256": "ed09c2a8a5aef83c2d0502016349ad444ce0d388aee13d6b881469fc742b9f5f"
+    },
+    "build": "gradle on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "grpc/grpc-java",
+      "settings": [
+        "project-names-grpc-folder",
+        "skip-codegen-and-android"
+      ]
+    }
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-8.14.5-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-8.14.5-bin.zip",
+      "sha256": "6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-campaign-replays/input-lock.json",
+    "entries": [
+      "revision:grpc-java@a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+      "revision:grpc-java@b73115867acdc501984e037440702a01498cffaa",
+      "tool:gradle-8.14.5",
+      "tool:jdk-21.0.13-9-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
