@@ -1,0 +1,69 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-intake-routing-controls",
+  "created": "2026-12-02T21:05:00+00:00",
+  "title": "Measure the admission controls and the positive bounded monitor calibration",
+  "template": {},
+  "rows": [
+    {
+      "row": "admission",
+      "override": {
+        "title": "Reject a wrong observation JDK and Guava flavor, and retain the missing Kafka readback",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "routing-admission-controls",
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m"
+        },
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Present the registered original artifacts at admission",
+            "phase": "other",
+            "run": "python3 verification/experiments/pr-intake-routing/controls.py ceb97a1794970e68a5faa60cf0df2bcf740bf62d40d4ee876fe062620436c576"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/pr-intake-routing/controls"
+        ],
+        "description": "Run the passing public parity control on the original JRE artifact and check the admission refusals on the pinned pair."
+      }
+    },
+    {
+      "row": "whole-monitor",
+      "override": {
+        "title": "Recheck the whole-monitor reservation invariant under the original finite bounds",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "routing-method-calibration",
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "2m"
+        },
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "steps": [
+          {
+            "name": "Check example 343 whole-monitor exclusivity",
+            "phase": "proof",
+            "run": "python3 examples/tools/build.py 343 --monitor-histories reservations-whole"
+          }
+        ],
+        "outputs": [
+          "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole"
+        ],
+        "description": "Enumerate the fixed whole-monitor implementation's two-thread, one-call-per-thread histories with its independently replayed original JVM outcomes."
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-lucene-16982-da3f03d2e39e-proof",
+  "created": "2026-12-03T02:16:09.817890+00:00",
+  "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+        "description": "Audit the default bulk scorer’s cursor across adjacent and skipped document windows",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-lucene-16982-da3f03d2e39e",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1 053433e7dad3ef41e5f7486eda7943533bfb3970fb62c784c1011c0274f2ccde",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

@@ -37,3 +37,83 @@ The worker runs `brief_queue.py project-job URL --revision SHA`, submits the pri
 For a cohort submitted in one verification manifest, the plan can name its `verificationBatch` with the batch `name` and the comparison's `row`. Publication follows that row's complete job history and checks that each collected job names this comparison.
 
 Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)
+
+## Classify and reassess a pinned change
+
+New submissions record the complete tree difference in `routing.json`. Each subject identifies the consumer, evidence method, smallest required input and both sides' Git blobs. Documentation and changes confined to repository tests can complete at intake with zero behavioral claims. The source handoff reopens both pinned trees before publication. Missing trees or ambiguous packaging leave an explicit prerequisite. A Java conformance audit is a separate assessment.
+
+For a standard Maven test source or resource, intake checks the module POM for an attached test JAR. A direct `test-jar` execution names the archive and its downstream consumer for a focused check. Profile-dependent or filtered output needs an effective build configuration and artifact member inventory before scope can be concluded. [Maven JAR Plugin test-jar goal](https://maven.apache.org/plugins/maven-jar-plugin/test-jar-mojo.html)
+
+```sh
+python3 llm-dlc/tools/brief_queue.py prove URL --reassess KEY --revision LANDED_SHA
+python3 llm-dlc/tools/brief_queue.py prove URL --reassess AUDIT_KEY --revision LANDED_SHA --audit
+python3 llm-dlc/tools/brief_queue.py report URL --revision LANDED_SHA --assessment KEY
+```
+
+A key names one assessment under the exact comparison. Redelivery reopens its existing plan and receipts. The assessment records its predecessor. Ordinary revision lookup continues to open the original report. A routed plan records the comparison's `routingSha256` and assessment key. The project setup, job and publication commands take the same `--assessment KEY` option.
+
+If a list member lacks its original comparison or reuse evidence, its review records the first missing input and the other positions proceed. A later delivery can resume it. Completed source reviews use the saved handoff on redelivery. An older collector view leaves the last published evidence in place.
+
+When a historical claim remains open, a reassessment can publish a narrower caller on its original JVM deployment. Under the assessment's `callers/NAME/public/`, put the new caller and its `comparison.json`. Give every child a new ID, its original `parentQuestions`, the routed `subjectId`, a domain, a falsifier, both side predictions and a distinct control history. The control declares the same expected observation on both revisions. The caller's request binds its sources and fixtures to the existing setup lock, JDK and ordered original artifacts. The review reports its actual values on both revisions and counts children and controls separately from the historical questions.
+
+The routing study registers these callers and submits one manifest per independently repeatable comparison. Run the commands with `CASE_CALLER` set to the named caller folder inside the assessment.
+
+```sh
+python3 verification/experiments/pr-intake-routing/register.py --linked-caller "$CASE_CALLER"
+python3 jobs/pipeline.py submit --manifest "$CASE_CALLER/jobs.manifest.json"
+```
+
+The aggregate brief author supplies an ordered JSON array of `url`, `before` and `after` to
+`python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING`.
+`--isolated` runs the classifier with only that input's pinned changes, their packaging metadata,
+the classifier and the system interpreter. The resulting index binds each input position to its decision.
+
+A frozen source index can be supplied to `prove` with `--routing-index FILE`. For an explicitly assisted reassessment,
+`--reassess KEY --reuse-from FULL_REPOSITORY_COMMIT` reopens the original collector evidence after freezing the new
+decision. The original comparison, claim domain, plan digest and job receipt digests must agree. A source disposition
+keeps earlier executable checks in a separate historical population.
+
+A Java class named `README.java` follows the same executable-content check as other Java sources. A changed executable document or script needs evidence of how the project invokes it before intake can close the review from sources.
+
+An executable plan can register `environments` by role (`compile`, `upstream-test`, `observation`, `checker`).
+Each specifies its readiness task, exact runtime build or compatible feature version, and, when material, vendor,
+JDK tree digest and a map of original artifact names to SHA-256 per side. The domain gate and job manifest
+check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
+observation environment.
+
+For a public comparison, set `route.runtimeSha256` to the SHA-256 of the registered `public/runtime.json` bytes. Admission checks the pin before scheduling. The worker and publisher check the JDK, ordered classpaths, provider indices, launch options and dependency identities on both sides. A rebuilt project JAR needs an attestation from its registered setup digest to the executed digest on the same side. Every public caller requires its observation role, and every numbered target requires both the checker and observation roles, including when a claim lists fewer roles.
+
+For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
+The strict claim always requires its checker role. When only the JVM questions are eligible, the manifest requests
+a test job with Java and javac. The review links both withheld sides to the recorded admission decision.
+
+Reconstruct the counts for a recorded submission with
+`python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/BATCH/EDITION.json`.
+Each position retains its assessment, and repeated positions share their qualified claim evidence.
+The report separates a finite paired prediction from a strict proof on either revision.
+
+Each position’s `subjectEvidence` lists the changed paths and the questions registered against each subject.
+Two shipped modules can therefore have different verdicts and receipts. The list identifies whole questions,
+linked callers and supplemental inspections. An empty evidence list on a bound subject means it has no registered
+check in that assessment. A missing plan binding is reported as unknown. Receipt paths are relative to the comparison.
+
+An open subject retains its first unresolved operation under `unresolvedSubjects`. Its comparison counts as partially unresolved even when another subject has an eligible job. A claim whose control is withheld inherits the control’s first blocker. In a reassessment, `priorRoutingEvidence` holds the earlier side receipts and verdict when the new routing cannot qualify them.
+
+A reassessment may register a narrower class-file question in `bytecode-question.json`. It identifies the original obligations, sides, artifacts, bounds, independent control and verifier job row. The publisher checks the registration at the job's source revision, the setup inventory and the collector's output digest. The rollup gives these inspections and their attempts a separate count. A method eligibility refusal identifies the first unsupported operation on each side.
+
+For a strict retry after observed initialization, the registration also identifies the original target receipt, the initializer and a linked observation of its actual operation on the original JVM. The publisher checks the first capture against a second capture in the target receipt. It verifies the caller bytes, JDK, dependency order, claim, bounds and original JVM control values. The rollup counts a qualified result under `strictProductProofsAfterObservedStartup` with the side on which it ran.
+
+Guava’s `cold-start-1` assessment reruns both original targets with cold application classes. Its public review links each new target to the earlier receipt and lists its independent JVM inputs. A bootstrap miss also needs the exact image binding in the checker statement and the qualified lookup on the original Guava path. Withholding that observation leaves the dependent parent open. The ordinary rollup counts the paired property when both revisions qualify. [Registration and controls](../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json)
+
+A reassessment can check a bounded protocol under explicitly registered atomic transitions. Its `protocol-question.json` names the model, configuration, invariants and states that must be reached. The publisher reopens the TLC output and checks those observations against the complete scalar state dump. An optional `model-readbacks.json` compares chosen scalar values with existing two-revision JVM observations. The rollup counts protocol results separately and the implementation questions retain their own verdicts. [Kafka registration](../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol-question.json)
+
+For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
+The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.
+The setup launch carries the frozen index into its task planner. A setup request records that file through `routingIndex.path` and `routingIndex.sha256`.
+A focused task identifies its `routingSubject`. Setup omits source-only and unresolved tasks and records
+why each was withheld. An independently ready case can proceed.
+
+A generation author can submit `--reassess KEY --correction FILE`. A `project-routing-correction/v1` record names
+the URL, revisions, superseded routing digest, author and reason. Each amended row names its original ID, new
+subject and primary question, and a `basis` with a pinned side, path and blob. The assessment retains both
+decisions. A proposed downgrade from executable work to source-only scope first needs an artifact check.

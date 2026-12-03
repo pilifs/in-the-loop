@@ -1,0 +1,60 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-intake-routing-cold-start",
+  "created": "2026-12-03T01:13:34+00:00",
+  "title": "Check both cold Guava targets with a bootstrap lookup bound to the original JDK image",
+  "template": {},
+  "rows": [
+    {
+      "row": "guava-8921",
+      "override": {
+        "title": "Check both cold Guava targets with a bootstrap lookup bound to the original JDK image",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-guava-8921-e75e21793464",
+        "description": "Rerun the original native strict parent and landed terminal-identity targets on Temurin 17.0.10+7 with all nine fresh-JVM controls on each pin. Inspect the stock module image and exercise the limits of bootstrap lookup before the target runs.",
+        "labels": {
+          "capability": [
+            "bmc:native",
+            "public:jvm"
+          ]
+        },
+        "needs": [
+          {
+            "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e"
+          },
+          {
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b"
+          },
+          {
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "15m"
+        },
+        "steps": [
+          {
+            "name": "Check the stock image and run both original cold targets with their independent controls",
+            "phase": "proof",
+            "run": "python3 verification/experiments/pr-intake-routing/cold_target.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1 7db9d1abecf637e6ae62e27496ec9140f236c07b2577a454e90fd7cfa508475f"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections"
+        ]
+      }
+    }
+  ]
+}

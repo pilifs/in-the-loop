@@ -154,6 +154,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "open",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -165,7 +170,9 @@
       "falsifier": "Either observed owner or notification sequence disagrees.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -194,6 +201,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[leave, empty]|new|1|1|5"
@@ -205,11 +214,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty]|new|1|1|5"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty]|new|1|1|5"
+          }
         }
       },
       "verdict": "established",
@@ -229,6 +244,8 @@
       "control": "Independent expected readback: An unknown connection has no registration for G/M.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[]|old|1|1|1|same=true"
@@ -240,11 +257,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[]|old|1|1|1|same=true"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[]|old|1|1|1|same=true"
+          }
         }
       },
       "verdict": "established",
@@ -263,7 +286,9 @@
       "falsifier": "The observed ownership, totals or callback sequence differs.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -291,7 +316,9 @@
       "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not adjudicated",
       "expected": null,
       "sides": {
         "parent": {
@@ -319,7 +346,9 @@
       "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not adjudicated",
       "expected": null,
       "sides": {
         "parent": {
@@ -348,6 +377,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[leave, empty, leave, empty]|absent|0|null|0"
@@ -359,11 +390,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          }
         }
       },
       "verdict": "established",
@@ -383,6 +420,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
@@ -394,11 +433,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          }
         }
       },
       "verdict": "established",
@@ -417,7 +462,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -448,7 +495,7 @@
   ],
   "setup": null,
   "questions": [],
-  "limitation": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+  "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.",
   "metrics": {
     "priorAttempts": 1,
     "priorFailed": 0,
@@ -457,5 +504,183 @@
     "formalProductSides": {},
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
+  },
+  "linkedCallers": [
+    {
+      "registration": "callers/genuine-leave/public/comparison.json",
+      "request": "callers/genuine-leave/observation-request.json",
+      "scope": "Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns.",
+      "attempts": [
+        {
+          "job": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6",
+          "state": "recorded-elsewhere",
+          "status": "passed",
+          "sourceCommit": "b3f92be224210ca3b2cc4af9c198d280b874c016",
+          "receiptSha256": "32ebf4be3835b9ae3303f92875517dc10eb8f9835d3d324c3e306ebbc4ff2f47",
+          "wallSeconds": 2.3,
+          "evidence": "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/measurement.json"
+        }
+      ],
+      "questions": [
+        {
+          "id": "genuine-leave-last",
+          "role": "Narrower obligation",
+          "subjectId": "subject-af0190bfc1b8",
+          "parentQuestions": [
+            "q1",
+            "q4"
+          ],
+          "domain": "Two threads, one genuine disconnect, one member with two partitions, one registered listener and no concurrent writes. Each side starts a fresh JVM.",
+          "statement": "A reader inside the leave callback sees the departing session and both partitions. The empty callback and the final read see an empty cache. Only the landed listener receives the departing connection ID.",
+          "basis": "Both pinned implementations notify before removing the sole session. Group-empty is checked after removal. The unchanged control uses a valid cache without a departing registration.",
+          "falsifier": "Any completed snapshot with a different session identity, connection, member count or partition total, or a different callback argument or event order.",
+          "evidenceClass": "finite original JVM",
+          "control": "genuine-leave-control",
+          "expected": {
+            "parent": {
+              "return": "before=same:departing/-/1/1/2|leave=no-connection-argument|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0"
+            },
+            "fix": {
+              "return": "before=same:departing/-/1/1/2|leave=departing|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0"
+            }
+          },
+          "limitation": "An ordinary departure cannot establish replacement ownership, partition accounting across a replacement, or generation-specific leases.",
+          "observed": {
+            "parent": {
+              "return": "before=same:departing/-/1/1/2|leave=no-connection-argument|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0"
+            },
+            "fix": {
+              "return": "before=same:departing/-/1/1/2|leave=departing|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0"
+            }
+          },
+          "receipt": "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json",
+          "verdict": "established",
+          "firstOperation": null
+        },
+        {
+          "id": "genuine-leave-with-peer",
+          "role": "Narrower obligation",
+          "subjectId": "subject-af0190bfc1b8",
+          "parentQuestions": [
+            "q1",
+            "q4"
+          ],
+          "domain": "Two threads, one genuine disconnect, two distinct pre-existing group members with two and three disjoint partitions and no concurrent writes.",
+          "statement": "A reader inside the leave callback sees both original session objects and all five partitions. After the departure the peer still owns its three partitions and no empty event occurred.",
+          "basis": "The group remains nonempty when the first member leaves. Both objects are read by their own member keys and compared by reference to the sessions returned at setup.",
+          "falsifier": "A missing peer, change of either object identity during the callback, a different count or event order, or a final empty event.",
+          "evidenceClass": "finite original JVM",
+          "control": "genuine-leave-control",
+          "expected": {
+            "parent": {
+              "return": "before=same:departing/same:peer/2/2/5|leave=no-connection-argument|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3"
+            },
+            "fix": {
+              "return": "before=same:departing/same:peer/2/2/5|leave=departing|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3"
+            }
+          },
+          "limitation": "The surviving session belongs to a distinct member. Replacement of the departing member and overlapping writes remain open.",
+          "observed": {
+            "parent": {
+              "return": "before=same:departing/same:peer/2/2/5|leave=no-connection-argument|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3"
+            },
+            "fix": {
+              "return": "before=same:departing/same:peer/2/2/5|leave=departing|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3"
+            }
+          },
+          "receipt": "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json",
+          "verdict": "established",
+          "firstOperation": null
+        },
+        {
+          "id": "genuine-leave-control",
+          "role": "Control",
+          "subjectId": "subject-af0190bfc1b8",
+          "parentQuestions": [],
+          "domain": "The same two-member cache, a fresh JVM on each pin and a disconnect for a connection that owns neither session.",
+          "statement": "An unregistered connection emits no notifications. Both original sessions, their connection IDs, the two members and all five partitions remain visible after the call.",
+          "basis": "The input has no connection registration. Reading known keys and unequal partition counts makes missing observations visible.",
+          "falsifier": "Any listener notification, changed session identity, or changed membership or partition count.",
+          "evidenceClass": "finite original JVM",
+          "control": "genuine-leave-control",
+          "expected": {
+            "parent": {
+              "return": "before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5"
+            },
+            "fix": {
+              "return": "before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5"
+            }
+          },
+          "limitation": "This control checks the readback and the quiet path for an unknown connection.",
+          "observed": {
+            "parent": {
+              "return": "before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5"
+            },
+            "fix": {
+              "return": "before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5"
+            }
+          },
+          "receipt": "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json",
+          "verdict": "established",
+          "firstOperation": null
+        }
+      ]
+    }
+  ],
+  "bytecodeInspection": {
+    "id": "disconnect-monitor-admission",
+    "method": "monitor eligibility",
+    "statement": "Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact.",
+    "domain": "Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.",
+    "basis": "The original compiled method and receiver must satisfy the same entry gate used by the monitor explorer.",
+    "falsifier": "The registered callback passes an existing entry gate, or the positive control on the same classpath fails. A missing provider or class file leaves eligibility unresolved.",
+    "sides": [
+      "parent",
+      "fix"
+    ],
+    "control": {
+      "statement": "The original cache size method accepts zero arguments, returns int and passes the counter receiver and entry gate on each revision.",
+      "class": "org/apache/kafka/server/share/session/ShareSessionCache",
+      "entry": "size",
+      "descriptor": "()I"
+    },
+    "parentQuestions": [
+      "q1",
+      "q4",
+      "q5",
+      "q6"
+    ],
+    "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.",
+    "status": "unsupported",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "4b12904ca22f54a042a680bac2d9e4ca3c4b19dfe270d5e2648c0650801e7f97",
+        "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+        "wallSeconds": 0.4,
+        "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json"
+      }
+    ],
+    "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json",
+    "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+    "sha256": "86db7acd78077c068bb8b49730d2256b9dea861e94e84359db0030d6ea9f10c0",
+    "firstOperation": {
+      "parent": {
+        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+      },
+      "fix": {
+        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+      }
+    }
+  },
+  "planSha256": "cf89bc0b3401b0a14680346102ff3fd9fa448510844fa9cdf4030e8e0d8a1426",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "ff6df99b60441bb7e3a8e651a5c1d42dcd9b06b6abe8dcb6192f2eaf625888b7"
   }
 }

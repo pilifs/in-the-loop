@@ -1,0 +1,591 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "kind": "landed",
+  "summary": "Audit the default bulk scorer’s cursor across adjacent and skipped document windows",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "compare": "https://github.com/apache/lucene/compare/a20960887bdb3fd760e04e7d60da5ce18251ae9a...99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+  "submittedHead": "4bbbc33ca8d4e0420615a0df8f409405d87c80cb",
+  "targetTip": "c1eb27be5ef6d50483b326e11d3b13bc4ed964cd",
+  "previousReport": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/routing-1/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "adjacent",
+      "role": "Intent",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        },
+        "fix": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        }
+      },
+      "domain": "Every subset of IDs 0–3 crossed with every accepted-doc mask and all 10 pairs of adjacent nonempty half-open windows in [0,4]. One receiver per history.",
+      "statement": "The second call resumes at the first call’s cursor. Each call emits its accepted candidates in order and leaves the original iterator at its first remaining candidate or END. The supplier is called once.",
+      "basis": "The numerical oracle enumerates candidates from the input bits and takes the intersection with each window and acceptance mask. Its next candidate depends only on the unfiltered set and the upper boundary.",
+      "falsifier": "A different collected list, restart, extra scorer request, changed cursor or continuation in any of the 2,560 row readbacks.",
+      "subjectId": "subject-4ad396ecf24c",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "adjacent",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "histories=2560",
+            "files": {
+              "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+            }
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        },
+        "fix": {
+          "claim": "adjacent",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "histories=2560",
+            "files": {
+              "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+            }
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        }
+      }
+    },
+    {
+      "id": "gap",
+      "role": "Variation",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        },
+        "fix": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        }
+      },
+      "domain": "The same 16 candidate sets and 16 acceptance masks crossed with all five pairs of nonempty disjoint windows with a positive gap inside [0,4].",
+      "statement": "The next call starts at the saved cursor and skips the gap. It collects exactly its accepted candidates and returns the next candidate after its window, or END.",
+      "basis": "The separate set oracle excludes the gap from both intervals. It computes the next position from the original candidate set.",
+      "falsifier": "Any gap candidate collected, lost match, different cursor or repeated supplier request in the 1,280 row readbacks.",
+      "subjectId": "subject-4ad396ecf24c",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "gap",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "histories=1280",
+            "files": {
+              "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+            }
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        },
+        "fix": {
+          "claim": "gap",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "histories=1280",
+            "files": {
+              "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+            }
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        }
+      }
+    },
+    {
+      "id": "sparse",
+      "role": "Variation",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        }
+      },
+      "domain": "Candidates 0, 2 and 3 with only 0 and 3 accepted. Score [0,1) followed by [1,4) on the same receiver.",
+      "statement": "The cursor rests at 2 after collecting 0. The second call starts at 2, collects 3 and exhausts the iterator.",
+      "basis": "Candidate 2 is the first future candidate even though its acceptance bit is clear. The collector and retained iterator provide separate observable values.",
+      "falsifier": "The first call advances to 3, the second emits 2, the retained cursor differs from the returned position, or the supplier constructs a second scorer.",
+      "subjectId": "subject-4ad396ecf24c",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "sparse",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        },
+        "fix": {
+          "claim": "sparse",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        }
+      },
+      "domain": "A fresh iterator over IDs 1 and 3, and a separate bulk scorer over the same set. One whole window with null acceptDocs.",
+      "statement": "The direct iterator and the single unfiltered call both deliver [1, 3]. The bulk cursor finishes at END after one scorer request.",
+      "basis": "Plain public iteration reads the two input bits without any bulk scoring or window transitions.",
+      "falsifier": "A different list on either path, a finite terminal cursor, or an additional scorer request.",
+      "subjectId": "subject-4ad396ecf24c",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "control",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        },
+        "fix": {
+          "claim": "control",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+          },
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "cf1626362aae9ea40d0948a6603db6747d5ec171",
+      "finishedAt": "2026-12-03T02:31:16+00:00",
+      "receiptSha256": "af30730593a954eecdf13bd719ddb7fab272a64b375cfff2d9631c3144ba6aa4",
+      "specification": "../../../../../../../jobs/2026/12/03/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6.json",
+      "wallSeconds": 110.4,
+      "evidence": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
+        "job": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 906.18211,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "44769fbc6e34a55b891b239a33b8c24beb6111ea6edd25d0eb20aab823afc815",
+  "assessment": "cursor-audit-1",
+  "previousAssessment": "../routing-1/review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "84552ce3b9d55506d9032f0975365975fb79459e4f1a1ab871f88bf25baee4e0"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/lucene/pull/16982",
+    "revisions": {
+      "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+      "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+    },
+    "trees": {
+      "parent": "61bce82542f0e56bb5695c3224e956dafdde9f4e",
+      "fix": "8ec5eac6855541f08a4dbb901f24162d019292c0"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "contract-audit",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the requested audit's original implementation and independent oracle",
+        "rationale": [
+          "The complete Java sources have identical code after lexing comments."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+            "blob": "29234921bc42f16663453a844345671cd98c8196",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+            "blob": "f3319d972f55ba9b80a63e050a3b6d5791b71ebb",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "changedDocumentation": [
+          "+   * <p>This method may be called several times on the same bulk scorer with increasing ranges of",
+          "+   * doc IDs, where {@code min} is greater than or equal to the {@code max} of the previous call.",
+          "+   * Implementations must keep their position between calls instead of scoring from the start, like",
+          "+   * the example below does.",
+          "+   *"
+        ],
+        "question": "What does the change to documentation mean for API readers?"
+      }
+    ],
+    "decision": "focused",
+    "auditRequested": true,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "adjacent",
+      "domain": "Every subset of IDs 0–3 crossed with every accepted-doc mask and all 10 pairs of adjacent nonempty half-open windows in [0,4]. One receiver per history.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The second call resumes at the first call’s cursor. Each call emits its accepted candidates in order and leaves the original iterator at its first remaining candidate or END. The supplier is called once.",
+      "basis": "The numerical oracle enumerates candidates from the input bits and takes the intersection with each window and acceptance mask. Its next candidate depends only on the unfiltered set and the upper boundary.",
+      "falsifier": "A different collected list, restart, extra scorer request, changed cursor or continuation in any of the 2,560 row readbacks.",
+      "control": "control",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        },
+        "fix": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "histories=2560",
+            "files": {
+              "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+            }
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "histories=2560",
+            "files": {
+              "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+            }
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "gap",
+      "domain": "The same 16 candidate sets and 16 acceptance masks crossed with all five pairs of nonempty disjoint windows with a positive gap inside [0,4].",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The next call starts at the saved cursor and skips the gap. It collects exactly its accepted candidates and returns the next candidate after its window, or END.",
+      "basis": "The separate set oracle excludes the gap from both intervals. It computes the next position from the original candidate set.",
+      "falsifier": "Any gap candidate collected, lost match, different cursor or repeated supplier request in the 1,280 row readbacks.",
+      "control": "control",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        },
+        "fix": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "histories=1280",
+            "files": {
+              "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+            }
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "histories=1280",
+            "files": {
+              "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+            }
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "sparse",
+      "domain": "Candidates 0, 2 and 3 with only 0 and 3 accepted. Score [0,1) followed by [1,4) on the same receiver.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The cursor rests at 2 after collecting 0. The second call starts at 2, collects 3 and exhausts the iterator.",
+      "basis": "Candidate 2 is the first future candidate even though its acceptance bit is clear. The collector and retained iterator provide separate observable values.",
+      "falsifier": "The first call advances to 3, the second emits 2, the retained cursor differs from the returned position, or the supplier constructs a second scorer.",
+      "control": "control",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "control",
+      "domain": "A fresh iterator over IDs 1 and 3, and a separate bulk scorer over the same set. One whole window with null acceptDocs.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The direct iterator and the single unfiltered call both deliver [1, 3]. The bulk cursor finishes at END after one scorer request.",
+      "basis": "Plain public iteration reads the two input bits without any bulk scoring or window transitions.",
+      "falsifier": "A different list on either path, a finite terminal cursor, or an additional scorer request.",
+      "control": "control",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6/observations.json",
+          "observed": {
+            "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "optional contract audit": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "adjacent",
+      "gap",
+      "sparse",
+      "control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "lucene-core-12.0.0-SNAPSHOT.jar": "555aa2333e4a68d6a551b553fc61ee5617af7bba988c48697d0a22ea5c236513"
+            },
+            "fix": {
+              "lucene-core-12.0.0-SNAPSHOT.jar": "2bed2180cac778aa828ead959909c1e1671db331f52f5702d773dd8634a1c053"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37",
+        "jobReceiptSha256": "c0550b9b0aef4ecae163eeb487a1f6f00c4703a9022f2c7cee9594a6e6593831",
+        "revisions": {
+          "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+          "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Only the default bulk scorer over a four-document bit-set iterator was audited. Other scorer implementations, two-phase and competitive iterators, larger ID spaces and internal work between observations remain open."
+}

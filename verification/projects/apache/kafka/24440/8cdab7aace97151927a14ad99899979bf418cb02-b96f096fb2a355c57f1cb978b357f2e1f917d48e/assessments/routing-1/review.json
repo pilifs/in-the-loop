@@ -140,6 +140,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -152,6 +157,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
@@ -163,18 +170,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/9983733ec8f938409b38cb0d28ebf080bda81a07a67d9230d42773e8c78816b3.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q2",
@@ -187,6 +211,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
@@ -198,18 +224,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/faa10b2be5cd95185e9580da540e694d135d70ee9bbc8916eec74e576e66c765.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q3",
@@ -222,6 +265,8 @@
       "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
@@ -233,18 +278,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/07782cae4e6a36f0feca535347b55341f921588cb832e272b57ce2f9bb395d02.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q4",
@@ -257,6 +319,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
@@ -268,18 +332,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/8aa21c64d6013f65ac734217ba1425adba898e1fa6d36c164b7ba3cef090e537.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q5",
@@ -292,6 +373,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
       "expected": {
         "parent": {
           "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
@@ -303,18 +386,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/aa1fcdd27dae09fea7b926384c03b18b42878c056c74d4c7c428a53a4bf157d0.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q6",
@@ -327,6 +427,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
       "expected": {
         "parent": {
           "return": "500|777|500"
@@ -338,18 +440,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "500|777|500"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "500|777|500"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/2e53e43fefcace53f4ddbb204b10bb2268b4d19f268f3eaba0a1cde8c12cbe58.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "q7",
@@ -362,6 +481,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "UnsupportedOperationException|sort=true|topicHash=true"
@@ -373,18 +494,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "UnsupportedOperationException|sort=true|topicHash=true"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json",
+          "observed": {
+            "return": "UnsupportedOperationException|sort=true|topicHash=true"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/3ed17733e7db7ecf49ec89fc081111c3a3103c971118b3b44484a9461be58e0f.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d"
+      }
     },
     {
       "id": "general",
@@ -396,7 +534,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -416,7 +556,17 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "43fafc430795071d19c6a387998e3c73437d7bd2bcff17614c4682ebf77d9b13",
+      "wallSeconds": 5.5,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-kafka-24440-cad6bb89",
@@ -441,6 +591,12 @@
     "newSetupTasks": 0,
     "formalProductSides": {},
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 7
+  },
+  "planSha256": "c3cd81fff7d06d1428aeff02a60867753968334b8a0a8691b17b849568902124",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "905bd7eb77b20a16b26d3b4a18151a11496b8ed58f252ce8cf70090516532ae9"
   }
 }

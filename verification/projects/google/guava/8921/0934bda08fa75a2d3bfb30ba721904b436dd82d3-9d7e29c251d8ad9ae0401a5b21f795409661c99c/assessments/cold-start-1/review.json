@@ -296,7 +296,7 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "strict bounded bytecode with JVM controls",
-      "expectedRelation": "unmeasured",
+      "expectedRelation": "predicted preservation",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
@@ -309,9 +309,63 @@
           "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json"
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/result.json",
       "formal": {
+        "parent": {
+          "status": "established",
+          "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/result.json",
+          "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+          "engine": "native",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "upstreamCommit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+          "upstreamJars": [
+            "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+          ],
+          "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "jdk": "17.0.10+7",
+          "control": "q3",
+          "observations": 9,
+          "jvmClassOrigins": {
+            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+          }
+        },
+        "fix": {
+          "status": "established",
+          "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json",
+          "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+          "engine": "native",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "upstreamCommit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+          "upstreamJars": [
+            "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          ],
+          "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "jdk": "17.0.10+7",
+          "control": "q3",
+          "observations": 9,
+          "jvmClassOrigins": {
+            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "com.google.common.base.Throwables": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          }
+        }
+      },
+      "pairedFormal": true,
+      "firstOperation": null,
+      "priorFormal": {
         "parent": {
           "status": "unresolved",
           "bounds": {
@@ -337,9 +391,7 @@
           "jdk": "17.0.10+7",
           "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
         }
-      },
-      "pairedFormal": false,
-      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+      }
     },
     {
       "id": "q5",
@@ -463,17 +515,116 @@
   ],
   "setup": null,
   "questions": [],
-  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+  "limitation": "The identity property covers acyclic chains of depth zero through eight on the clean, pinned Temurin 17.0.10+7 JRE. Other JDKs, modified bootstrap search, cyclic graphs and general lazy-stack behavior remain open.",
   "metrics": {
     "priorAttempts": 7,
     "priorFailed": 4,
-    "proofAdmissions": 0,
+    "proofAdmissions": 1,
     "newSetupTasks": 0,
     "formalProductSides": {
+      "parent": 1,
       "fix": 1
     },
-    "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "pairedProductProofs": 1,
+    "maintainerQuestions": 0,
+    "proofAttempts": 1
+  },
+  "bytecodeInspection": {
+    "id": "cold-terminal-identity",
+    "method": "strict bounded bytecode from cold startup",
+    "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+    "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+    "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+    "falsifier": "A different object returned at any admitted chain length.",
+    "sides": [
+      "parent",
+      "fix"
+    ],
+    "control": {
+      "id": "q3",
+      "statement": "Apply the original oracle to terminal reference, independent chain identity and the unchanged single-exception history at all nine depths on each pin. Independently observe the missing bootstrap class and a present bootstrap class on the same JVM."
+    },
+    "parentQuestions": [
+      "bounded-chains"
+    ],
+    "limitation": "The identity property covers acyclic chains of depth zero through eight on the clean, pinned Temurin 17.0.10+7 JRE. Other JDKs, modified bootstrap search, cyclic graphs and general lazy-stack behavior remain open.",
+    "status": "established",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "a1931c874fad922a7ad6b6b8627c5d90ad4909b738f61eb981834cb7d71b1fc5",
+        "sourceCommit": "55b1fde66c95e08e6d3e2bde9400d075cbc4a3e5",
+        "wallSeconds": 6.2,
+        "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/result.json"
+      }
+    ],
+    "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/result.json",
+    "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+    "sha256": "595941e13115c2823de383d354c42a4c53a5f2da5c805811fa4ecbfddd34c0d8",
+    "pairedFormal": true,
+    "targetResults": {
+      "parent": {
+        "status": "established",
+        "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/result.json",
+        "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+        "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+        "engine": "native",
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "assume": "links >= 0 && links <= 8",
+        "assert": "result",
+        "upstreamCommit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "upstreamJars": [
+          "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        ],
+        "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+        "jdk": "17.0.10+7",
+        "control": "q3",
+        "observations": 9,
+        "jvmClassOrigins": {
+          "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        }
+      },
+      "fix": {
+        "status": "established",
+        "receipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json",
+        "job": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+        "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+        "engine": "native",
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "assume": "links >= 0 && links <= 8",
+        "assert": "result",
+        "upstreamCommit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "upstreamJars": [
+          "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+        ],
+        "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+        "jdk": "17.0.10+7",
+        "control": "q3",
+        "observations": 9,
+        "jvmClassOrigins": {
+          "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "com.google.common.base.Throwables": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+        }
+      }
+    },
+    "priorReceipts": {
+      "parent": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+      "fix": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
+    },
+    "controlsReceipt": "inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/controls.json",
+    "lookupReceipt": "../routing-1/callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json",
+    "imageIndexSha256": "7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f",
+    "firstOperation": {}
   },
   "planSha256": "f2fb42539e13cfce9722bf9e03e4ee644965b590467d7084fb92afb6da8164b8"
 }

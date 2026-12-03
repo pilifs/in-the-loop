@@ -450,7 +450,7 @@
   ],
   "setup": null,
   "questions": [],
-  "limitation": "Only the registered inputs and evidence classes were reviewed.",
+  "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
   "metrics": {
     "priorAttempts": 3,
     "priorFailed": 1,
@@ -459,6 +459,42 @@
     "formalProductSides": {},
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
+  },
+  "bytecodeInspection": {
+    "id": "published-registry-test",
+    "method": "packaged test oracle",
+    "statement": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method.",
+    "domain": "A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+    "basis": "The pinned module binds the Maven test-jar goal. Only the landed test source declares the new 3MF test. Both pins declare the comment test.",
+    "falsifier": "The changed method has the same presence at both pins, is unannotated at the fix, a class comes from another archive, or the independent comment test differs.",
+    "sides": [
+      "parent",
+      "fix"
+    ],
+    "control": {
+      "entry": "testReadComment",
+      "statement": "The independent existing testReadComment method is present with its Jupiter Test annotation in the same attached artifact on both pins."
+    },
+    "parentQuestions": [
+      "registry"
+    ],
+    "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
+    "status": "established",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "447a0ec9f2c24fee638130610d532442cb97902a99bdb2b25f130d38129f04d8",
+        "sourceCommit": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795",
+        "wallSeconds": 58.5,
+        "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
+      }
+    ],
+    "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json",
+    "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+    "sha256": "88a15d667e06588dc0adc0632e7f4ab78432c8e50338a4a0c4d3356cb6a66422"
   },
   "planSha256": "63796dd39c1becf7187e8096d08c75543b80c2013935bd6ef4848e28d976e517",
   "firstPublicationStop": {

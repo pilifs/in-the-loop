@@ -464,6 +464,9 @@ def cmd_loop(run: Run) -> int:
     for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT"):
         if key in os.environ:  # the caller's own word on these stands
             env[key] = os.environ[key]
+    env.pop("ITL_SETUP_ROUTING_INDEX",None)
+    if routing_index := (data.get("setup") or {}).get("routingIndex"):
+        env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
     env.update(LOOP_CONDUCTOR=str(run.dir), FEATURE_LOOP_RECORD_AS=run.loop, FEATURE_LOOP_FIRST=str(run.first),
                FEATURE_LOOP_CONTINUE=str(run.message), FEATURE_LOOP_SESSION=data["session"],
                FEATURE_LOOP_MODEL=data["model"], FEATURE_LOOP_EFFORT=data["effort"],
@@ -1044,7 +1047,13 @@ def cmd_setup(run: Run, a: argparse.Namespace) -> int:
     a.prompt, cont = setup_texts(template, brief, record)
     setattr(a, "continue", cont)
     a.client, a.model, a.effort = a.client or SETUP_CLIENT, a.model or SETUP_MODEL, a.effort or SETUP_EFFORT
-    return cmd_start(run, a, extra={"setup": {"brief": brief, "record": record},
+    setup = {"brief":brief,"record":record}
+    index = (run.root/brief).with_suffix(".routing.json")
+    if index.is_file() and index.resolve().is_relative_to(run.root.resolve()):
+        import hashlib
+        setup["routingIndex"] = {"path":str(index.resolve().relative_to(run.root.resolve())),
+                                 "sha256":hashlib.sha256(index.read_bytes()).hexdigest()}
+    return cmd_start(run, a, extra={"setup": setup,
                                     "afterSetup": f"land the run if it has a workspace, then `single_run.py notes {run.name}` "
                                                   f"(--to FILE for each other copy of the brief), commit, and start the domain run"})
 

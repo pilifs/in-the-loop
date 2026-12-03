@@ -40,6 +40,15 @@ Whoever rewords the rules keeps all four, in both texts:
 
 You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructions and the format of what you write are {handoff}: read it in full now, and follow it. Your instructions are that file, this text and the repository's CLAUDE.md. Notes other sessions left in a client's memory are background, not instructions.
 
+Classify the complete pinned difference before choosing claims. For a URL list, give
+`python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING` the ordered JSON records
+with url, before and after. Save ROUTING beside {output}, replacing its .md suffix with .routing.json. Link it from
+each case. A single project can already have a frozen routing.json in its comparison directory.
+Carry the subject, consumer, route, smallest prerequisite and decision digest into the handoff.
+A source-scoped disposition may finish with zero behavioral claims. Apply the behavioral
+case rules below to executable questions. Record audit requests, unknown inputs and any
+proposed correction with its basis and predecessor.
+
 When the Proof Workflow list names a comparison record, read it. Include both full revision IDs,
 the immutable comparison link and the exact setup request path in {output}. The setup and domain
 agents will read that same request. Keep the submitted head and target tip distinct.
@@ -59,7 +68,7 @@ Keep a short record in {record}. For each pull request of {input}, record one of
 Your work is research and writing only:
 - Read pull requests, issues, commits, diffs, source, tests and documentation. Use immutable links, and make plain requests, one at a time.
 - A small check at authoring time is allowed when the handoff calls for one. That means reading a file at a pinned revision, or a probe capped as CLAUDE.md says. Record it in {record}.
-- Fetching dependencies, building the projects, and submitting verification jobs are for the setup agent and the domain agent who come after you. Don't change code, examples or verification files.
+- Fetching dependencies, building the projects, and submitting verification jobs are for the setup agent and the domain agent who come after you. For a new routed executable project, freeze its comparison-local plan.json with the subject IDs, role prerequisites, independent controls and falsifiers. Product code and verification execution belong to later stages.
 - Keep large raw output, such as a whole diff or a byte dump, in files under `~/.cache/in-the-loop/`, not in your replies.
 
 Work through the pull requests in input order, and write each case section into {output} as you finish it. Commit {output} and {record} at least once a cycle, and after every few pull requests: `python3 llm-dlc/tools/sync.py commit --only {output} {record} -m ... -m ...`. Before you end the cycle, run the handoff's final check over everything written so far, and check each case section against the four rules above.
@@ -71,6 +80,8 @@ At the end of your reply, say plainly where the brief stands:
 ## Continue message
 
 Continue writing the brief {output} from the pull requests in {input}, as {handoff} says. Read {record} first: it says which are written and what is open. Take the next pull requests in input order, write their case sections, commit {output} and {record}, and run the handoff's final check and the four rules below over what is written. When every pull request is accounted for and both hold, say plainly that the brief is complete, with the count of pull requests and the counts of the four rules, which also go into {record}: the `Variation` rows and how many of them are reversals, the orders left open, the observations that need more than a public call, and the `Remaining defect` rows. Otherwise say how many are written and which comes next.
+
+Reopen the frozen classification beside {output} (its .routing.json sibling) for each input position. Carry source dispositions, optional audits and unresolved prerequisites into the brief before choosing further setup work.
 
 The four rules for each case section, as your first text gave them:
 - **A second observation that changes one input.** A claim row of its own with the role `Variation`, beside the handoff's control and challenge. It repeats the case's main observation with exactly one input changed, names that input, and says what each revision should do. Where the behaviour depends on order, it is the reversal.

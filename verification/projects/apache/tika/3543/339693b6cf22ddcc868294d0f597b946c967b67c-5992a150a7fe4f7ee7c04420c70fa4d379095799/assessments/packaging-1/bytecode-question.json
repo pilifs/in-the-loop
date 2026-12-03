@@ -1,0 +1,68 @@
+{
+  "schema": "project-bytecode-question/v1",
+  "url": "https://github.com/apache/tika/pull/3543",
+  "assessment": "packaging-1",
+  "routingSha256": "f3992e770a4360ce42cac46eb795dd89b67bf55cdf7d392974f9f754ccb81174",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "id": "published-registry-test",
+  "batch": "pr-intake-routing-tika-test-archive",
+  "row": "registry-test-consumer",
+  "method": "packaged test oracle",
+  "sides": [
+    "parent",
+    "fix"
+  ],
+  "parentQuestions": [
+    "registry"
+  ],
+  "setupTask": "landed-tests",
+  "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+  "originalLock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+  "artifacts": {
+    "fix": {
+      "path": "fix/tika-core-4.3.0-SNAPSHOT.jar",
+      "sha256": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad"
+    },
+    "parent": {
+      "path": "parent/tika-core-4.3.0-SNAPSHOT.jar",
+      "sha256": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004"
+    }
+  },
+  "sourceBlobs": {
+    "parent": {
+      "tika-core/pom.xml": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+      "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java": "cecd419e7d75c1adb7039e867985ec0d30e2a829"
+    },
+    "fix": {
+      "tika-core/pom.xml": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+      "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java": "6dd4d5d624f9cfbc8051898039363a693225fc3c"
+    }
+  },
+  "testClass": "org.apache.tika.mime.MimeTypesReaderTest",
+  "entry": "test3MFNameAndSupertype",
+  "control": {
+    "entry": "testReadComment",
+    "statement": "The independent existing testReadComment method is present with its Jupiter Test annotation in the same attached artifact on both pins."
+  },
+  "statement": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method.",
+  "domain": "A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+  "basis": "The pinned module binds the Maven test-jar goal. Only the landed test source declares the new 3MF test. Both pins declare the comment test.",
+  "falsifier": "The changed method has the same presence at both pins, is unannotated at the fix, a class comes from another archive, or the independent comment test differs.",
+  "expected": {
+    "parent": {
+      "test3MFNameAndSupertype": "absent",
+      "testReadComment": "junit-test"
+    },
+    "fix": {
+      "test3MFNameAndSupertype": "junit-test",
+      "testReadComment": "junit-test"
+    }
+  },
+  "consumerSha256": "cab61ea3cae42ef9c343969477d54a48c5373791f38840ee58ad0bc23363b743",
+  "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
+  "subjectId": "subject-1618813c7f8b"
+}

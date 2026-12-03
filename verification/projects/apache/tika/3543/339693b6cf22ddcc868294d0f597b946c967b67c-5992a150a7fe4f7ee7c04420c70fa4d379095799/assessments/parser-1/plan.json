@@ -1,0 +1,199 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/tika/pull/3543",
+  "assessment": "parser-1",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "routingSha256": "f3992e770a4360ce42cac46eb795dd89b67bf55cdf7d392974f9f754ccb81174",
+  "summary": "Tika’s 3MF container metadata after a direct ZipParser call",
+  "claims": [
+    {
+      "id": "detected",
+      "role": "Intent",
+      "subjectId": "subject-e1ddb6a3633c",
+      "method": "original JVM",
+      "relation": "intended-change",
+      "statement": "The detector-to-parser history preserves the former 3MF name on the parent and model/3mf on the landed revision. Both return the three embedded member names from the archive with no container exception.",
+      "domain": "Pass the media type returned by the original OPC detector to a fresh direct ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "basis": "The project regression expects the 3MF container label on each revision and an embedded 3D/3dmodel.model entry.",
+      "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "legacy",
+      "role": "Variation",
+      "subjectId": "subject-e1ddb6a3633c",
+      "method": "original JVM",
+      "relation": "intended-change",
+      "statement": "The parent preserves the former 3MF label and the landed parser writes application/zip. Both return the three embedded member names from the archive with no container exception.",
+      "domain": "Supply the former 3MF name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "basis": "The parent lists the former name among ZIP specializations. The landed parser removes it.",
+      "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "canonical",
+      "role": "Variation",
+      "subjectId": "subject-e1ddb6a3633c",
+      "method": "original JVM",
+      "relation": "intended-change",
+      "statement": "The parent writes application/zip and the landed parser preserves model/3mf. Both return the three embedded member names from the archive with no container exception.",
+      "domain": "Supply the registered model/3mf name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "basis": "The landed parser adds model/3mf to its ZIP specializations. The parent omits it.",
+      "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "untyped",
+      "role": "Control",
+      "subjectId": "subject-e1ddb6a3633c",
+      "method": "original JVM",
+      "relation": "supporting-control",
+      "statement": "Both parsers assign application/zip with no incoming label. Both return the three embedded member names from the archive with no container exception.",
+      "domain": "Leave the input content type unset before parsing the same original fixture. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+      "basis": "Both parsers assign application/zip to this ordinary container when no incoming specialization is present. The Java ZIP directory independently identifies its three file members.",
+      "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+      "control": "untyped",
+      "expected": {
+        "parent": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        },
+        "fix": {
+          "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "advertised-base-types",
+      "role": "Formal obligation",
+      "subjectId": "subject-e1ddb6a3633c",
+      "method": "strict bounded bytecode",
+      "relation": "intended-preservation",
+      "statement": "The parser advertises ZIP and Java archives for the two registered selectors on both revisions.",
+      "domain": "Original ZipParser.getSupportedTypes, selector 0 for ZIP or 1 for Java archives, strict native checker on Temurin 17.0.10+7, unwind 32 and maximum array length 96.",
+      "basis": "Both pinned parsers publish the same ZIP and JAR base media types. The untyped parser independently exercises the ZIP container on the original fixture.",
+      "falsifier": "A missing type for either selector on a qualified revision, or an independent JVM readback of false.",
+      "control": "untyped",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ]
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public",
+    "setupTask": "landed-tests",
+    "attestFreshBuild": true,
+    "runtimeSha256": "1670f8bbcf41fec90826196d7e7bd3b713b5e8366e7ef0ae78e260c3be74a091",
+    "formalAttempt": {
+      "claim": "advertised-base-types",
+      "entry": "PublicCaller#advertisesBaseType(int)",
+      "assume": "selector >= 0 && selector <= 1",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "assert": "result"
+    }
+  },
+  "fixture": {
+    "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/test3mf.3mf",
+    "pinBlob": "f7d0cf5a73da566202a50fb7cbf651aa63530ade",
+    "sha256": "f8b6827888cbf318c04355a65788148697ca23918a5cb53fb5ddfb7fde3ad030"
+  },
+  "additionalDependency": {
+    "taskReceipt": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+    "path": "m2/org/apache/commons/commons-secure-xml/1.1.0/commons-secure-xml-1.1.0.jar",
+    "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513",
+    "reason": "MimeTypesReader links SecureSAXParserFactory. The original parser-module classpath omitted the tika-core dependency declared at both revisions."
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "vendor": "Eclipse Adoptium",
+      "version": "17.0.21+9",
+      "artifacts": {
+        "fix": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad",
+          "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "f14bef9c646018b7fcfefee0eb25f72c0aea44549fc832866828596e8f9a8564",
+          "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "1571aded99084b5bf54978b4fb8d19a374e9391c1426d8194f15f6c5a3f66541"
+        },
+        "parent": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004",
+          "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "bb8da743b846ee682966840145b0507dbaed8b3c3b0eafab6852ffb15ba0600d",
+          "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "ae8fcc263eadbcea067a27e42c045fd40ce15545b233fbde1be6aed86f6fd537"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "vendor": "Eclipse Adoptium",
+      "version": "17.0.10+7",
+      "artifacts": {
+        "fix": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad",
+          "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "f14bef9c646018b7fcfefee0eb25f72c0aea44549fc832866828596e8f9a8564",
+          "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "1571aded99084b5bf54978b4fb8d19a374e9391c1426d8194f15f6c5a3f66541"
+        },
+        "parent": {
+          "tika-core-4.3.0-SNAPSHOT.jar": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004",
+          "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "bb8da743b846ee682966840145b0507dbaed8b3c3b0eafab6852ffb15ba0600d",
+          "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "ae8fcc263eadbcea067a27e42c045fd40ce15545b233fbde1be6aed86f6fd537"
+        }
+      }
+    }
+  },
+  "limitations": [
+    "The original parser is called directly with a recording embedded-document extractor. Automatic parser selection, recursive child contents and other archives remain open."
+  ],
+  "admissionControl": "The exact checker JDK is a deliberate admission control for this study. Tika’s prepared 17.0.21+9 JVM qualifies the four finite histories. Tika specifies Java 17 and does not require either patch version."
+}

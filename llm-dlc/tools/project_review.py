@@ -8,13 +8,14 @@ import os
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, target_side, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, target_side, verify_public_runtime, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import public_comparison, workflow
 import build
 import result_format
+import project_routing
 
 
 def relative(path, directory):
@@ -74,6 +75,8 @@ def verify_target(directory, row, plan, handoff, job):
               "receipt": relative(receipt, directory), "bytecode": originals, "checkedEntry": verifier["checkedEntry"],
               "bounds": verifier["bounds"], "assume": claim.get("assume"), "assert": claim.get("assert"),
               "jdk": verifier.get("jdk"), "engine": verifier["engine"]}
+    if plan.get("routingSha256"):
+        result["jdk"] = jdk["release"].get("JAVA_RUNTIME_VERSION")
     if adapter := claim.get("adapter"):
         correspondence = load(execution / "correspondence.json")
         if not any(c["revision"] == alias and c["entry"] == adapter["entry"] and c["cases"] == adapter["cases"]
@@ -103,8 +106,12 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
 
 
-def current_public_caller(root, asset, observations, revision):
+def current_public_caller(root, asset, observations, revision, selected=None):
     registered = {**observations["inputs"], "comparison.json": observations["comparisonSha256"]}
+    if selected is not None:
+        if digest(selected.read_bytes()) != observations["comparisonSha256"]:
+            raise Problem("the selected caller histories differ from their registered bytes")
+        registered.pop("comparison.json")
     current = True
     for name, sha in registered.items():
         path = within(asset, name)
@@ -115,6 +122,17 @@ def current_public_caller(root, asset, observations, revision):
             raise Problem("finite JVM evidence does not match the caller in its job source")
         current = False
     return current
+
+
+def admitted_public_questions(original, gate, selected, observations):
+    raw = selected.read_bytes()
+    questions = [q for q in original["questions"] if q["id"] in gate["eligible"]]
+    if digest(raw) != observations["comparisonSha256"] or json.loads(raw) != {**original, "questions": questions}:
+        raise Problem("the subset measured is not the exact admitted set of original questions")
+    ids = {q["id"] for q in questions}
+    if any(row["id"] not in ids for d in observations["deployments"].values() for row in d["observations"]):
+        raise Problem("the JVM measured a history outside the admitted public comparison")
+    return {**original, "questions": questions}
 
 
 def paired_claims(root, path, directory, plan, raw, observations, registration=None):
@@ -172,6 +190,26 @@ def paired_claims(root, path, directory, plan, raw, observations, registration=N
     return results
 
 
+def linkage_stops(out, registration, observations):
+    """A shared unexpected linkage failure on the independent control leaves that deployment unmeasured."""
+    err = {"java.lang.NoClassDefFoundError","java.lang.UnsupportedClassVersionError","java.lang.NoSuchMethodError",
+           "java.lang.IncompatibleClassChangeError","java.lang.UnsatisfiedLinkError"}
+    claims = {c["id"]:c for c in registration.get("claims",[])}
+    stops = {}
+    for side in ("parent","fix"):
+        rows = [r for deploy in observations.get("deployments",{}).values() for r in deploy["observations"] if r["side"]==side]
+        if not rows or not any(claims.get(r["id"],{}).get("role","").lower()=="control" for r in rows):
+            continue
+        failures = {r["outcome"].get("throws") for r in rows}
+        if len(failures) != 1 or not failures <= err:
+            continue
+        failure = next(iter(failures))
+        if all(claims.get(r["id"],{}).get("expected",{}).get(side,{}).get("throws") != failure for r in rows):
+            stops[side] = {"operation":"link the original public caller and its unchanged control","exception":failure,
+                           "evidence":f"runs/{out.name}/observations.json"}
+    return stops
+
+
 def earlier_stops(root, directory, path, raw, revision):
     """Recover a superseded attempt's diagnostics from its own registration and physical observations."""
     if not path.is_file() or not raw.get("observations"):
@@ -187,9 +225,16 @@ def earlier_stops(root, directory, path, raw, revision):
     observations = load(within(path.parent.parent, raw["observations"]))
     if digest((path.parent.parent / "runtime.json").read_bytes()) != observations["runtimeSha256"]:
         raise Problem("the earlier JVM observations identify another runtime")
-    if comparison is None or digest(comparison) != observations["comparisonSha256"]:
+    if comparison is None:
         raise Problem("the earlier public registration does not match its job source")
-    conclusions = paired_claims(root, path, directory, plan, raw, observations, json.loads(comparison))
+    gate = raw.get("roleAdmission") or {}
+    if gate.get("blocked"):
+        registration = admitted_public_questions(json.loads(comparison), gate, path.parent.parent / "selected-comparison.json", observations)
+    elif digest(comparison) == observations["comparisonSha256"]:
+        registration = json.loads(comparison)
+    else:
+        raise Problem("the earlier public registration does not match its job source")
+    conclusions = paired_claims(root, path, directory, plan, raw, observations, registration)
     return {key: result for key, result in conclusions.items() if result["status"] == "open"}
 
 
@@ -197,6 +242,22 @@ def collect(root, pair, view):
     directory = root / folder(pair)
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
+    routing = project_routing.checked(directory, pair)
+    if plan.get("reuse"):
+        import project_assessment
+        if not routing or not pair.get("assessment"):
+            raise Problem("prior evidence requires a separately registered reassessment")
+        reviewed = project_assessment.collect(root, pair, plan, routing, view)
+        from project_observations import attach, attach_inspection
+        attach(root, pair, reviewed, view)
+        attach_inspection(root, pair, reviewed, view)
+        from project_protocol import attach as attach_protocol
+        attach_protocol(root, pair, reviewed, view)
+        return reviewed
+    if routing and routing["decision"] == "scope":
+        if handoff != project_routing.source_handoff(directory, pair):
+            raise Problem("the source handoff must match this assessment and its pinned trees")
+        return project_routing.source_report(pair, plan, routing, handoff)
     current = {j["id"]: j for j in view["jobs"]}
     selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
     batch = within(root / "verification/batches", selection["name"] + ".json")
@@ -221,11 +282,13 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
-        if "verificationBatch" in plan and receipt["job"]["spec"].get("case") != pair["entry"]:
+        if ("verificationBatch" in plan or pair.get("assessment") or routing) and receipt["job"]["spec"].get("case") != pair["entry"]:
             raise Problem("the selected batch row belongs to another project comparison")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
                        specification=relative(root / receipt["job"]["path"], directory))
+        if routing:
+            attempt["wallSeconds"] = (receipt.get("usage") or {}).get("wallSeconds")
         prefix = (folder(pair) / "runs" / job).as_posix() + "/"
         for name in evidence.outputs:
             if name.startswith(prefix):
@@ -252,6 +315,14 @@ def collect(root, pair, view):
             attempt["changePlan"] = relative(change_path, directory)
         if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
             raise Problem("the collected job output belongs to a different project comparison")
+        ops = {}
+        if routing and raw.get("observations") and (out/"observations.json").is_file():
+            registered = job_setup.shown(receipt["sourceCommit"],str(folder(pair)/"plan.json"))
+            if registered and digest(registered) == raw["planSha256"]:
+                ops = linkage_stops(out,json.loads(registered),load(out/"observations.json"))
+                if ops:
+                    attempt["operationalStops"] = ops
+                    attempt["blocker"] = next(iter(ops.values()))["exception"]+" during the original caller and its control"
         if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
                 or raw["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
             if not attempt.get("blocker"):
@@ -268,13 +339,24 @@ def collect(root, pair, view):
         if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
             attempt.setdefault("blocker", next(iter(receipt.get("attention", [])), "the job did not fulfill its outputs"))
             continue
+        blocked = {}
+        selected = None
+        if routing:
+            from project_environment import execution_admission
+            gate = execution_admission(root, pair, plan, handoff, raw)
+            blocked = gate["blocked"]
         observations = load(out / "observations.json") if raw.get("observations") else {}
         if observations:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
+            registration = None
             if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
                 raise Problem("finite JVM observations do not bind the executed runtime")
-            if not current_public_caller(root, asset, observations, receipt["sourceCommit"]):
+            if blocked:
+                selected = out / "selected-comparison.json"
+                original = load(asset / "comparison.json")
+                registration = admitted_public_questions(original, gate, selected, observations)
+            if not current_public_caller(root, asset, observations, receipt["sourceCommit"], selected):
                 attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
                 attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
                 if first_useful is None:
@@ -283,6 +365,7 @@ def collect(root, pair, view):
             task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
+            verify_public_runtime(pinned_runtime(root, plan), runtime, changes)
             for name, deploy in runtime["deployments"].items():
                 for side, names in deploy["classpath"].items():
                     order = [{"file": n, "sha256": runtime["sha256"][n]} for n in names]
@@ -306,7 +389,7 @@ def collect(root, pair, view):
                     f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}" for c in changes
                 ]
             if change_path.is_file():
-                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations)
+                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations, registration)
                 attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
                 for ident, answer in next_pairs.items():
                     previous = paired.get(ident)
@@ -318,7 +401,13 @@ def collect(root, pair, view):
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
-            if row["kind"] == "target":
+            if row["claim"] in blocked:
+                answer = {**row, "conclusion": "withheld at admission", "admissionReceipt": attempt["evidence"]}
+            elif row["kind"] == "finite" and row["side"] in ops:
+                stop = ops[row["side"]]
+                answer = {"claim":row["claim"],"side":row["side"],"kind":"open","conclusion":"operational failure",
+                          "blocker":stop["exception"],"receipt":stop["evidence"]}
+            elif row["kind"] == "target":
                 answer = verify_target(directory, row, plan, handoff, job)
             elif row["kind"] == "caller-target":
                 from project_caller_qualification import qualify
@@ -390,8 +479,31 @@ def collect(root, pair, view):
 
 
 def render(review):
+    if review.get("reuse"):
+        import project_assessment
+        return project_assessment.render(review)
+    if review.get("sourceEvidence"):
+        rendered = project_routing.render_source(review)
+        if stop := review.get("firstPublicationStop"):
+            rendered += f"\nAn earlier delivery stopped here. {stop['reason']} [First stop]({stop['receipt']})\n"
+        return rendered
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
+    if review.get("previousAssessment"):
+        lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
+    if review.get("qualifiedQuestions"):
+        lines += [f"**Primary intent — {review['primaryOutcome']}.** {review['limitation']}", "",
+                  "| Subject | Registered method |", "|---|---|"]
+        lines += [f"| {r['subject']} | {r['method']} |" for r in review["routing"]["rows"]]
+        lines += ["", "[Pinned source and consumers](routing.json)", ""]
+        blocked = review.get("environmentAdmission", {}).get("blocked", {})
+        if blocked:
+            lines += ["**Withheld at admission**", ""]
+            for claim in review["claims"]:
+                if claim["id"] in blocked:
+                    path = next((s["admissionReceipt"] for s in claim["sides"].values() if s.get("admissionReceipt")), "handoff.json")
+                    lines.append(f"- `{claim['id']}` · {blocked[claim['id']]}. [Admission decision]({path})")
+            lines.append("")
     if review.get("questions"):
         lines += ["## Maintainer input", ""]
         for question in review["questions"]:
@@ -454,6 +566,8 @@ def render(review):
                     message += f" The strict checker remains open at `{row['checkerBlocker']}`."
             if row.get("receipt"):
                 message += f" [Evidence]({row['receipt']})"
+            if row.get("admissionReceipt"):
+                message += f" [Admission decision]({row['admissionReceipt']})"
             if row.get("correspondence"):
                 message += f" [Adapter correspondence]({row['correspondence']})"
             lines.append(message)
@@ -526,10 +640,94 @@ def render(review):
     return "\n".join(lines) + "\n"
 
 
+def publication_lock(root, pair):
+    from assembly_records import collector_lock
+    return collector_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
+
+
+def published_scope(directory, pair):
+    """A finished source review can be delivered again using its local registration and handoff."""
+    if not all((directory / name).is_file() for name in ("review.json", "review.md", "admission.json", "handoff.json", "plan.json")):
+        return False
+    review = load(directory / "review.json")
+    admission = load(directory / "admission.json")
+    handoff = load(directory / "handoff.json")
+    plan = registered_plan(directory, pair)
+    return (review.get("state") == "reported" and review.get("assessment") == pair.get("assessment")
+            and review.get("revisions") == plan["revisions"] and review.get("url") == pair["url"]
+            and review.get("sourceEvidence") == handoff and plan["route"]["kind"] == "pinned-source"
+            and admission["routingSha256"] == handoff["routingSha256"] == pair["routingSha256"]
+            and admission["planSha256"] == project_routing.digest(plan)
+            and review.get("planSha256") == digest((directory / "plan.json").read_bytes())
+            and admission["handoffSha256"] == project_routing.digest(handoff))
+
+
+def record_publication_stop(root, pair, reason):
+    """Publish a first blocker, or keep an already published review if another delivery failed."""
+    directory = root / folder(pair)
+    with publication_lock(root, pair):
+        path = directory / "review.json"
+        prior = load(path) if path.is_file() else {}
+        if prior.get("state") == "reported":
+            if (prior.get("url") != pair["url"] or prior.get("assessment") != pair.get("assessment")
+                    or prior.get("revisions") != {"parent": pair.get("before"), "fix": pair.get("after")}
+                    or prior.get("planSha256") != digest((directory / "plan.json").read_bytes())):
+                raise Problem("the published review belongs to another assessment")
+            return False
+        why = public_reason(reason)
+        prior_stop = prior.get("firstBlocker") or why
+        record = {"schema": "project-pr-review/v1", "state": "blocked", "url": pair["url"],
+                  "assessment": pair.get("assessment"), "firstBlocker": prior_stop, "currentBlocker": why,
+                  "routingSha256": pair.get("routingSha256"), "reuseFrom": pair.get("reuseFrom")}
+        if "before" in pair:
+            record["revisions"] = {"parent": pair["before"], "fix": pair["after"]}
+        elif pair.get("requestedRevisions"):
+            record["requestedRevisions"] = pair["requestedRevisions"]
+        write(path, record)
+        first = directory / "first-publication-stop.json"
+        if not first.is_file():
+            import immutable
+            immutable.publish(first, immutable.encoded(record))
+        details = f"\n\nThe first delivery stopped here. {prior_stop}" if why != prior_stop else ""
+        atomic_text(directory / "review.md", f"# Proof Workflow review\n\n{pair['url']}\n\n{why}{details}\n")
+        return True
+
+
 def publish(root, pair, view):
+    if not pair.get("routingSha256"):
+        return publish_current(root, pair, view)
+    with publication_lock(root, pair):
+        return publish_current(root, pair, view)
+
+
+def publish_current(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if pair.get("routingSha256"):
+        review["planSha256"] = digest((directory / "plan.json").read_bytes())
+        review["assessment"] = pair.get("assessment")
+        first = directory / "first-publication-stop.json"
+        if not first.is_file() and pair.get("discoveryStop"):
+            first = within(root, pair["discoveryStop"])
+        if first.is_file():
+            stop = load(first)
+            if stop.get("url") != pair["url"] or stop.get("assessment") != pair.get("assessment"):
+                raise Problem("the first publication stop belongs to another assessment")
+            review["firstPublicationStop"] = {"receipt": relative(first, directory), "sha256": digest(first.read_bytes()),
+                                              "reason": stop["firstBlocker"]}
+        if pair.get("previousReport") and not review.get("reuse") and not review.get("sourceEvidence"):
+            review["previousAssessment"] = relative(within(root,pair["previousReport"]),directory)
+        prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
+        if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
+            def attempts(report):
+                return (report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+                        + report.get("protocolModel", {}).get("attempts", [])
+                        + [a for group in report.get("linkedCallers", []) for a in group["attempts"]])
+            current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
+            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
+                raise Problem("the collector view predates a published receipt for this assessment")
+
     if (directory / "handoff.json").is_file():
         original = load(directory / "handoff.json").get("originalSetup")
         if original:
@@ -575,6 +773,16 @@ def publish(root, pair, view):
     notes = within(directory, "evidence-notes.md")
     if notes.is_file():
         review["evidenceNotes"] = {"path": notes.name, "sha256": digest(notes.read_bytes())}
+    if pair.get("routingSha256") and not review.get("reuse") and not review.get("sourceEvidence"):
+        import project_assessment
+        routing = project_routing.checked(directory, pair)
+        review.update(project_assessment.live_summary(review, routing))
+        if (directory/"handoff.json").is_file() and plan.get("environments"):
+            import project_environment
+            review["environmentAdmission"] = project_environment.admission(root,pair,plan,load(directory/"handoff.json"))
+        review["limitation"] = next(iter(plan.get("limitations", [])),
+                                   next((q["firstOperation"] for q in review["qualifiedQuestions"] if q["firstOperation"]),
+                                        "The evidence covers the registered inputs and environments."))
     write(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review))
     return review

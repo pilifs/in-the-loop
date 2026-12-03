@@ -1,0 +1,62 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "entry": "Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK.",
+  "questions": [
+    {
+      "id": "bootstrap-lookup-outcome",
+      "role": "Narrower obligation",
+      "subjectId": "subject-ea87e2cf6048",
+      "parentQuestions": [
+        "q1",
+        "bounded-chains"
+      ],
+      "domain": "Stock Temurin 17.0.10+7, ordinary bootstrap image, fresh platform-parented Guava loader, two successive public calls on one exception chain. Repeat the values in a second fresh loader with JDK Flight Recorder active.",
+      "args": [
+        "public"
+      ],
+      "history": "Resolve the public methods without initializing Throwables, then call getRootCause followed by lazyStackTraceIsLazy. Record caught ClassNotFoundException events for the exact legacy binary name on the current thread whose Class.forName frame is directly called by Guava’s getJla.",
+      "prediction": "The parent records the missing sun.misc.SharedSecrets during getRootCause. Landed records it during the first lazyStackTraceIsLazy instead. Each returns the identical terminal object and then false, both with and without the recorder.",
+      "basis": "The pinned implementations call Class.forName with initializing disabled and a null loader. The runtime image and actual bootstrap lookup have an independent positive and negative control.",
+      "refutation": "The named exception is missing, comes from a different method or call, occurs twice, or the public values differ from either registered execution.",
+      "control": "bootstrap-image-control",
+      "expected": {
+        "parent": {
+          "return": "root=true|lazy=false|root=true@com.google.common.base.Throwables#getJla|lazy=false@"
+        },
+        "fix": {
+          "return": "root=true|lazy=false|root=true@|lazy=false@com.google.common.base.Throwables$JlaHolder#getJla"
+        }
+      },
+      "limitation": "The evidence identifies the reflective failure on one runtime. The strict bounded identity claim still requires the checker to justify the initialization semantics."
+    },
+    {
+      "id": "bootstrap-image-control",
+      "role": "Control",
+      "subjectId": "subject-ea87e2cf6048",
+      "parentQuestions": [],
+      "domain": "Fresh original JVM on each pin, using its boot module image and explicit null loader.",
+      "args": [
+        "jdk-control"
+      ],
+      "history": "Load java.lang.String and try the exact legacy binary name through the bootstrap loader. Independently search every system module for both class resources and capture the direct failed lookup with the same recorder.",
+      "prediction": "The bootstrap loader defines String, and only java.base contains that resource. No system module contains the legacy class. Direct lookup raises ClassNotFoundException and its recorded stack identifies the control.",
+      "basis": "The installed image and a direct JDK caller provide independent evidence of presence, absence, the selected loader and the recorder’s ability to see a caught exception.",
+      "refutation": "Either class originates elsewhere, image and live lookup disagree, or the caught exception cannot be attributed to the direct control.",
+      "control": "bootstrap-image-control",
+      "expected": {
+        "parent": {
+          "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+        },
+        "fix": {
+          "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+        }
+      },
+      "limitation": "This control establishes the lookup only for the image and startup settings registered here."
+    }
+  ]
+}

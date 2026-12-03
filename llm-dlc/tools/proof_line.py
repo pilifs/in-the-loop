@@ -113,10 +113,20 @@ def registered_questions(root, entry, brief):
     pair = json.loads((directory / "comparison.json").read_bytes())
     if pair.get("blocker"):
         return {"firstBlocker": pair["blocker"], "questions": []}
+    if pair.get("routingSha256"):
+        import project_routing
+        decision = project_routing.checked(directory, pair)
+        if decision["decision"] == "open":
+            return {"questions": [], "routingSha256": pair["routingSha256"], "firstBlocker": decision["firstBlocker"]}
+        if not (directory / "plan.json").is_file():
+            raise ValueError("freeze the routed project plan, prerequisites and controls before setup")
     if (directory / "plan.json").is_file():
         from project_evidence import registered_plan
         plan = registered_plan(directory, pair)
-        questions = [{k:r[k] for k in ("id","role","statement","domain","basis")} for r in plan["claims"]]
+        if plan.get("route", {}).get("kind") == "pinned-source":
+            return {"disposition": "pinned-source", "routingSha256": pair["routingSha256"], "questions": []}
+        questions = [{k:r[k] for k in ("id","role","statement","domain","basis","subjectId","method","control","falsifier")
+                      if k in r} for r in plan["claims"]]
         if plan.get("blocker"):
             return {"firstBlocker": plan["blocker"], "questions": questions}
     else:
@@ -157,12 +167,28 @@ def handoff(root, entry):
         bound = json.loads(raw)
         if bound["revisions"] != {"parent": pair["before"], "fix": pair["after"]} or bound["url"] != pair["url"]:
             return None, "the setup handoff belongs to a different comparison"
+        if pair.get("routingSha256"):
+            import project_routing
+            decision = project_routing.checked(directory, pair)
+            if decision["decision"] == "scope":
+                return None, "this source disposition completes at publication"
+            if decision["decision"] == "open":
+                return None, decision["firstBlocker"]
         if hashlib.sha256((root / bound["lock"]).read_bytes()).hexdigest() != bound["lockSha256"]:
             return None, "the input lock changed after setup"
         if not bound["tasks"] or any(t["jobStatus"] != "passed" or not t["receiptKey"] or not t["jobReceiptSha256"] for t in bound["tasks"]):
             return None, "the original deployment needs its exact passed task receipt"
+        if pair.get("routingSha256"):
+            from project_evidence import registered_plan
+            import project_environment
+            roles = project_environment.admission(root, pair, registered_plan(directory, pair), bound)
+            if not roles["eligible"]:
+                return None, next(iter(roles["blocked"].values()), "no eligible question in the registered domain")
+        else:
+            roles = {}
         # An approved parent-test failure is already reflected in the setup task's fulfillment.
-        return {"handoffSha256": hashlib.sha256(raw).hexdigest(), "receiptKeys": [t["receiptKey"] for t in bound["tasks"]]}, None
+        return {"handoffSha256": hashlib.sha256(raw).hexdigest(), "receiptKeys": [t["receiptKey"] for t in bound["tasks"]],
+                **({"environments": roles} if roles else {})}, None
     except (ValueError, OSError, KeyError, TypeError) as exc:
         stop = directory / "setup-stop.json"
         if stop.is_file():
@@ -188,6 +214,13 @@ def snapshot(root, rows, run_state, steps, settings, now):
         why = entry.get("supersededBy") and "superseded by " + entry["supersededBy"]
         if parked:
             why = "waiting for readiness " + parked["key"]
+        if stage == "setup" and edge == "start" and not why:
+            import project_routing
+            directory = root / entry["project"]
+            pair = json.loads((directory / "comparison.json").read_bytes())
+            decision = project_routing.checked(directory, pair)
+            if decision and decision["decision"] == "open":
+                why = decision["firstBlocker"]
         if stage == "domain" and edge == "start" and not why:
             _, why = handoff(root, entry)
             if not why:

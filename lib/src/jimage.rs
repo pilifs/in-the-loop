@@ -10,7 +10,7 @@
 //! compressed; the `zip` compressor (zlib) is supported, the string-sharing one is not, and uncompressed images,
 //! which `jlink` produces by default, need neither.
 
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -46,6 +46,7 @@ pub struct JImage {
     offsets_start: usize,
     /// Class name (`java/lang/Object`) to the index of its location in the offsets table.
     classes: Arc<HashMap<String, u32>>,
+    bootstrap_lookup: OnceCell<Option<String>>,
 }
 
 /// The indexes opened in this process, with the classes built from each: the one product of preparation the R3
@@ -61,6 +62,34 @@ static SHARED: Mutex<Vec<(Arc<Vec<u8>>, Arc<HashMap<String, u32>>)>> = Mutex::ne
 const SHARED_KEPT: usize = 4;
 
 impl JImage {
+    /// Bind a bootstrap miss to the complete module index and the implementation of the lookup.
+    /// These are Class.class, the JNI library and HotSpot from the exercised Temurin 17.0.10+7
+    /// Linux image. The Java wrapper delegates to forName0 on an ordinary launch without a
+    /// security manager. Presence in a module alone does not establish which loader defines it.
+    pub(crate) fn bootstrap_lookup_index(&self) -> Option<&str> {
+        self.bootstrap_lookup.get_or_init(|| {
+            let class = self.read_class("java/lang/Class").ok()??;
+            if crate::digest::sha256_hex(&class) != "ec0a16aaee9ddf614ee97018ddc9941666817fb6be7e627c4e04df2266419aa7"
+                || self.module_of("java/lang/Class").as_deref() != Some("java.base")
+                || self.module_of("java/lang/ClassNotFoundException").as_deref() != Some("java.base") {
+                return None;
+            }
+            let lib = self.modules.parent()?;
+            for (name, expected) in [
+                ("libjava.so", "6f467f06df31b7c5fedb3400187c4f767fe2e3a12d626f11523ce89120803bad"),
+                ("server/libjvm.so", "426debe4d1e614a6ff0dab237fcec5a5a1416889437fb867195d71ead2b81ff5"),
+            ] {
+                if crate::digest::sha256_reader(File::open(lib.join(name)).ok()?).ok()? != expected { return None; }
+            }
+            Some(crate::digest::sha256_hex(&self.index))
+        }).as_deref()
+    }
+
+    pub(crate) fn missing_bootstrap_class(&self, binary: &str) -> Option<&str> {
+        if !ordinary_binary_name(binary) || self.contains(&binary.replace('.', "/")) { return None; }
+        self.bootstrap_lookup_index()
+    }
+
     /// The zone database shipped alongside this particular modules image.
     pub(crate) fn tzdb_sha256(&self) -> Option<String> {
         let bytes = std::fs::read(self.modules.parent()?.join("tzdb.dat")).ok()?;
@@ -147,9 +176,9 @@ impl JImage {
             let entry = shared.remove(at);
             shared.insert(0, entry.clone());
             let (index, classes) = entry;
-            return Ok(JImage { file: RefCell::new(file), modules: path.to_owned(), index, little_endian, locations_start, strings_start, offsets_start, classes });
+            return Ok(JImage { file: RefCell::new(file), modules: path.to_owned(), index, little_endian, locations_start, strings_start, offsets_start, classes, bootstrap_lookup: OnceCell::new() });
         }
-        let mut image = JImage { file: RefCell::new(file), modules: path.to_owned(), index: Arc::new(index), little_endian, locations_start, strings_start, offsets_start, classes: Arc::default() };
+        let mut image = JImage { file: RefCell::new(file), modules: path.to_owned(), index: Arc::new(index), little_endian, locations_start, strings_start, offsets_start, classes: Arc::default(), bootstrap_lookup: OnceCell::new() };
         let mut classes = HashMap::with_capacity(table_length);
         for i in 0..table_length {
             let location = image.location(i as u32)?;
@@ -306,9 +335,28 @@ impl JImage {
     }
 }
 
+// A conservative subset of ordinary, fully qualified top-level binary names.
+fn ordinary_binary_name(name: &str) -> bool {
+    name.contains('.') && name.split('.').all(|part| {
+        let mut bytes = part.bytes();
+        bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+            && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bootstrap_misses_require_an_ordinary_qualified_name() {
+        for name in ["example.Missing", "sun.misc.SharedSecrets", "p._Type2"] {
+            assert!(ordinary_binary_name(name));
+        }
+        for name in ["", "int", "V", "[Ljava.lang.String;", "p/C", "p..T", "p.", ".T", "p.9T", "p.T$1", "p.T\0"] {
+            assert!(!ordinary_binary_name(name));
+        }
+    }
 
     #[test]
     fn reads_classes_from_the_local_jdk() {

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+  "title": "Observe guava-8921 on the original deployments after source routing",
+  "description": "Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "case": "pr-guava-8921-f690cc530249",
+  "batch": {
+    "id": "pr-guava-8921-f690cc530249-bootstrap-lookup",
+    "row": "guava-8921",
+    "work": "e9a0d86e3b435fc6d3308457d8860b95639dc6918f1171500e9297b17be98aef"
+  },
+  "submitted": {
+    "at": "2026-12-02T23:07:57+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay the registered caller and verify method origins",
+      "phase": "other",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup 024aa7c3a5a43b1a5392ebd761270b4569772dd4fe13ddb78a574a38c73d2539"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/runs"
+  ]
+}

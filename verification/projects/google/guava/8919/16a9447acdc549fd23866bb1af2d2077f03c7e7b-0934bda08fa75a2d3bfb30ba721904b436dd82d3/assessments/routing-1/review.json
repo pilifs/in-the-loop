@@ -107,6 +107,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -119,6 +124,8 @@
       "control": "q3",
       "subject": "published-test-tooling",
       "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
@@ -130,18 +137,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/925f8f1a427e945350e06d78b5d466225bb4b65d32c930c6a3a9a7e8f866c492.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "published test oracle",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937"
+      }
     },
     {
       "id": "q2",
@@ -154,6 +178,8 @@
       "control": "q3",
       "subject": "published-test-tooling",
       "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
@@ -165,18 +191,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/198439a5fae139cf41c96a382d37665a3a74ebf8b4b67494d9537a273a35db7a.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "published test oracle",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937"
+      }
     },
     {
       "id": "q3",
@@ -189,6 +232,8 @@
       "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
       "subject": "published-test-tooling",
       "evidenceClass": "published test oracle",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
@@ -200,18 +245,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/51b71a4f20539340367b47c3b47b75ecc1ccc168c67b4d540d5c3797db29843a.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "published test oracle",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937"
+      }
     },
     {
       "id": "q4",
@@ -224,6 +286,8 @@
       "control": "q3",
       "subject": "published-test-tooling",
       "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
@@ -235,18 +299,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/5b155638ac3868138956ce6d0c32c3981f4a526880e98f5da7f5359934eab1d5.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "published test oracle",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937"
+      }
     },
     {
       "id": "q5",
@@ -259,6 +340,8 @@
       "control": "The independently known deletion of B from C,B,A.",
       "subject": "published-test-tooling",
       "evidenceClass": "published test oracle",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "b|[C=c, A=a]"
@@ -270,18 +353,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "b|[C=c, A=a]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json",
+          "observed": {
+            "return": "b|[C=c, A=a]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/b1ec58c266a243993d76d5d17c6b957b64dd043723c85ff688c442bbffac8301.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "published test oracle",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "The independently known deletion of B from C,B,A.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937"
+      }
     },
     {
       "id": "general",
@@ -293,7 +393,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "published-test-tooling",
-      "evidenceClass": "published test oracle",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -313,7 +415,17 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-guava-8919-248c5937",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "9abb47a4a2d0bff9d34ad4b9133dda9f29e9957966e35eb9d7b7d48eef474c96",
+      "wallSeconds": 4.5,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8",
@@ -338,6 +450,12 @@
     "newSetupTasks": 0,
     "formalProductSides": {},
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 5
+  },
+  "planSha256": "eb746346b1ea67ac4a50089dc1c744dc3b04469c29c89e8a9d861f197c5d4bc1",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "19ad6489a3fc68ce5cba61859f7f7cfd6f2b6d9316063d41af227fcca98c861e"
   }
 }

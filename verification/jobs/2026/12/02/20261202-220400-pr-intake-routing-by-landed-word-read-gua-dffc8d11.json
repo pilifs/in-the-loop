@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+  "title": "Check the landed Guava word-reader guard on both endian implementations",
+  "description": "In each landed endian-specific word reader, a short tail takes the range-error branch and a full word takes the branch containing the native read site. Conditional on entering either compiled JRE fallback reader with a non-null byte array of length 0 through 16 and a starting position from zero through its length. Inspect control flow up to the range-error or native-read block.",
+  "purpose": "test",
+  "workload": "generic",
+  "case": "pr-guava-8922-2aa36d89b1c1",
+  "batch": {
+    "id": "pr-intake-routing-bytecode",
+    "row": "landed-word-read-guard",
+    "work": "dffc8d11cf6fa841c4354944a9cc9fa6ebdcd26e018fbd47b7b7368059142038"
+  },
+  "submitted": {
+    "at": "2026-12-02T22:04:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc"
+    }
+  ],
+  "requires": [
+    "javap"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "1m",
+    "timeout": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Inspect registered original bytecode and independent control",
+      "phase": "other",
+      "run": "python3 verification/experiments/pr-intake-routing/inspect_bytecode.py verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1/inspections"
+  ]
+}

@@ -32,6 +32,9 @@
 //!   neither the class path nor the JDK has. A name the JDK has stays the JDK's call (which of its modules a run
 //!   resolves is the launcher's to say), as does a name that is no constant, an array's, or `true`.
 //!   `NullPointerException` for a null name.
+//! - With an explicit null loader and initialization disabled, strict execution can establish a miss
+//!   for a concrete top-level binary name absent from every module of a qualified stock JDK. The
+//!   statement records the image index and clean bootstrap search. Exception diagnostics stay opaque.
 //! - `Class.forName(String)`, called by a class of the check's class path, with a name that is a constant: as the
 //!   form above with that class's loader, and with initialization (JLS §12.4, JVMS §5.5): the class literal of a
 //!   class of the class path, initialized first as any use initializes it (its superclasses before it; an
@@ -1168,6 +1171,20 @@ impl Engine<'_> {
                 Some(Ok(None))
             }
             ("java/lang/Integer", "valueOf", [Val::I(bits)]) => self.cached_integral(path, "java/lang/Integer", bits),
+            (CLASS, "forName", [Val::R(Some(named)), Val::I(initialize), Val::R(None)])
+                if self.gap_mode == GapMode::Strict && self.contracts.is_empty() && self.b.constant_value(initialize) == Some(0) => {
+                let text = String::from_utf16(&self.constant_units(path, *named)?).ok()?;
+                let image = self.cp.jdk()?.missing_bootstrap_class(&text)?;
+                if !self.cp.is_application(&path.frames.last()?.class.name)
+                    || [CLASS, STRING, "java/lang/Object", "java/lang/System", "java/lang/ClassLoader", "java/lang/Throwable",
+                        "java/lang/Exception", "java/lang/ReflectiveOperationException", "java/lang/ClassNotFoundException"]
+                        .iter().any(|name| self.cp.is_application(name)) { return None; }
+                if let Err(stop) = self.keeps(path, None, "consults the bootstrap class loader") { return Some(Err(stop)); }
+                let fact = format!("Class.forName({text}, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index {image} has no class of that name.");
+                self.assumption_ids.insert(fact.clone(), format!("bootstrap-class-absence:{text}:{image}"));
+                self.assumed.insert(fact);
+                Some(self.throw_class_only(path, "java/lang/ClassNotFoundException"))
+            }
             (CLASS, "forName", [Val::R(named), rest @ ..]) => {
                 // With a loader and no initialization, or by the caller's loader and with it.
                 let (initializes, previous_loader) = match rest {

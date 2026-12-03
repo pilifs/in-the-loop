@@ -15,7 +15,7 @@ def checked(value, reason):
         raise Problem("caller target: " + reason)
 
 
-def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous):
+def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous, *, output=None):
     """The caller is the fixture's original artifact. Its dependency is the actual upstream JAR."""
     side, claim_id, job = row["side"], row["claim"], raw["job"]
     formal = plan["route"]["formalAttempt"]
@@ -50,7 +50,7 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
             "source of the case-owned caller changed")
     name, ident = anchor["tasks"][side], row["execution"]
     checked(row["task"] == name and row["receipt"] == f"receipts/{name}/{ident}/result.json", "unexpected task receipt")
-    out = within(directory, "runs/" + job)
+    out = within(directory, output if output is not None else "runs/" + job)
     path = within(out, row["receipt"])
     execution = path.parent.parent / "executions" / ident
     event = load(execution / "attempt.json")

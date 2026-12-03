@@ -1,0 +1,64 @@
+{
+  "schema": "project-bytecode-question/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "assessment": "routing-1",
+  "routingSha256": "b87b5045ab63d6c29b7c2900b0f312c98b5132c5e94996d55cb63475a91a71dd",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "id": "parent-terminal-after-observed-initialization",
+  "method": "strict bytecode after observed initialization",
+  "sides": [
+    "parent"
+  ],
+  "parentQuestions": [
+    "bounded-chains"
+  ],
+  "subjectId": "subject-ea87e2cf6048",
+  "setupTask": "observation-runtime",
+  "readiness": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
+  "jdkReleaseSha256": "d2ee1f4516897bd9ed3cbb436c913c6482cf59b3b73ed1affece1f5da4301d8f",
+  "originalLock": "verification/experiments/pr-intake-routing/locks/382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539.json",
+  "artifacts": {
+    "parent": {
+      "path": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+    },
+    "fix": {
+      "path": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    }
+  },
+  "batch": "pr-intake-routing-parent-startup",
+  "row": "guava-8921",
+  "initializer": "com.google.common.base.Throwables",
+  "targetTask": "bounded-chains-parent",
+  "priorTarget": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+  "priorTargetSha256": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d",
+  "observedCall": {
+    "id": "bootstrap-lookup-outcome",
+    "control": "bootstrap-image-control",
+    "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+    "receipt": "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json",
+    "sha256": "f1ea240884b98e28b64a79664f2b2e0730a8f0de3dae5783bcc31be68c0d0e24"
+  },
+  "statement": "On the original parent JRE artifact, getRootCause returns the identical terminal object at every chain length from zero through eight when Throwables initializes to its independently recorded state.",
+  "domain": "Temurin 17.0.10+7, the original caller and parent JAR, one Exception terminal and zero through eight enclosing Exception objects. Native strict mode with unwind 32 and maximum array length 96. A fresh JVM captures the original Throwables initializer; a second capture in the target must match its class bytes and state digest.",
+  "basis": "The independent flight recording identifies the exact missing bootstrap class on the original public path. The stock JVM supplies the initializer state for the symbolic target, and a separate original-JVM control checks terminal identity at each admitted depth.",
+  "falsifier": "A different returned reference at any admitted depth refutes the predicate. A missing or different capture, JDK, provider, bound or original control leaves the target open.",
+  "control": {
+    "statement": "The original chain driver checks predicate, terminal reference identity and the single-throwable control on all nine inputs. The exact-image public lookup and its independent direct bootstrap control must also qualify."
+  },
+  "limitation": "The original cold-start parent proof still stops in Class.forName. A target conditioned on observed initialization has an extra premise. Lookup timing and a paired cold-start proof retain their own results.",
+  "inputs": {
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/caller-target.json": "f2d923af3d44028617c9d35025e150142698a4a00b93530657f3ea91196f1f43",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/plan.json": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/handoff.json": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json": "2516593a7ae06c85ad6402026fda86cfd9f4c2671f45b1714f5dee01ebda98e2",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json": "f1ea240884b98e28b64a79664f2b2e0730a8f0de3dae5783bcc31be68c0d0e24",
+    "verification/experiments/pr-intake-routing/startup_target.py": "503b99c484b0f0b455bdea615e29d566280d280772d06329a48c79992c9918f6",
+    "verification/experiments/pr-intake-routing/inspect_bytecode.py": "6f5c77e9e24388eec92de599bf31b7b01ddeb0686c5dc49b554aab7a793fbb12"
+  }
+}

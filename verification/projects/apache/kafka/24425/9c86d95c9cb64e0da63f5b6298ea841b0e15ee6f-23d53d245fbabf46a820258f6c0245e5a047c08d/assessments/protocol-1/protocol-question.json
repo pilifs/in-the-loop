@@ -1,0 +1,284 @@
+{
+  "schema": "project-protocol-question/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "assessment": "protocol-1",
+  "routingSha256": "484b528fcf95215d38c74f82419eb92daaee6f0b7149975912d1b7913c42f6c2",
+  "subjectId": "subject-af0190bfc1b8",
+  "id": "session-accounting",
+  "method": "bounded protocol model",
+  "parentQuestions": [
+    "q1",
+    "q4",
+    "q5"
+  ],
+  "implementationSides": [],
+  "statement": "The specified generation check preserves the current owner, keeps partition totals consistent and removes a genuine departure after successful notification.",
+  "domain": "One group, one member with two partitions and at most one replacement with five. An optional distinct member holds three partitions. Two logical actors interleave atomic transitions under sequential consistency. One old-generation departure may be attempted twice. An unknown-connection read can occur once. The model checks safety and allows terminal states.",
+  "basis": "Session membership and independent partition accounting must agree. A model completion tests the current generation in the same atomic action that removes membership and adjusts the counter. An exceptional notification leaves the model state available for a retry.",
+  "falsifier": "A violated registered invariant refutes the model prediction. An incomplete queue, missing reachable control or different model, configuration, tool or input leaves it open.",
+  "control": "Reach the single-member and peer departure states, preserve both members on an unknown connection, and reach refresh and retry states. Independently compare ordinary ownership and partition readings with the previously recorded public JVM histories on each pin.",
+  "limitation": "The atomic generation test and retry rule are model assumptions. Correspondence to Kafka during a replacement or exceptional notification and a generation-bound record lease remain open.",
+  "module": "SessionAccounting.tla",
+  "config": "SessionAccounting.cfg",
+  "invariants": [
+    "TypeOK",
+    "Accounting",
+    "NewOwnerRetained",
+    "FailedLeaveRetainsOwner",
+    "GenuineLeaveCompletes",
+    "EmptyNotification"
+  ],
+  "stateChecks": [
+    {
+      "id": "inside-alone",
+      "where": {
+        "phase": "inside",
+        "refreshed": false,
+        "peer": false,
+        "attempts": 1
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 2,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "complete-alone",
+      "where": {
+        "phase": "done",
+        "refreshed": false,
+        "peer": false,
+        "attempts": 1
+      },
+      "expect": {
+        "owner": "none",
+        "total": 0,
+        "emptyEvents": 1
+      }
+    },
+    {
+      "id": "inside-with-peer",
+      "where": {
+        "phase": "inside",
+        "refreshed": false,
+        "peer": true,
+        "attempts": 1
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 5,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "complete-with-peer",
+      "where": {
+        "phase": "done",
+        "refreshed": false,
+        "peer": true,
+        "attempts": 1
+      },
+      "expect": {
+        "owner": "none",
+        "total": 3,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "unknown-before",
+      "where": {
+        "phase": "idle",
+        "refreshed": false,
+        "peer": true,
+        "ignored": false
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 5,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "unknown-after",
+      "where": {
+        "phase": "idle",
+        "refreshed": false,
+        "peer": true,
+        "ignored": true
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 5,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "refresh-during-delivery",
+      "where": {
+        "phase": "inside",
+        "attempts": 1,
+        "peer": true,
+        "enteredWith": "initial",
+        "refreshed": true
+      },
+      "expect": {
+        "owner": "next",
+        "total": 8,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "complete-with-next-owner",
+      "where": {
+        "phase": "done",
+        "attempts": 1,
+        "peer": false,
+        "refreshed": true,
+        "enteredWith": "initial",
+        "emptyEvents": 0
+      },
+      "expect": {
+        "owner": "next",
+        "total": 5
+      }
+    },
+    {
+      "id": "failed-before-refresh",
+      "where": {
+        "phase": "failed",
+        "attempts": 1,
+        "peer": false,
+        "refreshed": false
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 2,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "retry-before-refresh",
+      "where": {
+        "phase": "inside",
+        "attempts": 2,
+        "peer": false,
+        "refreshed": false
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 2,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "retry-sees-new-owner",
+      "where": {
+        "phase": "inside",
+        "attempts": 2,
+        "peer": true,
+        "enteredWith": "next"
+      },
+      "expect": {
+        "owner": "next",
+        "total": 8,
+        "emptyEvents": 0
+      }
+    },
+    {
+      "id": "completed-retry",
+      "where": {
+        "phase": "done",
+        "attempts": 2,
+        "peer": false,
+        "refreshed": false
+      },
+      "expect": {
+        "owner": "none",
+        "total": 0,
+        "emptyEvents": 1
+      }
+    },
+    {
+      "id": "two-failures",
+      "where": {
+        "phase": "failed",
+        "attempts": 2,
+        "peer": true,
+        "refreshed": false
+      },
+      "expect": {
+        "owner": "initial",
+        "total": 5,
+        "emptyEvents": 0
+      }
+    }
+  ],
+  "arguments": [
+    "-workers",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "metadata",
+    "-dump",
+    "reachable.txt",
+    "-config",
+    "SessionAccounting.cfg",
+    "SessionAccounting.tla"
+  ],
+  "toolSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+  "ordinaryControls": {
+    "assessment": "routing-1",
+    "caller": "genuine-leave",
+    "job": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6",
+    "receipt": "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json",
+    "sha256": "dee0affed33f78818432801fa47c244e6f8d317b0fb9c6c6680eca3612d90d47",
+    "readbacks": [
+      {
+        "stateCheck": "inside-alone",
+        "question": "genuine-leave-last",
+        "readback": "reader"
+      },
+      {
+        "stateCheck": "complete-alone",
+        "question": "genuine-leave-last",
+        "readback": "after"
+      },
+      {
+        "stateCheck": "inside-with-peer",
+        "question": "genuine-leave-with-peer",
+        "readback": "reader"
+      },
+      {
+        "stateCheck": "complete-with-peer",
+        "question": "genuine-leave-with-peer",
+        "readback": "after"
+      },
+      {
+        "stateCheck": "unknown-before",
+        "question": "genuine-leave-control",
+        "readback": "before"
+      },
+      {
+        "stateCheck": "unknown-after",
+        "question": "genuine-leave-control",
+        "readback": "after"
+      }
+    ]
+  },
+  "batch": "pr-intake-routing-session-model",
+  "row": "kafka-24425",
+  "inputs": {
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.tla": "13a7cd6b8313844e3654e5c975f992247b43a4996d94593a39710c42824c46cc",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.cfg": "98f47e9d0b7a6d7967338eb6df72efbf33eb3a00ed37af1bf4ccf09e551843a8",
+    "verification/experiments/pr-intake-routing/protocol_model.py": "86bd131c5a031279b126b5f39d599f3ae75758f81904edf9cf2adafe72bbd163",
+    "llm-dlc/tools/project_protocol.py": "7b496c97fabb63a0304bf1cf017b80b6d4e37e447f480840f53846c6a1451411",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/handoff.json": "e80e57466c4d3119837d73bdb9072ddc68371a3ce553269fdc66f0a9d7a79e61"
+  }
+}

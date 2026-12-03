@@ -1,0 +1,97 @@
+{
+  "schema": "project-model-readbacks/v1",
+  "protocolSha256": "102905f478d3f658c73d8a92be5e31fdc61b135a49c9e3201bcac9af99f9e8e8",
+  "projection": "Partition totals at six ordinary reads of the original share-session cache. Each encoded snapshot also identifies the original membership.",
+  "readbacks": [
+    {
+      "stateCheck": "inside-alone",
+      "question": "genuine-leave-last",
+      "readback": "reader",
+      "variable": "total",
+      "prefix": "same:departing/-/1/1/"
+    },
+    {
+      "stateCheck": "complete-alone",
+      "question": "genuine-leave-last",
+      "readback": "after",
+      "variable": "total",
+      "prefix": "-/-/0/null/"
+    },
+    {
+      "stateCheck": "inside-with-peer",
+      "question": "genuine-leave-with-peer",
+      "readback": "reader",
+      "variable": "total",
+      "prefix": "same:departing/same:peer/2/2/"
+    },
+    {
+      "stateCheck": "complete-with-peer",
+      "question": "genuine-leave-with-peer",
+      "readback": "after",
+      "variable": "total",
+      "prefix": "-/same:peer/1/1/"
+    },
+    {
+      "stateCheck": "unknown-before",
+      "question": "genuine-leave-control",
+      "readback": "before",
+      "variable": "total",
+      "prefix": "same:departing/same:peer/2/2/"
+    },
+    {
+      "stateCheck": "unknown-after",
+      "question": "genuine-leave-control",
+      "readback": "after",
+      "variable": "total",
+      "prefix": "same:departing/same:peer/2/2/"
+    }
+  ],
+  "stateCountControl": {
+    "basis": "Before a delivery starts, refresh can be pending or complete. Inside a delivery or after its failure there are three cases: no refresh, refresh before entry, or refresh after entry. After successful removal, a later refresh is distinguishable from a refresh during delivery by the empty-group event when there is no peer. The unknown-read flag doubles each population.",
+    "perPeerAndUnknownFlag": [
+      {
+        "phase": "idle",
+        "attempts": 0,
+        "alone": 2,
+        "withPeer": 2
+      },
+      {
+        "phase": "inside",
+        "attempts": 1,
+        "alone": 3,
+        "withPeer": 3
+      },
+      {
+        "phase": "failed",
+        "attempts": 1,
+        "alone": 3,
+        "withPeer": 3
+      },
+      {
+        "phase": "done",
+        "attempts": 1,
+        "alone": 4,
+        "withPeer": 3
+      },
+      {
+        "phase": "inside",
+        "attempts": 2,
+        "alone": 3,
+        "withPeer": 3
+      },
+      {
+        "phase": "failed",
+        "attempts": 2,
+        "alone": 3,
+        "withPeer": 3
+      },
+      {
+        "phase": "done",
+        "attempts": 2,
+        "alone": 4,
+        "withPeer": 3
+      }
+    ],
+    "expectedDistinct": 84
+  }
+}

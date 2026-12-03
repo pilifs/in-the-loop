@@ -1,0 +1,75 @@
+{
+  "schema": "project-routing-observation-request/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "original": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "routingSha256": "484b528fcf95215d38c74f82419eb92daaee6f0b7149975912d1b7913c42f6c2",
+  "environments": {
+    "observation": {
+      "version": "17.0.21+9",
+      "vendor": "Eclipse Adoptium",
+      "match": "exact",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "task": "retained-runtime",
+      "artifacts": {
+        "parent": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+          "kafka-group-coordinator-4.5.0-SNAPSHOT.jar": "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744",
+          "kafka-share-coordinator-4.5.0-SNAPSHOT.jar": "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778",
+          "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar": "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595",
+          "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar": "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7",
+          "kafka-coordinator-common-4.5.0-SNAPSHOT.jar": "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06",
+          "kafka-metadata-4.5.0-SNAPSHOT.jar": "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568",
+          "kafka-raft-4.5.0-SNAPSHOT.jar": "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e",
+          "kafka-storage-4.5.0-SNAPSHOT.jar": "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84",
+          "kafka-storage-api-4.5.0-SNAPSHOT.jar": "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f",
+          "kafka-server-common-4.5.0-SNAPSHOT.jar": "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e",
+          "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar": "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43",
+          "kafka-clients-4.5.0-SNAPSHOT.jar": "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9"
+        },
+        "fix": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+          "kafka-group-coordinator-4.5.0-SNAPSHOT.jar": "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f",
+          "kafka-share-coordinator-4.5.0-SNAPSHOT.jar": "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994",
+          "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar": "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b",
+          "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar": "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082",
+          "kafka-coordinator-common-4.5.0-SNAPSHOT.jar": "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97",
+          "kafka-metadata-4.5.0-SNAPSHOT.jar": "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f",
+          "kafka-raft-4.5.0-SNAPSHOT.jar": "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7",
+          "kafka-storage-4.5.0-SNAPSHOT.jar": "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748",
+          "kafka-storage-api-4.5.0-SNAPSHOT.jar": "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e",
+          "kafka-server-common-4.5.0-SNAPSHOT.jar": "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a",
+          "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar": "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6",
+          "kafka-clients-4.5.0-SNAPSHOT.jar": "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a"
+        }
+      }
+    }
+  },
+  "originalLock": "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json",
+  "task": "retained-runtime",
+  "methods": [],
+  "tracedInputs": [],
+  "scope": "Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns.",
+  "changesEvidence": "Retain both original JVM returns and qualify each narrower question with its independent control.",
+  "inputs": {
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/comparison.json": "841cf21ad5ca701db9921ccfcf935db876b6b1001235f3dfb4ee0dea01dfc483",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/plan.json": "8099181fdedccb4998e65c93f9f51eb4a52af2318453b3af21863e7cb265b95c",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/handoff.json": "e80e57466c4d3119837d73bdb9072ddc68371a3ce553269fdc66f0a9d7a79e61",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public/runtime.json": "4b6cb72158033020a7f27d1436bc35f9942827b9026e8f833b19fb28995ae2e7",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public/inputs.json": "25cd645036d6546406449b7828dba5a50c91ee2fcca63b22ce79c5fc611782d4",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/comparison.json": "0f487c669ae484b3bb3adfdc7aa9154971a69beba8629104f98b3c2d87a7361a",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/caller/PublicCaller.java": "8ac8c0a07e586906560fc4b69a5a8e586811838d157a4dc8f431d0b264e61b67",
+    "examples/tools/targets/public_comparison.py": "e2b81ad21b06243b66812c3b8d2941a8db98dcaecf847581299462b2772ac067",
+    "examples/tools/targets/upgrade_replay.py": "25fdbaea468b95f864d07aa12c6d33f6adad0351a4d628ee45f33f3ea9a06310",
+    "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+    "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+    "verification/experiments/pr-intake-routing/observe.py": "880b28498b5ed4bf5b50e9357abe1110fdabeb89f3d91eebc98b4b2aa049dedc",
+    "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+    "llm-dlc/tools/project_environment.py": "1258e35c49df609f4e373505fdae6ad8a4478b848b975f66bc4cd0ad4b59a81a"
+  },
+  "caller": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave",
+  "assessment": "routing-1"
+}

@@ -165,8 +165,21 @@ def folder(record):
         if variant and (variant != record["kind"] or variant not in ("proposed", "landed")):
             raise Problem("unrecognized project comparison variant")
         name = sha(record["before"], "before") + "-" + sha(record["after"], "after")
-        return base / (name + ("-" + variant if variant else ""))
-    return base / "unresolved"
+        path = base / (name + ("-" + variant if variant else ""))
+        return path / "assessments" / assessment_key(record["assessment"]) if "assessment" in record else path
+    path = base / "unresolved"
+    if "assessment" in record:
+        path = path / "assessments" / assessment_key(record["assessment"])
+        requested = record.get("requestedRevisions")
+        if requested:
+            path /= sha(requested["parent"], "requested parent") + "-" + sha(requested["fix"], "requested fix")
+    return path
+
+
+def assessment_key(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", value):
+        raise Problem("an assessment key needs 1–48 lowercase letters, digits or hyphens")
+    return value
 
 
 def run_name(record):
@@ -223,8 +236,18 @@ def history(root, url):
     return sorted(records, key=lambda row: row["submittedAt"], reverse=True)
 
 
-def lookup(root, url, revision=None):
+def lookup(root, url, revision=None, assessment=None):
     records = history(root, url)
+    unavailable = []
+    if assessment is not None:
+        base = root / folder({"url":url, "assessment":assessment})
+        for path in [base / "comparison.json", *base.glob("*/comparison.json")]:
+            if path.is_file():
+                record = json.loads(path.read_bytes())
+                if root / folder(record) != path.parent or record.get("url") != canonical(url):
+                    raise Problem("the unresolved assessment belongs to another comparison")
+                if not revision or (record.get("requestedRevisions") or {}).get("fix", "").startswith(revision):
+                    unavailable.append(record)
     if revision:
         if not re.fullmatch(r"[0-9a-f]{7,40}", revision):
             raise Problem("give at least seven hexadecimal digits of the submitted or landed revision")
@@ -232,5 +255,18 @@ def lookup(root, url, revision=None):
         if len({(r["before"], r["after"]) for r in records}) > 1:
             raise Problem("the revision selects multiple comparisons; open the exact report path from status")
     if not records:
+        if unavailable:
+            return max(unavailable, key=lambda r: r["submittedAt"])
         raise Problem(f"no recorded comparison for {canonical(url)}" + (f" at {revision}" if revision else ""))
-    return records[0]
+    pair = records[0]
+    if assessment is not None:
+        path = root / folder({**pair, "assessment": assessment_key(assessment)}) / "comparison.json"
+        if not path.is_file():
+            if unavailable:
+                return max(unavailable, key=lambda r: r["submittedAt"])
+            raise Problem(f"no assessment {assessment} at the selected pair")
+        selected = json.loads(path.read_bytes())
+        if any(selected.get(k) != pair.get(k) for k in ("url", "before", "after", "kind", "variant")) or selected.get("assessment") != assessment:
+            raise Problem("the assessment record belongs to a different comparison")
+        return selected
+    return pair

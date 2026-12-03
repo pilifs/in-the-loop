@@ -69,6 +69,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "source scope established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [],
   "priorQuestions": [
     {
@@ -82,6 +87,8 @@
       "control": "q3",
       "subject": "repository-test",
       "evidenceClass": "test invocation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
@@ -93,11 +100,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          }
         }
       },
       "verdict": "established",
@@ -117,6 +130,8 @@
       "control": "q3",
       "subject": "repository-test",
       "evidenceClass": "test invocation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
@@ -128,11 +143,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          }
         }
       },
       "verdict": "established",
@@ -152,6 +173,8 @@
       "control": "Independent expected readback: There is no production-file delta. Scope follows the argument vector even on the parent.",
       "subject": "repository-test",
       "evidenceClass": "test invocation",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
@@ -163,11 +186,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          }
         }
       },
       "verdict": "established",
@@ -187,6 +216,8 @@
       "control": "q3",
       "subject": "repository-test",
       "evidenceClass": "test invocation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
@@ -198,11 +229,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+          "observed": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          }
         }
       },
       "verdict": "established",
@@ -221,7 +258,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "repository-test",
-      "evidenceClass": "test invocation",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -260,5 +299,10 @@
     "formalProductSides": {},
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
+  },
+  "planSha256": "a946848216afd09a174a01a098b3f3d83b1b66c4450aed1c16357a4c20680da2",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "2934d1176d9f5ef1331229c1b92374c4b5a7c3cdffa93de142fe98cef643bc26"
   }
 }

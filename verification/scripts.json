@@ -1065,7 +1065,9 @@
    },
    "tests": [],
    "code": [
-    "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py"
+    "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py",
+    "verification/experiments/pr-intake-routing/observe.py",
+    "verification/experiments/pr-intake-routing/register.py"
    ],
    "pages": [
     "verification/experiments/java-pr-fast-follow/proofs.manifest.json",
@@ -1075,7 +1077,7 @@
     "verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/proof.manifest.json",
     "verification/projects/apache/avro/3813/4bec628b057d2c55447e8e228ceb20158b1c91a4-912ab25169ab829d5c523fd231b5abb286c4dbe1/proof.manifest.json"
    ],
-   "pagesCount": 110,
+   "pagesCount": 117,
    "records": [],
    "recordsCount": 0
   },
@@ -1221,6 +1223,125 @@
    "pagesCount": 77,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/controls.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 2,
+   "lastJob": "20261202-210500-pr-intake-routing-co-admission-e6d85887",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/pr-intake-routing/controls.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/evaluate.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/inspect_bytecode.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 2,
+   "lastJob": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/pr-intake-routing/bytecode.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/observe.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 8,
+   "lastJob": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/pr-intake-routing/register.py"
+   ],
+   "pages": [
+    "verification/experiments/pr-intake-routing/observations.manifest.json",
+    "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/assessments/routing-1/observation-request.json",
+    "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1/observation-request.json",
+    "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/observation-request.json",
+    "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/assessments/routing-1/observation-request.json",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/observation-request.json"
+   ],
+   "pagesCount": 8,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/register.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/pr-intake-routing/evaluate.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/proof-assembly-line/cost_collision.py",
@@ -3254,6 +3375,28 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspect_archive.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "projects",
+   "jobs": 1,
+   "lastJob": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/pr-intake-routing/tika-test-archive.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/chain_oracle.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -4011,13 +4154,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 160,
+  "of": 166,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
-   "supported campaign replay": 78,
-   "historical-only tool": 49,
+   "supported campaign replay": 82,
+   "historical-only tool": 51,
    "orphan candidate": 23
   }
  }

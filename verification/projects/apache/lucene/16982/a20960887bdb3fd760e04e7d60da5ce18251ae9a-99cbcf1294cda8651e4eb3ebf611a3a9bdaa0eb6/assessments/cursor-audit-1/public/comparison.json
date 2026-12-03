@@ -1,0 +1,103 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16982",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "entry": "Use the inherited ScorerSupplier.bulkScorer with a ConstantScoreScorer in COMPLETE mode and the original BitSetIterator. Read the supplied iterator before and after each call, the IDs delivered to a LeafCollector, the continuation returned by score, and the number of scorer requests.",
+  "questions": [
+    {
+      "id": "adjacent",
+      "role": "Intent",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        },
+        "fix": {
+          "return": "histories=2560",
+          "files": {
+            "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+          }
+        }
+      },
+      "args": [
+        "adjacent"
+      ],
+      "history": "Every subset of IDs 0–3 crossed with every accepted-doc mask and all 10 pairs of adjacent nonempty half-open windows in [0,4]. One receiver per history.",
+      "prediction": "The second call resumes at the first call’s cursor. Each call emits its accepted candidates in order and leaves the original iterator at its first remaining candidate or END. The supplier is called once.",
+      "basis": "The numerical oracle enumerates candidates from the input bits and takes the intersection with each window and acceptance mask. Its next candidate depends only on the unfiltered set and the upper boundary.",
+      "refutation": "A different collected list, restart, extra scorer request, changed cursor or continuation in any of the 2,560 row readbacks."
+    },
+    {
+      "id": "gap",
+      "role": "Variation",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        },
+        "fix": {
+          "return": "histories=1280",
+          "files": {
+            "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+          }
+        }
+      },
+      "args": [
+        "gap"
+      ],
+      "history": "The same 16 candidate sets and 16 acceptance masks crossed with all five pairs of nonempty disjoint windows with a positive gap inside [0,4].",
+      "prediction": "The next call starts at the saved cursor and skips the gap. It collects exactly its accepted candidates and returns the next candidate after its window, or END.",
+      "basis": "The separate set oracle excludes the gap from both intervals. It computes the next position from the original candidate set.",
+      "refutation": "Any gap candidate collected, lost match, different cursor or repeated supplier request in the 1,280 row readbacks."
+    },
+    {
+      "id": "sparse",
+      "role": "Variation",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+        }
+      },
+      "args": [
+        "sparse"
+      ],
+      "history": "Candidates 0, 2 and 3 with only 0 and 3 accepted. Score [0,1) followed by [1,4) on the same receiver.",
+      "prediction": "The cursor rests at 2 after collecting 0. The second call starts at 2, collects 3 and exhausts the iterator.",
+      "basis": "Candidate 2 is the first future candidate even though its acceptance bit is clear. The collector and retained iterator provide separate observable values.",
+      "refutation": "The first call advances to 3, the second emits 2, the retained cursor differs from the returned position, or the supplier constructs a second scorer."
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        },
+        "fix": {
+          "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+        }
+      },
+      "args": [
+        "control"
+      ],
+      "history": "A fresh iterator over IDs 1 and 3, and a separate bulk scorer over the same set. One whole window with null acceptDocs.",
+      "prediction": "The direct iterator and the single unfiltered call both deliver [1, 3]. The bulk cursor finishes at END after one scorer request.",
+      "basis": "Plain public iteration reads the two input bits without any bulk scoring or window transitions.",
+      "refutation": "A different list on either path, a finite terminal cursor, or an additional scorer request."
+    }
+  ]
+}

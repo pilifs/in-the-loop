@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-210500-pr-intake-routing-co-admission-bf50350c",
+  "title": "Reject a wrong observation JDK and Guava flavor, and retain the missing Kafka readback",
+  "description": "Run the passing public parity control on the original JRE artifact and check the admission refusals on the pinned pair.",
+  "purpose": "test",
+  "workload": "generic",
+  "case": "routing-admission-controls",
+  "batch": {
+    "id": "pr-intake-routing-controls",
+    "row": "admission",
+    "work": "bf50350cf6e0648c1dea1c918d9acf4bcee2cc4d993e547e959e1cf050dccab4"
+  },
+  "submitted": {
+    "at": "2026-12-02T21:05:00+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Present the registered original artifacts at admission",
+      "phase": "other",
+      "run": "python3 verification/experiments/pr-intake-routing/controls.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/pr-intake-routing/controls"
+  ]
+}

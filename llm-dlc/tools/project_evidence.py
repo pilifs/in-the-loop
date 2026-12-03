@@ -9,6 +9,7 @@ import re
 import sys
 
 import project_pr
+import project_routing
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -42,12 +43,35 @@ def registered_plan(directory, pair):
     if (plan.get("schema") != "project-review-plan/v1" or plan.get("url") != pair["url"] or
             plan.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
         raise project_pr.Problem("the registered plan does not identify the submitted PR and exact comparison")
+    routing = project_routing.checked(directory, pair)
+    if routing:
+        if plan.get("routingSha256") != pair["routingSha256"] or plan.get("assessment") != pair.get("assessment"):
+            raise project_pr.Problem("register the plan against this exact routing decision and assessment")
+        if plan.get("route", {}).get("kind") == "pinned-source":
+            if ({k:v for k,v in plan.items() if k != "reuse"} != project_routing.source_plan(pair, routing)
+                    or routing["decision"] != "scope"):
+                raise project_pr.Problem("zero behavioral claims require the registered source-only disposition")
+            return plan
+        if routing["decision"] == "scope":
+            raise project_pr.Problem("a behavioral audit requires a separate assessment")
     rows = plan.get("claims")
     if (not isinstance(rows, list) or not rows or
             any(not isinstance(r, dict) or not all(isinstance(r.get(k), str) and r[k].strip()
                 for k in ("id", "statement", "role", "basis", "domain")) for r in rows) or
             len({r["id"] for r in rows}) != len(rows)):
         raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
+    if routing and not plan.get("reuse"):
+        route = plan.get("route") or {}
+        environments = plan.get("environments",{})
+        if route.get("kind") in ("public-comparison","numbered-target") and "observation" not in environments:
+            raise project_pr.Problem("register the original observation environment before admitting this executable plan")
+        if (route.get("kind") == "numbered-target" or route.get("formalAttempt")) and "checker" not in environments:
+            raise project_pr.Problem("register the checker semantics environment for the strict claim")
+        subjects = {r["id"] for r in routing["rows"]}
+        controls = {r["id"] for r in rows if r["role"].lower() in ("control", "preservation")}
+        if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
+                               or r.get("control") not in controls for r in rows):
+            raise project_pr.Problem("bind every routed claim to a changed subject, falsifier and registered independent control")
     return plan
 
 
@@ -99,6 +123,48 @@ def target_side(target, side, revision):
     return choices[0]
 
 
+def pinned_runtime(root, plan):
+    """Read the exact public launch manifest named by this registration, if it pins one."""
+    route = plan.get("route", {})
+    if "runtimeSha256" not in route:
+        return None
+    if route.get("kind") != "public-comparison":
+        raise project_pr.Problem("a pinned public runtime needs a public-comparison route")
+    path = within(within(root, route["asset"]), "runtime.json")
+    if not path.is_file() or digest(raw := path.read_bytes()) != route["runtimeSha256"]:
+        raise project_pr.Problem("the public runtime manifest differs from the registered runtimeSha256")
+    runtime = json.loads(raw)
+    if (not isinstance(runtime, dict) or not isinstance(runtime.get("sha256"), dict)
+            or not isinstance(runtime.get("deployments"), dict) or not runtime["deployments"]):
+        raise project_pr.Problem("the pinned public runtime must identify its deployments and artifact digests")
+    return runtime
+
+
+def verify_public_runtime(registered, executed, changes):
+    """Only an attested rebuild of the same side's registered archive can change a launch digest."""
+    if registered is None:
+        return
+    if executed.get("deployments") != registered["deployments"]:
+        raise project_pr.Problem("the executed classpath order, providers or launch options differ from the registered runtime")
+    hashes = registered["sha256"].copy()
+    updates = {}
+    rebuilt = {(c["side"], c["jar"]): c for c in changes}
+    for deployment in registered["deployments"].values():
+        for side, order in deployment["classpath"].items():
+            for name in order:
+                if name not in hashes:
+                    raise project_pr.Problem(f"the registered {side} runtime has no digest for {name}")
+                sha = hashes[name]
+                if change := rebuilt.get((side, Path(name).name)):
+                    if change["setupSha256"] != sha:
+                        raise project_pr.Problem(f"the rebuilt {side} artifact differs from the registered input {name}")
+                    sha = change["executedSha256"]
+                if updates.setdefault(name, sha) != sha:
+                    raise project_pr.Problem(f"the deployments bind different archive bytes to {name}")
+    if executed != {**registered, "sha256": {**hashes, **updates}}:
+        raise project_pr.Problem("the executed JDK, dependency or artifact identity differs from the registered runtime")
+
+
 def ordered_inputs(root, pair, plan, handoff):
     """The project agent's launch order, with setup's actual artifact identities in that order."""
     route = plan["route"]
@@ -124,7 +190,7 @@ def ordered_inputs(root, pair, plan, handoff):
             sides[side] = [{"file": r["path"], "role": r["role"], "sha256": r["sha256"]} for r in rows]
         launches["pins"] = sides
     elif (asset / "runtime.json").is_file():
-        runtime = load(asset / "runtime.json")
+        runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
         for name, deploy in runtime["deployments"].items():
             launches[name] = {}
             for side, order in deploy["classpath"].items():
@@ -195,6 +261,9 @@ class JobOutput:
         item = self.outputs.get(name)
         if not item or not item.get("sha256") or not job_setup.inside(name):
             raise project_pr.Problem(f"{self.receipt['id']} records no output digest for {name}")
+        # A collector patch has no content hunk for a newly created, empty stream.
+        if item.get("bytes") == 0 and item["sha256"] == digest(b""):
+            return b""
         # A later result can replace the applied file. Only the collector's own digest decides.
         for path in (self.directory / "outputs" / name, Path(name)):
             data = self.read(path)
@@ -225,13 +294,26 @@ def pinned_setup(root, pair, source, view):
     return request, lock, case, folder
 
 
-def handoff(root, pair, view):
-    source = pair["setup"]
+def handoff(root, pair, view, *, role_source=None, jdk_id=None):
+    directory = root / project_pr.folder(pair)
+    routing = project_routing.checked(directory, pair)
+    if routing and routing["decision"] == "scope":
+        registered_plan(directory, pair)
+        return project_routing.source_handoff(directory, pair)
+    if routing and routing["decision"] == "open":
+        raise project_pr.Problem(routing["firstBlocker"])
+    source = role_source or pair["setup"]
     request, lock, case, folder = pinned_setup(root, pair, source, view)
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     directory = root / project_pr.folder(pair)
     plan_path = directory / "plan.json"
-    alternative = load(plan_path).get("sourceSetup") if plan_path.is_file() else None
+    alternative = load(plan_path).get("sourceSetup") if not role_source and plan_path.is_file() else None
+    if not role_source and routing and plan_path.is_file() and not alternative:
+        import project_environment
+        environments = load(plan_path).get("environments",{})
+        need = environments.get("observation") or environments.get("checker",{})
+        if need:
+            alternative = project_environment.runtime_setup(root,pair,source,need)
     original = {}
     if alternative and alternative != source:
         registered_plan(directory, pair)
@@ -244,7 +326,7 @@ def handoff(root, pair, view):
         request, lock, case, folder = pinned_setup(root, pair, source, view)
     record = load(within(root, folder / "setup-record.json"))
     tools = {entry["id"]: entry for entry in lock["entries"] if entry["kind"] == "jdk"}
-    jdk = tools.get("tool:" + case.get("jdk", ""))
+    jdk = tools.get(jdk_id or "tool:" + case.get("jdk", ""))
     if not jdk:
         raise project_pr.Problem("setup must pin the JDK used by this case")
     jobs = {j["id"]: j for j in view["jobs"]}
@@ -268,12 +350,26 @@ def handoff(root, pair, view):
                 inputs.append({"path": name, "sha256": digest(data), "contents": json.loads(data)})
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
-                      "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs})
+                      "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
+                      **({"lockedTools":row.get("lock", [])} if role_source else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
-    return {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
+    prepared = {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
             "lock": str(folder / "input-lock.json"), "lockSha256": digest((root / folder / "input-lock.json").read_bytes()),
             "jdk": {"id": jdk["id"], "path": jdk["path"], "treeSha256": jdk["tree"]["sha256"]}, "tasks": ready}
+    if not role_source and routing and plan_path.is_file():
+        plan = registered_plan(directory, pair)
+        for role, need in plan.get("environments",{}).items():
+            if need.get("setup") or need.get("jdkId"):
+                if role not in ("compile","upstream-test"):
+                    raise project_pr.Problem("the observation and checker must use the job's original deployment JDK")
+                child = handoff(root,pair,view,role_source=need.get("setup") or source,jdk_id=need.get("jdkId"))
+                prepared.setdefault("roleHandoffs",{})[role] = child
+        import project_environment
+        gate = project_environment.admission(root,pair,plan,prepared)
+        if prepared.get("roleHandoffs") or gate["blocked"]:
+            prepared["roleAdmission"] = gate
+    return prepared
 
 
 def work_key(root, directory):
@@ -283,8 +379,10 @@ def work_key(root, directory):
         raise project_pr.Problem("project assets must be inside this checkout")
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
+    if plan.get("routingSha256"):
+        inputs += [root/"llm-dlc/tools"/name for name in ("project_environment.py","project_routing.py")]
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
-    for name in ("caller", "claims", "controls", "driver", "adapter"):
+    for name in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures"):
         inputs += sorted(p for p in (asset / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     return digest(json.dumps([(str(p.relative_to(root)), digest(within(root, p.relative_to(root)).read_bytes()))
                               for p in inputs]).encode())
@@ -294,13 +392,24 @@ def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
     ready = load(root / directory / "handoff.json")
+    routing = project_routing.checked(root / directory, pair)
+    if routing and routing["decision"] in ("scope", "open"):
+        raise project_pr.Problem(routing["firstBlocker"] or "source scope is complete without a proof job")
     if plan.get("route", {}).get("kind") not in ("public-comparison", "numbered-target"):
         raise project_pr.Problem("select a numbered target or an original public comparison for the registered claim")
     task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)
     if not task:
         raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
     formal = plan["route"]["kind"] == "numbered-target"
-    checker = formal or bool(plan["route"].get("formalAttempt"))
+    native = plan["route"].get("formalAttempt")
+    checker = formal or bool(native)
+    if routing:
+        import project_environment
+        gate = project_environment.admission(root, pair, plan, ready)
+        if not gate["eligible"]:
+            raise project_pr.Problem(next(iter(gate["blocked"].values()), "no eligible question in the registered domain"))
+        if native and not formal:
+            checker = native["claim"] in gate["eligible"]
     # The source-only route rechecks the locked reads and both output digests inside the checker job.
     # Every other fresh checkout can rebuild from its dependency bundle in an empty job home.
     needs = ([{"job": task["job"]}] if plan["route"].get("sourceOnly") else

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e",
+  "title": "Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
+  "description": "Tika’s 3MF container metadata after a direct ZipParser call",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-tika-3543-51f1643fc7a5",
+  "batch": {
+    "id": "pr-tika-3543-51f1643fc7a5-proof",
+    "row": "review",
+    "work": "b9c70d3e3ae15b5dc2089647c7adaf64b463d624d9c1deb30f02b8e17d111351"
+  },
+  "submitted": {
+    "at": "2026-12-02T23:58:38.337425+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1 37ad86b775df20ddf9bcf85e86870f75157a334024d28cbcc1ad759c374be23d",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/runs"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T20:04:50.580Z",
-  "duration_seconds": 654840,
+  "ended": "2026-12-03T03:02:22.336Z",
+  "duration_seconds": 766292,
   "stats": {
-    "turns": 60,
-    "api_calls": 9868,
-    "tool_calls": 23906,
-    "tool_errors": 497,
-    "compactions": 41,
+    "turns": 67,
+    "api_calls": 11029,
+    "tool_calls": 26576,
+    "tool_errors": 544,
+    "compactions": 47,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13237380,
-      "output_tokens": 5850724,
-      "cache_read_input_tokens": 2729707264,
+      "input_tokens": 15110372,
+      "output_tokens": 6476951,
+      "cache_read_input_tokens": 3041524224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12915,
-    "exec": 9423,
-    "apply_patch": 1273,
-    "wait": 129,
+    "Bash": 14279,
+    "exec": 10545,
+    "apply_patch": 1431,
+    "wait": 155,
     "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
@@ -40,6 +40,7 @@
     "spawn_agent": 2
   },
   "files_touched": [
+    ".gitignore",
     "ARCHITECTURE.md",
     "CLAUDE.md",
     "README.md",
@@ -186,6 +187,7 @@
     "examples/tools/targets/java/RuntimeHelperBytes.java",
     "examples/tools/targets/java/UpgradeClassLookup.java",
     "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/monitor_histories.py",
     "examples/tools/targets/observer_actions.py",
     "examples/tools/targets/observer_fields.py",
     "examples/tools/targets/observer_generation.py",
@@ -377,6 +379,7 @@
     "lib/src/impact.rs",
     "lib/src/interp/mod.rs",
     "lib/src/interp/natives.rs",
+    "lib/src/jimage.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/observed.rs",
     "lib/src/observed/LiveTableTrace.java",
@@ -434,16 +437,26 @@
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
     "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
+    "llm-dlc/tools/project_cold_qualification.py",
+    "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_observations.py",
     "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_protocol.py",
+    "llm-dlc/tools/project_remote_source.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_routing.py",
+    "llm-dlc/tools/project_startup_qualification.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/test_project_protocol.py",
+    "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
@@ -474,6 +487,13 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/pr-intake-routing/cold_target.py",
+    "verification/experiments/pr-intake-routing/evaluate.py",
+    "verification/experiments/pr-intake-routing/inspect_bytecode.py",
+    "verification/experiments/pr-intake-routing/observe.py",
+    "verification/experiments/pr-intake-routing/protocol_model.py",
+    "verification/experiments/pr-intake-routing/register.py",
+    "verification/experiments/pr-intake-routing/startup_target.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
@@ -555,8 +575,21 @@
     "verification/product-behaviour/transfer_controls.py",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.cfg",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.tla",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/comparison.json",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/evidence-notes.md",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/evidence-notes.md",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/public/caller/PublicCaller.java",
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public/caller/PublicCaller.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/BootstrapControl.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/caller/PublicCaller.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/comparison.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/evidence-notes.md",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/ChainControl.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/chain_oracle.py",
     "verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py",
@@ -1451,24 +1484,108 @@
     {
       "index": 41,
       "started": "2026-12-01T19:37:26.760Z",
-      "ended": "2026-12-01T20:04:50.580Z",
+      "ended": "2026-12-01T20:07:57.661Z",
       "turns": 0,
-      "api_calls": 147,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 125609,
-        "output_tokens": 52530,
-        "cache_read_input_tokens": 19225344,
+        "input_tokens": 127197,
+        "output_tokens": 57948,
+        "cache_read_input_tokens": 20509056,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 180686
+      "peak_context_tokens": 185356
+    },
+    {
+      "index": 42,
+      "started": "2026-12-01T20:07:57.666Z",
+      "ended": "2026-12-02T21:56:59.419Z",
+      "turns": 2,
+      "api_calls": 280,
+      "usage": {
+        "input_tokens": 369731,
+        "output_tokens": 177894,
+        "cache_read_input_tokens": 84299648,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 446805
+    },
+    {
+      "index": 43,
+      "started": "2026-12-02T21:56:59.426Z",
+      "ended": "2026-12-02T22:57:37.473Z",
+      "turns": 1,
+      "api_calls": 227,
+      "usage": {
+        "input_tokens": 320887,
+        "output_tokens": 102072,
+        "cache_read_input_tokens": 53831168,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 326785
+    },
+    {
+      "index": 44,
+      "started": "2026-12-02T22:57:37.482Z",
+      "ended": "2026-12-02T23:48:45.141Z",
+      "turns": 1,
+      "api_calls": 207,
+      "usage": {
+        "input_tokens": 220913,
+        "output_tokens": 84902,
+        "cache_read_input_tokens": 46680576,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 300595
+    },
+    {
+      "index": 45,
+      "started": "2026-12-02T23:48:45.146Z",
+      "ended": "2026-12-03T01:59:08.987Z",
+      "turns": 2,
+      "api_calls": 243,
+      "usage": {
+        "input_tokens": 636998,
+        "output_tokens": 169653,
+        "cache_read_input_tokens": 86487168,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 550220
+    },
+    {
+      "index": 46,
+      "started": "2026-12-03T01:59:08.993Z",
+      "ended": "2026-12-03T02:12:00.157Z",
+      "turns": 0,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 76391,
+        "output_tokens": 16922,
+        "cache_read_input_tokens": 4027136,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 103813
+    },
+    {
+      "index": 47,
+      "started": "2026-12-03T02:12:00.164Z",
+      "ended": "2026-12-03T03:02:22.336Z",
+      "turns": 1,
+      "api_calls": 150,
+      "usage": {
+        "input_tokens": 246484,
+        "output_tokens": 69366,
+        "cache_read_input_tokens": 35207552,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 318317
     }
   ],
   "log": {
-    "sha256": "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0",
-    "bytes": 160228655,
-    "lines": 77625,
-    "gzip_bytes": 29167870,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0.jsonl.gz"
+    "sha256": "a3543318299627735cf9440e86842ef260d3ce9a632ae585cdcffd99bd22e66b",
+    "bytes": 181345488,
+    "lines": 86530,
+    "gzip_bytes": 33237461,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a3543318299627735cf9440e86842ef260d3ce9a632ae585cdcffd99bd22e66b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6106,6 +6223,182 @@
       "summary": "Publish the reopened Java intake with original tests and qualified Guava evidence",
       "body": "On the ten original comparison pairs, 43 of 47 caller questions are established and four Kafka ownership or notification questions remain open. The reviews retain the full registered domains, controls, falsifiers and first missing observation on all 15 outstanding obligations. Recovered 21 collector-sealed upstream test summaries, four named landed Kafka regression outcomes and each target preparation failure. The upstream test transplants remain separate from caller conclusions.\n\nOn Temurin 17.0.10+7 the strict target establishes bounded terminal identity on landed Guava. The parent still stops at Class.forName in Throwables.getJla. The review checks the original upstream archives, caller class bytes, source revisions, bounds and independent fresh-JVM observations before attaching a side conclusion. Both native attempts and all earlier stops remain visible.\n\nReopened all ten public reports. The collector audit checked all 18 job registrations, 165 proof outputs, 330 classpath entries, and rejected eight substitutions of the bounds, controls, caller or upstream JAR. All ten current jobs and all 88 affected Python suites passed. The remaining four original obligations and the wider general scopes stay open.",
       "log_sha256": "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0"
+    },
+    {
+      "change_id": "rxmpsqokxrzyxmtrtvozqkvmwlxvuysk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Classify pinned project changes before admitting proof work",
+      "body": "Both generation paths use a tree-based decision recording the changed blob identities, consumer, method and minimum inputs. A complete documentation or repository-test disposition publishes directly with zero deployment tasks or proof jobs. Reassessment keys preserve the original review and separate subsequent runs. The public worker can use the original fixtures and dependencies retained by setup.\n\nThe isolated classifier received only source and packaging for eleven pinned pairs. It distinguished the Javadoc, test library and mixed Tika subjects. All 77 affected Python suites passed, including source completion, audit selection, repeat delivery and stale-plan rejection. The test tier inventory lint passed.",
+      "log_sha256": "55a0bd6e83684d1e70c24e8530b63b0ca7e1a3d134579b758f3acab395643d49"
+    },
+    {
+      "change_id": "uzkkltvwxxottvxlplwoptloutplsxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Tika registry and container detection (verification pending)",
+      "body": "Regular per-PR intake pinned the held-out Tika change and separated its registry, detector, parser, tests and notes. The three registered caller questions cover the packaged alias and ZIP supertype, direct OPC container detection on the original 3MF fixture, and an independent ZIP member and registry control. Both pins have the identical fixture Git blob. The caller observes the actual packaged registry digest in each JVM.\n\nThe project job route validated the setup handoff, deployment and plan. Job 20261202-204738-pr-tika-3543-5accb43-review-3814dfd2 rebuilds and measures the original artifacts behind the existing offline readiness door. ZipParser metadata remains a separate question.",
+      "log_sha256": "f85bc52dcba047ae48a1db1389ccf7466c2fa36f7278b4e6290dc9755f24ea19"
+    },
+    {
+      "change_id": "ronvmtvkovstkznpntvmuvyvrmyvmyou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Requalify the admitted PR evidence (verification pending)",
+      "body": "The watcher reopened the ten original pairs under routing-1 using the independently frozen source inventory. It registered each new handoff before reading the selected prior evidence. Both deliveries returned the same comparison keys. The rollup recovers the 47 original, six supplemental and ten general obligations. The 18 original jobs retain their digests. Role-specific admission binds the requested toolchain and original artifact bytes. Source scope, finite histories and strict side proofs have separate accounting.\n\nAll 81 affected Python suites passed. Regression checks cover incomplete remote trees, source completion, old-generation rejection, wrong JDK, wrong artifact and one-sided proof counts. Tika job 3814dfd2 passed its process step but all original calls failed to link the XML reader. Its replacement 20261202-204738-pr-tika-3543-5accb43-review-9eebe503 adds the original Maven dependency from the sealed bundle.\n\nThe pr-intake-routing-observations batch registers seven independent public JVM replays, jobs 0bd29018, 9eb1b4d6, a229f3b8, 248c5937, 7d58df0f, 6f80a23c and 8abbd25d. The pr-intake-routing-controls jobs bf50350c and 360d766a check rejected environments and the whole-monitor calibration. Each measurement retains its source identity and inputs.",
+      "log_sha256": "12c1dd1da970cee53cb0748d031a3f668d0f351b88d45d2f334874b4df8ab227"
+    },
+    {
+      "change_id": "ytsxsuutzprxpsqoykywytostowztyzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record caller values and exact JDK controls (verification pending)",
+      "body": "The Android method-entry attempt disagreed on process stdout. Its successor compares the returned value in a separate file and retains the diagnostic stream digests. A compiled stand-in verified the separation. The adverse environment control now presents the specifically registered upstream-tests runtime, 17.0.21+9, from the historical lock. Its first attempt had rejected JDK 25.\n\nThe manifest resubmitted only 20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce and 20261202-210500-pr-intake-routing-co-admission-e6d85887. Six successful caller jobs and the bounded positive calibration retain their original job IDs.",
+      "log_sha256": "3ea6684bf4a808236a53964c3fd69a9dc034545d51f4da60ae44e4c56e96bba8"
+    },
+    {
+      "change_id": "qxrrtonzzkluzvstpsoqposuzqwkswol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish qualified routing evidence and the remaining obligations",
+      "body": "The watcher froze decisions for all ten original PRs and cold-admitted Tika separately. Aggregate setup enforces its routed cases, partial role readiness admits independent work, and publication rejects stale collector snapshots. The crosswalk preserves all 47 original, six supplementary and ten general obligations. Two source dispositions used no upstream build or proof job.\n\nSeven current caller jobs matched 36 finite histories. Independent method-entry observations bound the positive Android factory and the actual FarmHash VarHandle reader to their original class and JAR bytes. Tika verified the packaged 3MF alias, ZIP parent and original detector result. The wrong observation JDK and a passing wrong-flavor control were refused. The whole-monitor calibration passed. Kafka’s four overlap and notification questions, the alternate Guava guard, and the paired root-cause proof remain open.\n\nAll 92 affected Python suites passed. Reopening all collector receipts reproduced 24 report and rollup files byte for byte. The 30 original plans and reviews remained identical to the reference commit, and all 131 distinct local evidence links resolved. The classifier was isolated from the checkout. The subsequent behavioral assessment explicitly reused the baseline plans.",
+      "log_sha256": "c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6"
+    },
+    {
+      "change_id": "nlnymznzsxotrpuqzzwqqxwtymuppqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Guava guards and Kafka monitor admission (verification pending)",
+      "body": "Register a landed class-file question for both Guava fallback readers and a method-eligibility question for both original Kafka callbacks. Each question fixes its domain, independent control, falsifier, toolchain, artifact digests and open parent obligations before measurement. The monitor explorer and its admission probe now share the same receiver test.\n\nAll 76 affected test suites passed. Jobs 20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11 and 20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2 inspect the original prepared archives.",
+      "log_sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558"
+    },
+    {
+      "change_id": "kswznktuoktpkwpvupqylwlnookykwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish scoped bytecode evidence and preserve independent PR reviews",
+      "body": "Qualified both new collector receipts against their registered comparisons, controls and original artifacts. Each landed Guava fallback selected the expected branch in 153 length and position combinations, up to the native call boundary. Both Kafka disconnect callbacks failed the existing monitor entry requirements, while the adjacent cache size control passed. The four original Kafka questions stay open.\n\nReassessment now isolates a missing comparison, handoff or baseline at its input position, retains the first publication stop through recovery, and protects a published review when an older delivery fails. Incomplete control evidence and a different checker JDK cannot qualify a paired result.\n\nAll 77 affected test suites passed. Regression tests exercised a mixed batch with duplicates, delayed source recovery, a stale publication, incomplete controls and a different JDK. Rebuilding twice produced 24 byte-identical reviews and rollup files. Checked 135 relative link targets and all 30 original plan and review files at their historical revision.",
+      "log_sha256": "d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072"
+    },
+    {
+      "change_id": "kzrmqsttrkqkvvurrunmmumumvnxlvrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route attached Maven test artifacts to consumers (verification pending)",
+      "body": "Inspect the declaring Maven module for test JAR executions before concluding repository-only scope. Conditional or filtered packaging leaves a specific inventory question. Ambiguous moves in the remote tree stay unresolved. All ten earlier routing decisions reproduced byte for byte, while Tika gained a separately addressable downstream test artifact.\n\nThe watcher opened and resumed Tika packaging-1 on its original revisions. It recovered the missing original plan and caller inputs from the selected repository commit and requalified each registry and detector claim on its original subject. The first failed handoff and the previous assessment remain available. Job 20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f uses the existing closed readiness bundle to check both attached test archives.\n\nAll 81 affected test suites passed. Classification ran in the isolated source view. The downstream consumer passed a synthetic archive control and rejected a different defining JAR. Regression tests covered conditional packaging, ambiguous moves, selectively reused subjects and restoration of missing inputs.",
+      "log_sha256": "febe6049a3c345aa160ebc19019d5dc82bc221ccf5ab2346060129cc89b4bfdd"
+    },
+    {
+      "change_id": "skmqlswytomklvzlovqupopoqnrvrwso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish Tika’s verified downstream test archive",
+      "body": "The original Maven reactor produced the attached tika-core tests JAR on each pinned revision. A fresh downstream JVM found the Jupiter annotation on test3MFNameAndSupertype only on the landed artifact, and found the independent testReadComment control on both. The archived class matched the compiled test class and was absent from the main artifact on each side.\n\nThe collector fulfilled job 20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f in 58.5 seconds on the existing offline readiness bundle. Published the archive and class digests, observed methods and original handoff stop in the named reassessment. All 87 affected suites passed. Republication reproduced 26 files byte for byte, all 141 relative review links resolved, and 33 historical plans and reviews matched their original commits.",
+      "log_sha256": "d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730"
+    },
+    {
+      "change_id": "vyxnynztlprkrntmsxwuxxstuzkvymkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register callback and JVM lookup observations (verification pending)",
+      "body": "A reopened PR can register an additional case-owned public caller with explicit original obligations, subject, finite domain, falsifier and independent control. Kafka job 20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6 observes a second reader during a genuine departure from a one-member or two-member group. Guava job 20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e records the actual caught bootstrap lookup on Temurin 17.0.10+7 and compares it with a direct lookup and the system module inventory.\n\nBoth callers compiled against the pinned toolchains. The 83 affected Python suites passed, the linked registration rejected missing or reused controls and altered domains, both manifests passed admission and test cost lint passed.",
+      "log_sha256": "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f"
+    },
+    {
+      "change_id": "lmtupwsvplzyukkqyymmwwuyyqvvnoru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish linked JVM histories without closing their parent claims",
+      "body": "The review publisher checks each new case caller and its independent control on the two original deployments and preserves operational failures separately from completed contrary observations. Kafka exposed the original session to a second reader inside a genuine leave callback. An existing peer kept its identity and three partitions after return. Guava recorded the actual missing bootstrap class during the first root call on parent and the first lazy-stack call on landed Temurin 17.0.10+7.\n\nBoth collector jobs passed on their first attempts in 7.4 seconds combined. Three narrower questions and two independent controls matched, with the original 63 questions and cold-start proof counts preserved. The 76 affected Python suites passed, all 26 published files reproduced byte for byte, 206 relative links resolved and 33 historical plan and review files remained identical.",
+      "log_sha256": "b71fd6133a5b5f7488863f0f1ec3380e5358af96c1f955388e32afc136089cb2"
+    },
+    {
+      "change_id": "vspmqwulxxpxwoowywzpywqqomyxqumu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retry parent identity with observed startup (verification pending)",
+      "body": "Job 20261202-232002-pr-intake-routing-pa-guava-8921-9f406885 uses the original Guava caller, parent JRE artifact, Temurin 17.0.10+7, chain domain and independent oracle. The first strict invocation captures the original Throwables initializer on a JVM. The target must reproduce its class and state digests on a second capture and bind the original JVM controls before the narrower result qualifies. The original cold-start question retains its first stop.\n\nVerified both setup-bound JARs, the JDK release and every input digest, and recompiled the original public caller to the bytecode hashes of its prior strict attempt. The job manifest passed admission and the three selected Python suites passed.",
+      "log_sha256": "29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db"
+    },
+    {
+      "change_id": "vpzvmxkwxllnyxrlkuwlovytutrsssry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the strict parent proof under its recorded JVM startup",
+      "body": "On Guava #8921 the original parent caller returns the identical terminal exception for every chain depth from zero through eight under the recorded Throwables initializer state. Two captures matched on Temurin 17.0.10+7. The standard target verified the original predicate in strict mode with complete bounds, a non-vacuity check and nine independent JVM controls. The earlier cold-start stop and the landed-only historical proof remain separately visible.\n\nPublication checks both state digests, the original class, caller, ordered JARs, JDK, unchanged claim and controls against the sealed job. Empty diagnostic streams can be recovered from their exact size and SHA-256. The public report retains the original capture, canonical target records and first publication stop. The proof job passed in 8.9 seconds. Altering the caller, state or initializer digest was rejected, and withholding the lookup control left the result open.\n\nAll 91 affected Python suites passed, 89 through changed selection and two additionally selected by tracking the full target records. The evaluator reproduced 26 publications, 217 links, 33 historical source records and all 20 collector outputs from the three new jobs. The ten original PRs retain their original historical denominators.",
+      "log_sha256": "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530"
+    },
+    {
+      "change_id": "tupnrprywmpymxpwwxlskqpqkqkstkuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep eligible callers off a blocked checker queue (verification pending)",
+      "body": "A mixed project plan now requests a checker only when an admitted question needs it. Publication reopens the eligibility decision on public and numbered routes, validates the selected histories and records a withheld side with its admission reason and execution receipt. It can still reopen older complete registrations and earlier partial attempts.\n\nTika #3543 went through the regular per-PR reassessment on its original landed pair. Four finite histories register the detector-supplied, former, current and unset media types, container metadata and independently inventoried ZIP members before execution. Its strict base-type predicate deliberately requests Temurin 17.0.10+7 to exercise partial admission. Job 20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e requests Java and javac on the existing 17.0.21+9 setup.\n\nAll 83 affected Python suites and the tier inventory lint passed. The worker job manifest and its second submission reproduced the same registration. Missing, substituted and duplicate blocked rows, attempted proof credit and out-of-scope JVM observations were rejected in regression tests. The previous ten-comparison study still reproduced its 63 historical obligations and 36 rerun histories.",
+      "log_sha256": "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57"
+    },
+    {
+      "change_id": "tnpsrsspqsrkmwzlvutolwlxupkuxzvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish Tika parser metadata and index evidence by changed subject",
+      "body": "On the original Tika #3543 fixture, the parent parser retained the former 3MF label and reduced model/3mf to application/zip. The landed parser retained model/3mf and reduced the former name to application/zip. With empty metadata both returned application/zip. The direct detector-to-parser path kept the detector’s version-specific label. All eight original JVM invocations delivered all three embedded names, agreed with the independent ZIP directory and recorded no container exception. Automatic service discovery, recursive child content and other archives remain open.\n\nJob 20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e passed on the first attempt in 144.1 seconds. The collector sealed four output files. Its Java test job required the existing Tika setup on 17.0.21+9. The separate strict predicate deliberately requested 17.0.10+7 and remained withheld on both sides, with the actual reason and receipt visible in the review. The held-out measurements and that admission control stay outside the original ten.\n\nThe standard submission rollup now joins the published claim to its changed paths, method, side outcomes and receipts. It distinguishes same-kind runtime modules, attached test artifacts and unavailable bindings. A POM change sent for a build is excluded from the source and focused dispositions when counting PRs scoped out of runtime proof. Registering the same comparison twice keeps one set of conclusions and one test job.\n\nAll 78 affected Python suites and the cost lint passed. Two consecutive settled evaluations reproduced 28 publication files byte for byte. The audit checked 167 distinct local references, all four outputs against collector commit feef9a579a0a and 66 unchanged earlier plan and review files, including 30 verified directly at the November baseline.",
+      "log_sha256": "7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b"
+    },
+    {
+      "change_id": "mpvqsuooqpqvoovntmtvxvnzskruutql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind cold bootstrap lookup misses to the JDK (verification pending)",
+      "body": "The strict native checker can follow a non-initializing lookup through the stock Linux Temurin 17.0.10+7 bootstrap loader. It checks the original Java wrapper, JNI library and VM, searches the complete module index for the concrete binary name, and sends a class-only exception through the real application handler on a miss. The proof statement identifies the lookup and clean launch, and the cache key for three-argument reflection includes the qualified image index.\n\nGuava #8921 now has an independent cold-start assessment through the regular watcher. Job 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d reruns the unchanged parent and landed targets with their existing domain, original callers, exact JDK, nine JVM control inputs on each side and first receipts. Its separate controls check a missing application-only class, a present bootstrap class, initializing lookup and exception details. The first JVM observations and module index independently matched registration before submission.\n\nCargo check, the affected default Rust suite and all 41 selected Python test files passed. The JBMC process resource-limit test passed on automatic retry. The inventory lint passed, and repeated submission selected the same job. The registered proof job covers the new image-specific branch.",
+      "log_sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab"
+    },
+    {
+      "change_id": "tlyxuvvowxzwzwolykuwmsouutunzxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify the paired Guava proof from cold application startup",
+      "body": "The original parent and landed targets both establish terminal exception identity for acyclic chains of depth zero through eight on stock Temurin 17.0.10+7. Each ran its unchanged nine-input JVM oracle and the strict native checker. The parent consumed a verified bootstrap absence in its initializer. Landed needed no such lookup. Neither imported a recorded initializer state.\n\nThe publisher checks both frozen target keys, original caller bytes, ordered JARs, model and independent lookup controls, checker library tree, bounds and cold assumptions before counting the paired property. The first parent stop, the earlier landed proof and the conditional startup result remain on their original generations. With the new assessment selected, six of six supplemental obligations are established and the ten-comparison rollup has one paired strict product proof. Four original Kafka questions and ten general obligations remain open.\n\nJob 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d passed its first attempt in 6.2 seconds of job-step wall time. All 31 output files matched collector commit e222a893cd11. Withholding the independent lookup left only the parent open. Duplicate delivery counted the pair once, the study republished byte for byte and 69 historical plan and review files remained unchanged. All 90 affected Python suites passed.",
+      "log_sha256": "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b"
+    },
+    {
+      "change_id": "muqwzluwqkkknytyxvqmpuwoltsywyok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register bounded Kafka session accounting (verification pending)",
+      "body": "The original Kafka #24425 comparison has a separate protocol assessment. One group, one optional peer and two logical actors model generation-aware membership and independently maintained partition counts. A departure notification can complete or fail with at most one retry. The registration freezes six invariants, thirteen reachable-state observations, an independent count of 84 states in 28 cohorts, and six ordinary partition snapshots to compare against each original JVM. Atomic generation matching and the retry rule are assumptions of the model.\n\nThe publisher independently reads TLC’s sealed output and state dump, checks complete exploration and the registered controls, and can qualify specific scalar readbacks against original JVM receipts. It counts a model result separately from Java questions and both formal product sides. A stale collector cannot replace a published model receipt.\n\nJob 20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f checks the protocol with the pinned TLC JAR. It supersedes the initial registration 20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296 after correcting the module import and freezing the projection reader. All 84 affected Python suites and the tier lint passed. SANY parsed the original model and its Naturals dependency. Dry-run resubmission preserved the final job ID and an unrun model left the original Kafka obligations open.",
+      "log_sha256": "d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86"
+    },
+    {
+      "change_id": "rxwzzsuysrmnkxwnnssotyqsutwvzysm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the bounded Kafka model and its JVM readbacks",
+      "body": "TLC generated 140 states and exhausted 84 distinct states for the registered two-actor session protocol. Six invariants held, all thirteen required observations were reachable and all 28 independently predicted subgroup counts matched. Six ordinary partition snapshots on each original Kafka revision agreed with the model. The four Java questions about replacement, accounting during replacement, exceptional notification and generation-bound record ownership remain open.\n\nThe first attempt 20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296 stopped before TLC because its registration digest differed from the source. Keep its collector receipt alongside the successful 1.2-second job 20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f. The ten-position report now counts the Kafka model separately from the paired Guava cold-start proof and reports measured build and check time.\n\nAll 88 affected Python suites and the cost lint passed. The settled evaluator reproduced all six publication files byte-for-byte. Reopening both collectors verified 34 original outputs and the failed-attempt receipt. All 69 historical registrations and reviews matched the starting commit. Duplicate delivery counted one model, withholding the original snapshots kept correspondence open, and stale publication preserved the newer review.",
+      "log_sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0"
+    },
+    {
+      "change_id": "upznyuzxtpklkmsuwrqyxlzslrywpqmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind public runtimes for the Lucene cursor audit (verification pending)",
+      "body": "Admission checks the registered runtime manifest and verifies each required artifact is on both launch paths. The worker and publisher check the actual order, providers, launch options and JDK, and permit a same-side rebuilt digest only through its original build attestation. Executable routes keep their required observation and checker roles even when a claim omits them.\n\nThe optional cursor-audit-1 generation was submitted through the default watcher. Its independent set oracle predicts 2,560 adjacent and 1,280 gapped two-call histories per revision, plus a sparse readback and fresh single-window control. Job 20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6 uses the original Lucene setup. The predecessor still completes from its Javadoc blobs alone.\n\nAll 78 affected test suites passed, along with the focused 27 project tests and tier lint. The caller compiled against both original core JARs. The runtime check accepted the corrected Tika detector and parser launches and rejected the earlier incomplete classpath against the repaired registration.",
+      "log_sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261"
+    },
+    {
+      "change_id": "ylzpmxytmyvxwzpunpqmyvuwtwszrwkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unresolved PR subjects and their dependent claims open",
+      "body": "A behavioral claim needs a runnable changed subject and an independent control that can run. Each unresolved subject keeps its first blocker. Other subjects in a mixed PR can proceed. A reassessment that cannot attribute an earlier result preserves its side receipts as historical evidence and withholds current proof credit. Fully unresolved intake stops before evidence reuse.\n\nAn executable class named README.java follows its code changes. Executable documents and ambiguous scripts need their consumer identified before a source-only decision. The classifier retained every source and routing hash in the isolated eleven-comparison replay.\n\nAll 79 affected test suites and the tier lint passed. The 28 focused project tests include a legacy paired proof whose subject is ambiguous and a mixed change with independent and dependent controls. Counterfactual admission on the pinned Tika plan kept the registry runnable when only the detector lost its binding, and withheld the detector when its registry control lost its binding.",
+      "log_sha256": "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984"
+    },
+    {
+      "change_id": "oyyxvronkwnsytrnxwprtororuzvxqnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Lucene cursor audit and Tika admission controls",
+      "body": "Job 20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6 passed and fulfilled its outputs in 110.4 seconds. On both original Lucene revisions, all 2,560 adjacent and 1,280 gapped histories matched independent predictions for ordered documents, continuations, retained iterator positions and supplier requests. The sparse example is one of the adjacent histories. Direct iteration and a fresh unfiltered call independently agreed. The opt-in audit counts three finite predictions and one control, with zero product proof credit.\n\nReopening the original collector bytes rejects the Tika classpaths lacking commons-secure-xml against the repaired manifest and accepts the corrected launch. Counterfactual subject withdrawals on the original plan preserve the independent registry when the detector is blocked and withhold the detector when its registry control is blocked.\n\nAll 77 evidence-change test suites passed. Both audit reports and both campaign reports reproduced byte-for-byte. All three new output files matched the collector, all 88 local links resolved, a stale delivery was refused, and all 75 earlier plans and reviews stayed intact. The original 47 questions, six supplemental questions, ten general obligations and the historical 18 job attempts retain their separate totals.",
+      "log_sha256": "a3543318299627735cf9440e86842ef260d3ce9a632ae585cdcffd99bd22e66b"
     }
   ],
   "logs": {
@@ -6127,6 +6420,12 @@
       "gzip_bytes": 4212894,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/03e3b96520ce27fa1c600f619bcfb685bedcb70e81ccc3aa80711ed7feb1f06d.jsonl.gz"
     },
+    "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530": {
+      "bytes": 171663204,
+      "lines": 82958,
+      "gzip_bytes": 31259735,
+      "url": null
+    },
     "04e535a6163c3b0452b9735a4403919494cb8d6c66a09f001071585d42ad3065": {
       "bytes": 106884914,
       "lines": 52699,
@@ -6138,6 +6437,12 @@
       "lines": 8795,
       "gzip_bytes": 2898880,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/04ed16b33abc4cbaf3f7f3082768eab3e2a1c19ba14bdbfa19f7c8f2d063334a.jsonl.gz"
+    },
+    "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984": {
+      "bytes": 181211802,
+      "lines": 86406,
+      "gzip_bytes": 33219932,
+      "url": null
     },
     "074606acf8cc1459b65641e56ed9bbf32014831b5d45c0e6203ab237d719e640": {
       "bytes": 148782002,
@@ -6180,6 +6485,12 @@
       "lines": 34002,
       "gzip_bytes": 11738950,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/11eae6dc29035247cce26201fb2c7a1724b9af52cc1ea609a00157c3ab674b65.jsonl.gz"
+    },
+    "12c1dd1da970cee53cb0748d031a3f668d0f351b88d45d2f334874b4df8ab227": {
+      "bytes": 163808482,
+      "lines": 78862,
+      "gzip_bytes": 29819157,
+      "url": null
     },
     "1566d08aafeeae3dd6dd6aef16b7fa4679b618f4f75ac5ff18b16e4093507e0b": {
       "bytes": 99759338,
@@ -6325,6 +6636,12 @@
       "gzip_bytes": 9346426,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/28c47c8a04cba46e99bc32ccc65f1c5d9e5043fb55a447e3c204db5c671493c2.jsonl.gz"
     },
+    "29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db": {
+      "bytes": 171149448,
+      "lines": 82481,
+      "gzip_bytes": 31187057,
+      "url": null
+    },
     "2a59293ec3e1cc387bec5859b7d626891e17789604731507680f334f01f62716": {
       "bytes": 28213121,
       "lines": 15746,
@@ -6450,6 +6767,12 @@
       "lines": 54330,
       "gzip_bytes": 19957290,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/3d817b353dda61c0a83792fdc78f87450f58007c9ce1b0e727da8393bc571524.jsonl.gz"
+    },
+    "3ea6684bf4a808236a53964c3fd69a9dc034545d51f4da60ae44e4c56e96bba8": {
+      "bytes": 164268622,
+      "lines": 79149,
+      "gzip_bytes": 29883222,
+      "url": null
     },
     "3f6bd81102691b5a5c2c4dee47e82dbde4bdbec35a0bae7cd922e0de3db96286": {
       "bytes": 111664711,
@@ -6606,6 +6929,12 @@
       "lines": 27886,
       "gzip_bytes": 9383052,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5470917d0419d8ba270b4289ce6a5e34549185ec51ffb62d260b95af0d5c152b.jsonl.gz"
+    },
+    "55a0bd6e83684d1e70c24e8530b63b0ca7e1a3d134579b758f3acab395643d49": {
+      "bytes": 162977348,
+      "lines": 78396,
+      "gzip_bytes": 29708063,
+      "url": null
     },
     "55f27a906af324f924cf3a5090fa0852dd3dbf1396e9b78c02110e65b036842f": {
       "bytes": 19327612,
@@ -6775,6 +7104,12 @@
       "gzip_bytes": 5068590,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/712de7148230e4d90f38f7fef825b7f852f355cc2babe647117ae63b169e3a86.jsonl.gz"
     },
+    "714ebb8501982f0467d8d8b50219fd65bfaa91e44cb131186e4bd1423ec24f57": {
+      "bytes": 174106014,
+      "lines": 83568,
+      "gzip_bytes": 31777641,
+      "url": null
+    },
     "720638100b6cfac23c68e493183f917d1c0893bd2e61022c564047468b72b7b6": {
       "bytes": 112066242,
       "lines": 55350,
@@ -6834,6 +7169,12 @@
       "lines": 52588,
       "gzip_bytes": 19504281,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/7861549c2ae219ac89cbb781d80f047a5ced16e731c1aca354cc16476c86da0e.jsonl.gz"
+    },
+    "7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b": {
+      "bytes": 174580019,
+      "lines": 83896,
+      "gzip_bytes": 31852420,
+      "url": null
     },
     "7a7a5cc8b3b1adcca15aa956c69bc6ad091e47a3c082f0291ba195ca8b22ea18": {
       "bytes": 12754012,
@@ -6930,6 +7271,12 @@
       "lines": 72899,
       "gzip_bytes": 27548881,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/84e6eb12f1cb2ed79c0bfe841d7ede891f78bd1b1caae720bda8ca69d503c49b.jsonl.gz"
+    },
+    "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261": {
+      "bytes": 180452358,
+      "lines": 85888,
+      "gzip_bytes": 33107379,
+      "url": null
     },
     "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8": {
       "bytes": 141784206,
@@ -7147,6 +7494,12 @@
       "gzip_bytes": 4359604,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/a120df243e55a64893edc33aaa7bd80ca9fff1bb210d9213259973a65c7c5560.jsonl.gz"
     },
+    "a3543318299627735cf9440e86842ef260d3ce9a632ae585cdcffd99bd22e66b": {
+      "bytes": 181345488,
+      "lines": 86530,
+      "gzip_bytes": 33237461,
+      "url": null
+    },
     "a39d6ebe7f40b75554a1482cef71c195bfa837a40d11eb800601feae7aa0554f": {
       "bytes": 35162321,
       "lines": 19807,
@@ -7231,6 +7584,12 @@
       "gzip_bytes": 16700246,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b6916ead65f9011b7ebb53e90e4b7a3d9d4467d7f3f3c0751ddb3935eccca615.jsonl.gz"
     },
+    "b71fd6133a5b5f7488863f0f1ec3380e5358af96c1f955388e32afc136089cb2": {
+      "bytes": 171097990,
+      "lines": 82434,
+      "gzip_bytes": 31180135,
+      "url": null
+    },
     "b897dd3a4ead7e7dce12a4344447276e972c0e20d653e66b46808bb79157df0e": {
       "bytes": 92095791,
       "lines": 45953,
@@ -7302,6 +7661,12 @@
       "lines": 64051,
       "gzip_bytes": 23710460,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/c1bf801118d1307cfd0d936bc57d76ac7dd054130a52f0cce69b60d4bb9e9add.jsonl.gz"
+    },
+    "c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6": {
+      "bytes": 165067464,
+      "lines": 79744,
+      "gzip_bytes": 29991069,
+      "url": null
     },
     "c42e15b78c55f1fe9428d13c663e3d6bc046593f1a9f21394a46778c4c986752": {
       "bytes": 2280617,
@@ -7399,6 +7764,30 @@
       "gzip_bytes": 23595768,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/d28fd392b0f61e434f991d889339c58d79769c7c9498cf7b5ce2281d8d1d1a09.jsonl.gz"
     },
+    "d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072": {
+      "bytes": 167630181,
+      "lines": 80718,
+      "gzip_bytes": 30520328,
+      "url": null
+    },
+    "d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86": {
+      "bytes": 176993048,
+      "lines": 84973,
+      "gzip_bytes": 32326966,
+      "url": null
+    },
+    "d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730": {
+      "bytes": 168466133,
+      "lines": 81451,
+      "gzip_bytes": 30638645,
+      "url": null
+    },
+    "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0": {
+      "bytes": 178095251,
+      "lines": 85379,
+      "gzip_bytes": 32564111,
+      "url": null
+    },
     "d49cc1a78b9ce072ca4698670945a0dd221f450199298c0f68d1886f9124ce84": {
       "bytes": 117883805,
       "lines": 58086,
@@ -7477,6 +7866,12 @@
       "gzip_bytes": 3573788,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e0d0f50264717a591f9aefc55161a8d16223fc4aca808388667c0df90efce9d2.jsonl.gz"
     },
+    "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f": {
+      "bytes": 170586869,
+      "lines": 82048,
+      "gzip_bytes": 31099053,
+      "url": null
+    },
     "e3bd39185e83bc6153bd1b6e0342d8d7dcb55143421904b8b5c306e8d21abeb0": {
       "bytes": 137428370,
       "lines": 66997,
@@ -7530,6 +7925,12 @@
       "lines": 70970,
       "gzip_bytes": 26730068,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e75f36938f04580b08a0a8f5dd4fec78dd617620fa42fa28f82c58f0b2c564c4.jsonl.gz"
+    },
+    "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab": {
+      "bytes": 176227526,
+      "lines": 84417,
+      "gzip_bytes": 32206163,
+      "url": null
     },
     "e8c0d66133dd6e87f006a7ac8e590704add4deda321d35cdf689626b100c3933": {
       "bytes": 47220528,
@@ -7675,6 +8076,12 @@
       "gzip_bytes": 21031323,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f721db987097517b4979f5114c3b03d77fcb51600ecfaa69392078a6d6830641.jsonl.gz"
     },
+    "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558": {
+      "bytes": 167216779,
+      "lines": 80402,
+      "gzip_bytes": 30457922,
+      "url": null
+    },
     "f74db1da5a52e88b57a8d60442d29310844bc71e3b328bafa79bc54ee2ceda91": {
       "bytes": 85829082,
       "lines": 42824,
@@ -7687,11 +8094,23 @@
       "gzip_bytes": 20460876,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f846aa0fc49aa20a01f5ec74edc2bae7893dcb02d3faca56389a956bf417a877.jsonl.gz"
     },
+    "f85bc52dcba047ae48a1db1389ccf7466c2fa36f7278b4e6290dc9755f24ea19": {
+      "bytes": 163070875,
+      "lines": 78443,
+      "gzip_bytes": 29719777,
+      "url": null
+    },
     "f8d05167bb08cb9d446781eb22b14323252adb4adcd7b6394f4ed7b47c8a6ce8": {
       "bytes": 67670925,
       "lines": 35713,
       "gzip_bytes": 12342094,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f8d05167bb08cb9d446781eb22b14323252adb4adcd7b6394f4ed7b47c8a6ce8.jsonl.gz"
+    },
+    "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b": {
+      "bytes": 176674241,
+      "lines": 84737,
+      "gzip_bytes": 32278989,
+      "url": null
     },
     "f99281e578a0292235651034280345bb5f11253b4769914ba0af5a906956135d": {
       "bytes": 69623051,
@@ -7722,6 +8141,12 @@
       "lines": 2380,
       "gzip_bytes": 947655,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/fdde87d5460836cbbb965bbb33b041d722ff8196aaf9064acf30e3ddc5678a0f.jsonl.gz"
+    },
+    "febe6049a3c345aa160ebc19019d5dc82bc221ccf5ab2346060129cc89b4bfdd": {
+      "bytes": 168242378,
+      "lines": 81196,
+      "gzip_bytes": 30610232,
+      "url": null
     }
   },
   "redaction_policy": 9,
