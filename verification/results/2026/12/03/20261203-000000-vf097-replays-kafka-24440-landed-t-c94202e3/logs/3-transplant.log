@@ -1,0 +1,172 @@
+transplanted group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java
+transplanted group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java
+case=kafka-24440 step=transplant revision=8cdab7aace97151927a14ad99899979bf418cb02 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-17.0.21-9
+main modules: group-coordinator; landed test classes at this pin: org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverterTest org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest
+profile setting one-test-jvm-two-scalac-threads: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/gradle-dist-9.9.3/gradle-9.9.3/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/readiness/6ecf0433036ad521/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/mavenlocal-empty -PmaxParallelForks=1 -PmaxScalacThreads=2 --continue :group-coordinator:test --tests org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverterTest --tests org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :api-checker:gradle-plugins:pluginDescriptors
+> Task :api-checker:gradle-plugins:processResources
+> Task :api-checker:core:compileJava
+> Task :api-checker:core:processResources NO-SOURCE
+> Task :api-checker:core:classes
+> Task :api-checker:core:jar
+> Task :api-checker:gradle-plugins:compileJava
+> Task :api-checker:gradle-plugins:classes
+> Task :api-checker:gradle-plugins:jar
+
+> Configure project :
+Starting build with version 4.5.0-SNAPSHOT (commit id 8cdab7aa) using Gradle 9.9.3, Java 17 and Scala 2.13.18
+Build properties: ignoreFailures=false, maxParallelForks=1, maxScalacThreads=2, maxTestRetries=0
+
+> Task :group-coordinator:processResources
+> Task :group-coordinator:processTestFixturesResources NO-SOURCE
+> Task :coordinator-common:processResources NO-SOURCE
+> Task :coordinator-common:processTestFixturesResources NO-SOURCE
+> Task :group-coordinator:processTestResources
+> Task :metadata:processResources
+> Task :raft:processResources
+> Task :raft:createVersionFile
+> Task :server-common:processResources NO-SOURCE
+> Task :server-common:createVersionFile
+> Task :clients:processResources
+> Task :server-common:processTestFixturesResources NO-SOURCE
+> Task :clients:createVersionFile
+> Task :clients:processTestFixturesResources NO-SOURCE
+> Task :storage:processResources
+> Task :group-coordinator:group-coordinator-api:processResources NO-SOURCE
+> Task :storage:createVersionFile
+> Task :storage:storage-api:processResources NO-SOURCE
+> Task :group-coordinator:group-coordinator-api:createVersionFile
+> Task :storage:storage-api:createVersionFile
+> Task :test-common:test-common-util:compileJava
+> Task :test-common:test-common-util:processResources
+> Task :test-common:test-common-util:classes
+> Task :test-common:test-common-util:jar
+> Task :generator:compileJava
+> Task :generator:processResources NO-SOURCE
+> Task :generator:classes
+> Task :generator:jar
+
+> Task :raft:processMessages
+MessageGenerator: processed 1 Kafka message JSON file(s).
+
+> Task :storage:processMessages
+MessageGenerator: processed 5 Kafka message JSON file(s).
+
+> Task :metadata:processMessages
+MessageGenerator: processed 27 Kafka message JSON file(s).
+
+> Task :clients:processMessages
+MessageGenerator: processed 203 Kafka message JSON file(s).
+
+> Task :group-coordinator:processMessages
+MessageGenerator: processed 44 Kafka message JSON file(s).
+
+> Task :clients:compileJava
+> Task :clients:classes
+> Task :group-coordinator:group-coordinator-api:compileJava
+> Task :group-coordinator:group-coordinator-api:classes
+> Task :group-coordinator:group-coordinator-api:jar
+> Task :server-common:compileJava
+> Task :server-common:classes
+> Task :server-common:jar
+> Task :storage:storage-api:compileJava
+> Task :storage:storage-api:classes
+> Task :storage:storage-api:jar
+> Task :clients:shadowJar
+> Task :clients:jar SKIPPED
+> Task :storage:compileJava
+> Task :storage:classes
+> Task :storage:jar
+> Task :raft:compileJava
+> Task :raft:classes
+> Task :raft:jar
+
+> Task :clients:compileTestFixturesJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :clients:testFixturesClasses
+> Task :clients:testFixturesJar
+> Task :metadata:compileJava
+> Task :metadata:classes
+> Task :metadata:jar
+> Task :coordinator-common:compileJava
+> Task :coordinator-common:classes
+> Task :coordinator-common:jar
+> Task :coordinator-common:compileTestFixturesJava
+> Task :coordinator-common:testFixturesClasses
+> Task :coordinator-common:testFixturesJar
+> Task :server-common:compileTestFixturesJava
+> Task :server-common:testFixturesClasses
+> Task :server-common:testFixturesJar
+> Task :group-coordinator:compileJava
+> Task :group-coordinator:classes
+> Task :group-coordinator:jar
+> Task :group-coordinator:compileTestFixturesJava
+> Task :group-coordinator:testFixturesClasses
+> Task :group-coordinator:testFixturesJar
+
+> Task :group-coordinator:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/tree/group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java:108: error: cannot find symbol
+        ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))
+                                          ^
+  symbol:   class ClassicGroupConverter
+  location: class ClassicGroupConverterTest
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/tree/group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java:235: error: cannot find symbol
+        ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))
+                                          ^
+  symbol:   class ClassicGroupConverter
+  location: class ClassicGroupConverterTest
+2 errors
+
+> Task :group-coordinator:compileTestJava FAILED
+> Task :group-coordinator:checkstyleMain
+> Task :group-coordinator:spotbugsMain
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':group-coordinator:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/tree/group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java:108: error: cannot find symbol
+          ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))
+                                            ^
+    symbol:   class ClassicGroupConverter
+    location: class ClassicGroupConverterTest
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3/001-784e7a/work/verification/setups/vf097-replays/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-wxntrz6r/tree/group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java:235: error: cannot find symbol
+          ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))
+                                            ^
+    symbol:   class ClassicGroupConverter
+    location: class ClassicGroupConverterTest
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 44s
+57 actionable tasks: 57 executed
+build-exit=1
+{"buildExit": 1, "case": "kafka-24440", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-17.0.21-9", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "one-test-jvm-two-scalac-threads"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverterTest", "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest"], "reports": 0, "revision": "8cdab7aace97151927a14ad99899979bf418cb02", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}
