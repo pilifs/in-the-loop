@@ -1,0 +1,521 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+  "kind": "landed",
+  "summary": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+  "revisions": {
+    "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+    "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+  },
+  "compare": "https://github.com/micronaut-projects/micronaut-core/compare/e63b92c178b05bc16a590bf53d94937ab1c5e91b...d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+  "submittedHead": "0bfb314d0b128ee9ebdfe45fa583e700eeb62715",
+  "targetTip": "e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "metadata",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The same Alpha and Zeta configurations are compiled in opposite discovery orders, with the same declaration bytes.",
+      "statement": "Generated metadata is stable on the landed processor. Both results retain both configurations' properties.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "metadata",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        },
+        "fix": {
+          "claim": "metadata",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "schema",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Compile @EachProperty with host and port declared in opposite order, keeping source discovery fixed.",
+      "statement": "Landed schema bytes agree across declaration order and the schema still describes host and port.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "schema",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        },
+        "fix": {
+          "claim": "schema",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Parse both generated metadata files with a separate JSON library and compare property names and Java types against the fixture.",
+      "statement": "Both discovery orders preserve exactly the three registered names and types.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        },
+        "fix": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "control",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        },
+        "fix": {
+          "claim": "control",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "throws": "java.lang.RuntimeException"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:39:39+00:00",
+      "receiptSha256": "5ef7ecb88f6411ac199186d07367cadedc8f1370e5b189d59f9a3a0e25c56af8",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f.json",
+      "wallSeconds": 632.6,
+      "evidence": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+        "job": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "control"
+    ],
+    "unexpectedDifferences": [
+      "metadata",
+      "schema",
+      "control"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 3343.647107,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "f8801e6e415a8124eabd26ba1383a92fed9925e9b139af89385670f4523e9770",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "fb949617489ecd589ed42066f5484a0580c86f7db7834c9494f3081ea9120e19"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+    "revisions": {
+      "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+      "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057"
+    },
+    "trees": {
+      "parent": "42a1b58324604734d0846761333549bff61ee6aa",
+      "fix": "2400f2be0837c737ccc63ea3713e487d9150a8d3"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core-processor/src/main/java/io/micronaut/inject/configuration/ConfigurationMetadataBuilder.java",
+            "blob": "0c7bd92a8b9335f9e58f96fc7957e9948010684a",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core-processor/src/main/java/io/micronaut/inject/configuration/ConfigurationMetadataBuilder.java",
+            "blob": "b5f82bf0308efd0e201fa8159bc488cf2c184e0b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "inject-java/src/test/groovy/io/micronaut/inject/configuration/ConfigurationJsonSchemaSpec.groovy",
+            "blob": "b925668b4074497d603b0b84f0c486280397043e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "inject-java/src/test/groovy/io/micronaut/inject/configuration/ConfigurationJsonSchemaSpec.groovy",
+            "blob": "6a097bac422a437478d2ed62222691ac4ffbf56f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "inject-java/src/test/groovy/io/micronaut/inject/configuration/ConfigurationMetadataSpec.groovy",
+            "blob": "1ef9507146800d96c09ed15019dbc4d30d06f866",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "inject-java/src/test/groovy/io/micronaut/inject/configuration/ConfigurationMetadataSpec.groovy",
+            "blob": "965b9b58a938a03ae064bd7c31cb93020e975a49",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "metadata",
+      "domain": "The same Alpha and Zeta configurations are compiled in opposite discovery orders, with the same declaration bytes.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Generated metadata is stable on the landed processor. Both results retain both configurations' properties.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        },
+        "fix": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "schema",
+      "domain": "Compile @EachProperty with host and port declared in opposite order, keeping source discovery fixed.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Landed schema bytes agree across declaration order and the schema still describes host and port.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        },
+        "fix": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "control",
+      "domain": "Parse both generated metadata files with a separate JSON library and compare property names and Java types against the fixture.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both discovery orders preserve exactly the three registered names and types.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        },
+        "fix": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        },
+        "fix": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json",
+          "observed": {
+            "throws": "java.lang.RuntimeException"
+          }
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "finite original JVM": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "metadata",
+      "schema",
+      "control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "micronaut-inject-java-5.3.0-SNAPSHOT.jar": "0343574f4f24b589a728820b829aff8f30f12f665cc9aa6d2c5217d4645f80b5",
+              "micronaut-core-processor-5.3.0-SNAPSHOT.jar": "2ed2cfac941654b22712d9c1c20c2608acc4ae34d9d1c2de054c004ebecf2502",
+              "micronaut-inject-5.3.0-SNAPSHOT.jar": "02a45a047294f1622a2ea3a1e936fabfb3dc16c179adac5a00150761e10b3ed0",
+              "micronaut-aop-5.3.0-SNAPSHOT.jar": "4bcbe6a397130dd85d7c8bcf6f9a4c856093a6838e6d0695c5a63667144b379d",
+              "micronaut-core-5.3.0-SNAPSHOT.jar": "8325e915fbe49d3d55c5c6db1be00ec804d65bf8f301c405fbb394c9c129f211",
+              "micronaut-core-reactive-5.3.0-SNAPSHOT.jar": "d0ec6806d98036ae5b7b698d2a2e95b63a466983f7ae357fa4e18144d3ed802f"
+            },
+            "fix": {
+              "micronaut-inject-java-5.3.0-SNAPSHOT.jar": "0343574f4f24b589a728820b829aff8f30f12f665cc9aa6d2c5217d4645f80b5",
+              "micronaut-core-processor-5.3.0-SNAPSHOT.jar": "0ddad5616017525f537af5cfdb64375885e272280ec6b57c8592a50d644d4a76",
+              "micronaut-inject-5.3.0-SNAPSHOT.jar": "02a45a047294f1622a2ea3a1e936fabfb3dc16c179adac5a00150761e10b3ed0",
+              "micronaut-aop-5.3.0-SNAPSHOT.jar": "4bcbe6a397130dd85d7c8bcf6f9a4c856093a6838e6d0695c5a63667144b379d",
+              "micronaut-core-5.3.0-SNAPSHOT.jar": "8325e915fbe49d3d55c5c6db1be00ec804d65bf8f301c405fbb394c9c129f211",
+              "micronaut-core-reactive-5.3.0-SNAPSHOT.jar": "d0ec6806d98036ae5b7b698d2a2e95b63a466983f7ae357fa4e18144d3ed802f"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+        "jobReceiptSha256": "65848831b746b1a6d9224cb3d0853e6810b7b4fbc5b820cd84bc72da9c811fe5",
+        "revisions": {
+          "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+          "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Two configurations, one schema and two permutations. Other orders, processors and JDKs remain open."
+}

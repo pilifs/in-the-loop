@@ -1,0 +1,113 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+  "revisions": {
+    "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+    "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+  },
+  "entry": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+  "questions": [
+    {
+      "id": "metadata",
+      "role": "Intent",
+      "args": [
+        "metadata"
+      ],
+      "history": "The same Alpha and Zeta configurations are compiled in opposite discovery orders, with the same declaration bytes.",
+      "prediction": "Generated metadata is stable on the landed processor. Both results retain both configurations' properties.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+          ]
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "schema",
+      "role": "Intent",
+      "args": [
+        "schema"
+      ],
+      "history": "Compile @EachProperty with host and port declared in opposite order, keeping source discovery fixed.",
+      "prediction": "Landed schema bytes agree across declaration order and the schema still describes host and port.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "contains": [
+            "equal=false|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "equal=true|left={host=string, port=integer}|right={host=string, port=integer}|bytes1="
+          ]
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "args": [
+        "control"
+      ],
+      "history": "Parse both generated metadata files with a separate JSON library and compare property names and Java types against the fixture.",
+      "prediction": "Both discovery orders preserve exactly the three registered names and types.",
+      "basis": "Compare javac's raw emitted bytes before parsing. An independent JSON parser checks names and types against the source declarations.",
+      "refutation": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        },
+        "fix": {
+          "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "missing-annotation",
+      "role": "Admission control",
+      "args": [
+        "control"
+      ],
+      "history": "The original failed processor path, using the identical control invocation on both revisions.",
+      "prediction": "Removing the pinned JSpecify annotation dependency prevents the same compiler control from generating its output.",
+      "basis": "Both pinned core build scripts declare JSpecify on the API. The first execution and its unchanged control both threw before comparing bytes.",
+      "refutation": "The original incomplete path produces the control result or a different exception chain.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.RuntimeException",
+          "causes": [
+            "java.lang.RuntimeException",
+            "java.lang.NoClassDefFoundError",
+            "java.lang.ClassNotFoundException"
+          ]
+        },
+        "fix": {
+          "throws": "java.lang.RuntimeException",
+          "causes": [
+            "java.lang.RuntimeException",
+            "java.lang.NoClassDefFoundError",
+            "java.lang.ClassNotFoundException"
+          ]
+        }
+      },
+      "deployment": "first-path"
+    }
+  ]
+}

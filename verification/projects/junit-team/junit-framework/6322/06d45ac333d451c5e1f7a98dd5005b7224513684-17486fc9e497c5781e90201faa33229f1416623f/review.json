@@ -1,0 +1,616 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/6322",
+  "kind": "landed",
+  "summary": "Observe the dynamic Jupiter invocation source and independently count actual template executions.",
+  "revisions": {
+    "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+    "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/06d45ac333d451c5e1f7a98dd5005b7224513684...17486fc9e497c5781e90201faa33229f1416623f",
+  "submittedHead": "f8091b7150242ebde9ce8dd2a94b7b749faa0eb6",
+  "targetTip": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "custom",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "One template provider supplies classpath:/test.js?line=42&column=21 on the first invocation.",
+      "statement": "The custom dynamic descriptor changes from the template method to a positioned resource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "test.js@42,21"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "custom",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        },
+        "fix": {
+          "claim": "custom",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "test.js@42,21"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "default",
+      "role": "Preservation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The second invocation supplies no custom source.",
+      "statement": "The engine keeps the test template MethodSource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "PublicCaller$Fixture#invocation"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "default",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        },
+        "fix": {
+          "claim": "default",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        }
+      }
+    },
+    {
+      "id": "execution",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Read the body counter and the launcher's independent finished statuses.",
+      "statement": "Two distinct invocations execute successfully.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "expected": {
+        "parent": {
+          "return": "2|[true, true]"
+        },
+        "fix": {
+          "return": "2|[true, true]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "execution",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2|[true, true]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        },
+        "fix": {
+          "claim": "execution",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2|[true, true]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-junit-framework-6322-0823db3f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:36:46+00:00",
+      "receiptSha256": "19f56d66986885fab2288522034b5a4309534d0a071c970e41b8074b9aded8eb",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-junit-framework-6322-0823db3f.json",
+      "wallSeconds": 460.6,
+      "evidence": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/fresh-builds.json": [
+      "fix junit-jupiter-api-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "fix junit-jupiter-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "fix junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "fix junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "fix junit-platform-launcher-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-jupiter-api-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-jupiter-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-platform-launcher-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF"
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836.json",
+        "job": "20261203-093000-verification-intake-junit-framework-6322-e1d5a3e9",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "execution"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 3127.324269,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "864221a746d2cb868f48474a40ca522b27b37ea4bf8aa2569610ad52ca2ea990",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/junit-team/junit-framework/pull/6322",
+    "revisions": {
+      "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+      "fix": "17486fc9e497c5781e90201faa33229f1416623f"
+    },
+    "trees": {
+      "parent": "24d21d7f9674151f34e47072ba76186db6ddfc49",
+      "fix": "349f024d004ae337f99c45cd03a05db30c070d7f"
+    },
+    "changedFiles": 10,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "documentation/modules/ROOT/pages/extensions/providing-invocation-contexts-for-test-templates.adoc",
+            "blob": "5dec4b7ffafa8e12931216f5ad5622ff78a6f334",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/modules/ROOT/pages/extensions/providing-invocation-contexts-for-test-templates.adoc",
+            "blob": "9f5872fe6f5ef8ecfefd391e26a31ba98dd5d875",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M2.adoc",
+            "blob": "84451762cccca1f767ab72287036cc50a50ec6df",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M2.adoc",
+            "blob": "854dd9a8ed1e5c6d4ef0d4b91a7bf0bd967b4a2e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "junit-jupiter-api/src/main/java/org/junit/jupiter/api/extension/TestTemplateInvocationContext.java",
+            "blob": "784d31411eb6225f819e9d24ccc72eb1d60e2123",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-api/src/main/java/org/junit/jupiter/api/extension/TestTemplateInvocationContext.java",
+            "blob": "3148c6c5713ee81a6f7e73eedf63b2426452b16d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/MethodBasedTestDescriptor.java",
+            "blob": "9a6ff0c0e087d180745f2c9eed7b82b45e9b4497",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/MethodBasedTestDescriptor.java",
+            "blob": "bee6cdb7334c1085f5c574b0869ecb7d0a0054ea",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestFactoryTestDescriptor.java",
+            "blob": "487cb678113ad92b4b32b67e980f06a9ff1909bf",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestFactoryTestDescriptor.java",
+            "blob": "03ba1d9cd9222e6eaf82dae0ce01486c8d7c5465",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.java",
+            "blob": "424a3b4abeea61364678e76e91943f0bf79d310a",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.java",
+            "blob": "ac296d64a9ba9a5ab6c3d3277ebb830985507031",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestSourceSupport.java",
+            "blob": "f2822724bc225fa60512e299be4b324a55131ac7",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptor.java",
+            "blob": "b751e4a1b4b459c2eb75ccf3869eddb30d7bd032",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptor.java",
+            "blob": "aab1c9ebe688baa970255e673dba954232af6f8d",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/TestTemplateInvocationTests.java",
+            "blob": "286c5afa5907210d073885e0a82415bcee209a8c",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/TestTemplateInvocationTests.java",
+            "blob": "887b33c8963ad147fcd7bff868dd1880604e3d13",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptorTests.java",
+            "blob": "a2ffdb1bcc3ae869f724158c103efd56a0715647",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jupiter-tests/src/test/java/org/junit/jupiter/engine/descriptor/TestTemplateInvocationTestDescriptorTests.java",
+            "blob": "a208e0f5ba693a538cd3f5da24cbde3799187008",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "custom",
+      "domain": "One template provider supplies classpath:/test.js?line=42&column=21 on the first invocation.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The custom dynamic descriptor changes from the template method to a positioned resource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "test.js@42,21"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "PublicCaller$Fixture#invocation"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "test.js@42,21"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "default",
+      "domain": "The second invocation supplies no custom source.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "The engine keeps the test template MethodSource.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "PublicCaller$Fixture#invocation"
+        },
+        "fix": {
+          "return": "PublicCaller$Fixture#invocation"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "PublicCaller$Fixture#invocation"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "PublicCaller$Fixture#invocation"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "execution",
+      "domain": "Read the body counter and the launcher's independent finished statuses.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Two distinct invocations execute successfully.",
+      "basis": "A Jupiter provider compilable against both public APIs gives one custom URI and one default context. A launcher listener reads the dynamic descriptors, and the test body counts executions independently.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed execution control.",
+      "control": "execution",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2|[true, true]"
+        },
+        "fix": {
+          "return": "2|[true, true]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "2|[true, true]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-junit-framework-6322-0823db3f/observations.json",
+          "observed": {
+            "return": "2|[true, true]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "custom",
+      "default",
+      "execution"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "junit-jupiter-api-6.2.0-SNAPSHOT.jar": "f6dc9dda67672c3a82a1c503be093c4a3f6f2a24bb9410f06cf0b97becce575a",
+              "junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "4a0b99a0f50cb27ff4204ebfae3bd5a9a73c8b0cd59ee02bf1d58a20baaf7222",
+              "junit-platform-commons-6.2.0-SNAPSHOT.jar": "f101393ab5b8a28acdfe3ddfa534ec131feae74c114cee37387668a0e3bf04a5",
+              "junit-platform-engine-6.2.0-SNAPSHOT.jar": "6dc3b7f8413375d2511d31171875d26f94afcf5040561d9e9974669937b553cb",
+              "junit-platform-launcher-6.2.0-SNAPSHOT.jar": "e2443abdd88a1fd5ee07d9ffb5e7809c831a40b9561310eb83d1458e536312d7"
+            },
+            "fix": {
+              "junit-jupiter-api-6.2.0-SNAPSHOT.jar": "514da44b990415bd8ae62058474ec0345e78f00d5513cccf533813621c374d40",
+              "junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "fcf9b73d24956bf7fabb887e829dd54f64b7930d8ce117aa0b18885048c35d5b",
+              "junit-platform-commons-6.2.0-SNAPSHOT.jar": "7578a6bbc9d9f35558588f6a9e230716c003b4124b1c3767c39f3679210cc3b1",
+              "junit-platform-engine-6.2.0-SNAPSHOT.jar": "fa58c6e5476369c1f5ce0ead35bfbaba978875a17db6c1c5412a36b00959ddbf",
+              "junit-platform-launcher-6.2.0-SNAPSHOT.jar": "ceebbfc8dd58e7a4f9b293fab645a19a2a0519b08e9b8635358c3a12aed9cd42"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836",
+        "jobReceiptSha256": "2253dddc93addf7fa42ab8569ae145a95c3298399a8f28bf62c7d37c51b2a939",
+        "revisions": {
+          "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+          "fix": "17486fc9e497c5781e90201faa33229f1416623f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments."
+}

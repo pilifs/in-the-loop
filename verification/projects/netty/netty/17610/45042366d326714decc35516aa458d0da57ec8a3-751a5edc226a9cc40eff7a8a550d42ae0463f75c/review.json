@@ -1,0 +1,537 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/netty/netty/pull/17610",
+  "kind": "landed",
+  "summary": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+  "revisions": {
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3"
+  },
+  "compare": "https://github.com/netty/netty/compare/45042366d326714decc35516aa458d0da57ec8a3...751a5edc226a9cc40eff7a8a550d42ae0463f75c",
+  "submittedHead": "165b40d28bd81cb6d96b6b55986725f5a9147248",
+  "targetTip": "6ea0fe2574b72befc00d391f4bb61896386db932",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "ordinary",
+      "role": "Preservation",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Submit one distant task on a new timer, read pending before stop, and take back the unprocessed handles.",
+      "statement": "Exactly one queued handle is returned by identity and the task does not run.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        },
+        "fix": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "ordinary",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+        },
+        "fix": {
+          "claim": "ordinary",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Start and stop an empty timer; count returned handles and callbacks.",
+      "statement": "No handle or expiration is observed.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "unprocessed=0|fired=0"
+        },
+        "fix": {
+          "return": "unprocessed=0|fired=0"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "empty",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "unprocessed=0|fired=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+        },
+        "fix": {
+          "claim": "empty",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "unprocessed=0|fired=0"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json"
+        }
+      }
+    },
+    {
+      "id": "overlap",
+      "role": "Intent",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "Submission interrupted by shutdown.",
+      "statement": "On the fixed implementation a rejected submission leaves no pending handle.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap."
+        }
+      }
+    },
+    {
+      "id": "schedules",
+      "role": "General obligation",
+      "subjectId": "subject-9044406b01bc",
+      "domain": "All supported thread histories.",
+      "statement": "Timer admission preserves lifecycle accounting across all schedules.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "No complete implementation schedule model has been registered.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No complete implementation schedule model has been registered."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "No complete implementation schedule model has been registered."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-netty-17610-5944f34d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:33:22+00:00",
+      "receiptSha256": "ef83b912480f181f14710b00bd232b95d5083c003f9c8bdb5d9f7463cec20d24",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-netty-17610-5944f34d.json",
+      "wallSeconds": 101.8,
+      "evidence": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json": [
+      "fix netty-common-4.2.19.Final-SNAPSHOT.jar: changed META-INF/io.netty.versions.properties",
+      "parent netty-common-4.2.19.Final-SNAPSHOT.jar: changed META-INF/io.netty.versions.properties"
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8.json",
+        "job": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "empty"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 4,
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": 2838.723427,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "91bbab6f38e16920f32bd8517603288df163444a896efe7454722a771f1bcf0a",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "bfe46e9d2424b4f43e76a59f819854af8b07f42b5c0db1746daecb7e584a7f69"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/netty/netty/pull/17610",
+    "revisions": {
+      "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+      "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+    },
+    "trees": {
+      "parent": "e236c3c6ac53a8923765ae700e99078700cacb19",
+      "fix": "843718abc393ca4d117802ec649ccce704fc4a64"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-9044406b01bc",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "common/src/main/java/io/netty/util/HashedWheelTimer.java",
+            "blob": "449bdbff63a503cd9b4b1f0985e3302070e4b170",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "netty-common",
+              "type": "jar",
+              "path": "common/pom.xml",
+              "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "common/src/main/java/io/netty/util/HashedWheelTimer.java",
+            "blob": "468001fd88a981aa7acb77dee192f5d21295e111",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "netty-common",
+              "type": "jar",
+              "path": "common/pom.xml",
+              "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-cd8c1790bd06",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "common/src/test/java/io/netty/util/HashedWheelTimerTest.java",
+            "blob": "dbd51d19d71b328f38be044443af170817f2c7ca",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "netty-common",
+              "type": "jar",
+              "path": "common/pom.xml",
+              "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "common/src/test/java/io/netty/util/HashedWheelTimerTest.java",
+            "blob": "8bd0c1a1949d41c2896f202412f68d5f4616fc27",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "netty-common",
+              "type": "jar",
+              "path": "common/pom.xml",
+              "blob": "74a2f47ff48fbb412e5779ffecdfd982e99a0646"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "ordinary",
+      "domain": "Submit one distant task on a new timer, read pending before stop, and take back the unprocessed handles.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "Exactly one queued handle is returned by identity and the task does not run.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        },
+        "fix": {
+          "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+          "observed": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+          "observed": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "empty",
+      "domain": "Start and stop an empty timer; count returned handles and callbacks.",
+      "role": "Control",
+      "population": "new",
+      "statement": "No handle or expiration is observed.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "unprocessed=0|fired=0"
+        },
+        "fix": {
+          "return": "unprocessed=0|fired=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+          "observed": {
+            "return": "unprocessed=0|fired=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+          "observed": {
+            "return": "unprocessed=0|fired=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "overlap",
+      "domain": "Submission interrupted by shutdown.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "On the fixed implementation a rejected submission leaves no pending handle.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap."
+    },
+    {
+      "id": "schedules",
+      "domain": "All supported thread histories.",
+      "role": "General obligation",
+      "population": "new",
+      "statement": "Timer admission preserves lifecycle accounting across all schedules.",
+      "basis": "Independent checks use the identity of the submitted handle, the stop result, and a task execution counter.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "No complete implementation schedule model has been registered."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "finite original JVM": 2,
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "ordinary",
+      "empty",
+      "overlap",
+      "schedules"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "netty-common-4.2.19.Final-SNAPSHOT.jar": "48ef8ac7d76be9dd0616a688cf6d59c0e9648a23e42b633e1d6eaa8d94520fa6"
+            },
+            "fix": {
+              "netty-common-4.2.19.Final-SNAPSHOT.jar": "9fb0b7a1b9f4ec58643b79401ef0c736c06560e3cd937504fac87eb59a039db7"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8",
+        "jobReceiptSha256": "89a3ddf85435dd6133cfbfd9b278f3d400736095b557d01740db0437e3a9091d",
+        "revisions": {
+          "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+          "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap."
+}

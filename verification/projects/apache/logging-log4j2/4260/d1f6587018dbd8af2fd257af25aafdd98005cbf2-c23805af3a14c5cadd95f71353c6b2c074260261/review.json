@@ -1,0 +1,1259 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4260",
+  "kind": "landed",
+  "summary": "Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.",
+  "revisions": {
+    "fix": "c23805af3a14c5cadd95f71353c6b2c074260261",
+    "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/d1f6587018dbd8af2fd257af25aafdd98005cbf2...c23805af3a14c5cadd95f71353c6b2c074260261",
+  "submittedHead": "60cb2225485b1f874c5f214825599f41b27538c1",
+  "targetTip": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "versioned",
+      "role": "Intent",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "One direct StackLocator.getCallerClass(1) from a fixed Java 21 frame on each packaged API.",
+      "statement": "The versioned bytes and expected original caller frame are both selected.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        },
+        "fix": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "versioned",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        },
+        "fix": {
+          "claim": "versioned",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        }
+      }
+    },
+    {
+      "id": "base",
+      "role": "Variation",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "Compile the fixed base caller with the setup-locked JDK 8 and invoke it on the original API JAR.",
+      "statement": "JDK 8 selects the base bytes and identifies the fixed base caller.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        },
+        "fix": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "base",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        },
+        "fix": {
+          "claim": "base",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        }
+      }
+    },
+    {
+      "id": "layout",
+      "role": "Control",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "Read both original JAR manifests and the base and Java 9 members from their ZIP directories.",
+      "statement": "API variants have distinct bytes, both manifests select multi-release semantics, and five core class pairs exist.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "expected": {
+        "parent": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        },
+        "fix": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "layout",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        },
+        "fix": {
+          "claim": "layout",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json"
+        }
+      }
+    },
+    {
+      "id": "core-behavior",
+      "role": "General obligation",
+      "subjectId": "subject-514fa758b08a",
+      "domain": "All callers using core Java 9 variants.",
+      "statement": "Core variants preserve caller-visible behavior.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "layout",
+      "blocker": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:32:01+00:00",
+      "receiptSha256": "8f7e4dce2ba7c65bdf732bd6b095e0221c27204d2874bec9b6111d06fa918f49",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81.json",
+      "wallSeconds": 171.6,
+      "evidence": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455.json",
+        "job": "20261203-093000-verification-intake-logging-log4j2-4260-410df7f8",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "layout"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2606.156827,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "6385f5bdfe94353c7f0ef708c3f8b690270dbc564a9335fa8c299d71b53c1209",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "3528fe6b76742a7ee125e0cde11f4e64faa355ac4549ec49162881a266e53b42"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/logging-log4j2/pull/4260",
+    "revisions": {
+      "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
+      "fix": "c23805af3a14c5cadd95f71353c6b2c074260261"
+    },
+    "trees": {
+      "parent": "744d5ceffdb7ed0f438533f47864d27329cadae9",
+      "fix": "a4323e161bb3ca65e7181e36b700ca7d03602ca9"
+    },
+    "changedFiles": 41,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/.gitignore",
+            "blob": "ae3c1726048cd06b9a143e0376ed46dd9b9a8d53",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/assembly/java9.xml",
+            "blob": "653f3b7efbe4e286294b5e9aaa0c4747bba19292",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/.gitignore",
+            "blob": "ae3c1726048cd06b9a143e0376ed46dd9b9a8d53",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/assembly/java9.xml",
+            "blob": "4349d38f147cb254a332a54904516a030a4906f1",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "fix",
+            "path": "src/changelog/.2.x.x/4260_merge_java9_modules.xml",
+            "blob": "daacb1ead9e85a8d5c58c53295010c7b30913e80",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-f534c12bd008",
+        "subject": "ci-build",
+        "consumer": "build and CI users",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+        "rationale": [
+          "The changed input is consumed by a workflow or build system."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/pom.xml",
+            "blob": "5112014f8ac4a6110343467b54d0547ec372d652",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-test/pom.xml",
+            "blob": "b981ef91037b0dd97b6a812d185579b1a30be9b2",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "log4j-api-test/pom.xml",
+            "blob": "18ce86262ff31a2678ac66160a746ea8cac14b51",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api/pom.xml",
+            "blob": "4b0525466df2a09285ffd6bef0c51f77c3432773",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "log4j-api/pom.xml",
+            "blob": "00f985142bf644e8c361bfc84ac31b804beae256",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/pom.xml",
+            "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd",
+            "mode": "100644",
+            "change": "D"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-test/pom.xml",
+            "blob": "68eb97185660f42319f09d3c2fa40ba248e212f1",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core-test/pom.xml",
+            "blob": "16be12e2e32a263510a53bde5286b0bf02ff43b0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core/pom.xml",
+            "blob": "b2f34d4ab95c96e48cd791dc9735b3e79a288344",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core/pom.xml",
+            "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "log4j-parent/pom.xml",
+            "blob": "c719c8fb3daf5386a81d9d46b96da809053bbfe7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "log4j-parent/pom.xml",
+            "blob": "1acb47ea508187cfad9f9a6d6f5bc4d638147391",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "pom.xml",
+            "blob": "8e4915798799295bb44d4f5378d769054c0a4866",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "pom.xml",
+            "blob": "8e0f9c5b1656535a884aaedb0befd34c11c7b8c8",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to ci-build mean for build and CI users?"
+      },
+      {
+        "id": "subject-88e43ff4416f",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/Dummy.java",
+            "blob": "a2b60d2fe25679b7dc4c2b50552acd973223543b",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/message/Dummy.java",
+            "blob": "343013dcd45cbc67e7ec902d63f571811c22e2f5",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/message/ThreadDumpMessage.java",
+            "blob": "2cef3a24ece1b0f6faa9d02d82fd2c7bc7883d54",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/simple/Dummy.java",
+            "blob": "25f4cf4d22e563a7461f74bac7c220f2879deee1",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/spi/Provider.java",
+            "blob": "2f6fbdf3149a681c0cc7169e90ee31a6d0b8d4a9",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/status/Dummy.java",
+            "blob": "0004af0bfb18d2aa516d9f1519dc6b019e02c665",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/EnvironmentPropertySource.java",
+            "blob": "bf78f35df57afc3427e27ca929cfb332a8938aef",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/LoaderUtil.java",
+            "blob": "6eb2c7104256a2f6732aa47b3cf3d3015900ff1c",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/PrivateSecurityManagerStackTraceUtil.java",
+            "blob": "9fb9a4ee56b3a96148fc4e79d7da05e1ec0d2a02",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/PropertySource.java",
+            "blob": "56e6259b5d8e9368550edfca1c22fbdfcb2e0c00",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/SystemPropertiesPropertySource.java",
+            "blob": "ec8a479294527932ab35914376027d9269adaadf",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/Base64Util.java",
+            "blob": "ad66303df382150873c461e547a083c80f576957",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/ProcessIdUtil.java",
+            "blob": "ad6666d59778ff3bba5bf86bc09256b0f7d2aa62",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/main/java/org/apache/logging/log4j/util/StackLocator.java",
+            "blob": "e928777ed6bf4ef1296048560b9cc945e69c4cb0",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-3d084a9fbd74",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/test/java/org/apache/logging/log4j/util/java9/ProcessIdUtilTest.java",
+            "blob": "1a24860f57d05dd516c1eec6a69c9f096cf22e04",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-54012aea748e",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Check consumers of the moved path before concluding source-only scope."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-api-java9/src/test/java/org/apache/logging/log4j/util/java9/StackLocatorTest.java",
+            "blob": "cc8f61218a73e7c55bd1e62d93bc3520858a1831",
+            "mode": "100644",
+            "change": "R066",
+            "module": {
+              "id": "log4j-api-java9",
+              "type": "pom",
+              "path": "log4j-api-java9/pom.xml",
+              "blob": "5112014f8ac4a6110343467b54d0547ec372d652"
+            }
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-f1249a0bdf9d",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Check consumers of the moved path before concluding source-only scope."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "log4j-api-test/src/test/java/org/apache/logging/log4j/util/java9/StackLocatorJava9IT.java",
+            "blob": "42d54cefe07ae3cb9155f1e787beddaa2d5fb011",
+            "mode": "100644",
+            "change": "R066",
+            "module": {
+              "id": "log4j-api-test",
+              "type": "jar",
+              "path": "log4j-api-test/pom.xml",
+              "blob": "18ce86262ff31a2678ac66160a746ea8cac14b51"
+            }
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-514fa758b08a",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "log4j-api/src/main/java9/org/apache/logging/log4j/util/Base64Util.java",
+            "blob": "ad66303df382150873c461e547a083c80f576957",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api",
+              "type": "jar",
+              "path": "log4j-api/pom.xml",
+              "blob": "00f985142bf644e8c361bfc84ac31b804beae256"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-api/src/main/java9/org/apache/logging/log4j/util/ProcessIdUtil.java",
+            "blob": "ad6666d59778ff3bba5bf86bc09256b0f7d2aa62",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api",
+              "type": "jar",
+              "path": "log4j-api/pom.xml",
+              "blob": "00f985142bf644e8c361bfc84ac31b804beae256"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-api/src/main/java9/org/apache/logging/log4j/util/StackLocator.java",
+            "blob": "e928777ed6bf4ef1296048560b9cc945e69c4cb0",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-api",
+              "type": "jar",
+              "path": "log4j-api/pom.xml",
+              "blob": "00f985142bf644e8c361bfc84ac31b804beae256"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8fb4a36d8c4f",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/impl/ExtendedClassInfo.java",
+            "blob": "61faeb9e81987015916a334d189bf7b0238cf802",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/jackson/StackTraceElementConstants.java",
+            "blob": "b54a9bc33eda081eabb977ac21d02a2891ef7f14",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/pattern/PlainTextRenderer.java",
+            "blob": "a1c187bba32843e3cab5bd90e4b277e0ab8c551c",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/pattern/TextRenderer.java",
+            "blob": "d7983969e64872974b8d75bd68013b974b669d4c",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/util/Integers.java",
+            "blob": "8dbb6320a994df90b0dee16215d9661a803f75b7",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.java",
+            "blob": "6b0a130b274937b741a19b0a1608ebeca90b2a66",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/jackson/ExtendedStackTraceElementMixIn.java",
+            "blob": "8b5575d70a398ebf974e144abd706235ee24be64",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/jackson/Log4jStackTraceElementDeserializer.java",
+            "blob": "75b4b4b4afaa15027f23ca27f2b4f41cc5c43f04",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/jackson/StackTraceElementMixIn.java",
+            "blob": "c7cd1eb5c453d539f894d72fc1a00b7f48974534",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/main/java/org/apache/logging/log4j/core/util/internal/UnsafeUtil.java",
+            "blob": "0380cd7b3edf43a6b324e38b12a3c23a5c1950d6",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-28c08e8fde35",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "log4j-core-java9/src/test/java/org/apache/logging/log4j/core/util/Dummy.java",
+            "blob": "047439d5d3377a074f49810d7c33e818a791100f",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "log4j-core-java9",
+              "type": "pom",
+              "path": "log4j-core-java9/pom.xml",
+              "blob": "5ac86566383c663515819186b4d91e27ed6ef2bd"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-6157cfa9a689",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "log4j-core-test/src/test/java/org/apache/logging/log4j/core/java9/Java9VariantsIT.java",
+            "blob": "e7956c68f5f321465d43d1939e20a31aca633f4b",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "log4j-core-test",
+              "type": "jar",
+              "path": "log4j-core-test/pom.xml",
+              "blob": "16be12e2e32a263510a53bde5286b0bf02ff43b0"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-5471f9497d31",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "log4j-core/src/main/java9/org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.java",
+            "blob": "6b0a130b274937b741a19b0a1608ebeca90b2a66",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core",
+              "type": "jar",
+              "path": "log4j-core/pom.xml",
+              "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core/src/main/java9/org/apache/logging/log4j/core/jackson/ExtendedStackTraceElementMixIn.java",
+            "blob": "8b5575d70a398ebf974e144abd706235ee24be64",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core",
+              "type": "jar",
+              "path": "log4j-core/pom.xml",
+              "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core/src/main/java9/org/apache/logging/log4j/core/jackson/Log4jStackTraceElementDeserializer.java",
+            "blob": "75b4b4b4afaa15027f23ca27f2b4f41cc5c43f04",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core",
+              "type": "jar",
+              "path": "log4j-core/pom.xml",
+              "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core/src/main/java9/org/apache/logging/log4j/core/jackson/StackTraceElementMixIn.java",
+            "blob": "c7cd1eb5c453d539f894d72fc1a00b7f48974534",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core",
+              "type": "jar",
+              "path": "log4j-core/pom.xml",
+              "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "log4j-core/src/main/java9/org/apache/logging/log4j/core/util/internal/UnsafeUtil.java",
+            "blob": "0380cd7b3edf43a6b324e38b12a3c23a5c1950d6",
+            "mode": "100644",
+            "change": "R100",
+            "module": {
+              "id": "log4j-core",
+              "type": "jar",
+              "path": "log4j-core/pom.xml",
+              "blob": "e0c8205f67876e3fc39e6dfffff38122c0bed96b"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "versioned",
+      "domain": "One direct StackLocator.getCallerClass(1) from a fixed Java 21 frame on each packaged API.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The versioned bytes and expected original caller frame are both selected.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        },
+        "fix": {
+          "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "frame=true|entry=META-INF/versions/9/org/apache/logging/log4j/util/StackLocator.class|sha256=3476f2b56ede0a80d4ea39f2768b557ad3b67c6f7ffa58c3303acc4501f9423c"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "base",
+      "domain": "Compile the fixed base caller with the setup-locked JDK 8 and invoke it on the original API JAR.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "JDK 8 selects the base bytes and identifies the fixed base caller.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        },
+        "fix": {
+          "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "1.8.0_512|org/apache/logging/log4j/util/StackLocator.class|true|baseSha256=bf93f670bcb8934f668673c59cc233f2705ec851b7b239f3e44fbfb1e1422695"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "layout",
+      "domain": "Read both original JAR manifests and the base and Java 9 members from their ZIP directories.",
+      "role": "Control",
+      "population": "new",
+      "statement": "API variants have distinct bytes, both manifests select multi-release semantics, and five core class pairs exist.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed layout control.",
+      "control": "layout",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        },
+        "fix": {
+          "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-logging-log4j2-4260-de1a5d81/observations.json",
+          "observed": {
+            "return": "multi=true|distinct=true|coreMulti=true|corePairs=5"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "core-behavior",
+      "domain": "All callers using core Java 9 variants.",
+      "role": "General obligation",
+      "population": "new",
+      "statement": "Core variants preserve caller-visible behavior.",
+      "basis": "The selected resource URL identifies the member and its bytes; an independent caller compares class identity with its lexical frame. The older JDK is a negative control for a versioned origin.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "layout",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured."
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 3,
+    "unmeasured": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "versioned",
+      "base",
+      "layout",
+      "core-behavior"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "log4j-api-2.27.0-SNAPSHOT.jar": "f35a387d9dd77338b27bbf5a75e378e5bbe5c4fba92beaad81850d7a27c1e883",
+              "log4j-core-2.27.0-SNAPSHOT.jar": "8f5a43b237236ab0e764a461549bd6360553755f0c1d3f5e0d9ab1d6ff8b96c0"
+            },
+            "fix": {
+              "log4j-api-2.27.0-SNAPSHOT.jar": "1168467a991b228f4829adfd4cb57ef0f5a25d14b8d24797c0658c4e0d4b2e7a",
+              "log4j-core-2.27.0-SNAPSHOT.jar": "7ec94009b1a6faa1dbbe61f2069d1720a28208c04416081587d81b390d6ebbc0"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "5e62306436a1c48d813bef3b7c14bc996ea6e3e46579f556839024486537e455",
+        "jobReceiptSha256": "1e744affb07d0c427f9114a8fe89af7a29b5d333bad2ac3118a741abbfc95d1c",
+        "revisions": {
+          "parent": "d1f6587018dbd8af2fd257af25aafdd98005cbf2",
+          "fix": "c23805af3a14c5cadd95f71353c6b2c074260261"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured."
+}

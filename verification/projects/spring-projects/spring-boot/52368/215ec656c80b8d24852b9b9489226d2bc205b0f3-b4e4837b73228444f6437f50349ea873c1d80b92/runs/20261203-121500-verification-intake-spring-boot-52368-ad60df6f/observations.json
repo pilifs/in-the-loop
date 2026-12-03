@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f9cabcd7e708ec581c3a8458f371dd8f40e4e604ac1f9f155fe41227ccbca182",
+  "runtimeSha256": "743476dea4a06fed197f78926a293e9467e8db76979d653885adcc0bc462b4ee",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "f742ade5d55bd14598d8a7c78e7d6d3d7b029d12e5886da29d5bee6acf8fbb79"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "c5a51a6751a66110ec0513a2f413497c068437d70e12045868b798e5f90f31ab",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "alone",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "both",
+          "outcome": {
+            "return": "[data-mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, data-mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "extra",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "control",
+          "outcome": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "alone",
+          "outcome": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "both",
+          "outcome": {
+            "return": "[mongodb|management.health.mongo.enabled|null|null|management.health.mongodb.enabled, mongodb|management.health.mongodb.enabled|java.lang.Boolean|true|null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "extra",
+          "outcome": {
+            "return": "[hazelcast|management.health.hazelcast.enabled|java.lang.Boolean|true|null, r2dbc|management.health.r2dbc.enabled|java.lang.Boolean|true|null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "control",
+          "outcome": {
+            "return": "[mongodb|management.metrics.mongo.command.enabled|null|null|management.metrics.mongodb.command.enabled]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c4c7f7620e61f65ef68d1311beebb36630e864de0a0ae862b108dc487b9aff30",
+  "runtimeSha256": "177d22773818e3371f8df55a0ee131fe4a8d7265fa79d7e1d656de704f6d7383",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "9a885a6decd75da1057b2f87c9f8c78953aecbdca74ad390f22ef8c845147b08"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "22bd19aba9417cf290efa3db946143d9777fb55093fecc757b0a4d787404308c",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "ordinary",
+          "outcome": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "empty",
+          "outcome": {
+            "return": "unprocessed=0|fired=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "ordinary",
+          "outcome": {
+            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "empty",
+          "outcome": {
+            "return": "unprocessed=0|fired=0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

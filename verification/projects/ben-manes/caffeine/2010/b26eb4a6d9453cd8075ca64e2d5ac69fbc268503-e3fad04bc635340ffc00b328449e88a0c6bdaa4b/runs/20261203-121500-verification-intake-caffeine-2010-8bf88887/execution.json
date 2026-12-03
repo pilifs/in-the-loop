@@ -1,0 +1,159 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2010",
+  "revisions": {
+    "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+    "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+  },
+  "job": "20261203-121500-verification-intake-caffeine-2010-8bf88887",
+  "planSha256": "1664f105c25dc7ddcd7040cd3e2d5075537d5aa1aebb2f320386cbbdc188cb1b",
+  "handoffSha256": "eaefdc375fae85cc0a123466c6da4a291106738c7959df50ffe1645fd2411ef0",
+  "rows": [
+    {
+      "claim": "management",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "queries=1|unregisters=0|before=0|after=0"
+      }
+    },
+    {
+      "claim": "statistics",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "queries=1|unregisters=0|before=0|after=0"
+      }
+    },
+    {
+      "claim": "positive",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "queries=1|unregisters=1|before=1|after=0"
+      }
+    },
+    {
+      "claim": "management",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "queries=0|unregisters=0|before=0|after=0"
+      }
+    },
+    {
+      "claim": "statistics",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "queries=0|unregisters=0|before=0|after=0"
+      }
+    },
+    {
+      "claim": "positive",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "queries=1|unregisters=1|before=1|after=0"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "management",
+      "statistics",
+      "positive"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "jcache-3.3.0-SNAPSHOT.jar": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206"
+            },
+            "fix": {
+              "jcache-3.3.0-SNAPSHOT.jar": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f"
+            }
+          },
+          "jdkId": "tool:jdk-25.0.5-8-LTS"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "24eb54c71d473a732cee9c0cebdcad712d7f9b68ce8ee87f1707e6ce12f59c0c",
+        "jobReceiptSha256": "e92d1252ed715a1340fccbedb1ad876062c4c25806d2793d3c58ff5eb458dfd1",
+        "revisions": {
+          "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+          "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jcache-3.3.0-SNAPSHOT.jar",
+          "sha256": "87aa6d263287736f233cba3f535132f68c0d2216ea47a583d0020a4960540206"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/config-1.4.9.jar",
+          "sha256": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jcache-3.3.0-SNAPSHOT.jar",
+          "sha256": "7d632866d12545dd11a0923d1c81ae602d6782c1a2a204f1c72835e903782d7f"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/config-1.4.9.jar",
+          "sha256": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c2a82c0672f76658da52c3ea06395cc1152ddec0ef4622150fe8630329e8be89",
+  "runtimeSha256": "e52cf9ecc4d153d94aaa3fdac818a7a0b5f1bf7b54e94a323ae48e6ed18de9e2",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "872a5cd3e8ef3ed7d5c26f50b5dd4069c4b73d6cb9bba474bf7cb7a085e5e218"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Counted.class": "5c5f5a95eb821b4a13b1e073ffc6925f9209800440485a41a64d59f83795aabe",
+        "PublicCaller.class": "26ecde2c8d2264a001dc4504914d56e990ddebf127013c6ee4f8f5e87cbd3339",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "clear",
+          "outcome": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "insert",
+          "outcome": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "empty",
+          "outcome": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "cost8",
+          "outcome": {
+            "return": "single=6|range=0|remaining=[0, 7]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "cost32",
+          "outcome": {
+            "return": "single=30|range=0|remaining=[0, 31]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "cost128",
+          "outcome": {
+            "return": "single=126|range=0|remaining=[0, 127]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "clear",
+          "outcome": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "insert",
+          "outcome": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "empty",
+          "outcome": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "cost8",
+          "outcome": {
+            "return": "single=0|range=1|remaining=[0, 7]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "cost32",
+          "outcome": {
+            "return": "single=0|range=1|remaining=[0, 31]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "cost128",
+          "outcome": {
+            "return": "single=0|range=1|remaining=[0, 127]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

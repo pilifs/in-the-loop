@@ -1341,7 +1341,7 @@ impl ClassPath {
             ("java/util/Arrays", "fill", "([BB)V" | "([CC)V" | "([II)V" | "([IIII)V" | "([Ljava/lang/Object;Ljava/lang/Object;)V")
             | ("java/lang/StringUTF16", "newBytesFor", "(I)[B")
             | ("java/lang/StringUTF16", "newBytesLength", "(I)I")
-            | ("java/lang/Character", "toLowerCase", "(C)C" | "(I)I")
+            | ("java/lang/Character", "toLowerCase" | "toUpperCase", "(C)C" | "(I)I")
             | ("java/lang/reflect/Modifier", "isStatic", "(I)Z")
             | ("java/net/URLDecoder", "decode", "(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;")
             | ("java/util/Set", "of", "([Ljava/lang/Object;)Ljava/util/Set;")
@@ -2687,6 +2687,7 @@ mod tests {
         assert!(cp.is_subtype("[I", "java/lang/Object"));
         assert!(cp.is_subtype("[Ljava/lang/Integer;", "[Ljava/lang/Number;"));
         assert_eq!(cp.jdk_declaring_class("java/lang/Enum", "ordinal").as_deref(), Some("java/lang/Enum"));
+        assert!(cp.library_image_method("java/lang/Character", "toUpperCase", "(C)C").is_none());
         assert_eq!(cp.jdk_declaring_class("java/lang/Enum", "hashCode").as_deref(), Some("java/lang/Enum"));
     }
 }
@@ -2740,6 +2741,13 @@ mod jdk_tests {
             assert!(!cp.is_application(name));
         }
         assert!(cp.is_subtype("java/util/ArrayList", "java/util/List"));
+        for descriptor in ["(C)C", "(I)I"] {
+            let (character, method) = cp.library_image_method("java/lang/Character", "toUpperCase", descriptor)
+                .expect("execute the simple uppercase conversion from the selected JDK image");
+            assert_eq!(character.name, "java/lang/Character");
+            assert!(method.code.is_some());
+        }
+        assert!(cp.library_image_method("java/lang/Character", "toUpperCase", "(J)J").is_none());
         assert_eq!(cp.jdk_declaring_class("java/lang/Enum", "ordinal").as_deref(), Some("java/lang/Enum"));
     }
 }

@@ -1,0 +1,72 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a8b704011476a540834d01ffc79677303db66c98cd6c0cc417302368159b9a60",
+  "runtimeSha256": "6c6e8ce8744274279072d8f5a736e5873c92d44505f3ec7f4ac56f575333e5fc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "3a6f957de5b5606f72131cf4825165396522f3ab0d6231f926249a827c5e72dd"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "d21cb402e4dcd56ad4d1eb5a452b9650e4e08920de84b06191e11c056e8d51f2",
+        "PublicCaller$Fixture.class": "9e6e7805b5b89666b14869a8d5d943423b2ec6a0b6b7ffc4deb72ee5b3152303",
+        "PublicCaller$Provider$1.class": "b28a976f75389662ff2ca741745ef2656dd00f827db3598887e3945c6639a2bd",
+        "PublicCaller$Provider$2.class": "a73b91a88ad662cc1943360576c04553f2a35c03431c99206c1dbd3a1c394a84",
+        "PublicCaller$Provider.class": "79b503a2daf2487a90a0d6d2db770bb28af4b979c993639aa2fa0acd740de396",
+        "PublicCaller.class": "36b5d949928d6f57d512d70e9f4c537848ec76fa6933dc36ca017e99205d9948",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "custom",
+          "outcome": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "default",
+          "outcome": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "execution",
+          "outcome": {
+            "return": "2|[true, true]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "custom",
+          "outcome": {
+            "return": "test.js@42,21"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "default",
+          "outcome": {
+            "return": "PublicCaller$Fixture#invocation"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "execution",
+          "outcome": {
+            "return": "2|[true, true]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

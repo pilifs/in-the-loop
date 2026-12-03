@@ -95,15 +95,20 @@ def verify_target(directory, row, plan, handoff, job):
 def finite(directory, row, plan, raw, observations):
     side, ident = row["side"], row["claim"]
     claim = next(c for c in plan["claims"] if c["id"] == ident)
-    measured = [r for deployment in observations["deployments"].values() for r in deployment["observations"]
+    measured = [(name, r) for name, deployment in observations["deployments"].items() for r in deployment["observations"]
                 if r["id"] == ident and r["side"] == side]
-    if len(measured) != 1 or measured[0]["outcome"] != row["outcome"] or not raw.get("classpath"):
+    if len(measured) != 1 or measured[0][1]["outcome"] != row["outcome"] or not raw.get("classpath"):
         raise Problem("finite observation disagrees with the original JVM output or lacks its classpath")
+    name, trial = measured[0]
+    if "deployment" in claim and (claim["deployment"] != name or name not in raw["classpath"]):
+        raise Problem("the finite observation ran on a different registered deployment")
     expected = claim.get("expected", {}).get(side)
     agrees = expected is None or public_comparison.agrees(expected, row["outcome"])
     return {"claim": ident, "side": side, "kind": "finite original JVM",
             "conclusion": "observed only" if expected is None else "matched" if agrees else "unexpected difference",
-            "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
+            "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json",
+            **({"deployment": name} if "deployment" in claim else {}),
+            **({"exceptionContext": trial["exceptionContext"]} if trial.get("exceptionContext") else {})}
 
 
 def current_public_caller(root, asset, observations, revision, selected=None):
@@ -200,13 +205,22 @@ def linkage_stops(out, registration, observations):
         rows = [r for deploy in observations.get("deployments",{}).values() for r in deploy["observations"] if r["side"]==side]
         if not rows or not any(claims.get(r["id"],{}).get("role","").lower()=="control" for r in rows):
             continue
-        failures = {r["outcome"].get("throws") for r in rows}
-        if len(failures) != 1 or not failures <= err:
-            continue
-        failure = next(iter(failures))
-        if all(claims.get(r["id"],{}).get("expected",{}).get(side,{}).get("throws") != failure for r in rows):
-            stops[side] = {"operation":"link the original public caller and its unchanged control","exception":failure,
-                           "evidence":f"runs/{out.name}/observations.json"}
+        failures = set()
+        for row in rows:
+            thrown = row["outcome"].get("throws")
+            if not thrown or claims.get(row["id"], {}).get("expected", {}).get(side, {}).get("throws") == thrown:
+                break
+            context = row.get("exceptionContext") or {}
+            chain = context.get("types") or [thrown]
+            if chain[0] != thrown or not (linkage := next((exc for exc in chain if exc in err), None)):
+                break
+            failures.add((linkage, context.get("missingClass")))
+        else:
+            if len(failures) == 1:
+                failure, missing = failures.pop()
+                stops[side] = {"operation": "link the original public caller and its unchanged control",
+                               "exception": failure, "evidence": f"runs/{out.name}/observations.json",
+                               **({"missingClass": missing} if missing else {})}
     return stops
 
 

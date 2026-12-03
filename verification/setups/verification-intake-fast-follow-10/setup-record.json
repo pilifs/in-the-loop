@@ -95,6 +95,19 @@
       "level": "tests-run"
     },
     {
+      "case": "caffeine-2010",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/2010",
+      "revisions": {
+        "fix": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "parent": "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+      },
+      "task": "with-core",
+      "level": "tests-run",
+      "missing": "The original JCache task retained its project JCache artifact and test resources. Its core implementation is a sibling Gradle project absent from that inventory. Keep both core and JCache from the same revisions for the JMX boundary control.",
+      "askedBy": "Verification intake fast-follow domain agent"
+    },
+    {
       "case": "gson-3157",
       "source": "gson",
       "pullRequest": "https://github.com/google/gson/pull/3157",
@@ -1051,6 +1064,156 @@
       }
     },
     {
+      "case": "caffeine-2010",
+      "task": "with-core",
+      "level": "tests-run",
+      "key": "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef",
+      "operation": "verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "job": {
+        "id": "20261203-093000-verification-intake-caffeine-2010-with-c-89f44352",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1081,
+        "bytes": 661437954,
+        "seconds": 3.042,
+        "reused": 1080,
+        "reusedBytes": 661435316,
+        "outside": {
+          "files": 1,
+          "bytes": 2638
+        },
+        "doorAsked": {
+          "questions": 2006,
+          "outside": 902
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+            "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+            "to": "https://repo.maven.apache.org/maven2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+            "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+            "to": "https://repo.maven.apache.org/maven2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 206,
+      "lock": [
+        "revision:caffeine@b26eb4a6d9453cd8075ca64e2d5ac69fbc268503",
+        "revision:caffeine@e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "tool:gradle-9.7.1",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-25.0.5-8-LTS",
+        "tool:jdk-temurin-26"
+      ],
+      "bundle": "c1e187f5f6f4e0e68eb87ca627a88b8807aa15467663e9842f51414c187461c0",
+      "template": {
+        "profile": [
+          "this-case"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-temurin-26",
+          "jdk": "26.0.2.1+1",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS",
+            "jdk-temurin-26": "26.0.2.1+1"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jcache-3.3.0-SNAPSHOT.jar",
+            "entry": "com/github/benmanes/caffeine/jcache/CacheProxy$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 103
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-temurin-26",
+          "jdk": "26.0.2.1+1",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS",
+            "jdk-temurin-26": "26.0.2.1+1"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jcache-3.3.0-SNAPSHOT.jar",
+            "entry": "com/github/benmanes/caffeine/jcache/CacheProxy$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "gson-3157",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1465,6 +1628,15 @@
       "rely": "may",
       "at": "2026-12-03T11:33:12+00:00",
       "n": 20
+    },
+    {
+      "by": "Verification intake fast-follow domain agent",
+      "what": "Use the with-core task for the separate original-core-1 JMX assessment on its locked JDK 25.",
+      "why": "The two-sided build ran the unchanged JCache tests and retained both original projects. The core jar has the same bytes on both revisions, while the JCache jar differs. This removes the released core dependency from the initial boundary observation.",
+      "case": "caffeine-2010",
+      "rely": "may",
+      "at": "2026-12-03T12:52:27+00:00",
+      "n": 21
     }
   ],
   "rely": {
@@ -1500,6 +1672,14 @@
       "caffeine-2010 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "caffeine-2010 landed-tests: the job's build of the parent is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "caffeine-2010 landed-tests: it starts from the build profile of ben-manes/caffeine (this-case); each side's record says which of its settings applied to that tree.",
+      "caffeine-2010 with-core: ready at `tests-run` by receipt `9bd7887e05c6`: the task ran through with no network on the base and the bundle the receipt names, and 206 test(s) executed.",
+      "caffeine-2010 with-core: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 25.0.5+8-LTS, 26.0.2.1+1. None was offered as another version.",
+      "caffeine-2010 with-core: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "caffeine-2010 with-core: the job's build of the fix is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "caffeine-2010 with-core: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 25.0.5+8-LTS, 26.0.2.1+1. None was offered as another version.",
+      "caffeine-2010 with-core: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "caffeine-2010 with-core: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "caffeine-2010 with-core: it starts from the build profile of ben-manes/caffeine (this-case); each side's record says which of its settings applied to that tree.",
       "gson-3157 landed-tests: ready at `tests-run` by receipt `487076c1b3a7`: the task ran through with no network on the base and the bundle the receipt names, and 38 test(s) executed.",
       "gson-3157 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "gson-3157 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
@@ -1535,7 +1715,8 @@
       "spring-boot-52368: Spring Boot #52368's receipt 97b9de7146fe at the level builds is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): The landing changed no test class and the case names none, so the template asked for builds, and the offline run built and kept the five jars the brief's metadata question reads at both pins: spring-boot-mongodb, spring-boot-data-mongodb, spring-boot-hazelcast, spring-boot-r2dbc and spring-boot-configuration-metadata. The brief asks for packaged META-INF/spring-configuration-metadata.json as a consumer reads it, not for a test run. buildSrc's own tests are skipped by J16, which is all that setting changes.)",
       "caffeine-2010: Caffeine #2010's receipt 24eb54c71d47 at tests-run is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Offline, CacheProxyTest ran 103 tests with 0 failures at the fix and at the parent (the parent side ran tests too), and 6 changed classes were found in the kept jars, with no warnings and no unlisted sources. The case's own setting J14 turns off Error Prone and skips downloadCaffeine. It changes no class or test, and its condition stands: no Error Prone or NullAway result from this build.)",
       "micronaut-core-14581: Micronaut Core #14581's resolution (operation cace8dac3e38) is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut, at a commit that holds the case spec the operation describes, with 4 CPUs, a 12G estimate and a 16G cap. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): The first resolution ran the current spec: :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec, passing at both pins, until the job was killed at its 9.0 GiB limit. The Gradle daemon has -Xmx4g by the project's gradle.properties, and inject-java forks up to four test JVMs at -Xmx2048m. The project-name setting J13 therefore worked. The watcher's resubmission ran at 0789f59ebc37, which holds an older spec (sha256 7139d791…, folder names), so it tried :inject-java:test again and failed in 5m. Its withholding says nothing about the current spec. The operation records the spec's digest under describes, but nothing compares the file the step reads against it. That gap is for the owner.)",
-      "micronaut-core-14581: Micronaut Core #14581's receipt cace8dac3e38 at tests-run is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Resolution 20261203-105835-resolve-readiness-cace8dac3e38-micronaut ran at 3052e5e06b, which holds the current case spec (Gradle project names, J13), and passed in one round with nothing fetched new. Offline, :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec: 25 tests at the fix and 23 at the parent, 0 failures, 0 skipped. The six micronaut jars (inject-java, core-processor, inject, aop, core, core-reactive) were kept at both pins, so the domain agent has the pinned processor path the brief asks for. The job's peak memory was 11.9 GiB, which confirms that the earlier withholds were the 9 GiB cap, not the setup. The receipt's describes.spec still names the digest 62bac872 of an older spec while the run read ffcc2db6: nothing checks that digest (J19), and that gap is for the owner of jobs/. Readiness here covers building and running the PR's own specs: the brief's byte-for-byte reproducibility comparison over discovery and declaration orders is the domain agent's to construct on these jars.)"
+      "micronaut-core-14581: Micronaut Core #14581's receipt cace8dac3e38 at tests-run is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Resolution 20261203-105835-resolve-readiness-cace8dac3e38-micronaut ran at 3052e5e06b, which holds the current case spec (Gradle project names, J13), and passed in one round with nothing fetched new. Offline, :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec: 25 tests at the fix and 23 at the parent, 0 failures, 0 skipped. The six micronaut jars (inject-java, core-processor, inject, aop, core, core-reactive) were kept at both pins, so the domain agent has the pinned processor path the brief asks for. The job's peak memory was 11.9 GiB, which confirms that the earlier withholds were the 9 GiB cap, not the setup. The receipt's describes.spec still names the digest 62bac872 of an older spec while the run read ffcc2db6: nothing checks that digest (J19), and that gap is for the owner of jobs/. Readiness here covers building and running the PR's own specs: the brief's byte-for-byte reproducibility comparison over discovery and declaration orders is the domain agent's to construct on these jars.)",
+      "caffeine-2010: Use the with-core task for the separate original-core-1 JMX assessment on its locked JDK 25. (Verification intake fast-follow domain agent: The two-sided build ran the unchanged JCache tests and retained both original projects. The core jar has the same bytes on both revisions, while the JCache jar differs. This removes the released core dependency from the initial boundary observation.)"
     ],
     "mayNot": [
       "tika-3473 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",

@@ -1,0 +1,821 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/google/gson/pull/3157",
+  "kind": "landed",
+  "summary": "Preserve nested live JsonArray views and measure delegate removals at three finite sizes.",
+  "revisions": {
+    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f",
+    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0"
+  },
+  "compare": "https://github.com/google/gson/compare/3c13aec04fa0400f9e660ebf344ea5aa925dc3c0...7047a257a22cf79eef580538184c0cff6bb6975f",
+  "submittedHead": "9ead7de82084a35f89dd4ff4123c40b81b922af9",
+  "targetTip": "57731049da3e415be3d5d34db1ca3b80f3c73810",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "clear",
+      "role": "Preservation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Clear the nested middle [1,5) of an array containing 0 through 5.",
+      "statement": "All live views and the JSON backing retain the two endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "clear",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "clear",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "insert",
+      "role": "Preservation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Insert 7 through the cleared nested view of the same six elements.",
+      "statement": "The insertion occurs between 0 and 5 in the original JSON array.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "insert",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "insert",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Control",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Clear the nested empty range [1,1) and read all four views.",
+      "statement": "Clearing an empty range preserves every element.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "empty",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "empty",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "cost8",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 8, clear [1,7) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 6 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=6|range=0|remaining=[0, 7]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 7]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "cost8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=6|range=0|remaining=[0, 7]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "cost8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=0|range=1|remaining=[0, 7]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "cost32",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 32, clear [1,31) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 30 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=30|range=0|remaining=[0, 31]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 31]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "cost32",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=30|range=0|remaining=[0, 31]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "cost32",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=0|range=1|remaining=[0, 31]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "cost128",
+      "role": "Intent",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "At size 128, clear [1,127) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "statement": "One delegated range operation replaces 126 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "expected": {
+        "parent": {
+          "return": "single=126|range=0|remaining=[0, 127]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 127]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "cost128",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=126|range=0|remaining=[0, 127]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        },
+        "fix": {
+          "claim": "cost128",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=0|range=1|remaining=[0, 127]"
+          },
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json"
+        }
+      }
+    },
+    {
+      "id": "general-cost",
+      "role": "General obligation",
+      "subjectId": "subject-f300b85bc41f",
+      "domain": "Arbitrary array sizes, JVMs and list histories.",
+      "statement": "Establish the asymptotic cost of all applicable removals.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "blocker": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+      "finishedAt": "2026-12-03T12:30:22+00:00",
+      "receiptSha256": "3fa3eae8463cc74413e63f758092c62b54df93985eb9b39b4bab6e4120a946a0",
+      "specification": "../../../../../jobs/2026/12/03/20261203-121500-verification-intake-gson-3157-56c78a9a.json",
+      "wallSeconds": 76.6,
+      "evidence": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json",
+        "job": "20261203-093000-verification-intake-gson-3157-landed-tes-928514b3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "empty"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2558.487004,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "0fae2d39ba5ffa93904f1fb14540f771af1ecca60c5e42cb6e09bc54286f03fa",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "ef8e2b419f4baa57a9645ad9fc0a874e4ec89562a9434615292865e72a39a8cf"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/gson/pull/3157",
+    "revisions": {
+      "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+      "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+    },
+    "trees": {
+      "parent": "bb50de59b0c84e67f8b435b149ff09402e95d5ae",
+      "fix": "490956132bc4f017262a2969de71b7cf125e50da"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-f300b85bc41f",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "gson/src/main/java/com/google/gson/internal/NonNullElementWrapperList.java",
+            "blob": "812d331945d616fdb5097e68a0d33ef2439dd961",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "gson",
+              "type": "jar",
+              "path": "gson/pom.xml",
+              "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "gson/src/main/java/com/google/gson/internal/NonNullElementWrapperList.java",
+            "blob": "8995dc70cd2c00dd9267daca06e6f315d539f018",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "gson",
+              "type": "jar",
+              "path": "gson/pom.xml",
+              "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-111f6520ea7e",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "gson/src/test/java/com/google/gson/JsonArrayAsListTest.java",
+            "blob": "04454138dc67b8ad069e3030023ad982c1dd7ab8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "gson",
+              "type": "jar",
+              "path": "gson/pom.xml",
+              "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "gson/src/test/java/com/google/gson/JsonArrayAsListTest.java",
+            "blob": "4dafffb48b6098720703acccdd87acd4a2ef44e9",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "gson",
+              "type": "jar",
+              "path": "gson/pom.xml",
+              "blob": "b1cd15195b4f502266a78d2608c3d2fa054d3e3f"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "clear",
+      "domain": "Clear the nested middle [1,5) of an array containing 0 through 5.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "All live views and the JSON backing retain the two endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "insert",
+      "domain": "Insert 7 through the cleared nested view of the same six elements.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "The insertion occurs between 0 and 5 in the original JSON array.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "empty",
+      "domain": "Clear the nested empty range [1,1) and read all four views.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Clearing an empty range preserves every element.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        },
+        "fix": {
+          "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "cost8",
+      "domain": "At size 8, clear [1,7) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One delegated range operation replaces 6 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=6|range=0|remaining=[0, 7]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 7]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=6|range=0|remaining=[0, 7]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=0|range=1|remaining=[0, 7]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "cost32",
+      "domain": "At size 32, clear [1,31) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One delegated range operation replaces 30 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=30|range=0|remaining=[0, 31]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 31]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=30|range=0|remaining=[0, 31]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=0|range=1|remaining=[0, 31]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "cost128",
+      "domain": "At size 128, clear [1,127) through JsonArray.asList() backed by a counting ArrayList subclass.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One delegated range operation replaces 126 single-element removals, preserving both endpoints.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed empty control.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=126|range=0|remaining=[0, 127]"
+        },
+        "fix": {
+          "return": "single=0|range=1|remaining=[0, 127]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=126|range=0|remaining=[0, 127]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-121500-verification-intake-gson-3157-56c78a9a/observations.json",
+          "observed": {
+            "return": "single=0|range=1|remaining=[0, 127]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "general-cost",
+      "domain": "Arbitrary array sizes, JVMs and list histories.",
+      "role": "General obligation",
+      "population": "new",
+      "statement": "Establish the asymptotic cost of all applicable removals.",
+      "basis": "The ordinary caller independently reads the nested view, its parent, the live list and the JSON array. The measured caller supplies a counting ArrayList behind that same public asList entry.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "empty",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result."
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6,
+    "unmeasured": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "clear",
+      "insert",
+      "empty",
+      "cost8",
+      "cost32",
+      "cost128",
+      "general-cost"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "gson-2.15.1-SNAPSHOT.jar": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
+            },
+            "fix": {
+              "gson-2.15.1-SNAPSHOT.jar": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22",
+        "jobReceiptSha256": "32a68755abcb1e3673ad9ec11ed7daa8df086246d9bee4f7be3884952a4876dc",
+        "revisions": {
+          "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+          "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result."
+}

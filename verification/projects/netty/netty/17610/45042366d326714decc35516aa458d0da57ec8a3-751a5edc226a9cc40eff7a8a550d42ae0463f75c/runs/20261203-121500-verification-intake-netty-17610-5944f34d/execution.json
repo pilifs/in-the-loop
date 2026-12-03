@@ -1,0 +1,104 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/netty/netty/pull/17610",
+  "revisions": {
+    "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+  },
+  "job": "20261203-121500-verification-intake-netty-17610-5944f34d",
+  "planSha256": "91bbab6f38e16920f32bd8517603288df163444a896efe7454722a771f1bcf0a",
+  "handoffSha256": "fed50adfe13b01c031d6f1bde123d4b7c307c40274dba9ac6a7418439f7dc641",
+  "rows": [
+    {
+      "claim": "ordinary",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+      }
+    },
+    {
+      "claim": "empty",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "unprocessed=0|fired=0"
+      }
+    },
+    {
+      "claim": "ordinary",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
+      }
+    },
+    {
+      "claim": "empty",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "unprocessed=0|fired=0"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "ordinary",
+      "empty",
+      "overlap",
+      "schedules"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "netty-common-4.2.19.Final-SNAPSHOT.jar": "48ef8ac7d76be9dd0616a688cf6d59c0e9648a23e42b633e1d6eaa8d94520fa6"
+            },
+            "fix": {
+              "netty-common-4.2.19.Final-SNAPSHOT.jar": "9fb0b7a1b9f4ec58643b79401ef0c736c06560e3cd937504fac87eb59a039db7"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8",
+        "jobReceiptSha256": "89a3ddf85435dd6133cfbfd9b278f3d400736095b557d01740db0437e3a9091d",
+        "revisions": {
+          "parent": "45042366d326714decc35516aa458d0da57ec8a3",
+          "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "freshBuilds": "fresh-builds.json",
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/netty-common-4.2.19.Final-SNAPSHOT.jar",
+          "sha256": "01502e31eedc17422be06e0c0b775ade320eaf27fb57bbd63b5ff8b0622279e9"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/netty-common-4.2.19.Final-SNAPSHOT.jar",
+          "sha256": "81a07a48adc3a8ae97d6e105f727db1ac2defc2cc5bf75adc673c7a965fe6b54"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}

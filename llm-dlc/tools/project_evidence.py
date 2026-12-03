@@ -193,6 +193,12 @@ def ordered_inputs(root, pair, plan, handoff):
         launches["pins"] = sides
     elif (asset / "runtime.json").is_file():
         runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
+        selected = {c["id"]: c["deployment"] for c in plan.get("claims", []) if "deployment" in c}
+        if selected or (asset / "comparison.json").is_file():
+            trials = load(asset / "comparison.json").get("questions", [])
+            requested = {q["id"]: q["deployment"] for q in trials if "deployment" in q}
+            if requested != selected or any(not isinstance(d, str) or d not in runtime["deployments"] for d in selected.values()):
+                raise project_pr.Problem("the caller and its claims must select the same registered deployments")
         for name, deploy in runtime["deployments"].items():
             launches[name] = {}
             for side, order in deploy["classpath"].items():
@@ -392,6 +398,8 @@ def work_key(root, directory):
         raise project_pr.Problem("project assets must be inside this checkout")
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
+    if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
+        inputs += [root / "examples/tools/targets" / name for name in ("public_comparison.py", "java/UpgradeObservation.java")]
     if plan.get("routingSha256"):
         inputs += [root/"llm-dlc/tools"/name for name in ("project_environment.py","project_routing.py")]
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]

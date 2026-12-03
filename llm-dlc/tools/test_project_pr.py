@@ -224,7 +224,24 @@ class ProjectComparison(unittest.TestCase):
             answer = project_review.finite(directory, retry["rows"][0], project_evidence.load(directory / "plan.json"),
                                             retry, observations)
             self.assertEqual(answer["kind"], "finite original JVM")
+            original = retry["rows"][0]
+            plan = project_evidence.load(directory / "plan.json")
+            bound = next(c for c in plan["claims"] if c["id"] == original["claim"])
+            bound["deployment"] = "other-classpath"
+            with self.assertRaisesRegex(project_pr.Problem, "different registered deployment"):
+                project_review.finite(directory, original, plan, retry, observations)
             self.assertIn(stop["blocker"], project_review.render(review))
+            missing = {"types": ["java.lang.RuntimeException", "java.lang.NoClassDefFoundError",
+                                 "java.lang.ClassNotFoundException"], "missingClass": "example.Annotation"}
+            controls = {"claims": [{"id": "oracle", "role": "Control", "expected": {"fix": {"return": "ready"}}}]}
+            trial = {"id": "oracle", "side": "fix", "outcome": {"throws": "java.lang.RuntimeException"},
+                     "exceptionContext": missing}
+            seen = {"deployments": {"pins": {"observations": [trial]}}}
+            diagnosed = project_review.linkage_stops(Path("run"), controls, seen)["fix"]
+            self.assertEqual((diagnosed["exception"], diagnosed["missingClass"]),
+                             ("java.lang.NoClassDefFoundError", "example.Annotation"))
+            controls["claims"][0]["expected"]["fix"] = {"throws": "java.lang.RuntimeException"}
+            self.assertEqual(project_review.linkage_stops(Path("run"), controls, seen), {})
 
     def test_rebuilt_jars_report_member_content_and_missing_baselines(self):
         import project_worker

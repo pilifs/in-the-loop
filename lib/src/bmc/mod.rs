@@ -4394,10 +4394,19 @@ impl<'a> Engine<'a> {
                 if self.in_closed_frame(path) && declaring != crate::harness::expr::CLAIM_CLASS && self.cp.checker_statics(&declaring) && !self.constant_field(&declaring, &member.name) {
                     self.reads(path, || format!("reads the static field {}.{}, which its class's initializer computed in the state it ran in (it is no constant)", declaring.replace('/', "."), member.name))?;
                 }
-                let v = match self.application_static(path, &declaring, &member.name, &member.descriptor) {
-                    Some(v) => v?,
-                    None => self.get_static(&member.owner, &member.name, &member.descriptor)?,
+                let value = match self.application_static(path, &declaring, &member.name, &member.descriptor) {
+                    Some(v) => v,
+                    None => self.get_static(&member.owner, &member.name, &member.descriptor),
                 };
+                let v = value.map_err(|stop| match stop {
+                    Stop::Unsupported(reason) if crate::classpath::is_jdk_name(&class.name) => {
+                        match path.frames.iter().rev().find(|f| self.cp.is_application(&f.class.name)) {
+                            Some(caller) => Stop::Unsupported(format!("{reason} from {}.{}", caller.class.name.replace('/', "."), caller.method)),
+                            None => Stop::Unsupported(reason),
+                        }
+                    }
+                    other => other,
+                })?;
                 self.push(path, v);
             }
             Insn::PutStatic(index) => {

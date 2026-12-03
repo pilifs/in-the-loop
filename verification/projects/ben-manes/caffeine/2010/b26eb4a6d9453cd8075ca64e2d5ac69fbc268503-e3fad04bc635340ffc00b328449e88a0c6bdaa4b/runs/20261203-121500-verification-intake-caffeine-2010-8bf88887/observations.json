@@ -1,0 +1,68 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f4f201788677026d98c2cc6ac0d840b89ba209a4494b0327e7e8b3ee33477885",
+  "runtimeSha256": "2dda882e3eeb540d4066b581eae8df46f90608995e069e0abaf825934c02ffbd",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "752bedbb4fa64b9765fc7f6640f1602625ba21aed0e30fbdc8796cc84534b19f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Builder.class": "4e2413ff4211da35d23f01f3f1bd113d51bdf01568b5b985631328ea44c83a2a",
+        "PublicCaller.class": "e8c821b0b131c0a3744ef9e41a1ea36af000ea8a5fe5de26240a797b24a7bcbe",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "management",
+          "outcome": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "statistics",
+          "outcome": {
+            "return": "queries=1|unregisters=0|before=0|after=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "positive",
+          "outcome": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "management",
+          "outcome": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "statistics",
+          "outcome": {
+            "return": "queries=0|unregisters=0|before=0|after=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "positive",
+          "outcome": {
+            "return": "queries=1|unregisters=1|before=1|after=0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -96,6 +96,8 @@ def comparison_plan(folder):
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("empty or duplicate public questions")
     for row in spec["questions"]:
+        if "deployment" in row and (not isinstance(row["deployment"], str) or row["deployment"] not in runtime["deployments"]):
+            raise ValueError(f"{row['id']}: select a registered deployment")
         if not row["basis"] or not row["args"] or not row.get("expected"):
             raise ValueError(f"incomplete question {row['id']}")
         for side, outcome in row["expected"].items():
@@ -201,6 +203,23 @@ def observe(jdk, classpath, trial, caller, args, providers, *, label, service_en
                     detail = detail.replace(value, "<fixture credential>")
             raise ValueError(f"{label}: {cls} did not load from {required.name}. {detail}")
     return outcome
+
+
+def exception_context(records, outcome):
+    """Keep VM exception types and a missing binary class name without persisting arbitrary messages."""
+    types = [s.removeprefix("UPGRADE-CAUSE ") for s in records if s.startswith("UPGRADE-CAUSE ")]
+    if not types or types[0] != outcome.get("throws"):
+        return {}
+    context = {"types": types}
+    if types[-1] in ("java.lang.ClassNotFoundException", "java.lang.NoClassDefFoundError"):
+        last = next((s.removeprefix("UPGRADE-LAST-CAUSE ") for s in records if s.startswith("UPGRADE-LAST-CAUSE ")), "")
+        try:
+            name = base64.b64decode(last, validate=True).decode("utf-16-be").replace("/", ".")
+        except (ValueError, UnicodeError):
+            return context
+        if re.fullmatch(r"[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*", name, re.ASCII):
+            context["missingClass"] = name
+    return context
 
 
 def compile_java(jdk, classpath, dest, sources, options=()):
@@ -324,6 +343,9 @@ def replay(folder, record=False, *, authored=False):
     with tempfile.TemporaryDirectory(prefix="public-comparison-") as tmp, ExitStack() as services:
         work = Path(tmp)
         for name, deploy in runtime["deployments"].items():
+            questions = [q for q in spec["questions"] if q.get("deployment", name) == name]
+            if not questions:
+                continue
             services.close()
             service_env = {}
             if deploy.get("service") == "postgres":
@@ -367,7 +389,7 @@ def replay(folder, record=False, *, authored=False):
                 providers = {cls: cache / deploy["classpath"][side][index] for cls, index in deploy["providers"].items()}
                 if slices:
                     providers[deploy["sourceSlice"]["class"]] = slices[side]
-                for row in spec["questions"]:
+                for row in questions:
                     if side in row.get("omit", {}):
                         continue
                     with tempfile.TemporaryDirectory(dir=work) as trial_path:
@@ -380,7 +402,9 @@ def replay(folder, record=False, *, authored=False):
                                          row["args"], providers, label=f"{folder.name} {side} {row['id']}",
                                          service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected)
                         print(f"{name} {side} {row['id']} {actual}", flush=True)
+                        context = exception_context((trial / "observed").read_text().splitlines(), actual) if "throws" in actual else {}
                         runs.append({"side": side, "id": row["id"], "outcome": actual,
+                                     **({"exceptionContext": context} if context else {}),
                                      "prediction": "observed only" if expected is None else
                                      ("matched" if agrees(expected, actual) else "refuted")})
             record_entry = {"callerClasses": class_digests(classes["fix"]), "observations": runs}

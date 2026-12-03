@@ -671,6 +671,8 @@ The crate's modules follow the pipeline: [`classfile`](src/classfile/mod.rs) par
 
 ## Models of the JDK
 
+The strict native checker can execute the selected JDK’s `Character.toUpperCase(char)` and `Character.toUpperCase(int)` bytecode. The actual character-data provider and any unsupported operations it reaches remain part of the check.
+
 For array-backed NIO buffers the native checker runs the selected JDK’s `ByteBuffer.wrap`, heap-buffer constructors, absolute access and index checks. A wrapped slice starts at the supplied offset, keeps the full array capacity and bounds absolute reads by its limit. The backing array remains shared. On the qualified Temurin 21.0.13 and 25.0.5 images, the bounds exception factory discards its formatted message. The checker binds the four implementing class files by digest and executes the JDK’s no-argument exception construction. Other formatter implementations retain their ordinary bytecode boundary. [JDK image qualification](src/classpath.rs)
 
 On the pinned Temurin images the native checker also executes the public relative and indexed heap-buffer `put` checks. The internal copy uses the two backing arrays and their slice offsets. It snapshots overlapping bytes before writing and leaves cursor updates to the public method. The single-thread checker can execute construction of a fresh `LinkedBlockingQueue` and its empty-state observers. For an immediate comparison such as `"true".equals(System.getProperty(key))`, it considers matching, other and absent values and preserves repeated observations of the same setting. [Buffer and queue qualification](src/classpath.rs) · [System property comparisons](src/bmc/runtime.rs)

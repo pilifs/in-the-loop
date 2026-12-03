@@ -1,0 +1,170 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/google/gson/pull/3157",
+  "revisions": {
+    "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+    "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+  },
+  "job": "20261203-121500-verification-intake-gson-3157-56c78a9a",
+  "planSha256": "0fae2d39ba5ffa93904f1fb14540f771af1ecca60c5e42cb6e09bc54286f03fa",
+  "handoffSha256": "77eaedd7d5143fe556f058aa96f8fcf6b43b403859a125cc29ce48067902e064",
+  "rows": [
+    {
+      "claim": "clear",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|[0, 5]|[0, 5]|[0,5]"
+      }
+    },
+    {
+      "claim": "insert",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+      }
+    },
+    {
+      "claim": "empty",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+      }
+    },
+    {
+      "claim": "cost8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "single=6|range=0|remaining=[0, 7]"
+      }
+    },
+    {
+      "claim": "cost32",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "single=30|range=0|remaining=[0, 31]"
+      }
+    },
+    {
+      "claim": "cost128",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "single=126|range=0|remaining=[0, 127]"
+      }
+    },
+    {
+      "claim": "clear",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[]|[0, 5]|[0, 5]|[0,5]"
+      }
+    },
+    {
+      "claim": "insert",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[]|[0, 5]|[0, 5]|[0,5] -> [7]|[0, 7, 5]|[0, 7, 5]|[0,7,5]"
+      }
+    },
+    {
+      "claim": "empty",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[]|[0, 1, 2, 3, 4, 5]|[0, 1, 2, 3, 4, 5]|[0,1,2,3,4,5]"
+      }
+    },
+    {
+      "claim": "cost8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "single=0|range=1|remaining=[0, 7]"
+      }
+    },
+    {
+      "claim": "cost32",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "single=0|range=1|remaining=[0, 31]"
+      }
+    },
+    {
+      "claim": "cost128",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "single=0|range=1|remaining=[0, 127]"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "clear",
+      "insert",
+      "empty",
+      "cost8",
+      "cost32",
+      "cost128",
+      "general-cost"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "gson-2.15.1-SNAPSHOT.jar": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
+            },
+            "fix": {
+              "gson-2.15.1-SNAPSHOT.jar": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22",
+        "jobReceiptSha256": "32a68755abcb1e3673ad9ec11ed7daa8df086246d9bee4f7be3884952a4876dc",
+        "revisions": {
+          "parent": "3c13aec04fa0400f9e660ebf344ea5aa925dc3c0",
+          "fix": "7047a257a22cf79eef580538184c0cff6bb6975f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/gson-2.15.1-SNAPSHOT.jar",
+          "sha256": "0056acb8721754e173d5eee33c19a8149452e777e09bbe904b00a35ca69cc874"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/gson-2.15.1-SNAPSHOT.jar",
+          "sha256": "2aa8c4694b49ea87dfffc909bb302c51468279c0524ee938e8272435f086cb6e"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}
