@@ -386,7 +386,8 @@ def collect(root, pair, view):
                 evidence_path = relative(out / "fresh-builds.json", directory)
                 fresh_builds.append(evidence_path)
                 member_summaries[evidence_path] = [
-                    f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}" for c in changes
+                    f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}"
+                    + (" Bound to setup's archive at the level of its entries." if c.get("level") == "entries" else "") for c in changes
                 ]
             if change_path.is_file():
                 next_pairs = paired_claims(root, change_path, directory, plan, raw, observations, registration)

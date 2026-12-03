@@ -176,6 +176,47 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         self.assertEqual(list((self.store.root / "staging").iterdir()), [])
         self.assertEqual(self.base_bytes(), before)                     # the prepared inputs are as they were
         self.assertEqual(self.store.check(receipt["key"])["state"], "satisfied")
+        # What it took on disk is measured (VF-097 items 1 and 4): the most its work folder and its staging held at a
+        # sample, what they hold at the end (the staging is the bundle by then), and the bundle.
+        took = receipt["disk"]
+        self.assertTrue(took["peakBytes"] >= took["endBytes"] > 0 and took["bundleBytes"] > 0 and took["samples"] >= 2, took)
+        self.assertEqual(took["of"], "the resolution's work folder and what it staged")
+
+    def test_an_archive_of_the_bundle_is_recorded_with_its_entries_beside_its_bytes(self):
+        """VF-097 item 14: a receipt named each archive by its bytes' digest alone, and a second build of the same
+        module, which differs in its entries' times, could be bound to it by nothing."""
+        import io
+        import zipfile
+        import archives
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as jar:
+            jar.writestr("g/Tool.class", b"the nested tool's class")
+            jar.writestr("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n")
+        self.publish("g/nested-tool/2.0/nested-tool-2.0.jar", packed.getvalue())
+        (self.cwd / "build.sh").write_text(BUILD + 'cp "$view/m2/g/nested-tool/2.0/nested-tool-2.0.jar" "$ITL_READINESS_OUT/built.jar"\n'
+                                           + """printf '{"jars": [{"name": "built.jar", "sha256": "%s", "members": {"g/Tool.class": "%s"}}]}' """
+                                           + f"{'5' * 64} {'6' * 64}" + ' > "$ITL_READINESS_OUT/inventory.json"\n')
+        receipt = self.resolve(self.operation(outputs=[{"path": "built.txt"}, {"path": "built.jar"}, {"path": "inventory.json", "archives": True}]))
+        self.assertEqual(receipt["state"], "ready", receipt.get("why"))
+        by_path = {f["path"]: f for f in receipt["bundle"]["files"]}
+        entries = archives.entries_of({"g/Tool.class": hashlib.sha256(b"the nested tool's class").hexdigest(),
+                                       "META-INF/MANIFEST.MF": hashlib.sha256(b"Manifest-Version: 1.0\n").hexdigest()})
+        self.assertEqual((by_path["m2/g/nested-tool/2.0/nested-tool-2.0.jar"]["entries"], entries["count"]), (entries, 2))
+        # A file that is no archive has none, one that only looks like one says so, and the manifest in the bundle says the same.
+        self.assertNotIn("entries", by_path["m2/g/stage-one/1.0/stage-one-1.0.pom"])
+        self.assertEqual(by_path["downloads/tool-3.tar.gz"].get("entries"), None)
+        manifest = json.loads((self.store.bundle(receipt["key"]) / "bundle.json").read_text())
+        self.assertEqual({f["path"]: f.get("entries") for f in manifest["files"]}, {f["path"]: f.get("entries") for f in receipt["bundle"]["files"]})
+        # An output that is an archive is recorded the same way; the bundle's own digest is of its files' bytes, as it was.
+        self.assertEqual({o["path"]: o.get("entries") for o in receipt["offline"]["outputs"]}, {"built.txt": None, "built.jar": entries, "inventory.json": None})
+        # An output that is an inventory of the archives a task built has each of them in the receipt at both levels,
+        # so that a later build of the same revision is bound to this one without the files themselves.
+        self.assertEqual(receipt["offline"]["outputs"][2]["archives"],
+                         [{"name": "built.jar", "sha256": "5" * 64, "entries": archives.entries_of({"g/Tool.class": "6" * 64})}])
+        (self.cwd / "build.sh").write_text(BUILD + 'echo "no inventory" > "$ITL_READINESS_OUT/inventory.json"\n')
+        refused = self.resolve(self.operation(outputs=[{"path": "built.txt"}, {"path": "inventory.json", "archives": True}], describes={"task": "an inventory that is none"}), n=2)
+        self.assertEqual((refused["state"], refused["outcome"], refused["why"]), ("failed", "output-mismatch", "inventory.json is not an inventory of archives"))
+        self.assertEqual(self.store.verify(receipt["key"]), [])
 
     def test_an_identical_request_reuses_the_receipt_and_another_toolchain_is_another_request(self):
         first = self.resolve()
