@@ -1,0 +1,333 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu",
+  "title": "Resolve readiness 9c0c35dfd65a: sqlite-jdbc-1486: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m13s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution fetched from https://repo.gradle.org/gradle/ (2 request(s), first https://repo.gradle.org/gradle/libs-releases/org/jreleaser/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu.json",
+    "sha256": "564de1b0dc29a63bad81205591610ca3eb37d4ebb3bfbc149a21793d4a52bcf6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu",
+      "title": "Resolve readiness 9c0c35dfd65a: sqlite-jdbc-1486: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16"
+        ],
+        "paths": [
+          "verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "sqlite-jdbc-1486",
+      "submitted": {
+        "at": "2026-12-03T17:35:55+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json --receipt verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T18:13:09+00:00",
+  "finishedAt": "2026-12-03T18:15:34+00:00",
+  "wallSeconds": 145.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1276891136,
+    "wallSeconds": 133.5,
+    "cpuSeconds": 113.5,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json --receipt verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 133.452,
+      "cpuSeconds": 113.499,
+      "cpuThrottledSeconds": 18.385,
+      "peakMemoryBytes": 1276891136,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "d86d3453c5920abeb8c0f8b06594c8dc70f83d8d1f313a9dbd271ca010336c47",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 9c0c35dfd65a: ready after 1 fetch run(s) and 1 round(s), 676 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+      "change": "added",
+      "bytes": 990387,
+      "sha256": "19e8816ffa64d4538140ecfa68cb8c17ef12950d43018b6d46875b953c951a46",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:17:07+00:00",
+    "applied": [
+      "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "38caf4bcb57fd06b1727be7529d241e9177f4c7e17d764e5d3b977ac5b6cc861",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 1052672
+    }
+  },
+  "attempt": {
+    "id": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu.001.99f1f6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu/001-99f1f6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu.001.99f1f6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2234.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 145.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 133.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 113.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 133.5
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://repo.gradle.org/gradle/ (2 request(s), first https://repo.gradle.org/gradle/libs-releases/org/jreleaser/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 676,
+          "bytes": 82246213,
+          "seconds": 44.56,
+          "reused": 639,
+          "reusedBytes": 75947117,
+          "outside": {
+            "files": 34,
+            "bytes": 6274855
+          },
+          "doorAsked": {
+            "questions": 1157,
+            "outside": 484
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/org/jreleaser/maven-metadata.xml",
+              "requests": 2
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/org/jreleaser/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/jreleaser/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/diffplug/spotless/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/diffplug/spotless/maven-metadata.xml",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "00b9ec2d8c4223b96eae63df64092eed1694bf7fdb4442e0f27498b0078fc62b",
+        "warnings": [
+          "this resolution fetched from https://repo.gradle.org/gradle/ (2 request(s), first https://repo.gradle.org/gradle/libs-releases/org/jreleaser/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T181534Z-108431b803d56c56",
+      "outputs": "20261203T181534Z-148746d0cb4fd22e",
+      "diff": "20261203T181534Z-1675584878a152b6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 804251566080,
+    "peakBytes": 3012132864,
+    "endBytes": 2788835328,
+    "retainedBytes": 1040384,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
