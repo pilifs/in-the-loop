@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16",
+  "title": "sqlite-jdbc-1486: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m23s, peak 714.4 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.json",
+    "sha256": "a8e93e8c2a8ea94c5be67d490776916db43bea850c93c58a160a8035da188839",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16",
+      "title": "sqlite-jdbc-1486: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "sqlite-jdbc-1486",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "sqlite-jdbc-1486-landed-tests",
+        "work": "7be0ff1635837801e28324cb09877910effefa86045bb2d068fd94aa59bdc031"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json fix verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json parent verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json transplant verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T18:15:42+00:00",
+  "finishedAt": "2026-12-03T18:17:20+00:00",
+  "wallSeconds": 98.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 749088768,
+    "wallSeconds": 83.7,
+    "cpuSeconds": 91.6,
+    "memoryOfEstimate": 0.17,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json fix verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 30.161,
+      "cpuSeconds": 32.117,
+      "cpuThrottledSeconds": 3.307,
+      "peakMemoryBytes": 733556736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 113,
+        "bytes": 15780,
+        "sha256": "c1ca8733d2f51da3870d784088d3fe670272b3ff4ed472ce48334e8402421efb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (without-natives) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-all) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-android) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-linux) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-windows) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-mac) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-freebsd) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/target/sqlit",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ sqlite-jdbc ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-fix-hguapb65/tree/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  27.350 s",
+        "[INFO] Finished at: 2026-12-03T18:16:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"sqlite-jdbc-1486\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by it",
+        "binding control on sqlite-jdbc-3.53.4.1-SNAPSHOT-without-natives.jar: packed again it is bound at the level of its entries; with org/sqlite/jdbc3/JDBC3PreparedStatement.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.sqlite.PrepStmtTest"
+          ],
+          "executed": 53,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json parent verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 29.869,
+      "cpuSeconds": 32.076,
+      "cpuThrottledSeconds": 3.887,
+      "peakMemoryBytes": 710254592,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 113,
+        "bytes": 15905,
+        "sha256": "356eb217aa770ca3aad21a2394da80ab7ae78c9f5dac1fed2b2981bf9064647c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (without-natives) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-all) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-android) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-linux) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-windows) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-mac) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-freebsd) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/target/sq",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ sqlite-jdbc ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-parent-896vxwzm/tree/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  27.355 s",
+        "[INFO] Finished at: 2026-12-03T18:16:55Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"sqlite-jdbc-1486\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by it",
+        "binding control on sqlite-jdbc-3.53.4.1-SNAPSHOT-without-natives.jar: packed again it is bound at the level of its entries; with org/sqlite/jdbc3/JDBC3PreparedStatement.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json transplant verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 23.653,
+      "cpuSeconds": 27.363,
+      "cpuThrottledSeconds": 2.885,
+      "peakMemoryBytes": 749088768,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 245,
+        "bytes": 26535,
+        "sha256": "d92db8af6e7c7f134fecd981698d6367f0278b100b4de3307933b7dadd4245b4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR]   PrepStmtTest.nullStreamsBindSqlNull:67 » NullPointer Cannot invoke \"java.io.InputStream.read(byte[], int, int)\" because \"istream\" is null",
+        "[INFO] ",
+        "[ERROR] Tests run: 53, Failures: 1, Errors: 2, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/target/surefire-report",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (without-natives) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-all) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-android) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-linux) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-windows) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-mac) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-freebsd) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/work/verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/.build-sqlite-jdbc-1486-transplant-_qgu220t/tree/targe",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  21.399 s",
+        "[INFO] Finished at: 2026-12-03T18:17:19Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"sqlite-jdbc-1486\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by it"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 770,
+      "sha256": "4be79b6502514fbcd5dcd68d9fd62b3d05f343a58ade48c2d20188b8714a800e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 63490,
+      "sha256": "654de5f9d7180d11ef667c84e53a998623d67738ddee44b31fffd40602940822",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 817,
+      "sha256": "f6e4428a04075ea05f2c3964f264a0492abd4fccb5758ba21bcc4a01138acc95",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 63493,
+      "sha256": "c41f002ff755694669ce24bfb2cd0fd87f4926c95da07f5f11ba5375d8438650",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 919,
+      "sha256": "0c1e116e64c94eeb94275dc5e3a6f616355d22aad14d2b2221ee64e419ce2252",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:18:45+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "052e50efcfee6638bdd0e81961016953b29c1881e3a42c9e0b4d5b59dac2e8b7",
+    "disk": {
+      "resultBytes": 241664,
+      "retainedBytes": 18006016
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/readiness/9c0c35dfd65ae695",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/readiness/9c0c35dfd65ae695/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/readiness/9c0c35dfd65ae695/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16/001-2db9b3/readiness/9c0c35dfd65ae695/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "00b9ec2d8c4223b96eae63df64092eed1694bf7fdb4442e0f27498b0078fc62b",
+      "receiptAt": "2026-12-03T18:15:33+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/sqlite-jdbc.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-sqlite-jdbc-1486-lan-7be0ff16.001.2db9b3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4182.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 98.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 83.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 91.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 83.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T181720Z-080694e9e1af3fd9",
+      "outputs": "20261203T181720Z-1053933efea0ee12",
+      "diff": "20261203T181720Z-1258509c0cf040b0"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 806045831168,
+    "peakBytes": 2854031360,
+    "endBytes": 2709680128,
+    "retainedBytes": 17969152,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
