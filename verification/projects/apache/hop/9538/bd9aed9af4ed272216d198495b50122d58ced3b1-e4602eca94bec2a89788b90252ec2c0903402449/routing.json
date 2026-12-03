@@ -1,0 +1,91 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/hop/pull/9538",
+  "revisions": {
+    "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1",
+    "fix": "e4602eca94bec2a89788b90252ec2c0903402449"
+  },
+  "trees": {
+    "parent": "4f6b8105c7a7655defff0c1e918ceabe26dc0382",
+    "fix": "17844bc30c02ed755f30f123fce7b04e5cb54f1d"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-057c667c5a87",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/src/main/java/org/apache/hop/core/row/value/ValueMetaBase.java",
+          "blob": "a954fcf350da283accaa547bb0a70c15a64f29f7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hop-core",
+            "type": "jar",
+            "path": "core/pom.xml",
+            "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "core/src/main/java/org/apache/hop/core/row/value/ValueMetaBase.java",
+          "blob": "d6d1a58de4e652cf18459b68e9d97d3b2b12e51b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hop-core",
+            "type": "jar",
+            "path": "core/pom.xml",
+            "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-edd6df81e3f6",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Inspect the effective Maven test packaging and the artifact member inventory for this file."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "core/src/test/java/org/apache/hop/core/row/ValueMetaBaseCompatibilityTest.java",
+          "blob": "2c752fd015757f569582cdd4ed5819c74526f4f3",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "hop-core",
+            "type": "jar",
+            "path": "core/pom.xml",
+            "blob": "ed0c476294c6834e12e6d3fe589703c1ee28c501",
+            "testArchiveUnresolved": true
+          }
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Inspect the effective Maven test packaging and the artifact member inventory for this file.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
