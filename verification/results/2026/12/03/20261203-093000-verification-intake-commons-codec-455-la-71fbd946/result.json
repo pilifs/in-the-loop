@@ -1,0 +1,697 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946",
+  "title": "commons-codec-455: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m07s, peak 835.8 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093000-verification-intake-commons-codec-455-la-71fbd946.json",
+    "sha256": "6cf6fc1dd8e58f2ed0b898cb264fa4d83185005e3958c4977715ab21f671f8e5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946",
+      "title": "commons-codec-455: landed-tests on the prepared inputs",
+      "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "verification-intake-fast-follow-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "commons-codec-455",
+      "batch": {
+        "id": "verification-intake-fast-follow-10",
+        "row": "commons-codec-455-landed-tests",
+        "work": "71fbd946983c1ff9e2c79a972a9fa9d2e2ceaf95e5826627df7b649b69931d59"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T09:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json fix verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json parent verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json transplant verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:41:40+00:00",
+  "finishedAt": "2026-12-03T09:44:31+00:00",
+  "wallSeconds": 171.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 876367872,
+    "wallSeconds": 127.4,
+    "cpuSeconds": 140.1,
+    "memoryOfEstimate": 0.2,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json fix verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 43.384,
+      "cpuSeconds": 48.448,
+      "cpuThrottledSeconds": 5.006,
+      "peakMemoryBytes": 876367872,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 121,
+        "bytes": 13048,
+        "sha256": "e6112cdc35828e07c0d98dd9e3b47c55ea382dfc2a6ebf1d28512b003b52ed3d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-fix-u3cnup0h/tree/target",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-fix-u3cnup0h/tree/target",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-f",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-fix-u3cnup0h/tree/target/moditect/",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-fix-u3cnu",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-fix-u3cnup0h/tre",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  40.390 s",
+        "[INFO] Finished at: 2026-12-03T09:42:57Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9",
+        "binding control on commons-codec-1.23.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/net/QuotedPrintableCodec.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.codec.net.QuotedPrintableCodecTest"
+          ],
+          "executed": 50,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json parent verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 42.226,
+      "cpuSeconds": 45.448,
+      "cpuThrottledSeconds": 5.124,
+      "peakMemoryBytes": 717172736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 121,
+        "bytes": 13152,
+        "sha256": "436401c505bd2a5438af7e7d90eafbef1185df5eeffdf52e4aac0454282c3e98",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-parent-d7n35u36/tree/tar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-parent-d7n35u36/tree/tar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-p",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-parent-d7n35u36/tree/target/modite",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-parent-d7",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-parent-d7n35u36/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  39.494 s",
+        "[INFO] Finished at: 2026-12-03T09:43:44Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9",
+        "binding control on commons-codec-1.23.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/net/QuotedPrintableCodec.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/commons-codec-455.json transplant verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 41.758,
+      "cpuSeconds": 46.249,
+      "cpuThrottledSeconds": 4.543,
+      "peakMemoryBytes": 724533248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 591,
+        "bytes": 54373,
+        "sha256": "60e322c51468ee49ce13419d9537039a92e56cab329cf65e645bf870a8a0aa28",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 50, Failures: 9, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-transplant-w1gs3uzg/tree/target/surefire-",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-transplant-w1gs3uzg/tree",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-transplant-w1gs3uzg/tree",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-t",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-transplant-w1gs3uzg/tree/target/mo",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/work/verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/.build-commons-codec-455-transplan",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  39.109 s",
+        "[INFO] Finished at: 2026-12-03T09:44:28Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 635,
+      "sha256": "ba0cf4bb9631a635ad0e8e1ea76840733ddac2935c05eaf9464f73c4a9d8db55",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 41488,
+      "sha256": "42f89474ea618c1fa3237dbc9bfcd81f9914e0fe809b5674d7577b5c901facb4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 682,
+      "sha256": "1bac117acc6ee0dc2798ae262ca023b19d7dc9fbac6d46ddda6f0a34a2e6c9ec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 41491,
+      "sha256": "284c88dad32961e547ee46e0b680aa84bdbbc3aee7c34c756018a70587a7fb50",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1677,
+      "sha256": "c7ebed3feca811b2e80fe3bb8caf6da070c9b4975c3a9b82a0081715b8fa01ee",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:49:48+00:00",
+    "applied": [
+      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "48d4ff3b7a0a3eae95ac2440881bf3b5687a8e51430f1e5097be9d447c93a4ae",
+    "disk": {
+      "resultBytes": 221184,
+      "retainedBytes": 27422720
+    }
+  },
+  "attempt": {
+    "id": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/readiness/588d6661a380b17e",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/readiness/588d6661a380b17e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/readiness/588d6661a380b17e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/001-3f57eb/readiness/588d6661a380b17e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "96503d9c9b48e0d009c0d7ef0bf9f90e8e8c3dcacff862320b98e0bd8a195b69",
+      "receiptAt": "2026-12-03T09:38:05+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-588d6661a380-commons-codec-455-b",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 34.4,
+  "declared": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/commons-codec-455/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946.001.3f57eb"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 700.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 171.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 127.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 140.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 127.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T094431Z-8941615d77a0735e",
+      "outputs": "20261203T094431Z-953142975389bc4e",
+      "diff": "20261203T094431Z-9907700fcf3eddbe"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 843856551936,
+    "peakBytes": 2774425600,
+    "endBytes": 2652200960,
+    "retainedBytes": 27389952,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

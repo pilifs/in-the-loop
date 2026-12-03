@@ -1,0 +1,703 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27",
+  "title": "tika-3473: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m41s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.json",
+    "sha256": "9a9322f28ae516dcbe8231476ff02b5a6b463af416ac5b104ce5d27cbc6a9376",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27",
+      "title": "tika-3473: landed-tests on the prepared inputs",
+      "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "verification-intake-fast-follow-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "tika-3473",
+      "batch": {
+        "id": "verification-intake-fast-follow-10",
+        "row": "tika-3473-landed-tests",
+        "work": "1ddd4f27b406567ac7e46e6471280d55cfdddddaf993290120f4965e36eed167"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T09:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json fix verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json parent verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json transplant verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:41:44+00:00",
+  "finishedAt": "2026-12-03T09:45:09+00:00",
+  "wallSeconds": 205.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1810595840,
+    "wallSeconds": 161.4,
+    "cpuSeconds": 211.5,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json fix verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 57.863,
+      "cpuSeconds": 78.971,
+      "cpuThrottledSeconds": 9.541,
+      "peakMemoryBytes": 1810595840,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 457,
+        "bytes": 56002,
+        "sha256": "cc86190421fc968d7113d36f249f3ead8c8143e03c638ce290d06f691d7f4f2b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[Fatal Error] :1:375: The entity \"leak\" was referenced, but not declared.",
+        "[Fatal Error] :1:375: The entity \"leak\" was referenced, but not declared.",
+        "[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 2.794 s -- in org.apache.tika.utils.XmlSecurityContractTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---",
+        "[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] ",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-fix-yhk0wxq9/tree/tika-core/target/ti",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-fix-yhk0wxq9/tree/tika-core/target/c",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-fix-yhk0wxq9/tree/tika-core/target/tika-",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (default) @ tika-core ---",
+        "[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-fix-yhk0wxq9/tree/tika-core/target/tika-",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-fix-yhk0wxq9/tree/tika-core/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Tika parent ................................. SUCCESS [ 10.532 s]",
+        "[INFO] Apache Tika test support ........................... SUCCESS [  4.361 s]",
+        "[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.459 s]",
+        "[INFO] Apache Tika core ................................... SUCCESS [ 21.824 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  44.518 s",
+        "[INFO] Finished at: 2026-12-03T09:43:16Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3473\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar: packed again it is bound at the level of its entries; with LICENSE changed it is not bound",
+        "2 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.apache.tika.mime.PythonShebangDetectionTest",
+            "org.apache.tika.utils.XmlSecurityContractTest"
+          ],
+          "executed": 28,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 2,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json parent verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.436,
+      "cpuSeconds": 58.05,
+      "cpuThrottledSeconds": 6.868,
+      "peakMemoryBytes": 1471139840,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 425,
+        "bytes": 50254,
+        "sha256": "e8f6a999df9c99437e5818e5a4f36b1e4166500115647a72c2b376d5b7eefde0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.6.1:test (default-test) @ tika-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.16:report (report) @ tika-core ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (xml-provider-xerces) @ tika-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---",
+        "[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] ",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-parent-0p4vpw8b/tree/tika-core/target",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-parent-0p4vpw8b/tree/tika-core/targe",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-parent-0p4vpw8b/tree/tika-core/target/ti",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (default) @ tika-core ---",
+        "[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-parent-0p4vpw8b/tree/tika-core/target/ti",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ tika-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-parent-0p4vpw8b/tree/tika-core/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Tika parent ................................. SUCCESS [ 10.005 s]",
+        "[INFO] Apache Tika test support ........................... SUCCESS [  4.113 s]",
+        "[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.362 s]",
+        "[INFO] Apache Tika core ................................... SUCCESS [ 12.769 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  34.535 s",
+        "[INFO] Finished at: 2026-12-03T09:44:06Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3473\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": ",
+        "binding control on tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar: packed again it is bound at the level of its entries; with LICENSE changed it is not bound",
+        "2 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/tika-3473.json transplant verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 56.111,
+      "cpuSeconds": 74.526,
+      "cpuThrottledSeconds": 10.071,
+      "peakMemoryBytes": 1472679936,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 493,
+        "bytes": 60336,
+        "sha256": "521756cd9133c4eb0796dea62c4c30ca9d2885bde5205fdce5aa8d7179aeace2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-transplant-uh9vq",
+        "[tika] default locale en-US (reproduce with -Dtika.test.locale=en-US)",
+        "[INFO] Running org.apache.tika.utils.XmlSecurityContractTest",
+        "[Fatal Error] :1:382: The entity \"leak\" was referenced, but not declared.",
+        "[Fatal Error] :1:382: The entity \"leak\" was referenced, but not declared.",
+        "[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 2.684 s -- in org.apache.tika.utils.XmlSecurityContractTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---",
+        "[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] ",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-transplant-uh9vq7ow/tree/tika-core/ta",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-transplant-uh9vq7ow/tree/tika-core/t",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-transplant-uh9vq7ow/tree/tika-core/targe",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (default) @ tika-core ---",
+        "[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/work/verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/.build-tika-3473-transplant-uh9vq7ow/tree/tika-core/targe",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Tika parent ................................. SUCCESS [  9.235 s]",
+        "[INFO] Apache Tika test support ........................... SUCCESS [  4.388 s]",
+        "[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.531 s]",
+        "[INFO] Apache Tika core ................................... SUCCESS [ 22.182 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  43.233 s",
+        "[INFO] Finished at: 2026-12-03T09:45:05Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3473\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 621,
+      "sha256": "4c4f95aa8260524f78985145aa54488893dc9a273e4c3eb28c44ca21260a2c45",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 1076881,
+      "sha256": "fd50901d0fbef342b2535ee1d231353591efbbb43a8750fea4c8808778d799c1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 759,
+      "sha256": "12796f00019f5677a3de45ba12e6d33fc154b9e0512191cf8a63fd223a861d70",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 1076755,
+      "sha256": "5f1280a148e228389a2cf343c7b861326f1dc2e454744192faa345b8810ac00e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1337,
+      "sha256": "a9b1320318faf0e487d35c640f3e59eee9f808f0d1425e3d2b84012f0cf39ece",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:49:49+00:00",
+    "applied": [
+      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cff1daa58d98c8899ed88a7fbe4e8945ba84532572c133e1cf23eefbd4ab917e",
+    "changesDiff": {
+      "bytes": 2173425,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    },
+    "disk": {
+      "resultBytes": 946176,
+      "retainedBytes": 24731648
+    }
+  },
+  "attempt": {
+    "id": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d297b983d0aefa26af636ccb23f143ef90759bca4c675f434c10ee8e8ba56209",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/readiness/d297b983d0aefa26",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/readiness/d297b983d0aefa26/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/readiness/d297b983d0aefa26/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27/001-f0fc89/readiness/d297b983d0aefa26/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "d9ada5a6b8feed2f7a739640029c369880ace5f262b036471226022171370de6",
+      "receiptAt": "2026-12-03T09:38:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-d297b983d0ae-tika-3473-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 35.0,
+  "declared": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/tika-3473/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-tika-3473-landed-tes-1ddd4f27.001.f0fc89"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 704.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 205.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 161.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 211.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 161.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T094510Z-0661994b39a00e24",
+      "outputs": "20261203T094510Z-2223203cd28a69ba",
+      "diff": "20261203T094510Z-3329918700bcb24e"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 842960375808,
+    "peakBytes": 3255689216,
+    "endBytes": 2651590656,
+    "retainedBytes": 24698880,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
