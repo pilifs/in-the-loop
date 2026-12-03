@@ -5009,19 +5009,22 @@ def check_trailers(manifests: dict[str, dict], full: bool = False) -> tuple[list
             below = ""
     fresh = jj_commits(f'(::@ ~ ::({below})) & description(substring:"{TRAILER}:")' if below
                        else f'::@ & description(substring:"{TRAILER}:")')
+    def named_log(data: bytes) -> str:
+        """The log a manifest names, which is all that is kept of it; "" for one that names none."""
+        try:
+            sha = (json.loads(data).get("log") or {}).get("sha256")
+        except (ValueError, AttributeError):
+            sha = None
+        return sha if isinstance(sha, str) else ""
     with perf.phase("read trees"):
         files = tree_files([(c["commit_id"], path) for c in fresh for sid, sha in TRAILER_RE.findall(c["description"])
-                            if sha for path in paths(sid)])
+                            if sha for path in paths(sid)], reduce=named_log)
     traced = []
     for c in fresh:
         rows = []
         for sid, sha in TRAILER_RE.findall(c["description"]):
             found = next((f for path in paths(sid) if (f := files.get((c["commit_id"], path))) is not None), None) if sha else None
-            try:
-                in_tree = json.loads(found).get("log", {}).get("sha256") if found is not None else None
-            except ValueError:
-                in_tree = None
-            rows.append([sid, sha, found is not None, in_tree])
+            rows.append([sid, sha, found is not None, found or None])
         traced.append({"change_id": c["change_id"], "commit_id": c["commit_id"], "immutable": c["immutable"], "trailers": rows})
     perf.count("traced commits read", len(traced))
     perf.count("traced commits known from the cursor", len(cursor.commits))
@@ -5053,18 +5056,24 @@ def check_trailers(manifests: dict[str, dict], full: bool = False) -> tuple[list
     return errors, notes
 
 
+CURSOR_VERSION = 2  # what TrailerCursor records of a commit, and how it is read from the commit
+
+
 class TrailerCursor:
     """What check_trailers read of this checkout's immutable commits, so that it reads each once: for every traced
     commit below `heads`, its change, and for each trailer the session, the log, whether the commit's own tree holds a
     manifest of that session and which log that manifest names. None of that can change while the commit is
-    immutable, and a mutable commit is never recorded. The record is kept by the checkout's path and the tools'
-    digest; it is dropped, and everything read again, when one of its heads is no longer an immutable ancestor of
-    `@` (another line was checked out, history was rewritten, a remote bookmark went away), and it is not read at
-    all under --full or LLM_TRACES_FULL=1."""
+    immutable, and a mutable commit is never recorded. The record is kept by the checkout's path and the version of
+    what it records (CURSOR_VERSION: bump it when a trailer or a manifest is read another way); it is dropped, and
+    everything read again, when one of its heads is no longer an immutable ancestor of `@` (another line was checked
+    out, history was rewritten, a remote bookmark went away), and it is not read at all under --full or
+    LLM_TRACES_FULL=1. Until 2026-12-03 it was kept by the digest of the tools, so every commit that changed
+    sync.py, metrics.py or codex_rollout.py read every traced commit of the history again, which is minutes, and by
+    then more memory than a run has (tree_files)."""
 
     def __init__(self, trusted: bool = True) -> None:
-        key = hashlib.sha256(f"{REPO.resolve()}\0{tools_digest()}".encode()).hexdigest()[:16]
-        self.path = STATE / "trailer-cursors" / f"{key}.json"  # one file a checkout and tools version
+        key = hashlib.sha256(f"{REPO.resolve()}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
+        self.path = STATE / "trailer-cursors" / f"{key}.json"  # one file a checkout and version of the record
         try:
             mine = json.loads(self.path.read_text()) if trusted else {}
         except (OSError, ValueError):
@@ -5106,17 +5115,18 @@ def listed_elsewhere(wanted: set[tuple[str, str]], paths) -> dict[tuple[str, str
     others = [(commit, names.split()[0].removesuffix("@")) for line in r.stdout.splitlines()
               if len((parts := line.split("\t"))) == 2 and (commit := parts[0]) and (names := parts[1]).strip()]
     sessions = {sid for sid, _ in wanted}
-    files = tree_files([(commit, path) for commit, _ in others for sid in sessions for path in paths(sid)])
+    def listed(data: bytes) -> frozenset:
+        try:
+            return frozenset(json.loads(data).get("logs") or {})
+        except (ValueError, AttributeError, TypeError):
+            return frozenset()
+    files = tree_files([(commit, path) for commit, _ in others for sid in sessions for path in paths(sid)], reduce=listed)
     found = {}
     for commit, name in others:
         for sid, sha in wanted:
             for path in paths(sid):
-                data = files.get((commit, path))
-                try:
-                    if data is not None and sha in json.loads(data).get("logs", {}):
-                        found.setdefault((sid, sha), name)
-                except ValueError:
-                    pass
+                if sha in (files.get((commit, path)) or ()):
+                    found.setdefault((sid, sha), name)
     return found
 
 
@@ -5412,33 +5422,58 @@ def cmd_regenerate(args: list[str]) -> int:
     return 0
 
 
-def tree_files(wanted: list[tuple[str, str]]) -> dict[tuple[str, str], bytes | None]:
+def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, str], bytes | None]:
     """The content of each (commit SHA, path) in the repository, None where the commit has no such
     file: what `jj file show -r COMMIT PATH` prints, read for all of them by one `git cat-file
     --batch` from the colocated git store. A commit git does not have (or no git at all) is read
-    with jj instead."""
+    with jj instead.
+
+    The answers are read from git one at a time, and with `reduce` each file's content is replaced by
+    `reduce(content)` as it is read, so a caller that needs one fact of each file holds one file at a time.
+    Until 2026-12-03 the whole answer was held at once, and again in the slices taken from it: `check` asks for
+    the manifest in the tree of every traced commit, a session's manifest grows with each of its commits, and the
+    first check after a change to the tools, which read them all again, took over 14 GB on this repository and was
+    killed in a run's 20 GB (it had been the 211 s of each such commit before that)."""
     wanted = list(dict.fromkeys(wanted))
     commits = list(dict.fromkeys(c for c, _ in wanted))
     out: dict[tuple[str, str], bytes | None] = {}
     names = [f"{c}^{{commit}}" for c in commits] + [f"{c}:{path}" for c, path in wanted]
+    replies: list[tuple[str | None, object]] = []
     try:
         started = time.perf_counter()
-        r = subprocess.run(["git", "-C", str(REPO), "cat-file", "--batch"], input="".join(n + "\n" for n in names).encode(),
-                           capture_output=True, timeout=120)
-        perf.count("subprocess git cat-file")
-        perf.count("subprocess git cat-file seconds", time.perf_counter() - started)
-        replies, at = [], 0
-        if r.returncode == 0:
-            for _ in names:  # "<oid> <type> <size>\n<content>\n", or "<name> missing\n" and the like
-                eol = r.stdout.index(b"\n", at)
-                header = r.stdout[at:eol].split(b" ")
-                if len(header) == 3 and re.fullmatch(rb"[0-9a-f]{40,64}", header[0]) and header[2].isdigit():
-                    size = int(header[2])
-                    replies.append((header[1].decode(), r.stdout[eol + 1:eol + 1 + size]))
-                    at = eol + 1 + size + 1
+        proc = subprocess.Popen(["git", "-C", str(REPO), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL)
+
+        def feed() -> None:
+            try:
+                for name in names:
+                    proc.stdin.write(name.encode() + b"\n")
+                proc.stdin.close()
+            except OSError:
+                pass  # git ended: the reader below sees the answers stop
+        threading.Thread(target=feed, daemon=True).start()
+        try:
+            for i in range(len(names)):  # "<oid> <type> <size>\n<content>\n", or "<name> missing\n" and the like
+                header = proc.stdout.readline()
+                if not header.endswith(b"\n"):
+                    break
+                parts = header.rstrip(b"\n").split(b" ")
+                if len(parts) == 3 and re.fullmatch(rb"[0-9a-f]{40,64}", parts[0]) and parts[2].isdigit():
+                    size = int(parts[2])
+                    data = proc.stdout.read(size)
+                    if len(data) != size or proc.stdout.read(1) != b"\n":
+                        break
+                    kind = parts[1].decode()
+                    replies.append((kind, (reduce(data) if reduce is not None else data) if kind == "blob" and i >= len(commits) else None))
+                    del data
                 else:
                     replies.append((None, None))
-                    at = eol + 1
+        finally:
+            proc.stdout.close()
+            if proc.wait() != 0:
+                replies = []
+        perf.count("subprocess git cat-file")
+        perf.count("subprocess git cat-file seconds", time.perf_counter() - started)
     except (OSError, ValueError, subprocess.SubprocessError):
         replies = []
     if len(replies) == len(names):
@@ -5449,7 +5484,7 @@ def tree_files(wanted: list[tuple[str, str]]) -> dict[tuple[str, str], bytes | N
     for c, path in wanted:
         if (c, path) not in out:
             r = jj("file", "show", "-r", c, path)
-            out[c, path] = r.stdout.encode() if r.returncode == 0 else None
+            out[c, path] = (r.stdout.encode() if reduce is None else reduce(r.stdout.encode())) if r.returncode == 0 else None
     return out
 
 

@@ -226,6 +226,12 @@ class Workspaces(unittest.TestCase):
             before = counts()
             self.assertEqual(sync.check_trailers(sync.all_manifests()), ([], []))
             self.assertEqual(tuple(b - a for a, b in zip(before, counts())), (1, 1))  # only the mutable one read again
+            # A change to the tools does not make the published commits unread: until 2026-12-03 the record was kept
+            # by the tools' digest, and each commit that changed sync.py read the whole traced history again.
+            with mock.patch.object(sync, "_tools_digest", "another version of the tools"):
+                before = counts()
+                self.assertEqual(sync.check_trailers(sync.all_manifests()), ([], []))
+                self.assertEqual(tuple(b - a for a, b in zip(before, counts())), (1, 1))
             # The manifests change under a commit that is not read again: it is judged against them as they are now.
             m = sync.load_manifest("session-a")
             sync.manifest_path("session-a").write_text(json.dumps({**m, "logs": {}}))

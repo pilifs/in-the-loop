@@ -1009,6 +1009,11 @@ class Checks(unittest.TestCase):
                     if r.returncode == 0:
                         expected = r.stdout
                 self.assertEqual(found[c, p], expected, (c, p))
+            # Reduced as it is read: a caller that needs one fact of each file is given that, and never the file.
+            seen = []
+            reduced = sync.tree_files(wanted, reduce=lambda data: seen.append(len(data)) or len(data))
+            self.assertEqual(reduced, {key: None if data is None else len(data) for key, data in found.items()})
+            self.assertEqual(len(seen), sum(data is not None for data in found.values()))
 
 
 FINGERPRINTS = """

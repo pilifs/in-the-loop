@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T03:30:20.346Z",
-  "duration_seconds": 55489,
+  "ended": "2026-12-03T03:48:53.416Z",
+  "duration_seconds": 56602,
   "stats": {
     "turns": 26,
-    "api_calls": 869,
-    "tool_calls": 939,
+    "api_calls": 914,
+    "tool_calls": 985,
     "tool_errors": 10,
     "compactions": 5,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1754,
-      "output_tokens": 1320787,
-      "cache_read_input_tokens": 284652656,
-      "cache_creation_input_tokens": 3109554
+      "input_tokens": 1844,
+      "output_tokens": 1395482,
+      "cache_read_input_tokens": 305984654,
+      "cache_creation_input_tokens": 3243525
     }
   },
   "tools": {
-    "Bash": 771,
-    "Read": 112,
+    "Bash": 814,
+    "Read": 115,
     "Write": 28,
     "Edit": 16,
     "Agent": 7,
@@ -149,24 +149,24 @@
     {
       "index": 5,
       "started": "2026-12-02T19:23:05.991Z",
-      "ended": "2026-12-03T03:30:20.346Z",
+      "ended": "2026-12-03T03:48:53.416Z",
       "turns": 5,
-      "api_calls": 97,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 93102,
-        "cache_read_input_tokens": 26662768,
-        "cache_creation_input_tokens": 520553
+        "input_tokens": 284,
+        "output_tokens": 167797,
+        "cache_read_input_tokens": 47994766,
+        "cache_creation_input_tokens": 654524
       },
-      "peak_context_tokens": 422903
+      "peak_context_tokens": 556874
     }
   ],
   "log": {
-    "sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363",
-    "bytes": 24266542,
-    "lines": 8850,
-    "gzip_bytes": 4180657,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363.jsonl.gz"
+    "sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230",
+    "bytes": 25158457,
+    "lines": 9251,
+    "gzip_bytes": 4305711,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230.jsonl.gz"
   },
   "subagents": [
     {
@@ -559,6 +559,22 @@
       "summary": "Bind a commit to the session that makes it, wherever its transcript is",
       "body": "Section 1 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, four gaps in how a commit is tied to its session, each with a test that fails on the code before.\n\nA commit from a second workspace carried no trace line of the session making it: a sync read only the checkout's own project folder, so a session started in one workspace and committing from another (the advisor's, 2026-12-02) left commits without its line, and check said nothing. sync.py commit now syncs the running session (CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID) from wherever its transcript is on the machine, writes that session's manifest alone, and renders no other session. The command and the commit hook record which session made which change (commits-made.jsonl in the state folder the workspaces share), and check warns of a change of the line that a session is on record as having made and that carries no line of it, with the command that stamps it; once a checkpoint has published the change it is a note.\n\nOne session's manifest written from two workspaces conflicted at every landing. sync.py regenerate now merges it as a union (trace_publication.union): what is derived from the log is the later snapshot's, the commits are both sides', the logs are every one the result still refers to, and a withdrawal on either side stands. Only a real disagreement about one log is left in conflict.\n\nA log missing locally was an error until someone ran adopt-logs. check, and so the check after a commit, now asks the private archive by the digest, then the other workspaces, then the store (the places adopt-logs asks, factored out as LogSources) before it calls a log neither stored nor uploaded, and notes where it took it from.\n\nA bump of the redaction policy rewrote every manifest inside the next feature commit (455 of them on 2026-12-02). A manifest now keeps the version its current log was made under while that log is unchanged, so a bump that changes no log rewrites no manifest.\n\nVerified: seven new tests (test_performance.py RunningSession and PolicyVersion; test_workspaces.py ManifestUnion, the union at a real jj merge, the check that takes a sealed log from the archive, the warning for a recorded commit without its line). The tests chosen from the change passed, 40 of 40 files (test_costs.py run --changed). The specification, ARCHITECTURE.md and the operating notes say the same.",
       "log_sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363"
+    },
+    {
+      "change_id": "txlyyvtzuqwpmmvkuytsoqnnqqxkuqnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
+    },
+    {
+      "change_id": "uoyuymsznxqrmxlyqqlmnqzozqtslmlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read commits' trees one file at a time, and once for good",
+      "body": "The check after the previous commit of this run was killed in the run's 20 GB of memory, and again alone under 14 GB: the commit stood and its check never finished. check_trailers reads, for every commit with a trace line, the manifest in that commit's tree, and tree_files held git's whole answer in memory and again in the slices taken from it. A session's manifest grows with each of its commits, this repository has 3,818 traced commits, and the record of what was read (TrailerCursor) was kept by the digest of the tools, so every commit that changed sync.py, metrics.py or codex_rollout.py read all of them again. That was the 211 s of each such commit on 2026-12-02 and is now more memory than a run has: any agent that changes sync.py would have met it.\n\ntree_files now reads git's answers one at a time and, with reduce, keeps of each file only what the caller asks (check_trailers keeps the log a manifest names; listed_elsewhere the logs it lists). The cursor is kept by the checkout and a version of the record (CURSOR_VERSION), not by the tools' digest, so a change to the tools reads no published commit again.\n\nMeasured on this repository with the cursor empty: the same check reads all 3,818 traced commits in 22 s and peaks at 779 MiB (it was over 14 GB), and reports 0 errors. Verified by test_performance.py (tree_files reduced as read gives the same as whole) and test_workspaces.py (a change of the tools leaves the published commits read); the tests chosen from the working copy passed in 37 of 38 files, and the one that failed, test_checkpoint.py, fails on a change to checkpoint.py that is not in this commit and is the next one's. The specification's Local caches section describes the cursor.",
+      "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
     }
   ],
   "logs": {
@@ -680,6 +696,12 @@
       "bytes": 1950399,
       "lines": 517,
       "gzip_bytes": 409277,
+      "url": null
+    },
+    "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230": {
+      "bytes": 25158457,
+      "lines": 9251,
+      "gzip_bytes": 4305711,
       "url": null
     },
     "b100c2c737424206d9bb3bae537d4e38ad91b9a50802df445f5a17a038df91a9": {
