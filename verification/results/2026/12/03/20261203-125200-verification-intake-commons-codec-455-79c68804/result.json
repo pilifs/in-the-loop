@@ -1,0 +1,471 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-125200-verification-intake-commons-codec-455-79c68804",
+  "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m18s, peak 873.2 MiB (estimated 25m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-125200-verification-intake-commons-codec-455-79c68804.json",
+    "sha256": "81976a36b1ccd504be571dad5785bc884e8df9c727762989713f205aa5625c9b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-125200-verification-intake-commons-codec-455-79c68804",
+      "title": "Review https://github.com/apache/commons-codec/pull/455 on the pinned landed change",
+      "description": "Strict quoted-printable output for every non-null array of at most two octets.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-codec-455-7d07005e9923",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-refinements",
+        "row": "commons-codec-455",
+        "work": "79c68804830b69c40a82eb3d878f8941d2832f4f382701cf785d57ac29100c10"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:52:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "4G",
+        "memoryLimit": "6G",
+        "duration": "25m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 51dc62e750c253f818ca73bd5147ab2319c244f4b355c263dc6f2aa45d213f4b",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+  "startedAt": "2026-12-03T13:08:22+00:00",
+  "finishedAt": "2026-12-03T13:14:22+00:00",
+  "wallSeconds": 360.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3354754,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1500.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 915640320,
+    "wallSeconds": 78.3,
+    "cpuSeconds": 107.4,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 260.234,
+      "cpuSeconds": 260.476,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2404593664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 238,
+        "sha256": "60d15b7502c9319bae76e91e82cc48b2d208435732d3b82ae419fd7b1aab91bd",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 4m 20s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1 51dc62e750c253f818ca73bd5147ab2319c244f4b355c263dc6f2aa45d213f4b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 78.313,
+      "cpuSeconds": 107.356,
+      "cpuThrottledSeconds": 0.428,
+      "peakMemoryBytes": 915640320,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 248,
+        "bytes": 19467,
+        "sha256": "80d12a2ab8d10b193356ffb17fcab2adf9c8d38e12c909164c47534cedb173d8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Building jar: /tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/commons-codec-1.23.1-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/moditect --multi-release=9 /tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/commons-codec-1.23.1-SNAPSHOT.jar",
+        "writing to /tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/moditect/org.apache.commons.codec/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/moditect/generated-sources/org.apache.commons.codec/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-4iy7ftcn/build/.build-commons-codec-455-parent-4vegmlck/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  8.275 s",
+        "[INFO] Finished at: 2026-12-03T13:13:52Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9",
+        "binding control on commons-codec-1.23.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/net/QuotedPrintableCodec.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1",
+        "pins parent uniform {'return': 'tried=65793|matched=0|firstMismatch=0'}",
+        "pins parent empty {'return': 'null'}",
+        "pins parent control {'return': '[97, 32]|[97, 98, 99]'}",
+        "pins fix uniform {'return': 'tried=65793|matched=65793|firstMismatch=-1'}",
+        "pins fix empty {'return': '[]'}",
+        "pins fix control {'return': '[97, 32]|[97, 98, 99]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json",
+      "change": "added",
+      "bytes": 5100,
+      "sha256": "86cc3458533d9b51d56352ff1162df0a90d967dec176ea2c228c00f1ba3f6f44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+      "change": "added",
+      "bytes": 11782,
+      "sha256": "003080e713a688f815038a33eb5208ce855015a013e751b788775b2703dc97dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+      "change": "added",
+      "bytes": 11789,
+      "sha256": "27bb83ca590f9bb621bc3ada3572084e223c794b0a4eef3713183ac181d71888",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+      "change": "added",
+      "bytes": 1874,
+      "sha256": "8efabf0b71013b6ff4d26c6a46e880b4b3be60b3d79c886b2a3c1f75b73330cf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/runtime.json",
+      "change": "added",
+      "bytes": 724,
+      "sha256": "bb5ff81b2efe2b1a01a2703a527e9633ae3b08566d807078875f2c7a27aebf0d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T13:15:53+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+      "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-79c68804/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e356ac6ba18b08717780fdc767e4ed06387dcd8f94a356d8f406d1f64202d69d",
+    "disk": {
+      "resultBytes": 90112,
+      "retainedBytes": 27238400
+    }
+  },
+  "attempt": {
+    "id": "20261203-125200-verification-intake-commons-codec-455-79c68804.001.491a72",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72/readiness/588d6661a380b17e",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72/readiness/588d6661a380b17e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72/readiness/588d6661a380b17e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-commons-codec-455-79c68804/001-491a72/readiness/588d6661a380b17e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "96503d9c9b48e0d009c0d7ef0bf9f90e8e8c3dcacff862320b98e0bd8a195b69",
+      "receiptAt": "2026-12-03T09:38:05+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-588d6661a380-commons-codec-455-b",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "859320935e06122ca11241ba0c33032d7b6610bc",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/859320935e06122ca11241ba0c33032d7b6610bc/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 281.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 5
+      },
+      "producer": "20261203-125200-verification-intake-commons-codec-455-79c68804.001.491a72"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 982.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 360.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 281.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 78.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 107.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 78.3
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T131422Z-6157622492f2cb1e",
+      "outputs": "20261203T131422Z-643670197f6aecad",
+      "diff": "20261203T131422Z-67067711a853dcf2"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 829684989952,
+    "peakBytes": 2851905536,
+    "endBytes": 2691575808,
+    "retainedBytes": 27217920,
+    "samples": 23,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

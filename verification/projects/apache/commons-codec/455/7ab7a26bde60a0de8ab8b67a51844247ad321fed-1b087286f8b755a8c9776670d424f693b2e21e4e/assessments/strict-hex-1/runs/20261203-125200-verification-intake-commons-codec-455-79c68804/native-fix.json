@@ -1,0 +1,225 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/859320935e06122ca11241ba0c33032d7b6610bc/jvmcontract",
+    "prove",
+    "PublicCaller#conforms(int)",
+    "--classes",
+    "/tmp/project-proof-4iy7ftcn/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-4iy7ftcn/classpath/fix/commons-codec-1.23.1-SNAPSHOT.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "index >= 0 && index <= 65792",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#conforms(int)",
+      "domain": "index: int",
+      "assume": "index >= 0 && index <= 65792",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
+      "statement": "/tmp/jvmcontract-property-766-1796303648971997051-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
+          "uri": null,
+          "line": 35
+        }
+      ],
+      "output": "✗ PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\n",
+      "work": "/tmp/jvmcontract-property-766-1796303648971997051-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 13.353870109,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 1132,
+          "merges": 606,
+          "solver_calls": 2063,
+          "solving_seconds": 11.113078835,
+          "gates_evaluated": 2323816,
+          "evaluating_seconds": 0.055900725,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 502136,
+          "clauses": 1108252,
+          "seconds": 13.216131476,
+          "loading_seconds": 0.002269243,
+          "decoding_seconds": 0.001227019,
+          "encoding_seconds": 0.988085515,
+          "witness_seconds": 0.0,
+          "loops": [
+            "org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38"
+          ]
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 13.216,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.001,
+              "symbolic": 1.111,
+              "encoding": 0.988,
+              "solving": 11.113,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 502136,
+              "clauses": 1108252
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 13.37,
+          "setup": 0.002,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 13.216,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.152
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "index",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "index: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index >= 0 && index <= 65792",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "10"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "62"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "25121"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "65792"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+  },
+  "classpath": [
+    {
+      "file": "fix/commons-codec-1.23.1-SNAPSHOT.jar",
+      "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#conforms(int)\",\n    \"domain\": \"index: int\",\n    \"assume\": \"index >= 0 && index <= 65792\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\",\n    \"statement\": \"/tmp/jvmcontract-property-766-1796303648971997051-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\",\n        \"uri\": null,\n        \"line\": 35\n      }\n    ],\n    \"output\": \"✗ PublicCaller#conforms(int) cannot be verified: a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation\\n\",\n    \"work\": \"/tmp/jvmcontract-property-766-1796303648971997051-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 13.353870109,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 1132,\n        \"merges\": 606,\n        \"solver_calls\": 2063,\n        \"solving_seconds\": 11.113078835,\n        \"gates_evaluated\": 2323816,\n        \"evaluating_seconds\": 0.055900725,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 502136,\n        \"clauses\": 1108252,\n        \"seconds\": 13.216131476,\n        \"loading_seconds\": 0.002269243,\n        \"decoding_seconds\": 0.001227019,\n        \"encoding_seconds\": 0.988085515,\n        \"witness_seconds\": 0.0,\n        \"loops\": [\n          \"org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38\"\n        ]\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 13.216,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.002,\n            \"lowering\": 0.001,\n            \"symbolic\": 1.111,\n            \"encoding\": 0.988,\n            \"solving\": 11.113,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 502136,\n            \"clauses\": 1108252\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 13.37,\n        \"setup\": 0.002,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 13.216,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.152\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"index\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"index: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"index >= 0 && index <= 65792\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}

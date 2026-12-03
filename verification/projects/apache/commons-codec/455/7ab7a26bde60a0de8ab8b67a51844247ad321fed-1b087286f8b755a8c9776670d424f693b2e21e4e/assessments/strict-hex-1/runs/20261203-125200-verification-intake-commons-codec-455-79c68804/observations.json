@@ -1,0 +1,67 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "288296b28fe8b70f55b4405272a1edca3c82b13a10a2528507e656e6b470448a",
+  "runtimeSha256": "bb5ff81b2efe2b1a01a2703a527e9633ae3b08566d807078875f2c7a27aebf0d",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2ad3d2a24c0cffa5a60ac901203c9d81e268af7722857a6f2243d575893423e0"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "3a2c117197d6650454939393e135d4b84e8b365f219b21f60f0e630427ed9850",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "uniform",
+          "outcome": {
+            "return": "tried=65793|matched=0|firstMismatch=0"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "empty",
+          "outcome": {
+            "return": "null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "control",
+          "outcome": {
+            "return": "[97, 32]|[97, 98, 99]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "uniform",
+          "outcome": {
+            "return": "tried=65793|matched=65793|firstMismatch=-1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "empty",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "control",
+          "outcome": {
+            "return": "[97, 32]|[97, 98, 99]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
