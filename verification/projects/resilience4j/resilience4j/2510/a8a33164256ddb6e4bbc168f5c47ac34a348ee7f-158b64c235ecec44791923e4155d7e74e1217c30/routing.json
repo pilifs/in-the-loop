@@ -1,0 +1,158 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+  "revisions": {
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+  },
+  "trees": {
+    "parent": "c71b210f2f40b978a0913b58a10caf02b928787e",
+    "fix": "aca7379108ec6dc8d3c003d31de6994468a34139"
+  },
+  "changedFiles": 7,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-circuitbreaker/src/test/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfigTest.java",
+          "blob": "767dbe8c40161cf227be2084cb6f15ebaa25c0c6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-circuitbreaker/src/test/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfigTest.java",
+          "blob": "ae69ec9c1b97bfbbe8024be3ee8b345dfaa3a01f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-hedge/src/test/java/io/github/resilience4j/hedge/HedgeConfigTest.java",
+          "blob": "52cc48657a7880667efe5f26dbb7b8f354a6d4ed",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-hedge/src/test/java/io/github/resilience4j/hedge/HedgeConfigTest.java",
+          "blob": "675a1c5f09b78bc102d30b7aee6c077773f7b53e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java",
+          "blob": "530f22eb7cbc7b9be39ea2d12e72036438c3376e",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-micrometer/src/testFixtures/java/io/github/resilience4j/micrometer/TimerAssertions.java",
+          "blob": "34a8ec730293141fb2d300f3063b4b4ce4842c9e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-micrometer/src/testFixtures/java/io/github/resilience4j/micrometer/TimerAssertions.java",
+          "blob": "4cd5b287f3a7271261ad2030bf3f82339f11fb54",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-timelimiter/src/test/java/io/github/resilience4j/timelimiter/TimeLimiterConfigTest.java",
+          "blob": "fa5a6736d71eedc60b07b7aad250267bf360f1d4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-timelimiter/src/test/java/io/github/resilience4j/timelimiter/TimeLimiterConfigTest.java",
+          "blob": "ff0606450de13653d64cb3f85deb798b3d86db26",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-micrometer/build.gradle",
+          "blob": "f7a6143b24757091334d37c75d70e3ad1dd61e6c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-micrometer/build.gradle",
+          "blob": "295f2038ef8d5b77d47c4341584b21b4c4edbb53",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    },
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-micrometer/src/main/java/io/github/resilience4j/micrometer/internal/TimerImpl.java",
+          "blob": "bfd0fbfa66b4853067f006dc1d348ce0eec16a1d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-micrometer/src/main/java/io/github/resilience4j/micrometer/internal/TimerImpl.java",
+          "blob": "c8b46403486ee0e1dac20c8bf44e5d2c42e0a040",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+  "inventorySource": "GitHub Git trees"
+}
