@@ -66,6 +66,58 @@ def artifact(batch, row, view):
     return {"attempts":receipts,"latest":latest}
 
 
+def parser_assessment(pin, packaging, view):
+    pair = project_pr.lookup(ROOT, pin["url"], pin["after"], "parser-1")
+    directory = ROOT / project_pr.folder(pair)
+    report = project_review.publish(ROOT, pair, view)
+    if (pair["previousReport"] != str((packaging / "review.md").relative_to(ROOT))
+            or checked(directory, pair) != checked(packaging, load(packaging / "comparison.json"))):
+        raise ValueError("the parser assessment lost its predecessor or its pinned subject inventory")
+    plan = load(directory / "plan.json")
+    task = next(t for t in report["setup"]["tasks"] if t["task"] == plan["route"]["setupTask"])
+    previous = load(packaging / "review.json")
+    detector = next(q for q in previous["claims"] if q["id"] == "detector")
+    gate = report["environmentAdmission"]
+    active = {"detected", "legacy", "canonical", "untyped"}
+    strict = plan["route"]["formalAttempt"]["claim"]
+    if set(gate["eligible"]) != active or set(gate["blocked"]) != {strict} or "17.0.10+7" not in gate["blocked"][strict]:
+        raise ValueError("the intended parser histories or exact-JDK admission control changed")
+    parser = {"review": link(directory / "review.md"), "previousReview": link(packaging / "review.md"),
+              "before": "The earlier caller stopped after OPCPackageDetector returned the 3MF media type.",
+              "beforeReceipt": link((packaging / detector["sides"]["fix"]["receipt"]).resolve()),
+              "revisions": report["revisions"], "registration": link(directory / "plan.json"),
+              "fixture": plan["fixture"],
+              "manifest": link(directory / "job.manifest.json"), "state": report["state"], "primary": report["primaryOutcome"],
+              "attempts": report["attempts"], "qualifiedQuestions": report["qualifiedQuestions"], "admission": gate,
+              "subjectEvidence": project_assessment.subject_evidence(directory, report["routing"], report),
+              "previousSubjectEvidence": project_assessment.subject_evidence(packaging, previous["routing"], previous),
+              "remaining": plan["limitations"][0]}
+    if not report["attempts"]:
+        return parser
+    attempt = report["attempts"][-1]
+    output = job_receipt(view, attempt["job"])
+    if not output or output.receipt["status"] != "passed" or output.receipt.get("fulfillment", {}).get("state") != "fulfilled":
+        return parser
+    spec = output.receipt["job"]["spec"]
+    prepared = gate["prepared"]["observation"]
+    if (spec["case"] != pair["entry"] or spec["workload"] != "generic" or spec["purpose"] != "test"
+            or set(spec["requires"]) != {"java", "javac"} or spec["needs"] != [{"readiness": prepared["receiptKey"]}]
+            or prepared["resolved"]["version"] != "17.0.21+9" or prepared["receiptKey"] != Path(task["receipt"]).stem):
+        raise ValueError("the executed job differs from the parser's admitted toolchain or readiness")
+    run = directory / "runs" / attempt["job"]
+    measured = json.loads(output.output((run / "execution.json").relative_to(ROOT).as_posix()))
+    if (measured["roleAdmission"] != gate
+            or any(row["kind"] != ("finite" if row["claim"] in active else "open") for row in measured["rows"])
+            or Counter((r["claim"], r["side"]) for r in measured["rows"]) != Counter(
+                (q, side) for q in active | {strict} for side in ("parent", "fix"))
+            or any(Path(name).name.startswith("native-") for name in output.outputs)):
+        raise ValueError("the execution did not preserve the admitted histories and withheld checker on both revisions")
+    parser["execution"] = {"job": attempt["job"], "purpose": spec["purpose"], "requires": spec["requires"],
+                           "receipt": link(run / "execution.json"), "observations": link(run / "observations.json"),
+                           "wallSeconds": output.receipt["usage"]["wallSeconds"]}
+    return parser
+
+
 def main():
     flags = argparse.ArgumentParser(description=__doc__)
     flags.add_argument("--require-settled",action="store_true")
@@ -228,6 +280,7 @@ def main():
         "admission": link(packaging_dir / "admission.json"),
         "firstStop": link(packaging_dir / packaged_review["firstPublicationStop"]["receipt"]),
         "inspection": packaged_test}
+    result["tika"]["parserReassessment"] = parser_assessment(ti, packaging_dir, view)
     if packaged_test.get("receipt"):
         measurements = load(packaging_dir / packaged_test["receipt"])
         result["tika"]["packagingReassessment"]["observed"] = {
@@ -242,6 +295,7 @@ def main():
     costs["conditionalStartupAttempts"] = len(startup_jobs)
     costs["conditionalStartupWallSeconds"] = sum(inspection_attempts[j].get("wallSeconds") or 0 for j in startup_jobs)
     costs["heldOutPackagingAttempts"] = packaged_test["attempts"]
+    costs["heldOutParserAttempts"] = result["tika"]["parserReassessment"]["attempts"]
     linked_trials = totals.get("linkedCallerAttempts", [])
     costs["linkedCallerAttempts"] = len(linked_trials)
     costs["linkedCallerWallSeconds"] = sum(a.get("wallSeconds") or 0 for a in linked_trials)
@@ -268,6 +322,21 @@ def main():
             check["casesPerMethod"] = expected_counts
             check["inspectedMethods"] = len(receipt["methods"])
     if args.require_settled:
+        parser = result["tika"]["parserReassessment"]
+        def questions_for(index, filename):
+            subject, = (s for s in index["subjects"] if any(Path(p).name == filename for p in s["paths"]))
+            return {q["id"] for q in subject["evidence"]}
+        if (parser["subjectEvidence"]["unattributed"] or parser["previousSubjectEvidence"]["unattributed"]
+                or questions_for(parser["previousSubjectEvidence"], "OPCPackageDetector.java") != {"detector"}
+                or questions_for(parser["previousSubjectEvidence"], "ZipParser.java")
+                or questions_for(parser["previousSubjectEvidence"], "MimeTypesReaderTest.java") != {"published-registry-test"}
+                or questions_for(parser["subjectEvidence"], "ZipParser.java") != {q["id"] for q in parser["qualifiedQuestions"]}):
+            raise SystemExit("The two runtime subjects or the attached test archive lost their independent evidence.")
+        if (not parser.get("execution") or parser["primary"] != "covered"
+                or {q["id"]: q["verdict"] for q in parser["qualifiedQuestions"]} != {
+                    "detected":"established", "legacy":"established", "canonical":"established",
+                    "untyped":"established", "advertised-base-types":"open"}):
+            raise SystemExit("The original parser observations or the independent control still need qualification.")
         active = [r for r in summary if r["attempts"]]
         right_jdk = ((controls["latest"] or {}).get("result") or {}).get("wrongObservationJdk",{})
         if (len(active)!=7 or sum(r["freshMatched"] for r in active) != 36
@@ -304,6 +373,7 @@ def render(data):
            "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.","",
            "A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.","",
            "A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.","",
+           "If a strict claim requires a different JDK, the planner can send eligible caller histories to a Java test job. The review shows which claim was withheld and links the decision on each revision. The batch report lists questions and receipt links under the changed files they were registered to check.","",
            "## Original ten comparisons","",f"All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. {costs['sourceCompletions']} source dispositions finished without an upstream build or proof job.","",
            "| PR | Changed subjects | Primary outcome | Fresh matching histories |","|---|---|---|---:|"]
     for r in data["originals"]:
@@ -375,7 +445,7 @@ def render(data):
                   f"[First capture]({os.path.relpath(base / check['capture'], repo)}) · "
                   f"[Original parent stop]({os.path.relpath(base / check['priorReceipt'], repo)})", ""]
     t=data["tika"]
-    lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. "
+    lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}** for its original registry and detector questions. Its first caller reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. "
               f"[Tika review]({href(t['review'])})","",
               "Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. "
               "Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.","",
@@ -383,20 +453,45 @@ def render(data):
                "It found the unchanged comment test on both revisions. The archive consumer checked the defining JAR and the separate main artifact. "
                if t["packagingReassessment"]["inspection"]["status"] == "established" else
                "A separate assessment follows the test JAR attached by Tika’s core POM. ") +
-              f"[Packaging reassessment]({href(t['packagingReassessment']['review'])})", "",
+              f"[Packaging reassessment]({href(t['packagingReassessment']['review'])})", ""]
+    parser = t["parserReassessment"]
+    lines += ["### Tika container metadata after parsing", "",
+              "A fresh assessment runs ZipParser directly on the same 3MF fixture. A recording extractor reads the names "
+              "of embedded entries. The independent control starts with empty metadata and compares those names with the original archive directory. "
+              f"[Earlier detector receipt]({href(parser['beforeReceipt'])}) · [Registered parser histories]({href(parser['registration'])})", ""]
+    if executed := parser.get("execution"):
+        lines += ["| Type supplied to ZipParser | Parent metadata | Landed metadata | Verdict |", "|---|---|---|---|"]
+        inputs = {"detected": "OPC detector return", "legacy": "Former 3MF name", "canonical": "`model/3mf`", "untyped": "Unset (control)"}
+        for row in parser["qualifiedQuestions"]:
+            if row["id"] not in parser["admission"]["eligible"]:
+                continue
+            cells = [inputs[row["id"]]]
+            for side in ("parent", "fix"):
+                observed = row["sides"][side].get("observed", {})
+                cells.append(observed.get("return", observed.get("throws", "unmeasured")).split("|", 1)[0])
+            lines.append("| " + " | ".join([*cells, row["verdict"]]) + " |")
+        if all(q["verdict"] == "established" for q in parser["qualifiedQuestions"] if q["id"] in inputs):
+            lines += ["", "All eight invocations reported `3D/3dmodel.model`, `[Content_Types].xml` and `_rels/.rels`. "
+                      "The names matched the independent ZIP directory each time, and the container exception field stayed empty."]
+        lines += ["", f"The test job ran on Temurin 17.0.21+9 in {executed['wallSeconds']:.1f} seconds. "
+                  "Its separate strict claim requested 17.0.10+7 as an admission control. The two withheld sides retain their JDK mismatch. "
+                  f"[Collector-backed execution]({href(executed['receipt'])}) · [Original JVM readbacks]({href(executed['observations'])})", ""]
+    lines += [parser["remaining"] + f" [Parser reassessment]({href(parser['review'])})", "",
               "The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. "
               "The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.","",
               "Example 343 has its own calibration population. The split-monitor refutation reuses the prior witnessed result. The whole-monitor job checks the original two-thread bound.","",
               "## Reproduce","",f"The first classification used classifier commit `{data['classifierCommit'][:12]}`. "
               "The packaging generation keeps the same eleven pairs and records Tika’s attached test artifact under a new assessment. "
-              "The result index reopens the collector receipts for both generations.","",
+              "The parser assessment uses the same Tika pins and packaging decision. The index reopens the collector receipts for all three assessments.","",
               "```sh","python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated",
               "python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
               "python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
+              "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
     manifests = {str(Path(q["registration"]).parents[1]/"jobs.manifest.json") for q in data["linkedCallerEvidence"]}
+    manifests.add(parser["manifest"])
     startup_case = next((r["case"] for r in data["accounting"]["additionalInspections"]
                          if r["method"] == "strict bytecode after observed initialization"), None)
     if startup_case:

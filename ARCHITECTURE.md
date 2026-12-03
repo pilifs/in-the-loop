@@ -134,6 +134,8 @@ A blocked reassessment keeps its first publication stop inside the assessment di
 
 When an explicitly selected historical comparison lives on another checkout, intake restores missing caller, plan and batch inputs from the named commit. Reassessment qualifies each original claim against its own pinned subject. A changed subject or evidence method reopens its question. [Evidence reuse](llm-dlc/tools/project_assessment.py)
 
+The submission rollup joins each published claim to the subject ID in its frozen plan. It lists changed paths, verdicts on each side and receipts for that artifact. Linked callers keep their own registration. An inspection can use an explicit subject or the single subject shared by all its original questions. [Per-subject evidence](llm-dlc/project-proof.md#classify-and-reassess-a-pinned-change)
+
 Supplemental class-file questions bind the original provider and readiness receipt to a registered child of a wider obligation. The review publisher checks the registration against the collected job and counts these inspections separately. The monitor explorer owns the method and receiver eligibility check used by the Kafka assessment. [Inspection and admission evidence](verification/experiments/pr-intake-routing/results.json)
 
 A reopened assessment can register a new public caller under `callers/NAME/`. Its finite questions name their original obligations, routed subject, domain, falsifier and independent control. The job runs the case-owned caller on the original ordered classpaths and observation JDK. [Caller registration](verification/experiments/pr-intake-routing/register.py)

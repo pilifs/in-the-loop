@@ -34,6 +34,52 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_subject_index_keeps_same_kind_artifacts_and_superseded_bindings_distinct(self):
+        import project_assessment
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        def subject(ident):
+            return {"id": ident, "subject": "shipped-runtime", "decision": "build-proof", "files": [{"path": ident + ".java"}]}
+        decision = {"rows": [subject("Detector"), subject("Parser")]}
+        plan = {"claims": [{"id": "detect", "subjectId": "Detector"}, {"id": "parse", "subjectId": "Parser"}]}
+        project_evidence.write(root / "plan.json", plan)
+        def question(ident):
+            return {"id": ident, "role": "Intent", "subject": "shipped-runtime", "evidenceClass": "finite original JVM",
+                    "verdict": "established", "sides": {"fix": {"outcome": "matched", "receipt": "measured.json"}}, "formal": {}}
+        request = {"id": "archive", "routingSha256": routing.digest(decision), "subjectId": "Parser", "parentQuestions": ["detect"]}
+        project_evidence.write(root / "check.json", request)
+        project_evidence.write(root / "inspection.json", {"registrationSha256": project_evidence.digest((root / "check.json").read_bytes())})
+        check = {"id": "archive", "method": "artifact-check", "status": "established", "parentQuestions": ["detect"],
+                 "sides": ["fix"], "registration": "check.json", "receipt": "inspection.json",
+                 "sha256": project_evidence.digest((root / "inspection.json").read_bytes())}
+        report = {"routing": decision, "planSha256": project_evidence.digest((root / "plan.json").read_bytes()),
+                  "qualifiedQuestions": [question("detect"), question("unbound")], "bytecodeInspection": check}
+        def index():
+            return project_assessment.subject_evidence(root, decision, report)
+        result = index()
+        self.assertEqual(result["binding"], "registered plan")
+        detector, parser = result["subjects"]
+        self.assertEqual([(s["paths"], [r["id"] for r in s["evidence"]]) for s in (detector, parser)],
+                         [(["Detector.java"], ["detect"]), (["Parser.java"], ["parse", "archive"])])
+        self.assertEqual(parser["evidence"][0]["verdict"], "unknown")
+        self.assertEqual(result["unattributed"][0]["id"], "unbound")
+        project_evidence.write(root / "check.json", {**request, "subjectId": "Detector"})
+        self.assertEqual([r["id"] for r in index()["unattributed"]], ["unbound", "archive"])
+        (root / "check.json").unlink()
+        self.assertEqual([r["id"] for r in index()["subjects"][1]["evidence"]], ["parse"])
+        project_evidence.write(root / "plan.json", {"claims": []})
+        self.assertEqual(index()["binding"], "unknown")
+        case = project_pr.folder(PAIR)
+        member = {"position": 1, "case": str(case), "url": URL}
+        for changed, expected in ((change("pom.xml", "<project/>", "<project><dependencies/></project>"), 0),
+                                  (change(".github/workflows/test.yml", "on: push", "on: pull_request"), 1)):
+            with self.subTest(path=changed["fix"]["path"]):
+                route = routing.classify(packet(changed))
+                project_evidence.write(root / case / "routing.json", route)
+                project_evidence.write(root / case / "comparison.json", {**PAIR, "routingSha256": routing.digest(route)})
+                totals = project_assessment.rollup(root, [member])
+                self.assertEqual(totals["scopedOutOfRuntimeProof"], expected)
+                self.assertEqual(totals["positions"][0]["subjectEvidence"]["binding"], "unknown")
+
     def test_mixed_job_reserves_a_checker_only_for_an_admitted_strict_claim(self):
         import project_environment
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

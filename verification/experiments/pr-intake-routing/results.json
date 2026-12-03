@@ -1042,7 +1042,23 @@
         "state": "reported",
         "subjects": [
           "repository-test"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-c40c0dab7f39",
+              "subject": "repository-test",
+              "decision": "scope",
+              "paths": [
+                "tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java"
+              ],
+              "evidence": []
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan",
+          "sourceDisposition": "handoff.json"
+        }
       },
       {
         "position": 2,
@@ -1054,7 +1070,23 @@
         "state": "reported",
         "subjects": [
           "documentation"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-4ad396ecf24c",
+              "subject": "documentation",
+              "decision": "scope",
+              "paths": [
+                "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java"
+              ],
+              "evidence": []
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan",
+          "sourceDisposition": "handoff.json"
+        }
       },
       {
         "position": 3,
@@ -1066,7 +1098,118 @@
         "state": "reported",
         "subjects": [
           "shipped-runtime"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-ea87e2cf6048",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "android/guava/src/com/google/common/hash/LittleEndianByteArray.java",
+                "guava/src/com/google/common/hash/LittleEndianByteArray.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/1402faa0be5e5ff643edb8cc9681e121184d162e2c2f65f65b453b7f8d6dc5e1.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/c43c54c07b3bacbbe6c03fd51ac5f10efdd63522e32f4e8df9180b7846bda960.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/ce33fc2c5d167b65b90341b75f7f593ef2c1a530ddc194f8ff0d160f5c9b7daf.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/763f28fa0756381a53b2bb3301ead10cef5ad3e410126e368b82117e6a15f826.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "inspection",
+                  "id": "landed-word-read-guard",
+                  "method": "bounded class-file inspection",
+                  "verdict": "established",
+                  "sides": [
+                    "fix"
+                  ],
+                  "registration": "bytecode-question.json",
+                  "receipts": [
+                    "inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json"
+                  ]
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 4,
@@ -1079,7 +1222,212 @@
         "subjects": [
           "repository-test",
           "shipped-runtime"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-c40c0dab7f39",
+              "subject": "repository-test",
+              "decision": "scope",
+              "paths": [
+                "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java",
+                "core/src/test/java/kafka/server/share/SharePartitionManagerTest.java",
+                "server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java"
+              ],
+              "evidence": []
+            },
+            {
+              "id": "subject-af0190bfc1b8",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "core/src/main/java/kafka/server/share/SharePartitionManager.java",
+                "server/src/main/java/org/apache/kafka/server/share/ShareGroupListener.java",
+                "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Remaining defect",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q6",
+                  "role": "Remaining defect",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q7",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q8",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "linked caller",
+                  "id": "genuine-leave-last",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "registration": "callers/genuine-leave/public/comparison.json",
+                  "receipts": [
+                    "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json"
+                  ]
+                },
+                {
+                  "kind": "linked caller",
+                  "id": "genuine-leave-with-peer",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "registration": "callers/genuine-leave/public/comparison.json",
+                  "receipts": [
+                    "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json"
+                  ]
+                },
+                {
+                  "kind": "linked caller",
+                  "id": "genuine-leave-control",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "registration": "callers/genuine-leave/public/comparison.json",
+                  "receipts": [
+                    "callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json"
+                  ]
+                },
+                {
+                  "kind": "inspection",
+                  "id": "disconnect-monitor-admission",
+                  "method": "monitor eligibility",
+                  "verdict": "unsupported",
+                  "sides": [
+                    "parent",
+                    "fix"
+                  ],
+                  "registration": "bytecode-question.json",
+                  "receipts": [
+                    "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json"
+                  ]
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 5,
@@ -1092,7 +1440,148 @@
         "subjects": [
           "repository-test",
           "shipped-runtime"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-1856d757a537",
+              "subject": "repository-test",
+              "decision": "scope",
+              "paths": [
+                "android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java"
+              ],
+              "evidence": []
+            },
+            {
+              "id": "subject-ea87e2cf6048",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "android/guava/src/com/google/common/collect/ImmutableMap.java",
+                "android/guava/src/com/google/common/collect/RegularImmutableMap.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/c199c20fd94eb71f70b03b3181dc93b13f4cb75cf4675dc8000f5db184e370fc.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/fe04a63e71b2f02a75130d5121f4f5a989eae6ffb766c576a58a4254aa9259e0.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/235b5a9ee4dea14a1dc82a350ffdc6d2a509385d0d74e36b94ecc338daec3502.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/35de6d48dc2c397d79dd7b620e7403f83698ddcf4241b31bd35f4713355eb3be.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Remaining defect",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/d74b7ab7d59d0724129d3e26ce3207d932de0cc340a876061822dc1bc9e94d83.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q6",
+                  "role": "Remaining defect",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/3f50fe7befdcb36c22eaa3e3bddc0a53a5882ead2235e4152ca2b11fd5c1852a.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 6,
@@ -1104,7 +1593,178 @@
         "state": "reported",
         "subjects": [
           "shipped-runtime"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-ea87e2cf6048",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "android/guava/src/com/google/common/base/Throwables.java",
+                "guava/src/com/google/common/base/Throwables.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/efddfbbdb89779e59e3eae5efe0b658c802313c38ddf621a77f6ff7de7c10661.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/9bcd23bb472e4f8780b4fa7372254531b65b02fa691f2ba946c70f2e293edd0c.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/8b43e5b42f448f8403aa6a907a7f1cba34945c8026b356672a8af34fde36de0f.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "bounded-chains",
+                  "role": "Additional formal obligation",
+                  "method": "strict bounded bytecode with JVM controls",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "matched on every replayed input",
+                    "fix": "matched on every replayed input"
+                  },
+                  "strict": {
+                    "parent": "unresolved",
+                    "fix": "established"
+                  },
+                  "receipts": [
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/6b5e403d6c6fff9ca0fe425c5d4adb85a4025f7618f6b15229c8db654722b3b3.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                },
+                {
+                  "kind": "linked caller",
+                  "id": "bootstrap-lookup-outcome",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "registration": "callers/bootstrap-lookup/public/comparison.json",
+                  "receipts": [
+                    "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json"
+                  ]
+                },
+                {
+                  "kind": "linked caller",
+                  "id": "bootstrap-image-control",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "registration": "callers/bootstrap-lookup/public/comparison.json",
+                  "receipts": [
+                    "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json"
+                  ]
+                },
+                {
+                  "kind": "inspection",
+                  "id": "parent-terminal-after-observed-initialization",
+                  "method": "strict bytecode after observed initialization",
+                  "verdict": "established",
+                  "sides": [
+                    "parent"
+                  ],
+                  "registration": "bytecode-question.json",
+                  "receipts": [
+                    "inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/result.json"
+                  ]
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 7,
@@ -1116,7 +1776,122 @@
         "state": "reported",
         "subjects": [
           "published-test-tooling"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-0b73a07afd8b",
+              "subject": "published-test-tooling",
+              "decision": "focused",
+              "paths": [
+                "android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+                "guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "published test oracle",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/925f8f1a427e945350e06d78b5d466225bb4b65d32c930c6a3a9a7e8f866c492.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "published test oracle",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/198439a5fae139cf41c96a382d37665a3a74ebf8b4b67494d9537a273a35db7a.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "published test oracle",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/51b71a4f20539340367b47c3b47b75ecc1ccc168c67b4d540d5c3797db29843a.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "published test oracle",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/5b155638ac3868138956ce6d0c32c3981f4a526880e98f5da7f5359934eab1d5.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Control",
+                  "method": "published test oracle",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8919-248c5937/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/b1ec58c266a243993d76d5d17c6b957b64dd043723c85ff688c442bbffac8301.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 8,
@@ -1128,7 +1903,104 @@
         "state": "reported",
         "subjects": [
           "shipped-runtime"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-ea87e2cf6048",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "android/guava/src/com/google/common/collect/Platform.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/89ce25a974f78ff5e2941ee45b555fae28784bb59e712be2ec0c90d6da9505c6.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/887286a6f386f4b80e4559cd7cb839c784cdf8a2f22d9e9c1a6b77ad5a2f7df3.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/1a4340da8e56e0a803c23c8a242a794fa843077c179149d57d65fc8347dd7896.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/57d9566858937030c1a989b269b690ba20d323a12467f93bcb822b635e2ab19d.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 9,
@@ -1140,7 +2012,121 @@
         "state": "reported",
         "subjects": [
           "ci-build"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-f534c12bd008",
+              "subject": "ci-build",
+              "decision": "focused",
+              "paths": [
+                ".github/workflows/build.yml"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "configuration check",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "configuration check",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "configuration check",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "configuration check",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Remaining defect",
+                  "method": "configuration check",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                }
+              ]
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       },
       {
         "position": 10,
@@ -1153,7 +2139,168 @@
         "subjects": [
           "shipped-runtime",
           "repository-test"
-        ]
+        ],
+        "subjectEvidence": {
+          "subjects": [
+            {
+              "id": "subject-af0190bfc1b8",
+              "subject": "shipped-runtime",
+              "decision": "build-proof",
+              "paths": [
+                "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+                "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/Utils.java",
+                "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter.java",
+                "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java"
+              ],
+              "evidence": [
+                {
+                  "kind": "registered question",
+                  "id": "q1",
+                  "role": "Intent",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/9983733ec8f938409b38cb0d28ebf080bda81a07a67d9230d42773e8c78816b3.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q2",
+                  "role": "Variation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/faa10b2be5cd95185e9580da540e694d135d70ee9bbc8916eec74e576e66c765.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q3",
+                  "role": "Control",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/07782cae4e6a36f0feca535347b55341f921588cb832e272b57ce2f9bb395d02.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q4",
+                  "role": "Challenge",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/8aa21c64d6013f65ac734217ba1425adba898e1fa6d36c164b7ba3cef090e537.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q5",
+                  "role": "Remaining defect",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/aa1fcdd27dae09fea7b926384c03b18b42878c056c74d4c7c428a53a4bf157d0.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q6",
+                  "role": "Remaining defect",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/2e53e43fefcace53f4ddbb204b10bb2268b4d19f268f3eaba0a1cde8c12cbe58.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "q7",
+                  "role": "Narrower obligation",
+                  "method": "finite original JVM",
+                  "verdict": "established",
+                  "sides": {
+                    "parent": "matched",
+                    "fix": "matched"
+                  },
+                  "strict": {},
+                  "receipts": [
+                    "runs/20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d/observations.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/3ed17733e7db7ecf49ec89fc081111c3a3103c971118b3b44484a9461be58e0f.json",
+                    "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+                  ]
+                },
+                {
+                  "kind": "registered question",
+                  "id": "general",
+                  "role": "Formal obligation",
+                  "method": "unmeasured",
+                  "verdict": "open",
+                  "sides": {
+                    "parent": "open",
+                    "fix": "open"
+                  },
+                  "strict": {},
+                  "receipts": []
+                }
+              ]
+            },
+            {
+              "id": "subject-c40c0dab7f39",
+              "subject": "repository-test",
+              "decision": "scope",
+              "paths": [
+                "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java",
+                "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java"
+              ],
+              "evidence": []
+            }
+          ],
+          "unattributed": [],
+          "binding": "registered plan"
+        }
       }
     ],
     "classified": 10,
@@ -4624,6 +5771,35 @@
         "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
       }
     ],
+    "heldOutParserAttempts": [
+      {
+        "job": "20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "execution": {
+          "status": "passed",
+          "steps": {
+            "planned": 1,
+            "preparation": 0,
+            "ran": 1,
+            "asExpected": 1,
+            "skipped": 0
+          },
+          "skipped": [],
+          "stopped": null
+        },
+        "fulfillment": {
+          "state": "fulfilled",
+          "unmet": []
+        },
+        "sourceCommit": "5d3c851760f2453094a889e264ce3de289f1d3cb",
+        "finishedAt": "2026-12-03T00:27:34+00:00",
+        "receiptSha256": "cb8ec744e558394f1eb01ffc250d09dbcf68b6edfe1af8cc5b151aa81426fb4c",
+        "specification": "../../../../../../../jobs/2026/12/02/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e.json",
+        "wallSeconds": 144.1,
+        "evidence": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json"
+      }
+    ],
     "linkedCallerAttempts": 2,
     "linkedCallerWallSeconds": 7.3999999999999995,
     "linkedCallerStates": {
@@ -4944,6 +6120,579 @@
           },
           "mainContainsTester": false
         }
+      }
+    },
+    "parserReassessment": {
+      "review": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/review.md",
+      "previousReview": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md",
+      "before": "The earlier caller stopped after OPCPackageDetector returned the 3MF media type.",
+      "beforeReceipt": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+      "revisions": {
+        "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+        "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+      },
+      "registration": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/plan.json",
+      "fixture": {
+        "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/test3mf.3mf",
+        "pinBlob": "f7d0cf5a73da566202a50fb7cbf651aa63530ade",
+        "sha256": "f8b6827888cbf318c04355a65788148697ca23918a5cb53fb5ddfb7fde3ad030"
+      },
+      "manifest": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/job.manifest.json",
+      "state": "reported",
+      "primary": "covered",
+      "attempts": [
+        {
+          "job": "20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e",
+          "state": "recorded-elsewhere",
+          "status": "passed",
+          "execution": {
+            "status": "passed",
+            "steps": {
+              "planned": 1,
+              "preparation": 0,
+              "ran": 1,
+              "asExpected": 1,
+              "skipped": 0
+            },
+            "skipped": [],
+            "stopped": null
+          },
+          "fulfillment": {
+            "state": "fulfilled",
+            "unmet": []
+          },
+          "sourceCommit": "5d3c851760f2453094a889e264ce3de289f1d3cb",
+          "finishedAt": "2026-12-03T00:27:34+00:00",
+          "receiptSha256": "cb8ec744e558394f1eb01ffc250d09dbcf68b6edfe1af8cc5b151aa81426fb4c",
+          "specification": "../../../../../../../jobs/2026/12/02/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e.json",
+          "wallSeconds": 144.1,
+          "evidence": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json"
+        }
+      ],
+      "qualifiedQuestions": [
+        {
+          "id": "detected",
+          "domain": "Pass the media type returned by the original OPC detector to a fresh direct ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+          "role": "Intent",
+          "population": "new",
+          "statement": "The detector-to-parser history preserves the former 3MF name on the parent and model/3mf on the landed revision. Both return the three embedded member names from the archive with no container exception.",
+          "basis": "The project regression expects the 3MF container label on each revision and an embedded 3D/3dmodel.model entry.",
+          "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+          "control": "untyped",
+          "subject": "shipped-runtime",
+          "evidenceClass": "finite original JVM",
+          "expectedRelation": "predicted difference",
+          "adverseBehavior": "not asserted",
+          "expected": {
+            "parent": {
+              "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            },
+            "fix": {
+              "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            }
+          },
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            }
+          },
+          "verdict": "established",
+          "pairedReceipt": null,
+          "formal": {},
+          "pairedFormal": false,
+          "firstOperation": null
+        },
+        {
+          "id": "legacy",
+          "domain": "Supply the former 3MF name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+          "role": "Variation",
+          "population": "new",
+          "statement": "The parent preserves the former 3MF label and the landed parser writes application/zip. Both return the three embedded member names from the archive with no container exception.",
+          "basis": "The parent lists the former name among ZIP specializations. The landed parser removes it.",
+          "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+          "control": "untyped",
+          "subject": "shipped-runtime",
+          "evidenceClass": "finite original JVM",
+          "expectedRelation": "predicted difference",
+          "adverseBehavior": "not asserted",
+          "expected": {
+            "parent": {
+              "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            },
+            "fix": {
+              "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            }
+          },
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            }
+          },
+          "verdict": "established",
+          "pairedReceipt": null,
+          "formal": {},
+          "pairedFormal": false,
+          "firstOperation": null
+        },
+        {
+          "id": "canonical",
+          "domain": "Supply the registered model/3mf name directly to ZipParser. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+          "role": "Variation",
+          "population": "new",
+          "statement": "The parent writes application/zip and the landed parser preserves model/3mf. Both return the three embedded member names from the archive with no container exception.",
+          "basis": "The landed parser adds model/3mf to its ZIP specializations. The parent omits it.",
+          "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+          "control": "untyped",
+          "subject": "shipped-runtime",
+          "evidenceClass": "finite original JVM",
+          "expectedRelation": "predicted difference",
+          "adverseBehavior": "not asserted",
+          "expected": {
+            "parent": {
+              "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            },
+            "fix": {
+              "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            }
+          },
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "model/3mf|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            }
+          },
+          "verdict": "established",
+          "pairedReceipt": null,
+          "formal": {},
+          "pairedFormal": false,
+          "firstOperation": null
+        },
+        {
+          "id": "untyped",
+          "domain": "Leave the input content type unset before parsing the same original fixture. One unmodified test3mf.3mf, one parser invocation in a fresh JVM per revision, and a recording embedded-document extractor.",
+          "role": "Control",
+          "population": "new",
+          "statement": "Both parsers assign application/zip with no incoming label. Both return the three embedded member names from the archive with no container exception.",
+          "basis": "Both parsers assign application/zip to this ordinary container when no incoming specialization is present. The Java ZIP directory independently identifies its three file members.",
+          "falsifier": "A different container type, missing or repeated member, disagreement with the independent ZIP directory, or a recorded container exception.",
+          "control": "untyped",
+          "subject": "shipped-runtime",
+          "evidenceClass": "finite original JVM",
+          "expectedRelation": "supporting control",
+          "adverseBehavior": "not asserted",
+          "expected": {
+            "parent": {
+              "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            },
+            "fix": {
+              "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+            }
+          },
+          "sides": {
+            "parent": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            },
+            "fix": {
+              "outcome": "matched",
+              "receipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+              "observed": {
+                "return": "application/zip|3D/3dmodel.model,[Content_Types].xml,_rels/.rels|archiveMatches=true|clean=true"
+              }
+            }
+          },
+          "verdict": "established",
+          "pairedReceipt": null,
+          "formal": {},
+          "pairedFormal": false,
+          "firstOperation": null
+        },
+        {
+          "id": "advertised-base-types",
+          "domain": "Original ZipParser.getSupportedTypes, selector 0 for ZIP or 1 for Java archives, strict native checker on Temurin 17.0.10+7, unwind 32 and maximum array length 96.",
+          "role": "Formal obligation",
+          "population": "new",
+          "statement": "The parser advertises ZIP and Java archives for the two registered selectors on both revisions.",
+          "basis": "Both pinned parsers publish the same ZIP and JAR base media types. The untyped parser independently exercises the ZIP container on the original fixture.",
+          "falsifier": "A missing type for either selector on a qualified revision, or an independent JVM readback of false.",
+          "control": "untyped",
+          "subject": "shipped-runtime",
+          "evidenceClass": "unmeasured",
+          "expectedRelation": "unmeasured",
+          "adverseBehavior": "not asserted",
+          "expected": null,
+          "sides": {
+            "parent": {
+              "outcome": "withheld at admission",
+              "receipt": null,
+              "admissionReceipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json"
+            },
+            "fix": {
+              "outcome": "withheld at admission",
+              "receipt": null,
+              "admissionReceipt": "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json"
+            }
+          },
+          "verdict": "open",
+          "pairedReceipt": null,
+          "formal": {},
+          "pairedFormal": false,
+          "firstOperation": "checker: needs 17.0.10+7 (exact), prepared 17.0.21+9 from Eclipse Adoptium"
+        }
+      ],
+      "admission": {
+        "eligible": [
+          "detected",
+          "legacy",
+          "canonical",
+          "untyped"
+        ],
+        "blocked": {
+          "advertised-base-types": "checker: needs 17.0.10+7 (exact), prepared 17.0.21+9 from Eclipse Adoptium"
+        },
+        "prepared": {
+          "observation": {
+            "requested": {
+              "task": "landed-tests",
+              "match": "exact",
+              "vendor": "Eclipse Adoptium",
+              "version": "17.0.21+9",
+              "artifacts": {
+                "fix": {
+                  "tika-core-4.3.0-SNAPSHOT.jar": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad",
+                  "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "f14bef9c646018b7fcfefee0eb25f72c0aea44549fc832866828596e8f9a8564",
+                  "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "1571aded99084b5bf54978b4fb8d19a374e9391c1426d8194f15f6c5a3f66541"
+                },
+                "parent": {
+                  "tika-core-4.3.0-SNAPSHOT.jar": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004",
+                  "tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "bb8da743b846ee682966840145b0507dbaed8b3c3b0eafab6852ffb15ba0600d",
+                  "tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "ae8fcc263eadbcea067a27e42c045fd40ce15545b233fbde1be6aed86f6fd537"
+                }
+              }
+            },
+            "resolved": {
+              "version": "17.0.21+9",
+              "vendor": "Eclipse Adoptium",
+              "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+            },
+            "receiptKey": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+            "jobReceiptSha256": "189b2e94c3f72a45c3f8f1878dda3969173b1e424d6f4f831a84d80528ceba42",
+            "revisions": {
+              "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+              "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+            }
+          }
+        },
+        "roleStops": {
+          "checker": "checker: needs 17.0.10+7 (exact), prepared 17.0.21+9 from Eclipse Adoptium"
+        }
+      },
+      "subjectEvidence": {
+        "subjects": [
+          {
+            "id": "subject-4ad396ecf24c",
+            "subject": "documentation",
+            "decision": "scope",
+            "paths": [
+              "CHANGES.txt"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-0dc5bf881f19",
+            "subject": "shipped-resource",
+            "decision": "focused",
+            "paths": [
+              "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-1618813c7f8b",
+            "subject": "published-test-tooling",
+            "decision": "focused",
+            "paths": [
+              "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-f741e1ac8baa",
+            "subject": "repository-test",
+            "decision": "scope",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/detect/TestContainerAwareDetector.java",
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/parser/pkg/ZipParserTest.java"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-34ebb0fce401",
+            "subject": "shipped-runtime",
+            "decision": "build-proof",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-e1ddb6a3633c",
+            "subject": "shipped-runtime",
+            "decision": "build-proof",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java"
+            ],
+            "evidence": [
+              {
+                "kind": "registered question",
+                "id": "detected",
+                "role": "Intent",
+                "method": "finite original JVM",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json"
+                ]
+              },
+              {
+                "kind": "registered question",
+                "id": "legacy",
+                "role": "Variation",
+                "method": "finite original JVM",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json"
+                ]
+              },
+              {
+                "kind": "registered question",
+                "id": "canonical",
+                "role": "Variation",
+                "method": "finite original JVM",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json"
+                ]
+              },
+              {
+                "kind": "registered question",
+                "id": "untyped",
+                "role": "Control",
+                "method": "finite original JVM",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json"
+                ]
+              },
+              {
+                "kind": "registered question",
+                "id": "advertised-base-types",
+                "role": "Formal obligation",
+                "method": "unmeasured",
+                "verdict": "open",
+                "sides": {
+                  "parent": "withheld at admission",
+                  "fix": "withheld at admission"
+                },
+                "strict": {},
+                "receipts": [
+                  "runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json"
+                ]
+              }
+            ]
+          }
+        ],
+        "unattributed": [],
+        "binding": "registered plan"
+      },
+      "previousSubjectEvidence": {
+        "subjects": [
+          {
+            "id": "subject-4ad396ecf24c",
+            "subject": "documentation",
+            "decision": "scope",
+            "paths": [
+              "CHANGES.txt"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-0dc5bf881f19",
+            "subject": "shipped-resource",
+            "decision": "focused",
+            "paths": [
+              "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml"
+            ],
+            "evidence": [
+              {
+                "kind": "registered question",
+                "id": "registry",
+                "role": "Intent",
+                "method": "packaged resource check",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json"
+                ]
+              },
+              {
+                "kind": "registered question",
+                "id": "control",
+                "role": "Control",
+                "method": "packaged resource check",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "subject-1618813c7f8b",
+            "subject": "published-test-tooling",
+            "decision": "focused",
+            "paths": [
+              "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java"
+            ],
+            "evidence": [
+              {
+                "kind": "inspection",
+                "id": "published-registry-test",
+                "method": "packaged test oracle",
+                "verdict": "established",
+                "sides": [
+                  "parent",
+                  "fix"
+                ],
+                "registration": "bytecode-question.json",
+                "receipts": [
+                  "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "subject-f741e1ac8baa",
+            "subject": "repository-test",
+            "decision": "scope",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/detect/TestContainerAwareDetector.java",
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/parser/pkg/ZipParserTest.java"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "subject-34ebb0fce401",
+            "subject": "shipped-runtime",
+            "decision": "build-proof",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java"
+            ],
+            "evidence": [
+              {
+                "kind": "registered question",
+                "id": "detector",
+                "role": "Intent",
+                "method": "finite original JVM",
+                "verdict": "established",
+                "sides": {
+                  "parent": "matched",
+                  "fix": "matched"
+                },
+                "strict": {},
+                "receipts": [
+                  "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "subject-e1ddb6a3633c",
+            "subject": "shipped-runtime",
+            "decision": "build-proof",
+            "paths": [
+              "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java"
+            ],
+            "evidence": []
+          }
+        ],
+        "unattributed": [],
+        "binding": "registered plan"
+      },
+      "remaining": "The original parser is called directly with a recording embedded-document extractor. Automatic parser selection, recursive child contents and other archives remain open.",
+      "execution": {
+        "job": "20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e",
+        "purpose": "test",
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "receipt": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json",
+        "observations": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json",
+        "wallSeconds": 144.1
       }
     }
   },

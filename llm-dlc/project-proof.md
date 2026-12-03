@@ -88,6 +88,11 @@ Reconstruct the counts for a recorded submission with
 Each position retains its assessment, and repeated positions share their qualified claim evidence.
 The report separates a finite paired prediction from a strict proof on either revision.
 
+Each position’s `subjectEvidence` lists the changed paths and the questions registered against each subject.
+Two shipped modules can therefore have different verdicts and receipts. The list identifies whole questions,
+linked callers and supplemental inspections. An empty evidence list on a bound subject means it has no registered
+check in that assessment. A missing plan binding is reported as unknown. Receipt paths are relative to the comparison.
+
 A reassessment may register a narrower class-file question in `bytecode-question.json`. It identifies the original obligations, sides, artifacts, bounds, independent control and verifier job row. The publisher checks the registration at the job's source revision, the setup inventory and the collector's output digest. The rollup gives these inspections and their attempts a separate count. A method eligibility refusal identifies the first unsupported operation on each side.
 
 For a strict retry after observed initialization, the registration also identifies the original target receipt, the initializer and a linked observation of its actual operation on the original JVM. The publisher checks the first capture against a second capture in the target receipt. It verifies the caller bytes, JDK, dependency order, claim, bounds and original JVM control values. The rollup counts a qualified result under `strictProductProofsAfterObservedStartup` with the side on which it ran.

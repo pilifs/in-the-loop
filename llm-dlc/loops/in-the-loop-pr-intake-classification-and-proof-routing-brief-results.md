@@ -8,6 +8,8 @@ A reassessment can recover a missing caller or plan from the selected commit and
 
 A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.
 
+If a strict claim requires a different JDK, the planner can send eligible caller histories to a Java test job. The review shows which claim was withheld and links the decision on each revision. The batch report lists questions and receipt links under the changed files they were registered to check.
+
 ## Original ten comparisons
 
 All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. 2 source dispositions finished without an upstream build or proof job.
@@ -85,11 +87,28 @@ This target has an explicit initializer-state premise. The original cold-start p
 
 ## Held-out mixed change and controls
 
-Tika #3543 has primary status **covered**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. [Tika review](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md)
+Tika #3543 has primary status **covered** for its original registry and detector questions. Its first caller reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. [Tika review](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md)
 
 Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.
 
 Tika’s core POM also attaches a test JAR. A separate downstream JVM found the annotated 3MF test only in the landed test archive. It found the unchanged comment test on both revisions. The archive consumer checked the defining JAR and the separate main artifact. [Packaging reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md)
+
+### Tika container metadata after parsing
+
+A fresh assessment runs ZipParser directly on the same 3MF fixture. A recording extractor reads the names of embedded entries. The independent control starts with empty metadata and compares those names with the original archive directory. [Earlier detector receipt](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json) · [Registered parser histories](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/plan.json)
+
+| Type supplied to ZipParser | Parent metadata | Landed metadata | Verdict |
+|---|---|---|---|
+| OPC detector return | application/vnd.ms-package.3dmanufacturing-3dmodel+xml | model/3mf | established |
+| Former 3MF name | application/vnd.ms-package.3dmanufacturing-3dmodel+xml | application/zip | established |
+| `model/3mf` | application/zip | model/3mf | established |
+| Unset (control) | application/zip | application/zip | established |
+
+All eight invocations reported `3D/3dmodel.model`, `[Content_Types].xml` and `_rels/.rels`. The names matched the independent ZIP directory each time, and the container exception field stayed empty.
+
+The test job ran on Temurin 17.0.21+9 in 144.1 seconds. Its separate strict claim requested 17.0.10+7 as an admission control. The two withheld sides retain their JDK mismatch. [Collector-backed execution](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/execution.json) · [Original JVM readbacks](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/runs/20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e/observations.json)
+
+The original parser is called directly with a recording embedded-document extractor. Automatic parser selection, recursive child contents and other archives remain open. [Parser reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/review.md)
 
 The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.
 
@@ -97,13 +116,14 @@ Example 343 has its own calibration population. The split-monitor refutation reu
 
 ## Reproduce
 
-The first classification used classifier commit `ac1291e5dc4f`. The packaging generation keeps the same eleven pairs and records Tika’s attached test artifact under a new assessment. The result index reopens the collector receipts for both generations.
+The first classification used classifier commit `ac1291e5dc4f`. The packaging generation keeps the same eleven pairs and records Tika’s attached test artifact under a new assessment. The parser assessment uses the same Tika pins and packaging decision. The index reopens the collector receipts for all three assessments.
 
 ```sh
 python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated
 python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
 python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json
 python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
@@ -112,5 +132,6 @@ python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit --manifest FILE`. The job identity is stable on repeated submission.
 
 - [Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json)
+- [Review https://github.com/apache/tika/pull/3543 on the pinned landed change](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/job.manifest.json)
 - [Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/jobs.manifest.json)
 - [Check Guava parent terminal identity with observed JVM initialization](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/startup-target.manifest.json)

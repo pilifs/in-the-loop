@@ -364,6 +364,79 @@ def live_summary(review, routing):
             "evidenceClasses":dict(counts),"pairedProductProofs":proofs}
 
 
+def inspection_subject(directory, routing, review, check, bindings):
+    """Recover the inspected artifact from the registration sealed by its own receipt."""
+    try:
+        raw = within(directory, check["registration"]).read_bytes()
+        if check.get("receipt"):
+            sealed = within(directory, check["receipt"]).read_bytes()
+            if digest(sealed) != check.get("sha256") or json.loads(sealed).get("registrationSha256") != digest(raw):
+                return None
+        request = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if (not isinstance(request, dict) or request.get("routingSha256") != project_routing.digest(routing)
+            or any(request.get(k) != review.get(k) for k in ("revisions", "assessment", "url"))
+            or any(request.get(k) != check[k] for k in ("id", "parentQuestions"))):
+        return None
+    if request.get("subjectId"):
+        return request["subjectId"]
+    # Earlier inspections named only their parent obligations.
+    parents = {bindings.get(ident) for ident in check["parentQuestions"]}
+    return next(iter(parents)) if len(parents) == 1 else None
+
+
+def subject_evidence(directory, routing, review):
+    """Index the published questions by their registered subject, keeping same-kind modules distinct."""
+    subjects = {r["id"]: {"id": r["id"], "subject": r["subject"], "decision": r["decision"],
+                          "paths": list(dict.fromkeys(f["path"] for f in r["files"])), "evidence": []}
+                for r in routing["rows"]}
+    index = {"subjects": list(subjects.values()), "unattributed": []}
+    plan_file = directory / "plan.json"
+    if (not plan_file.is_file() or review.get("planSha256") != digest(plan_file.read_bytes())
+            or review.get("routing") != routing):
+        return {**index, "binding": "unknown", "reason": "No published review binds this plan and source decision."}
+    plan = load(plan_file)
+    bindings = {q["id"]: q.get("subjectId") for q in plan["claims"]}
+    index["binding"] = "registered plan"
+    if plan.get("route", {}).get("kind") == "pinned-source" and review.get("state") == "reported":
+        index["sourceDisposition"] = "handoff.json"
+
+    def add(subject, evidence):
+        rows = subjects[subject]["evidence"] if subject in subjects else index["unattributed"]
+        rows.append(evidence)
+
+    questions = review["claims"] if review.get("reuse") else review.get("qualifiedQuestions", [])
+    for q in questions:
+        subject = bindings.get(q["id"])
+        if subject is not None and q.get("subject") != subjects.get(subject, {}).get("subject"):
+            subject = None
+        refs = [q.get("freshObservation", {}).get("receipt"), q.get("pairedReceipt")]
+        refs.extend(s.get("receipt") or s.get("admissionReceipt") for s in q["sides"].values())
+        refs.extend(f.get("receipt") for f in q["formal"].values())
+        add(subject, {"kind": "registered question", "id": q["id"], "role": q["role"],
+                      "method": q["evidenceClass"], "verdict": q["verdict"],
+                      "sides": {side: data["outcome"] for side, data in q["sides"].items()},
+                      "strict": {side: data["status"] for side, data in q["formal"].items()},
+                      "receipts": list(dict.fromkeys(r for r in refs if r))})
+    published = {q["id"] for q in questions}
+    for q in plan["claims"]:
+        if q["id"] not in published:
+            add(q.get("subjectId"), {"kind": "registered question", "id": q["id"], "role": q.get("role", "unknown"),
+                                     "method": q.get("method", "unknown"), "verdict": "unknown", "receipts": []})
+    for group in review.get("linkedCallers", []):
+        for q in group["questions"]:
+            add(q["subjectId"], {"kind": "linked caller", "id": q["id"], "role": q["role"], "method": q["evidenceClass"],
+                                 "verdict": q["verdict"], "registration": group["registration"],
+                                 "receipts": [q["receipt"]] if q["receipt"] else []})
+    if check := review.get("bytecodeInspection"):
+        subject = inspection_subject(directory, routing, review, check, bindings)
+        add(subject, {"kind": "inspection", "id": check["id"], "method": check["method"], "verdict": check["status"],
+                      "sides": check["sides"], "registration": check["registration"],
+                      "receipts": [check["receipt"]] if check.get("receipt") else []})
+    return index
+
+
 def rollup(root, members):
     """One disposition per submission position, and one qualified question per pair, generation and domain."""
     positions, questions, previous, jobs = [], {}, {}, {}
@@ -383,6 +456,11 @@ def rollup(root, members):
                           "route":decision["decision"] if decision else "unknown",
                           "primary":report.get("primaryOutcome","unknown"),"state":report.get("state","submitted"),
                           "subjects":[r["subject"] for r in (decision or {}).get("rows",[])]})
+        if decision:
+            positions[-1]["subjectEvidence"] = subject_evidence(case, decision, report)
+        else:
+            positions[-1]["subjectEvidence"] = {"binding": "unknown", "reason": "No pinned subject inventory.",
+                                                "subjects": [], "unattributed": []}
         for attempt in report.get("priorAttempts", []):
             previous[attempt["job"]] = attempt.get("status","unknown")
         for attempt in report.get("attempts", []):
@@ -436,10 +514,12 @@ def rollup(root, members):
         counts = Counter(side for check in conditional if check["status"] == "established" and check.get("targetReceipt")
                          and check.get("capture") and check.get("subject") == "shipped-runtime" for side in check["sides"])
         linked_summary["strictProductProofsAfterObservedStartup"] = {s: counts[s] for s in ("parent", "fix", "paired")}
+    nonruntime = {"documentation", "ci-build", "repository-test", "published-test-tooling"}
+    scoped_out = sum(row["route"] in ("scope", "focused") and bool(row["subjects"]) and set(row["subjects"]) <= nonruntime
+                     for row in positions)
     return {"schema":"project-routing-rollup/v1", **linked_summary, "received":len(members),"positions":positions,
             "classified":sum(row["route"] not in ("unknown","open") for row in positions),
-            "scopedOutOfRuntimeProof":sum(bool(row["subjects"]) and all(s in ("documentation","ci-build","repository-test",
-            "published-test-tooling") for s in row["subjects"]) for row in positions),
+            "scopedOutOfRuntimeProof":scoped_out,
             "unresolvedOrBlocked":sum(row["route"] in ("unknown","open") or row["state"] == "blocked" for row in positions),
             "primaryOutcomes":dict(Counter(row["primary"] for row in positions)),
             "originalQuestionEvidence":dict(by_method),"originalQuestionSubjects":dict(by_subject),
