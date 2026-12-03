@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T17:31:36.910Z",
-  "duration_seconds": 1555450,
+  "ended": "2026-12-03T17:33:31.030Z",
+  "duration_seconds": 1555564,
   "stats": {
     "turns": 2617,
-    "api_calls": 10844,
+    "api_calls": 10845,
     "tool_calls": 9390,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27150,
-      "output_tokens": 4253041,
-      "cache_read_input_tokens": 3616427681,
-      "cache_creation_input_tokens": 14704781
+      "input_tokens": 27152,
+      "output_tokens": 4253119,
+      "cache_read_input_tokens": 3616662756,
+      "cache_creation_input_tokens": 14705996
     }
   },
   "tools": {
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T17:31:36.910Z",
+      "ended": "2026-12-03T17:33:31.030Z",
       "turns": 36,
-      "api_calls": 114,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 298,
-        "output_tokens": 40452,
-        "cache_read_input_tokens": 21464621,
-        "cache_creation_input_tokens": 206476
+        "input_tokens": 300,
+        "output_tokens": 40530,
+        "cache_read_input_tokens": 21699696,
+        "cache_creation_input_tokens": 207691
       },
-      "peak_context_tokens": 235077
+      "peak_context_tokens": 236292
     }
   ],
   "log": {
-    "sha256": "af53695b22574b470c0d50581922c10d78356160e7f160b914f3556306a311fb",
-    "bytes": 163579092,
-    "lines": 96990,
-    "gzip_bytes": 25218399,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/af53695b22574b470c0d50581922c10d78356160e7f160b914f3556306a311fb.jsonl.gz"
+    "sha256": "d87bc3dab940d0cd7d47fea79e2d1485d0dd04360630cd32eb1fd702cece27e8",
+    "bytes": 163614823,
+    "lines": 97005,
+    "gzip_bytes": 25227019,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d87bc3dab940d0cd7d47fea79e2d1485d0dd04360630cd32eb1fd702cece27e8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26287,35 +26287,43 @@
     },
     {
       "change_id": "tryspmxruyqtuttvrpnkzxnskpusxrtu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d907e0afb1a9e03c18739824c21adec38dd14adf",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-170600-guided-java-pr-calib-pin-997de36f: passed: 1 passed step(s) in 1.6s, peak 69.2 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "94a35cc02c0698244515ffeae45b7115bc84882943d4fed204453be941e34637"
     },
     {
       "change_id": "xsqkwotqvlpvlnmszxmsnromlotkmsym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d8d7a1f2af2cc9a216a131ebcbabd07964b0426",
+      "immutable": true,
       "summary": "Record the watcher's second stop of the guided Java PR calibration setup",
       "body": "D002: the setup agent composed the lock from the first pin, read each case's build and recorded J3-J7, then ended its turn on the pin job for the build tools (JDK 21 and 25, Maven 3.10.0, Gradle 8.14.5 and 9.9.0-milestone-2). The watcher stopped the run to collect it; it passed in 1.6s.",
       "log_sha256": "af53695b22574b470c0d50581922c10d78356160e7f160b914f3556306a311fb"
     },
     {
       "change_id": "okwkqwutnrlozkztmqwrxpkyvywqqwpk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a068048489f2957f8b11c4f2b2780f2851c488f5",
+      "immutable": true,
       "summary": "Pin the guided Java PR calibration's tools and set five cases' options (verification pending)",
       "body": "The first pin job passed: all twenty pins of the ten cases are in the mirrors and the input lock is composed with no problems. expand then read each build: seven Maven builds on JDK 21 with Maven 3.10.0, gRPC on the wrapper's Gradle 8.14.5 and Gradle on its 9.9.0-milestone-2 with JDK 25. Judgment calls J3-J7 set what the diffs alone did not say: gRPC on JDK 21 with its grpc-FOLDER project names and codegen and Android skipped; Gradle's task names the brief's two architecture-test tasks; XTable keeps the xtable-utilities bundle; Maven keeps maven-core and the apache-maven distribution module with their runtime closures; no SQLite reader is fetched.\n\nThe tools changed after the first pin, so a second pin job pins them: 20261203-170600-guided-java-pr-calib-pin-997de36f (batch guided-java-pr-calibration-10-pin). Checked with setup.py check and expand; the tasks follow once it has run.",
       "log_sha256": "af53695b22574b470c0d50581922c10d78356160e7f160b914f3556306a311fb"
     },
     {
       "change_id": "rqtpmkzwokvovqqlosyrmptykpkxxwnk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "01ea3afdd73557d2603e2da73c8d97346138c954",
+      "immutable": true,
       "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
       "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "af53695b22574b470c0d50581922c10d78356160e7f160b914f3556306a311fb"
+    },
+    {
+      "change_id": "krvxwowmvoqnzyypqkkyvlwytotsvknv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 9 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "d87bc3dab940d0cd7d47fea79e2d1485d0dd04360630cd32eb1fd702cece27e8"
     }
   ],
   "logs": {
@@ -34758,6 +34766,12 @@
       "lines": 82904,
       "gzip_bytes": 21685585,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d86663ea0d825acfd187b53fec3f152a600123a8e3c7606827c8b52eed3954bc.jsonl.gz"
+    },
+    "d87bc3dab940d0cd7d47fea79e2d1485d0dd04360630cd32eb1fd702cece27e8": {
+      "bytes": 163614823,
+      "lines": 97005,
+      "gzip_bytes": 25227019,
+      "url": null
     },
     "d8a56f64f6b07ab5dadef3eff8d80f6a44723cdea6c0872b9da5900eda636bed": {
       "bytes": 140251321,

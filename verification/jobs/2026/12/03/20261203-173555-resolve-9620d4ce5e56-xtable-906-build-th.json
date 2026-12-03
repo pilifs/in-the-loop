@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th",
+  "title": "Resolve readiness 9620d4ce5e56: xtable-906: build the jars, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+    ],
+    "paths": [
+      "verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "xtable-906",
+  "submitted": {
+    "at": "2026-12-03T17:35:55+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --receipt verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-173555-resolve-173466772ccb-commons-numbers-225",
+  "title": "Resolve readiness 173466772ccb: commons-numbers-225: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd"
+    ],
+    "paths": [
+      "verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "commons-numbers-225",
+  "submitted": {
+    "at": "2026-12-03T17:35:55+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json --receipt verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

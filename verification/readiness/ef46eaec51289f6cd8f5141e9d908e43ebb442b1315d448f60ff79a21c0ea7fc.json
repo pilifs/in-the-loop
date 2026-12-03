@@ -1,0 +1,116 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "GJC10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "hop-9538: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "hop-9538",
+  "describes": {
+    "batch": "guided-java-pr-calibration-10",
+    "case": "hop-9538",
+    "project": "https://github.com/apache/hop.git",
+    "pullRequest": "https://github.com/apache/hop/pull/9538",
+    "revisions": {
+      "fix": "e4602eca94bec2a89788b90252ec2c0903402449",
+      "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "guided-java-pr-calibration-10",
+    "template": "jobs/case_task.py",
+    "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
+    "spec": {
+      "path": "verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json",
+      "sha256": "52e6192dc74a6529e09ed6993919aeb47fd6ffeb8864820c5c626d3112801c4d"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "apache/hop",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/hop.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "entries": [
+      "revision:hop@bd9aed9af4ed272216d198495b50122d58ced3b1",
+      "revision:hop@e4602eca94bec2a89788b90252ec2c0903402449",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

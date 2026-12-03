@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-173555-resolve-73631777f435-maven-12744-build-t",
+  "title": "Resolve readiness 73631777f435: maven-12744: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79"
+    ],
+    "paths": [
+      "verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "maven-12744",
+  "submitted": {
+    "at": "2026-12-03T17:35:55+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json --receipt verification/readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
