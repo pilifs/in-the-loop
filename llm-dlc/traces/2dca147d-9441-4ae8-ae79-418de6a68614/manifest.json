@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T15:43:31.713Z",
-  "duration_seconds": 99481,
+  "ended": "2026-12-03T15:59:48.756Z",
+  "duration_seconds": 100458,
   "stats": {
-    "turns": 72,
-    "api_calls": 1733,
-    "tool_calls": 1835,
-    "tool_errors": 22,
+    "turns": 73,
+    "api_calls": 1757,
+    "tool_calls": 1859,
+    "tool_errors": 23,
     "compactions": 12,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3538,
-      "output_tokens": 2506148,
-      "cache_read_input_tokens": 540365581,
-      "cache_creation_input_tokens": 6171153
+      "input_tokens": 3588,
+      "output_tokens": 2549335,
+      "cache_read_input_tokens": 549572876,
+      "cache_creation_input_tokens": 6232781
     }
   },
   "tools": {
-    "Bash": 1557,
+    "Bash": 1580,
     "Read": 151,
-    "Write": 69,
+    "Write": 70,
     "Edit": 28,
     "Agent": 19,
     "ToolSearch": 6,
@@ -293,24 +293,24 @@
     {
       "index": 12,
       "started": "2026-12-03T15:22:00.652Z",
-      "ended": "2026-12-03T15:43:31.713Z",
-      "turns": 2,
-      "api_calls": 114,
+      "ended": "2026-12-03T15:59:48.756Z",
+      "turns": 3,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 230,
-        "output_tokens": 97461,
-        "cache_read_input_tokens": 25572564,
-        "cache_creation_input_tokens": 335730
+        "input_tokens": 280,
+        "output_tokens": 140648,
+        "cache_read_input_tokens": 34779859,
+        "cache_creation_input_tokens": 397358
       },
-      "peak_context_tokens": 347569
+      "peak_context_tokens": 409197
     }
   ],
   "log": {
-    "sha256": "21f72bd01ed93a257cd2006d62943b213a298027df2e701426d06967d302f32c",
-    "bytes": 50787547,
-    "lines": 18190,
-    "gzip_bytes": 8998495,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/21f72bd01ed93a257cd2006d62943b213a298027df2e701426d06967d302f32c.jsonl.gz"
+    "sha256": "fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790",
+    "bytes": 51342195,
+    "lines": 18420,
+    "gzip_bytes": 9064559,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790.jsonl.gz"
   },
   "subagents": [
     {
@@ -617,24 +617,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 28,
-        "tool_calls": 44,
+        "api_calls": 30,
+        "tool_calls": 46,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 195959,
+        "peak_context_tokens": 200412,
         "usage": {
-          "input_tokens": 56,
-          "output_tokens": 52200,
-          "cache_read_input_tokens": 3621649,
-          "cache_creation_input_tokens": 195957
+          "input_tokens": 60,
+          "output_tokens": 56610,
+          "cache_read_input_tokens": 4015862,
+          "cache_creation_input_tokens": 200410
         }
       },
       "log": {
-        "sha256": "786f5a30aff1281f934be25bd4e5f9a49769dd224a87a9f60428d360ae5a86fb",
-        "bytes": 1056038,
-        "lines": 215,
-        "gzip_bytes": 239154,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/786f5a30aff1281f934be25bd4e5f9a49769dd224a87a9f60428d360ae5a86fb.jsonl.gz"
+        "sha256": "2fb5b347a2f3cd9f60e457eb253abccd11151b00205bdb948c719ce132cc8486",
+        "bytes": 1083478,
+        "lines": 224,
+        "gzip_bytes": 243759,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2fb5b347a2f3cd9f60e457eb253abccd11151b00205bdb948c719ce132cc8486.jsonl.gz"
       }
     },
     {
@@ -1189,20 +1189,20 @@
       "log_sha256": "50dfb2b874e3e694c87b1b14e283ae50750255c9bde8dc03451b228976868f69"
     },
     {
-      "change_id": "pvwtmvynqppuypuyouomrqzlttkmwyyr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "21f72bd01ed93a257cd2006d62943b213a298027df2e701426d06967d302f32c"
-    },
-    {
       "change_id": "ttkrnuxsvulklsuryuwqprzxkvlzzvru",
       "commit_id": null,
       "immutable": false,
       "summary": "Lock the replays' inputs and ask for their four tasks (verification pending)",
       "body": "The pin job of the run-lessons replays passed (20261203-180000-run-lessons-replays-pin-ad96644e, collected on the watcher's line): the input lock has 21 entries and no problem. The file Caffeine's downloadCaffeine fetches, caffeine-3.2.4.jar, is pinned by its publisher's own sha256 at repo.maven.apache.org, an allowed source, and is the brief's one new outside fetch.\n\npython3 jobs/setup.py tasks wrote one readiness operation a case, and the batch run-lessons-replays one job for each: Caffeine #2010 (ef2123d5ad53: the landed test with the prepared file answered on loopback, the jars of caffeine and jcache, the runtime closure of jcache), Spring Boot #52368 (7bcaf9135cdc: level builds, buildSrc's own tests left out by the profile), Micronaut Core #14581 (69df2a0db8d3: the two landed Spock specifications found by the profile's layout, projects named by its setting, 12G with a 16G cap) and Tika #3543 (470f5f21582e: the three landed test classes, the runtime closure of each changed module). Jobs 20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677, -micronaut-core-14581-440390fc, -spring-boot-52368-la-97d27d94 and -tika-3543-landed-tes-d6a960c2 wait for the resolutions the watcher admits.\n\nNone of this has run through a real build before: the prepared file's agent, the Gradle and Maven runtime scopes, the project names and the Spock layout are what these jobs are for, and a task that is withheld is a result to record with its first blocker.",
       "log_sha256": "21f72bd01ed93a257cd2006d62943b213a298027df2e701426d06967d302f32c"
+    },
+    {
+      "change_id": "kkrppllzoolovlwlltprkszomruzpvxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why held work is held, hand the runner over, reconcile the queue",
+      "body": "Sections 3 to 6 of the brief in-the-loop-run-lessons-fast-follow (VF-097 items 17, 19 and 20, and the queue and session lessons of the runs of 2026-12-02 and 2026-12-03). Each change has a test that fails on the code before it; the stand-in replays as a job, the findings and the results page come with the next commits.\n\nHeld work (section 3). Every word a job's format gained has the level it came with (jobs/schema/job-format.json: level 2 resources.disk, level 3 the word format, which a job states from that level on; a test holds both job schemas to the list). A job that needs a higher level than the code that runs the repository's jobs reads is held, a new state of the lifecycle view: view and status name both levels, the words that make it so and whose code it is, and a job waiting for a held one is held too. A runner that records no code is read from its checkout's schema, so the runner at work today, on the line that added resources.disk, is not taken for one that cannot read such a job; a runner that published a decision about a job has read it; and when the runner's checkout has the line and the runner hands over, the job is deferred, not held. A runner in another workspace that refused a job is quoted from its own scheduling decisions. resubmit ID --drop FIELD asks for the same work without a word. wait --batch returns with exit 5 as soon as every row left is held (a newer runner needed, a drain), names what each waits for, and prints the reason of every row that will not start. single_run.py unhang recognizes a wait on such a batch among a run's processes, by asking the pipeline where the wait runs, twice, and ends it: the two waits of 2026-12-02 that the watcher ended by hand.\n\nItem 19, reproduced and fixed. wait --batch printed 'settled: 1 finished' for a job that had finished in the watcher's workspace and was not collected there, so the lock composed next found none of its outputs; the finding had read it as a job still queued. Such a row is no longer settled: the wait stays open until the result is in a commit, and at its timeout names the row and the workspace that holds it. A stale batch map is read through supersededBy. A second defect met on the way: the status of a result recorded on another head was never read for a prerequisite, so a job waiting for a readiness read 'resolution job has not finished' for as long as the resolver's failed result was only on the watcher's line. It now reads as withheld, which is what kept two landed-tests waits open.\n\nThe runner's line (section 4). The runner writes STATE/runner.json, before it publishes its pid, with the digest of the pipeline's files, its checkout's commit and the format level it reads, prints it, and writes it into every result (runner.code); pipeline.py format prints it for a checkout. At each look at the queue it compares its checkout's files with the ones it started with. It hands over, by replacing itself with that code under the same pid and arguments, when they changed, have been the same for a poll interval, no job runs and no worker is still releasing one, the code is the checkout's last commit's and it starts; each handover, made or refused, is a line of STATE/runner-handovers.jsonl, and one that cannot be made never ends the runner. It stops admitting only when a queued job needs the landed code. [runner] handover = off turns it off. A runner started before this line has no handover in it and is restarted once after it lands.\n\nThe queue around the Proof Workflow (section 5), written by a subagent of this session and reviewed here. Before brief_queue.py next dispatches anything, in either queue mode and held or not, it settles as reported each entry that has not started and whose review.json is on the watcher's landed line in state reported for the same canonical pull request, parent, landed commit and assessment key (the original has none, and a named assessment never settles it, nor the reverse). The entry keeps its batch position, files and submission, nothing is charged to the dispatch budget, and no session starts; a review present only in a run's workspace settles nothing. brief_queue.py reconcile [--dry-run] lists every entry by name, pull request and assessment with its landed report or its next step; the dry run takes no lock and writes nothing. A prove from inside a run records the run on its entries (generatorRun), and the queue starts nothing for them while that run has not landed. next refuses, with exit 1, to record anything while the line has an unresolved conflict, and a step of its own that leaves one is not followed by the handover commit. Read against the live queue with the dry run alone: the rule would settle 15 entries (run 44's three among them) and leaves JUnit #6307's original open.\n\nLong-continued sessions (section 6), by the same subagent. A domain start that continues a session measures its context from the usage counts of its log. At or over handoverCompactAt (450k) the queue's setting handover decides: compact starts the run with single_run.py start --compact-first, which compacts the session before the first text (feature-loop.sh, FEATURE_LOOP_COMPACT_FIRST); new starts a new session and says why; off measures nothing. What was measured and done is in the start's report, the entry and the queue's log.\n\nDocumentation in the same commit: jobs/README.md (the held state, the wait's outcomes, format levels and the runner's record and handover), verification/README.md, ARCHITECTURE.md (ownership, two new question rows), llm-dlc/operating-notes.md (the item 17 note rewritten, a wait on a held batch, proving from inside a run, a session carried across briefs, next on a conflicted line), llm-dlc/specification.md (a compaction before a run's first text), and the orchestrate-run, run-verification and run-setup skills. lib/tests/costs.json has the tiers of every test of this brief so far, sections 1 and 2 included.\n\nVerified: python3 lib/tools/test_costs.py run --changed passed over the files of this commit, 101 test files, once before an independent review of the pipeline's diff and once after its findings were fixed. The review found, and this commit fixes: a handover that an error or a stop could turn into the runner's end, and that took whatever was on disk for landed code; jobs with resources.disk read as held under today's runner, which reads them; a moment at a runner's start in which a view found it with no record; jobs still held after their line had landed; and a scoped job refused at resubmission for the format word alone. The six new tests of jobs/test_view.py were run against the pipeline as it was at the commit before the work (3 failures, 3 errors, among them the reproduction 'batch replays: settled: 1 finished'), and the subagent ran its 36 new tests against the sources as they were (6 failures, 30 errors). No real runner has handed over yet, and no real queue was changed: both wait for the landing.",
+      "log_sha256": "fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790"
     }
   ],
   "logs": {
@@ -1284,6 +1284,12 @@
       "gzip_bytes": 300243,
       "url": null
     },
+    "2fb5b347a2f3cd9f60e457eb253abccd11151b00205bdb948c719ce132cc8486": {
+      "bytes": 1083478,
+      "lines": 224,
+      "gzip_bytes": 243759,
+      "url": null
+    },
     "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d": {
       "bytes": 20726018,
       "lines": 7745,
@@ -1360,12 +1366,6 @@
       "bytes": 42963558,
       "lines": 15599,
       "gzip_bytes": 7553331,
-      "url": null
-    },
-    "786f5a30aff1281f934be25bd4e5f9a49769dd224a87a9f60428d360ae5a86fb": {
-      "bytes": 1056038,
-      "lines": 215,
-      "gzip_bytes": 239154,
       "url": null
     },
     "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {
@@ -1588,6 +1588,12 @@
       "bytes": 3095432,
       "lines": 709,
       "gzip_bytes": 673614,
+      "url": null
+    },
+    "fdd0cead1fef30091384b98972a2f896189821dc393cd1ea510901f4a5f1f790": {
+      "bytes": 51342195,
+      "lines": 18420,
+      "gzip_bytes": 9064559,
       "url": null
     }
   },

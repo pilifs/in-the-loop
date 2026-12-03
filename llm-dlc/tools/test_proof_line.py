@@ -87,6 +87,39 @@ class Admission(unittest.TestCase):
         self.assertEqual(len({ws for _,_,ws in starts}),3)
         self.assertEqual(data["lastSession"],"product-session")
 
+    def test_an_entry_awaiting_the_run_that_submitted_it_is_passed_over_and_never_charged(self):
+        """A `prove` from inside a run names the run on the entry (brief_queue.generator_wait): while that run has not
+        landed, the dispatcher starts nothing for the entry and goes on to what else is eligible."""
+        from types import SimpleNamespace
+        from contextlib import nullcontext
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        data = {"defaults": {}, "entries": [], "assembly": line.configured({"generate": 2})}
+        for i, name in enumerate(("awaited", "free")):
+            case = f"verification/projects/p/repo{i}/{i}/pins"
+            (root / case).mkdir(parents=True)
+            (root / case / "comparison.json").write_text(json.dumps({"url": f"https://github.com/p/repo{i}/pull/{i}", "before": "a", "after": "b"}))
+            data["entries"].append(dict(name=name, project=case, copy=case + "/brief.md", brief=case + "/brief.md", source=case, state="queued",
+                                        done=[], runs={}, added=str(i), settings={"generate": "model"}))
+        awaited, starts = {"awaited"}, []
+        def step(root, data, e, cfg, due, done):
+            starts.append((e["name"], due))
+            e["runs"]["generate"], e["state"] = e["name"] + "-generate", "generate"
+            return {"started": e["runs"]["generate"]}
+        api = SimpleNamespace(step=step, effective=queue.effective, steps_of=queue.steps_of, run_state=lambda root, run: "running",
+                              Problem=queue.Problem, now=lambda: "now", commit=lambda *a: None,
+                              generator_wait=lambda root, e: "awaiting the landing of run author, which submitted it" if e["name"] in awaited else None)
+        budget = SimpleNamespace(reserve=lambda *a: None, release=lambda *a: None, worker=lambda *a: nullcontext())
+        report = line.admit(root, data, api, budget, tools="tool")
+        self.assertEqual(starts, [("free", "generate-start")], "the entry behind it keeps its turn")
+        self.assertIn("awaiting the landing of run author", report["blocked"]["awaited"])
+        first = data["entries"][0]
+        self.assertEqual((first["state"], first["runs"], first["done"]), ("queued", {}, []))
+        self.assertEqual((list(data["assemblyLedger"]["charges"]), data["assemblyLedger"]["starts"]), (["free-generate"], 1))
+        self.assertFalse((root / first["project"] / "assembly").exists(), "no event of a start for it")
+        awaited.clear()  # the run has landed, with no reported review for it: an ordinary entry again
+        line.admit(root, data, api, budget, tools="tool")
+        self.assertEqual(starts[-1], ("awaited", "generate-start"))
+
     def test_parked_and_oversized_jobs_leave_room_for_unblocking_and_drain(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         policy = line.configured({"high":2,"low":0})

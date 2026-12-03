@@ -196,7 +196,9 @@ def handoff(root, entry):
         return None, f"original deployment handoff unavailable: {exc}"
 
 
-def snapshot(root, rows, run_state, steps, settings, now):
+def snapshot(root, rows, run_state, steps, settings, now, awaited=None):
+    """AWAITED gives, for an entry that has not started, why the queue starts nothing for it yet (the run that
+    submitted it produces its review itself and has not landed: brief_queue.generator_wait), or None."""
     work, boundaries = [], []
     for i, entry in enumerate(rows):
         due = next((n for n in steps(settings(entry)) if n not in entry["done"]), "complete")
@@ -214,6 +216,9 @@ def snapshot(root, rows, run_state, steps, settings, now):
         why = entry.get("supersededBy") and "superseded by " + entry["supersededBy"]
         if parked:
             why = "waiting for readiness " + parked["key"]
+        if edge == "start" and not why and awaited:
+            # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
+            why = awaited(entry)
         if stage == "setup" and edge == "start" and not why:
             import project_routing
             directory = root / entry["project"]
@@ -340,7 +345,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         def settings(e):
             return {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
                     "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
-        work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""))
+        waits = getattr(api, "generator_wait", None)
+        work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""),
+                                    (lambda e: waits(root, e)) if waits else None)
         for row in work:
             e = next(e for e in entries if e["name"] == row["name"])
             if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:

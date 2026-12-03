@@ -13,7 +13,7 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py start NAME [--prompt TEXT | --prompt-file FILE] [--continue TEXT | --continue-file FILE]
                         [--brief FILE] [--workspace WS] [--session ID | --fork ID] [--model ID] [--effort LEVEL]
                         [--memory SIZE] [--cycles N] [--verdict-wait SECONDS] [--summary-interval SECONDS]
-                        [--no-verification | --verification]
+                        [--no-verification | --verification] [--compact-first]
         start the run, detached. A new run needs its first text (--prompt). Without --continue the message is
         DEFAULT_CONTINUE. --brief names a file the agent is pointed at in every cycle, in one sentence after the
         text; nothing else is added to either text. The agent works in this checkout, or with --workspace in the
@@ -26,7 +26,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         leg keeps the count of cycles and the queue's setting of the leg before unless it is given its own
         (--cycles N, 0 for no limit; --verification), and `start` prints what it kept. A Codex run is checked
         first: that the client is given this checkout's CLAUDE.md whole in the agent's folder, and, at a restart,
-        that the thread the run had can still be found.
+        that the thread the run had can still be found. --compact-first compacts the session the leg continues
+        before its first text (refused for a new session): the brief queue gives it at a handover, when the
+        session a domain run is to continue is near its compaction point (brief_queue.py: handover).
     single_run.py wait NAME [--interval SECONDS] [--timeout SECONDS]
         block until something needs the watcher, and print it: a `question` (a cycle has ended: another, or stop;
         or the session compacted with no commit), `results` and `verification` (the queue, kept as the watcher
@@ -54,8 +56,11 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py unhang NAME [--min-age MINUTES] [--dry-run]
                                         end the run's hung waits: a wait loop (until/while ... pgrep -f PATTERN ...) in
                                         the run's processes, at least MINUTES old (10), whose PATTERN no process matches
-                                        but the loop itself, so it can never end (VF-069). Each is ended by its pid, and
-                                        named; nothing else of the run is touched. --dry-run only names them.
+                                        but the loop itself, so it can never end (VF-069); and a wait on a batch
+                                        (`pipeline.py wait --batch NAME`) every job left in which is held, as the
+                                        pipeline of the run's folder says, so it can only end at its timeout (VF-097
+                                        items 17 and 19): its rows are named with what each waits for. Each is ended by
+                                        its pid, and named; nothing else of the run is touched. --dry-run only names them.
     single_run.py list                  the runs this checkout knows, and which are under way
     single_run.py setup NAME --brief FILE [--record FILE] [start's options, but the texts]
         start a brief's setup phase as the run NAME: a setup agent (Claude Opus 5.5 at high effort, unless --client,
@@ -379,6 +384,13 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         if a.fork and not list(projects.glob(f"*/{a.fork}.jsonl")):
             raise Problem(f"no transcript of session {a.fork} to fork, under {projects}")
     session = data.get("session") or a.session or str(uuid.uuid4())
+    # A session that is continued near its compaction point is compacted before the leg's first text, not in the
+    # middle of its first cycle (the brief queue asks for it at a handover: handover, handoverCompactAt). It is this
+    # leg's alone: a later `start` compacts first only when it is asked again.
+    compact_first = bool(getattr(a, "compact_first", False))
+    if compact_first and new and not a.session:
+        raise Problem("--compact-first compacts the session a run continues, before its first text: this run starts a "
+                      "new session, which has nothing to compact (give --session ID, or leave it out)")
     memory = a.memory or data.get("memory") or doctor.budget(doctor.machine())["loopMemory"]
     compact_at = getattr(a, "compact_at", None) or data.get("compactAt")
     try:
@@ -406,7 +418,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         (run.dir / stale).unlink(missing_ok=True)
     base = change_id(folder)
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt else "the continue message",
-                                            "base": base}]
+                                            "base": base, **({"compactFirst": True} if compact_first else {})}]
     run.update(name=run.name, session=session, fork=a.fork if new else data.get("fork"), continued=bool(a.session) or data.get("continued", False),
                folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
                client=client, runs=resolved["model"],
@@ -416,6 +428,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
                # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
                landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
+               compactFirst=compact_first,
                **({"compactAt": compact_at} if compact_at else {}),
                **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
@@ -430,11 +443,81 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         "client": client, "model": data["model"], **({"runs": resolved["model"]} if resolved["model"] != data["model"] else {}),
         "effort": data["effort"], **({"compactAt": compact_at} if compact_at else {}), "memory": memory,
         "cycles": cycles or "no limit",
+        **({"compactFirst": "the session is compacted before this leg's first text"} if compact_first else {}),
         "firstCycleTakes": legs[-1]["first"], "continueMessage": run.message.read_text().strip(), "brief": brief,
         "verificationQueue": queue, **({"keptFromTheLegBefore": kept} if kept else {}), **(extra or {}),
         "output": str(run.dir / "loop.log"),
         "next": f"run `python3 llm-dlc/tools/single_run.py wait {run.name}` as a background task"}, indent=1))
     return 0
+
+
+def lines_from_the_end(path: Path, block: int = 1 << 20):
+    """A file's lines, last first, read a block at a time: a session's log can be hundreds of megabytes, and what is
+    asked of it here is near its end."""
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        at, rest = f.tell(), b""
+        while at > 0:
+            size = min(block, at)
+            at -= size
+            f.seek(at)
+            pieces = (f.read(size) + rest).split(b"\n")
+            rest = pieces[0]  # may be the end of a line that began in the block before
+            yield from (line for line in reversed(pieces[1:]) if line.strip())
+        if rest.strip():
+            yield rest
+
+
+def session_context(folder: Path, client: str, session: str) -> dict:
+    """The size of a session's context as it stands now, for whoever is about to continue it: `contextTokens`, from
+    the usage of its last model call (what that call read, and what it wrote), or None with `compactedSince` when
+    the session was compacted after that call (what is left is the compaction's summary, whose size no line of the
+    log gives), or None when it cannot be known; `basis` says which. Only the usage counts and the compaction marks
+    of the session's log are read: no text of it is kept, returned or printed.
+      claude: Claude Code's transcript of the session in FOLDER. A call reads input_tokens, cache_read_input_tokens
+              and cache_creation_input_tokens (as metrics.py counts a call's context) and adds its output_tokens.
+      codex:  the log of the thread bound to the session in FOLDER: the last `token_usage_record`'s total_tokens,
+              the figure a `compacted` line gives for the context it replaced."""
+    unknown = {"contextTokens": None}
+    try:
+        if client == "codex":
+            thread = (agent_client.binding(session, folder) or {}).get("thread")
+            path = agent_client.rollout_of(thread) if thread else None
+            marks = (b'"token_usage_record"', b'"compacted"')
+        else:
+            path = run_common.transcript(folder, session)
+            marks = (b'"usage"', b'"compact_boundary"')
+        if path is None or not path.is_file():
+            return {**unknown, "basis": f"no log of the session {session} for {folder}"}
+        for line in lines_from_the_end(path):
+            if not any(mark in line for mark in marks):
+                continue
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(e, dict):
+                continue
+            if client == "codex":
+                compacted = e.get("type") == "compacted"
+                holder, keys = (e.get("payload") if e.get("type") == "token_usage_record" else None), ("input_tokens", "output_tokens")
+            else:
+                compacted = (e.get("type"), e.get("subtype")) == ("system", "compact_boundary")
+                holder = e.get("message") if e.get("type") == "assistant" and not e.get("isSidechain") else None
+                keys = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
+            if compacted:
+                return {**unknown, "compactedSince": True, "basis": "compacted after its last model call"}
+            usage = holder.get("usage") if isinstance(holder, dict) else None
+            if not isinstance(usage, dict):
+                continue
+            if client == "codex" and usage.get("total_tokens"):
+                keys = ("total_tokens",)  # Codex's own sum, the figure a `compacted` line gives
+            size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
+            if size:  # the client's own note, with every count at zero, says nothing of the context
+                return {"contextTokens": size, "basis": "the usage of its last model call"}
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        return {**unknown, "basis": f"the session's log could not be read ({type(e).__name__})"}
+    return {**unknown, "basis": "its log holds no model call's usage"}
 
 
 def thread_named(data: dict) -> str | None:
@@ -480,6 +563,8 @@ def cmd_loop(run: Run) -> int:
         env["FEATURE_LOOP_BRIEF"] = data["brief"]
     if data.get("compactAt"):
         env["FEATURE_LOOP_COMPACT_AT"] = str(data["compactAt"])
+    if data.get("compactFirst"):
+        env["FEATURE_LOOP_COMPACT_FIRST"] = "1"
     if data.get("fork") and not run_common.transcript(folder, data["session"]).exists():
         env["FEATURE_LOOP_FORK"] = data["fork"]
     command = [str(folder / "llm-dlc" / "tools" / "feature-loop.sh"), "single-agent"] + ([str(data["cycles"])] if data.get("cycles") else [])
@@ -923,7 +1008,11 @@ def processes() -> dict[int, dict]:
             cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
         except (OSError, ValueError):
             continue
-        out[int(d.name)] = {"ppid": int(fields[1]), "age": uptime - int(fields[19]) / ticks, "cmd": cmd}
+        try:
+            cwd = os.readlink(d / "cwd")
+        except OSError:
+            cwd = None
+        out[int(d.name)] = {"ppid": int(fields[1]), "age": uptime - int(fields[19]) / ticks, "cmd": cmd, "cwd": cwd}
     return out
 
 
@@ -977,11 +1066,74 @@ def hung_waits(procs: dict[int, dict], candidates: set[int], min_age: float) -> 
     return found
 
 
+# A wait on a batch of jobs that are held (VF-097 items 17 and 19). On 2026-12-02, after the agent had declared its
+# brief done, two `pipeline.py wait --batch ... --timeout 7000` calls kept its cycle open: every job left in their
+# batches was one that would not start as things were (readiness withheld; a job of a newer format than the runner
+# at work read), `unhang` found nothing, and the watcher ended them by hand. A wait started since returns by itself
+# with `held` (exit 5); one that is still open (started by the code of a line before, or by a loop of the agent's
+# own around `batch`) is recognized here: the pipeline of the run's folder is asked, once a wait, whether every job
+# left in the batch is held, and a wait over such a batch can only end at its timeout.
+BATCH_WAIT = re.compile(r"^\S*python[\d.]*\s+(?:-\S+\s+)*\S*pipeline\.py\s+wait(?=\s)(?=.*?\s--batch[=\s]\s*(?P<batch>[\w.-]+))(?:(?=.*?\s--rev[=\s]\s*(?P<rev>\S+)))?", re.S)
+
+
+BATCH_PROBE_GAP = 5     # seconds between the two looks at a batch before a wait on it is called hung
+
+
+def batch_held(folder: Path, batch: str, rev: str | None = None, again: float | None = None) -> dict | None:
+    """What the pipeline of FOLDER says of a batch all of whose unsettled jobs are held: the rows that will not start
+    as things are, each with its reason. None when the batch is anything else (settled, at work, unknown), or when
+    the pipeline there does not say (the code of a line before). Asked twice, AGAIN seconds apart, and held both
+    times with the same rows: a look in the moment a runner starts, or hands over, is not what a wait is ended on."""
+    again = BATCH_PROBE_GAP if again is None else again
+    first = _batch_held(folder, batch, rev)
+    if first is None or not again:
+        return first
+    time.sleep(again)
+    return first if _batch_held(folder, batch, rev) == first else None
+
+
+def _batch_held(folder: Path, batch: str, rev: str | None) -> dict | None:
+    try:
+        r = subprocess.run([sys.executable, str(folder / "jobs" / "pipeline.py"), "wait", "--batch", batch, "--timeout", "0", "--json",
+                            *(["--rev", rev] if rev else [])], cwd=folder, capture_output=True, text=True, timeout=300)
+        said = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode != 5 or not isinstance(said, dict) or said.get("outcome") != "held":
+        return None
+    rows = [{"row": row.get("row"), "job": row.get("job"), "state": row.get("state"), "why": row.get("held") or row.get("why")}
+            for row in said.get("rows") or [] if row.get("held") or row.get("state") in ("blocked", "unschedulable", "invalid")]
+    return {"batch": batch, "rows": rows}
+
+
+def held_batch_waits(procs: dict[int, dict], candidates: set[int], min_age: float, held) -> list[dict]:
+    """The waits on a batch among candidates (`pipeline.py wait --batch NAME`, the process itself and not the shell
+    around it), at least min_age seconds old, whose batch HELD(name, rev, cwd) says is held: every job left in it waits
+    for something outside the queue, so the wait can only end at its timeout."""
+    found, asked = [], {}
+    for pid in sorted(candidates):
+        p = procs.get(pid)
+        m = BATCH_WAIT.search(p["cmd"]) if p else None
+        if not m or p["age"] < min_age:
+            continue
+        key = (m["batch"], m["rev"], p.get("cwd"))      # asked where the wait itself runs: that checkout's view is the one it waits on
+        if key not in asked:
+            asked[key] = held(*key)
+        if asked[key]:
+            found.append({"pid": pid, "age": round(p["age"]), "kind": "batch-wait", "batch": m["batch"], "held": asked[key]["rows"], "cmd": p["cmd"][-160:]})
+    return found
+
+
 def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
-    if not run.read():
+    data = run.read()
+    if not data:
         raise Problem(f"no run {run.name} here ({run.dir})")
     procs = processes()
-    found = hung_waits(procs, run_processes(run, procs) - {os.getpid()}, min_age_minutes * 60)
+    mine = run_processes(run, procs) - {os.getpid()}
+    folder = Path(data.get("folder") or run.root)
+    found = hung_waits(procs, mine, min_age_minutes * 60)
+    there = lambda cwd: Path(cwd) if cwd and (Path(cwd) / "jobs" / "pipeline.py").is_file() else folder
+    found += held_batch_waits(procs, mine, min_age_minutes * 60, lambda batch, rev, cwd: batch_held(there(cwd), batch, rev))
     ended = []
     if not dry_run:
         for f in found:
@@ -996,7 +1148,8 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
                     out.write(json.dumps({"time": run_common.now(), **f, "ended": f["pid"] in ended}) + "\n")
     print(json.dumps({"run": run.name, "hung": found, "ended": ended,
                       "next": ("nothing hung" if not found else "named only (--dry-run)" if dry_run else
-                               "ended; record each in VF-069's occurrences and the next report to the user")}, indent=1))
+                               "ended; record each in VF-069's occurrences (a wait on a held batch: in VF-097's, with what "
+                               "its jobs wait for) and the next report to the user")}, indent=1))
     return 0
 
 
@@ -1306,6 +1459,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         p.add_argument("--memory", help="the loop's memory cap, as 12G; `none` runs it uncapped")
         p.add_argument("--compact-at", help="the tokens at which the session compacts itself mid-turn (600k), over the "
                                             "client's own setting; a run keeps it")
+        p.add_argument("--compact-first", action="store_true",
+                       help="compact the session this leg continues before its first text, so that a session near its "
+                            "compaction point does not compact itself in the middle of the first cycle; this leg's alone")
         p.add_argument("--cycles", type=int)
         p.add_argument("--verdict-wait", type=int, help=f"seconds the loop waits for the watcher after a cycle ({VERDICT_WAIT})")
         p.add_argument("--no-verification", action="store_true", help="leave the verification queue alone")
@@ -1335,7 +1491,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     j = named("jobs", "block until the verification queue is clear, keeping it meanwhile")
     j.add_argument("--timeout", type=float, default=3300)
     named("land", "bring a workspace's commits to this checkout's line")
-    h = named("unhang", "end the run's hung waits: wait loops whose pgrep pattern only matches themselves (VF-069)")
+    h = named("unhang", "end the run's hung waits: wait loops whose pgrep pattern only matches themselves (VF-069), and "
+                        "waits on a batch of jobs every one of which is held (VF-097 items 17 and 19)")
     h.add_argument("--min-age", type=float, default=10, help="minutes a loop must have run (10)")
     h.add_argument("--dry-run", action="store_true")
     n = named("notes", "put a setup run's notes into the brief, and into each other copy of it")

@@ -99,7 +99,11 @@ setup made, and each is now a default that is recorded where a domain agent read
    with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. Wait with `python3
    jobs/pipeline.py wait --batch BATCH-pin`, as a background task of its own, never in your turn. When it is
    settled, `python3 jobs/setup.py lock REQUEST` composes the **input lock** from what the job wrote, wherever
-   its result is recorded, and you commit it.
+   its result is recorded, and you commit it. A wait is settled only once each result is collected where it ran
+   (a job that has finished in the watcher's workspace and is not in a commit yet keeps the wait open, and is
+   named at the timeout). A wait that exits 5 says `held`: every job left needs something outside the queue (a
+   runner of a newer line, a drain lifted), each with its reason. Don't start the wait again around it: carry on
+   with what does not depend on those jobs, and say in your record what they wait for.
    - A pin that is **blocked** says why, in the lock's `problems`: a revision the mirror lacks, a signature that
      fails to verify, a tool nothing pins, digests that disagree. Put right what is yours (a wrong commit id, a
      digest to add from the publisher's own page) and **pin again**: `setup.py pin REQUEST` writes the manifest

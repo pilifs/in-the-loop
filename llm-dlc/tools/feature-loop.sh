@@ -18,6 +18,9 @@
 # its full context for the person who has to look at why. FEATURE_LOOP_UNWATCHED cycles in a row without a verdict
 # (3) end it too, since nothing else measures the run and the watcher is gone.
 #
+# FEATURE_LOOP_COMPACT_FIRST=1 compacts a continued session once more, before the first cycle's text: for a session
+# handed over near its compaction point, which would otherwise compact itself in the middle of that cycle.
+#
 # Within a turn the session compacts itself at 600k tokens (FEATURE_LOOP_AUTOCOMPACT, 100k to 1M, or auto for
 # Claude Code's default), and each compaction is logged. A compaction with no commit since the cycle began, or
 # since the last such compaction, is where the work is either hard and going well or stuck. A compaction alone
@@ -135,6 +138,12 @@ AUTOCOMPACT=${FEATURE_LOOP_AUTOCOMPACT:-600k}
 # A run's own compaction point (single_run.py --compact-at, the brief author's 600k): the size the client compacts
 # at, in place of AUTOCOMPACT's.
 COMPACT_AT=${FEATURE_LOOP_COMPACT_AT:-}
+# FEATURE_LOOP_COMPACT_FIRST=1 (single_run.py start --compact-first): the session this run continues is compacted
+# before the run's first text. The brief queue asks for it at a handover, when the session to continue is near
+# its compaction point: on 2026-12-03 a session carried across three briefs compacted itself in the middle of a
+# cycle at 585,691 tokens, with nothing committed since the cycle began.
+COMPACT_FIRST=
+[[ "${FEATURE_LOOP_COMPACT_FIRST:-}" == 1 ]] && COMPACT_FIRST=1
 # A compaction with no commit is put to the conductor; this ends the turn there by rule when no verdict comes.
 STOP_ON_COMPACT=
 [[ "${FEATURE_LOOP_STOP_ON_COMPACT:-}" == 1 ]] && STOP_ON_COMPACT=1
@@ -431,6 +440,15 @@ run_claude() {
   ) | tee ${2:+"$2"} | show_progress
 }
 
+# Compact the session now, as after every cycle: the client's own operation (run_claude sends Claude Code /compact
+# and asks Codex's app server). Sets $failure to why it did not end well, or to nothing. $1 says when, for the log.
+compact_session() {
+  log "$1: compact"
+  run_claude "/compact" "$STATE.compact" || log "$1: compact exited with status $?"
+  failure=$(turn_failure "$STATE.compact" compact)
+  rm -f "$STATE.compact"
+}
+
 # Print the text of the last result event in a stream-json file.
 result_text() {
   python3 -c '
@@ -659,6 +677,26 @@ else
 fi
 with_state standing
 
+# A continued session that is near its compaction point is compacted here, at the handover, and not in the middle
+# of the first cycle with the cycle's work uncommitted. The conductor is told, in an event that asks nothing. A
+# compaction that does not end well is said and the first cycle starts all the same, on the session as it is,
+# which is what every run did before: the first text is not lost to a compaction that failed.
+if [[ -n "$COMPACT_FIRST" ]]; then
+  if [[ -n "$FRESH" ]]; then
+    log "asked to compact first, but session $SESSION_ID is new: there is nothing to compact"
+  else
+    compact_session "before cycle 1 (the session is continued near its compaction point)"
+    if [[ -n "$failure" ]]; then
+      log "before cycle 1: the compaction did not end well ($failure); the first cycle starts on the session as it is"
+      note "- before cycle 1, $(stamp): the continued session was to be compacted first, and the compaction did not end well: $failure"
+      tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=no" "failure=$(one_line "$failure")"
+    else
+      note "- before cycle 1, $(stamp): the continued session was compacted first (it was near its compaction point)"
+      tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=yes"
+    fi
+  fi
+fi
+
 while :; do
   apply_commands
   # A stop that came before this cycle began (before the first, or between the last look and here) ends the loop
@@ -768,10 +806,7 @@ while :; do
     exit 1
   fi
 
-  log "cycle $cycle: compact"
-  run_claude "/compact" "$STATE.compact" || log "cycle $cycle: compact exited with status $?"
-  failure=$(turn_failure "$STATE.compact" compact)
-  rm -f "$STATE.compact"
+  compact_session "cycle $cycle"
   if [[ -n "$failure" ]]; then
     # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
     # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.

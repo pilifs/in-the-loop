@@ -51,6 +51,11 @@ def missing_case_rules(text: str) -> dict[str, list[str]]:
     lacking = {rule: [words for words in carried if words not in flat] for rule, carried in CASE_RULES.items()}
     return {rule: words for rule, words in lacking.items() if words}
 
+def a_call(**usage) -> dict:
+    """One line of a made-up Claude Code transcript: a model call of the session itself, with its usage and no text."""
+    return {"type": "assistant", "timestamp": "2026-12-03T06:27:00.000Z", "message": {"model": "claude-fable-5-2", "content": [], "usage": usage}}
+
+
 # The stand-in: one invocation is one turn. It appends its arguments to $STANDIN_LOG and prints stream-json.
 STANDIN = r'''#!/usr/bin/env python3
 import json, os, re, subprocess, sys, time
@@ -771,6 +776,42 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn("Codex's alone", err, "a Claude Code brief author is given an effort of its own")
 
     @cost("tool")
+    def test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes(self):
+        # A session of this checkout that an earlier run left near its compaction point (a made-up transcript).
+        log = single_run.run_common.transcript(self.root, PARENT)
+        log.parent.mkdir(parents=True)
+        log.write_text(json.dumps(a_call(input_tokens=12, cache_read_input_tokens=580_000, cache_creation_input_tokens=4_000, output_tokens=1_679)) + "\n")
+        self.assertEqual(single_run.session_context(self.root, "claude", PARENT)["contextTokens"], 585_691)
+        started = self.start("--prompt", PROMPT, "--session", PARENT, "--compact-first", "--cycles", 1)
+        self.assertIn("compacted before this leg's first text", started["compactFirst"])
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        self.assertEqual(self.prompts()[:3], ["/compact", PROMPT, "/compact"], "the compaction comes first, and the first text follows it")
+        first = self.calls()[0]["args"]
+        self.assertEqual((first[first.index("--resume") + 1], "--session-id" in first), (PARENT, False), "the session it continues")
+        told = [e for e in conductor.read_events(self.run_dir()) if e.get("type") == "compaction"]
+        self.assertEqual([(e["when"], e["ok"], e["session"], e.get("needsVerdict")) for e in told], [("before-first-cycle", "yes", PARENT, None)],
+                         "the watcher is told, and asked nothing")
+        self.assertRegex(self.record(), r"- before cycle 1, \S+ \S+: the continued session was compacted first")
+        run = json.loads((self.run_dir() / "watch.json").read_text())
+        self.assertEqual((run["compactFirst"], run["legs"][0]["compactFirst"]), (True, True))
+        # This leg's alone: the run continued later starts its cycle as any does.
+        self.log.unlink()
+        self.assertNotIn("compactFirst", self.start("--cycles", 1))
+        self.wait(kind="ended")
+        self.assertEqual(self.prompts()[:2], [single_run.DEFAULT_CONTINUE, "/compact"])
+        self.assertFalse(json.loads((self.run_dir() / "watch.json").read_text())["compactFirst"])
+        # Without the flag nothing changes: the first text is the first thing the continued session is sent.
+        self.log.unlink()
+        self.assertNotIn("compactFirst", self.start("--prompt", PROMPT, "--session", PARENT, "--cycles", 1, name="plain"))
+        self.wait("plain", kind="ended")
+        self.assertEqual(self.prompts()[:2], [PROMPT, "/compact"])
+        self.assertEqual([e for e in conductor.read_events(self.run_dir("plain")) if e.get("type") == "compaction"], [])
+        # A new session has nothing to compact.
+        status, _, err = self.tool("start", "fresh", "--prompt", PROMPT, "--compact-first", "--memory", "none", ok=False)
+        self.assertEqual(status, 1)
+        self.assertIn("this run starts a new session, which has nothing to compact", err)
+
+    @cost("tool")
     def test_what_cannot_start_says_why_and_starts_nothing(self):
         for args, why in ((("start", "thing"), "needs its first text"),
                           (("start", "Thing", "--prompt", PROMPT), "lower-case letters"),
@@ -789,6 +830,71 @@ class SingleRunTest(unittest.TestCase):
         self.assertFalse(self.run_dir().exists())
         self.assertEqual(self.calls(), [])
         self.assertEqual(json.loads(self.tool("list")[1]), [])
+
+
+class TheContextOfASession(unittest.TestCase):
+    """How large a session's context is now, read from the usage counts of its log (made-up logs, read in process)."""
+
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.folder = self.tmp / "checkout"
+        self.enterContext(mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.tmp / "claude"), "CODEX_HOME": str(self.tmp / "codex"),
+                                                       "AGENT_CLIENT_STATE": str(self.tmp / "bindings")}))
+        self.log = single_run.run_common.transcript(self.folder, PARENT)
+        self.log.parent.mkdir(parents=True)
+
+    def add(self, *entries, path=None):
+        with open(path or self.log, "a") as f:
+            f.write("".join(json.dumps(e) + "\n" for e in entries))
+
+    def context(self, client="claude"):
+        return single_run.session_context(self.folder, client, PARENT)
+
+    def test_a_claude_sessions_context_is_what_its_last_model_call_read_and_wrote_unless_it_was_compacted_since(self):
+        self.assertEqual(self.context()["contextTokens"], None)
+        self.assertIn("no log of the session", self.context()["basis"])
+        self.add({"type": "user", "message": {"role": "user", "content": "made-up words"}})
+        self.assertEqual((self.context()["contextTokens"], self.context()["basis"]), (None, "its log holds no model call's usage"))
+        self.add(a_call(input_tokens=10, cache_read_input_tokens=400_000, cache_creation_input_tokens=5_000, output_tokens=1_000))
+        self.assertEqual(self.context(), {"contextTokens": 406_010, "basis": "the usage of its last model call"})
+        # What follows a model call without being one says nothing new: a tool's result that happens to hold the
+        # words, a subagent's call, the client's own note with every count at zero, a line that is no JSON.
+        self.add({"type": "user", "message": {"content": [{"type": "tool_result", "content": 'a file that says "compact_boundary" and "usage"'}]}},
+                 {**a_call(input_tokens=7, output_tokens=7), "isSidechain": True},
+                 a_call(input_tokens=0, output_tokens=0), {"type": "assistant", "message": "not a message"})
+        with open(self.log, "a") as f:
+            f.write('{"usage": cut off\n')
+        self.assertEqual(self.context()["contextTokens"], 406_010)
+        self.add(a_call(input_tokens=20, cache_read_input_tokens=580_000, cache_creation_input_tokens=4_000, output_tokens=1_671))
+        self.assertEqual(self.context()["contextTokens"], 585_691, "the last call, not the largest")
+        # Compacted since: what is left is the compaction's summary, and no line gives its size.
+        self.add({"type": "system", "subtype": "compact_boundary", "compactMetadata": {"trigger": "manual", "preTokens": 585_691}},
+                 {"type": "user", "isCompactSummary": True, "message": {"content": "a made-up summary"}})
+        self.assertEqual(self.context(), {"contextTokens": None, "compactedSince": True, "basis": "compacted after its last model call"})
+        self.add(a_call(input_tokens=30, cache_creation_input_tokens=40_000, output_tokens=500))
+        self.assertEqual(self.context()["contextTokens"], 40_530, "and once it has worked again, that call's")
+
+    def test_a_long_log_is_read_from_its_end_a_block_at_a_time(self):
+        lines = [json.dumps({"n": n, "words": "x" * (n * 7 % 50)}) for n in range(200)]
+        self.log.write_text("\n".join(lines) + "\n\n")
+        for block in (1, 7, 64, 1 << 20):
+            self.assertEqual([line.decode() for line in single_run.lines_from_the_end(self.log, block)], lines[::-1], block)
+        self.log.write_text("")
+        self.assertEqual(list(single_run.lines_from_the_end(self.log)), [])
+
+    def test_a_codex_sessions_context_is_its_threads_last_usage_record(self):
+        thread = "1b1b1b1b-2222-4333-8444-555566667777"
+        self.assertIsNone(self.context("codex")["contextTokens"], "no thread is bound to the session here")
+        (self.tmp / "bindings").mkdir()
+        (self.tmp / "bindings" / f"{PARENT}.json").write_text(json.dumps({"session": PARENT, "thread": thread}))
+        self.assertIn("no log of the session", self.context("codex")["basis"])
+        rollout = self.tmp / "codex/sessions/2026/12/03" / f"rollout-2026-12-03T06-00-00-{thread}.jsonl"
+        rollout.parent.mkdir(parents=True)
+        self.add({"type": "token_usage_record", "payload": {"response_id": "r1", "usage": {"input_tokens": 100_000, "output_tokens": 2_000, "total_tokens": 102_000}}},
+                 {"type": "token_usage_record", "payload": {"response_id": "r2", "usage": {"input_tokens": 470_000, "output_tokens": 3_000}}}, path=rollout)
+        self.assertEqual(self.context("codex"), {"contextTokens": 473_000, "basis": "the usage of its last model call"})
+        self.add({"type": "compacted", "payload": {"latest_token_usage_record": {"usage": {"total_tokens": 473_000}}}}, path=rollout)
+        self.assertEqual(self.context("codex")["compactedSince"], True)
 
 
 class TheRecordAndTheSummary(unittest.TestCase):
@@ -1012,6 +1118,78 @@ class HungWaits(unittest.TestCase):
         self.assertIsNone(working.poll(), "a wait whose command still runs is left alone")
         self.assertIsNone(waiting.poll())
         self.assertIn(f'"pid": {hung.pid}', (run.dir / "unhang.jsonl").read_text())
+
+
+    def test_a_wait_on_a_batch_is_hung_when_every_job_left_in_it_is_held(self):
+        """The two waits of 2026-12-02 (`pipeline.py wait --batch ... --timeout 7000`) that kept a finished run's
+        cycle open: `unhang --dry-run` found nothing, since neither is a pgrep loop."""
+        procs = {
+            1: {"ppid": 0, "age": 9000, "cmd": "claude -p You are the DOMAIN AGENT"},
+            20: {"ppid": 1, "age": 4000, "cmd": "/bin/bash -c cd /w && python3 jobs/pipeline.py wait --batch landed-tests --timeout 7000"},
+            21: {"ppid": 20, "age": 4000, "cmd": "python3 jobs/pipeline.py wait --batch landed-tests --timeout 7000"},
+            22: {"ppid": 1, "age": 4000, "cmd": "python3 verification/pipeline.py wait --rev HEAD --batch=replay-disk --timeout 7000 --json"},
+            23: {"ppid": 1, "age": 4000, "cmd": "python3 jobs/pipeline.py wait --batch at-work --timeout 7000"},
+            24: {"ppid": 1, "age": 30, "cmd": "python3 jobs/pipeline.py wait --batch landed-tests --timeout 7000"},
+            25: {"ppid": 1, "age": 4000, "cmd": "python3 jobs/pipeline.py wait 20261202-101500-a-job --timeout 7000"},
+            26: {"ppid": 1, "age": 4000, "cmd": "python3 jobs/pipeline.py batch landed-tests"},
+        }
+        asked = []
+
+        def held(batch, rev, cwd):
+            asked.append((batch, rev))
+            return {"landed-tests": {"batch": batch, "rows": [{"row": "S31", "job": "j1", "state": "blocked", "why": "readiness 0d0d was withheld at the fetch stage"}]},
+                    "replay-disk": {"batch": batch, "rows": [{"row": "disk", "job": "j2", "state": "held", "why": "it needs job format level 3 (resources.disk)"}]}}.get(batch)
+        found = single_run.held_batch_waits(procs, set(procs), 600, held)
+        self.assertEqual([(f["pid"], f["kind"], f["batch"]) for f in found], [(21, "batch-wait", "landed-tests"), (22, "batch-wait", "replay-disk")],
+                         "20 is the shell around 21, 23's batch is at work, 24 is younger than the limit, 25 waits for a job and 26 is no wait")
+        self.assertEqual(found[1]["held"], [{"row": "disk", "job": "j2", "state": "held", "why": "it needs job format level 3 (resources.disk)"}])
+        self.assertEqual(asked, [("landed-tests", None), ("replay-disk", "HEAD"), ("at-work", None)])      # each batch once, at the revision its wait named
+        self.assertEqual(single_run.hung_waits(procs, set(procs), 600), [])
+
+    @cost("tool")
+    def test_unhang_ends_a_wait_on_a_batch_the_pipeline_of_the_runs_folder_says_is_held_and_leaves_one_at_work(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        # The run's folder, with a stand-in for its pipeline: a wait with --timeout 0 answers as the real one does
+        # (exit 5 and the rows of a held batch, exit 3 for one at work), and any other wait stays open.
+        (root / "jobs").mkdir()
+        (root / "jobs/pipeline.py").write_text(
+            "import json, sys, time\n"
+            "batch = sys.argv[sys.argv.index('--batch') + 1]\n"
+            "if sys.argv[sys.argv.index('--timeout') + 1] != '0':\n"
+            "    time.sleep(120)\n"
+            "held = batch == 'held-batch'\n"
+            "print(json.dumps({'outcome': 'held' if held else 'timeout', 'rows': [\n"
+            "    {'row': 'newer', 'job': 'j-newer', 'state': 'held', 'held': 'it needs job format level 3 (resources.disk)', 'why': 'it needs job format level 3'},\n"
+            "    {'row': 'withheld', 'job': 'j-withheld', 'state': 'blocked', 'held': None, 'why': 'readiness 0d0d was withheld at the fetch stage'},\n"
+            "    {'row': 'done', 'job': 'j-done', 'state': 'collected', 'held': None, 'why': None}]}))\n"
+            "sys.exit(5 if held else 3)\n")
+        waits = {name: subprocess.Popen([sys.executable, "jobs/pipeline.py", "wait", "--batch", name, "--timeout", "7000"], cwd=root) for name in ("held-batch", "at-work")}
+        for p in waits.values():
+            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+        run = single_run.Run(root, "made-up")
+        run.dir.mkdir(parents=True)
+        run.update(loop={"pid": os.getpid()}, folder=str(root))  # the test stands in for the run's loop: the waits are below it
+        gap = unittest.mock.patch.object(single_run, "BATCH_PROBE_GAP", 0.3)       # a batch is asked twice before its wait is ended
+        gap.start()
+        self.addCleanup(gap.stop)
+        time.sleep(0.5)
+
+        def unhang(dry_run):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(single_run.cmd_unhang(run, 0, dry_run=dry_run), 0)
+            return json.loads(out.getvalue())
+        named = unhang(True)
+        self.assertEqual(([(f["pid"], f["batch"]) for f in named["hung"]], named["ended"]), ([(waits["held-batch"].pid, "held-batch")], []), named)
+        self.assertEqual(named["hung"][0]["held"], [
+            {"row": "newer", "job": "j-newer", "state": "held", "why": "it needs job format level 3 (resources.disk)"},
+            {"row": "withheld", "job": "j-withheld", "state": "blocked", "why": "readiness 0d0d was withheld at the fetch stage"}])
+        self.assertIsNone(waits["held-batch"].poll(), "a dry run names it and ends nothing")
+        self.assertEqual(unhang(False)["ended"], [waits["held-batch"].pid])
+        self.assertIsNotNone(waits["held-batch"].wait(timeout=10))
+        self.assertIsNone(waits["at-work"].poll(), "a wait on a batch with a job that can still run is left alone")
+        self.assertIn('"kind": "batch-wait"', (run.dir / "unhang.jsonl").read_text())
 
 
 if __name__ == "__main__":

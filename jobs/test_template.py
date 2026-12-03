@@ -489,6 +489,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                 job.write_text(json.dumps({"resources": {"cpus": 4, "memory": "6G"}}))
                 self.assertEqual(setup.unprofiled(asked, view, {"state": "pinned"}), [])
 
+    @cost("tool")
     def test_the_record_says_which_prepared_file_a_build_was_answered_with_and_which_runtime_closure_was_kept(self):
         item = {"case": "S48", "task": "landed-tests", "key": "ab" * 32, "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "made-up/app", "settings": ["skip", "this-case"]}}}}
         wrote = {f"{FOLDER}/out/S48/landed-tests/tests-fix.json": {"decisions": {

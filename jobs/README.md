@@ -14,6 +14,7 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |
 | [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples) |
 | [`schema/job.schema.json`](schema/job.schema.json), [`schema/result.schema.json`](schema/result.schema.json) | the second job format, `itl-job/v2` (a purpose, a workload, labels, prerequisites, a permitted environment, required outputs, what a step promises), and its result, `itl-job-result/v2` |
+| [`schema/job-format.json`](schema/job-format.json) | the levels of the job format (`itl-job-format/v1`): the level this checkout's code reads, and the level each word added since the first came with ([below](#the-job-format-has-levels-and-the-runner-records-its-code)); [`test_view.py`](test_view.py) holds every word of both job schemas to it |
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
 | [`evidence.py`](evidence.py) | what a step did besides exiting: which tests executed, read from JUnit XML reports or the log's summary lines; [`test_evidence.py`](test_evidence.py) |
 | [`scheduling.py`](scheduling.py) | whether a committed job may start, and why not: its prerequisites and its state, one decision for the runner and for every view; [`test_scheduling.py`](test_scheduling.py) |
@@ -775,12 +776,22 @@ ordinary job of the second format: committed, scheduled, retried and collected l
 | The whole batch is checked before any of it is written: every row's job against the schema, duplicate rows, a variable no row gives, a prerequisite on a row that is not there, prerequisites in a circle | A batch half submitted because row 31 was wrong is two batches to reason about |
 | A job's id is the manifest's `created` time, the batch, the row and the first characters of the row's **work identity**: the digest of its steps, environment, outputs, requirements, prerequisites, source revision, purpose, workload and case | Submitting the same manifest again, from another session or workspace or after a submission was killed, writes the same files with the same bytes. There is no clock and no session in what a submission writes; who the batch is submitted for is said in the manifest |
 | A row whose work changed (another revision, another task, other inputs) gets a new job that `supersedes` the old one. A changed title, estimate or priority changes no id | Other work is another identity. The old job stays as it was committed |
-| A `resubmit` of a row's job (the same work, other resources) makes the row that job, and the map says so; a rerun of the same job is another attempt of it | The three stay apart in the row's history: one entry a job, with its work identity and why it came |
+| A `resubmit` of a row's job (the same work, other resources, or with a word taken out: `resubmit ID --drop resources.disk`) makes the row that job, and the map says so; a rerun of the same job is another attempt of it | The three stay apart in the row's history: one entry a job, with its work identity and why it came |
 | A row the manifest no longer has keeps its jobs and is listed as withdrawn | Nothing goes silently |
 
-`wait --batch NAME` blocks until every row is **settled**: it has a result, or it will not start as things are
-(blocked, unschedulable, invalid). It exits 0 then, 3 when `--timeout` came first, 4 when the queue could not be
-read; `--json` gives `itl-job-batch-wait/v1` with every row. The queue-wide `wait` works as before beside it.
+`wait --batch NAME` blocks until every row is **settled**: it has a result this working copy can read, or it will
+not start as things are (blocked, unschedulable, invalid), and each of those is then printed with its reason. It
+exits 0 then, 3 when `--timeout` came first, 4 when the queue could not be read, and **5, `held`, as soon as every
+row that is left is held**: one that needs a newer job format than the runner at work reads, one that waits for
+such a job, or any row at all while admission is drained. A held row starts only when someone acts outside the
+queue (the run's line lands and the runner hands over, a drain is lifted, the job is asked for again without the
+word), so the wait says what each waits for and returns: on 2026-12-02 two such waits, with `--timeout 7000`, kept
+a finished run's cycle open until the watcher ended them by hand. A row whose job has finished in another
+workspace and is not collected there yet is **not** settled (its outputs are in no commit, so the command after
+the wait would find none: VF-097 item 19, where `settled: 1 finished` was followed by a lock that read an old
+failure); at the timeout the wait names it and the workspace that holds it. A map that an earlier `resubmit` did
+not follow is read through the job's `supersededBy`. `--json` gives `itl-job-batch-wait/v1` with every row. The
+queue-wide `wait` works as before beside it.
 `batch NAME --json` is `itl-job-batch-view/v1`: totals in rows with what they are out of, and each row's current
 job with its state, reason, result and attempts, and the jobs it had before with theirs. A row whose job nobody
 can find is `missing`, and counted as that. The audit joins every map with the specifications both ways.
@@ -802,7 +813,8 @@ as data, and nothing else decides what state a job is in.
 | `uncommitted` | Its file is in the working copy and in no commit of the queue | Commit it |
 | `invalid` | Its file is not a job: not JSON, not a JSON object, not as its schema says, or naming a revision that is not a commit of this repository. The reason carries the path and the revision it was read at. One such file is one row: the runner and the view go on with the others | Fix the file |
 | `unschedulable` | This machine cannot run it as written: more memory or CPUs than the runner allows a job, an adapter this checkout lacks, a step with no network where none can be enforced | Resubmit it, or run it elsewhere. Waiting does not help |
-| `blocked` | A prerequisite ended without passing, is a job nobody submitted, or cannot itself start here. No attempt is consumed | Resubmit the prerequisite: the job that supersedes it releases this one |
+| `blocked` | A prerequisite ended without passing, is a job nobody submitted, or cannot itself start here. No attempt is consumed. A readiness whose receipt was withheld blocks the job that needs it, wherever the resolution's result was recorded: on this line or on another head | Resubmit the prerequisite: the job that supersedes it releases this one |
+| `held` | It needs a newer job format than the code that runs this repository's jobs reads (`heldFor`: the level it needs, the words that make it so, the level the runner reads), or it waits for a job that is held. Nothing in the queue changes that, so it is nobody's to wait for | The runner's checkout landing the line that has the format, after which the runner hands over by itself; or `resubmit ID --drop FIELD`, which asks for the same work without the word |
 | `waiting` | A prerequisite has not finished | The prerequisite passing |
 | `deferred` | It could run, and a runner at work is holding it back: no room, a job ahead of it waiting for room, a priority under the runner's minimum, a drain (`admission is stopped: draining since ...`), or, where the runner enforces it, the free-disk floor (`disk: ... under the 64.0 GiB floor`). Only a runner at work says this (`.state/scheduling.json`) | Room, `admit` after a drain, or a runner started without that limit |
 | `queued` | Nothing stands in its way | A runner |
@@ -829,7 +841,7 @@ queue, this machine's state, the collected results, the other heads and the priv
 `available`. **A queue that could not be read is not an empty queue**: `idle` is then `null`, `view` exits 4,
 `status` begins with what was NOT READ, and the keepers take it as unknown and start or stop nothing on it.
 `idle` is `true` only when nothing is queued, deferred, waiting, running or waiting to be collected; a job that
-is blocked, unschedulable or invalid is nobody's to wait for. Every count in `totals` has its unit and what it is
+is blocked, held, unschedulable or invalid is nobody's to wait for. Every count in `totals` has its unit and what it is
 out of, and `view --state STATE`, `--case` and `--batch` list the rows behind one (the totals stay the whole queue's).
 
 **The runner may be in another workspace.** A repository has one runner at a time, whichever workspace it was
@@ -842,6 +854,51 @@ here, whether or not that runner is still at work, until that workspace's collec
 then it is `recorded-elsewhere` until the commit is merged. So a job submitted from a workspace is never
 `queued` again between its start and its merge. The attempt and the logs stay in that workspace's state. `wait` in a workspace with no runner still answers `no-runner` at
 once, and names the one elsewhere: it has nothing here to wait for.
+
+### The job format has levels, and the runner records its code
+
+The runner at work is the watcher's, in the default workspace, and it runs the line that workspace is on: the one
+before a run's own. Until 2026-12-03 nothing said which code that was. A job of a run's line that named a word the
+runner's line did not know (`resources.disk`, VF-097 item 17) was no job of its format: `view` on the run's line
+said `queued` with no reason, and the runner went on running the old code after the run had landed (item 20).
+
+- **A job needs a level of the format, and from level 3 on it states it.**
+  [`schema/job-format.json`](schema/job-format.json) gives the level this checkout's code reads and the level each
+  later word came with (level 2: `resources.disk`; level 3: the word `format` itself). The level a job needs is
+  the highest of its words'. `submit`, `submit --manifest` and `resubmit` write `format: N` into a job that needs
+  level 3 or more; a job that needs less is known by its words alone and carries no `format`, so that a runner of
+  the line that added `resources.disk` still reads it. A manifest or a job file may state a higher level than its
+  words explain (what it needs of the runner's own behaviour), and that stays. A new word in either job schema
+  without a level here fails a test. A checkout that states no levels (a line of before 2026-12-03) is read from
+  its schema: level 2 when it knows `resources.disk`, else 1.
+- **The runner records its code.** `run` writes `STATE/runner.json` (`itl-job-runner/v1`: its pid, when it
+  started, and `code`: the digest of the pipeline's files, the commit of its checkout, and the format level it
+  reads), prints the same as its first line, and writes `runner.code` into every result. `python3 jobs/pipeline.py
+  format` prints it for a checkout (`--json` for the keepers).
+- **`view` and `status` name a mismatch.** A job that needs a higher level than the code that runs the
+  repository's jobs reads is `held`, with both levels, the words and whose code it is: the runner at work here,
+  the runner at work in another workspace (one that records no code is read from its checkout's schema, and never
+  above level 2), or, with no runner at work, the checkout one would be started from. When the runner's checkout
+  has the line by now and the runner hands over, the job is `deferred` instead, with that reason: it waits for
+  nobody. A runner that published a decision about the job (no room, a priority) has read it, and its word stands
+  whatever is on record of its level. The view's `runner` block has `code`, `reads` (the level, whose,
+  `landedLevel` and `handsOver`), `thisCheckout`, and `stale` once the files on disk are no longer the ones the
+  runner started with. `status` prints a `job format:` line when the levels differ or the runner is stale. A
+  runner elsewhere that refused a job (`invalid`, `unschedulable`) is quoted in the row's reason, with its
+  workspace: its own scheduling decisions are read from its state.
+- **The runner hands over to the landed code between admissions**, as the uploader does. At each look at the
+  queue it compares the digest of its checkout's files with the one it started with. It hands over when they
+  differ, have been the same for a whole poll interval (a landing writes many files), no job is running and no
+  worker is still releasing one, the code is the checkout's last commit's (an edit under way in the working copy
+  is no landing), and it starts (`pipeline.py format --json` of it answers). It then writes a line to
+  `STATE/runner-handovers.jsonl` and replaces itself with the new code: the same pid, the same arguments, and the
+  lock goes on naming it. A handover that cannot be made never ends the runner: it goes on as it is, says why
+  once, and logs the refusal in the same file (`refused`). When a job in the queue needs a level the landed code
+  reads, the runner admits nothing new until it has handed over (`deferred`, with the reason), so the running
+  jobs finish and the next admission is the new code's; with no such job it goes on admitting and hands over when
+  it is next idle. What the old image counted (the jobs it finished, for its closing line) does not pass to the
+  new one. `[runner] handover = "off"` turns it off. A runner started before 2026-12-03 has no handover in it:
+  it is restarted once, by whoever keeps the queue, after the line with this lands.
 
 The lock names one workspace, the last whose runner started. When a runner starts in another one while results
 are still staged in the first, it keeps the way to them (`verification-staged.json` beside the lock, the

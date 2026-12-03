@@ -102,6 +102,7 @@
       "type": "array",
       "items": {"type": "string"}
     },
+    "format": {"description": "The level of the job format this job needs (jobs/schema/job-format.json): written by `submit` and `resubmit` for a job that uses a field of a level above 1, and absent otherwise, so that a job of the first level is read by every runner. A runner whose code reads a lower level does not start the job, and `view` says so (the state `held`).", "type": "integer", "minimum": 1},
     "supersedes": {"description": "The job this one reruns, with other resources or at a newer commit.", "type": "string"}
   }
 }
