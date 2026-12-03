@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093000-verification-intake-spring-boot-52368-la-6b55a343",
+  "title": "spring-boot-52368: landed-tests on the prepared inputs",
+  "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e3f6720513d73da7b61cd415cd1708ce3467b934b5b3ccc76c0e839b11c1f22a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "verification-intake-fast-follow-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "spring-boot-52368",
+  "batch": {
+    "id": "verification-intake-fast-follow-10",
+    "row": "spring-boot-52368-landed-tests",
+    "work": "6b55a343f7adac6928d8f587a891c14639f50138611e2eca7d504b9da71085d9"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T09:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "e3f6720513d73da7b61cd415cd1708ce3467b934b5b3ccc76c0e839b11c1f22a"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json fix verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json parent verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/spring-boot-52368.json transplant verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests/tests-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests/artifacts-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests/tests-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests/artifacts-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/spring-boot-52368/landed-tests/tests-transplant.json"
+  ]
+}

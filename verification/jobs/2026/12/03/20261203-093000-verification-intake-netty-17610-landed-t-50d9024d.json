@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+  "title": "netty-17610: landed-tests on the prepared inputs",
+  "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "verification-intake-fast-follow-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "netty-17610",
+  "batch": {
+    "id": "verification-intake-fast-follow-10",
+    "row": "netty-17610-landed-tests",
+    "work": "50d9024d48f400f5342ce3d28ad2fac8c7a46a20ca58c0e70e2717a12ba58e1c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T09:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json fix verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json parent verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json transplant verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json"
+  ]
+}

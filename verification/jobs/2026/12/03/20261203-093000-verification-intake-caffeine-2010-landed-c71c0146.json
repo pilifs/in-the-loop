@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093000-verification-intake-caffeine-2010-landed-c71c0146",
+  "title": "caffeine-2010: landed-tests on the prepared inputs",
+  "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "verification-intake-fast-follow-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "caffeine-2010",
+  "batch": {
+    "id": "verification-intake-fast-follow-10",
+    "row": "caffeine-2010-landed-tests",
+    "work": "c71c014699b0f60a25e9435d79e72e00a7082958641cd774e315a1ec73a39d97"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T09:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "bc860d0932bbe80c55b1abfdc7ac9b6c7cbac5d1b9e00fe1d9fc0651a70dec2f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json fix verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json parent verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/caffeine-2010.json transplant verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-fix.json",
+    "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/artifacts-parent.json",
+    "verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/tests-transplant.json"
+  ]
+}

@@ -22739,6 +22739,22 @@
       "summary": "Record the watcher's third stop of the fast-follow-10 setup to wait on its builds",
       "body": "D003: the input lock was pinned with no problems and the nine build-and-test jobs with their resolutions were queued; the watcher stopped the run so it waits on them outside a cycle. Six cases came back ready (Codec, Tika, Gson, Log4j 2, Netty, JUnit #6322) and three were withheld at the consumer stage (Micronaut Core, Caffeine #2010, Spring Boot), which the setup agent diagnoses in its next cycle.",
       "log_sha256": "528b1a7878b1546b0ffddf16ede67f83879842878ff94bb9a16e529b4b9629cc"
+    },
+    {
+      "change_id": "qyxnurxvqzunztwowvkmyqomtkxsxomv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the fast-follow ten's inputs and ask for their nine tasks (verification pending)",
+      "body": "The second pin job of the setup request verification/setups/verification-intake-fast-follow-10/request.json (20261203-093000-verification-intake-pin-701ed4c2) passed: 39 inputs pinned with no problem, Commons Codec from the machine's full mirror, 17 revisions with a verified signature, the two Spring Boot revisions with none (pinned by commit id alone, which does not block), and the JDK 26 distribution Caffeine's toolchain names pinned by Adoptium's published checksum (26.0.2.1+1). setup.py lock composed the input lock from it (state pinned), replacing the blocked lock of the first pin job.\n\nsetup.py tasks wrote one readiness operation for each of the nine cases that have a task (JUnit #6307 is pinned only, by judgment J11), and the manifest of batch verification-intake-fast-follow-10, submitted as nine landed-tests jobs: commons-codec-455 71fbd946, tika-3473 1ddd4f27, spring-boot-52368 6b55a343 (level builds), micronaut-core-14581 6845ab4f, junit-framework-6322 e1d5a3e9, netty-17610 50d9024d, caffeine-2010 c71c0146, gson-3157 928514b3, logging-log4j2-4260 410df7f8 (the others at tests-run). Each waits for its resolution job, which the queue's keeper admits. Verified with setup.py check before, and by the lock's composition (problems: none).",
+      "log_sha256": "528b1a7878b1546b0ffddf16ede67f83879842878ff94bb9a16e529b4b9629cc"
+    },
+    {
+      "change_id": "wrvmomxvkzsmzqzposnyvprswmmpsruy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
+      "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "528b1a7878b1546b0ffddf16ede67f83879842878ff94bb9a16e529b4b9629cc"
     }
   ],
   "logs": {
