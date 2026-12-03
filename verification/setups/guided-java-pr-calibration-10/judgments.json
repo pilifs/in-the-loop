@@ -113,5 +113,13 @@
     "case": "jackson-dataformats-binary-905",
     "rely": "may-not",
     "at": "2026-12-03T19:48:17+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Take gRPC Java's receipt 2cbbd79524b6 (tests-run, offline run passed at both pins) as enough setup for the brief's RetriableStream history, and stop setting up gRPC there",
+    "why": "The brief's primary question drives RetriableStream.start() with the upstream recorder, direct executor and fake clock, all in grpc-core and its tests, which this receipt built and ran at the fix and the parent. Its resolution fetched 9 files from https://repo.gradle.org/gradle/ (the com.google.osdetector Gradle plugin), a source J2 named and the user has not yet answered; checksums decided what was bundled. The receipt does not cover a real registry or channel: a claim about production channel shutdown, which the brief says needs one, is outside this setup and a domain agent asks for it with setup.py add.",
+    "case": "grpc-java-13083",
+    "rely": "may",
+    "at": "2026-12-03T20:06:53+00:00"
   }
 ]
