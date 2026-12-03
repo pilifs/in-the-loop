@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-231110-resolve-47858fbcef1b-grpc-java-13083-bui",
+  "title": "Resolve readiness 47858fbcef1b: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-grpc-java-13083-land-bbba41f5.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224500-proof-campaign-repla-grpc-java-13083-land-bbba41f5"
+    ],
+    "paths": [
+      "verification/readiness/47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "grpc-java-13083",
+  "submitted": {
+    "at": "2026-12-03T23:11:10+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "d8627f5e90cdfb3af93e912920376c7c7efdb03a"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97.json --receipt verification/readiness/receipts/47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/47858fbcef1bfef1f718812ae5d9bccee252fe3e24f603f5019423bb1b233e97.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
