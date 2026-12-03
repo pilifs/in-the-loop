@@ -141,10 +141,13 @@ def start_runner(run: Run, status: dict) -> dict | None:
     """Start the runner (jobs/pipeline.py run, no model) when jobs this machine can run wait and no runner
     is at work. It takes the budget the runner's settings give (`budget --apply`), runs until the queue
     is empty and ends; the next look starts it again when more jobs come. A job committed while it runs is
-    announced to it (nudge), once."""
+    announced to it (nudge), once. None is started while admission is stopped (`pipeline.py drain`): a runner
+    started then would admit nothing and end, at every look, and `admit` nudges the one at work itself."""
     root = run.root
     waiting = in_state(status, *CAN_START)   # not the ones that are blocked, invalid, or more than this machine runs
     data = run.read()
+    if status.get("drain"):
+        return None
     if not waiting:
         if data.get("nudged"):
             run.update(nudged=[])

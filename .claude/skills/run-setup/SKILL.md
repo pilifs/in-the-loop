@@ -17,6 +17,17 @@ the setup record by hand: each is written by a command or a job, and a lock that
 give is refused by whatever reads it. You don't run a job's own step yourself (`setup.py pin --run`, `released
 --run`): it refuses outside a job. You don't call a released-input setup a build of the revision.
 
+**What the product decides, and you don't set by hand** (VF-097, 2026-12-03). Each of these was a workaround some
+setup made, and each is now a default that is recorded where a domain agent reads it:
+- how many rounds a resolution takes: it goes on while a round asks the door for something new. Give an operation
+  `rounds` only to stop it sooner;
+- a Gradle home: the template's step keeps one between rounds, and the resolver clears what it remembers of failed
+  lookups. Don't empty it, and don't give each run a new one;
+- Byte Buddy's agent in a test JVM, a parent side with no test to run, the flags a project's offline build needs,
+  and the JDK a build's toolchain names: the task template decides them (step 1a);
+- a JDK offered to a build as another version: only with a judgment call on record (`--rely may-not`) that the
+  case names. Without one, the JDK is asked for by its release and fetched by its publisher's checksum.
+
 1. **Write the request.** One file, committed beside the batch (`verification/setups/BATCH/request.json` unless
    its `folder` says otherwise), in the form the top of `jobs/setup.py` describes:
    - **the case:** its `source` (a repository, and the bare mirror of it this machine keeps under
@@ -42,6 +53,35 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
    REQUEST` says what is wrong with it, or what it will write. A task's `outputs` are paths inside its own output
    folder (`$ITL_READINESS_OUT`), and a task writes nowhere else that lasts: what a step leaves in the work tree
    of a fetch run is thrown away.
+
+   **1a. A merged pull request's two pins use the task template; don't write its task.** Give the case its
+   `source`, its `revisions` (`fix` and `parent`) and `"template": "landed-tests"`, with no `tasks`, `jdk` or
+   `tools`, and run `python3 jobs/setup.py expand REQUEST` once the mirror holds the pins (before that it says
+   which cases wait for the pin job; run it again after). It writes into the request what
+   [`jobs/template.py`](../../../jobs/template.py) works out, and the case's spec beside it
+   (`FOLDER/cases/CASE.json`):
+   - the build tool, the Gradle distribution each pin's wrapper names, and the JDKs the build's toolchain names,
+     read from the mirror at the pins;
+   - the repository's **build profile**, [`jobs/profiles/OWNER/REPO.json`](../../../jobs/profiles/README.md): the
+     settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
+     introduced it. Start from it. When a withheld log teaches you a setting the project needs, add it to the
+     profile with those three things, in the commit that uses it; a setting only this case needs goes in the
+     case's `template` as `set` with `why`;
+   - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
+     (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
+     publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case
+     (`"template": {"task": "landed-tests", "jdkExact": {"17": "17.0.10+7"}}`). `python3 jobs/setup.py hold-jdks
+     REQUEST` then holds a fetched one as a folder, which the next `expand` finds;
+   - the task itself, `landed-tests`, whose step is [`jobs/case_task.py`](../../../jobs/case_task.py). It checks
+     each pin out the one way that works in the sandbox (fetched by its id from the bare mirror into a repository
+     of the step's own, at depth 1: `git clone --shared` fails there), builds, and runs the landed test classes:
+     the changed test files that exist at the fix. The parent side is build-only by itself where the parent has
+     none of them or its copies run no test. A landing that changed no test class is a task at the level `builds`,
+     unless the case names the class to run (`"tests": ["MODULE:CLASS"]`). Byte Buddy's agent is loaded at the
+     start of a test JVM whose class path holds it. Each of these is in `tests-STEP.json` under `decisions`, and the setup record repeats them.
+
+   `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
+   Gradle build, more than one build) keeps a task you write, as before.
 
 2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job's manifest. Submit it (`python3
    jobs/pipeline.py submit --manifest FILE`) and commit the request, the manifest, the jobs and the batch's map
@@ -73,7 +113,13 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
    - A readiness that is **withheld** names its stage and outcome (`absent`, `digest-mismatch`, `undiagnosed`,
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
 
-4. **Where a pin's build cannot be configured,** you may decide to set the case up from released inputs. Give
+4. **Where a pin's build cannot be configured,** the ladder comes first for a template case whose task was
+   withheld because a SNAPSHOT its build needs has gone (`fetch`, `absent`): write the record (step 5), then
+   `python3 jobs/setup.py fallback REQUEST`. Its first call adds the task `exact-sources`, which builds the
+   changed module from its exact pinned sources, resources and version template with javac alone; run step 3
+   again. Only where that task is withheld too does a second call add the released inputs, under the user's
+   standing decision of 2026-11-26, and you pin again. Each step records its own judgment call with the condition
+   the claims then carry. For any other case, you may decide to set it up from released inputs yourself. Give
    the case a `released` with the candidate releases (each with its sources artifact and its JAR: the JAR is the
    input, and a release with none on this machine is no released input), run step 2 again (it adds one job, which
    matches the case's changed files against each candidate by git blob id), and compose the lock again. A release

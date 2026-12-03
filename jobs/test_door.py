@@ -15,6 +15,7 @@ import hashlib
 import http.server
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -47,15 +48,29 @@ cache = Path.home() / ".made-up/cache"
 ask = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
+# FIXTURE_REMEMBERS: the tool keeps a home from start to start in its scratch folder, laid out as Gradle's is, and
+# like Gradle it records there what it asked for and did not get, and does not ask for that again.
+home = Path(os.environ["ITL_READINESS_SCRATCH"]) / "tool-home" if os.environ.get("FIXTURE_REMEMBERS") else None
+if home:
+    (home / "caches/modules-2/files-2.1").mkdir(parents=True, exist_ok=True)
+    (home / "caches/modules-2/files-2.1/kept-from-the-first-start").touch()
+
+
 def get(path, said):
     if not at:
         if not (view / "m2" / path).is_file():
             sys.exit(print(said) or 1)
         return (view / "m2" / path).read_bytes()
+    missed = home / "caches/modules-2/metadata-2.107/missing" / hashlib.sha1(path.encode()).hexdigest() if home else None
+    if missed is not None and missed.exists():
+        sys.exit(print(said) or 1)       # as Gradle does: reported missing, and the repository is not asked
     try:
         data = ask.open(at + path, timeout=30).read()
         vouched = ask.open(at + path + ".sha1", timeout=30).read().split()[0].decode()
     except urllib.error.HTTPError as e:
+        if missed is not None:
+            missed.parent.mkdir(parents=True, exist_ok=True)
+            missed.touch()
         sys.exit(print(f"{said} (the door answered {e.code})") or 1)
     if hashlib.sha1(data).hexdigest() != vouched:
         sys.exit(print(f"{path} is not what its checksum says") or 4)
@@ -139,6 +154,11 @@ else:
     while name:
         pom = get(f"g/{name}/1.0/{name}-1.0.pom", f"[ERROR] Could not find artifact g:{name}:pom:1.0 in central").decode()
         closure.append(name)
+        # FIXTURE_CUT_SHORT: a fetch run that ends early, as one whose tool's request timed out does, unless the view
+        # it starts on already holds the named module (a later fetch run's does).
+        cut = os.environ.get("FIXTURE_CUT_SHORT")
+        if fetching and cut and not (view / "m2" / cut).is_file():
+            sys.exit(print("Read timed out") or 1)
         name = pom.split("<next>")[1].split("</next>")[0] if "<next>" in pom else None
     (out / "closure.txt").write_text("\n".join(closure) + "\n")
 print("built")
@@ -297,7 +317,7 @@ class BehindADoor(fixture.NestedBuild):
         self.assertIn("phase=fetch door=http://127.0.0.1:18480/ repository-unreachable=yes", (self.dir / "work-1/consumer-fetch.log").read_text())
         # The offline run: the same tool, the same address, a door with no one to ask. It asked for the same four
         # files and was answered from what was staged; nothing was fetched for it, and it is what made this ready.
-        self.assertEqual(receipt["rounds"][0], {"n": 1, "fetched": [], "missing": [], "result": "passed", "offlineSeconds": receipt["rounds"][0]["offlineSeconds"],
+        self.assertEqual(receipt["rounds"][0], {"n": 1, "fetched": [], "missing": [], "result": "passed", "offlineSeconds": receipt["rounds"][0]["offlineSeconds"], "askedNew": 0,
                                                 "door": {"paths": 4, "held": 0, "staged": 4, "notFound": 0}})
         self.assertEqual((receipt["offline"]["network"]["door"]["state"], receipt["offline"]["network"]["door"]["enforced"],
                           receipt["offline"]["network"]["enforced"]), ("closed", True, True))
@@ -327,6 +347,125 @@ class BehindADoor(fixture.NestedBuild):
         by_rounds = self.resolve(self.operation(task=self.task("chain"), **chain), n=2)
         self.assertEqual((by_rounds["state"], by_rounds["starts"]), ("ready", {"fetchRun": 0, "offline": 21}), by_rounds.get("why"))
         self.assertEqual([r["missing"] for r in by_rounds["rounds"]], [*([f"g:chain-{n}:1.0"] for n in range(1, 21)), []])
+
+    def chain(self, length=20):
+        for n in range(1, length + 1):
+            more = f"<next>chain-{n + 1}</next>" if n < length else ""
+            self.publish(f"g/chain-{n}/1.0/chain-{n}-1.0.pom", f"<project><packaging>pom</packaging>{more}</project>\n".encode())
+        return dict(pinned=[], outputs=[{"path": "closure.txt"}])
+
+    def without_rounds(self, **over):
+        operation = self.operation(**over)
+        del operation["rounds"]      # the fixture names four: here the operation names none, as a setup's no longer do
+        return operation
+
+    def test_a_resolution_goes_on_while_its_rounds_ask_for_something_new_and_its_receipt_says_why_it_stopped(self):
+        """VF-097 item 3: an operation that named no `rounds` got five, and Spring Framework #37593 and #37718 were
+        withheld at `round-limit` while each round still asked for paths the next one had."""
+        receipt = self.resolve(self.without_rounds(task=self.task("chain"), **self.chain(9)))
+        self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 0, "offline": 10}), receipt.get("why"))
+        self.assertEqual(receipt["resolution"], {
+            "rounds": 10, "fetchRuns": 0, "ceiling": 50, "ceilingFrom": "the resolver's backstop", "askedNew": [1] * 9 + [0],
+            "stopped": "ran-through", "why": "round 10 ran through with no network and asked for nothing new"})
+        # An operation may still name fewer, and is then told that this was what stopped it, while it still progressed.
+        short = self.resolve(self.operation(task=self.task("chain"), pinned=[], outputs=[{"path": "closure.txt"}], describes={"another": "request"}, rounds=3), n=2)
+        self.assertEqual((short["state"], short["stage"], short["outcome"], len(short["rounds"])), ("failed", "rounds", "round-limit", 4), short.get("why"))
+        self.assertIn("3 round(s) were not enough (the operation's `rounds`), and the last one still named something new", short["why"])
+        self.assertEqual((short["resolution"]["stopped"], short["resolution"]["ceiling"], short["resolution"]["askedNew"]), ("ceiling", 3, [1, 1, 1, 1]))
+        # One that asks again for what it was given stops there, whatever the ceiling: nothing new was asked for.
+        (self.cwd / "again.sh").write_text('echo "> Could not find g:chain-1:1.0."; exit 1\n')
+        stuck = self.resolve(self.without_rounds(task={"steps": [{"name": "build", "run": "bash again.sh"}]}, pinned=[], describes={"a": "third"}), n=3)
+        self.assertEqual((stuck["outcome"], len(stuck["rounds"]), stuck["resolution"]["stopped"], stuck["resolution"]["askedNew"]),
+                         ("no-progress", 2, "nothing-new", [1, 0]), stuck.get("why"))
+
+    def test_after_a_second_round_that_still_brought_something_the_door_is_opened_again_and_the_tool_finds_every_layer(self):
+        """VF-097 item 3, its second half: a closed door shows one layer of a graph a start. Spring Framework #37593's
+        fetch run ended on a request that timed out, and seven rounds then each brought 2 to 8 paths."""
+        chain = self.chain()
+        receipt = self.resolve(self.without_rounds(door={}, task=self.task("chain", FIXTURE_CUT_SHORT="g/chain-2/1.0/chain-2-1.0.pom"), **chain))
+        # The fetch run brought one module and failed; round 1 lacked the second, which was fetched for round 2; and
+        # since a failed fetch run had come before, the door was opened again there: the tool asked its way through
+        # the other eighteen in that one start, and round 2 ran through. Rounds alone take twenty-one starts.
+        self.assertEqual((receipt["state"], receipt["starts"], receipt["fetchRun"]["exitedZero"]), ("ready", {"fetchRun": 2, "offline": 2}, False), receipt.get("why"))
+        first, second = receipt["rounds"]
+        self.assertEqual((first["result"], first["door"]["notFound"], first["askedNew"], [f["path"] for f in second["fetched"]]),
+                         ("failed", 1, 1, ["m2/g/chain-2/1.0/chain-2-1.0.pom"]))
+        again = second["fetchRun"]
+        self.assertEqual((again["exitedZero"], again["door"]["served"], len(again["fetched"]), {f["phase"] for f in again["fetched"]}),
+                         (True, {"held": 0, "staged": 2, "upstream": 18, "unverified": 0}, 18, {"the fetch run before round 2"}))
+        self.assertEqual((second["result"], second["door"], second["askedNew"]), ("passed", {"paths": 20, "held": 0, "staged": 20, "notFound": 0}, 0))
+        self.assertEqual(receipt["resolution"], {
+            "rounds": 2, "fetchRuns": 2, "ceiling": 50, "ceilingFrom": "the resolver's backstop", "askedNew": [1, 0],
+            "stopped": "ran-through", "why": "round 2 ran through with no network and asked for nothing new"})
+        self.assertEqual((receipt["fetch"]["files"], len(receipt["bundle"]["files"])), (20, 40))      # each file once, and its checksum beside it
+        # What a fetch run between two rounds wrote is thrown away as the first one's is.
+        self.assertFalse((self.dir / "work-1/scratch-fetch-2").exists() or (self.dir / "work-1/out-fetch-2").exists())
+
+    def test_a_home_the_tool_keeps_between_rounds_is_made_to_forget_what_it_did_not_find_and_is_kept(self):
+        """VF-097 item 4: JUnit #5852's Gradle home held the record of a miss from the first round, Gradle reported
+        the jars missing in every later round without asking the door that had staged them, and the resolution ended
+        `no-progress`. The setups emptied the home at every run instead."""
+        receipt = self.resolve(self.without_rounds(door={}, task=self.task(FIXTURE_REMEMBERS=1, FIXTURE_OPTIONAL="g/none/1.0/none-1.0.module", FIXTURE_LAZY=1)))
+        self.assertEqual((receipt["state"], [r["result"] for r in receipt["rounds"]]), ("ready", ["failed"] * 4 + ["passed"]), receipt.get("why"))
+        records = {"tool": "gradle", "home": "tool-home", "cleared": ["caches/modules-2/metadata-2.107"], "bytes": 0}
+        self.assertEqual([r.get("forgot") for r in receipt["rounds"]], [None, *([records] for _ in range(4))])
+        # The home itself is the one the first round made: what it fetched is still there, and only its lookups went.
+        home = self.dir / "work-1/scratch/tool-home/caches/modules-2"
+        self.assertTrue((home / "files-2.1/kept-from-the-first-start").is_file())
+        self.assertEqual(sorted(p.name for p in home.iterdir()), ["files-2.1"])
+
+    def test_only_a_gradle_homes_records_of_lookups_are_cleared_wherever_in_the_scratch_folder_the_home_is(self):
+        scratch = self.dir / "scratch"
+        for home in ("gradle-home-fix", "builds/a/gradle-home", "too/deep/for/a/home"):
+            for kept in ("caches/modules-2/files-2.1/g/a/1.0/sha/a-1.0.jar", "caches/modules-2/metadata-2.107/module-metadata.bin",
+                         "caches/modules-2/metadata-2.107/descriptors/x.bin", "caches/modules-2/modules-2.lock", "caches/9.1/kotlin-dsl/script.jar", "wrapper/dists/gradle.zip"):
+                (scratch / home / kept).parent.mkdir(parents=True, exist_ok=True)
+                (scratch / home / kept).write_bytes(b"1234")
+        (scratch / "not-a-home/caches").mkdir(parents=True)
+        self.assertEqual(readiness.forget_misses(scratch), [
+            {"tool": "gradle", "home": "builds/a/gradle-home", "cleared": ["caches/modules-2/metadata-2.107"], "bytes": 8},
+            {"tool": "gradle", "home": "gradle-home-fix", "cleared": ["caches/modules-2/metadata-2.107"], "bytes": 8}])
+        left = sorted(p.relative_to(scratch / "gradle-home-fix").as_posix() for p in (scratch / "gradle-home-fix").rglob("*") if p.is_file())
+        self.assertEqual(left, ["caches/9.1/kotlin-dsl/script.jar", "caches/modules-2/files-2.1/g/a/1.0/sha/a-1.0.jar", "caches/modules-2/modules-2.lock", "wrapper/dists/gradle.zip"])
+        self.assertTrue((scratch / "too/deep/for/a/home/caches/modules-2/metadata-2.107").is_dir())      # five folders down: not looked for
+        self.assertEqual((readiness.forget_misses(scratch), readiness.forget_misses(self.dir / "no-such-folder")), ([], []))
+
+    def test_a_snapshot_its_repository_has_dropped_is_served_from_what_this_runner_kept_of_it(self):
+        """VF-097 item 12: a snapshot repository expires what it serves. The parent POM of three Jackson 3.1 pins was
+        gone from Sonatype's snapshots when their setup asked, and no mirror here had kept it."""
+        snapshot = "g/parent/1.0-SNAPSHOT/parent-1.0-20261101.120000-3.pom"
+        self.publish(snapshot, b"<project><packaging>pom</packaging></project>\n")
+
+        def resolve(n, **describes):
+            with self.as_outside():      # a mirror on this machine is a keep already: only what came from outside is kept
+                return self.resolve(self.operation(door={}, task=self.task(FIXTURE_ALSO=snapshot), fetch={"unlisted": "warn"},
+                                                   describes={"n": n, **describes}), n=n)
+        first = resolve(1)
+        self.assertEqual(first["state"], "ready", first.get("why"))
+        row = next(f for f in first["fetchRun"]["fetched"] if f["path"] == "m2/" + snapshot)
+        self.assertEqual((row.get("kept"), row.get("reused"), row["verifiedBy"]), (None, None, "the repository's sha1"))
+        kept = self.store.kept(self.url + snapshot)
+        self.assertEqual(kept[1]["bytes"], 46)
+        self.assertIsNone(self.store.pooled(self.url + snapshot))      # not the pool: while its repository has it, it is asked
+        # The repository drops it. Another operation that needs it gets the kept bytes, and its receipt says which they are.
+        (self.repository / snapshot).unlink()
+        Path(str(self.repository / snapshot) + ".sha1").unlink()
+        second = resolve(2)
+        self.assertEqual(second["state"], "ready", second.get("why"))
+        row = next(f for f in second["fetchRun"]["fetched"] if f["path"] == "m2/" + snapshot)
+        self.assertEqual((row["kept"]["why"], row["kept"]["at"], row["reused"], row["verifiedBy"]),
+                         ("its repository no longer has it", kept[1]["at"], True, "the repository's sha1, when this runner fetched it"))
+        self.assertEqual((self.store.bundle(second["key"]) / "m2" / snapshot).read_bytes(), b"<project><packaging>pom</packaging></project>\n")
+        # A runner that never fetched it has nothing to stand in: the task lacks it, as before.
+        self.store = readiness.Store(self.dir / "another-store")
+        third = resolve(3)
+        self.assertEqual((third["state"], third["stage"]), ("failed", "consumer"), third.get("why"))
+        # And the bundles published before anything was kept can be read for their snapshots, without a request.
+        self.store = readiness.Store(self.dir / "store")
+        shutil.rmtree(self.store.root / "snapshots")
+        added = self.store.keep_from_bundles()
+        self.assertEqual(([a["url"] for a in added], self.store.kept(self.url + snapshot)[1]["sha256"]), ([self.url + snapshot], kept[1]["sha256"]))
+        self.assertEqual(self.store.keep_from_bundles(), [])
 
     def test_a_source_the_machine_may_not_ask_is_refused_at_the_door_named_and_nothing_is_published(self):
         with self.as_outside():      # the pinned tool's folder is allowed, and the repository's modules are not
@@ -423,7 +562,10 @@ class BehindADoor(fixture.NestedBuild):
         do not have, and what the rounds asked was in no count."""
         optional = "g/optional/1.0/optional-1.0.module"
         receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=optional, FIXTURE_LAZY=1), rounds=6))
-        self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 1, "offline": 5}), receipt.get("why"))
+        # (One fetch run more than the first: after the second round in a row that still brought something the door
+        # is opened again, and since this task asks an open door for nothing it needs, it is not opened a third time.)
+        self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 2, "offline": 5}), receipt.get("why"))
+        self.assertEqual(([bool(r.get("fetchRun")) for r in receipt["rounds"]], receipt["rounds"][2]["fetchRun"]["fetched"]), ([False, False, True, False, False], []))
         # The door was asked for it in the fetch run and in each of five rounds; the repository, once.
         self.assertEqual(fixture.Quiet.seen.count("/" + optional), 1)
         self.assertEqual((receipt["fetchRun"]["upstream"]["asked"], receipt["fetchRun"]["upstream"]["absent"]), (1, 1))

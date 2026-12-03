@@ -240,6 +240,19 @@ class ProjectComparison(unittest.TestCase):
             fresh = pack(2026, contents)
             self.assertNotEqual(fresh["sha256"], baseline["sha256"])
             self.assertIn("Identical member names and contents", explain(baseline, fresh))
+            # Such a rebuild is the setup's archive at the level of its entries, and is bound there with no fresh build
+            # receipt: until 2026-12-03 it was refused without one, and Kafka #24440's run copied the first build's
+            # files about instead (VF-097 item 14). An inventory that records the entries digest alone binds the same.
+            for setup in (baseline, {k: v for k, v in baseline.items() if k != "members"} | {"entries": project_worker.archives.entries_of(baseline["members"])}):
+                record = project_worker.rebuilt_jar(jar, setup, fresh["sha256"], None)
+                self.assertEqual((record["level"], record["memberChanges"], record["entries"]["count"]), ("entries", {}, 2))
+            # One that records neither is bound by its bytes or not at all, and a changed class is still refused.
+            with self.assertRaisesRegex(project_worker.Problem, "member differences are unknown"):
+                project_worker.rebuilt_jar(jar, {k: v for k, v in baseline.items() if k != "members"}, fresh["sha256"], None)
+            changed = pack(2026, {**contents, "Main.class": b"another class"})
+            with self.assertRaisesRegex(project_worker.Problem, "differs from setup; changed Main.class"):
+                project_worker.rebuilt_jar(jar, baseline, changed["sha256"], None)
+            pack(2026, contents)
             for member in contents:
                 fresh = pack(2026, {**contents, member: b"changed"})
                 self.assertEqual(explain(baseline, fresh), "changed " + member)

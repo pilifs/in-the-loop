@@ -909,6 +909,108 @@ class PruneWorkdirsTest(unittest.TestCase):
         self.assertIn("nothing ties the folder to the attempt the receipt names", kept["old-unsealed"])
         self.assertIn("transferring", kept["old-unverified"])
 
+    # VF-097 item 2: a failed job that never wrote its declared outputs has an outputs original the archive records
+    # as missing_input, which no transfer ever changes. Its attempt stayed for ever: seven of about 2.1 GB each were
+    # deleted by hand on 2026-12-01.
+
+    def never_captured(self, job_id, outputs="missing_input", **other):
+        """A failed attempt as `attempt` leaves one, with an outputs original beside the work directory's (in the
+        state given), and any other original by name."""
+        attempt = self.attempt(job_id)
+        occurrences = {"workdir": f"occ-{attempt.id}", "outputs": f"out-{attempt.id}", **{name: f"{name}-{attempt.id}" for name in other}}
+        attempt.captured("sealed", occurrences, number=attempt.number)
+        for name, custody in {"outputs": outputs, **other}.items():
+            self.states[occurrences[name]] = {"state": custody, "kind": f"job-{name}", "job": job_id, "attempt": attempt.number,
+                                              "status": "missing" if custody == "missing_input" else "complete"}
+        return attempt
+
+    def settled(self, committed=(), superseded=()):
+        """What the repository says of each job: whether its result is committed, and which job supersedes it."""
+        return mock.Mock(committed=lambda job_id: "abc123abc123" if job_id in committed else None,
+                         superseder=lambda job_id: f"{job_id}-again" if job_id in superseded else None)
+
+    def test_a_failure_whose_outputs_were_never_captured_goes_once_its_result_is_committed_and_a_later_job_supersedes_it(self):
+        redone = self.never_captured("j-redone")
+        alone = self.never_captured("j-not-superseded")
+        fresh = self.never_captured("j-not-committed")
+        neither = self.never_captured("j-neither")
+        no_workdir = self.never_captured("j-workdir-missing")
+        self.states[f"occ-{no_workdir.id}"]["state"] = "missing_input"            # the work directory's own original: as before
+        unsealed_logs = self.never_captured("j-logs-here", logs="locally_sealed")   # another original not yet in the store: as before
+        settled = self.settled(committed={"j-redone", "j-not-superseded", "j-workdir-missing", "j-logs-here"},
+                               superseded={"j-redone", "j-not-committed", "j-workdir-missing", "j-logs-here"})
+        rules = {}
+        would = pipeline.prune_workdirs(self.state, self.archive, dry_run=True, settled=settled, rules=rules)
+        self.assertEqual(would, [(redone.id, 1000)], "the dry run lists it with its bytes")
+        self.assertEqual(rules, {redone.id: "outputs-never-captured: result committed at abc123abc123, superseded by j-redone-again"})
+        self.assertTrue(redone.work_dir.exists(), "and removes nothing")
+        gone, kept = self.pruned(settled=settled)
+        self.assertEqual(gone, [redone.id])
+        self.assertFalse(redone.work_dir.exists())
+        self.assertIn("its outputs were never there to capture (outputs-never-captured: result committed at abc123abc123, superseded by "
+                      "j-redone-again); its other originals are verified in the store",
+                      pipeline.attempts.find(self.state, redone.id).record["released"][0]["why"])
+        never = "its outputs original is missing_input (the outputs were never there to capture), and "
+        self.assertEqual(kept, {alone.id: never + "no later job supersedes it: kept",
+                                fresh.id: never + "its job's result is in no commit yet: kept",
+                                neither.id: never + "its job's result is in no commit yet and no later job supersedes it: kept",
+                                no_workdir.id: "its workdir original is missing_input, not yet verified in the store",
+                                unsealed_logs.id: "its logs original is sealed here, not yet verified in the store"})
+        self.assertTrue(all(a.work_dir.exists() for a in (alone, fresh, neither, no_workdir, unsealed_logs)))
+        # Asked without the repository's word (a caller of before), such an original pins the attempt as it always did.
+        self.assertEqual(pipeline.attempt_refusal(alone, self.receipts["j-not-superseded"], None, self.states),
+                         "its outputs original is missing_input, not yet verified in the store")
+
+    def test_prunes_dry_run_names_each_such_attempt_its_bytes_and_the_rule_as_text_and_as_data(self):
+        import argparse
+        import contextlib
+        import io
+        redone, ordinary = self.never_captured("j-redone"), self.attempt("j-ordinary")
+        settled = self.settled(committed={"j-redone"}, superseded={"j-redone"})
+
+        def prune(**flags):
+            out = io.StringIO()
+            with mock.patch.object(pipeline, "load_config", lambda args=None: {"runner": {"state_dir": self.state}}), \
+                    mock.patch.object(pipeline, "open_archive", lambda: self.archive), \
+                    mock.patch.object(pipeline, "Settled", lambda: settled), contextlib.redirect_stdout(out):
+                self.assertEqual(pipeline.cmd_prune(argparse.Namespace(**{"dry_run": True, "unarchived": False, "json": False, "why": False, **flags})), 0)
+            return out.getvalue()
+        rule = "outputs-never-captured: result committed at abc123abc123, superseded by j-redone-again"
+        said = json.loads(prune(json=True))
+        self.assertEqual((said["dryRun"], said["bytes"]), (True, 2000))
+        self.assertEqual(said["removed"], [{"id": ordinary.id, "bytes": 1000, "why": None}, {"id": redone.id, "bytes": 1000, "why": rule}])
+        text = prune()
+        self.assertIn(f"would remove {redone.id}: 0.0 GiB  ({rule})", text)
+        self.assertIn(f"would remove {ordinary.id}: 0.0 GiB\n", text)
+        self.assertIn("2 kept work directories, 0.0 GiB (dry run); 1 of them by the rule for outputs that were never there to capture", text)
+        self.assertTrue(redone.work_dir.exists() and ordinary.work_dir.exists())
+
+    def test_committed_is_what_the_latest_commit_holds_and_superseded_is_a_committed_job_that_names_it(self):
+        """The two questions, asked of a real repository: a result that a collect wrote into the working copy and
+        no commit holds is not committed, and a job nobody resubmitted is not superseded."""
+        repo = Repo()
+        self.addCleanup(repo.close)
+        failed = repo.submit("Failed and was redone", "--run", "false")
+        other = repo.submit("Failed and was left", "--run", "false")
+        for job_id in (failed, other):
+            (repo.collected(job_id)).mkdir(parents=True)
+        (repo.collected(failed) / "result.json").write_text("{}\n")
+        repo.pipeline("resubmit", failed)
+        again = next(i for i in layout.jobs(repo.dir) if i not in (failed, other))
+        head = repo.commit("two jobs, one result, and the job that redoes the first")
+        (repo.collected(other) / "result.json").write_text("{}\n")          # collected, and in no commit
+        with mock.patch.object(pipeline, "ROOT", repo.dir):
+            settled = pipeline.Settled()
+            self.assertEqual((settled.committed(failed), settled.committed(other)), (head[:12], None))
+            self.assertEqual((settled.superseder(failed), settled.superseder(other), settled.superseder(again)), (again, None, None))
+            redone, left = self.never_captured(failed), self.never_captured(other)
+            rules = {}
+            self.assertEqual(pipeline.prune_workdirs(self.state, self.archive, dry_run=True, rules=rules), [(redone.id, 1000)])
+            self.assertEqual(rules, {redone.id: f"outputs-never-captured: result committed at {head[:12]}, superseded by {again}"})
+            kept = []
+            pipeline.prune_workdirs(self.state, self.archive, dry_run=True, kept=kept)
+            self.assertIn("its job's result is in no commit yet and no later job supersedes it: kept", dict(kept)[left.id])
+
 
 class OneRunnerPerRepositoryTest(unittest.TestCase):
     """VF-051: a runner in one jj workspace turns away a runner in another workspace of the same repository."""

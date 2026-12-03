@@ -589,6 +589,12 @@ class TheHandover(unittest.TestCase):
             rows.append({"position":pos,"url":url,"revisions":revisions,"routing":disposition,
                          "routingSha256":project_routing.digest(disposition)})
         written.with_suffix(".routing.json").write_text(json.dumps({"schema":"project-generation-routing/v1","positions":rows}))
+        # The lookup of earlier work its texts told it to write (earlier_work.py), of which this brief names nothing.
+        written.with_name("prs-brief.earlier-work.json").write_text(json.dumps({
+            "schema": "itl-earlier-work/v1", "askTheRunToRecord": "Record what the run reused.", "repositories": [{
+                "repository": "made/up", "examples": [{"folder": "examples/403-made-up", "bearsOn": [{"case": "made/up#1"}]}],
+                "projects": [], "setups": [], "results": [], "other": [], "profile": None,
+                "sharedFixtures": [{"id": "EW-1", "strength": "same-file", "cases": ["made/up#1", "other/thing#22"]}]}]}))
         subprocess.run(["jj", "--quiet", "commit", "-m", "The brief, whole"], cwd=folder, check=True, capture_output=True)
         out = self.data("next", "--finished")
         self.assertEqual(out["steps"], ["prs: generate-land", "prs: brief", "prs: checkpoint"], out)
@@ -599,6 +605,13 @@ class TheHandover(unittest.TestCase):
                                                           "remainingDefect": 1, "orderLeftOpen": ["other/thing#22"]}})
         self.assertIn("prs-brief, by the four case rules its author was given: a `Variation` row in 1 of its 2 cases "
                       "(none in other/thing#22)", out["forTheUser"][1])
+        # So is what it names of the lookup beside it (VF-097 item 6): a count for the watcher, and no refusal either.
+        self.assertEqual(out["earlierWork"], {"prs-brief": {
+            "proposals": 1, "proposalsNamed": 0, "proposalsNotNamed": ["EW-1"], "evidencePaths": 1, "evidencePathsNamed": 0,
+            "bearingOnACase": 1, "bearingOnACaseNamed": 0, "asksTheRunToRecord": False}})
+        self.assertIn("prs-brief, by the lookup of earlier work beside it: it names 0 of the lookup's 1 shared-fixture proposals",
+                      out["forTheUser"][2])
+        self.assertIn("does not ask the run to record what it reused", out["forTheUser"][2])
         self.assertEqual((self.analysis / "prs-brief.md").read_text(), (self.root / "llm-dlc/loops/prs-brief.md").read_text())
         self.assertEqual(out.get("started"), "prs-brief-setup", f"then the generated brief's setup phase, as for any brief: {out}")
         rows = self.data("status", "--json")["queue"]
@@ -611,6 +624,7 @@ class TheHandover(unittest.TestCase):
         self.assertIn("brief", actions)
         logged = [json.loads(line) for line in (self.root / brief_queue.LOG).read_text().splitlines()]
         self.assertEqual([e["caseRules"]["variation"] for e in logged if e["action"] == "brief"], [1], "the count is in the queue's log")
+        self.assertEqual([e["earlierWork"]["proposalsNotNamed"] for e in logged if e["action"] == "brief"], [["EW-1"]], "and so is the lookup's")
 
     @cost("tool")
     def test_a_step_that_fails_is_named_and_the_next_call_carries_on_from_it(self):

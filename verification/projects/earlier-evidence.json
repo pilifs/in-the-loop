@@ -1,0 +1,19 @@
+{
+ "schema": "itl-earlier-evidence/v1",
+ "about": "Earlier evidence on a GitHub repository whose own files name no repository, so that llm-dlc/tools/earlier_work.py can list it for a brief author. One entry a body of evidence: the repository as owner/repo, what the evidence shows, the committed paths that hold it and the page that explains it. Evidence that names its repository (a catalog example, a record under verification/projects/OWNER/REPO/, a setup request, a results page that names owner/repo#N) needs no entry: the lookup finds it. Add an entry in the commit that adds the evidence; the lookup says when a path it names is gone.",
+ "entries": [
+  {
+   "repository": "apache/logging-log4j2",
+   "what": "Class-path and entry discovery on Log4j 2 (#1173, the rolling appender's scheduling): the two-JAR class path in its shipped order (log4j-api, then log4j-core) located without a provider index, PatternProcessor#getNextTime(JIZ)J ranked second of 22 with the questions withheld, the eight frozen inputs replayed on both revisions, and the strict run's stop at its first read of TimeZone.getDefault()",
+   "paths": [
+    "verification/classpath-entry-discovery/log4j-scaffold.json",
+    "verification/classpath-entry-discovery/log4j-first-ranking.json",
+    "verification/classpath-entry-discovery/log4j-replays.json",
+    "verification/classpath-entry-discovery/log4j-strict.json"
+   ],
+   "page": "llm-dlc/loops/in-the-loop-classpath-and-entry-discovery-brief-results.md",
+   "addedBy": "the VF-097 runner and setup lessons run (VF-097 item 6: the project-depth brief pointed at none of it)",
+   "at": "2026-12-03"
+  }
+ ]
+}

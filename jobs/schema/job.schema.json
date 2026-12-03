@@ -100,6 +100,7 @@
         "duration": {"type": "string"},
         "memoryLimit": {"type": "string"},
         "timeout": {"type": "string"},
+        "disk": {"description": "Rough peak disk the job writes (its work directory, its logs, what a resolution stages), such as 4G. Default 2G. The runner reserves it against its free-disk floor at admission; it is not a cap, and a runner of before 2026-12-03 does not know the word.", "type": "string"},
         "fetch": {"description": "Not counted by the scheduler since 2026-11-28, and kept for the jobs that say it. What is counted is a fetch run: a resolution takes one of the machine's fetch slots (the runner's fetch_slots) for as long as a fetch run of it lasts that may ask a repository outside the machine, and its requests go one at a time whatever the build tool's own parallelism (jobs/readiness.py).", "type": "integer", "minimum": 1},
         "notes": {"type": "string"}
       }

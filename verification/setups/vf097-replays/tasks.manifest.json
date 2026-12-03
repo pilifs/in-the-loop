@@ -1,0 +1,628 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "vf097-replays",
+  "title": "VF-097's original cases, replayed through the task template with no hand settings",
+  "created": "2026-12-03T00:00:00+00:00",
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "vf097-replays"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "spring-framework-37593-landed-tests",
+      "override": {
+        "title": "spring-framework-37593: landed-tests on the prepared inputs",
+        "case": "spring-framework-37593",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json fix verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json parent verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37593.json transplant verification/setups/vf097-replays/out/spring-framework-37593/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37718-landed-tests",
+      "override": {
+        "title": "spring-framework-37718: landed-tests on the prepared inputs",
+        "case": "spring-framework-37718",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json fix verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json parent verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/spring-framework-37718.json transplant verification/setups/vf097-replays/out/spring-framework-37718/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/spring-framework-37718/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-5852-landed-tests",
+      "override": {
+        "title": "junit-framework-5852: landed-tests on the prepared inputs",
+        "case": "junit-framework-5852",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json fix verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json parent verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/junit-framework-5852.json transplant verification/setups/vf097-replays/out/junit-framework-5852/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/junit-framework-5852/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6241-landed-tests",
+      "override": {
+        "title": "jackson-databind-6241: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6241",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a28c97beb8f2b750cbe5fe4f3ef74634770bbf7e28aae4d851e6599617797924.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a28c97beb8f2b750cbe5fe4f3ef74634770bbf7e28aae4d851e6599617797924"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json fix verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json parent verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json transplant verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/jackson-databind-6241/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1636-landed-tests",
+      "override": {
+        "title": "jackson-core-1636: landed-tests on the prepared inputs",
+        "case": "jackson-core-1636",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6268a6e378388ad1da1d91f7012ebb508dfde4bb365927e9f847bb383fa56c78.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6268a6e378388ad1da1d91f7012ebb508dfde4bb365927e9f847bb383fa56c78"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json fix verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json parent verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1636.json transplant verification/setups/vf097-replays/out/jackson-core-1636/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3822-landed-tests",
+      "override": {
+        "title": "avro-3822: landed-tests on the prepared inputs",
+        "case": "avro-3822",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json fix verification/setups/vf097-replays/out/avro-3822/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/avro-3822/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json parent verification/setups/vf097-replays/out/avro-3822/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/avro-3822.json transplant verification/setups/vf097-replays/out/avro-3822/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16382-landed-tests",
+      "override": {
+        "title": "lucene-16382: landed-tests on the prepared inputs",
+        "case": "lucene-16382",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9a3b6ff990028d6564073ec0d1494d568deb760f50dd652445d40859c0084e8c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9a3b6ff990028d6564073ec0d1494d568deb760f50dd652445d40859c0084e8c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json fix verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/lucene-16382/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json parent verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/lucene-16382.json transplant verification/setups/vf097-replays/out/lucene-16382/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/lucene-16382/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/lucene-16382/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/lucene-16382/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4245-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4245: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4245",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9f0c53821bcf99e7e998a5d829b00a981afe890f5449f35f1e1b5f1d9e25ce34.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9f0c53821bcf99e7e998a5d829b00a981afe890f5449f35f1e1b5f1d9e25ce34"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json fix verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json parent verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/logging-log4j2-4245.json transplant verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/logging-log4j2-4245/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1619-landed-tests",
+      "override": {
+        "title": "jackson-core-1619: landed-tests on the prepared inputs",
+        "case": "jackson-core-1619",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0dcbaa5ad384bd90b247645d871f13ce9c9e8502bbada34c0f0fa651909f2da5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0dcbaa5ad384bd90b247645d871f13ce9c9e8502bbada34c0f0fa651909f2da5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json fix verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json parent verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json transplant verification/setups/vf097-replays/out/jackson-core-1619/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1619-exact-sources",
+      "override": {
+        "title": "jackson-core-1619: exact-sources on the prepared inputs",
+        "case": "jackson-core-1619",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "source-fix",
+            "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "source-parent",
+            "run": "mkdir -p verification/setups/vf097-replays/out/jackson-core-1619/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/vf097-replays/out/jackson-core-1619/exact-sources\" && python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-core-1619.json source-parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/jackson-core-1619/exact-sources/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "kafka-24440-landed-tests",
+      "override": {
+        "title": "kafka-24440: landed-tests on the prepared inputs",
+        "case": "kafka-24440",
+        "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json fix verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf097-replays/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json parent verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json transplant verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-fix.json",
+          "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-fix.json",
+          "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-parent.json",
+          "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-parent.json",
+          "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "90m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

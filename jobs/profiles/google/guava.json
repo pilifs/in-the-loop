@@ -1,0 +1,25 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "google/guava",
+  "note": "Guava's POMs select a JDK toolchain of version 27 (maven-toolchains-plugin), which the template reads from the pin and asks for by checksum; the others are the versions its Surefire toolchain is pointed at (java-pr-intake-2026-11-30 J8, J9).",
+  "tool": "maven",
+  "jdk": 25,
+  "toolchains": [
+    11,
+    17,
+    21,
+    25
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "timeout": 5400,
+  "layout": {
+    "main": "^(guava(?:-testlib)?)/src/(.+)\\.java$",
+    "test": "^(guava-(?:tests|testlib))/test/(.+)\\.java$",
+    "reason": "Guava keeps its production sources in MODULE/src and its tests in MODULE/test (guava, guava-testlib, guava-tests), and every file a second time under android/ for the Android flavor. These read the JRE flavor's reactor; a case of the Android flavor says \"base\": \"android\" and its files are read the same way from there (java-pr-intake-2026-11-30, case_task.sh)."
+  },
+  "settings": []
+}

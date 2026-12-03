@@ -10,6 +10,7 @@ once the operation has run through with the network taken away. The consumer wai
     python3 jobs/readiness.py key OPERATION.json        the operation's key
     python3 jobs/readiness.py resolve OPERATION.json    resolve it here: rounds, a bundle, a receipt (exit 1: withheld)
     python3 jobs/readiness.py status KEY                what the store has for a key
+    python3 jobs/readiness.py keep-snapshots            keep each snapshot file of the bundles here that is not kept yet
 
 An operation (`itl-readiness-operation/v1`) binds what "ready" means: `describes` (project, revisions, module,
 task, profiles, wrapper, toolchain, platform, configuration: anything that makes it another operation), the
@@ -26,7 +27,9 @@ thing share one resolution, and another toolchain or profile is another key.
 A resolution is rounds: lay the base and what is staged so far into a view, run the consumer in a network
 namespace with loopback alone (jobs/sandbox.py) with the base read-only, and read its log for what it could not
 find. Fetch that, verified (a repository's own checksum for a coordinate, the operation's digest for a pinned
-input), into staging, and go again. It ends `ready` when the consumer ran through and its outputs are as
+input), into staging, and go again. It goes on for as long as a round asks for something new, up to a backstop of
+50 rounds (`CEILING`; an operation may name fewer, `rounds`), and its receipt says how many ran and why it stopped
+(`resolution`). It ends `ready` when the consumer ran through and its outputs are as
 declared; else with the stage it stopped at and a named outcome: `absent` (no authorised source has it),
 `digest-mismatch`, `repository-unavailable`, `unauthorized-source`, `undiagnosed` (it failed and named nothing it
 lacks), `no-progress` (it asks again for what it was given), `round-limit`, `output-mismatch`, `tests-not-shown`
@@ -45,7 +48,9 @@ repositories under the fetcher's own rules, verifies and stages each file, and s
 (`door.held`) as it is. Then the rounds, with the same door closed: no upstream, inside the task's namespace,
 answering from the base and what is staged. Only such a run decides readiness, so a fetch run can save starts and
 can never grant anything. What a closed door could not serve is known by its path, and is what the next round
-asks the repositories for.
+asks the repositories for. A closed door shows one layer of a graph a start, so when a second round in a row still
+brought something, the door is opened once more before the next (`rounds[].fetchRun`). Between two rounds a Gradle
+user home the task keeps in its scratch folder is made to forget its failed lookups (`forget_misses`).
 
 Standard library only.
 """
@@ -74,6 +79,8 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import archives  # noqa: E402
+import disk  # noqa: E402
 import door  # noqa: E402
 import evidence  # noqa: E402
 import sandbox  # noqa: E402
@@ -84,6 +91,11 @@ LEVELS = ("configures", "resolves", "builds", "tests-run", "readable")
 DOOR_TOOLS = ("maven", "gradle")                    # the tools jobs/readiness.py can point at a door (`door.tools`)
 FOLDER = "verification/readiness"                   # where a request's operation is committed, by key
 NOT_IDENTITY = ("title", "consumer", "requestedBy", "resources", "rounds")  # who asks and what it may cost to prepare, not what is asked
+# The most offline rounds a resolution runs, whatever asks. A resolution ends when a round asks for nothing new, and
+# this is only the backstop for one that would go on asking. Until 2026-12-03 an operation that named no `rounds` got
+# five, and a resolution that was still progressing was withheld there (Spring Framework #37593 and #37718: VF-097
+# item 3). An operation may still name fewer (`rounds`), for a task that should not be given long.
+CEILING = 50
 # What a build tool says when it lacks a module, as group:artifact:version. Gradle: "Could not find g:a:v.",
 # "Could not download a-v.pom (g:a:v): No cached version available for offline mode" (what S48's first replay
 # said of its BOM), "No cached version of g:a:v available for offline mode". Maven: "Could not find artifact
@@ -196,7 +208,7 @@ def problems(operation: dict) -> list[str]:
     if (operation.get("fetch") or {}).get("unlisted", "warn") not in UNLISTED_MODES:
         found.append(f"`fetch.unlisted` is what a request to a source outside the list does: one of {', '.join(UNLISTED_MODES)}")
     if "rounds" in operation and not (type(operation["rounds"]) is int and 1 <= operation["rounds"] <= 50):
-        found.append(f"`rounds` is how many offline rounds a resolution may take, from 1 to 50: {operation['rounds']!r}")
+        found.append(f"`rounds` is how many offline rounds a resolution may take, from 1 to 50: {operation['rounds']!r}")      # none named: CEILING
     lock = operation.get("lock")
     if lock is not None and not (isinstance(lock, dict) and isinstance(lock.get("file"), str) and isinstance(lock.get("entries"), list)
                                  and all(isinstance(e, str) and e for e in lock["entries"])):
@@ -226,9 +238,18 @@ def digest(path: Path, kind: str = "sha256") -> str:
     return h.hexdigest()
 
 
-def tree(folder: Path) -> list[dict]:
-    return [{"path": p.relative_to(folder).as_posix(), "sha256": digest(p), "bytes": p.stat().st_size}
+def tree(folder: Path, entries: bool = False) -> list[dict]:
+    """A folder's files by path, each with its digest and size. With `entries`, an archive among them also has its
+    entries digest (jobs/archives.py): what a bundle's manifest and its receipt record, so that a later build of the
+    same module can be bound to it by its contents where its bytes differ (VF-097 item 14). A bundle's own digest
+    is of the files' bytes, as it was."""
+    rows = [{"path": p.relative_to(folder).as_posix(), "sha256": digest(p), "bytes": p.stat().st_size}
             for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "bundle.json"]
+    if entries:
+        for row in rows:
+            if archives.is_archive(row["path"]):
+                row["entries"] = archives.entries(folder / row["path"])
+    return rows
 
 
 def tree_digest(files: list[dict]) -> str:
@@ -352,6 +373,56 @@ class Store:
         tmp = kept.with_name(f".{name}.json.{secrets.token_hex(4)}")
         tmp.write_text(json.dumps(record) + "\n")
         os.replace(tmp, kept.with_name(name + ".json"))
+
+    def _kept_at(self, url: str) -> Path:
+        name = hashlib.sha256(url.encode()).hexdigest()
+        return self.root / "snapshots" / name[:2] / name
+
+    def keep(self, url: str, path: Path, verified_by: str) -> None:
+        """Keep a verified file that its repository may change or drop (a snapshot's file, an index of versions), by
+        the address it came from and as it was when fetched: the latest fetch replaces the one before. It is not the
+        pool: a file there is taken in place of asking, and this one only when its repository says it no longer has
+        it (`kept`). A snapshot repository expires what it serves: the parent POM of three Jackson 3.1 pins was gone
+        from Sonatype's snapshots, and from every mirror here, when their setup asked on 2026-12-01 (VF-097 item 12)."""
+        kept = self._kept_at(url)
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        tmp = kept.with_name(f".{kept.name}.{secrets.token_hex(4)}")
+        shutil.copyfile(path, tmp)
+        record = {"url": url, "sha256": digest(tmp), "sha1": digest(tmp, "sha1"), "bytes": tmp.stat().st_size, "verifiedBy": verified_by, "at": now()}
+        os.replace(tmp, kept)
+        tmp = kept.with_name(f".{kept.name}.json.{secrets.token_hex(4)}")
+        tmp.write_text(json.dumps(record) + "\n")
+        os.replace(tmp, kept.with_name(kept.name + ".json"))
+
+    def kept(self, url: str) -> tuple[Path, dict] | None:
+        """What this runner kept of a file its repository may drop, with the record of it, when its bytes are still
+        the ones recorded: else nothing."""
+        path = self._kept_at(url)
+        try:
+            record = json.loads(path.with_name(path.name + ".json").read_text())
+            if record.get("url") == url and digest(path) == record.get("sha256"):
+                return path, record
+        except (OSError, ValueError):
+            pass
+        return None
+
+    def keep_from_bundles(self) -> list[dict]:
+        """Keep, from the bundles already published here, each file a repository may drop that is not kept yet (a
+        snapshot's files and the indexes beside them, by the address the bundle's manifest says each came from), when
+        its bytes are the ones the manifest names. For the snapshots this machine fetched before it kept any."""
+        added = []
+        for manifest in sorted((self.root / "bundles").glob("*/bundle.json")):
+            try:
+                rows = json.loads(manifest.read_text())["files"]
+            except (OSError, ValueError, KeyError):
+                continue
+            for row in rows:
+                url, path = row.get("source"), manifest.parent / str(row.get("path"))
+                if not url or not door.mutable(str(row.get("path"))) or self.kept(url) or not path.is_file() or digest(path) != row.get("sha256"):
+                    continue
+                self.keep(url, path, f"{row.get('verifiedBy') or 'its bundle'} (from the bundle {manifest.parent.name[:12]})")
+                added.append({"url": url, "bytes": row.get("bytes"), "bundle": manifest.parent.name})
+        return added
 
     def verify_once(self, k: str) -> list[str]:
         """`verify`, read in full only when the receipt or a file of the bundle changed since the last time (by
@@ -799,10 +870,12 @@ def _retry_after(headers) -> float:
     return min(float(said), 120.0) if said.isdigit() else 5.0
 
 
-def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> int:
+def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends: list | None = None) -> int:
     """One file from an authorised source, with no proxy, in its turn (`turn`). Raises Withheld with
     `unauthorized-source`, `absent` (the source answers and does not have it) or `repository-unavailable`. A
-    repository that says "not now" (429, 503) is asked once more, after the time it names; a second refusal ends it."""
+    repository that says "not now" (429, 503) is asked once more, after the time it names; a second refusal ends it.
+    `ends`: a list that is given the address the answer came from, which is another than `url` where the source
+    sent the request on (a publisher's "latest" names its release so)."""
     authorise(url, allow, note=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.part")
@@ -813,6 +886,8 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> in
                     with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
                         shutil.copyfileobj(response, out)
                         said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
+                        if ends is not None:
+                            ends[:] = [response.geturl()]
                     if said.isdigit() and int(said) != got:
                         # The client reads a body in pieces and takes a connection that closed early for its end: said here.
                         raise Withheld("fetch", "repository-unavailable", f"{url}: the answer was cut short ({got:,} of {int(said):,} bytes)")
@@ -869,7 +944,22 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
         return {"path": rel, "source": url, "bytes": kept[1]["bytes"], "verifiedBy": kept[1]["verifiedBy"], "reused": True,
                 "seconds": round(time.monotonic() - started, 3)}
     try:
-        size = download(url, arrived, allow)
+        try:
+            size = download(url, arrived, allow)
+        except Withheld as e:
+            # A file its repository may drop, which it had once and has no longer: what this runner kept of it then,
+            # verified then, stands in, and the record says so. Only for "not here": a repository that could not be
+            # asked is not one that dropped the file.
+            was = store.kept(url) if store and changing and e.outcome == "absent" else None
+            if not was:
+                raise
+            arrived.parent.mkdir(parents=True, exist_ok=True)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(was[0], arrived)
+            dest.with_name(dest.name + ".sha1").write_text(was[1]["sha1"] + "\n")
+            os.replace(arrived, dest)
+            return {"path": rel, "source": url, "bytes": was[1]["bytes"], "verifiedBy": f"{was[1]['verifiedBy']}, when this runner fetched it",
+                    "kept": {"at": was[1]["at"], "why": "its repository no longer has it"}, "reused": True, "seconds": round(time.monotonic() - started, 3)}
         try:
             download(url + ".sha1", vouching, allow)
         except Withheld as e:
@@ -894,6 +984,8 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
         vouching.unlink(missing_ok=True)
     if store and not changing:
         store.pool(url, dest, "the repository's sha1")
+    elif store and outside(url):
+        store.keep(url, dest, "the repository's sha1")      # a repository outside may drop it; a mirror on this machine is a keep already
     return {"path": rel, "source": url, "bytes": size, "verifiedBy": "the repository's sha1", "seconds": round(time.monotonic() - started, 3)}
 
 
@@ -997,6 +1089,15 @@ GRADLE_INIT = '''// Laid in every readiness view by jobs/readiness.py.
 def door = System.getenv('ITL_READINESS_DOOR')
 def laid = System.getenv('ITL_READINESS_FETCHED_M2')
 if (door) {
+    // What an open door asks upstream waits its turn in the machine's one queue, behind every other resolution's
+    // requests. Gradle gives a request 30 seconds, then calls the repository unreachable for the rest of the build:
+    // in a batch's wave the fetch runs failed so ("Read timed out" at the door, 2026-12-01), and the rounds were left
+    // to find the graph a layer at a time. The door is on loopback and answers when its turn has come.
+    ['org.gradle.internal.http.connectionTimeout', 'org.gradle.internal.http.socketTimeout'].each { name ->
+        if (System.getProperty(name) == null) {
+            System.setProperty(name, '1800000')
+        }
+    }
     // Gradle 7 starts buildSrc without the outer invocation's -I. Install the identical script
     // in the actual, isolated Gradle user home, including when the task chooses one itself.
     if (gradle.gradleVersion.tokenize('.')[0].toInteger() < 8) {
@@ -1333,6 +1434,21 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
             spec = {"path": spec}
         path = out / spec["path"]
         row = {"path": spec["path"], "sha256": digest(path) if path.is_file() else None}
+        if path.is_file() and archives.is_archive(path):
+            row["entries"] = archives.entries(path)      # beside its bytes' digest: what it holds, whatever its entries' times and order
+        if path.is_file() and spec.get("archives"):
+            # An inventory of the archives the task built (jobs/archives.py, `rows_of`): each is in the receipt at both
+            # levels, so a later build of the same revision can be bound to this one without the files themselves.
+            try:
+                listed = archives.rows_of(json.loads(path.read_text()))
+                # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
+                # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
+                # 223 entries on each side gave two digests.)
+                row["archives"] = [{"name": name, "sha256": listed[name]["sha256"], "entries": archives.entries_in(listed[name]),
+                                    **({"members": listed[name]["members"]} if isinstance(listed[name].get("members"), dict) else {})} for name in sorted(listed)]
+            except (OSError, ValueError, AttributeError) as e:
+                row["problem"] = f"not an inventory of archives: {e}"[:200]
+                wrong.append(f"{spec['path']} is not an inventory of archives")
         if not path.is_file():
             wrong.append(f"{spec['path']} was not written")
         elif spec.get("equalsJson"):
@@ -1351,6 +1467,71 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
                 wrong.append(f"{spec['path']} is not the bytes the operation names")
         rows.append(row)
     return rows, wrong
+
+
+# Where a Gradle user home keeps what it learned of each module in each repository: the metadata it read, and also
+# each lookup that found nothing, which it then does not repeat for a day.
+GRADLE_LOOKUPS = "caches/modules-2/metadata-*"
+
+
+def forget_misses(scratch: Path, depth: int = 3) -> list[dict]:
+    """Make the build tools' homes a task keeps in its scratch folder forget what they looked for and did not find,
+    and say what was cleared: for each Gradle user home there (a folder with `caches/modules-2`, at most `depth`
+    folders down), its records of lookups (`caches/modules-2/metadata-*`). The files it fetched (`files-2.1`), its
+    compiled scripts, its distributions and every other cache stay, so the home is kept and the next round reads the
+    modules' metadata again from the door, on loopback, and asks it for what it lacked.
+
+    Between two rounds only, when everything the task started has ended. Until 2026-12-03 nothing did this: JUnit
+    #5852's Gradle home held the record of a miss from round 1, Gradle reported twelve Groovy jars missing in every
+    later round without asking the door that had since staged them, and the resolution ended `no-progress`. The
+    setups worked round it by emptying the home at every run, which fetches everything again each round and for
+    each of a batch's parallel resolutions (VF-097 item 4). Gradle keeps hits and misses in one store with no way
+    to drop the misses alone, so the records of lookups go whole; they are a few megabytes, and the jars are not."""
+    cleared = []
+    if not scratch.is_dir():
+        return cleared
+    level = [scratch]
+    for _ in range(depth + 1):
+        deeper = []
+        for folder in level:
+            if (folder / "caches/modules-2").is_dir():
+                gone, size = [], 0
+                for records in sorted(folder.glob(GRADLE_LOOKUPS)):
+                    if records.is_dir() and not records.is_symlink():
+                        size += sum(f.stat().st_size for f in records.rglob("*") if f.is_file() and not f.is_symlink())
+                        shutil.rmtree(records, ignore_errors=True)
+                        gone.append(records.relative_to(folder).as_posix())
+                if gone:
+                    cleared.append({"tool": "gradle", "home": folder.relative_to(scratch).as_posix(), "cleared": gone, "bytes": size})
+                continue        # a home is not searched for homes
+            try:
+                deeper += [p for p in sorted(folder.iterdir()) if p.is_dir() and not p.is_symlink()]
+            except OSError:
+                continue
+        level = deeper
+    return sorted(cleared, key=lambda c: c["home"])
+
+
+def how_it_ended(receipt: dict, ceiling: dict) -> dict:
+    """How many rounds a resolution ran and why it stopped, for its receipt (`resolution`): a resolution ends when a
+    round asks for nothing new, and a reader should not have to work that out from the rounds. `askedNew` has, for
+    each round, how many things it asked for that the resolution had not been asked for before (paths a door could
+    not serve, modules and files a log named)."""
+    rounds = receipt["rounds"]
+    new = [r.get("askedNew", 0) for r in rounds]
+    last = new[-1] if new else 0
+    if receipt["state"] == "ready":
+        stopped = "ran-through"
+        why = f"round {len(rounds)} ran through with no network" + (
+            " and asked for nothing new" if not last else f"; it asked for {last} path(s) no run had asked for before, and did without them")
+    elif receipt["outcome"] == "round-limit":
+        stopped, why = "ceiling", f"the ceiling of {ceiling['rounds']} round(s) ({ceiling['from']}) was reached while rounds still asked for something new"
+    elif receipt["outcome"] in ("no-progress", "undiagnosed") or (receipt["outcome"] == "absent" and rounds):
+        stopped, why = "nothing-new", f"round {len(rounds)} failed and asked for nothing a repository of the operation could still bring"
+    else:
+        stopped, why = "withheld", f"withheld at the {receipt['stage']} stage ({receipt['outcome']})"
+    return {"rounds": len(rounds), "fetchRuns": int("fetchRun" in receipt) + sum(1 for r in rounds if r.get("fetchRun")),
+            "ceiling": ceiling["rounds"], "ceilingFrom": ceiling["from"], "askedNew": new, "stopped": stopped, "why": why}
 
 
 def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[str], by: dict | None = None) -> dict:
@@ -1393,12 +1574,17 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     staging = store.root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
     staging.mkdir(parents=True)
     work.mkdir(parents=True, exist_ok=True)
+    # What this resolution takes on disk while it runs: its work folder (the views, each run's outputs, the task's
+    # scratch folder with its tool's home and its build trees) and what it stages. Sampled, on a thread of its own.
+    # Nothing had measured it: five JUnit resolutions at once took about 20 GB on 2026-12-01 (VF-097 items 1 and 4).
+    peak = disk.Peak([work, staging, incoming(staging)], float(os.environ.get("ITL_DISK_SAMPLE_SECONDS") or 15)).start()
     staged, modules = [], set()
     sources = sources_of(operation)
     repositories, under = [s["asked"] for s in sources], (operation.get("layout") or {}).get("maven", "m2").strip("/")
     if any(s["asked"] != s["repository"] for s in sources):
         receipt["replaced"] = [{"repository": s["repository"], "by": s["asked"]} for s in sources if s["asked"] != s["repository"]]
     spec = door_of(operation)
+    ceiling = {"rounds": CEILING, "from": "the resolver's backstop"}
     asked, brought, phase = [], [], ["the fetch run"]      # what a door's upstream was asked, what that brought, and for whom
     none_has = set()                                       # the paths every repository answered for and none has
 
@@ -1484,49 +1670,78 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             kind = "sha512" if pin.get("sha512") else "sha256"
             if ("pinned", pin) not in need and digest(base / pin["path"], kind) != pin[kind].lower():
                 raise Withheld("base", "digest-mismatch", f"{pin['path']} in the base is not the {kind} the operation pins")
-        limit = max(1, int(operation.get("rounds") or 5))      # never fewer than one: readiness is an offline run that passed
+        own = operation.get("rounds")
+        limit = max(1, min(CEILING, int(own))) if own else CEILING      # never fewer than one: readiness is an offline run that passed
+        ceiling.update(rounds=limit, **{"from": "the operation's `rounds`" if own else "the resolver's backstop"})
         carried, taken = [], 0      # what a closed door's misses brought for the next round, and how much of `brought` is staged
-        if spec:
-            # The fetch run: the task's own steps once, behind an open door. Its pinned inputs first, since the tool
-            # it starts may be one of them. What the task writes here is no result, and neither is its exit.
-            staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
-            pinned, need = list(staged), []
-            view, out, log = work / "view-fetch", work / "out-fetch", work / "consumer-fetch.log"
+        known = set()               # the paths a door could not serve at some point of this resolution: asked for, so not new again
+        deeper = 0                  # failed rounds in a row whose misses brought something: a graph that shows a layer a start
+        reopen = True               # whether opening the door again may help: not once it was opened again and brought nothing
+
+        def fetch_run(tag: str, pinned: list) -> dict:
+            """The task's own steps once, behind an open door, and the record of that. What the task writes here is no
+            result, and neither is its exit: the run brings files into staging and can grant nothing. `tag` names its
+            folders and logs (`fetch` for the one before the rounds)."""
+            nonlocal taken
+            view, out, log = work / f"view-{tag}", work / f"out-{tag}", work / f"consumer-{tag}.log"
             laid = lay(view)
             out.mkdir(exist_ok=True)
             the_door = door.Door(staged=[staging / under], held=door_config(view, operation, staging / under)["held"], upstream=upstream,
-                                 log=work / "door-fetch.jsonl")
+                                 log=work / f"door-{tag}.jsonl")
             # What the task writes in the fetch run is no result and no input of the offline run: its work tree is
             # read as it is and written to a folder that is thrown away, where this host can lay one over the other.
-            over = work / "over-fetch"
+            over = work / f"over-{tag}"
             if cwd.resolve() in (over.resolve(), *over.resolve().parents):       # never a folder inside the one it is laid over
                 over = store.root / "work" / f"{k[:16]}-over-{secrets.token_hex(4)}"
+            had, since = len(brought), len(asked)
             try:
                 with fetch_slot(repositories) as slot:      # one of the machine's, when a repository of it is outside
                     started = time.monotonic()
                     ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
-                                                   scratch=work / "scratch-fetch", over=over)
+                                                   scratch=work / f"scratch-{tag}", over=over)
             finally:
                 # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
                 the_door.end()
-                sandbox.discard(work / "scratch-fetch")      # the tool's own cache of what it fetched: an offline run gets none of it
+                sandbox.discard(work / f"scratch-{tag}")      # the tool's own cache of what it fetched: an offline run gets none of it
                 sandbox.discard(out)
                 sandbox.discard(over)
             said = the_door.summary()
-            staged += brought
+            new = brought[had:]
+            staged.extend(new)
             taken = len(brought)
-            receipt["fetchRun"] = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "slot": slot, "steps": steps, "network": seen, "log": str(log),
-                                   "door": {**{k: said[k] for k in ("requests", "paths", "served", "unverifiable", "refused")}, "notFound": len(said["notFound"])},
-                                   # Each path asked of each repository: counted, and listed where it left the machine.
-                                   "upstream": asks(),
-                                   "fetched": [*pinned, *brought]}
+            known.update(said["notFound"])
+            record = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "slot": slot, "steps": steps, "network": seen, "log": str(log),
+                      "door": {**{k: said[k] for k in ("requests", "paths", "served", "unverifiable", "refused")}, "notFound": len(said["notFound"])},
+                      # Each path asked of each repository: counted, and listed where it left the machine.
+                      "upstream": asks(since),
+                      "fetched": [*pinned, *new]}
             fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch")), None)
             if fault:      # not something the task lacks: a source the machine may not ask, or a file that is not what its repository says
+                receipt.setdefault("fetchRun", record)
                 raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] == "unauthorized-source" else None)
+            return record
+
+        again = None                # the record of a fetch run made between two rounds, for the round it came before
+        if spec:
+            # The fetch run: the task's own steps once, behind an open door. Its pinned inputs first, since the tool
+            # it starts may be one of them.
+            staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
+            pinned, need = list(staged), []
+            receipt["fetchRun"] = fetch_run("fetch", pinned)
+            # A fetch run that did not exit 0 may have stopped before it had asked for everything (a request of its
+            # tool's that timed out): the first round's misses are then likely one layer of several.
+            deeper = 0 if receipt["fetchRun"]["exitedZero"] else 1
         for n in range(1, limit + 2):
-            entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None}
+            entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None, "askedNew": 0}
             carried = []
             receipt["rounds"].append(entry)
+            if again:
+                entry["fetchRun"], again = again, None
+            if n > 1:
+                # A build tool's home kept from round to round remembers what it could not find, and does not ask again.
+                forgot = forget_misses(work / "scratch")
+                if forgot:
+                    entry["forgot"] = forgot
             nowhere = []
             for kind, item in need:
                 try:
@@ -1573,6 +1788,11 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 missed = [row["path"] for row in rows if row.get("status") == 404]
                 entry["door"] = {"paths": len(rows), "held": sum(r.get("from") == "held" for r in rows), "staged": sum(r.get("from") == "staged" for r in rows),
                                  "notFound": len(missed)}
+                # What this round asked for that no run of this resolution had asked a door for and not got: the measure
+                # of whether a resolution still progresses. A path nobody has (a module's optional metadata) is asked
+                # for in every round, and is new once.
+                entry["askedNew"] = len(set(missed) - known)
+                known.update(missed)
             if ok:
                 rows, wrong = check_outputs(operation, out, cwd)
                 receipt["offline"]["outputs"] = rows
@@ -1604,8 +1824,22 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 staged += carried
                 if carried:
                     if n > limit:
-                        raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough; the door was last asked for {len(missed)} path(s) it did not have")
+                        raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough ({ceiling['from']}), and the last one still brought "
+                                                                 f"something new; the door was last asked for {len(missed)} path(s) it did not have")
+                    deeper += 1
+                    if deeper >= 2 and reopen:
+                        # A closed door learns one layer of a graph a start: a POM it lacked hides what that POM names,
+                        # and a tool that stops at the first configuration it cannot resolve hides the next one. A
+                        # second round in a row that still brought something says the graph is deeper than a round
+                        # sees, so the door is opened once more and the tool asks its way through every layer in one
+                        # start, as in the fetch run. Readiness is still decided by the offline round that follows
+                        # (VF-097 item 3: seven rounds of 2 to 8 paths each for Spring Framework #37593, after a fetch
+                        # run that had failed on a timeout).
+                        phase[0] = f"the fetch run before round {n + 1}"
+                        again = fetch_run(f"fetch-{n + 1}", [])
+                        reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
+            deeper = 0
             text = log.read_text(errors="replace")
             missing, named = missing_coordinates(text), missing_files(text)
             entry["missing"] = [":".join(m) for m in missing]
@@ -1623,6 +1857,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             tried = {":".join(m) for m in missing} & {why.split(": ")[0] for r in receipt["rounds"] for why in r.get("absent") or []}
             need = [("module", m) for m in missing if m not in modules and ":".join(m) not in tried] + \
                 [("file", f) for f in named if path_of(f) not in have and not with_module(f)]
+            entry["askedNew"] += len(need)
             if not need and tried:
                 raise Withheld("fetch", "absent", "; ".join(why for r in receipt["rounds"] for why in r.get("absent") or [])[:600])
             if not need:
@@ -1632,12 +1867,13 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 raise Withheld("consumer", "no-progress", f"it asks again for what it was given: {', '.join(entry['missing'] or entry.get('missingFiles') or [])}. The files are "
                                                            f"under {under}/ in Maven's layout, and what asks now does not read them there: {said[:300]}")
             if n > limit:
-                raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough; still missing: {', '.join(entry['missing'] or entry.get('missingFiles') or [])}")
+                raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough ({ceiling['from']}), and the last one still named something "
+                                                         f"new; still missing: {', '.join(entry['missing'] or entry.get('missingFiles') or [])}")
         # Published in one step, read-only, and only now that the operation ran through without the network: said
         # by the last round's own record, and not by the loop above having ended.
         if not receipt["rounds"] or receipt["rounds"][-1].get("result") != "passed":
             raise Withheld("rounds", "no-offline-run", "no offline run of the task passed: nothing was shown ready, and nothing is published")
-        files = tree(staging)
+        files = tree(staging, entries=True)
         named = {f["path"]: f for f in staged}
         manifest = {"key": k, "digest": tree_digest(files),
                     "files": [{**f, **{x: named[f["path"]][x] for x in ("source", "verifiedBy", "phase") if f["path"] in named and x in named[f["path"]]}} for f in files]}
@@ -1658,8 +1894,11 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     finally:
         shutil.rmtree(incoming(staging), ignore_errors=True)      # what arrived and was never vouched for
     asked_upstream = list(asked)
-    fetched = [*((receipt.get("fetchRun") or {}).get("fetched") or []), *(f for r in receipt["rounds"] for f in r["fetched"])]
-    receipt["starts"] = {"fetchRun": int("fetchRun" in receipt), "offline": len(receipt["rounds"])}      # how often the task's tool was started
+    between = [r["fetchRun"] for r in receipt["rounds"] if r.get("fetchRun")]      # the door opened again between two rounds
+    fetched = [*((receipt.get("fetchRun") or {}).get("fetched") or []), *(f for run in between for f in run["fetched"]),
+               *(f for r in receipt["rounds"] for f in r["fetched"])]
+    receipt["starts"] = {"fetchRun": int("fetchRun" in receipt) + len(between), "offline": len(receipt["rounds"])}      # how often the task's tool was started
+    receipt["resolution"] = how_it_ended(receipt, ceiling)
     again = [f for f in fetched if f.get("reused")]      # taken from the pool: this runner had fetched and verified them before
     asked = [f for f in fetched if not f.get("reused") and outside(f.get("source") or "file:")]     # what left this machine as requests
     receipt["fetch"] = {"files": len(fetched), "bytes": sum(f["bytes"] for f in fetched), "seconds": round(sum(f["seconds"] for f in fetched), 3),
@@ -1685,6 +1924,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         warnings.append(unlisted_warning(receipt["fetch"]["unlisted"]))
     if warnings:
         receipt["warnings"] = warnings
+    receipt["disk"] = {**peak.stop(), "of": "the resolution's work folder and what it staged",
+                       "bundleBytes": disk.used(store.bundle(k)) if receipt["state"] == "ready" else 0}
     receipt["at"] = now()
     store.write_receipt(receipt)
     return receipt
@@ -1705,7 +1946,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("status")
     p.add_argument("key")
     p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
+    p = sub.add_parser("keep-snapshots", help="keep, from the bundles published here, each snapshot file not kept yet (no request is made)")
+    p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
     args = parser.parse_args(argv)
+    if args.command == "keep-snapshots":
+        added = Store(Path(args.store)).keep_from_bundles()
+        print(json.dumps({"kept": len(added), "bytes": sum(a["bytes"] or 0 for a in added), "files": added}, indent=1))
+        return 0
     if args.command == "status":
         print(json.dumps(Store(Path(args.store)).check(args.key), indent=2))
         return 0
@@ -1730,7 +1977,8 @@ def main(argv=None) -> int:
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
     rounds = receipt["rounds"]
     print(f"readiness {receipt['key'][:12]}: {receipt['state']}" + (" (reused: already certified here)" if receipt.get("reused") else "") +
-          (f" after {'a fetch run and ' if receipt.get('fetchRun') else ''}{len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched" if not receipt.get("reused") else "") +
+          (f" after {receipt['starts']['fetchRun']} fetch run(s) and {len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched; "
+           f"{receipt['resolution']['why']}" if not receipt.get("reused") else "") +
           (f"; withheld at the {receipt['stage']} stage ({receipt['outcome']}): {without_queries(str(receipt['why']))}" if receipt["state"] != "ready" else ""))
     return 0 if receipt["state"] == "ready" else 1
 

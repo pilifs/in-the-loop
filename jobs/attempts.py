@@ -16,7 +16,10 @@ releases them, and the record says which rule did:
   - a passed job's work directory is not an original (the archive keeps the logs, the outputs and the diff), and
     is released when the job ends;
   - anything else is released only by `prune`, once the job's result is collected, every original sealed from
-    *this* attempt is verified in the store, and the folder still is what was sealed (`fingerprint`).
+    *this* attempt is verified in the store, and the folder still is what was sealed (`fingerprint`). One original
+    is excused since 2026-12-03 (VF-097 item 2): the outputs of a job that never wrote them, which the archive
+    records as `missing_input` and nothing ever verifies. Such an attempt goes once its job's result is committed
+    and a later job supersedes it, the other originals verified as before (jobs/pipeline.py, `attempt_refusal`).
 
 `capture` in the record says where the attempt's originals stand: `off` (nothing captures here), `sealed`,
 `recovered` (sealed later, by `recover`), or `failed` with the reason. A `failed` one, and an attempt whose runner

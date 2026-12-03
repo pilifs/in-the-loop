@@ -1,0 +1,360 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "vf097-replays-jdks",
+  "title": "VF-097 item 13's cases, replayed through the task template: each built on the JDK its build or its claim names, fetched by checksum",
+  "created": "2026-12-03T00:00:00+00:00",
+  "askedBy": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+  "sources": [
+    {
+      "name": "caffeine",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+      "url": "https://github.com/ben-manes/caffeine.git"
+    },
+    {
+      "name": "guava",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
+      "url": "https://github.com/google/guava.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "tools": [
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-temurin-26",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 26,
+      "as": "downloads/jdk-temurin-26.tar.gz"
+    },
+    {
+      "id": "gradle-9.6.0",
+      "kind": "gradle-distribution",
+      "version": "9.6.0",
+      "wrapperOf": {
+        "source": "caffeine",
+        "revision": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+      },
+      "as": "downloads/gradle-9.6.0-bin.zip"
+    },
+    {
+      "id": "jdk-temurin-17.0.10-7",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 17,
+      "version": "17.0.10+7",
+      "as": "downloads/jdk-temurin-17.0.10-7.tar.gz"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-temurin-27",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 27,
+      "as": "downloads/jdk-temurin-27.tar.gz"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in the three setups these cases come from: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "VF097_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "replays": "VF-097"
+    }
+  },
+  "cases": [
+    {
+      "case": "caffeine-1982",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/1982",
+      "revisions": {
+        "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+        "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575"
+      },
+      "template": "landed-tests",
+      "jdk": "jdk-temurin-26",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-25.0.5-8-LTS",
+        "jdk-temurin-26",
+        "gradle-9.6.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "caffeine-1982: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays-jdks/cases/caffeine-1982.json",
+              "sha256": "08eca214883731de737713f0e635be94bda4307bbe0465593c702f9b4e6a8b8b"
+            },
+            "build": "gradle on JDK 26",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "ben-manes/caffeine",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json fix verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json parent verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/caffeine-1982.json transplant verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays-jdks/out/caffeine-1982/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "guava-8921",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "template": {
+        "task": "landed-tests",
+        "jdkExact": {
+          "17": "17.0.10+7"
+        },
+        "tests": [
+          "guava-tests:com.google.common.base.ThrowablesTest"
+        ],
+        "set": {
+          "mavenFlags": [
+            "-Dsurefire.toolchain.version=17"
+          ]
+        },
+        "why": "the claims of the intake brief are about ThrowablesTest on JDK 17.0.10+7, and the landing changed no test class: Surefire is told to fork on the 17 toolchain"
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-temurin-17.0.10-7",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "jdk-temurin-27",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "guava-8921: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "spec": {
+              "path": "verification/setups/vf097-replays-jdks/cases/guava-8921.json",
+              "sha256": "c47b96caf7a950f4699a22c131a3c0ad6ed68ad62d66c7e63b8f84abd70103f8"
+            },
+            "build": "maven on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "profile": {
+              "repository": "google/guava",
+              "settings": [
+                "this-case"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json fix verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json parent verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays-jdks/cases/guava-8921.json transplant verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-fix.json",
+              "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/artifacts-fix.json",
+              "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-parent.json",
+              "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/artifacts-parent.json",
+              "verification/setups/vf097-replays-jdks/out/guava-8921/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

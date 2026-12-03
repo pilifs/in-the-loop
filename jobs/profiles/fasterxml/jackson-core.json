@@ -1,0 +1,32 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "fasterxml/jackson-core",
+  "note": "Jackson resolves SNAPSHOT parents and siblings from Sonatype's Central snapshots, which expires them: see VF-097 item 12.",
+  "tool": "maven",
+  "jdk": 21,
+  "repositories": [
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "settings": [
+    {
+      "id": "package-version-template",
+      "set": {
+        "sourceTemplate": {
+          "suffix": ".java.in",
+          "tokens": {
+            "@package@": "{package}",
+            "@projectversion@": "{version}",
+            "@projectgroupid@": "{groupId}",
+            "@projectartifactid@": "{artifactId}"
+          }
+        }
+      },
+      "reason": "Jackson's build writes PackageVersion.java from PackageVersion.java.in with the project's coordinates (the replacer plugin its parent POM configures). An exact-sources build has no parent to read, so the step fills the same tokens from the module's own POM.",
+      "judgment": "java-pr-project-depth-sources J1 (the Proof Workflow's source-runtime task, 2026-12-01)",
+      "seenAt": [
+        "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+      ]
+    }
+  ]
+}

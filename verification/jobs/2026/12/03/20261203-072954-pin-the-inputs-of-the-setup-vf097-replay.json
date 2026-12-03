@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-072954-pin-the-inputs-of-the-setup-vf097-replay",
+  "title": "Pin the inputs of the setup vf097-replays-jdks",
+  "description": "The pin job of the setup request verification/setups/vf097-replays-jdks/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "vf097-replays-jdks"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "vf097-replays-jdks-pin",
+    "row": "pin",
+    "work": "ea4b90353860df9a8d804240618c4550eff577da253c65f3cfbdf857b1d36add"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+    "at": "2026-12-03T07:29:54+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-vf097-lessons"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "60m",
+    "notes": "the same pin after a change to how the latest release of a JDK's version is asked for: the publisher's API refused the fetcher (HTTP 403), its repository of releases is asked instead"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/vf097-replays-jdks/request.json --run --out verification/setups/vf097-replays-jdks/pins.json --inputs 7dc4e38a76968919557a7cabf269272371791535dd6c0d122e78dcad9b2b8bba"
+    }
+  ],
+  "outputs": [
+    "verification/setups/vf097-replays-jdks/pins.json"
+  ],
+  "supersedes": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035"
+}

@@ -12,6 +12,9 @@ import zipfile
 from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, pinned_runtime, target_side, verify_public_runtime, work_key, write
 from project_pr import Problem, folder
 
+sys.path.insert(0, str(ROOT / "jobs"))
+import archives  # noqa: E402
+
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import interfaces, public_comparison, route, runtime_maven
 
@@ -25,6 +28,13 @@ def rebuilt_jar(path, setup, actual, fresh):
             with jar.open(member) as contents:
                 members[member.filename] = hashlib.file_digest(contents, "sha256").hexdigest()
     delta = compare_members(setup.get("members"), members)
+    # A build that is not byte-reproducible gives other bytes for the same classes and resources. Where setup recorded
+    # what its archive holds (its entries digest, or every entry), a rebuild with the same entries is the same build
+    # at the level of its entries, and is said to be bound there. A changed class or resource is another list of
+    # entries, and fails below as before (VF-097 item 14: Kafka #24440's two builds, 2026-12-02).
+    if archives.bound(setup, {"sha256": actual, "members": members}) == "entries":
+        return {"jar": path.name, "setupSha256": setup["sha256"], "executedSha256": actual, "level": "entries",
+                "entries": archives.entries_of(members), "changedClasses": setup.get("changedClasses") or {}, "memberChanges": {}}
     if fresh is None:
         raise Problem(f"the rebuilt {path.name} differs from setup; {describe_members(delta)}")
     if fresh["sha256"] != actual or ("members" in fresh and fresh["members"] != members):
@@ -33,7 +43,7 @@ def rebuilt_jar(path, setup, actual, fresh):
         expected = setup["changedClasses"].get(name)
         if not expected or expected != fresh["changedClasses"].get(name) or expected != members.get(name):
             raise Problem(f"{path.name} differs from the pinned changed class {name}")
-    return {"jar": path.name, "setupSha256": setup["sha256"], "executedSha256": actual,
+    return {"jar": path.name, "setupSha256": setup["sha256"], "executedSha256": actual, "level": "fresh-build-receipt",
             "changedClasses": setup["changedClasses"], "memberChanges": delta}
 
 

@@ -17,19 +17,22 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
 | [`evidence.py`](evidence.py) | what a step did besides exiting: which tests executed, read from JUnit XML reports or the log's summary lines; [`test_evidence.py`](test_evidence.py) |
 | [`scheduling.py`](scheduling.py) | whether a committed job may start, and why not: its prerequisites and its state, one decision for the runner and for every view; [`test_scheduling.py`](test_scheduling.py) |
+| [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; [`test_archives.py`](test_archives.py) |
 | [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
 | [`test_coexistence.py`](test_coexistence.py) | the pipeline of the pinned revision (read from git) and this one on one repository: a runner of before does not run a second-format job and says so, the two share the runner's locks and see each other at work, and a job in flight when the runners are swapped is run again by the other with the first attempt kept |
-| [`script_inventory.py`](script_inventory.py) | the scripts under `verification/` with who calls each (committed jobs' command lines, tests, other code, live pages, and the records of past runs, which show use and keep nothing usable) and a class for each, no stronger than the callers that give it; it writes [`verification/scripts.md`](../verification/scripts.md). [`test_script_inventory.py`](test_script_inventory.py) holds the page to the scripts that are there, and the two controls |
+| [`script_inventory.py`](script_inventory.py) | the scripts under `verification/` with who calls each (committed jobs' command lines, tests, other code, live pages, and the records of past runs, which show use and keep nothing usable) and a class for each, no stronger than the callers that give it; it writes [`verification/scripts.md`](../verification/scripts.md), and a landing renders it again, in a commit of its own, when the landed line has a script the inventory lacks or lacks one it lists ([`landing.py`](../llm-dlc/tools/landing.py)), so nobody runs `--write` by hand after one. [`test_script_inventory.py`](test_script_inventory.py) holds the page to the scripts that are there, and the two controls |
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
 | [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools |
 | [`setup.py`](setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
+| [`template.py`](template.py), [`case_task.py`](case_task.py), [`profiles/`](profiles/README.md) | the task template of a merged pull request's two pins: what `setup.py expand` writes for a case from the mirror, the repository's build profile and this machine's JDKs, and the step that checks a pin out, builds it and runs the landed test classes, deciding the parent side, the agent preload and the profile's settings itself; the ladder for a SNAPSHOT parent that has gone. [`test_template.py`](test_template.py), [`test_case_task.py`](test_case_task.py) |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
 | [`test_audit.py`](test_audit.py) | tests both, on a made-up corpus with one fault at a time and on the corpus of the pinned revision |
 | [`attempts.py`](attempts.py) | the record and the folders every execution of a job gets before its first byte; [`test_attempts.py`](test_attempts.py) tests it, and [`verification/test_capture.py`](../verification/test_capture.py) what the runner, `prune` and `recover` do with it |
+| [`disk.py`](disk.py) | disk, measured: what is free where a runner writes, what a folder holds, and the most it held while a job ran. The runner's free-disk floor and each result's `disk` are computed from it; [`test_disk_admission.py`](test_disk_admission.py) tests it, the floor in report and enforced mode, and `drain` with `admit` |
 | [`fixtures/`](fixtures) | the census and the manifest of the corpus at `b52a084f5d11`, the revision the migration started from |
 
 ## What the pipeline owns, and what a workload owns
@@ -168,6 +171,13 @@ The resolution is **rounds**: lay the base and what is staged so far into a view
 (a network namespace with loopback alone, the base bound read-only) and read its log for what it could not find;
 fetch exactly that, verified (a repository's own checksum for a coordinate, the operation's digest for a pinned
 input), into staging; go again. A second stage that asks for a prerequisite nobody knew of is one more round.
+**A resolution goes on for as long as a round asks for something new**, and stops when one does not: it then ran
+through, or it asks again for what it was given (`no-progress`), or names nothing it lacks (`undiagnosed`). The
+backstop is 50 rounds (`readiness.CEILING`); an operation may name fewer (`rounds`), and until 2026-12-03 one that
+named none got five, which withheld resolutions that were still progressing (VF-097 item 3). The receipt says how
+it ended under `resolution`: the rounds and fetch runs that ran, the ceiling and whose it was, for each round how
+many things it asked for that no run had asked for before (`askedNew`), and `stopped` with its reason in words
+(`ran-through`, `nothing-new`, `ceiling`, or `withheld` for a fault that is not about rounds).
 A module is fetched as its POM, its Gradle module metadata when the POM names it, and its main JAR, with the
 parent POMs its POM names, as far up as a repository has them (no tool reads a POM without them); a file a tool
 names beside those (a classifier's JAR: `Could not find a-1.0-linux.jar (g:a:1.0)`) is fetched by its name.
@@ -208,6 +218,17 @@ would online, and the machine decides what it reaches:
   serve by a file the task cannot write. Its list of what it could not serve is written where the task runs,
   so it is read as no more than a list of paths of a repository: a row that is not one is dropped, and a path
   every repository said it does not have is asked for once in a resolution, however many rounds name it.
+- **A door opened again between two rounds.** A closed door shows one layer of a graph a start: a POM it lacked
+  hides what that POM names, and Gradle stops at the first configuration it cannot resolve. When a second failed
+  round in a row still brought something (or the first, after a fetch run that did not exit 0), the task is run
+  once more behind the open door before the next round, so that its tool asks its way through every layer in one
+  start; the round that follows carries that run's record (`rounds[].fetchRun`) and still decides alone. A task
+  that asked the opened door for nothing new is not given a third fetch run. Spring Framework #37593 took seven
+  rounds of 2 to 8 paths each on 2026-12-01, after a fetch run that had failed on a request that timed out.
+- **A tool's own timeouts.** What an open door asks upstream waits its turn in the machine's queue, behind every
+  other resolution's requests. Gradle gives a request 30 seconds and then treats the repository as unreachable for
+  the rest of the build, so the view's init script gives a Gradle with a door 30 minutes
+  (`org.gradle.internal.http.socketTimeout` and `connectionTimeout`, unless the build's command line sets them).
 - **What does not get through.** A source the machine may not ask (under strict mode, or one that is not https) is refused at the door (`403` to the tool),
   and the resolution is withheld as `unauthorized-source` with the address in `asked`, so `pipeline.py sources`
   shows it. A file that is not what its repository's checksum says is not served (`502`), and the resolution is
@@ -216,7 +237,12 @@ would online, and the machine decides what it reaches:
   the offline run then lacks it, and the answer is `unverifiable`. An answer the fetcher has no name for (cut
   short, no status line, an address it cannot write) is `repository-unavailable`, and leaves no part of a file.
 - **A file a repository may change** (an index of versions, a snapshot's file: `door.mutable`) is verified and
-  staged like any other, asked for each time and never pooled.
+  staged like any other, asked for each time and never pooled. What came from outside the machine is **kept**,
+  though, as it was when last fetched (the store's `snapshots/`, by the address it came from), and stands in only
+  when its repository later answers that it no longer has it: the file's record then says `kept`, with when it
+  was fetched, and that it was verified then. A snapshot repository expires what it serves (the parent POM of
+  three Jackson 3.1 pins was gone when their setup asked: VF-097 item 12). `python3 jobs/readiness.py
+  keep-snapshots` keeps the snapshot files of the bundles already published on a machine, without a request.
 - **A job that runs on the bundle** gets the same closed door in every step, and the same settings in its home:
   its result says so (`readiness[].door`, and each step's `network.door`, which is what a probe in the step's
   own sandbox saw when it asked the door what it is: a step whose door cannot be shown so is not run).
@@ -250,7 +276,14 @@ when it is an input and not a tool: verified so, it is known to be the same byte
 fetched from a source by a resolution, and the operation's `base.why` is where to say which it is. The variables that point a build tool at a cache or a home of its own
 (`GRADLE_USER_HOME`, `MAVEN_OPTS` and the like, `sandbox.CACHE_VARIABLES`) are not handed down, and the task sets
 its own. A resolution's task also gets `ITL_READINESS_SCRATCH`, a folder that lasts from round to round, for a
-build's compiled scripts. The rest of the machine (`/usr`, `/etc`) is as it is.
+build's compiled scripts and its tool's home. **A Gradle user home kept there is made to forget its failed
+lookups between two rounds** (`readiness.forget_misses`: its `caches/modules-2/metadata-*`, where Gradle keeps what
+it learned of each module in each repository, a lookup that found nothing included, which it then does not repeat
+for a day; `rounds[].forgot` says which home and how much). The files it fetched and every other cache stay, so
+a task keeps one home and does not empty it at each run: the setups of 2026-12-01 did, after JUnit #5852's home
+remembered a miss and its resolution ended `no-progress`, and that fetched everything again each round for each of
+a batch's parallel resolutions (VF-097 item 4). A fetch run's scratch folder is another one, thrown away with it.
+The rest of the machine (`/usr`, `/etc`) is as it is.
 
 **A file fetched once is not asked for again.** What a resolution fetched and verified is kept in the store's
 pool by the address it came from. Another resolution that needs it (another case with the same dependencies)
@@ -258,8 +291,17 @@ copies it from there, after checking its bytes against what was recorded, and it
 `fetch.reused`. A source the runner does not authorise is not served from the pool either.
 It ends `ready` when the task ran through offline and left its outputs, and then the staged files are published
 as a read-only **bundle** by one rename, with a **receipt**: the operation, every round with what it lacked and
-what was fetched from where, the probe of the offline run, the outputs' digests, the bundle's digest. Otherwise
-readiness is withheld, with the stage and a named outcome, and nothing is published:
+what was fetched from where, the probe of the offline run, the outputs' digests, the bundle's digest. **An
+archive is recorded at two levels** ([`archives.py`](archives.py)): each JAR or zip of the bundle, and each output
+that is one, has its entries digest beside its bytes' digest (`entries`: how many entries, and the digest of the
+list of their names and contents), since two builds of one revision need not give the same bytes, and a check
+that knows the bytes alone reads the second as another build (VF-097 item 14). An output that is an inventory of
+the archives a task built (`{"path": "artifacts-fix.json", "archives": true}`: a JSON document with the rows
+`archives.py` reads) has each of them in the receipt at both levels too (`archives`), with every entry's own digest
+where the inventory lists them (`members`), so a later build of the same revision is bound to this one without the
+files themselves, and one that is not bound is told apart by the entries that differ, by name. The receipt also says what the
+resolution took on disk (`disk`: the most its work folder and its staging held at a sample, what they hold at the
+end, and the bundle). Otherwise readiness is withheld, with the stage and a named outcome, and nothing is published:
 
 | Outcome | Stage | What it means |
 |---|---|---|
@@ -270,7 +312,7 @@ readiness is withheld, with the stage and a named outcome, and nothing is publis
 | `unauthorized-source` | fetch | the source is not one this runner may fetch from: outside the list under strict mode, not https, an address that leads out of a folder, or a redirect back into this machine. Nothing was asked of it |
 | `undiagnosed` | consumer | the task failed offline and named nothing it lacks |
 | `no-progress` | consumer | it asks again for what it was given: a second tool of the task reads another place than the files were laid in. The reason quotes its line |
-| `round-limit` | rounds | the operation's rounds were not enough |
+| `round-limit` | rounds | the ceiling was reached while rounds still asked for something new: the operation's own `rounds`, or the backstop of 50. The reason says which |
 | `no-offline-run` | rounds | no offline run of the task passed, whatever else happened: nothing is published (`rounds` is a count from 1 to 50, and one round runs at least) |
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
@@ -420,6 +462,7 @@ whose case reaches something its setup never prepared.
 
 ```bash
 python3 jobs/setup.py check REQUEST       # what the request asks for, and what is wrong with it
+python3 jobs/setup.py expand REQUEST      # each template case's tools, task and spec (the task template, below)
 python3 jobs/setup.py pin REQUEST         # the manifest of the pin job (and of each released-input job)
 python3 jobs/pipeline.py submit --manifest FOLDER/pin.manifest.json     # ... commit, wait --batch BATCH-pin
 python3 jobs/setup.py lock REQUEST        # the input lock, composed from what those jobs wrote
@@ -428,6 +471,8 @@ python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... co
 python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record (--supersedes N replaces J<N>)
 python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
 python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
+python3 jobs/setup.py fallback REQUEST    # the next step of the ladder for a SNAPSHOT parent that has gone
+python3 jobs/setup.py hold-jdks REQUEST   # hold each fetched JDK distribution as a folder of this machine
 ```
 
 **The request** (`itl-setup-request/v1`) is one committed file, in `verification/setups/BATCH/` unless its
@@ -472,7 +517,9 @@ edited. Its entries:
   keys) is recorded with the key's id and does not block. Tags a source lists are checked the same way, and so is
   the `.asc` beside a released JAR. A revision also says what its own Gradle wrapper would download and which
   tool of the lock pins that file (`wrapper`); where none does, the record says that a task which lets the
-  wrapper run takes whatever it is given;
+  wrapper run takes whatever it is given. A mirror that names a revision and lacks objects of its tree (a
+  partial or a shallow clone) **blocks the pin** with how many it lacks (`missingObjects`): no offline step could
+  check that pin out, and it is said here, before a task is asked for;
 - **a tool distribution,** by its digest, with who says it (`pinnedBy`): the build's own wrapper properties
   (`distributionSha256Sum`), the request, the publisher's checksum the machine kept (`checksumFile`) or asked for
   (`URL.sha256`, under the fetcher's rule), or, where nothing else speaks, the file the machine holds, which the
@@ -483,6 +530,17 @@ edited. Its entries:
   (`path`) the pin job unpacks it and compares the two trees, and a tree that differs blocks the pin; where it
   holds none, the entry says the tree was not compared, and so does the record;
 - **a JDK or another folder,** by the digest of its tree;
+- **a JDK this machine does not hold** (`jdk-distribution`), named by its release (`{"vendor": "temurin",
+  "version": "17.0.10+7"}`, or `{"feature": 27}` for the latest release of a version) and pinned like any
+  distribution: by the checksum its publisher states beside the file (`FILE.sha256.txt`). The latest release of a
+  version is the one the publisher's own repository of that version names: a request for its latest release is
+  sent on to the release's page, and the tag in that address is the release (`.../releases/tag/jdk-26.0.1%2B8`), so
+  nothing is asked of a source the machine does not already allow. An early-access build, or another version's
+  release, is a problem of the pin and never taken. A pin that cannot learn a tool's address writes an entry that
+  says why (`unresolved`), and the lock is blocked with that reason. A resolution fetches it into the task's view,
+  and the step that unpacks it checks its `release` file against the release the lock names. `hold-jdks` unpacks a
+  fetched one under `~/.cache/in-the-loop/jdks/`, where the next `expand` finds it as one of the machine's JDKs,
+  so that a later stage reads it as it reads any JDK: a folder pinned by its tree, with its `release`;
 - **a released input,** with its coordinates, its digests and the evidence that matched it.
 
 A lock is `pinned` or `blocked`, with what blocks it under `problems`, and no operation is written from a
@@ -497,6 +555,71 @@ the lock's digest, and names the lock's entries it uses (`lock`), which its rece
 the lock is another operation. The manifest has one job a task, which needs that readiness and then runs the
 task's own steps with no network on what was prepared; at `tests-run` its steps promise their tests. Whoever
 keeps the queue admits one resolution job for each operation, as for any request.
+
+**The task template.** A case of a merged pull request (its `fix` and its `parent`) does not write its task: it
+says `"template": "landed-tests"`, and `setup.py expand` writes the task, the case's tools and its spec
+(`FOLDER/cases/CASE.json`) from what is known. Until 2026-12-03 every setup of such cases wrote a `case_task.sh`
+and a `make_request.py` of its own and found the same things out from withheld logs (VF-097 items 5 and 9 to
+13). [`template.py`](template.py) reads three things and fetches nothing:
+- **the mirror, at the pins:** the build tool, the Gradle distribution each pin's wrapper names, and the JDKs the
+  build's toolchain names (a Maven `jdkToolchain`, Gradle's daemon JVM criteria, and the toolchain of the
+  build's own logic: the build script of `buildSrc` or of a build the settings include);
+- **the repository's build profile,** [`profiles/OWNER/REPO.json`](profiles/README.md): the settings earlier
+  setups found (Lucene's `.gradle/tmp` in the tree, Log4j 2's `-Dxml.skip=true` and the `java9` modules `-am`
+  leaves out), each with its reason, the revisions it was seen at and the judgment that introduced it. The next
+  setup of the project starts from it and adds to it;
+- **this machine's JDKs,** each by what its `release` file states. A JDK the build or a claim names is the
+  machine's when the machine holds that release, and is otherwise asked for as a `jdk-distribution`. No JDK is
+  offered to a build as another version, unless the case names the alias with a judgment call on record that says
+  a domain agent may not rely on the build's toolchain (`aliases`); the task and the record then carry it.
+
+The task's step is [`case_task.py`](case_task.py) (`python3 jobs/case_task.py SPEC STEP OUT`), and what it
+decides it writes into `tests-STEP.json` under `decisions`, which the setup record repeats under what was made
+ready and what may be relied on:
+- **the checkout.** A pin is fetched by its id from the bare mirror into a repository of the step's own, at depth
+  1 (`git fetch --depth 1 MIRROR ID` with `uploadpack.allowAnySHA1InWant`), and checked out. It is the one
+  checkout that works in the sandbox: `git clone --shared` from the mirror fails there, since the clone's
+  `alternates` points at a path the sandbox shows read-only under another owner, and 45 of 47 tasks of one setup
+  were withheld for it. A task you write yourself checks out the same way;
+- **the landed test classes** are the changed test files that exist at the fix (a class the landing deleted or
+  renamed away is not one), and an abstract one is run through its concrete subclasses;
+- **the parent side** is build-only by itself where the parent holds none of the landed classes, or where its
+  copies run no test (`parentSide`: `absent` or `ran-nothing`). Only the fix promises tests. A landing that
+  changed no test class, in a case that names none (`tests`), promises none at all: `expand` then writes the task
+  at the level `builds`, and says so in what the task describes;
+- **Byte Buddy's agent** is loaded at the start of every test JVM whose class path holds a `byte-buddy-agent`
+  jar (`agentPreload`: how many JVMs, which jar, its digest). Mockito's inline mock maker cannot attach to its own
+  JVM in the sandbox, so its tests fail there unless the agent is there from the start. The build's own `argLine`
+  is not touched: for Maven a small agent of the step's own, given to every JVM through `JDK_JAVA_OPTIONS`, hands
+  the resolved agent the instrumentation; for Gradle an init script adds `-javaagent:` to each test task;
+- **the profile's settings,** each applied where the checked-out tree meets its condition (`profile`: which
+  applied, and why one did not);
+- **the JDKs,** each checked to be the release the spec names before anything is built on it;
+- **a Gradle home of the step's own, kept** in the operation's scratch folder between a resolution's rounds. The
+  job that then runs on the bundle has no scratch folder: its home, its unpacked distribution and its compiled
+  agent are the step's own work and go when the step ends, so the folder of its outputs holds outputs alone;
+- **the landed test files laid on the parent** (`transplant`), byte for byte as the repository holds them;
+- **each kept archive** with its bytes' digest, its entries digest and every entry ([`archives.py`](archives.py)).
+  The resolution's offline run builds a pin and the task's own job builds it again, and the two need not give the
+  same bytes: the receipt records the first build's archives at both levels, and the setup record says at which
+  level the job's build is bound to it (`binding`: so many archives by their bytes, so many by their entries), or
+  that it is not, with the entries that differ. Each step also runs the comparison's control on an archive it
+  kept (`bindingControl`): packed again in another order with other times it must be bound by its entries, and
+  with one changed class altered it must not be bound, by that class alone. A step whose control does not hold
+  fails;
+- **a Gradle build with `--continue`,** so that a task that fails does not stop the others and a round of a
+  resolution asks its door for everything the build can reach, not for the first thing it lacks.
+
+**A SNAPSHOT parent that has gone.** A template case whose task was withheld at `fetch` as `absent` for a
+`-SNAPSHOT` (Jackson 3.1's build parent, which its snapshot repository had expired) has a ladder, and `setup.py
+fallback` takes one step of it a call, each recorded as a judgment call with the condition the claims then
+carry. First the task `exact-sources`: the changed module compiled by javac from its exact pinned sources, its
+resources and its version template (a profile's `sourceTemplate`), against the dependencies its own POM states a
+version for; its `artifacts-SIDE.json` says what that is not (`exactSources.conditions`: no plugin of the build
+ran, and which dependencies only the gone parent could have stated). Only where that task is withheld as well
+does the next call add released inputs, the releases beside the pin's own version, under the user's standing
+decision of 2026-11-26. And a SNAPSHOT a resolution did fetch is kept by the runner (above, at *A file a
+repository may change*), so the next resolution on this machine still has it when its repository no longer does.
 
 **Released inputs** are for a pin whose build cannot be configured from any source the machine may use. A
 released-input job compares the git blob id of each changed main source file at the case's revision with the same
@@ -615,7 +738,7 @@ as data, and nothing else decides what state a job is in.
 | `unschedulable` | This machine cannot run it as written: more memory or CPUs than the runner allows a job, an adapter this checkout lacks, a step with no network where none can be enforced | Resubmit it, or run it elsewhere. Waiting does not help |
 | `blocked` | A prerequisite ended without passing, is a job nobody submitted, or cannot itself start here. No attempt is consumed | Resubmit the prerequisite: the job that supersedes it releases this one |
 | `waiting` | A prerequisite has not finished | The prerequisite passing |
-| `deferred` | It could run, and a runner at work is holding it back: no room, a job ahead of it waiting for room, a priority under the runner's minimum. Only a runner at work says this (`.state/scheduling.json`) | Room, or a runner started without that limit |
+| `deferred` | It could run, and a runner at work is holding it back: no room, a job ahead of it waiting for room, a priority under the runner's minimum, a drain (`admission is stopped: draining since ...`), or, where the runner enforces it, the free-disk floor (`disk: ... under the 64.0 GiB floor`). Only a runner at work says this (`.state/scheduling.json`) | Room, `admit` after a drain, or a runner started without that limit |
 | `queued` | Nothing stands in its way | A runner |
 | `running` | A runner holds its claim: this workspace's, or the runner of another workspace of the repository, which the row's `claim` then names (`where: another-workspace`, its root and pid) | |
 | `finished` | Its result is on this machine and not collected: in this workspace's state, or staged in the workspace whose runner ran it (`result.where` is then `staged-elsewhere`, with its root) | `collect`, in the workspace that holds it |
@@ -624,6 +747,16 @@ as data, and nothing else decides what state a job is in.
 
 A job stopped before it ended (cancelled) is none of the last four: it runs again, so it is `queued` or whatever
 stands in its way, and the stopped attempt is in its `attempts`, with a `cancelled` block.
+
+**Stopping admission, and the disk.** `python3 jobs/pipeline.py drain` stops the admission of new jobs for the
+whole repository and lets the running ones finish, and `python3 jobs/pipeline.py admit` resumes it. While the
+drain holds, a job that would start is `deferred` with that reason, the view has a top-level `drain` (since when,
+why, who asked), and with no runner at work a `queued` job's reason says the same. The runner also keeps a
+free-disk floor at admission, report-only unless its `disk_mode` says `enforce`: in report mode a job is never
+deferred for disk, and the view's `disk` gives the free space, the floor, the recovery target and how many
+admissions the runner reported. A job's result records what it took (`disk`, and `collected.disk` once collected).
+Both are described in [`verification/README.md`](../verification/README.md#for-the-agent-managing-the-pipeline)
+and under [its settings](../verification/README.md#running-resources-isolation-configuration).
 
 The view says what it could read and what it could not: the snapshot's revision, the queue's commits, and for the
 queue, this machine's state, the collected results, the other heads and the private archive whether each was

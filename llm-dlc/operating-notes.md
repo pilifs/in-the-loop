@@ -362,6 +362,41 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
   a build folder), and a task that reads in an offline run what it left in the fetch run fails there. Every
   process a step starts ends with the step, a Gradle daemon included, and `/run`, `/var/tmp` and `/dev/shm`
   are empty: a step that needs a service starts it. (From a fresh reader's review of the door, 2026-11-28.)
+- **A merged pull request's two pins use the task template; the workarounds of 2026-12-01 are not yours to
+  make** (VF-097, 2026-12-03). Say `"template": "landed-tests"` for the case and run `python3 jobs/setup.py
+  expand REQUEST`: don't write a `case_task.sh` or a `make_request.py` for the batch. What three setups did by
+  hand is decided by the product and recorded in each task's `tests-STEP.json` and in the setup record:
+  - **Don't give a task more rounds.** A resolution goes on while a round asks its door for something new and
+    ends when one asks for nothing new; its receipt says how it ended (`resolution`). `rounds` in an operation is
+    a way to stop one sooner.
+  - **Don't empty a Gradle home, or give each run a new one.** The step keeps its home in the operation's scratch
+    folder, and the resolver clears Gradle's record of failed lookups (`caches/modules-2/metadata-*`) between
+    rounds. Five parallel resolutions with an empty home each took about 20 GB.
+  - **Don't set an `argLine` for Byte Buddy's agent, and don't mark a parent side build-only.** The step loads
+    the agent at the start of a test JVM whose class path holds it, and makes the parent build-only where it has
+    none of the landed test classes or its copies run no test.
+  - **A flag a project's offline build needs goes into its build profile** (`jobs/profiles/OWNER/REPO.json`),
+    with its reason, the revisions it was seen at and the judgment that introduced it, in the commit that uses
+    it. The next setup of the project starts from the profile.
+  - **Don't offer a JDK as another version, and don't swap a release for the one a brief names.** `expand` asks
+    for a JDK the machine lacks by its release (`jdk-distribution`), pinned by its publisher's checksum. An alias
+    needs a judgment call on record (`setup.py judge ... --rely may-not`) that the case names, and the claims
+    then carry it.
+  - **A SNAPSHOT parent that has gone** is answered by `python3 jobs/setup.py fallback REQUEST`: the module from
+    its exact sources first, released inputs only where that is withheld too.
+  - **A checkout in a step is a fetch by id:** `git fetch --depth 1 MIRROR ID` into a repository of the step's
+    own. `git clone --shared` from a bare mirror fails in the sandbox.
+  - **Don't copy one build's archives over another's to make their digests agree.** Two builds of one revision
+    that differ only in their archives' bytes are bound at the level of their entries (`python3 jobs/archives.py
+    bind FIRST SECOND`), and a changed class or resource still fails. The record names the entries that differ
+    (JUnit #5852's two builds do differ in one): whether such an entry may be set aside is a judgment call to
+    record, never a digest to make agree.
+  - **Give the cases that need a JDK the machine lacks a request of their own** when the other cases should not
+    wait for it: a tool nothing can pin blocks the whole pin of its request. A JDK named by its feature version
+    is the publisher's latest release of that version on the day of the pin, which the lock records.
+  - **A build task that downloads by itself is not resolved by more rounds.** Caffeine's `downloadCaffeine` opens
+    a URL from the build's own JVM; behind a door it fails with an unknown host, in the fetch run too, and the
+    receipt says `undiagnosed`. Read the step's log for the task, record the blocker, and go on (VF-097 item 15).
 - **Local first, and no switch.** Whether anything is asked outside is decided by the repositories a request
   names (`resolveFrom`), mirrors on this machine first. A case a local mirror cannot serve ends withheld, with
   what it lacks named: it is a result, and is not filled from outside to make something pass.
@@ -513,6 +548,41 @@ from before 2026-12-03 is the same case met by older code, which read `jj resolv
 **Why:** until 2026-11-27 this procedure was written only on the page of the proof run's watcher, which is retired
 ([`retired.md`](retired.md)), and two skills pointed there for it.
 
+## A landing renders the script inventory itself
+
+After a landing nobody runs `python3 jobs/script_inventory.py --write` by hand any more. After every landing, also
+one that finds nothing to land, `landing.py` compares the scripts Git tracks under `verification/` with the scripts
+`verification/scripts.json` lists. When the landed line has a script the inventory lacks, or lacks one it lists, it
+renders the inventory and commits `verification/scripts.md` and `scripts.json` alone ("Bring the script inventory
+up to the landed scripts"). When the two sets are equal it renders nothing. The landing's result says what it did
+(`scriptInventory`: the scripts added and removed). When the render fails, the landing stands and the land step
+says "the script inventory is still due": fix what it names and land again. A session that adds a script under
+`verification/` outside a run still renders the inventory in its own commit. The rows of scripts already listed
+(who calls one, which job last ran it) are not brought up to date by a landing: they wait for the next render.
+
+**Why:** a run's own scripts reached the line with no row, and `jobs/test_script_inventory.py` failed there until
+someone rendered it: five times by hand on 2026-12-01 (VF-097 item 8). It is a commit after the landing because the
+inventory reads the tracked files from Git's index, which holds the landed tree only once the landing is committed.
+The comparison takes about 0.1 s on this repository. The render reads every tracked file and every job, about 65 s
+(both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
+removed, which is what the test fails on.
+
+## Look up a repository's earlier work before writing a brief or a setup for it
+
+Before you write a brief's case, a setup request or a fixture for a GitHub repository, run
+`python3 llm-dlc/tools/earlier_work.py LIST` (a file of pull request links, or one link; `--pins` for the
+revisions, `--json` for the document). It takes seconds and fetches nothing. It lists the catalog examples of the
+repository, its records under `verification/projects/`, the setups with what came ready or was withheld and the
+judgment calls made, the build profile, the results pages, and the registered evidence that names no repository
+(`verification/projects/earlier-evidence.json`: add an entry there in the commit that adds such evidence). It also
+proposes which cases of the list could share a fixture. Say in what you write which of it you used, from which
+path and at which revision.
+
+**Why:** the brief generated for the project-depth list wrote Commons IO #874 and #905 and Spring #37394 and #37401
+with separate fixtures, and pointed at none of example 403's Lucene index, the Proof Workflow's Commons IO control
+or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). The generation texts now call
+the lookup; a brief or a setup written by hand has no text to do it.
+
 ## A run's results page says where the work stops
 
 The agent of a run keeps a `## Stopping point` section in its results page (`llm-dlc/loops/NAME-results.md`, NAME
@@ -594,6 +664,34 @@ terminals. If the machine is resized, the table is redone.
 
 **Why:** memory more than doubled while the CPUs barely grew, so CPUs are what runs out, and a run keeps the
 budget it started with.
+
+### Disk: drain a wave, read the floor's report, dry-run a prune
+
+- To stop a wave of jobs, run `python3 jobs/pipeline.py drain --reason "..."`, not `single_run.py stop`: the
+  drain stops the admission of new jobs for the whole repository and lets the running ones finish, and
+  `python3 jobs/pipeline.py admit` resumes it. Stopping an agent stops the agent and leaves every job it
+  committed in the queue. Any agent may drain or admit; the mark records who and why, and `status` shows it.
+- The runner's free-disk floor (`disk_floor` 64G, `disk_recover` 96G) only reports: it starts a job all the same
+  and logs the admission it would have deferred, on its output and in `.state/disk-admissions.jsonl`. It defers
+  nothing until the user sets `disk_mode = "enforce"` in the machine's settings. Until then a wave that takes
+  the disk is still stopped by hand, with `drain`. Read the log and each result's `disk` (reservation, peak,
+  retained) before proposing other figures or a job's `--disk`.
+- While your line changes a job's format, a job that uses the change does not start: the runner at work is the
+  watcher's, on the line before yours, and it takes a job with a field it does not know for no job of its
+  format. `view` on your line says `queued` and gives no reason. Leave the new field out of a job you need run
+  now (a `--disk` reservation was the case on 2026-12-03, VF-097 item 17). The same holds for what the runner
+  itself does: its floor and each result's `disk` are measured only by a runner on a line that has them.
+- Before asking for a deletion by hand under `verification/.state`, run `python3 jobs/pipeline.py prune
+  --dry-run --why`: it lists what a prune would release, with its size and the rule, and why each other work
+  directory stays. A failed attempt whose outputs were never captured goes once its job's result is committed
+  and a later job supersedes it.
+
+**Why:** on 2026-12-01 two setup waves took about 25 GB each in under an hour (free space fell 122 → 86 GB, then
+70 → 50 and 48 → 31), the runner admitted jobs whatever the free disk, and the only lever was to keep a runner
+from starting, since stopping an agent left its committed jobs (VF-097 item 1). The same day seven failed
+attempts, about 15 GB, were deleted by hand because `prune` could not release an attempt whose outputs original
+was `missing_input` (VF-097 item 2). The floor reports before it enforces because its two figures are
+calibration points for this VM that no wave has yet been measured against (VF-099).
 
 ## The kill order when memory runs out
 

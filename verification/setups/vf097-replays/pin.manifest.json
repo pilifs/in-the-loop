@@ -1,0 +1,48 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "vf097-replays-pin",
+  "title": "Pin the inputs of the setup vf097-replays",
+  "created": "2026-12-03T00:00:00+00:00",
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "vf097-replays"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "60m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup vf097-replays",
+        "description": "The pin job of the setup request verification/setups/vf097-replays/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "fetch",
+            "run": "python3 jobs/setup.py pin verification/setups/vf097-replays/request.json --run --out verification/setups/vf097-replays/pins.json --inputs a9a9173a54d648fec0c8b7bda24c6f6df639e0bcbabec95b1a108488a4d3feeb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf097-replays/pins.json"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    }
+  ]
+}

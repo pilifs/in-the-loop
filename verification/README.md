@@ -33,6 +33,8 @@ python3 jobs/pipeline.py status          # the queue
 python3 jobs/pipeline.py view            # every job's state and its reason, as data (itl-job-lifecycle/v1)
 python3 jobs/pipeline.py run             # run what is pending and what is committed meanwhile, then stop
 python3 jobs/pipeline.py nudge           # say that the queue changed: whoever waits looks at once
+python3 jobs/pipeline.py drain --reason "..."   # stop admitting new jobs for the repository; running ones finish
+python3 jobs/pipeline.py admit           # the inverse: admit jobs again
 python3 jobs/pipeline.py wait            # block until a job has finished, or no runner is at work (--json: as data)
 python3 jobs/pipeline.py prioritize ID --priority 10 --reason "..."   # move jobs up the queue
 python3 jobs/pipeline.py run --min-priority 10   # run only the jobs at that priority or above
@@ -41,6 +43,7 @@ python3 jobs/pipeline.py report          # Markdown digest; --format json for ag
 python3 jobs/pipeline.py resubmit ID --memory 8G
 python3 jobs/pipeline.py validate        # check job and result files against their schemas
 python3 jobs/pipeline.py prune --why     # remove kept work directories whose originals are verified, and say why the rest stay
+python3 jobs/pipeline.py prune --dry-run # name what a prune would remove, with its size and the rule, and remove nothing
 python3 jobs/pipeline.py recover         # seal what a killed runner or a failed capture left unsealed
 python3 jobs/audit.py                            # reconcile specifications, receipts, indexes and the runner's state (read-only)
 ```
@@ -263,6 +266,23 @@ for a longer one to end:
 The intervals are the backup, for a job that arrives some other way (a merge, a plain `jj commit`, another
 workspace). Reading the queue is one git call for all the job files, so a look costs a fraction of a second.
 
+**Stopping admission: `drain`, and `admit`.** `python3 jobs/pipeline.py drain --reason "..."` stops the admission
+of new jobs for the whole repository and lets the running ones finish: nothing is cancelled, and results are
+collected as always. `python3 jobs/pipeline.py admit` is its inverse. It is the lever for committed jobs: stopping
+an agent leaves the jobs it committed in the queue, and until 2026-12-03 the only way to keep a wave from
+starting was to keep any runner from starting (VF-097 item 1).
+
+- `drain` writes one mark (`itl-job-drain/v1`: since when, the reason, and who asked: the process, the user, and
+  an agent's session and run) in the store that every workspace of the repository shares, beside the runner's
+  lock (`verification-drain.json`); in a plain git checkout, in `.state/drain.json`. The repository's runner
+  reads it at each pass, whichever workspace it runs in or the command was given in.
+- While the mark is there a job that would start is `deferred`, with the reason `admission is stopped: draining
+  since T (REASON)`; a job that is invalid, blocked or waiting keeps its own state. A plain `run` ends once what
+  was running has finished, naming each job it left; `run --watch` stays and admits again after `admit`.
+- `status` and `view` say so (`view`: a top-level `drain`, null when admission is open). Asked twice, `drain`
+  leaves the first mark as it is; `admit` with no mark says that nothing was stopped. `--json` gives either as data.
+- Any agent may run both. Neither stops a job, changes the queue or touches a result.
+
 ## Originals: the whole logs and outputs
 
 The files in `results/` are cut to fit a commit: a log over 2 MB is its head and tail, a diff over 1 MiB a summary,
@@ -323,6 +343,17 @@ written, whether or not the archive answers ([`jobs/attempts.py`](../jobs/attemp
   2. the original sealed from *this* attempt's work directory, and the attempt's other originals, are
      `remote_verified` in the store, recorded for this job and this attempt;
   3. the folder is still what was sealed: its entries' names, sizes and times are the ones recorded then.
+
+  One original is excused from rule 2 (VF-097 item 2, since 2026-12-03): the outputs of a job that never wrote
+  them. The archive records such an original as `missing_input`, and no transfer ever changes that, so the attempt
+  used to stay for ever (seven failures of about 2.1 GB each were deleted by hand on 2026-12-01). Such an attempt
+  now goes when the job's result is committed (its `result.json` is in the tree of the latest commit, not only in
+  the working copy) and a committed job supersedes the job, directly or through another. Every other rule still
+  holds for it: the work directory's own original and the attempt's other originals must be `remote_verified`,
+  and the folder must be what was sealed. When one of the two conditions is missing, `prune --why` says which.
+  `prune --dry-run` lists each attempt it would remove with its size and, for one released this way, the rule
+  (`outputs-never-captured: result committed at REV, superseded by JOB`); `--json` gives the same as `why` on
+  each `removed` row, null for the ordinary case.
 
   A passed job's work directory is not an original (the logs, the outputs and the diff are what is kept of it) and
   goes when the job ends, unless `keep_workdirs = "always"`. An attempt that ran while nothing captured originals
@@ -404,6 +435,34 @@ python3 jobs/pipeline.py run --workers 3 --cpus 6 --memory 6G --job-memory-max 4
   falls under it anyway (an agent's build, a session that grows), the runner stops its newest job at once, then the next
   only if that was not enough. A job stopped this way is `cancelled` and runs again when there is room; stopped a second
   time it is `out-of-memory`, with `memoryStop` saying so, for its submitter to regroup.
+- `disk_floor` (default 64G, `--disk-floor`), `disk_recover` (default 96G, `--disk-recover`) and `disk_mode`
+  (default `report`, `--disk-mode`; one of `off`, `report`, `enforce`): the free disk the machine keeps, at
+  admission only (VF-097 item 1, VF-099; since 2026-12-03). Before a job starts, the runner measures the free
+  space of the filesystem its state directory is on and of the one its readiness store is on (the smaller figure
+  decides when they are two), and the **outstanding reservations**: for each running job, its reservation less
+  what its folders already hold. A job's reservation is its `resources.disk` (`submit --disk 4G`), else `disk`
+  under `[defaults]` (2G). The job would be held when free, less outstanding, less its own reservation is under
+  `disk_floor`. Once one was held, every job is until free less outstanding is back at `disk_recover`, so that a
+  wave does not sit at the floor. What is done about it is the mode's:
+  - `report` starts the job all the same and logs the admission it would have deferred, once a job: a line on the
+    runner's output (`ID: disk: would have been deferred (report only): ...`) and one JSON line in
+    `.state/disk-admissions.jsonl` (`itl-disk-admission/v1`: the free space, the outstanding reservations, the
+    job's own, the floor, the target, how many jobs ran, and the decision `would-defer`). This is the trial
+    VF-099 asks for before anything is enforced; 64G and 96G are its calibration points for the proof VM.
+  - `enforce` defers the job as it does one with no room in memory: its reason in `view` names the figures and
+    the recovery target, later jobs wait behind it, and the log's decisions are `deferred` and, when it starts,
+    `admitted-after-recovery`. Set it in the machine's settings file once the report-only lines show the floor
+    holds what it should.
+  - `off` measures nothing.
+
+  No running job is ever stopped for disk, unlike memory. While a job runs, its folders are measured every
+  `disk_sample_seconds` (default 15) on a thread of its own: its attempt's folder, and for a resolution job what
+  its resolver writes in the readiness store for its keys. The result records it as `disk`: `reservationBytes`,
+  `freeAtStartBytes`, `peakBytes` (the highest sample), `endBytes`, `retainedBytes` (the attempt's folder once
+  the work directory was released or kept), `samples`, `wouldDefer`. `collect` adds `collected.disk`:
+  `resultBytes` (the collected result in the checkout) and `retainedBytes` (the attempt's folder once the
+  collect's prune is done). `status` gives one line: free, floor, target, mode, and how many admissions the
+  runner at work reported or deferred.
 - `job_oom_score_adj` (default 1000): every process of a job starts with it, so should the machine run out all the
   same, the kernel's OOM killer takes a job's process first. An agent's test runs and probes take 500 and everything
   else keeps 0 (the order: [llm-dlc/operating-notes.md](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)).

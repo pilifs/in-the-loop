@@ -9,6 +9,8 @@ writes the jobs' manifests and the records. It fetches nothing, clones nothing a
 runs it: only the `--run` forms do work, and those are the steps of jobs.
 
     python3 jobs/setup.py check REQUEST                what the request asks for, and what is wrong with it
+    python3 jobs/setup.py expand REQUEST               write, for each case that uses the task template, its tools, its task and its spec
+    python3 jobs/setup.py fallback REQUEST             for a task withheld because a SNAPSHOT parent has gone: the next step of the ladder
     python3 jobs/setup.py pin REQUEST                  write the manifest of the pin job (and of each released-input job)
     python3 jobs/setup.py lock REQUEST                 compose the input lock from what those jobs wrote
     python3 jobs/setup.py tasks REQUEST                from the lock: a readiness operation a task, and their manifest
@@ -39,7 +41,13 @@ The request's keys, each as `problems` holds it to:
     resolveFrom[]                      the repositories a resolution asks, in order
     tools[]                            {"id", "kind"}, and for a JDK or a tree its "path"; for a file its "url" or "wrapperOf": {"source",
                                        "revision"}, with any of "sha256"/"sha512", "checksumFile" (the publisher's checksum, kept), "path"
-                                       (the file as held), "as" (where a task finds it, in its view), "tree" (the distribution as unpacked)
+                                       (the file as held), "as" (where a task finds it, in its view), "tree" (the distribution as unpacked).
+                                       A "jdk-distribution" is a JDK this machine does not hold, asked for by its release: its "url", or
+                                       {"vendor": "temurin", "version": "17.0.10+7"} (that release) or {"feature": 27} (the latest of that
+                                       version, which the pin job asks the publisher for); pinned by the publisher's checksum
+    cases[].template                   "landed-tests", or {"task": "landed-tests", ...}: the case's task comes from the task template
+                                       (jobs/case_task.py), written by `expand` from the mirror, the repository's build profile
+                                       (jobs/profiles/OWNER/REPO.json) and this machine's JDKs (jobs/template.py says which options a case has)
     operation                          what every readiness operation shares (base, view, door, layout, rounds, describes, reads, pinned)
     cases[]                            {"case", "source", "revisions": {side: commit} or "pullRequest", "jdk"/"tool"/"tools", "operation",
                                        "tasks": [...], "released": {...}}
@@ -96,8 +104,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import archives  # noqa: E402
 import batch  # noqa: E402
 import readiness  # noqa: E402
+import template  # noqa: E402
 
 REQUEST = "itl-setup-request/v1"
 PINS = "itl-input-pins/v1"
@@ -111,7 +121,7 @@ SECTIONS = (("asked", "What was asked"),
             ("withheld", "What was withheld, and why"),
             ("judgments", "The judgment calls, and by whom"),
             ("rely", "What a domain agent may and may not rely on"))
-FILES = ("gradle-distribution", "maven-distribution", "file")     # tools that are one file, pinned by its digest
+FILES = ("gradle-distribution", "maven-distribution", "jdk-distribution", "file")     # tools that are one file, pinned by its digest
 TREES = ("jdk", "tree")                                           # tools that are a folder, pinned by its tree's digest
 SHA = re.compile(r"[0-9a-f]{40}")
 SAFE_FOLDER = re.compile(r"verification(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
@@ -190,8 +200,12 @@ def problems(request) -> list[str]:
         ids.append(tool["id"])
         if tool["kind"] in TREES and not str(tool.get("path") or "").startswith(("/", "~/")):
             found.append(f"tool {tool['id']}: a {tool['kind']} is a folder on the runner, named by `path`")
-        if tool["kind"] in FILES and not (tool.get("url") or tool.get("wrapperOf")):
-            found.append(f"tool {tool['id']}: a {tool['kind']} has a `url`, or is the distribution of the wrapper of a revision (`wrapperOf`)")
+        named = tool["kind"] == "jdk-distribution" and tool.get("vendor") == "temurin" and \
+            (re.fullmatch(r"\d+(\.\d+)*\+\d+", str(tool.get("version") or "")) or type(tool.get("feature")) is int)
+        if tool["kind"] in FILES and not (tool.get("url") or tool.get("wrapperOf") or named):
+            found.append(f"tool {tool['id']}: a {tool['kind']} has a `url`, or is the distribution of the wrapper of a revision (`wrapperOf`)"
+                         + ("; a JDK may be named by its release instead: {\"vendor\": \"temurin\", \"version\": \"17.0.10+7\"} or {\"feature\": 27}"
+                            if tool["kind"] == "jdk-distribution" else ""))
         of = tool.get("wrapperOf")
         if of is not None and not (isinstance(of, dict) and of.get("source") in names and isinstance(of.get("revision"), str) and SHA.fullmatch(of["revision"])):
             found.append(f"tool {tool['id']}: `wrapperOf` is {{\"source\": one of the request's sources, \"revision\": a full commit id}}")
@@ -549,6 +563,80 @@ def hexadecimal(text: str, kind: str) -> bool:
     return bool(re.fullmatch(r"[0-9a-f]{%d}" % (128 if kind == "sha512" else 64), text))
 
 
+# Where Eclipse Temurin's JDKs are published, and where its publisher says which release is the latest of a version:
+# the same repository's "latest release", which sends the request on to the release's own page, named by its tag
+# (.../releases/tag/jdk-26.0.1%2B8). The publisher's API (api.adoptium.net/v3/assets/latest/...) says the same as
+# data, and refused this fetcher with HTTP 403 when the first setup asked it (2026-12-03); the releases are at a
+# source the machine already allows, so nothing more is asked of anyone.
+TEMURIN = "https://github.com/adoptium/temurin{feature}-binaries/releases/download/jdk-{quoted}/OpenJDK{feature}U-jdk_x64_linux_hotspot_{flat}.tar.gz"
+TEMURIN_LATEST = "https://github.com/adoptium/temurin{feature}-binaries/releases/latest"
+# A JDK 8 is named otherwise, by its release file (1.8.0_512-b07) and by its publisher (8u512-b07, jdk8u512-b07).
+TEMURIN_8 = "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u{update}-b{build}/OpenJDK8U-jdk_x64_linux_hotspot_8u{update}b{build}.tar.gz"
+
+
+def jdk_release(tool: dict, scratch: Path, allow) -> dict:
+    """Which file a `jdk-distribution` is: the address of the release a tool names, and who says so. A release named
+    exactly (`version`: 17.0.10+7) has its address by Adoptium's own naming, and its checksum is asked for beside
+    it. One named by its feature version alone (`feature`: 27, what a build's toolchain names) is the latest release
+    of that version: the one the publisher's repository of that version sends a request for its latest release on
+    to, named by its tag, and then pinned like one named exactly. A tool may name an index instead that answers with
+    the file's address and its checksum as data (`latest`, with {feature}; Adoptium's API has that form). Linux on
+    x86-64, which is what the runners are.
+
+    Until 2026-12-03 no setup fetched a JDK: one offered Temurin 25 as the 27 Guava's build selects, one withheld two
+    Caffeine cases for want of a 26, and one ran Guava #8921 on 17.0.21+9 where its claims name 17.0.10+7, which a
+    domain agent then fetched by this very path (VF-097 item 13)."""
+    from urllib.parse import quote
+    out = {"vendor": tool.get("vendor") or "temurin", "platform": "linux-x64"}
+    if tool.get("url"):
+        return {**out, "url": tool["url"], **{k: tool[k] for k in ("version", "feature") if tool.get(k)}}
+    if tool.get("version"):
+        version = tool["version"]
+        if eight := re.fullmatch(r"(?:1\.8\.0_|8u)(\d+)-b(\d+)", version):
+            return {**out, "version": f"1.8.0_{eight.group(1)}-b{eight.group(2)}", "feature": 8,
+                    "url": TEMURIN_8.format(update=eight.group(1), build=eight.group(2)), "resolvedBy": "the publisher's naming of its releases"}
+        feature = int(re.match(r"\d+", version).group(0))
+        return {**out, "version": version, "feature": feature,
+                "url": TEMURIN.format(feature=feature, quoted=quote(version, safe=""), flat=version.replace("+", "_")), "resolvedBy": "the publisher's naming of its releases"}
+    if not tool.get("latest"):
+        asked, ends = TEMURIN_LATEST.format(feature=tool["feature"]), []
+        try:
+            readiness.download(asked, scratch / "jdk-latest.page", allow, ends=ends)
+        except readiness.Withheld as e:
+            return {"problem": f"the latest release of JDK {tool['feature']} could not be asked for at {readiness.shown(asked)} ({e.outcome}: {str(e.why)[:200]})"}
+        from urllib.parse import unquote
+        tag = unquote(ends[0].split("?")[0].rstrip("/").rsplit("/", 1)[-1]) if ends and "/releases/tag/" in ends[0] else ""
+        version = re.sub(r"^jdk-?", "", tag)
+        named = re.match(r"8u|\d+", version)
+        if not tag.startswith("jdk") or not named or int(named.group(0).rstrip("u")) != int(tool["feature"]) or re.search(r"ea|beta|rc", version, re.I):
+            return {"problem": f"{readiness.shown(asked)} names no release of JDK {tool['feature']}" + (f": it led to {readiness.shown(ends[0])}" if ends else "")}
+        return {**jdk_release({**tool, "version": version}, scratch, allow),
+                "resolvedBy": f"the publisher's latest release of JDK {tool['feature']} ({tag}), which {readiness.shown(asked)} led to"}
+    asked = tool["latest"].format(feature=tool["feature"])
+    try:
+        readiness.download(asked, scratch / "jdk-latest.json", allow)
+        row = json.loads((scratch / "jdk-latest.json").read_text())[0]
+        link, checksum, name = row["binary"]["package"]["link"], str(row["binary"]["package"]["checksum"]).lower(), str(row["release_name"])
+    except readiness.Withheld as e:
+        return {"problem": f"the latest release of JDK {tool['feature']} could not be asked for at {readiness.shown(asked)} ({e.outcome}: {str(e.why)[:200]})"}
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+        return {"problem": f"what {readiness.shown(asked)} answered names no release of JDK {tool['feature']} ({type(e).__name__})"}
+    if not hexadecimal(checksum, "sha256") or not re.match(r"https?://", str(link)):
+        return {"problem": f"what {readiness.shown(asked)} answered names no file with a checksum"}
+    return {**out, "version": name.removeprefix("jdk-"), "feature": tool["feature"], "url": link, "sha256": checksum,
+            "by": f"the publisher's index of its latest release of JDK {tool['feature']}, at {readiness.shown(asked)}", "resolvedBy": readiness.shown(asked)}
+
+
+def complete(mirror: Path, commit: str) -> int | None:
+    """How many objects of a revision's tree a mirror lacks: 0 for a mirror that can serve the pin, None when it could
+    not be asked. A partial clone (`remote.origin.partialclonefilter=blob:none`) or a shallow one names a commit it
+    cannot check out, and no offline step can then lay the tree: this machine's commons-codec.git lacked the contents
+    of 144 of the 368 files at each pin, and a setup found out from its first withheld tasks (VF-097 item 5)."""
+    asked = subprocess.run(["git", "-C", str(mirror), "rev-list", "--objects", "--missing=print", f"{commit}^{{tree}}"], capture_output=True, text=True,
+                           env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+    return sum(1 for line in asked.stdout.splitlines() if line.startswith("?")) if asked.returncode == 0 else None
+
+
 def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], allow, local) -> dict:
     entry = {"id": f"tool:{tool['id']}", "kind": tool["kind"], **({"version": tool["version"]} if tool.get("version") else {})}
     if tool["kind"] in TREES:
@@ -569,11 +657,22 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
         wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"])
         if wrapper is None:
             problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no gradle/wrapper/gradle-wrapper.properties")
+            entry["unresolved"] = f"revision {of['revision']} of {of['source']} has no Gradle wrapper to name the distribution"
             return entry
         url = url or wrapper["url"]
         entry["wrapperOf"] = {**of, "distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper}
         if "sha256" in wrapper:
             said.append((wrapper["sha256"], "the build's own wrapper properties (distributionSha256Sum)"))
+    if tool["kind"] == "jdk-distribution":
+        named = jdk_release(tool, scratch, allow)
+        if named.get("problem"):
+            problems_.append(f"tool {tool['id']}: {named['problem']}")
+            entry["unresolved"] = named["problem"]      # no address to pin: the lock is blocked, and says why here too
+            return entry
+        url = url or named["url"]
+        entry.update({k: named[k] for k in ("vendor", "version", "feature", "platform", "resolvedBy") if named.get(k)})
+        if named.get("sha256"):
+            said.append((named["sha256"], named["by"]))
     entry["url"] = url
     kind = "sha512" if tool.get("sha512") else "sha256"
     if tool.get(kind):
@@ -590,17 +689,20 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
     held = Path(tool["path"]).expanduser() if tool.get("path") else None
     if held is not None and held.is_file():
         entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
-    if not said and kind == "sha256" and url:
-        # The publisher's own checksum beside the file: asked under the fetcher's rule, like any other request.
+    # The publisher's own checksum beside the file: asked under the fetcher's rule, like any other request. (Adoptium
+    # publishes a JDK's as FILE.sha256.txt.)
+    for beside in ((".sha256.txt", ".sha256") if tool["kind"] == "jdk-distribution" else (".sha256",)) if not said and kind == "sha256" and url else ():
         try:
-            readiness.download(url + ".sha256", scratch / "publisher.sha256", allow)
+            readiness.download(url + beside, scratch / "publisher.sha256", allow)
             asked = (scratch / "publisher.sha256").read_text(errors="replace").split()[0].lower()
             if not hexadecimal(asked, kind):
                 raise ValueError("what is at that address is not a checksum")
-            said.append((asked, f"the publisher's checksum at {url}.sha256"))
+            said.append((asked, f"the publisher's checksum at {url}{beside}"))
+            entry.pop("checksumAsked", None)
+            break
         except (readiness.Withheld, OSError, IndexError, ValueError) as e:
             # Where it was refused, which may be the host a listed source redirected to: what a person would allow.
-            entry["checksumAsked"] = {"url": url + ".sha256", "outcome": getattr(e, "outcome", type(e).__name__),
+            entry["checksumAsked"] = {"url": url + beside, "outcome": getattr(e, "outcome", type(e).__name__),
                                       **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
                                       **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
     if not said and "held" in entry:
@@ -687,6 +789,13 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 continue
             entry["inMirror"] = True
             entry["tree"] = git(mirror, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
+            lacking = complete(mirror, commit)
+            if lacking:
+                # Said here, before a task is asked for: a task on this pin would be withheld at its checkout.
+                entry["missingObjects"] = lacking
+                found.append(f"revision {commit} of {source['name']}: the mirror {source['mirror']} lacks {lacking} object(s) of its tree (a partial or "
+                             "shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet "
+                             "is cloned whole by the pin job from the source's `url`)")
             wrapper = wrapper_of(mirror, commit)
             if wrapper:
                 # What the revision's own wrapper would download, and whether anything of the request pins that file: a
@@ -1002,17 +1111,52 @@ def as_written(job_id: str, path: str, data: bytes | None, result_json: bytes | 
     return data
 
 
+def from_diff(diff: bytes | None, path: str, result_json: bytes | None) -> bytes | None:
+    """A file a job added, read back from the diff its result keeps of what it changed, and only when it is the bytes
+    the result recorded for it: the digest decides, so a diff that was cut, or a file the diff cannot give back
+    whole, gives nothing. This is where a passed job's output is when its path is one the repository ignores (a
+    setup's `out/` folder): the collector applies it to its own working copy, and no commit holds it."""
+    if not diff or not result_json:
+        return None
+    if diff[:2] == b"\x1f\x8b":
+        import gzip
+        try:
+            diff = gzip.decompress(diff)
+        except (OSError, EOFError):
+            return None
+    try:
+        recorded = next((o.get("sha256") for o in json.loads(result_json).get("outputs") or [] if o.get("path") == path), None)
+    except ValueError:
+        recorded = None
+    lines = diff.split(b"\n")
+    for at, line in enumerate(lines):
+        if line == b"+++ b/" + path.encode() and at and lines[at - 1] == b"--- /dev/null":
+            body = []
+            for row in lines[at + 1:]:
+                if row.startswith(b"+"):
+                    body.append(row[1:])
+                elif not row.startswith(b"@@"):
+                    break
+            data = b"\n".join(body) + b"\n"
+            return data if recorded and recorded == sha256(data) else None
+    return None
+
+
 def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
     """A file a job wrote, and its result's status, wherever the result is recorded: in this working copy, or in a
     commit this working copy is not on (a run's jobs are collected on the watcher's line). A job that passed has its
-    outputs applied at their paths; one that did not keeps them under its result's `outputs/`. Whichever copy is
-    read, it is the bytes the job's result recorded (`as_written`)."""
+    outputs applied at their paths; one that did not keeps them under its result's `outputs/`. An output applied at
+    a path the repository ignores is in no commit, and is read back from the result's own diff (`from_diff`).
+    Whichever copy is read, it is the bytes the job's result recorded (`as_written`)."""
     result = (job or {}).get("result") or {}
     folders = [f"verification/results/{job['id']}", f"verification/results/{job['id'][:4]}/{job['id'][4:6]}/{job['id'][6:8]}/{job['id']}"] if job else []
     if result.get("where") == "other-head":
         said = next((raw for raw in (shown(result["commit"], f"{f}/result.json") for f in folders) if raw), None)
         status = json.loads(said).get("status") if said else None
         data = next((raw for raw in (shown(result["commit"], p) for p in (*(f"{f}/outputs/{path}" for f in folders), path)) if raw is not None), None)
+        if data is None:
+            data = next((raw for raw in (from_diff(shown(result["commit"], f"{f}/{name}"), path, said) for f in folders for name in ("changes.diff", "changes.diff.gz"))
+                         if raw is not None), None)
         return as_written(job["id"], path, data, said), status
     if not result:
         return None, None
@@ -1024,6 +1168,12 @@ def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
         if candidate.is_file():
             said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
             return as_written(job["id"], path, candidate.read_bytes(), said), result.get("status")
+    for folder in (held, *kept):      # applied at an ignored path by another working copy's collect: the result's diff has it
+        said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
+        for name in ("changes.diff", "changes.diff.gz"):
+            data = from_diff((folder / name).read_bytes() if (folder / name).is_file() else None, path, said)
+            if data is not None:
+                return data, result.get("status")
     return None, result.get("status")
 
 
@@ -1306,6 +1456,82 @@ def shows_ready(receipt: dict, key: str, level: str) -> str | None:
     return None
 
 
+def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | None = None) -> dict | None:
+    """What the task template decided for a task that is ready, for the record: read from what the task's own job
+    wrote on the prepared inputs (`tests-STEP.json`, `artifacts-STEP.json`), and before that job has run, from what
+    the task was given. The parent side that became build-only, the agent that was preloaded, the profile settings
+    that were applied, the JDK each side was built on, and the conditions of an exact-sources build are decisions
+    nobody made by hand, so the record is where a domain agent reads them (VF-097 items 9 to 13)."""
+    describes = (item["operation"].get("describes") or {})
+    if describes.get("template") != template.SCRIPT:
+        return None
+    out = f"{folder}/out/{item['case']}/{item['task']}"
+    said, may, may_not = {"profile": (describes.get("profile") or {}).get("settings") or [], "fromJob": False}, [], []
+
+    def written(name: str) -> dict | None:
+        raw, _ = output_of(consumer if consumer.get("id") else None, f"{out}/{name}")
+        try:
+            return json.loads(raw) if raw else None
+        except ValueError:
+            return None
+    for side in ("fix", "parent"):
+        ran = written(f"tests-{side}.json")
+        decisions = (ran or {}).get("decisions")
+        if decisions:
+            said["fromJob"] = True
+            said[side] = {k: decisions[k] for k in ("parentSide", "agentPreload", "buildOn", "aliases") if decisions.get(k)}
+            said[side]["jdk"] = (decisions.get("jdks") or {}).get(decisions.get("buildOn"), {}).get("version")
+            # Every JDK the build was offered, by the release the step read from it before it built on any: the
+            # one its toolchain or a claim names is among them as itself (VF-097 item 13), or is an alias, said below.
+            offered = {name: (release or {}).get("version") for name, release in (decisions.get("jdks") or {}).items()}
+            if offered:
+                said[side]["jdks"] = offered
+                if not decisions.get("aliases") and len(offered) > 1:
+                    may.append(f"at the {side}, the build was offered each JDK as the release it is, checked by the step before anything was built on it: "
+                               + ", ".join(sorted(v for v in offered.values() if v)) + ". None was offered as another version.")
+            said[side]["profile"] = [row["id"] for row in decisions.get("profile") or [] if row.get("applied")]
+            parent = decisions.get("parentSide") or {}
+            if parent.get("mode") == "build-only":
+                may_not.append(f"its parent side is build-only, decided by the task template and not set by hand: {parent.get('said')}. No test ran at the "
+                               "parent; the transplant step is what runs the fix's tests on the parent's code.")
+            loaded = decisions.get("agentPreload") or {}
+            if loaded.get("jvms"):
+                may.append(f"at the {side}, Byte Buddy's agent ({', '.join(a['jar'] for a in loaded.get('agents') or [])}) was loaded at the start of "
+                           f"{loaded['jvms']} test JVM(s), by the task template: the build's own argLine was not changed.")
+            for alias in decisions.get("aliases") or []:
+                may_not.append(f"at the {side}, the JDK {alias.get('jdk')} was offered to the build as version {alias.get('offeredAs')} (judgment "
+                               f"J{alias.get('judgment')}): it was not built on the JDK its toolchain names.")
+        built = written(f"artifacts-{side}.json")
+        for condition in ((built or {}).get("exactSources") or {}).get("conditions") or []:
+            said["fromJob"] = True
+            may_not.append(f"its {side} is an exact-sources build: {condition}.")
+        # The job built the pin again. Its archives against the ones the resolution's offline run built, which the
+        # receipt records at both levels: the same bytes, or the same entries whatever their times and order.
+        proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
+        if built and proved is not None:
+            try:
+                bound = archives.bind({row["name"]: row for row in proved}, archives.rows_of(built))
+            except ValueError as e:
+                bound = {"bound": False, "archives": 0, "levels": {}, "unbound": [{"name": "?", "why": str(e)}]}
+            said.setdefault(side, {})["binding"] = {"bound": bound["bound"], "archives": bound["archives"], "levels": bound["levels"],
+                                                    **({"unbound": [{"name": u["name"], "why": u["why"]} for u in bound["unbound"]]} if bound["unbound"] else {})}
+            if bound["bound"]:
+                may.append(f"the job's build of the {side} is bound to the build its resolution proved: {bound['levels'].get('archive', 0)} archive(s) by their bytes, "
+                           f"{bound['levels'].get('entries', 0)} by their entries (the same names with the same contents, whatever their times and order).")
+            else:
+                may_not.append(f"the job's build of the {side} is not the build its resolution proved: "
+                               + "; ".join(f"{u['name']}: {u['why']}" for u in bound["unbound"][:4]) + ".")
+        control = (built or {}).get("bindingControl")
+        if control:
+            said.setdefault(side, {})["bindingControl"] = {k: control[k] for k in ("archive", "entry", "repacked", "changed", "holds")}
+            if not control["holds"]:
+                may_not.append(f"at the {side}, the control of the entry-level comparison did not hold on {control['archive']}: nothing is bound by entries here.")
+    if said["profile"]:
+        may.append(f"it starts from the build profile of {(describes.get('profile') or {}).get('repository')} ({', '.join(said['profile'])}); "
+                   + ("each side's record says which of its settings applied to that tree." if said["fromJob"] else "which of its settings apply to a tree is decided by the step."))
+    return {"said": said, "may": may, "mayNot": may_not}
+
+
 def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
     """A request's receipt: as its resolution job wrote it, wherever that job's result is recorded (held to the
     digest the result gives it); else the file in this working copy; else in this machine's store."""
@@ -1368,6 +1594,11 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                               **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
                 may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
                            "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
+                decided = template_decisions(item, consumer, folder, receipt)
+                if decided:
+                    ready[-1]["template"] = decided["said"]
+                    may += [f"{item['case']} {item['task']}: {line}" for line in decided["may"]]
+                    may_not += [f"{item['case']} {item['task']}: {line}" for line in decided["mayNot"]]
                 for warning in receipt.get("warnings") or []:
                     may_not.append(f"{item['case']} {item['task']}: {warning}")
             elif receipt:
@@ -1607,6 +1838,204 @@ def cmd_add(args) -> int:
     return edit_request(args, _add)
 
 
+def cmd_expand(args) -> int:
+    return edit_request(args, _expand)
+
+
+def _expand(args) -> int:
+    """Write, for each case that uses the task template, what `jobs/template.py` works out for it: the tools it
+    needs (added to the request's), the case's JDK, tools, door and repositories, its `landed-tests` task, and its
+    spec beside the request (FOLDER/cases/CASE.json). Written again whenever a profile, the machine's JDKs or the
+    case's options changed; a case that needs no change is left as it is. Tools are part of what is pinned, so a
+    request that gained one is pinned again."""
+    path = Path(args.request)
+    request = load(path)
+    folder, judgments = folder_of(request), read_judgments(request)
+    tools = {t["id"]: t for t in request.get("tools") or []}
+    cases, wrote, added, waiting = [], [], [], []
+    for case in request["cases"]:
+        try:
+            if template.options_of(case) is None:
+                cases.append(case)
+                continue
+            made = template.expanded(request, case, folder, judgments)
+        except template.Problem as e:
+            if "pin first" in str(e):
+                waiting.append({"case": case["case"], "why": str(e)})
+                cases.append(case)
+                continue
+            raise Problem(str(e))
+        for tool in made["tools"]:
+            if tools.get(tool["id"]) not in (None, tool) and tools[tool["id"]].get("kind") != tool["kind"]:
+                raise Problem(f"case {case['case']}: the template's tool {tool['id']} is not the request's tool of that id: give the request's another id")
+            if tool["id"] not in tools:
+                tools[tool["id"]] = tool
+                added.append(tool["id"])
+        others = [t for t in case.get("tasks") or [] if t.get("name") != template.TASK]
+        cases.append({**case, **made["case"], "tasks": [made["task"], *others]})
+        spec = ROOT / made["specPath"]
+        if not spec.is_file() or json.loads(spec.read_text()) != made["spec"]:
+            write_json(spec, made["spec"])
+            wrote.append(made["specPath"])
+    changed = {**request, "tools": list(tools.values()), "cases": cases}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
+    if changed != request:
+        write_json(path, changed)
+    print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote, "toolsAdded": added, "waiting": waiting,
+                      "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
+                                 "profile": next((t["describes"]["profile"] for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
+                                for c in cases if c.get("template")],
+                      "next": [f"python3 jobs/setup.py pin {rel(path)}   (the request's tools changed: pin again)" if added else f"python3 jobs/setup.py tasks {rel(path)}"]
+                              + ([f"python3 jobs/setup.py expand {rel(path)}   (again, once the pin job has brought the pins {len(waiting)} case(s) wait for)"] if waiting else [])},
+                     indent=1))
+    return 0
+
+
+def cmd_fallback(args) -> int:
+    return edit_request(args, _fallback)
+
+
+JDK_STORE = "~/.cache/in-the-loop/jdks"      # where a fetched JDK is held as a folder: one of the places `template.machine_jdks` reads
+
+
+def cmd_hold_jdks(args) -> int:
+    """Hold each JDK this request's lock pins as a `jdk-distribution` as a folder of this machine, once a resolution
+    has fetched it: the archive the runner's pool keeps, read against the lock's digest, unpacked under
+    ~/.cache/in-the-loop/jdks/ID and checked to be the release the lock names. The next `expand` then finds it as
+    one of the machine's JDKs and names it as a `jdk`, pinned by its tree with its `release`, which is what the
+    role gate of a project's proof reads (llm-dlc/tools/project_environment.py): one way a JDK gets here, by its
+    publisher's checksum, and one form in which a later stage reads it. Nothing is fetched here, and a folder that
+    is already held is read, not written again."""
+    import pipeline as runner
+    request = load(Path(args.request))
+    try:
+        lock = json.loads((ROOT / folder_of(request) / "input-lock.json").read_text())
+    except (OSError, ValueError):
+        raise Problem(f"compose the input lock first (python3 jobs/setup.py lock {rel(args.request)}): the JDKs to hold are the ones it pins")
+    store = readiness.Store(os.environ.get("ITL_READINESS_STORE") or runner.load_config()["runner"]["readiness_dir"])
+    root = Path(os.environ.get("ITL_JDK_STORE") or JDK_STORE).expanduser()
+    rows, wrong = [], 0
+    for entry in lock["entries"]:
+        if entry["kind"] != "jdk-distribution":
+            continue
+        row = {"tool": entry["id"].removeprefix("tool:"), "version": entry.get("version"), "sha256": entry.get("sha256")}
+        rows.append(row)
+        home = root / template.tool_id(row["tool"])
+        fresh = False                                   # whether this call unpacked it: only then is a refused one this call's to remove
+        if not (home / "release").is_file():
+            pooled = store.pooled(entry.get("url") or "")
+            if not entry.get("sha256") or pooled is None:
+                row["state"] = "not fetched on this runner yet: a task that names it fetches it" if entry.get("sha256") else "not pinned"
+                continue
+            if pooled[1].get("sha256") != entry["sha256"]:
+                row["state"], wrong = f"refused: the file this runner keeps from {entry['url']} is not the one the lock pins", wrong + 1
+                continue
+            into = root / f".{home.name}.{os.getpid()}"
+            shutil.rmtree(into, ignore_errors=True)
+            into.mkdir(parents=True)
+            try:
+                with tarfile.open(pooled[0]) as packed:
+                    packed.extractall(into, filter="data")
+                top = [child for child in into.iterdir()]
+                if not ((top[0] if len(top) == 1 and top[0].is_dir() else into) / "release").is_file():
+                    raise OSError("the archive holds no JDK: no release file at its top")
+                os.replace(top[0] if len(top) == 1 and top[0].is_dir() else into, home)
+                fresh = True
+            except (OSError, tarfile.TarError) as e:
+                row["state"], wrong = f"refused: the archive could not be unpacked ({type(e).__name__}: {str(e)[:160]})", wrong + 1
+                continue
+            finally:
+                shutil.rmtree(into, ignore_errors=True)
+        release = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="replace"), re.M))
+        is_ = release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION") or ""
+        if entry.get("version") and is_.removesuffix("-LTS") != entry["version"].removesuffix("-LTS"):
+            row["state"], wrong = f"refused: what is held at {home} is {is_}, not the {entry['version']} the lock names", wrong + 1
+            if fresh:
+                shutil.rmtree(home, ignore_errors=True)      # nothing under that name that is not that release
+                row["state"] = f"refused: the archive the lock pins unpacks to {is_}, not the {entry['version']} the lock names; nothing is held"
+            continue
+        row.update(state="held", path=str(home).replace(str(Path.home()), "~", 1), release=is_)
+    print(json.dumps({"jdks": rows}, indent=1))
+    return 1 if wrong else 0
+
+
+def _fallback(args) -> int:
+    """The ladder for a template case whose `landed-tests` was withheld because a SNAPSHOT its build needs has gone
+    from every repository the request names (VF-097 item 12). One step a call, each recorded as a judgment call of
+    this command's, with the condition the case's claims then carry:
+
+    1. the changed module built from its exact pinned sources (a task `exact-sources`), where the case has none yet;
+    2. where that task was withheld too, the released inputs: the release of the pin's own version and the ones
+       beside it, for each side, under the user's standing decision of 2026-11-26.
+
+    Nothing is added to a case that is ready, or whose task was withheld for another reason: that is the agent's."""
+    path = Path(args.request)
+    request = load(path)
+    folder = folder_of(request)
+    record_ = json.loads((ROOT / folder / "setup-record.json").read_text()) if (ROOT / folder / "setup-record.json").is_file() else None
+    if record_ is None:
+        raise Problem(f"write the setup record first (python3 jobs/setup.py record {rel(path)}): the ladder reads what was withheld from it")
+    withheld = {(row.get("case"), row.get("task")): row for row in record_["withheld"]}
+    cases, steps, calls = [], [], []
+    for case in request["cases"]:
+        gone = template.gone_parent(withheld.get((case["case"], template.TASK)) or {}) if case.get("template") else None
+        names = {t["name"] for t in case.get("tasks") or []}
+        if gone is None:
+            cases.append(case)
+        elif template.SOURCES not in names:
+            cases.append({**case, "tasks": [*case["tasks"], template.exact_sources_task(case, folder, gone)]})
+            steps.append({"case": case["case"], "step": "exact-sources", "gone": gone})
+            calls.append({"case": case["case"], "rely": "may-not",
+                          "what": f"{case['case']} is built from its exact pinned sources (the task {template.SOURCES}), since its build cannot be configured: "
+                                  "evidence about the module's own classes as javac compiles them, not about the project's build, its plugins or the artifact it publishes",
+                          "why": f"its landed-tests task was withheld at the fetch stage: {gone} is gone from every repository the request names, and the pin's "
+                                 "sources, resources and version template need no parent to compile (the first step of the ladder, before any release)"})
+        elif (case["case"], template.SOURCES) in withheld and not case.get("released"):
+            source = source_of(request, case["source"])
+            mirror, revisions = Path(source["mirror"]).expanduser(), case["revisions"]
+            diff = git(mirror, "diff", "--no-renames", "--name-only", revisions["parent"], revisions["fix"]).stdout.decode().split()
+            sides = {side: template.release_candidates(mirror, commit, diff, request.get("resolveFrom") or []) for side, commit in revisions.items()}
+            if not sides["fix"]:
+                cases.append(case)
+                steps.append({"case": case["case"], "step": "none", "why": "the pin's own POM names no SNAPSHOT version to find releases beside"})
+                continue
+            cases.append({**case, "released": {"candidates": sides["fix"], "revision": "fix", "against": "parent"}})
+            if sides["parent"] and f"{case['case']}-parent-release" not in {c["case"] for c in request["cases"]}:
+                cases.append({"case": f"{case['case']}-parent-release", "source": case["source"], **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}),
+                              "revisions": dict(revisions), "tasks": [], "released": {"candidates": sides["parent"], "revision": "parent", "against": "fix"}})
+            steps.append({"case": case["case"], "step": "released-inputs", "gone": gone, "candidates": [c["coordinates"] for c in sides["fix"]]})
+            calls.append({"case": case["case"], "rely": "may-not",
+                          "what": f"{case['case']} is set up from released inputs ({', '.join(c['coordinates'] for c in sides['fix'])}; the parent side against "
+                                  f"{', '.join(c['coordinates'] for c in sides['parent']) or 'none'}): a release whose sources hold the pin's changed files is a "
+                                  "released input, and is not a build of the revision",
+                          "why": f"{gone} is gone, and the exact-sources build was withheld as well "
+                                 f"({withheld[(case['case'], template.SOURCES)].get('outcome')}): the second step of the ladder, under {template.DECISION}"})
+        else:
+            cases.append(case)
+    changed = {**request, "cases": cases}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("with the ladder's step the request is not one:\n  " + "\n  ".join(wrong))
+    if changed != request:
+        write_json(path, changed)
+    numbers = []
+    for call in calls:
+        said = argparse.Namespace(request=str(path), by="python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
+                                  what=call["what"], why=call["why"], case=call["case"], rely=call["rely"], supersedes=None)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            _judge(said)
+        numbers.append(json.loads(printed.getvalue())["number"])
+    released_now = any(s["step"] == "released-inputs" for s in steps)
+    print(json.dumps({"request": rel(path), "steps": steps, "judgments": numbers,
+                      "next": ([f"python3 jobs/setup.py pin {rel(path)}   (released inputs are part of what is pinned: pin again, then lock)"] if released_now else
+                               [f"python3 jobs/setup.py tasks {rel(path)}"] if steps else ["nothing: no template task is withheld for a SNAPSHOT that has gone"])}, indent=1))
+    return 0
+
+
 def edit_request(args, edit):
     import assembly_records
     path = Path(args.request).resolve()
@@ -1728,6 +2157,9 @@ def main(argv=None) -> int:
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
                               ("released", cmd_released, "a released-input job's step"),
                               ("lock", cmd_lock, "compose the input lock from what the pin job and the released-input jobs wrote"),
+                              ("expand", cmd_expand, "write each template case's tools, task and spec, from the mirror, the build profile and this machine's JDKs"),
+                              ("fallback", cmd_fallback, "the next step of the ladder for a task withheld because a SNAPSHOT parent has gone"),
+                              ("hold-jdks", cmd_hold_jdks, "hold each JDK the lock pins as a distribution, once fetched, as a folder of this machine"),
                               ("tasks", cmd_tasks, "from the lock: a readiness operation a task, and the manifest of their jobs"),
                               ("add", cmd_add, "one more task for a case, asked mid-proof"),
                               ("judge", cmd_judge, "record a judgment call, for the setup record"),

@@ -1,0 +1,10 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "ben-manes/caffeine",
+  "note": "Caffeine's daemon JVM criteria name a JDK 26 (gradle/gradle-daemon-jvm.properties) and its build logic a 25 (gradle/plugins/build.gradle.kts): the template reads both from the pin and asks for the one this machine lacks by checksum; java-pr-fast-follow J11 withheld two cases for want of the 26. Its modules compile on the 26 for release 11 and, with no javaVersion property, start their tests on a JDK 11 (gradle/plugins/src/main/kotlin/ProjectExtensions.kt, seen at a9454a0486cbd6e4949ff42eb2801e3b759b56fc): hence the 11 under toolchains, which no build file states as a number.",
+  "tool": "gradle",
+  "toolchains": [
+    11
+  ],
+  "settings": []
+}
