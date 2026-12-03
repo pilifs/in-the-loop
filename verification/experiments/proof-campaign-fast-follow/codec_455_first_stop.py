@@ -56,7 +56,8 @@ def main(out):
     task = next(row for row in handoff["tasks"] if row["task"] == plan["route"]["setupTask"])
     asset, spec = ROOT / plan["route"]["asset"], plan["route"]["formalAttempt"]
     jdk = Path(handoff["jdk"]["path"]).expanduser()
-    checks, summary = [], {"review": REVIEW, "entry": spec["entry"], "assume": spec["assume"], "checks": checks}
+    checks = []
+    summary = {"review": REVIEW, "entry": spec["entry"], "assume": spec["assume"], "checks": checks}
 
     def check(what, holds, saw=None):
         checks.append({"check": what, "holds": bool(holds), **({"saw": saw} if saw is not None else {})})

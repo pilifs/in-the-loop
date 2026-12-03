@@ -121,6 +121,63 @@
       }
     },
     {
+      "row": "jackson-dataformats-binary-905-landed-tests",
+      "override": {
+        "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+        "case": "jackson-dataformats-binary-905",
+        "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json transplant verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+          "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+          "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "jackson-dataformats-binary-905-rebuilt-inputs",
       "override": {
         "title": "jackson-dataformats-binary-905: rebuilt-inputs on the prepared inputs",
