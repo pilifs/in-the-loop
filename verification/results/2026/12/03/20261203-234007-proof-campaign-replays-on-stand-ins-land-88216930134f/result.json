@@ -1,0 +1,1128 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f",
+  "title": "Proof-campaign replays on stand-ins: landing, costs, the door, rebuilt inputs, receipts, the queue's handover, view",
+  "status": "passed",
+  "summary": "passed: 11 passed step(s) in 48.8s, peak 451.6 MiB (estimated 15m00s, 3.0 GiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f.json",
+    "sha256": "6f60cadeebaf2e17a6b1063b6e9a11f1b4ab39b6fde8a9677cff271a2a259163",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f",
+      "title": "Proof-campaign replays on stand-ins: landing, costs, the door, rebuilt inputs, receipts, the queue's handover, view",
+      "description": "The stand-in replays of the brief in-the-loop-proof-campaign-fast-follow, one step an acceptance line. Landing: on throwaway jj repositories, a prove from a run's workspace commits its placeholder review in the default checkout, the run publishes the full review at the same path, and the landing takes the run's side because the default side is exactly what the submission wrote; a path changed by anything else is still refused. Cost: stand-in Claude and Codex clients report costs as the real ones do (a session's running total, a turn's own), and loop.log, the session's ledger and the queue's records carry each turn's own cost with the session's total beside it; a stand-in wave of the assembly line stops admitting when the real costs reach its cap. Door: a made-up repository on loopback serves a detached signature, .sha256 and .sha512 sidecars, a file nothing vouches for whose digest the operation pins, and an Ivy layout. Unreleased inputs: made-up repositories and a stand-in mvn; the pin chooses the revision by the stated rule, the rebuilt tree is kept by its digest and answers alone at the consumer's door. Receipts: inventories of more than 2,000 entries become content-addressed records; the committed receipt of XTable #906 (3.9 MB, from 196 MB) is read back and must give the 14 archives, 1,166,908 entries and the digest the original gave (the records are in this machine's readiness store). The rest: a next that lands queue code re-executes; view carries a blocked job's reason; the exhausted unwinding reaches the review. Nothing here promotes, pushes or uploads.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "finding": [
+          "VF-104",
+          "VF-103"
+        ],
+        "brief": [
+          "in-the-loop-proof-campaign-fast-follow"
+        ]
+      },
+      "links": {
+        "paths": [
+          "llm-dlc/tools/landing.py",
+          "llm-dlc/tools/project_pr.py",
+          "llm-dlc/tools/session_costs.py",
+          "llm-dlc/tools/proof_line.py",
+          "llm-dlc/tools/brief_queue.py",
+          "jobs/door.py",
+          "jobs/readiness.py",
+          "jobs/rebuild.py",
+          "jobs/setup.py",
+          "jobs/archives.py",
+          "jobs/pipeline.py",
+          "llm-dlc/tools/project_review.py",
+          "llm-dlc/tools/project_worker.py"
+        ]
+      },
+      "expected": "Every test step ends with unittest's OK (8, 17, 4, 13, 9, 3, 13, 9, 1 and 9 tests or more), and the XTable step prints the digests it read.",
+      "case": "proof-campaign-stand-ins",
+      "submitted": {
+        "at": "2026-12-03T23:40:07+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-proof-campaign-fast-follow"
+      },
+      "requires": [
+        "git",
+        "jj",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "15m",
+        "timeout": "45m",
+        "notes": "each step took between 1 s and about 90 s inline on this machine; the jj repositories of the landing and queue replays are the slow part"
+      },
+      "steps": [
+        {
+          "name": "Landing: a submission from a run's workspace, then its publication, lands with no conflict; a real disagreement on the same path is refused",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_landing.ASubmissionsOwnReviews test_landing.WhatASubmissionWrote test_brief_queue.AProveFromInsideARun",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 8
+            }
+          }
+        },
+        {
+          "name": "Cost: loop.log and the queue's records give each turn's own cost for a continued Claude session and a Codex session",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_session_costs test_single_run.SingleRunTest.test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures test_single_run.SingleRunTest.test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 17
+            }
+          }
+        },
+        {
+          "name": "Cost: a stand-in parallel wave whose phases cost more than their reservation stops at its spend cap",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_proof_line.Admission.test_a_stand_in_wave_whose_phases_cost_more_than_their_reservation_stops_at_the_cap test_proof_line.Admission.test_admission_stops_as_soon_as_a_running_phases_turns_report_more_than_the_cap_allows test_proof_line.Admission.test_a_phase_is_charged_its_reservation_until_it_has_ended_and_then_what_its_turns_reported test_brief_queue.WhatAPhaseCost",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 4
+            }
+          }
+        },
+        {
+          "name": "Door: signatures and digest sidecars are staged, a pinned file is taken, an Ivy repository is served, on a made-up repository",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_door_vouching.py",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 13
+            }
+          }
+        },
+        {
+          "name": "Unreleased inputs: the revision is chosen by the stated rule, the rebuilt tree is kept by digest and read at the door, with a stand-in mvn",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_rebuild.py",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 9
+            }
+          }
+        },
+        {
+          "name": "A setup that turned verification off, edited the build or rebuilt an input says so in the review that uses it",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_setup_conditions",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        },
+        {
+          "name": "Receipts: large inventories are records of their own, read the same way",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_entry_lists.py",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 13
+            }
+          }
+        },
+        {
+          "name": "Receipts: XTable #906's committed receipt reads the digests the 196 MB one did",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 jobs/readiness.py entries verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --json > \"$TMPDIR/entries.json\" && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); want=json.loads(sys.argv[2]); assert d[\"missing\"]==[] and d[\"wrong\"]==[] and d[\"read\"]==want, d; print(\"read\", d[\"read\"])' \"$TMPDIR/entries.json\" '{\"archives\":14,\"entries\":1166908,\"sha256\":\"1cc85664bdbfa9cb570dbffedf438aa0a73e8fd39acf4f20e7761f6fb4fac4c6\"}'",
+          "cwd": ".",
+          "phase": "test"
+        },
+        {
+          "name": "A stand-in next that lands the queue's own code hands over and settles at once",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_brief_queue.ANextThatLandsTheQueuesOwnCode test_brief_queue.TheHandoverToTheLandedCode test_proof_line.Admission.test_controller_handoffs_overlap_and_duplicate_finish_does_not_start_another_run",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 9
+            }
+          }
+        },
+        {
+          "name": "view names a blocked job's reason",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_view.py -k TheReasonUnderItsName",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1
+            }
+          }
+        },
+        {
+          "name": "An exhausted unwinding is named as the first stop, with the bound that covers it, from the worker to the review (stand-in checker)",
+          "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_exhausted_unwinding",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 9
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false
+    }
+  },
+  "sourceCommit": "67c96057b4c574b3db8d723ae52ccfd9e5a40015",
+  "startedAt": "2026-12-03T23:47:11+00:00",
+  "finishedAt": "2026-12-03T23:48:18+00:00",
+  "wallSeconds": 67.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1509500,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "66033331d049f6d496f0997d28adaaab88e26781",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 900.0,
+    "notes": "each step took between 1 s and about 90 s inline on this machine; the jj repositories of the landing and queue replays are the slow part"
+  },
+  "usage": {
+    "peakMemoryBytes": 473559040,
+    "wallSeconds": 48.8,
+    "cpuSeconds": 25.5,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Landing: a submission from a run's workspace, then its publication, lands with no conflict; a real disagreement on the same path is refused",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_landing.ASubmissionsOwnReviews test_landing.WhatASubmissionWrote test_brief_queue.AProveFromInsideARun",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 7.429,
+      "cpuSeconds": 4.162,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 62427136,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-landing-a-submission-from-a-ru.log",
+        "lines": 13,
+        "bytes": 1854,
+        "sha256": "876522e835bc71cca5763c81d663d231d49e3b1e68c5c3d6636c5aab23de0394",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_placeholder_the_line_holds_gives_way_to_the_runs_review_and_any_other_text_does_not (test_landing.ASubmissionsOwnReviews.test_a_placeholder_the_line_holds_gives_way_to_the_runs_review_and_any_other_text_does_not) ... ok",
+        "test_a_review_prove_rendered_at_submission_gives_way_by_the_digest_the_queues_log_recorded (test_landing.ASubmissionsOwnReviews.test_a_review_prove_rendered_at_submission_gives_way_by_the_digest_the_queues_log_recorded) ... ok",
+        "test_a_review_the_line_holds_that_is_not_the_submissions_own_is_a_conflict_as_before (test_landing.ASubmissionsOwnReviews.test_a_review_the_line_holds_that_is_not_the_submissions_own_is_a_conflict_as_before) ... ok",
+        "test_a_review_the_log_does_not_vouch_for_and_a_file_that_is_no_review_are_conflicts (test_landing.ASubmissionsOwnReviews.test_a_review_the_log_does_not_vouch_for_and_a_file_that_is_no_review_are_conflicts) ... ok",
+        "test_only_the_exact_placeholder_or_a_logged_digest_at_a_reviews_path_counts (test_landing.WhatASubmissionWrote.test_only_the_exact_placeholder_or_a_logged_digest_at_a_reviews_path_counts) ... ok",
+        "test_a_prove_from_a_runs_workspace_leaves_no_generation_for_the_review_the_run_lands (test_brief_queue.AProveFromInsideARun.test_a_prove_from_a_runs_workspace_leaves_no_generation_for_the_review_the_run_lands) ... ok",
+        "test_a_submission_replayed_from_a_runs_workspace_and_its_publication_land_with_no_conflict (test_brief_queue.AProveFromInsideARun.test_a_submission_replayed_from_a_runs_workspace_and_its_publication_land_with_no_conflict) ... ok",
+        "test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question (test_brief_queue.AProveFromInsideARun.test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 8 tests in 7.031s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 8
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Cost: loop.log and the queue's records give each turn's own cost for a continued Claude session and a Codex session",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_session_costs test_single_run.SingleRunTest.test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures test_single_run.SingleRunTest.test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 15.063,
+      "cpuSeconds": 4.688,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 86228992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-cost-loop-log-and-the-queue-s.log",
+        "lines": 26,
+        "bytes": 3836,
+        "sha256": "e552f33f55491ee1c3292543acdca7bc61b4938f49b33ec51c0bccf7e54de5d8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_new_line_gives_both_figures_and_an_old_one_says_what_its_figure_is (test_session_costs.TheLinesOfALoopLog.test_a_new_line_gives_both_figures_and_an_old_one_says_what_its_figure_is) ... ok",
+        "test_old_claude_lines_are_running_totals_and_old_codex_lines_are_turns (test_session_costs.TheLinesOfALoopLog.test_old_claude_lines_are_running_totals_and_old_codex_lines_are_turns) ... ok",
+        "test_with_no_client_an_old_log_is_not_added_up (test_session_costs.TheLinesOfALoopLog.test_with_no_client_an_old_log_is_not_added_up) ... ok",
+        "test_a_client_that_names_the_turns_own_cost_is_taken_at_its_word (test_session_costs.WhatATurnCost.test_a_client_that_names_the_turns_own_cost_is_taken_at_its_word) ... ok",
+        "test_a_continued_claude_session_is_charged_the_rise_and_never_what_earlier_runs_spent (test_session_costs.WhatATurnCost.test_a_continued_claude_session_is_charged_the_rise_and_never_what_earlier_runs_spent)",
+        "The figures of session 2dca147d on 2026-12-03: an earlier run ended at $408.83, the next run's turns read ... ok",
+        "test_a_count_that_fell_is_a_new_count_and_the_session_total_goes_on (test_session_costs.WhatATurnCost.test_a_count_that_fell_is_a_new_count_and_the_session_total_goes_on) ... ok",
+        "test_a_forked_sessions_first_turn_is_counted_from_the_session_it_was_forked_from (test_session_costs.WhatATurnCost.test_a_forked_sessions_first_turn_is_counted_from_the_session_it_was_forked_from) ... ok",
+        "test_a_new_session_is_seen_to_be_new_and_its_first_turn_costs_its_total (test_session_costs.WhatATurnCost.test_a_new_session_is_seen_to_be_new_and_its_first_turn_costs_its_total) ... ok",
+        "test_a_resumed_session_with_no_earlier_total_on_record_says_so_and_the_turn_after_it_is_known (test_session_costs.WhatATurnCost.test_a_resumed_session_with_no_earlier_total_on_record_says_so_and_the_turn_after_it_is_known) ... ok",
+        "test_a_session_this_ledger_never_saw_is_counted_from_the_cost_state_its_transcript_held_as_the_turn_began (test_session_costs.WhatATurnCost.test_a_session_this_ledger_never_saw_is_counted_from_the_cost_state_its_transcript_held_as_the_turn_began) ... ok",
+        "test_cents_are_whole_and_never_a_float_away_from_the_dollars (test_session_costs.WhatATurnCost.test_cents_are_whole_and_never_a_float_away_from_the_dollars) ... ok",
+        "test_every_codex_turn_costs_what_it_reports_and_the_session_total_is_their_sum (test_session_costs.WhatATurnCost.test_every_codex_turn_costs_what_it_reports_and_the_session_total_is_their_sum)",
+        "verification-intake-fast-follow-10's lines read $75.81, $0.61 and $17.66: each is a turn's own cost. Read ... ok",
+        "test_the_same_event_is_one_row_whoever_reads_it_and_two_results_with_one_total_cost_once (test_session_costs.WhatATurnCost.test_the_same_event_is_one_row_whoever_reads_it_and_two_results_with_one_total_cost_once) ... ok",
+        "test_turns_taken_in_the_session_outside_any_loop_are_not_the_next_turns_cost (test_session_costs.WhatATurnCost.test_turns_taken_in_the_session_outside_any_loop_are_not_the_next_turns_cost) ... ok",
+        "test_unknown_stays_unknown_and_is_counted_as_a_turn (test_session_costs.WhatATurnCost.test_unknown_stays_unknown_and_is_counted_as_a_turn) ... ok",
+        "test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures (test_single_run.SingleRunTest.test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures)",
+        "Claude Code ends a turn with the session's running total (session 2dca147d read $408.83 at the end of one ... ok",
+        "test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures (test_single_run.SingleRunTest.test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures)",
+        "The Codex binding prices each turn by itself. Read as a running total, as Claude Code's figure is, the ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 17 tests in 14.879s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 17,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 17
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Cost: a stand-in parallel wave whose phases cost more than their reservation stops at its spend cap",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_proof_line.Admission.test_a_stand_in_wave_whose_phases_cost_more_than_their_reservation_stops_at_the_cap test_proof_line.Admission.test_admission_stops_as_soon_as_a_running_phases_turns_report_more_than_the_cap_allows test_proof_line.Admission.test_a_phase_is_charged_its_reservation_until_it_has_ended_and_then_what_its_turns_reported test_brief_queue.WhatAPhaseCost",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 0.411,
+      "cpuSeconds": 0.165,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 23212032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-cost-a-stand-in-parallel-wave.log",
+        "lines": 12,
+        "bytes": 1254,
+        "sha256": "5c0cfbeb39e46a43b603b2e9419ae901dcd6ecc0126daffa156b00d3f2bf5a86",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_stand_in_wave_whose_phases_cost_more_than_their_reservation_stops_at_the_cap (test_proof_line.Admission.test_a_stand_in_wave_whose_phases_cost_more_than_their_reservation_stops_at_the_cap)",
+        "Three cases of three phases each, whose phases really cost $10, $15 and $60 where each reserves $5: at the ... ok",
+        "test_admission_stops_as_soon_as_a_running_phases_turns_report_more_than_the_cap_allows (test_proof_line.Admission.test_admission_stops_as_soon_as_a_running_phases_turns_report_more_than_the_cap_allows)",
+        "Until 2026-12-04 every phase was charged a flat `phaseCents` (500) against the cap, whatever its turns ... ok",
+        "test_a_phase_is_charged_its_reservation_until_it_has_ended_and_then_what_its_turns_reported (test_proof_line.Admission.test_a_phase_is_charged_its_reservation_until_it_has_ended_and_then_what_its_turns_reported) ... ok",
+        "test_the_queue_shows_what_each_phase_cost_by_its_own_turns_and_the_cap_as_it_stands (test_brief_queue.WhatAPhaseCost.test_the_queue_shows_what_each_phase_cost_by_its_own_turns_and_the_cap_as_it_stands)",
+        "A run's turns are recorded once each at their own cost (session_costs.py). The queue's listing gives each ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 0.229s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 4
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Door: signatures and digest sidecars are staged, a pinned file is taken, an Ivy repository is served, on a made-up repository",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_door_vouching.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 11.232,
+      "cpuSeconds": 6.364,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 130801664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/4-door-signatures-and-digest-sid.log",
+        "lines": 20,
+        "bytes": 3090,
+        "sha256": "647a8d47351e58af54fca3733fde30fe191942f7c9bd30b8f8d3e8875bb4575d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_file_with_a_sha256_beside_it_alone_is_vouched_for_by_that_and_the_sidecar_is_staged (jobs.test_door_vouching.Vouched.test_a_file_with_a_sha256_beside_it_alone_is_vouched_for_by_that_and_the_sidecar_is_staged) ... ok",
+        "test_a_file_with_no_checksum_is_taken_by_the_digest_the_operation_pins_and_by_no_other (jobs.test_door_vouching.Vouched.test_a_file_with_no_checksum_is_taken_by_the_digest_the_operation_pins_and_by_no_other) ... ok",
+        "test_a_folder_a_task_made_for_another_to_read_is_kept_by_its_digest_once_the_task_is_ready (jobs.test_door_vouching.Vouched.test_a_folder_a_task_made_for_another_to_read_is_kept_by_its_digest_once_the_task_is_ready) ... ok",
+        "test_a_module_a_round_names_by_its_coordinates_is_taken_by_the_operations_pin_too (jobs.test_door_vouching.Vouched.test_a_module_a_round_names_by_its_coordinates_is_taken_by_the_operations_pin_too)",
+        "gRPC #13083's first replay: the tool asked its own repository past the door, a round read the module's ... ok",
+        "test_a_prepared_tree_beside_the_base_is_served_ahead_of_every_repository_for_the_folders_it_has (jobs.test_door_vouching.Vouched.test_a_prepared_tree_beside_the_base_is_served_ahead_of_every_repository_for_the_folders_it_has) ... ok",
+        "test_a_signature_its_repository_serves_with_no_checksum_is_staged_for_the_build_to_check_and_its_digest_recorded (jobs.test_door_vouching.Vouched.test_a_signature_its_repository_serves_with_no_checksum_is_staged_for_the_build_to_check_and_its_digest_recorded) ... ok",
+        "test_an_ivy_repositorys_file_is_asked_of_that_repository_alone_when_the_operation_names_it (jobs.test_door_vouching.Vouched.test_an_ivy_repositorys_file_is_asked_of_that_repository_alone_when_the_operation_names_it) ... ok",
+        "test_what_is_served_as_a_signature_and_is_not_one_is_never_staged (jobs.test_door_vouching.Vouched.test_what_is_served_as_a_signature_and_is_not_one_is_never_staged) ... ok",
+        "test_a_signature_has_a_signatures_shape_or_is_not_staged_as_one (jobs.test_door_vouching.WhatADoorIsToldAndSays.test_a_signature_has_a_signatures_shape_or_is_not_staged_as_one) ... ok",
+        "test_a_tree_that_owns_its_folders_answers_alone_for_them (jobs.test_door_vouching.WhatADoorIsToldAndSays.test_a_tree_that_owns_its_folders_answers_alone_for_them) ... ok",
+        "test_an_ivy_repositorys_path_names_the_one_address_it_stands_for (jobs.test_door_vouching.WhatADoorIsToldAndSays.test_an_ivy_repositorys_path_names_the_one_address_it_stands_for) ... ok",
+        "test_an_operation_names_its_pins_its_ivy_repositories_and_a_tree_beside_its_base (jobs.test_door_vouching.WhatADoorIsToldAndSays.test_an_operation_names_its_pins_its_ivy_repositories_and_a_tree_beside_its_base) ... ok",
+        "test_gradles_init_script_points_ivy_repositories_and_the_settings_scripts_own_class_path_at_the_door (jobs.test_door_vouching.WhatADoorIsToldAndSays.test_gradles_init_script_points_ivy_repositories_and_the_settings_scripts_own_class_path_at_the_door)",
+        "What the script does is shown by a real Gradle (9.9.2, against a loopback server that logs what it is asked, ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 13 tests in 10.887s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 13,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 13
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Unreleased inputs: the revision is chosen by the stated rule, the rebuilt tree is kept by digest and read at the door, with a stand-in mvn",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_rebuild.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 3.004,
+      "cpuSeconds": 1.319,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 58601472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/5-unreleased-inputs-the-revision.log",
+        "lines": 18,
+        "bytes": 2434,
+        "sha256": "5ea140e2af1fdec7ebbf12fad20d4f2418206490af50b0873fa28d274ebaa52c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_flag_that_turns_a_builds_own_verification_off_is_a_fact_of_the_build_that_ran (jobs.test_rebuild.InProcess.test_a_flag_that_turns_a_builds_own_verification_off_is_a_fact_of_the_build_that_ran) ... ok",
+        "test_a_profile_pins_a_file_its_repository_serves_with_no_checksum_and_names_an_ivy_repository_each_with_its_reason (jobs.test_rebuild.InProcess.test_a_profile_pins_a_file_its_repository_serves_with_no_checksum_and_names_an_ivy_repository_each_with_its_reason) ... ok",
+        "test_the_record_carries_what_a_review_must_say_of_the_setup_it_rests_on (jobs.test_rebuild.InProcess.test_the_record_carries_what_a_review_must_say_of_the_setup_it_rests_on)",
+        "guided-java-pr-calibration-10 J11 and J13: only the setup record said them. ... ok",
+        "test_the_version_a_pom_states_is_its_own_or_its_parents_and_no_dependencys (jobs.test_rebuild.InProcess.test_the_version_a_pom_states_is_its_own_or_its_parents_and_no_dependencys) ... ok",
+        "test_a_case_gets_the_task_that_rebuilds_its_inputs_and_its_other_tasks_wait_for_the_tree_and_then_read_it_at_their_door (jobs.test_rebuild.OnMadeUpRepositories.test_a_case_gets_the_task_that_rebuilds_its_inputs_and_its_other_tasks_wait_for_the_tree_and_then_read_it_at_their_door) ... ok",
+        "test_the_pin_job_brings_the_branch_up_to_date_chooses_by_the_rule_and_pins_the_choice_as_a_revision_of_the_case (jobs.test_rebuild.OnMadeUpRepositories.test_the_pin_job_brings_the_branch_up_to_date_chooses_by_the_rule_and_pins_the_choice_as_a_revision_of_the_case) ... ok",
+        "test_the_revision_of_an_unreleased_input_is_the_last_on_its_branch_before_the_fix_that_states_the_version (jobs.test_rebuild.OnMadeUpRepositories.test_the_revision_of_an_unreleased_input_is_the_last_on_its_branch_before_the_fix_that_states_the_version) ... ok",
+        "test_the_step_builds_what_the_lock_chose_and_leaves_what_the_builds_installed_and_nothing_they_downloaded (jobs.test_rebuild.OnMadeUpRepositories.test_the_step_builds_what_the_lock_chose_and_leaves_what_the_builds_installed_and_nothing_they_downloaded) ... [INFO] Installing base 3.4.0-SNAPSHOT",
+        "[INFO] Installing base 3.4.0-SNAPSHOT",
+        "[INFO] Installing base 3.4.0-SNAPSHOT",
+        "ok",
+        "test_what_a_preparation_changed_in_the_pins_own_files_is_told_from_what_it_only_created (jobs.test_rebuild.OnMadeUpRepositories.test_what_a_preparation_changed_in_the_pins_own_files_is_told_from_what_it_only_created) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 2.547s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 9,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 9
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "A setup that turned verification off, edited the build or rebuilt an input says so in the review that uses it",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_setup_conditions",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.11,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 23019520,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/6-a-setup-that-turned-verificati.log",
+        "lines": 8,
+        "bytes": 675,
+        "sha256": "880b0407113697061f0fa1c04e9d38527975004ffdbc91de3ada0e70a73c70e5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_review_names_each_condition_of_its_setup_once_with_the_sides_it_holds_at_and_the_receipt (test_setup_conditions.SetupConditions.test_a_review_names_each_condition_of_its_setup_once_with_the_sides_it_holds_at_and_the_receipt) ... ok",
+        "test_a_setup_with_nothing_of_the_kind_adds_nothing_to_its_review (test_setup_conditions.SetupConditions.test_a_setup_with_nothing_of_the_kind_adds_nothing_to_its_review) ... ok",
+        "test_the_conditions_are_in_the_rendered_page_of_a_review (test_setup_conditions.SetupConditions.test_the_conditions_are_in_the_rendered_page_of_a_review) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Receipts: large inventories are records of their own, read the same way",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_entry_lists.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 3.209,
+      "cpuSeconds": 2.738,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 111337472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/7-receipts-large-inventories-are.log",
+        "lines": 21,
+        "bytes": 2590,
+        "sha256": "fc5233ef81a69d36686f95147d3127e6163ebb9919442c4dff5a663ce9517c6d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_list_is_kept_by_the_entries_digest_and_read_back_the_same (jobs.test_entry_lists.TheList.test_a_list_is_kept_by_the_entries_digest_and_read_back_the_same) ... ok",
+        "test_a_list_that_is_not_here_is_unavailable_and_never_empty (jobs.test_entry_lists.TheList.test_a_list_that_is_not_here_is_unavailable_and_never_empty) ... ok",
+        "test_a_record_that_is_not_the_list_its_name_says_is_refused (jobs.test_entry_lists.TheList.test_a_record_that_is_not_the_list_its_name_says_is_refused) ... ok",
+        "test_a_short_list_stays_in_its_record (jobs.test_entry_lists.TheList.test_a_short_list_stays_in_its_record) ... ok",
+        "test_two_builds_that_differ_are_told_apart_by_name_from_their_lists (jobs.test_entry_lists.TheList.test_two_builds_that_differ_are_told_apart_by_name_from_their_lists) ... ok",
+        "test_a_resolution_s_receipt_names_a_long_list_and_stays_small (jobs.test_entry_lists.TheReceipt.test_a_resolution_s_receipt_names_a_long_list_and_stays_small)",
+        "VF-103's test on a jar of many entries: what the store writes for a bundle of 60,000 entries is a file a ... ok",
+        "test_a_slim_receipt_is_held_to_what_its_job_wrote (jobs.test_entry_lists.TheReceipt.test_a_slim_receipt_is_held_to_what_its_job_wrote)",
+        "`setup.py` reads a job's output held to the digest the job's result recorded. A receipt brought to the new ... ok",
+        "test_entries_checks_every_list_and_takes_a_missing_one_back_from_a_file_that_has_it (jobs.test_entry_lists.TheReceipt.test_entries_checks_every_list_and_takes_a_missing_one_back_from_a_file_that_has_it) ... ok",
+        "test_slim_dry_run_changes_nothing_and_apply_keeps_the_original_first (jobs.test_entry_lists.TheReceipt.test_slim_dry_run_changes_nothing_and_apply_keeps_the_original_first) ... ok",
+        "test_slimming_is_the_same_wherever_it_is_done_and_done_once (jobs.test_entry_lists.TheReceipt.test_slimming_is_the_same_wherever_it_is_done_and_done_once) ... ok",
+        "test_the_command_takes_only_receipts_no_commit_takes_unless_named (jobs.test_entry_lists.TheReceipt.test_the_command_takes_only_receipts_no_commit_takes_unless_named) ... ok",
+        "test_landed_over_the_stray_file_jj_keeps_it_and_then_records_it_as_a_change (jobs.test_entry_lists.TheStrayFile.test_landed_over_the_stray_file_jj_keeps_it_and_then_records_it_as_a_change)",
+        "The hazard, shown: jj skips the update, and the next snapshot takes the old form as a change to the ... ok",
+        "test_slimmed_first_the_line_lands_with_no_change_and_no_warning (jobs.test_entry_lists.TheStrayFile.test_slimmed_first_the_line_lands_with_no_change_and_no_warning) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 13 tests in 2.972s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 13,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 13
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Receipts: XTable #906's committed receipt reads the digests the 196 MB one did",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 jobs/readiness.py entries verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --json > \"$TMPDIR/entries.json\" && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); want=json.loads(sys.argv[2]); assert d[\"missing\"]==[] and d[\"wrong\"]==[] and d[\"read\"]==want, d; print(\"read\", d[\"read\"])' \"$TMPDIR/entries.json\" '{\"archives\":14,\"entries\":1166908,\"sha256\":\"1cc85664bdbfa9cb570dbffedf438aa0a73e8fd39acf4f20e7761f6fb4fac4c6\"}'",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 2.411,
+      "cpuSeconds": 2.204,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 473559040,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/8-receipts-xtable-906-s-committe.log",
+        "lines": 1,
+        "bytes": 120,
+        "sha256": "1a00fc652b556ae278dd729c92c40caf32c5c72477ccf8f32c666a1dccd1ea8b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "read {'archives': 14, 'entries': 1166908, 'sha256': '1cc85664bdbfa9cb570dbffedf438aa0a73e8fd39acf4f20e7761f6fb4fac4c6'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 9,
+      "name": "A stand-in next that lands the queue's own code hands over and settles at once",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_brief_queue.ANextThatLandsTheQueuesOwnCode test_brief_queue.TheHandoverToTheLandedCode test_proof_line.Admission.test_controller_handoffs_overlap_and_duplicate_finish_does_not_start_another_run",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 2.622,
+      "cpuSeconds": 1.946,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 109813760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/9-a-stand-in-next-that-lands-the.log",
+        "lines": 14,
+        "bytes": 2077,
+        "sha256": "79e83bd584cea0f7e6d16a67846e66a6ca6052ba6f69b5e7dde3c4d06cf4963d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_code_that_is_not_the_checkouts_last_commit_is_not_handed_over_to_and_the_call_goes_on (test_brief_queue.ANextThatLandsTheQueuesOwnCode.test_code_that_is_not_the_checkouts_last_commit_is_not_handed_over_to_and_the_call_goes_on) ... ok",
+        "test_the_steps_after_the_landing_are_the_landed_codes_and_it_settles_at_once (test_brief_queue.ANextThatLandsTheQueuesOwnCode.test_the_steps_after_the_landing_are_the_landed_codes_and_it_settles_at_once) ... ok",
+        "test_a_call_never_becomes_the_same_code_twice_nor_hands_over_without_end (test_brief_queue.TheHandoverToTheLandedCode.test_a_call_never_becomes_the_same_code_twice_nor_hands_over_without_end) ... ok",
+        "test_a_call_that_lands_no_code_of_the_queues_hands_nothing_over (test_brief_queue.TheHandoverToTheLandedCode.test_a_call_that_lands_no_code_of_the_queues_hands_nothing_over) ... ok",
+        "test_a_caller_in_process_is_no_command_and_cannot_become_other_code (test_brief_queue.TheHandoverToTheLandedCode.test_a_caller_in_process_is_no_command_and_cannot_become_other_code) ... ok",
+        "test_a_handover_that_cannot_be_made_is_said_and_logged_and_the_call_goes_on_as_it_is (test_brief_queue.TheHandoverToTheLandedCode.test_a_handover_that_cannot_be_made_is_said_and_logged_and_the_call_goes_on_as_it_is) ... ok",
+        "test_a_landing_that_changed_the_code_ends_this_calls_steps_and_the_landed_code_is_started_with_what_was_done (test_brief_queue.TheHandoverToTheLandedCode.test_a_landing_that_changed_the_code_ends_this_calls_steps_and_the_landed_code_is_started_with_what_was_done) ... ok",
+        "test_the_proof_workflows_dispatch_stops_at_a_landing_of_the_queues_code_and_the_landed_code_admits_the_rest (test_brief_queue.TheHandoverToTheLandedCode.test_the_proof_workflows_dispatch_stops_at_a_landing_of_the_queues_code_and_the_landed_code_admits_the_rest) ... ok",
+        "test_controller_handoffs_overlap_and_duplicate_finish_does_not_start_another_run (test_proof_line.Admission.test_controller_handoffs_overlap_and_duplicate_finish_does_not_start_another_run) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 2.292s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 9,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 9
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "view names a blocked job's reason",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_view.py -k TheReasonUnderItsName",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 2.804,
+      "cpuSeconds": 1.646,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 73641984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/10-view-names-a-blocked-job-s-rea.log",
+        "lines": 6,
+        "bytes": 283,
+        "sha256": "bb31f0cd9cc3dc939a4e4126465386c6bd66685426434296cc79cd24f0659918",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_blocked_job_s_reason_is_in_the_view_in_the_words_status_prints (jobs.test_view.TheReasonUnderItsName.test_a_blocked_job_s_reason_is_in_the_view_in_the_words_status_prints) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 2.500s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "An exhausted unwinding is named as the first stop, with the bound that covers it, from the worker to the review (stand-in checker)",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_exhausted_unwinding",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 0.401,
+      "cpuSeconds": 0.169,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 31166464,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/11-an-exhausted-unwinding-is-name.log",
+        "lines": 14,
+        "bytes": 1665,
+        "sha256": "b370b918ded403356fac8365012cb323c914691243970f1705145be9a76782a4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_loop_with_no_constant_trip_count_leaves_nothing_to_offer (test_exhausted_unwinding.TheCheckersNumbers.test_a_loop_with_no_constant_trip_count_leaves_nothing_to_offer) ... ok",
+        "test_a_receipt_from_before_the_checker_named_them_offers_nothing (test_exhausted_unwinding.TheCheckersNumbers.test_a_receipt_from_before_the_checker_named_them_offers_nothing) ... ok",
+        "test_the_bound_that_covers_every_exhausted_loop_is_offered (test_exhausted_unwinding.TheCheckersNumbers.test_the_bound_that_covers_every_exhausted_loop_is_offered) ... ok",
+        "test_a_registered_retry_takes_at_least_the_offered_bound (test_exhausted_unwinding.TheRetry.test_a_registered_retry_takes_at_least_the_offered_bound) ... ok",
+        "test_an_earlier_receipt_that_offers_nothing_asks_nothing (test_exhausted_unwinding.TheRetry.test_an_earlier_receipt_that_offers_nothing_asks_nothing) ... ok",
+        "test_the_review_says_which_bound_covers_the_first_stop (test_exhausted_unwinding.TheReview.test_the_review_says_which_bound_covers_the_first_stop) ... ok",
+        "test_a_loop_with_no_constant_trip_count_is_named_and_no_bounds_are_offered (test_exhausted_unwinding.TheWorkersRow.test_a_loop_with_no_constant_trip_count_is_named_and_no_bounds_are_offered) ... ok",
+        "test_a_run_that_stopped_at_a_gap_alone_offers_nothing (test_exhausted_unwinding.TheWorkersRow.test_a_run_that_stopped_at_a_gap_alone_offers_nothing) ... ok",
+        "test_the_row_names_the_exhausted_unwinding_first_and_the_bounds_a_retry_can_take (test_exhausted_unwinding.TheWorkersRow.test_the_row_names_the_exhausted_unwinding_first_and_the_bounds_a_retry_can_take) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 0.004s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 9,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 9
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-03T23:49:03+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "757882d3922a5865f5002a515ecfb978b7a5e8612ea2f25a1ca5a879fb51730b",
+    "disk": {
+      "resultBytes": 114688,
+      "retainedBytes": 184320
+    }
+  },
+  "attempt": {
+    "id": "20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f.001.5f9718",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f/001-5f9718",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.9,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 11,
+      "preparation": 0,
+      "ran": 11,
+      "asExpected": 11,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 424.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 67.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 48.8,
+      "state": "measured",
+      "ran": 11,
+      "planned": 11
+    },
+    "cpuSeconds": 25.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 48.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T234818Z-412120b48045cd25"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 789109477376,
+    "peakBytes": 2729738240,
+    "endBytes": 2729738240,
+    "retainedBytes": 122880,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

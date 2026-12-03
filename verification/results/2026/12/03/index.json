@@ -3,6 +3,70 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f",
+      "title": "Proof-campaign replays on stand-ins: landing, costs, the door, rebuilt inputs, receipts, the queue's handover, view",
+      "status": "passed",
+      "summary": "passed: 11 passed step(s) in 48.8s, peak 451.6 MiB (estimated 15m00s, 3.0 GiB)",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "proof-campaign-stand-ins",
+      "links": {
+        "paths": [
+          "llm-dlc/tools/landing.py",
+          "llm-dlc/tools/project_pr.py",
+          "llm-dlc/tools/session_costs.py",
+          "llm-dlc/tools/proof_line.py",
+          "llm-dlc/tools/brief_queue.py",
+          "jobs/door.py",
+          "jobs/readiness.py",
+          "jobs/rebuild.py",
+          "jobs/setup.py",
+          "jobs/archives.py",
+          "jobs/pipeline.py",
+          "llm-dlc/tools/project_review.py",
+          "llm-dlc/tools/project_worker.py"
+        ]
+      },
+      "sourceCommit": "67c96057b4c574b3db8d723ae52ccfd9e5a40015",
+      "finishedAt": "2026-12-03T23:48:18+00:00",
+      "wallSeconds": 48.8,
+      "peakMemoryBytes": 473559040,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 900.0,
+        "notes": "each step took between 1 s and about 90 s inline on this machine; the jj repositories of the landing and queue replays are the slow part"
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f/result.json"
+    },
+    {
+      "id": "20261203-224500-proof-campaign-repla-pin-bcce9f86",
+      "title": "Pin the inputs of the setup proof-campaign-replays",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 4.2s, peak 408.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pin",
+      "links": {},
+      "sourceCommit": "67c96057b4c574b3db8d723ae52ccfd9e5a40015",
+      "finishedAt": "2026-12-03T23:47:33+00:00",
+      "wallSeconds": 4.2,
+      "peakMemoryBytes": 428568576,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 5400.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-224500-proof-campaign-repla-pin-bcce9f86/result.json"
+    },
+    {
       "id": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e",
       "title": "grpc-java-13083: landed-tests on the prepared inputs",
       "status": "failed",
