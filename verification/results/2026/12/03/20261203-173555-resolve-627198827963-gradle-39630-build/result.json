@@ -1,0 +1,802 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-173555-resolve-627198827963-gradle-39630-build",
+  "title": "Resolve readiness 627198827963: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 33m16s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "this resolution fetched from https://repo.gradle.org/gradle/ (51 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-173555-resolve-627198827963-gradle-39630-build.json",
+    "sha256": "82e440a650080b47904e53a62e95d1a3590eb2f77eb4cf2bedf0c2ba400eeb0a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-173555-resolve-627198827963-gradle-39630-build",
+      "title": "Resolve readiness 627198827963: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-gradle-39630-landed-ba4ac176.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-gradle-39630-landed-ba4ac176"
+        ],
+        "paths": [
+          "verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "gradle-39630",
+      "submitted": {
+        "at": "2026-12-03T17:35:55+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json --receipt verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T17:39:30+00:00",
+  "finishedAt": "2026-12-03T18:12:57+00:00",
+  "wallSeconds": 2007.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9664036864,
+    "wallSeconds": 1996.5,
+    "cpuSeconds": 1883.4,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.55
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json --receipt verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 1996.504,
+      "cpuSeconds": 1883.375,
+      "cpuThrottledSeconds": 227.112,
+      "peakMemoryBytes": 9664036864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 5320,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 393,
+        "sha256": "6ebd7b2db9b60041441baa3ebb74c9598344f99842c5edf296b0b0f3dc92a665",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 627198827963: failed after 1 fetch run(s) and 1 round(s), 1301 file(s) fetched; withheld at the fetch stage (unverifiable); withheld at the fetch stage (unverifiable): https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.20/kotlin-gradle-plugin-ann"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json",
+      "change": "added",
+      "bytes": 983161,
+      "sha256": "f3cff28f95bc4e20d5f7b22e4c6ba318b61a0c7bf99c455ccbca93c05b630a81",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:14:03+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "4a65abd6fa9c0703c5df3a4e6084ff3b3c55e6d496ff6cb6a91d460eb4148c04",
+    "disk": {
+      "resultBytes": 1069056,
+      "retainedBytes": 1085440
+    }
+  },
+  "attempt": {
+    "id": "20261203-173555-resolve-627198827963-gradle-39630-build.001.dc0590",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-173555-resolve-627198827963-gradle-39630-build/001-dc0590",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-173555-resolve-627198827963-gradle-39630-build.001.dc0590"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 215.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 2007.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1996.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1883.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1996.5
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://repo.gradle.org/gradle/ (51 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "unverifiable",
+        "why": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.20/kotlin-gradle-plugin-annotations-2.4.20.pom.asc is in the repository with no .sha1 beside it: nothing vouches for it",
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 1301,
+          "bytes": 430022578,
+          "seconds": 727.078,
+          "reused": 608,
+          "reusedBytes": 234598454,
+          "outside": {
+            "files": 653,
+            "bytes": 193964017
+          },
+          "doorAsked": {
+            "questions": 3705,
+            "outside": 1763
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar",
+              "requests": 51
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.9.0-milestone-2-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.0-M2/gradle-9.9.0-milestone-2-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.0-M2/gradle-9.9.0-milestone-2-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/a20a42b3-ebbd-4945-a56f-0cdabd66b7ae?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.11/gradle-kotlin-dsl-plugins-6.7.11.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.11/f3f23a0247d31e13ad133cdb5998a7d51b6cc6f87744a49047337401fc2eb9fb/gradle-kotlin-dsl-plugins-6.7.11.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.11/gradle-kotlin-dsl-plugins-6.7.11.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.11/445bb339ac690a7762d346540f5f6786af2b8e44e091eee018bcdda1b01daefa/gradle-kotlin-dsl-plugins-6.7.11.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.11/gradle-kotlin-dsl-plugins-6.7.11.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.11/9a99550eaee2d177a4b91419777a39fe66765e83f9ca52e49dfb4eb8e83115de/gradle-kotlin-dsl-plugins-6.7.11.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.11/gradle-kotlin-dsl-plugins-6.7.11.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.11/5db95f6760b8b37754d8828772d0122fc7929ce96d843907876215cedad1b90b/gradle-kotlin-dsl-plugins-6.7.11.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.11/gradle-kotlin-dsl-plugins-6.7.11.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.11/bbe6386c0791f7b0a8a73c8eabb55d7372fb8f7622a0d63653738c8cd47dc392/gradle-kotlin-dsl-plugins-6.7.11.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/0a64874cf0203d0d3ab2b0f5865f1243212a6891e42e38cffaf250a2102bb8b2/gradle-org-conventions-plugin-0.15.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.module",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/46ba514d541f7c03f1cd627b3c469fb6a153a06972e73e375c7d2530477e463e/gradle-org-conventions-plugin-0.15.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.6.1/develocity-gradle-plugin-4.6.1.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.6.1/8e82f2fd3d1360bf0ba0b11c43338e84959fd429638735704574630137b76874/develocity-gradle-plugin-4.6.1.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/5bac51280df0218e0085dcd819c6a74acd0dd359aabc456c965c7c36a58c0332/gradle-org-conventions-plugin-0.15.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/f79510650abc25a72931387c445d8d73d84d48508d330bcb5ec9c4ad7923190c/foojay-resolver-1.0.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/a1ed46a92a4aeacbea58ea153df08f45f9a7198faea84216a102486039158b9b/gradle-org-conventions-plugin-0.15.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.6.1/develocity-gradle-plugin-4.6.1.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.6.1/611c3a2a6751306304a87f458d6b832b27c7411e8427c78d6a37b9e14cdfcd10/develocity-gradle-plugin-4.6.1.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/6e9ec957fcb542bd1029c28bb61792dcb1aea80b15222779a828d0f5475979a5/gradle-org-conventions-plugin-0.15.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/d61bf152f45c95205e415552d1cb087dad4634aeeb97492eee7e1468a76a0535/foojay-resolver-1.0.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/2.2.0/31c8bde411f0db3915e56c851978590f5d6ddfd6002f32a194a1da60bbc93aa1/gradle-nullaway-plugin-2.2.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.5/test-retry-gradle-plugin-1.6.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.5/bde8a17e2dc0d66d5849c228386206fb6afa76a0b9ce93f5bbcc3ac13976f650/test-retry-gradle-plugin-1.6.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/2.2.0/261d6f2401f9fdbb90815757d5cd47f4ed0e9d3644d56e947b01ac23806dcc59/gradle-nullaway-plugin-2.2.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.5/test-retry-gradle-plugin-1.6.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.5/3dd2c929cce77563a0f9df15053e8a3bc1e4c99ffe034402c0f78a656cf4a6dd/test-retry-gradle-plugin-1.6.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/gradle-pom-properties/0.2.0/gradle-pom-properties-0.2.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/gradle-pom-properties/0.2.0/304327d273f9918f90b735b06b5c510e2633cb45abb0928c2222a647add0e1d7/gradle-pom-properties-0.2.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/gradle-pom-properties/0.2.0/gradle-pom-properties-0.2.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/gradle-pom-properties/0.2.0/c130b8915319d96b219bb728a6039d5011d1f83a5d48e080cb394ece402f78ae/gradle-pom-properties-0.2.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.5/test-retry-gradle-plugin-1.6.5.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.5/d43ab4c3d4caf174ccc6df5f6827f92bb68dc2b6b262daa75676c0cacb5091dd/test-retry-gradle-plugin-1.6.5.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/gradle-pom-properties/0.2.0/gradle-pom-properties-0.2.0.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/gradle-pom-properties/0.2.0/97da0811f99f4d3338b2f8722c2c2f8b22d7a3e2c7e4ac30ababfec7a375d30a/gradle-pom-properties-0.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/gradle-pom-properties/0.2.0/gradle-pom-properties-0.2.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/gradle-pom-properties/0.2.0/bf9943edd4a75ba874816690fe1fa8ea5dda75db9b1eca755b2bd8fb63783a3a/gradle-pom-properties-0.2.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/2.2.0/7caa4552e349f29dec42e219d136f7029d57e990460c209c9c6d307983556b4d/gradle-nullaway-plugin-2.2.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.5/test-retry-gradle-plugin-1.6.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.5/43caf3e827ce4d0d404e27229448dc0a9bae2754dcb1a16490f3db75fafd84c0/test-retry-gradle-plugin-1.6.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/gradle-pom-properties/0.2.0/gradle-pom-properties-0.2.0.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/gradle-pom-properties/0.2.0/f9b6d074691b1f6fe4bc87736ceb31407fc0f0e38fc7a50856ab5b00282b5dc1/gradle-pom-properties-0.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.5/test-retry-gradle-plugin-1.6.5.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.5/9bc22ecb001e3b27aba9d59417b8ec5782424ab45bf47529fddf5d8d8d50e9c9/test-retry-gradle-plugin-1.6.5.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.jetbrains.gradle.plugin.idea-ext/gradle-idea-ext/1.3/d930f23a39107c8f18809dd732d2163e615e6e2a27ad9621c1b4f6e6703d4a11/gradle-idea-ext-1.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.intellij.platform/intellij-platform-gradle-plugin/2.17.0/137444568b1c52c0f4c096bde64202cd7b8925daa2794eda86d0695720111b38/intellij-platform-gradle-plugin-2.17.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.intellij.platform/intellij-platform-gradle-plugin/2.17.0/2e186e50ba269519eef38da6a52ba0eeb32afa13362a06d6591efd5310c46389/intellij-platform-gradle-plugin-2.17.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/0998c0c4d5496d2b2be32f32736c5640855bb28dbbb6fc92bbfaad3ce7564bd8/asciidoctor5-jvm-core-plugin-5.1.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/01e2794dbd80678f6bd313fb671d8ceecee08904c5a431728bc4b413d350a6cf/asciidoctor5-jvm-core-plugin-5.1.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-core-plugin/5.1.0/f6bf7497c75e0d3dc6cdda9ae73a9b65ab1ce8472d47e7270ca6900bc7868100/asciidoctor5-core-plugin-5.1.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-core-plugin/5.1.0/c3612cfb05da968d7cc952cd60ed09ba49e2d8bf3fe80361aeae47830e32fd7d/asciidoctor5-core-plugin-5.1.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/ysb33r/gradle/jruby/jrubygradle-resolver/3.0.0/jrubygradle-resolver-3.0.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.ysb33r.gradle.jruby/jrubygradle-resolver/3.0.0/c09ca9b05abab283eb77626971ec8118f883da5989e500f2059abdec7c8164ce/jrubygradle-resolver-3.0.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/ysb33r/gradle/jruby/jrubygradle-resolver/3.0.0/jrubygradle-resolver-3.0.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.ysb33r.gradle.jruby/jrubygradle-resolver/3.0.0/31a4da936bfda846cbd4494fe7645d81c312609f5da9df1ff94dba8f1441b024/jrubygradle-resolver-3.0.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.jetbrains.gradle.plugin.idea-ext/gradle-idea-ext/1.3/a50ba79776c223679c878af380f7b7efac5d8b6e0865c8d3d6207450e0135a30/gradle-idea-ext-1.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonatype/oss/oss-parent/7/oss-parent-7.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/7/oss-parent-7.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/javax/inject/javax.inject/1/javax.inject-1.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/uwyn/jhighlight/1.0/jhighlight-1.0.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/com/uwyn/jhighlight/1.0/jhighlight-1.0.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/jboss-parent/43/jboss-parent-43.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/43/jboss-parent-43.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/xnio/xnio-all/3.8.16.Final/xnio-all-3.8.16.Final.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/xnio/xnio-all/3.8.16.Final/xnio-all-3.8.16.Final.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/xnio/xnio-api/3.8.16.Final/xnio-api-3.8.16.Final.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/xnio/xnio-api/3.8.16.Final/xnio-api-3.8.16.Final.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/jboss-parent/34/jboss-parent-34.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/34/jboss-parent-34.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/common/wildfly-common/1.5.4.Final/wildfly-common-1.5.4.Final.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/common/wildfly-common/1.5.4.Final/wildfly-common-1.5.4.Final.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/jboss-parent/23/jboss-parent-23.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/23/jboss-parent-23.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/client/wildfly-client-config/1.0.1.Final/wildfly-client-config-1.0.1.Final.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/client/wildfly-client-config/1.0.1.Final/wildfly-client-config-1.0.1.Final.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/shrinkwrap/shrinkwrap-bom/1.2.6/shrinkwrap-bom-1.2.6.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/shrinkwrap/shrinkwrap-bom/1.2.6/shrinkwrap-bom-1.2.6.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/xnio/xnio-nio/3.8.16.Final/xnio-nio-3.8.16.Final.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/xnio/xnio-nio/3.8.16.Final/xnio-nio-3.8.16.Final.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/java/jvnet-parent/5/jvnet-parent-5.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/java/jvnet-parent/5/jvnet-parent-5.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/jboss-parent/44/jboss-parent-44.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/44/jboss-parent-44.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/common/wildfly-common/2.0.1/wildfly-common-2.0.1.pom.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/common/wildfly-common/2.0.1/wildfly-common-2.0.1.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/ysb33r/gradle/jruby/jrubygradle-resolver/3.0.0/jrubygradle-resolver-3.0.0.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.ysb33r.gradle.jruby/jrubygradle-resolver/3.0.0/a25c440c56f3370a51877a5d1cd9ce9a4da93714677ec66de149d488c7d45b32/jrubygradle-resolver-3.0.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.jetbrains.intellij.platform/intellij-platform-gradle-plugin/2.17.0/6a2f7b1891d9b9f6973c6ba0b2978b816e600818cec29016c51e2a4eb9297e79/intellij-platform-gradle-plugin-2.17.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/common/wildfly-common/1.5.4.Final/wildfly-common-1.5.4.Final.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/common/wildfly-common/1.5.4.Final/wildfly-common-1.5.4.Final.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/3cf23042271f178b2437aeba15e7b236a85b1f5b4c3bf047505804b3e957b7a5/asciidoctor5-jvm-core-plugin-5.1.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor5-core-plugin/5.1.0/e4cf09c8745af456035fd428e03724a2af19603ad3870229a7622e1625aec2a2/asciidoctor5-core-plugin-5.1.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/ysb33r/gradle/jruby/jrubygradle-resolver/3.0.0/jrubygradle-resolver-3.0.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.ysb33r.gradle.jruby/jrubygradle-resolver/3.0.0/6d6675247f3da3ce3579aa7139e38b8260a607df5e4d6bcebf75c2131b9c22fa/jrubygradle-resolver-3.0.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/gradle/plugin/org/jetbrains/gradle/plugin/idea-ext/gradle-idea-ext/1.3/gradle-idea-ext-1.3.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/javax/inject/javax.inject/1/javax.inject-1.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/platform/intellij-platform-gradle-plugin/2.17.0/intellij-platform-gradle-plugin-2.17.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/xnio/xnio-api/3.8.16.Final/xnio-api-3.8.16.Final.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/xnio/xnio-api/3.8.16.Final/xnio-api-3.8.16.Final.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/client/wildfly-client-config/1.0.1.Final/wildfly-client-config-1.0.1.Final.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/client/wildfly-client-config/1.0.1.Final/wildfly-client-config-1.0.1.Final.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/uwyn/jhighlight/1.0/jhighlight-1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/com/uwyn/jhighlight/1.0/jhighlight-1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jboss/xnio/xnio-nio/3.8.16.Final/xnio-nio-3.8.16.Final.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/jboss/xnio/xnio-nio/3.8.16.Final/xnio-nio-3.8.16.Final.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/wildfly/common/wildfly-common/2.0.1/wildfly-common-2.0.1.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/wildfly/common/wildfly-common/2.0.1/wildfly-common-2.0.1.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctor5-jvm-core-plugin/5.1.0/asciidoctor5-jvm-core-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctor5-core-plugin/5.1.0/asciidoctor5-core-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/ysb33r/gradle/jruby/jrubygradle-resolver/3.0.0/jrubygradle-resolver-3.0.0.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.ysb33r.gradle.jruby/jrubygradle-resolver/3.0.0/8216304c21784aee86c7360ee1c81423336034eddde164e9cb509cf108e6b641/jrubygradle-resolver-3.0.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/publish/plugin-publish-plugin/2.2.1/plugin-publish-plugin-2.2.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle.publish/plugin-publish-plugin/2.2.1/4239cfb3d02b019d9579114a869c9071562a83e8f987268fa12a2aa682faa8bd/plugin-publish-plugin-2.2.1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/publish/plugin-publish-plugin/2.2.1/plugin-publish-plugin-2.2.1.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle.publish/plugin-publish-plugin/2.2.1/83cd6e7eb873bc28ae5c7cf798158b31b8e3b78b5bc61d7820b7fb33510b20b1/plugin-publish-plugin-2.2.1.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/plugin/compatibility-plugin/1.1.0/compatibility-plugin-1.1.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.plugin/compatibility-plugin/1.1.0/bb94259cd033d21d05267a8bab78e6638074812b92131e014eafbb23d64914cc/compatibility-plugin-1.1.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/plugin/compatibility-plugin/1.1.0/compatibility-plugin-1.1.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.plugin/compatibility-plugin/1.1.0/bbd595a53d968caf54c637e47860cc8d1f9ccc85dd0041d59e76bfee74e344eb/compatibility-plugin-1.1.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/publish/plugin-publish-plugin/2.2.1/plugin-publish-plugin-2.2.1.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle.publish/plugin-publish-plugin/2.2.1/e230513bd745821e45345b25b8a8b3bc72afdac125fd92c9ad734204ffdb7a5f/plugin-publish-plugin-2.2.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/plugin/compatibility-plugin/1.1.0/compatibility-plugin-1.1.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.plugin/compatibility-plugin/1.1.0/265babc477a39dd4d7919467a301a0cd716e39dc86de3bf163efdf8afd42a6b1/compatibility-plugin-1.1.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/publish/plugin-publish-plugin/2.2.1/plugin-publish-plugin-2.2.1.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle.publish/plugin-publish-plugin/2.2.1/06da54bb8702f0fa2fd537a12bd63e22184f5aac614cf91e3d97872a48bd790e/plugin-publish-plugin-2.2.1.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.6/japicmp-gradle-plugin-0.4.6.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.6/f9155c8748687435aef110708a776b02f8c961fa90a2f54ce9487e83942292e0/japicmp-gradle-plugin-0.4.6.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/plugin/compatibility-plugin/1.1.0/compatibility-plugin-1.1.0.module.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.plugin/compatibility-plugin/1.1.0/59a70e32a9a1276e595f4877cb4ffde24a7c0530d04b1ba407c7db81cec73284/compatibility-plugin-1.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/plugin/compatibility-plugin/1.1.0/compatibility-plugin-1.1.0.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.plugin/compatibility-plugin/1.1.0/e1c87d4723ccdb56f86d9f8eb3e467ff68f8c214df32489dcb88544acad64be2/compatibility-plugin-1.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/publish/plugin-publish-plugin/2.2.1/plugin-publish-plugin-2.2.1.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle.publish/plugin-publish-plugin/2.2.1/87ff69b0b598a70581ec5f4b5817d054d2e35eeed18c98b1c2ce0393c82e0aad/plugin-publish-plugin-2.2.1.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.6/japicmp-gradle-plugin-0.4.6.jar.asc",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.6/eae6c19f2b06d05da9d2f8cbcff0c8cb9f06ab01406ffd9de62aad84729e0635/japicmp-gradle-plugin-0.4.6.jar.asc",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": [
+          "this resolution fetched from https://repo.gradle.org/gradle/ (51 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T181257Z-9118563b5be2281f",
+      "outputs": "20261203T181257Z-936759578d257c61",
+      "diff": "20261203T181257Z-952773b4a5702d5b",
+      "workdir": "20261203T181303Z-300650f75399b9b8"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-173555-resolve-627198827963-gradle-39630-build/001-dc0590/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 808458829824,
+    "peakBytes": 8118104064,
+    "endBytes": 2994036736,
+    "retainedBytes": 2693562368,
+    "samples": 122,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
