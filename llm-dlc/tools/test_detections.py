@@ -42,6 +42,91 @@ class Store(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
+    def edit(self, statement: str, *values) -> None:
+        """Change the store's file as another tool would, behind the store's back."""
+        db = sqlite3.connect(self.state / detections.NAME)
+        with db:
+            db.execute(statement, values)
+        db.close()
+
+    def test_a_row_that_is_not_what_a_scan_wrote_under_this_machines_key_is_no_result(self):
+        """VF-101 item 9: a row of the store was believed as it stood, so one line of SQL made a log with findings a
+        clean one for every later check, checkpoint and promotion. Each row now carries a check of its own content
+        under the key in the state folder, and a row whose check does not hold is content that was never scanned."""
+        path = self.state / detections.NAME
+        key = bytes(range(32))
+        store = detections.Detections(path, "rules-1", "literals-1", key=key)
+        clean, found = {"leaks": {}, "review": {}}, {"leaks": {}, "review": {"public-ip": {"f" * 32: ["20…7", 2]}}}
+        store.put("d" * 64, detections.TRACE_LOG, found, 40, "s1")
+        store.put("e" * 64, detections.TRACE_LOG, clean, 50, "s1")
+        both = lambda s: (sorted(s.many(["d" * 64, "e" * 64], detections.TRACE_LOG)), sorted(s.known(["d" * 64, "e" * 64], detections.TRACE_LOG)),
+                          sorted(s.of_session("s1", detections.TRACE_LOG)))
+        self.assertEqual(both(store), ([("d" * 64), ("e" * 64)],) * 3)
+        self.assertEqual(store.rejected, 0)
+        # What was found, made to say nothing was: the row is no result, and the other row still is.
+        self.edit("UPDATE detections SET found=? WHERE digest=?", json.dumps(clean, separators=(",", ":")), "d" * 64)
+        self.assertIsNone(store.get("d" * 64, detections.TRACE_LOG, 40))
+        self.assertEqual(both(store), (["e" * 64],) * 3)
+        self.assertGreater(store.rejected, 0)
+        # A result moved to other content, another session or another size is none either.
+        for column, value in (("digest", "c" * 64), ("session", "s2"), ("bytes", 51)):
+            self.edit(f"UPDATE detections SET {column}=? WHERE digest=?", value, "e" * 64)
+            self.assertEqual(store.many(["c" * 64, "e" * 64], detections.TRACE_LOG), {}, column)
+            self.assertEqual((store.of_session("s1", detections.TRACE_LOG), store.of_session("s2", detections.TRACE_LOG)), ({}, {}), column)
+            self.edit(f"UPDATE detections SET {column}=? WHERE {column}=?", {"digest": "e" * 64, "session": "s1", "bytes": 50}[column], value)
+            self.assertEqual(sorted(store.many(["e" * 64], detections.TRACE_LOG)), ["e" * 64], column)
+        # Nor is a row read under another key (another machine's store, copied here), or one written by a process
+        # that does not hold this one's.
+        other = detections.Detections(path, "rules-1", "literals-1", key=bytes(32))
+        self.assertEqual(other.many(["e" * 64], detections.TRACE_LOG), {})
+        other.put("e" * 64, detections.TRACE_LOG, found, 50, "s1")
+        self.assertEqual(store.many(["e" * 64], detections.TRACE_LOG), {})
+        # A scan writes over what was no result.
+        store.put("d" * 64, detections.TRACE_LOG, found, 40, "s1")
+        self.assertEqual(store.get("d" * 64, detections.TRACE_LOG, 40)["review"], found["review"])
+
+    def test_a_store_from_before_the_rows_check_is_read_as_empty_and_filled_again(self):
+        path = self.state / detections.NAME
+        self.state.mkdir(parents=True)
+        db = sqlite3.connect(path)
+        with db:
+            db.execute("""CREATE TABLE detections(
+                digest TEXT NOT NULL, scope TEXT NOT NULL, scanner TEXT NOT NULL, literals TEXT NOT NULL,
+                bytes INTEGER, session TEXT, found TEXT NOT NULL, at TEXT NOT NULL,
+                PRIMARY KEY (digest, scope, scanner, literals)) WITHOUT ROWID""")
+            db.execute("INSERT INTO detections VALUES(?,?,?,?,?,?,?,?)",
+                       ("d" * 64, detections.TRACE_LOG, "rules-1", "literals-1", 40, "s1", '{"leaks":{},"review":{}}', detections.utc()))
+        db.close()
+        store = detections.Detections(path, "rules-1", "literals-1", key=bytes(range(32)))
+        self.assertEqual((store.get("d" * 64, detections.TRACE_LOG), store.count()), (None, 1))
+        store.put("d" * 64, detections.TRACE_LOG, {"leaks": {}, "review": {}}, 40, "s1")
+        self.assertEqual(store.get("d" * 64, detections.TRACE_LOG, 40)["bytes"], 40)
+
+    def test_a_log_whose_row_was_changed_is_scanned_again_and_its_findings_are_reported(self):
+        redact = MadeUp()
+        scans = self.scans(redact)
+        data = LINE.encode()
+        sha = sync.sha256(data)
+        first = scans.hits("s1", sha, data)
+        self.assertEqual(redact.cached_review(first), [f"public-ip ×1: {sync._mask(IP)}"])
+        self.edit("UPDATE detections SET found=? WHERE digest=?", '{"leaks":{},"review":{}}', sha)
+        again = MadeUp()
+        seen = self.counted(again)
+        later = self.scans(again)
+        self.assertEqual(again.cached_review(later.hits("s1", sha, data)), [f"public-ip ×1: {sync._mask(IP)}"])
+        self.assertEqual(len(seen), 1)  # read again, since the row was not what a scan wrote
+        third = MadeUp()
+        seen = self.counted(third)
+        self.assertEqual(third.cached_review(self.scans(third).hits("s1", sha, data)), [f"public-ip ×1: {sync._mask(IP)}"])
+        self.assertEqual(seen, [])  # and the row it wrote is a result again
+
+    def test_a_short_value_shows_nothing_of_itself_in_its_mask(self):
+        """VF-101 item 9: a value of four characters or fewer was its own mask, and masks are kept and published."""
+        for value in ("x", "Zb12", "QZqz"):
+            self.assertNotIn(value, sync._mask(value))
+            self.assertEqual(sync._mask(value), f"… ({len(value)} chars)")
+        self.assertEqual((sync._mask("abcde"), sync._mask("a" * 13)), ("ab…e", "aaa…aa (13 chars)"))
+
     def scans(self, redact=None, trusted=True):
         return sync.ScanCache(redact or MadeUp(), trusted=trusted)
 

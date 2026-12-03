@@ -85,7 +85,17 @@ def home() -> Path:
     if where.startswith("dir:"):
         return Path(where[4:]) / ".transfers"
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    if not os.environ.get("XDG_STATE_HOME") and _under_test():
+        # A test that named no budget of its own (one run by hand, outside the runner that names one) takes no slot of
+        # this host's and writes nothing into its measurements, as it seals nothing into the host's archive.
+        import tempfile
+        return Path(tempfile.gettempdir()) / "itl-transfers-of-tests"
     return state / "in-the-loop" / "transfers"
+
+
+def _under_test() -> bool:
+    import artifacts  # llm-dlc/tools/artifacts.py: how a test harness is recognised
+    return artifacts.under_test()
 
 
 def hosts_own() -> Path:
@@ -402,7 +412,7 @@ def custody(days: float = 7) -> dict | None:
         for r in archive.db.execute("SELECT sealed_at, verified_at FROM objects WHERE state='remote_verified' AND verified_at>=?", (since,)):
             took.append(parse(r["verified_at"]) - parse(r["sealed_at"]))
         now, ages = time.time(), {"under 1 h": 0, "1 h to 1 d": 0, "over 1 d": 0}
-        pending = archive.db.execute("SELECT sealed_at, stored_bytes FROM objects WHERE state NOT IN ('remote_verified','integrity_failure')").fetchall()
+        pending = archive.db.execute("SELECT sealed_at, stored_bytes FROM objects WHERE state NOT IN ('remote_verified','integrity_failure','withdrawn')").fetchall()
         for r in pending:
             age = now - parse(r["sealed_at"])
             ages["under 1 h" if age < 3600 else "1 h to 1 d" if age < 86400 else "over 1 d"] += r["stored_bytes"]
@@ -440,7 +450,8 @@ def attention() -> list[dict]:
     of which none recorded how it ended), receipt (an occurrence whose objects are verified and whose receipt has
     kept failing for RECEIPT_LATE), slot (a process has held one of the host's slots for SLOT_HELD_LONG), disk (the
     spool is within twice its reserve of full, so producers are close to being refused), public (the CDN serves
-    other bytes under a log's name), journal (it could not be opened). Empty when nothing needs anyone."""
+    other bytes under a log's name), journal (it could not be opened), uploader (the uploader that stays on the
+    spool runs other code than the default checkout's). Empty when nothing needs anyone."""
     out = []
     tool = "python3 llm-dlc/tools/artifacts.py"
     try:
@@ -491,6 +502,22 @@ def attention() -> list[dict]:
                             "settle": [f"{tool} status", f"{tool} upload --drain   # what is verified can be released by its producer"]})
         finally:
             archive.close()
+        try:
+            import artifacts
+            staying = artifacts.uploader_state()
+        except Exception:
+            staying = None
+        if staying and staying["stale"]:
+            # An uploader of this code hands over by itself between two passes; one that stays stale is of code from
+            # before it could (started before 2026-12-03, or by a checkout that has not taken that change).
+            runs = f"code {staying['code'][:12]} from {staying['tool']}" if staying.get("code") else "code from before it recorded which (2026-12-03)"
+            out.append({"id": f"uploader:{staying.get('pid') or 'unknown'}", "kind": "uploader", "subject": "the uploader that stays on this spool",
+                        "since": staying.get("started_at"),
+                        "detail": f"it runs {runs}, and the default checkout's is {staying['default_code'][:12]}: what a landing changed is not "
+                                  "what uploads",
+                        "settle": ["it ends by itself once nothing waits, after six hours at most, and the next sealing starts the default checkout's",
+                                   f"ending it sooner is the user's or the watcher's (process {staying.get('pid') or 'unknown'}: "
+                                   f"pgrep -af 'artifacts.py upload'), then: {tool} upload --drain --stay"]})
     try:
         held = budget().held_long(SLOT_HELD_LONG)
     except OSError:
@@ -543,7 +570,7 @@ def status() -> dict:
     if archive is not None:
         try:
             rows = archive.db.execute("SELECT state, COUNT(*) n, SUM(stored_bytes) b, MIN(next_try) t FROM objects "
-                                      "WHERE state NOT IN ('remote_verified','integrity_failure') GROUP BY state").fetchall()
+                                      "WHERE state NOT IN ('remote_verified','integrity_failure','withdrawn') GROUP BY state").fetchall()
             out["waiting"] = {r["state"]: {"objects": r["n"], "stored_bytes": r["b"] or 0} for r in rows}
             due = archive.db.execute("SELECT COUNT(*) FROM objects WHERE state IN ('locally_sealed','transferring','retryable_error') "
                                      "AND next_try<=? AND lease_until<=?", (time.time(), time.time())).fetchone()[0]

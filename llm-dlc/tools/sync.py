@@ -187,6 +187,7 @@ import socket
 import string
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -208,7 +209,7 @@ import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
 import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
-from redactor import LocalCache, _mask, atomic_write, decoded, decompress, finding_id, prefix_digests, sha256
+from redactor import LocalCache, _mask, atomic_write, decoded, decompress, finding_id, gz_digest, prefix_digests, sha256
 from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp
 
 REPO = Path(__file__).resolve().parents[2]
@@ -2378,9 +2379,56 @@ def put_log(key: str, path: Path) -> None:
         return
     if not WRANGLER.exists():
         raise FileNotFoundError("wrangler is not installed and there is no R2 token; run: python3 llm-dlc/tools/sync.py init")
+    # wrangler's put replaces whatever is under the name, where the S3 path only creates: the bucket is asked first,
+    # and nothing is sent unless it answers that the name is free (until 2026-12-03 the fallback wrote over an object).
+    held = wrangler_holds(f"{CDN_BUCKET}/{key}", path)
+    if held == "same":
+        return  # the log is there already: nothing to put
+    if held == "other":
+        raise RuntimeError(f"the bucket holds other bytes under {key}: nothing was written over")
+    if held != "absent":
+        raise RuntimeError(f"wrangler could not say what the bucket holds under {key} ({held}): nothing was put, since its put would "
+                           "replace an object")
     r = wrangler_put(f"{CDN_BUCKET}/{key}", path)
     if r.returncode != 0:
         raise RuntimeError(f"wrangler r2 object put failed:\n{r.stdout}{r.stderr}")
+
+
+def wrangler_get(key: str, dest: Path) -> subprocess.CompletedProcess:
+    real_cdn("wrangler r2 object get")
+    perf.count("subprocess wrangler r2 get")
+    with transfers.budget().admit("wrangler", "GET") as slot:
+        r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "get", key, "--remote", "--file", str(dest)],
+                           cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+        slot.record["outcome"] = "ok" if r.returncode == 0 else "absent" if WRANGLER_ABSENT.search(r.stdout + r.stderr) else "retryable"
+        return r
+
+
+# What wrangler says of a key the bucket does not hold (R2's NoSuchKey). Any other failure is no answer.
+WRANGLER_ABSENT = re.compile(r"specified key does not exist|NoSuchKey|\b404\b", re.I)
+
+
+def wrangler_holds(key: str, path: Path) -> str:
+    """What the bucket holds under a name the fallback is about to put: `absent`, `same` (the bytes of `path`),
+    `other` (an object with other bytes), or the reason it could not be told. Two uploaders that both find the
+    name free can still both put: wrangler has no put that only creates, which the S3 path has."""
+    held = Path(tempfile.mkdtemp(prefix="held-", dir=STATE if STATE.is_dir() else None)) / "object"
+    try:
+        try:
+            r = wrangler_get(key, held)
+        except (OSError, subprocess.SubprocessError) as e:
+            return f"{type(e).__name__}: {e}"[:200]
+        if r.returncode != 0:
+            said = " ".join((r.stdout + r.stderr).split())
+            return "absent" if WRANGLER_ABSENT.search(said) else (said[-200:] or f"wrangler ended with {r.returncode}")
+        try:
+            with open(held, "rb") as theirs, open(path, "rb") as ours:
+                return "same" if hashlib.file_digest(theirs, "sha256").digest() == hashlib.file_digest(ours, "sha256").digest() else "other"
+        except OSError as e:
+            return f"what wrangler fetched could not be read ({e.strerror})"
+    finally:
+        shutil.rmtree(held.parent, ignore_errors=True)
 
 
 def wrangler_put(key: str, path: Path) -> subprocess.CompletedProcess:
@@ -3330,12 +3378,15 @@ def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> di
     try:
         for sha, path in logs:
             try:
-                data = decompress(path.read_bytes())
+                actual, size = gz_digest(path)  # a piece at a time: the log is decompressed whole only if it is scanned
             except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
                 continue
-            if sha256(data) != sha:
+            if actual != sha:
                 continue
-            found = scans.hits(sid, sha, data)
+            try:
+                found = scans.hits(sid, sha, lambda path=path: decompress(path.read_bytes()), size)
+            except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+                continue
             decided[sid, sha] = "refused" if redact.cached_leaks(found) else "needs-a-person" if redact.cached_review(found) else "eligible"
     finally:
         redact.skipped = skipped
@@ -4209,7 +4260,7 @@ def cmd_review(args: list[str]) -> int:
     if rev is not None and args == []:
         import checkpoint  # llm-dlc/tools/checkpoint.py
         try:
-            rows, other = checkpoint.reviewable(sys.modules[__name__], Redactor(), rev)
+            rows, other = checkpoint.reviewable(sys.modules[__name__], None, rev)  # under the decisions REV itself holds
         except (ValueError, RuntimeError) as e:
             print(f"cannot review a checkpoint of {rev}: {e}", file=sys.stderr)
             return 1
@@ -4247,7 +4298,7 @@ def cmd_review(args: list[str]) -> int:
     if rev is not None:
         import checkpoint  # llm-dlc/tools/checkpoint.py: the findings are worked out again for REV as it is now
         try:
-            found = checkpoint.reviewable(sys.modules[__name__], Redactor(), rev)[0]
+            found = checkpoint.reviewable(sys.modules[__name__], None, rev)[0]
         except (ValueError, RuntimeError) as e:
             print(f"cannot review a checkpoint of {rev}: {e}", file=sys.stderr)
             return 1
@@ -4273,7 +4324,9 @@ def cmd_review(args: list[str]) -> int:
                          "date": time.strftime("%Y-%m-%d")}
     save_reviewed(reviewed)
     record_decisions(REVIEWED.name, {fid: reviewed[fid] for fid in chosen})
-    print(f"recorded {len(chosen)} finding(s) in {REVIEWED.relative_to(REPO)}; commit it to publish the decision")
+    print(f"recorded {len(chosen)} finding(s) in {REVIEWED.relative_to(REPO)}; commit it to publish the decision"
+          + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: commit this on the line of {rev} "
+                                    "and checkpoint that commit"))
     return 0
 
 
@@ -5162,22 +5215,16 @@ ADOPTION_SCHEMA = "itl-log-adoption/v1"
 
 def stored_digest(checks: "CheckCache", path: Path) -> str | None:
     """The SHA-256 of what a stored snapshot decompresses to, or None when there is no file: from the check cache
-    by the file's size, time and inode when its bytes were hashed before (a snapshot is never rewritten in place),
-    else by reading it. A file that cannot be read as gzip has the digest of nothing it could be named."""
+    when the file is one it has seen (CheckCache.digest), else by reading it a piece at a time. Until 2026-12-03 a
+    file not seen before was read and decompressed whole, which for a long session's log is hundreds of megabytes
+    for each log an adoption looks at. A file that cannot be read as gzip has the digest of nothing it could be named."""
     try:
-        st = path.stat()
-    except FileNotFoundError:
-        return None
-    known = checks.entries.get(f"stat:{path}:{st.st_size}:{st.st_mtime_ns}:{st.st_ino}")
-    if isinstance(known, str) and (entry := checks.entries.get("gz:" + known)) is not None:
-        return entry["sha256"]
-    try:
-        stored = checks.snapshot(path)
+        found = checks.digest(path)
     except (EOFError, gzip.BadGzipFile, zlib.error):
         return "unreadable"
     except OSError:  # there, and not to be read just now (a permission, a device): nothing is known of what it holds
         return CANNOT_READ
-    return stored[0] if stored else None
+    return found[0] if found else None
 
 
 CANNOT_READ = "cannot be read"
@@ -5305,19 +5352,24 @@ def _from_workspace(roots: list[Path], dest: Path, sha: str) -> str | None:
     link where the filesystem allows one (it costs no space; a hundred sessions' logs are over a gigabyte)."""
     for root in roots:
         src = root / dest.relative_to(REPO)
-        try:
-            data = src.read_bytes()
-            if hashlib.sha256(gzip.decompress(data)).hexdigest() != sha:
-                continue
-        except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+        if not src.is_file():
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(dest.name + ".tmp")
         tmp.unlink(missing_ok=True)
         try:
-            os.link(src, tmp)  # one file under two names: workspaces share a filesystem, and a log is
-        except OSError:        # never rewritten in place (it is named by its content), so no copy is needed
-            tmp.write_bytes(data)
+            try:
+                os.link(src, tmp)  # one file under two names: workspaces share a filesystem, and a log is
+            except OSError:        # never rewritten in place (it is named by its content), so no copy is needed
+                shutil.copyfile(src, tmp)
+            # What was taken is what is checked, a piece at a time: the log is never whole in memory (it was read
+            # and decompressed whole until 2026-12-03).
+            if gz_digest(tmp)[0] != sha:
+                tmp.unlink(missing_ok=True)
+                continue
+        except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+            tmp.unlink(missing_ok=True)
+            continue
         os.replace(tmp, dest)
         return str(root)
     return None

@@ -270,6 +270,26 @@ class Sessions(unittest.TestCase):
         served.unlink()
         self.assertEqual(len(tt.load_entries(self.root, SID, False, cache)), 1)
 
+    def test_a_download_is_admitted_by_the_transfer_budget_and_measured(self):
+        """VF-101 item 4: `--fetch` went to the CDN beside the host's budget, uncounted."""
+        import os
+        import transfers
+        from unittest import mock
+        served = self.root / "served.jsonl.gz"
+        data, sha = self.store(SID, [prompt(0)], stored=False, url=served.as_uri())
+        served.write_bytes(gzip.compress(data))
+        real, held = tt.urllib.request.urlopen, []
+
+        def opened(request, timeout=None):
+            held.append(transfers.budget().in_flight()["requests"])
+            return real(request, timeout=timeout)
+        with mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(self.root / "transfers")}), \
+                mock.patch.object(tt.urllib.request, "urlopen", opened):
+            self.assertEqual(len(tt.load_entries(self.root, SID, True, self.root / "cache")), 1)
+            measured = [(r["endpoint"], r["method"], r["outcome"], r["bytes"]) for r in transfers.records(days=1)]
+            self.assertEqual((held, transfers.budget().in_flight()["requests"]), ([1], 0))
+        self.assertEqual(measured, [("cdn", "GET", "ok", served.stat().st_size)])
+
 
 if __name__ == "__main__":
     unittest.main()

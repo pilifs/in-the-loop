@@ -32,8 +32,10 @@ FINGERPRINTED = (Path(redaction_rules.__file__), Path(__file__))
 
 
 def _mask(s: str) -> str:
-    """Enough of a finding to recognise it, not enough to repeat it: scan output lands in transcripts."""
-    return s if len(s) <= 4 else s[:3] + "…" + s[-2:] + f" ({len(s)} chars)" if len(s) > 12 else s[:2] + "…" + s[-1]
+    """Enough of a finding to recognise it, not enough to repeat it: scan output lands in transcripts, and the mask
+    is kept in the caches and the published review lists. A value of four characters or fewer shows none of itself:
+    until 2026-12-03 it was its own mask, so those files held the value."""
+    return f"… ({len(s)} chars)" if len(s) <= 4 else s[:3] + "…" + s[-2:] + f" ({len(s)} chars)" if len(s) > 12 else s[:2] + "…" + s[-1]
 
 
 def finding_id(kind: str, value: str) -> str:
@@ -68,6 +70,27 @@ def sha256(data) -> str:
 def decoded(raw: bytes) -> str:
     """raw as Path.read_text(errors="replace") reads it: the default encoding, universal newlines."""
     return io.TextIOWrapper(io.BytesIO(raw), encoding=io.text_encoding(None), errors="replace").read()
+
+
+def gz_digest(path: Path) -> tuple[str, int]:
+    """(SHA-256, length) of what a .gz file decompresses to, read and hashed a piece at a time: a log of hundreds of
+    megabytes is never whole in memory for the sake of its name. Raises what gzip raises for a file that is not one
+    or breaks off (EOFError, gzip.BadGzipFile, zlib.error), and OSError for one that cannot be read."""
+    h, n = hashlib.sha256(), 0
+    with perf.phase("hash"), gzip.open(path, "rb") as f:
+        while piece := f.read(1 << 20):
+            h.update(piece)
+            n += len(piece)
+    perf.count("logs hashed in pieces")
+    return h.hexdigest(), n
+
+
+def stat_key(path: Path, st: os.stat_result) -> str:
+    """What a file is recognised by without reading it: its path, size, modification time, inode and change time.
+    The change time is the system's own record of the last write or attribute change, which no `touch` sets: bytes
+    rewritten in place and given their old time back are a new key. Until 2026-12-03 the key had no change time,
+    and such a file kept the digest of what it held before."""
+    return f"stat:{path}:{st.st_size}:{st.st_mtime_ns}:{st.st_ctime_ns}:{st.st_ino}"
 
 
 def decompress(gz: bytes) -> bytes:
@@ -469,24 +492,27 @@ class CheckCache(LocalCache):
         caller decompresses the returned .gz bytes when it needs it, never the file again.
 
         A snapshot is named by its content and never rewritten, so one whose .gz bytes were hashed
-        before is recognised by its path, size, time and inode ("stat:..." -> that hash) and its
+        before is recognised by its path, size, times and inode (stat_key -> that hash) and its
         bytes are not hashed again: hashing every stored log was a quarter of each check. A cache
         that is not trusted (--full) holds no such entry, and `by_stat=False` (an upload, which
         must go by the bytes it is about to send) never reads one."""
         try:
+            before = path.stat()
             gz = path.read_bytes()
             st = path.stat()
         except FileNotFoundError:
             return None
-        seen = f"stat:{path}:{st.st_size}:{st.st_mtime_ns}:{st.st_ino}"
-        known = self.get(seen) if by_stat and len(gz) == st.st_size else None
+        seen = stat_key(path, st)
+        same = seen == stat_key(path, before) and len(gz) == st.st_size  # the file read is the file these stats describe
+        known = self.get(seen) if by_stat and same else None
         if isinstance(known, str) and self.entries.get("gz:" + known) is not None:
             perf.count("snapshots found by stat, not hashed")
             key = "gz:" + known
         else:
             with perf.phase("hash gz"):
                 key = "gz:" + sha256(gz)
-            self.put(seen, key[3:])
+            if same:
+                self.put(seen, key[3:])
         if (entry := self.get(key)) is not None:
             perf.count("snapshot cache hits")
             return entry["sha256"], entry["bytes"], None, gz
@@ -495,6 +521,29 @@ class CheckCache(LocalCache):
             actual = sha256(data)
         self.put(key, {"sha256": actual, "bytes": len(data)})
         return actual, len(data), data, gz
+
+    def digest(self, path: Path) -> tuple[str, int] | None:
+        """(SHA-256, length) of what a stored snapshot decompresses to, None if there is no file, with the file
+        never whole in memory: known by its stat (snapshot's shortcut), else by its .gz bytes hashed in pieces,
+        else decompressed and hashed in pieces. What is worked out is kept only when the file was the same file
+        before and after it was read."""
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            return None
+        seen = stat_key(path, st)
+        known = self.get(seen)
+        if isinstance(known, str) and (entry := self.get("gz:" + known)) is not None:
+            perf.count("snapshots found by stat, not hashed")
+            return entry["sha256"], entry["bytes"]
+        with open(path, "rb") as f, perf.phase("hash gz"):
+            stored = hashlib.file_digest(f, "sha256").hexdigest()
+        entry = self.get("gz:" + stored)
+        found = (entry["sha256"], entry["bytes"]) if entry is not None else gz_digest(path)
+        if stat_key(path, path.stat()) == seen:
+            self.put(seen, stored)
+            self.put("gz:" + stored, {"sha256": found[0], "bytes": found[1]})
+        return found
 
     def prefix_digests(self, sha: str, content, lengths: set[int]) -> dict[int, str]:
         """prefix_digests(content(), lengths) for the log whose content has SHA-256 sha."""

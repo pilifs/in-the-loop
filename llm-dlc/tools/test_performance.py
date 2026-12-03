@@ -862,6 +862,28 @@ class Checks(unittest.TestCase):
         self.assertEqual(sync.CheckCache(self.r, self.path, trusted=False).entries, {})
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
 
+    def test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before(self):
+        """VF-101 item 9: a snapshot seen before was recognised by its path, size, modification time and inode, so
+        a file rewritten in place and given its old time back kept the digest of what it used to hold, and `check`
+        vouched for bytes it had not read. The change time, which no `touch` sets, is part of what it is known by."""
+        m, shas = self.session()
+        checks = sync.CheckCache(self.r, self.path)
+        path = sync.log_path("s1", shas[0])
+        one, two = b'{"made": "up", "n": 1}\n', b'{"made": "up", "n": 2}\n'
+        path.write_bytes(gzip.compress(one, compresslevel=0, mtime=0))
+        before = path.stat()
+        self.assertEqual(checks.snapshot(path)[:2], (sync.sha256(one), len(one)))
+        self.assertEqual(checks.snapshot(path)[2], None)  # known by its stat: not decompressed again
+        time.sleep(0.05)  # the system's clock for change times moves in steps of a few milliseconds
+        with open(path, "r+b") as f:
+            f.write(gzip.compress(two, compresslevel=0, mtime=0))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = path.stat()
+        self.assertEqual((after.st_size, after.st_mtime_ns, after.st_ino), (before.st_size, before.st_mtime_ns, before.st_ino))
+        self.assertEqual(checks.snapshot(path)[:2], (sync.sha256(two), len(two)))
+        self.assertEqual(checks.digest(path), (sync.sha256(two), len(two)))
+        self.assertEqual(sync.stored_digest(checks, path), sync.sha256(two))
+
     def test_changed_bytes_are_verified_by_what_they_hold(self):
         m, shas = self.session()
         checks = sync.CheckCache(self.r, self.path)
@@ -1953,6 +1975,7 @@ class Uploads(unittest.TestCase):
                         mock.patch.object(sync, "Redactor", MadeUpRedactor),
                         mock.patch.object(sync, "has_jj", return_value=False),
                         mock.patch.object(sync, "fetch_log", self.fetch),
+                        mock.patch.object(sync, "wrangler_holds", self.holds),
                         mock.patch.object(sync, "wrangler_put", self.put)]
         for p in self.patches:
             p.start()
@@ -1983,7 +2006,16 @@ class Uploads(unittest.TestCase):
         self.busy("read", self.latency[0])
         if url not in self.cdn:
             raise OSError("made-up 404")
-        return gzip.decompress(self.cdn[url])
+        # The bucket and what the CDN serves of it are two things: a stale or broken edge serves other bytes under a
+        # name whose object is whole. (Until 2026-12-03 this fixture had the put itself store the garbage, and the
+        # test below passed only because the next put wrote over it, which the real bucket's S3 path never does.)
+        return b"garbage\n" if url in self.serve_garbage else gzip.decompress(self.cdn[url])
+
+    def holds(self, key, path):
+        """What the made-up bucket answers the fallback before it puts (sync.wrangler_holds)."""
+        url = sync.CDN_BASE + key[len(sync.CDN_BUCKET):]
+        with self.lock:
+            return "absent" if url not in self.cdn else "same" if self.cdn[url] == path.read_bytes() else "other"
 
     def put(self, key, path):
         url = sync.CDN_BASE + key[len(sync.CDN_BUCKET):]
@@ -1991,8 +2023,9 @@ class Uploads(unittest.TestCase):
             raise KeyboardInterrupt
         self.busy("put", self.latency[1])
         with self.lock:
+            assert url not in self.cdn, f"a put wrote over {url}"
             self.put_log.append(url)
-            self.cdn[url] = gzip.compress(b"garbage\n") if url in self.serve_garbage else path.read_bytes()
+            self.cdn[url] = path.read_bytes()
         return sync.subprocess.CompletedProcess([], 0, "", "")
 
     def fixture(self, logs=4):
@@ -2297,13 +2330,57 @@ class Uploads(unittest.TestCase):
         self.assertNotIn("url", sync.load_manifest("s1")["logs"][logs["clean"][1]])
         self.assertEqual(sync.UPLOADS.stat().st_mode & 0o777, 0o600)
         self.serve_garbage.clear()
+        puts = list(self.put_log)
         code, out, err = self.run_upload(sync.cmd_upload)
         self.assertIn(f"1 log(s) an earlier push started to upload are looked for on the CDN first: s1/{logs['clean'][1][:12]}", out)
         self.assertEqual(sync.UploadRecord().state("s1", logs["clean"][1]), "verified")
+        self.assertEqual(self.put_log, puts)  # found served: the object was whole all along, and nothing is put twice
         self.assertEqual(sync.load_manifest("s1")["logs"][logs["clean"][1]]["url"], bad)
         record = sync.UploadRecord()
         record.mark("s1", logs["clean"][1], None)
         self.assertIsNone(sync.UploadRecord().state("s1", logs["clean"][1]))
+
+    def test_the_fallback_put_never_writes_over_an_object(self):
+        """wrangler's put replaces what is under a name. The S3 path only creates, and so must the fallback: it asks
+        the bucket first and sends nothing unless the name is free (VF-101 item 6)."""
+        root = Path(self.tmp.name)
+        mine, other = root / "mine.gz", root / "other.gz"
+        mine.write_bytes(gzip.compress(b"a made-up log\n", mtime=0))
+        other.write_bytes(gzip.compress(b"another made-up log\n", mtime=0))
+        key, sent = "raw-traces/s1/" + "ab" * 32 + ".jsonl.gz", []
+
+        def answers(code, said="", holding=None):
+            def get(name, dest):
+                self.assertEqual(name, f"{sync.CDN_BUCKET}/{key}")
+                if holding is not None:
+                    shutil.copyfile(holding, dest)
+                return sync.subprocess.CompletedProcess([], code, "", said)
+            return get
+
+        def put(name, path):
+            sent.append(name)
+            return sync.subprocess.CompletedProcess([], 0, "", "")
+
+        self.patches[-2].stop()  # the real wrangler_holds, over a made-up wrangler
+        try:
+            with mock.patch.object(sync, "wrangler_put", put):
+                with mock.patch.object(sync, "wrangler_get", answers(0, holding=other)):
+                    with self.assertRaisesRegex(RuntimeError, "holds other bytes under .*: nothing was written over"):
+                        sync.put_log(key, mine)
+                with mock.patch.object(sync, "wrangler_get", answers(0, holding=mine)):
+                    sync.put_log(key, mine)  # there already, the same bytes: done, and nothing is sent
+                with mock.patch.object(sync, "wrangler_get", answers(1, "made-up: connection reset")):
+                    with self.assertRaisesRegex(RuntimeError, "could not say what the bucket holds .*connection reset.*nothing was put"):
+                        sync.put_log(key, mine)
+                with mock.patch.object(sync, "wrangler_get", side_effect=OSError("made-up: no node")):
+                    with self.assertRaisesRegex(RuntimeError, "could not say what the bucket holds"):
+                        sync.put_log(key, mine)
+                self.assertEqual(sent, [])
+                with mock.patch.object(sync, "wrangler_get", answers(1, "The specified key does not exist.")):
+                    sync.put_log(key, mine)
+                self.assertEqual(sent, [f"{sync.CDN_BUCKET}/{key}"])
+        finally:
+            self.patches[-2].start()
 
     def test_an_interrupted_push_keeps_the_urls_it_verified(self):
         logs = self.fixture()

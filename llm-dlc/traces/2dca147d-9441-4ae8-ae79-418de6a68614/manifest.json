@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T03:48:53.416Z",
-  "duration_seconds": 56602,
+  "ended": "2026-12-03T04:27:58.971Z",
+  "duration_seconds": 58948,
   "stats": {
-    "turns": 26,
-    "api_calls": 914,
-    "tool_calls": 985,
-    "tool_errors": 10,
-    "compactions": 5,
+    "turns": 27,
+    "api_calls": 1020,
+    "tool_calls": 1098,
+    "tool_errors": 11,
+    "compactions": 6,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1844,
-      "output_tokens": 1395482,
-      "cache_read_input_tokens": 305984654,
-      "cache_creation_input_tokens": 3243525
+      "input_tokens": 2056,
+      "output_tokens": 1575813,
+      "cache_read_input_tokens": 333539310,
+      "cache_creation_input_tokens": 3660288
     }
   },
   "tools": {
-    "Bash": 814,
-    "Read": 115,
-    "Write": 28,
+    "Bash": 917,
+    "Read": 117,
+    "Write": 36,
     "Edit": 16,
     "Agent": 7,
     "ToolSearch": 3,
@@ -73,6 +73,14 @@
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
     "~/.cache/in-the-loop/workflow-integrity/commit-1.sh",
+    "~/.cache/in-the-loop/workflow-integrity/commit-3.sh",
+    "~/.cache/in-the-loop/workflow-integrity/docs2.py",
+    "~/.cache/in-the-loop/workflow-integrity/docs3.py",
+    "~/.cache/in-the-loop/workflow-integrity/docs4.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s3.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s4_loop.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s4_queue.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_test_s3.py",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md"
   ],
   "context_windows": [
@@ -149,24 +157,38 @@
     {
       "index": 5,
       "started": "2026-12-02T19:23:05.991Z",
-      "ended": "2026-12-03T03:48:53.416Z",
+      "ended": "2026-12-03T03:53:58.446Z",
       "turns": 5,
-      "api_calls": 142,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 284,
-        "output_tokens": 167797,
-        "cache_read_input_tokens": 47994766,
-        "cache_creation_input_tokens": 654524
+        "input_tokens": 288,
+        "output_tokens": 176280,
+        "cache_read_input_tokens": 49110235,
+        "cache_creation_input_tokens": 656844
       },
-      "peak_context_tokens": 556874
+      "peak_context_tokens": 559194
+    },
+    {
+      "index": 6,
+      "started": "2026-12-03T03:56:01.923Z",
+      "ended": "2026-12-03T04:27:58.971Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 208,
+        "output_tokens": 171848,
+        "cache_read_input_tokens": 26439187,
+        "cache_creation_input_tokens": 414443
+      },
+      "peak_context_tokens": 426282
     }
   ],
   "log": {
-    "sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230",
-    "bytes": 25158457,
-    "lines": 9251,
-    "gzip_bytes": 4305711,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230.jsonl.gz"
+    "sha256": "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274",
+    "bytes": 28420246,
+    "lines": 10309,
+    "gzip_bytes": 4848147,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274.jsonl.gz"
   },
   "subagents": [
     {
@@ -561,20 +583,20 @@
       "log_sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363"
     },
     {
-      "change_id": "txlyyvtzuqwpmmvkuytsoqnnqqxkuqnz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
-    },
-    {
       "change_id": "uoyuymsznxqrmxlyqqlmnqzozqtslmlr",
       "commit_id": null,
       "immutable": false,
       "summary": "Read commits' trees one file at a time, and once for good",
       "body": "The check after the previous commit of this run was killed in the run's 20 GB of memory, and again alone under 14 GB: the commit stood and its check never finished. check_trailers reads, for every commit with a trace line, the manifest in that commit's tree, and tree_files held git's whole answer in memory and again in the slices taken from it. A session's manifest grows with each of its commits, this repository has 3,818 traced commits, and the record of what was read (TrailerCursor) was kept by the digest of the tools, so every commit that changed sync.py, metrics.py or codex_rollout.py read all of them again. That was the 211 s of each such commit on 2026-12-02 and is now more memory than a run has: any agent that changes sync.py would have met it.\n\ntree_files now reads git's answers one at a time and, with reduce, keeps of each file only what the caller asks (check_trailers keeps the log a manifest names; listed_elsewhere the logs it lists). The cursor is kept by the checkout and a version of the record (CURSOR_VERSION), not by the tools' digest, so a change to the tools reads no published commit again.\n\nMeasured on this repository with the cursor empty: the same check reads all 3,818 traced commits in 22 s and peaks at 779 MiB (it was over 14 GB), and reports 0 errors. Verified by test_performance.py (tree_files reduced as read gives the same as whole) and test_workspaces.py (a change of the tools leaves the published commits read); the tests chosen from the working copy passed in 37 of 38 files, and the one that failed, test_checkpoint.py, fails on a change to checkpoint.py that is not in this commit and is the next one's. The specification's Local caches section describes the cursor.",
       "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
+    },
+    {
+      "change_id": "lnuqzoslrropwrployzynnmpqpkxkknt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse what a checkpoint cannot read; let archive records be withdrawn",
+      "body": "Sections 2 and 3 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: what a checkpoint does not see (VF-101 items 6, 8, 9, 10 and 11c) and the private archive's hygiene (a person's withdrawal, tests kept out of the machine's archive, the uploader's code and environment, VF-101 items 4 and the second half of 5). Each item has a test that fails on the code before, and VF-101 is updated item by item with what is fixed and what is left.\n\nA checkpoint now applies the redaction decisions of the commit it pushes, not of the checkout it is asked from, and review --checkpoint lists and accepts against the same. It opens zip, xz, zstd and bzip2 (nested, within the 512 MiB it opens) and reads UTF-16 text, and refuses what it cannot open (an encrypted zip, a 7z), which no acceptance clears. A replace ref or a graft stops it before anything is read. A summary is held to its size at every path its bytes are committed under. Its policy version is 6, so verdicts kept under 5 are read again.\n\nA log's name is worked out from its file a piece at a time in stored_digest, _from_workspace and judge_sealed. The check cache knows a file by its change time too, so bytes rewritten in place under their old time are read again. Each row of the detection store carries an HMAC of its content under the key in the state folder, and a row whose check does not hold is content never scanned; a masked value of four characters or fewer shows none of them. That stops an accident and a tool without the key, not a process of the same user that reads the key, and the pages say so. The wrangler fallback asks the bucket before it puts and never writes over an object; the test that relied on the replacement now models the bucket and what the CDN serves apart.\n\nIn the archive nothing is deleted, and what nobody should read is marked. artifacts.py withdraw marks named occurrences as withdrawn: out of the upload queue, out of list, refused by fetch, here at once and elsewhere once the uploader has published the mark. It is a person's command, refused from an agent's session, where --dry-run looks. A redacted log is closed to readers when it is withdrawn from publication, or when a later check's rules refuse it (until they pass it again): the recording of either fact tells the archive, and log_from_archive hands out no closed log, so no adoption or landing takes one. Readers elsewhere find a log's marks by name, with no listing. What a mark does not do is remove bytes the store already holds: that stays a person's, in the bucket.\n\nUnder a test harness (a test_*.py file, python -m unittest, pytest, and what they start) capture does nothing unless the test named an archive of its own, and no slot of the host's transfer budget is taken unless it named a budget: a made-up test file run three ways seals nothing where the same code as a tool does. The uploader of the machine's own archive is started as the default checkout's code under the host's environment, records its code's digest, hands over to the landed code between two passes, and is a case in transfers.py attention while it runs other code. The canary's probes and tool_time.py --fetch are admitted by the budget and measured.\n\nVerified: 23 new tests, and existing ones extended, in test_checkpoint.py, test_detections.py, test_performance.py, test_workspaces.py, test_artifacts.py and test_tool_time.py. The tests chosen from the change passed in 50 of 51 files (test_costs.py run --changed); the one that failed, jobs/test_script_inventory.py, fails on the line before this change too: four scripts another line added under verification/ have no row in the inventory. The specification, ARCHITECTURE.md, CLAUDE.md and the operating notes say the same as the code.",
+      "log_sha256": "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274"
     }
   ],
   "logs": {
@@ -660,6 +682,12 @@
       "bytes": 16443293,
       "lines": 6069,
       "gzip_bytes": 2809339,
+      "url": null
+    },
+    "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274": {
+      "bytes": 28420246,
+      "lines": 10309,
+      "gzip_bytes": 4848147,
       "url": null
     },
     "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f": {

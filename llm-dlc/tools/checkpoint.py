@@ -14,7 +14,10 @@ What it does, in order:
      an unresolved conflict; a raw payload path; an unsafe file name; a blob over the size limit; a credential, or
      this machine's own secrets or account identifiers, in any blob or message; anything the redactor would still
      change in a file the trace tools publish; a redaction decision no person or delegated watcher is recorded as
-     having taken. A blob's verdict is kept by its git id and the policy, so the work grows with the new bytes
+     having taken; a container that could not be opened to be read. A compressed file is read as what it opens to
+     (gzip, zip, xz, zstd and bzip2, one inside another too) and UTF-16 or UTF-32 text as its text. The redaction
+     decisions applied are the ones the pushed commit itself holds, never the asking checkout's files. A replace
+     ref or a graft, under which git would show this command one object and send another, stops it at once. A blob's verdict is kept by its git id and the policy, so the work grows with the new bytes
      (git names each new blob once, by the first path it has: content already on the remote is not new). A path
      is judged wherever an outgoing commit puts a file, whether or not its bytes are new: content the remote
      already holds as code is read again by the trace files' rules when a commit places it among them, and a
@@ -35,23 +38,31 @@ The module is given sync.py's own module object (`s`), since sync.py runs as __m
 """
 from __future__ import annotations
 
+import bz2
 import contextlib
 import fcntl
 import hashlib
+import io
 import json
+import lzma
+import os
 import re
 import subprocess
 import sys
 import time
+import zipfile
 import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
 LOCK_WAIT = 900      # seconds a checkpoint waits for another one on this machine: longer than a push may take
-POLICY = 5           # bump when a rule below changes what is refused: every kept verdict is then worked out again
+POLICY = 6           # bump when a rule below changes what is refused: every kept verdict is then worked out again
 # 5 (2026-12-02): a damaged gzip is read up to the byte that is wrong, a member after zero padding is opened, and
 # nothing is kept from a part. The verdicts kept under 4 include "clean" for a gzip that was read in its compressed
 # form alone, and they were still answers until this number changed.
+# 6 (2026-12-03): zip, xz, zstd and bzip2 are opened as gzip is, one inside another too, UTF-16 and UTF-32 text is
+# read as text, and a container that cannot be opened is refused. The verdicts kept under 5 include "clean" for each
+# of those read in its stored form alone.
 PAGE = 1000          # commits whose messages one `git log` is asked for: every outgoing commit is read, page by page
 REMOTE, DEVELOP, MAIN = "origin", "develop", "main"
 MAX_BLOB = 16 << 20  # a larger blob is refused: GitHub warns at 50 MiB and refuses at 100, and none here is meant to be near
@@ -66,7 +77,15 @@ SUMMARY_MAX, CATALOG_MAX = 64 << 10, 256 << 10
 # to 267 MiB of JSON (50-64 MiB per file), which is read in full in a few seconds within the watcher's memory cap.
 OPENED_MAX = 512 << 20
 OPENED_STEP = 1 << 16  # compressed bytes opened at a time: a member that breaks off loses nothing before its last step
-UNREAD = "compressed-beyond-scan"
+OPENED_DEPTH = 4       # containers one inside another that are opened: a jar in a zip in a gzip, and one more
+UNREAD = "compressed-beyond-scan"   # it opens to more than OPENED_MAX
+CLOSED = "container-not-opened"     # it could not be opened: encrypted, damaged, nested too deep, or of a kind with no reader here
+NOT_READ = (UNREAD, CLOSED)         # refused whatever anyone accepted: nothing read it
+NOT_READ_WHY = {UNREAD: f"it opens to more than the {OPENED_MAX >> 20} MiB that are read",
+                CLOSED: "a compressed container that could not be opened to be read (encrypted, damaged, nested more than "
+                        f"{OPENED_DEPTH} deep, or of a kind this command has no reader for)"}
+# Compressed containers that are recognised and have no reader here: refused, since nothing would read what they hold.
+NO_READER = ((b"7z\xbc\xaf\x27\x1c", "7z"), (b"Rar!\x1a\x07", "rar"), (b"\x04\x22\x4d\x18", "lz4"), (b"LZIP", "lzip"), (b"\x1f\x9d", "compress"))
 # Paths that hold raw payloads or private records and are never committed on purpose: each is gitignored, so one
 # among the outgoing objects was forced in or came from a broken ignore file.
 RAW_PATHS = [(re.compile(p), why) for p, why in (
@@ -200,9 +219,9 @@ class Verdicts:
 
 def detect(s, redact, data: bytes) -> dict[str, dict[str, int]]:
     """What the rules find in the content, before anyone's decision: kind -> {finding id: count}."""
-    data = opened(data)
+    data, why = opened_or_why(data)
     if data is None:
-        return {UNREAD: {"": 1}}
+        return {why: {"": 1}}
     try:
         text = data.decode()
     except UnicodeDecodeError:
@@ -215,7 +234,7 @@ def refused_kinds(s, redact, found: dict[str, dict[str, int]], strict: bool) -> 
     """content_kinds, from a detection: the findings no decision in force waives, of the kinds this path is held to."""
     out = {}
     for kind, ids in sorted(found.items()):
-        if kind == UNREAD:
+        if kind in NOT_READ:
             out[kind] = 1
         elif not strict or kind in STRICT_KINDS:
             if n := sum(count for fid, count in ids.items() if kind in s.NEVER_REVIEWED or fid not in redact.reviewed):
@@ -223,21 +242,97 @@ def refused_kinds(s, redact, found: dict[str, dict[str, int]], strict: bool) -> 
     return out
 
 
+class _NotRead(Exception):
+    """A blob that was not read, and which of NOT_READ says why."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(kind)
+        self.kind = kind
+
+
 def opened(data: bytes) -> bytes | None:
-    """The bytes to scan for a blob: itself, or for a gzip blob what it opens to (every member, and whatever follows
-    the last). None when that is more than OPENED_MAX. A blob that only begins like gzip is scanned as it is, after
-    whatever of it did open: a member that breaks off (a wrong check sum, a damaged block) gives what it held up to
-    the byte that is wrong, as `zcat` prints it. Until 2026-12-02 such a member gave nothing, and a file whose last
-    byte was wrong was scanned in its compressed form alone."""
-    if data[:2] != b"\x1f\x8b":
-        return data
-    parts, rest, room = [], data, OPENED_MAX
+    """The bytes to scan for a blob, or None when it was not read (opened_or_why says which way)."""
+    return opened_or_why(data)[0]
+
+
+def opened_or_why(data: bytes) -> tuple[bytes | None, str | None]:
+    """(the bytes to scan for a blob, None), or (None, why it was not read: one of NOT_READ).
+
+    A blob is scanned as itself, or as what it opens to: a gzip, zip, xz, zstd or bzip2 container gives every member
+    it holds, each opened in turn when it is a container too (a jar in a zip, a tar's members after its gzip), with
+    a zip's member names and its own stored bytes beside them; UTF-16 and UTF-32 text is given as the text it is
+    (_as_text).
+    Until 2026-12-03 gzip alone was opened, so a credential in a zip, an xz or a UTF-16 file went out read only in
+    a form the rules see nothing in. What cannot be read is refused, never passed: more than OPENED_MAX in all
+    (UNREAD), and a container that is encrypted, damaged, nested more than OPENED_DEPTH deep or of a kind with no
+    reader here (CLOSED). A gzip keeps what it had before that day: a blob that only begins like one is scanned as
+    it is, after whatever of it did open, since a member that breaks off (a wrong check sum, a damaged block) gives
+    what it held up to the byte that is wrong, as `zcat` prints it."""
+    try:
+        return _opened(data, [OPENED_MAX], 0), None
+    except _NotRead as e:
+        return None, e.kind
+
+
+def _kind_of(data: bytes) -> str | None:
+    """Which container a blob is, by how it begins (a zip also by how it ends: one with bytes before its first
+    member is still opened by every reader of zips)."""
+    if data[:2] == b"\x1f\x8b":
+        return "gzip"
+    if data[:4] in (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08") or (b"PK\x05\x06" in data[-65557:] and zipfile.is_zipfile(io.BytesIO(data))):
+        return "zip"
+    if data[:6] == b"\xfd7zXZ\x00":
+        return "xz"
+    if data[:4] == b"\x28\xb5\x2f\xfd" or (data[1:4] == b"\x2a\x4d\x18" and 0x50 <= data[0] <= 0x5f):
+        return "zstd"
+    if data[:3] == b"BZh" and data[3:4] in b"123456789" and data[4:10] in (b"1AY&SY", b"\x17rE8P\x90"):
+        return "bzip2"
+    return next((name for magic, name in NO_READER if data.startswith(magic)), None)
+
+
+def _opened(data: bytes, room: list[int], depth: int) -> bytes:
+    kind = _kind_of(data)
+    if kind is None:
+        return _as_text(data)
+    if depth >= OPENED_DEPTH or kind not in _OPENERS:
+        raise _NotRead(CLOSED)
+    out = []
+    for name, member, again in _OPENERS[kind](data, room):
+        if name:
+            out.append(name.encode(errors="replace"))
+        out.append(_opened(member, room, depth + 1) if again else member)
+    return b"\n".join(out)
+
+
+WIDE_RUN = re.compile(rb"(?:[\x20-\x7e\t\r\n]\x00{1,3}){8,}")  # eight characters of ASCII, each two or four bytes wide
+
+
+def _as_text(data: bytes) -> bytes:
+    """A blob that is no container, as the bytes the rules read: itself, or for text in two or four bytes a
+    character the blob and that text after it. With a byte-order mark it is decoded as UTF-16 or UTF-32. Without
+    one, wherever it holds a run of ASCII characters each followed by zero bytes (UTF-16 or UTF-32 text in a Latin
+    script, and such strings inside a binary), the blob is given again with its zero bytes taken out, which is that
+    text whichever end the bytes are ordered from."""
+    if data[:4] in (b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff"):
+        return data + b"\n" + data.decode("utf-32", errors="replace").encode("utf-8", errors="replace")
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data + b"\n" + data.decode("utf-16", errors="replace").encode("utf-8", errors="replace")
+    if WIDE_RUN.search(data):
+        return data + b"\n" + data.replace(b"\x00", b"")
+    return data
+
+
+def _open_gzip(data: bytes, room: list[int]) -> list[tuple[str, bytes, bool]]:
+    """Every member of a gzip blob, and whatever follows the last. A member that breaks off gives what it held up to
+    the byte that is wrong and then the blob as it is; zero bytes between members are padding to Python's gzip
+    reader, which the repository's own tools read with, so a member after them is opened too (`zcat` stops there)."""
+    parts, rest = [], data
     while rest[:2] == b"\x1f\x8b":
         stream, got, at, broken = zlib.decompressobj(16 + zlib.MAX_WBITS), [], 0, False
         while at < len(rest) and not stream.eof:
             before, piece = stream.copy(), rest[at:at + OPENED_STEP]
             try:
-                out = stream.decompress(piece, room + 1)
+                out = stream.decompress(piece, room[0] + 1)
             except zlib.error:
                 # Again from where the last whole step ended, a byte at a time, up to the one that is wrong.
                 stream, held, broken = before, [], True
@@ -247,32 +342,98 @@ def opened(data: bytes) -> bytes | None:
                 except zlib.error:
                     pass
                 out = b"".join(held)
-            room -= len(out)
-            if room < 0 or (not broken and stream.unconsumed_tail):
-                return None
+            room[0] -= len(out)
+            if room[0] < 0 or (not broken and stream.unconsumed_tail):
+                raise _NotRead(UNREAD)
             got.append(out)
             if broken:
                 break
             at += len(piece)
-        parts.append(b"".join(got))
+        parts.append(("", b"".join(got), True))
         if broken:
-            return b"\n".join([*parts, data])
+            return [*parts, ("", data, False)]
         if not stream.eof:
-            return b"\n".join(parts)  # cut short: what there is of it
+            return parts  # cut short: what there is of it
         rest = stream.unused_data + rest[at:]
-        # Zero bytes between members are padding to Python's gzip reader, which the repository's own tools read with:
-        # a member after them is opened too (`zcat` stops there; until 2026-12-02 so did this, and the member was
-        # scanned only in its compressed form).
         if (after := rest.lstrip(b"\0"))[:2] == b"\x1f\x8b":
             rest = after
-    return b"\n".join([*parts, rest])
+    return [*parts, ("", rest, False)]
+
+
+def _open_stream(make, errors: tuple, magic) -> "callable":
+    """A reader for a format of streams one after another (xz, zstd, bzip2): each is opened whole or the blob is
+    refused, and what follows the last stream, when it is no stream, is scanned as it is."""
+    def reader(data: bytes, room: list[int]) -> list[tuple[str, bytes, bool]]:
+        parts, rest = [], data
+        while magic(rest):
+            stream, got, piece = make(), [], rest
+            try:
+                while not stream.eof:
+                    out = stream.decompress(piece, room[0] + 1)
+                    piece = b""
+                    room[0] -= len(out)
+                    if room[0] < 0:
+                        raise _NotRead(UNREAD)
+                    got.append(out)
+                    if not out and stream.needs_input and not stream.eof:
+                        raise _NotRead(CLOSED)  # it breaks off: what there is of it is no reading of the whole
+            except errors:
+                raise _NotRead(CLOSED)
+            parts.append(("", b"".join(got), True))
+            rest = stream.unused_data.lstrip(b"\0")  # padding between streams
+        return [*parts, ("", rest, False)] if rest else parts
+    return reader
+
+
+def _open_zip(data: bytes, room: list[int]) -> list[tuple[str, bytes, bool]]:
+    """Every member of a zip (a jar, an office document, a wheel), with its name, and the blob as it is stored
+    after them: a member kept without compression, a comment, and bytes outside every member are read there."""
+    parts = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for info in archive.infolist():
+                if info.flag_bits & 0x1:
+                    raise _NotRead(CLOSED)  # encrypted: nothing here can read it
+                if info.is_dir():
+                    parts.append((info.filename, b"", False))
+                    continue
+                with archive.open(info) as member:
+                    got = member.read(room[0] + 1)  # what it opens to, whatever size its header claims
+                room[0] -= len(got)
+                if room[0] < 0:
+                    raise _NotRead(UNREAD)
+                parts.append((info.filename, got, True))
+    except _NotRead:
+        raise
+    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, OSError, ValueError, NotImplementedError, RuntimeError):
+        raise _NotRead(CLOSED)
+    return [*parts, ("", data, False)]
+
+
+def _zstd():
+    try:
+        from compression import zstd  # Python 3.14
+    except ImportError:
+        return None
+    return zstd
+
+
+_OPENERS = {
+    "gzip": _open_gzip,
+    "zip": _open_zip,
+    "xz": _open_stream(lambda: lzma.LZMADecompressor(format=lzma.FORMAT_XZ), (lzma.LZMAError, EOFError), lambda d: d[:6] == b"\xfd7zXZ\x00"),
+    "bzip2": _open_stream(bz2.BZ2Decompressor, (OSError, ValueError, EOFError), lambda d: d[:3] == b"BZh"),
+}
+if _zstd() is not None:
+    _OPENERS["zstd"] = _open_stream(_zstd().ZstdDecompressor, (_zstd().ZstdError, EOFError),
+                                    lambda d: d[:4] == b"\x28\xb5\x2f\xfd" or (d[1:4] == b"\x2a\x4d\x18" and 0x50 <= d[0] <= 0x5f))
 
 
 def content_kinds(s, redact, data: bytes, strict: bool) -> dict[str, int]:
     """The kinds the content is refused for, with how often each occurs."""
-    data = opened(data)
+    data, why = opened_or_why(data)
     if data is None:
-        return {UNREAD: 1}
+        return {why: 1}
     try:
         text = data.decode()
     except UnicodeDecodeError:
@@ -286,9 +447,9 @@ def findings(s, redact, data: bytes, strict: bool) -> set[tuple[str, str]]:
     one pair of its own, by its bytes: only the very same unread content at a base carries it (until 2026-12-02 any
     unread content at the same path did)."""
     raw = data
-    data = opened(data)
+    data, why = opened_or_why(data)
     if data is None:
-        return {(UNREAD, hashlib.sha256(raw).hexdigest())}
+        return {(why, hashlib.sha256(raw).hexdigest())}
     hits = redact.leak_hits(data.decode(errors="replace"))
     return {(kind, value) for kind, found in hits.items() if not strict or kind in STRICT_KINDS for value in found}
 
@@ -365,6 +526,11 @@ def messages(s, commits: list[str]):
         yield sha, message
 
 
+def summary_max(path: str) -> int:
+    """How large a file under SUMMARIES may be."""
+    return CATALOG_MAX if path.rsplit("/", 1)[-1].startswith("catalog-") else SUMMARY_MAX
+
+
 def placements(s, target: str, bases: list[str]) -> list[tuple[str, str]]:
     """(blob id, path) wherever an outgoing commit adds or changes a file, each pair once. `git rev-list --objects`
     names a new blob once and a blob the remote already holds never, so a path is not judged there when its content
@@ -419,13 +585,20 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
     for path in dict.fromkeys(path for _, path in placed if path not in judged):
         problems += [f"{path}: {problem}" for problem in path_problems(path)]
     blobs = [*blobs, *again]
+    # A summary's size limit is of the path, and a blob is listed under one path only (the first `git rev-list` names
+    # it by, or the first placement read again): every other place among the summaries is measured here. Until
+    # 2026-12-03 a file over the limit passed when the same bytes were also committed under another name.
+    sized = {oid: size for oid, size, _ in blobs}
+    for oid, path in placed:
+        if path not in judged and path.startswith(SUMMARIES) and sized.get(oid, 0) > summary_max(path):
+            problems.append(f"{path}: is {sized[oid]:,} bytes, over what a publication summary may be: its detail belongs in the private archive")
     for oid, size, path in blobs:
         for problem in path_problems(path):
             problems.append(f"{path}: {problem}")
         if size > MAX_BLOB:
             problems.append(f"{path}: is {size:,} bytes, over the {MAX_BLOB:,} a blob may be (blob {oid[:12]})")
             continue
-        if path.startswith(SUMMARIES) and size > (CATALOG_MAX if path.rsplit("/", 1)[-1].startswith("catalog-") else SUMMARY_MAX):
+        if path.startswith(SUMMARIES) and size > summary_max(path):
             problems.append(f"{path}: is {size:,} bytes, over what a publication summary may be: its detail belongs in the private archive")
         judged_blobs.append((oid, size, path, not published(path)))
     verdicts.load([oid for oid, *_ in judged_blobs])
@@ -473,7 +646,9 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
         if carried(s, redact, oid, path, bases, strict=strict):
             stats["carried"] += 1
         else:
-            problems.append(f"{path}: holds {_kinds(verdicts.verdict(oid, strict))} (blob {oid[:12]})")
+            found = verdicts.verdict(oid, strict)
+            problems.append(f"{path}: holds {_kinds(found)} (blob {oid[:12]})"
+                            + "".join(f": {NOT_READ_WHY[kind]}" for kind in NOT_READ if kind in found))
             if refused is not None:
                 refused.append((oid, path, strict, problems[-1]))
     if commits:
@@ -539,6 +714,40 @@ def evidence(s, commits: list[str], target: str) -> dict:
     return out
 
 
+def altered_view(s) -> list[str]:
+    """What makes git show this repository other objects than a push sends: a replace ref (`git replace`), under
+    which every reading here is of the replacement while the push sends the object replaced, and a graft file,
+    under which the commits a range holds are not the ones the remote will see. Either stops a checkpoint, since
+    what was scanned would not be what leaves. Raises RuntimeError when git cannot say."""
+    found = []
+    r = git(s, "for-each-ref", "--format=%(refname)", "refs/replace/")
+    if r.returncode:
+        raise RuntimeError(f"git could not list this repository's replace refs: {r.stderr.decode(errors='replace').strip()[:200]}")
+    names = r.stdout.decode().split()
+    if names:
+        found.append(f"{len(names)} replace ref(s) are in effect ({names[0]}{', ...' if len(names) > 1 else ''}): what is scanned "
+                     "here would be the replacement and what is pushed the object replaced. Remove them (`git replace -d`), or "
+                     "rewrite the history they stand for")
+    r = git(s, "rev-parse", "--git-common-dir")
+    if r.returncode:
+        raise RuntimeError(f"git could not say where this repository is kept: {r.stderr.decode(errors='replace').strip()[:200]}")
+    common = Path(r.stdout.decode().strip())
+    grafts = [(common if common.is_absolute() else s.REPO / common) / "info" / "grafts"]
+    if os.environ.get("GIT_GRAFT_FILE"):
+        grafts.append(Path(os.environ["GIT_GRAFT_FILE"]))
+    for path in grafts:
+        try:
+            lines = [line for line in path.read_text(errors="replace").splitlines() if line.strip() and not line.startswith("#")]
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            raise RuntimeError(f"the graft file {path} could not be read ({e.strerror})")
+        if lines:
+            found.append(f"a graft file is in effect ({path}, {len(lines)} line(s)): the commits read here have parents the "
+                         "remote will not see. Remove it")
+    return found
+
+
 def ensure_immutable(s) -> None:
     """A commit that is on the remote `develop` is published: jj must treat it as immutable, so that no later
     `sync.py commit` stamps a trailer on it and rewrites what others have fetched."""
@@ -582,7 +791,7 @@ def seen_on_remote(s, branch: str, sha: str) -> None:
 
 def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     """What a person may accept as a false positive so that a checkpoint of REV is not refused for it, and what no
-    acceptance clears. The first is each value that an outgoing blob holds and the same file at the remote's
+    acceptance clears. `redact` None: the redactor a checkpoint of REV uses, with the decisions REV itself holds. The first is each value that an outgoing blob holds and the same file at the remote's
     `develop` and `main` does not, the comparison `carried` makes: finding id -> {kind, value, masked, count, where},
     with `where` the paths and blob ids it is in. The value never leaves this process but at a person's terminal.
     The second is every other refusal: a conflict, a raw payload, a name, a size, a message, a decision, and a blob
@@ -592,10 +801,13 @@ def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
     try:
         sha = resolve(s, rev)["commit"]
+        if altered := altered_view(s):
+            raise ValueError("; ".join(altered))
         develop, main = remote_ref(s, DEVELOP), remote_ref(s, MAIN)
         if develop is None or not have(s, develop) or not is_ancestor(s, develop, sha):
             raise ValueError(f"{rev} is not a revision a checkpoint can move {REMOTE}'s {DEVELOP} forward to: "
                              f"`sync.py checkpoint --rev {rev} --dry-run` says why")
+        redact = redact or s.Redactor(at=sha)  # the decisions a checkpoint of it applies: the commit's own
         bases = [develop, main if main and have(s, main) else None]
         commits, blobs = outgoing(s, sha, bases)
         refused: list[tuple[str, str, bool, str]] = []
@@ -607,7 +819,7 @@ def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     waivable: set[str] = set()
     for oid, path, strict, problem in refused:
         new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict) - known_at_bases(s, redact, path, bases, strict)
-        if any(kind in s.NEVER_REVIEWED or kind == UNREAD for kind, _ in new):
+        if any(kind in s.NEVER_REVIEWED or kind in NOT_READ for kind, _ in new):
             continue  # the blob stays refused whatever is accepted: none of its values is offered
         waivable.add(problem)
         for kind, value in new:
@@ -677,6 +889,12 @@ def _checkpoint(s, args: list[str]) -> int:
         print(f"not checkpointed: {e}", file=sys.stderr)
         return 1
     sha = target["commit"]
+    try:  # before anything is concluded from this repository's commits: under a graft, which commit descends from which is not what the remote will see
+        if altered := altered_view(s):
+            raise RuntimeError("; ".join(altered))
+    except RuntimeError as e:
+        print(f"not checkpointed: {e}; nothing left this machine", file=sys.stderr)
+        return 1
     if develop is None:
         print(f"not checkpointed: {REMOTE} has no {DEVELOP} yet. Create it where {MAIN} is with `sync.py checkpoint --bootstrap`", file=sys.stderr)
         return 1
@@ -695,8 +913,11 @@ def _checkpoint(s, args: list[str]) -> int:
         return 1
     bases = [develop, main if main and have(s, main) else None]
     t = time.perf_counter()
-    redact = s.Redactor()
     try:
+        # The decisions in force are the ones the pushed commit holds, as a promotion's are the promoted commit's
+        # (2026-12-03). Until then they were the asking checkout's files, so a decision its commit did not carry,
+        # or an edit nobody had committed, could waive a finding in what the remote then held.
+        redact = s.Redactor(at=sha)
         commits, blobs = outgoing(s, sha, bases)
         problems, stats = scan(s, redact, commits, blobs, sha, bases)
     except RuntimeError as e:  # what the push would expose could not be read whole: nothing is judged from a part
@@ -713,6 +934,13 @@ def _checkpoint(s, args: list[str]) -> int:
             print(f"... and {len(problems) - 200} more")
         print(f"not checkpointed: {len(problems)} problem(s) in what the push would expose ({stats['commits']} commit(s), "
               f"{stats['blobs']:,} new blob(s)); nothing left this machine", file=sys.stderr)
+        try:  # a decision that is in this checkout's files and not in the commit: said, since it used to count
+            here = set(s.Redactor().reviewed) - set(redact.reviewed)
+        except Exception:
+            here = set()
+        if here:
+            print(f"{len(here)} redaction decision(s) in this checkout's files are not in {sha[:12]}: a checkpoint applies the "
+                  "decisions of the commit it pushes. Commit them on this line and checkpoint that commit", file=sys.stderr)
         return 1
     receipt = {"schema": RECEIPT_SCHEMA, "remote": REMOTE, "bookmark": DEVELOP, "before": develop, "after": sha,
                "change": target["change"], "summary": target["description"].split("\n", 1)[0],

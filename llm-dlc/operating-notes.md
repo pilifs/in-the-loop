@@ -79,6 +79,15 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   run ([`specification.md`](specification.md#checkpoints)). It never forces: when `develop` moved on the remote,
   fetch and bring the line onto it. A refusal names the path or commit and the kind, never the value; a
   credential that reached a commit is taken out of the history before the line is checkpointed, not waived.
+- A checkpoint applies the redaction decisions of the commit it pushes. After the user accepts a value
+  (`sync.py review accept ID --checkpoint REV`), the decision is a commit on the line (the command makes it), and
+  the checkpoint to ask for is of that commit or a later one, not of `REV` again. An acceptance in a checkout's
+  files that no commit holds clears nothing, from any workspace.
+- What a checkpoint opens to read: gzip, zip, xz, zstd, bzip2 (nested to four levels, 512 MiB opened) and UTF-16
+  text. What it cannot open it refuses, and no acceptance clears that: an encrypted zip, a 7z, a rar. Commit the
+  files themselves, or keep the archive out of the tree (the private archive is where whole outputs go). A
+  replace ref or a graft in the repository stops a checkpoint before it reads anything: `git replace -l` lists
+  the first, and removing them is the user's.
 - Once a commit is on `develop` it is immutable for jj (the repository's `immutable_heads()` names
   `develop@origin`): `sync.py commit` no longer stamps it, and `jj describe` on it is refused. Don't work round
   that with `--ignore-immutable`: others have fetched the commit.
@@ -169,12 +178,26 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   this machine only; `upload --drain` finishes what a dead uploader left. Don't start uploads beside it to go
   faster, and don't reset backoff across the journal (`retry_now`): a caller that needs its own occurrences puts
   them first (`Archive.settle`), and a transfer that keeps failing is a case in `transfers.py attention`, shown by
-  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`. Before removing a run directory, a work
+  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`.
+  The uploader of the machine's archive runs the default checkout's code, whichever workspace sealed, and hands
+  over to the landed code by itself after a landing; a case of kind `uploader` means one from before it could
+  still runs, and it ends by itself within six hours. Don't start `artifacts.py upload --drain --stay` from a
+  workspace to try unlanded uploader code on the real archive: name an archive and a store of your own
+  (`ITL_ORIGINALS_HOME`, `ITL_ORIGINALS_STORE=dir:PATH`). Before removing a run directory, a work
   directory or a workspace by hand, check that what it holds is `remote_verified`
   (`artifacts.py list --job ID --include-attempts`), or run `python3 llm-dlc/tools/vm_inventory.py protect` first.
 - A test that runs the pipeline or `sync.py` must not seal into this machine's archive: the test runner sets
   `ITL_ORIGINALS_OFF=1`, and a test of capture itself points `ITL_ORIGINALS_HOME` and `ITL_ORIGINALS_STORE` at a
-  temporary folder.
+  temporary folder. Since 2026-12-03 the archive enforces it: under a test harness (a `test_*.py` file,
+  `python -m unittest`, pytest, and what they start) capture does nothing unless the test named an archive of
+  its own, and no slot of the host's transfer budget is taken unless it named a budget. A script that must
+  seal for real is therefore not named `test_*.py`.
+- Records in the archive that nobody should read are withdrawn, never deleted, and only by a person:
+  `python3 llm-dlc/tools/artifacts.py withdraw --session s1 --reason "..."` (or ids, `--kind`, `--job`, `--run`)
+  in their own terminal. An agent runs it with `--dry-run` to show what it would take, and tells the user.
+  A redacted log is closed to readers by the tools themselves when it is withdrawn from publication or when a
+  later check's rules refuse it, and opened again when they pass it; `adopt-logs` then reports it missing here,
+  which is the truth: the answer is the finding `check` raises about that log, not another copy of it.
 
 **Why:** a force or a rewrite of a published commit breaks every reader of `develop`, and the archive is the only
 whole copy of what the pipeline cuts to fit a commit.

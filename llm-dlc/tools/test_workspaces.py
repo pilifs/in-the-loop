@@ -341,6 +341,73 @@ class Workspaces(unittest.TestCase):
                 self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)
             self.assertEqual(sync.seal_logs("session-b", m, own, redact), 1)  # judged, at the next commit
 
+    def test_a_sealed_log_the_rules_later_refuse_or_a_person_withdraws_is_no_longer_handed_out(self):
+        """VF-101 item 10: a log sealed in the ordinary class stayed readable there, by any agent and by every
+        adoption, when a later check's rules refused it or it was withdrawn from publication."""
+        import artifacts
+        import promotion
+        data = b'{"made": "up", "and": "sound when it was sealed"}\n' * 30
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            sha = self.stored_log("session-b", data)
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b"), own, sync.Redactor()), 1)
+            take = lambda name: artifacts.log_from_archive(sha, self.base_dir / "taken" / name, remote=False)
+            self.assertEqual(take("a.gz"), "spool")
+            # A later check reads it under rules that would still change it, and records that.
+            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-later-rules")
+            self.assertEqual(take("b.gz"), None)
+            sources = sync.LogSources(remote=False)
+            sync.log_path("session-b", sha).unlink()
+            self.assertIsNone(sources.take(sha, sync.log_path("session-b", sha)))  # an adoption finds nothing to take
+            # The rules pass it again (a person's decision arrived): it is there as before.
+            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-later-rules")
+            self.assertEqual(take("c.gz"), "spool")
+            # Withdrawn from publication: closed for good.
+            promotion.record_publication(sync, "session-b", sha, "withdrawn", reason="made up: a person withdrew it")
+            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-third-rules")
+            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-third-rules")
+            self.assertEqual(take("d.gz"), None)
+
+    def test_a_log_is_named_from_its_file_a_piece_at_a_time_and_never_whole_in_memory(self):
+        """VF-101 item 8: an adoption's look at a log, a log taken from another workspace and a log judged as it is
+        sealed each decompressed the whole log to name it, hundreds of megabytes for a long session's. The name is now
+        worked out a piece at a time, and a log is whole in memory only when it is scanned."""
+        import gzip
+        import hashlib
+        import redactor
+        data = b'{"made": "up", "and": "long enough to be read in more than one piece"}\n' * 40000  # 2.8 MB
+        whole = mock.Mock(side_effect=AssertionError("a log was decompressed whole"))
+        with self.at(self.a):
+            sha = self.stored_log("session-b", data)
+            path = sync.log_path("session-b", sha)
+            redact = sync.Redactor()
+            first = sync.judge_sealed("session-b", [(sha, path)], redact)  # scanned once, for which it is read
+            self.assertEqual(first, {("session-b", sha): "eligible"})
+            elsewhere = self.base_dir / "elsewhere"
+            copy = elsewhere / path.relative_to(sync.REPO)
+            copy.parent.mkdir(parents=True)
+            copy.write_bytes(path.read_bytes())
+            wrong = self.base_dir / "wrong" / path.relative_to(sync.REPO)
+            wrong.parent.mkdir(parents=True)
+            wrong.write_bytes(gzip.compress(b"not the log of this name\n"))
+            with mock.patch.object(gzip, "decompress", whole), mock.patch.object(sync, "decompress", whole), \
+                    mock.patch.object(redactor, "decompress", whole):
+                self.assertEqual(redactor.gz_digest(path), (sha, len(data)))
+                checks = sync.CheckCache(redact, path=None)
+                self.assertEqual(sync.stored_digest(checks, path), sha)
+                self.assertEqual(sync.stored_digest(checks, path), sha)  # and by its stat the second time
+                self.assertEqual(sync.stored_digest(checks, wrong), hashlib.sha256(b"not the log of this name\n").hexdigest())
+                self.assertIsNone(sync.stored_digest(checks, path.with_name("no-such-log.jsonl.gz")))
+                path.unlink()
+                self.assertEqual(sync._from_workspace([self.base_dir / "wrong", elsewhere], path, sha), str(elsewhere))
+                self.assertEqual((redactor.gz_digest(path)[0], [p.name for p in path.parent.iterdir()]), (sha, [path.name]))
+                # Judged again (the next commit, a check): the scan is found by the digest, and the log is not read whole.
+                self.assertEqual(sync.judge_sealed("session-b", [(sha, path)], redact), first)
+            broken = path.with_name("broken.jsonl.gz")
+            broken.write_bytes(path.read_bytes()[:200])
+            self.assertEqual(sync.stored_digest(sync.CheckCache(redact, path=None), broken), "unreadable")
+
     def test_a_manifest_key_that_is_no_digest_touches_no_file_and_a_log_that_cannot_be_read_is_left_where_it_is(self):
         import gzip
         with self.at(self.a):
@@ -366,13 +433,13 @@ class Workspaces(unittest.TestCase):
             self.assertEqual((code, result["counts"]["damaged"], path.exists()), (1, 1, False))
             path.with_name(path.name + ".damaged").unlink()
             path.write_bytes(sound)
-            real = sync.CheckCache.snapshot
+            real = sync.CheckCache.digest
 
             def denied(checks, p, *args, **kwargs):
                 if p == path:
                     raise PermissionError(13, "made up: not just now")
                 return real(checks, p, *args, **kwargs)
-            with mock.patch.object(sync.CheckCache, "snapshot", denied):
+            with mock.patch.object(sync.CheckCache, "digest", denied):
                 code, result, _ = self.adopt("--local")
             self.assertEqual((code, result["counts"]["damaged"], path.read_bytes()), (1, 0, sound))
             self.assertIn("could not be read: it was left as it is", " ".join(result["problems"]))
