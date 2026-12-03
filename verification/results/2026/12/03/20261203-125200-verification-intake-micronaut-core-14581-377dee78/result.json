@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-125200-verification-intake-micronaut-core-14581-377dee78",
+  "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9m46s, peak 10.0 GiB (estimated 25m00s, 12.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-125200-verification-intake-micronaut-core-14581-377dee78.json",
+    "sha256": "815bc7a25160ce7dc8223a4a99fbf46d5e3dd560b5ecff9f606192d750605cc3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-125200-verification-intake-micronaut-core-14581-377dee78",
+      "title": "Review https://github.com/micronaut-projects/micronaut-core/pull/14581 on the pinned landed change",
+      "description": "Compare the exact generated Micronaut metadata and schema bytes across two source permutations.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-micronaut-core-14581-100bd978158b",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-refinements",
+        "row": "micronaut-core-14581",
+        "work": "377dee78520724810a5929e73e877df0ccb5b5685b6a8ee02ca7dc5d64909023"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:52:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "12G",
+        "memoryLimit": "16G",
+        "duration": "25m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1 100af9c286a97cb371aaae79161dd3c56a52ac54d836a5a08316ed34ba9ff114",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+  "startedAt": "2026-12-03T13:08:22+00:00",
+  "finishedAt": "2026-12-03T13:18:29+00:00",
+  "wallSeconds": 607.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3354754,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 1500.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 10738733056,
+    "wallSeconds": 586.6,
+    "cpuSeconds": 1668.8,
+    "memoryOfEstimate": 0.83,
+    "durationOfEstimate": 0.39
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1 100af9c286a97cb371aaae79161dd3c56a52ac54d836a5a08316ed34ba9ff114",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 586.557,
+      "cpuSeconds": 1668.814,
+      "cpuThrottledSeconds": 266.115,
+      "peakMemoryBytes": 10738733056,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 13235,
+        "bytes": 1379569,
+        "sha256": "1ac90dd3acd769f5e8f1a223819bc713eafaad011fda08a9b043aa29a9b8ae8e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec test nested configuration properties produce separate schema files PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test configuration builder on method PASSED",
+        "io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec test readable bytes properties accept byte sizes PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test configuration builder with includes PASSED",
+        "io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec test readable bytes constructor parameters accept byte sizes PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test configuration builder with factory method PASSED",
+        "io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec test readable bytes properties ignore the digits pattern PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test with setters that return void PASSED",
+        "io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec test common java types mapping PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test different inject types for config properties PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test specifying a configuration prefix PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test inner PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test inheritance PASSED",
+        "io.micronaut.inject.configuration.ConfigurationMetadataSpec test inheritance empty PASSED",
+        "",
+        "SUCCESS: Executed 23 tests in 4.4s",
+        "",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-6wi88d0n/build/.build-micronaut-core-14581-parent-nobshh57/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 4m 45s",
+        "110 actionable tasks: 110 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"micronaut-core-14581\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the st",
+        "binding control on micronaut-core-processor-5.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/micronaut/inject/configuration/ConfigurationMetadataBuilder.class changed it is not bound",
+        "6 jar(s) kept; changed classes found: 1",
+        "pins parent metadata {'return': 'equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1=eyJncm91cHMiOlt7Im5hbWUiOiJ6ZXRhLioiLCJ0eXBlIjoic2FtcGxlLlpldGEifSx7Im5hbWUiOiJhbHBoYSIsInR5cGUiOiJzYW1wbGUuQW",
+        "pins parent schema {'return': 'equal=false|left={host=string, port=integer}|right={host=string, port=integer}|bytes1=eyIkc2NoZW1hIjoiaHR0cHM6Ly9qc29uLXNjaGVtYS5vcmcvZHJhZnQvMjAyMC0xMi9zY2hlbWEiLCIkaWQiOiJ1cm46bWljcm9uYXV0OmNvbmZpZzpzYW1wbGUuWmV0YSIsInRpdGxlIjoic2FtcGxlLlpldGEiLCJ4LW1pY3JvbmF1dCI6eyJ",
+        "pins parent control {'return': '{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}'}",
+        "pins fix metadata {'return': 'equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1=eyJncm91cHMiOlt7Im5hbWUiOiJhbHBoYSIsInR5cGUiOiJzYW1wbGUuQWxwaGEifSx7Im5hbWUiOiJ6ZXRhLioiLCJ0eXBlIjoic2FtcGxlLlpld",
+        "pins fix schema {'return': 'equal=true|left={host=string, port=integer}|right={host=string, port=integer}|bytes1=eyIkc2NoZW1hIjoiaHR0cHM6Ly9qc29uLXNjaGVtYS5vcmcvZHJhZnQvMjAyMC0xMi9zY2hlbWEiLCIkaWQiOiJ1cm46bWljcm9uYXV0OmNvbmZpZzpzYW1wbGUuWmV0YSIsInRpdGxlIjoic2FtcGxlLlpldGEiLCJ4LW1pY3JvbmF1dCI6eyJwcmV",
+        "pins fix control {'return': '{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}'}",
+        "first-path parent missing-annotation {'throws': 'java.lang.RuntimeException', 'causes': ['java.lang.RuntimeException', 'java.lang.NoClassDefFoundError', 'java.lang.ClassNotFoundException']}",
+        "first-path fix missing-annotation {'throws': 'java.lang.RuntimeException', 'causes': ['java.lang.RuntimeException', 'java.lang.NoClassDefFoundError', 'java.lang.ClassNotFoundException']}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/execution.json",
+      "change": "added",
+      "bytes": 25124,
+      "sha256": "404306260da77a53ee3fb4a1fd285b19c509aad9feb264179225f1f9cb2fd1d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+      "change": "added",
+      "bytes": 9092,
+      "sha256": "24309d52a0a9a6c64337718a4307aa05a83be9e888f8fbab188b994847ce652d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/runtime.json",
+      "change": "added",
+      "bytes": 8503,
+      "sha256": "3147747dfa03883c51ce3792c0382ca8b0f95eb29b922808f2e12a408a94f01b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T13:19:14+00:00",
+    "applied": [
+      "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/execution.json",
+      "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+      "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f8f7c629f3517dcbd9ab0476944d30c96692ddaef7b1561e821b8ac5197e4992",
+    "disk": {
+      "resultBytes": 1454080,
+      "retainedBytes": 27246592
+    }
+  },
+  "attempt": {
+    "id": "20261203-125200-verification-intake-micronaut-core-14581-377dee78.001.b3b0d0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-micronaut-core-14581-377dee78/001-b3b0d0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-micronaut-core-14581-377dee78/001-b3b0d0/readiness/cace8dac3e38a6d8",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-micronaut-core-14581-377dee78/001-b3b0d0/readiness/cace8dac3e38a6d8/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-micronaut-core-14581-377dee78/001-b3b0d0/readiness/cace8dac3e38a6d8/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-125200-verification-intake-micronaut-core-14581-377dee78/001-b3b0d0/readiness/cace8dac3e38a6d8/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "e32d7a78a6f20534576ff14381c980e335b2e47084df74d706e424f195ece54b",
+      "receiptAt": "2026-12-03T11:15:54+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/micronaut-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.9,
+  "declared": [
+    {
+      "path": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-125200-verification-intake-micronaut-core-14581-377dee78.001.b3b0d0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 982.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 607.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 586.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1668.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 586.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T131829Z-62493413f620242f",
+      "outputs": "20261203T131829Z-65626688a4c2ba45",
+      "diff": "20261203T131829Z-675648df8abfee66"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 829684961280,
+    "peakBytes": 4135731200,
+    "endBytes": 2691596288,
+    "retainedBytes": 27226112,
+    "samples": 37,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
