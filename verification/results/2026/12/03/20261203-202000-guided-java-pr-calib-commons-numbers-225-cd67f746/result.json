@@ -1,0 +1,642 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+  "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 60.0s, peak 1023.7 MiB (estimated 18m00s, 5.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746.json",
+    "sha256": "9ede9195a1360e2615a642c894bdd5df6793c60c4e2553f84d4e53bc53b81043",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+      "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+      "description": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ]
+      },
+      "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls.",
+      "case": "pr-commons-numbers-225-f4b8ab6442a6",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-callers",
+        "row": "commons-numbers-225",
+        "work": "cd67f7468025492793a535cb24aeb9ccfd1e22fce10cabd77ed94170c55607b7"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:20:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "5G",
+        "duration": "18m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Qualify the registered caller target on both original deployments",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c 4ae7f41a7b543f174a4ef6d487f44611884455ba9d11976bf5793dd178628c3b",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs"
+      ],
+      "supersedes": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2"
+    }
+  },
+  "sourceCommit": "80245d2bfabb635d4acb28363161c49d57958b60",
+  "startedAt": "2026-12-03T20:57:30+00:00",
+  "finishedAt": "2026-12-03T20:58:43+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2344752,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "4e1f94225d1f2147ac13618834234e1dc08eaa00",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 4320.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1073385472,
+    "wallSeconds": 60.0,
+    "cpuSeconds": 77.9,
+    "memoryOfEstimate": 0.2,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Qualify the registered caller target on both original deployments",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c 4ae7f41a7b543f174a4ef6d487f44611884455ba9d11976bf5793dd178628c3b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4320.0,
+      "cancelled": false,
+      "wallSeconds": 59.988,
+      "cpuSeconds": 77.883,
+      "cpuThrottledSeconds": 0.892,
+      "peakMemoryBytes": 1073385472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-qualify-the-registered-caller.log",
+        "lines": 372,
+        "bytes": 26626,
+        "sha256": "9f76f460ebb12a8890dd3c88054a5e46b20b871b7a0d05c7516ba0c828bc41fc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Building jar: /tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/commons-numbers-core-1.4-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-numbers-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-numbers-core ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-numbers-core ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/moditect --multi-release=9 /tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/commons-n",
+        "writing to /tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/moditect/org.apache.commons.numbers.core/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/moditect/generated-sources/org.apache.commons.numbers.core/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-numbers-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-numbers-core ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/tmp/project-proof-5j10pnkk/build/.build-commons-numbers-225-parent-q8tkl38i/tree/commons-numbers-core/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Commons Numbers 1.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Commons Numbers ............................. SUCCESS [  2.161 s]",
+        "[INFO] Apache Commons Numbers Core ........................ SUCCESS [  7.931 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  10.402 s",
+        "[INFO] Finished at: 2026-12-03T20:58:40Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-numbers-225\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13",
+        "binding control on commons-numbers-core-1.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/numbers/core/DD.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/execution.json",
+      "change": "added",
+      "bytes": 4111,
+      "sha256": "3f3fee28526ec620727a0e6b24c346e313783e172f07e6d1c0bdf3ee6f86894d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "aeefa81009340cf6c569d43795cdbf2889c39d2e46e0ca76e14f1215bb15cb5a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/plan.json",
+      "change": "added",
+      "bytes": 6568,
+      "sha256": "062a6cd329831d53d692f8979298dc9047011db7985d702569dbc957a33e82dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 2120,
+      "sha256": "804d0c719fd2064060dfc162980753cd74038c802275406aa82b418c11c3829e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/controls.json",
+      "change": "added",
+      "bytes": 6149,
+      "sha256": "ca37be8ab337259fc2237b084eaf00b58b3d6b3b75bdf1b3069ceb7f5bd186d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/execution.json",
+      "change": "added",
+      "bytes": 19069,
+      "sha256": "72294c4994e7289771c216907d87b1e3477413930a17f754b6d808a436f2efbf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/streams.json",
+      "change": "added",
+      "bytes": 1943,
+      "sha256": "6097f3be54486968c927f3f8ca38532abd12b5b2085fbc7ba13bf6edef3f290e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 268,
+      "sha256": "bb59df80070f0a6a6c111c3ecbfa7baadbddca0f4eb0ae85d93cc7fea4553dda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.json",
+      "change": "added",
+      "bytes": 12355,
+      "sha256": "9fe77a0a418799189306144ad050e3a0ab53c88ce2bad0082a8921cb8461cc11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5191,
+      "sha256": "c03a925be96b48ef087c8c293d4874ab6e6d49209c7327ab51fd43cc487d8c3b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json",
+      "change": "added",
+      "bytes": 15950,
+      "sha256": "4010218d3a38831805df30df3a2fd68084c1de54315d8b9d298b07442cc36b2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/executions/20261203T205841Z-e9cf60a1/attempt.json",
+      "change": "added",
+      "bytes": 9528,
+      "sha256": "702016027013ac13d099ce94e69b9175c28212ca0febb4663c8ba458011b087e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/executions/20261203T205841Z-e9cf60a1/checker.json",
+      "change": "added",
+      "bytes": 6488,
+      "sha256": "221816c9ce5c27d70ed40afe1cc300539b2d336e1c993d89394149f64e56b0fa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "a927623061540bc9e9020f9442c7a8ee53f090faf58f1dcf3fba449255b02d54",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/plan.json",
+      "change": "added",
+      "bytes": 6609,
+      "sha256": "b1b4b43a6b2d7d485c0837ec1fe859153b2cd8dbc46a76a545ae845e804fd3ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 2136,
+      "sha256": "71d0c4bf1182b96c3da9422859c26def7979bf5ff27ea61d8078a0bb4795e862",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/controls.json",
+      "change": "added",
+      "bytes": 6192,
+      "sha256": "6a783b1e38d1d3904c914e2cdb5b914399afdaad7720682cefeeb14d8fe28a11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/execution.json",
+      "change": "added",
+      "bytes": 21644,
+      "sha256": "2bdbe855675aeb78320541316b6215736e19f88ee00c664e5404353a3d68bc9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/streams.json",
+      "change": "added",
+      "bytes": 1967,
+      "sha256": "111141941942e528618da2dd6b9ba4868aab412a26475512a04b2cceee273223",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 544,
+      "sha256": "d9974866e29c04d189e7d4ff4ba28bcf409442ec09cfc58c4ac010ce87c78a1c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.json",
+      "change": "added",
+      "bytes": 12962,
+      "sha256": "9633100354f756bd3f1e0b6b5337d15d77065bae31960145c7d101e4225e043d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5682,
+      "sha256": "d96c32657186a6e37dca5f204e7f84bc75fc88953ce473aefcc97c0ab514b1e1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+      "change": "added",
+      "bytes": 16785,
+      "sha256": "9ff8e641b78e62c4f23d19118d59ec56cddcd7f959cbca357e34822cc4f5eef8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/attempt.json",
+      "change": "added",
+      "bytes": 9730,
+      "sha256": "82182b3d12b3472e49aed645bebf48430e040eeb5e7c9d0f7cfb8f741fb89f9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/checker.json",
+      "change": "added",
+      "bytes": 7017,
+      "sha256": "b64ea9800cd971dee957deb7d2eded27c7a4a9609eb2d8c1dd9a5b250afddb17",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/replay.json",
+      "change": "added",
+      "bytes": 1547,
+      "sha256": "9d0642581318508eda260405088bf97026d76686fe57077476299693e439f7be",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:59:42+00:00",
+    "applied": [
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/execution.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/completion.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/plan.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/controls.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/execution.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/streams.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier-output.txt",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.stderr",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/records/verifier.stdout",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/executions/20261203T205841Z-e9cf60a1/attempt.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/executions/20261203T205841Z-e9cf60a1/checker.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/completion.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/plan.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/controls.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/execution.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/streams.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier-output.txt",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.stderr",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/records/verifier.stdout",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/attempt.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/checker.json",
+      "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/executions/20261203T205840Z-2fe1fb6c/replay.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4301766093921efee17b7f7d00f16b56d6c4e2e40f72616a61eec8c21b2b6aab",
+    "disk": {
+      "resultBytes": 274432,
+      "retainedBytes": 32653312
+    }
+  },
+  "attempt": {
+    "id": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746.001.5c7cf0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/001-5c7cf0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/001-5c7cf0/readiness/173466772ccb6cec",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/001-5c7cf0/readiness/173466772ccb6cec/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/001-5c7cf0/readiness/173466772ccb6cec/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/001-5c7cf0/readiness/173466772ccb6cec/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "53e9424af64e8f32fc786f2178856a11af29ceb8834f40c400080cd7b30e7f3f",
+      "receiptAt": "2026-12-03T17:41:21+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-173466772ccb-commons-numbers-225",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "19b842e35b91ab7df614bb868df25cf785449c17",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/19b842e35b91ab7df614bb868df25cf785449c17/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.7,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 30,
+        "unchanged": 5
+      },
+      "producer": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746.001.5c7cf0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2250.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 60.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 77.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 60.0
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T205843Z-597506a874b0c6fe",
+      "outputs": "20261203T205843Z-616202e8bf676ba5",
+      "diff": "20261203T205843Z-63410799bdec5952"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 794782838784,
+    "peakBytes": 2967576576,
+    "endBytes": 2752237568,
+    "retainedBytes": 32620544,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
