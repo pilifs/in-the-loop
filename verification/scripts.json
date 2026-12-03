@@ -1077,7 +1077,7 @@
     "verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/proof.manifest.json",
     "verification/projects/apache/avro/3813/4bec628b057d2c55447e8e228ceb20158b1c91a4-912ab25169ab829d5c523fd231b5abb286c4dbe1/proof.manifest.json"
    ],
-   "pagesCount": 117,
+   "pagesCount": 120,
    "records": [],
    "recordsCount": 0
   },
@@ -1118,12 +1118,15 @@
     "at": "e98326ade6ce3a5d2f70dc272b55b412ab771423"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/pr-intake-routing/cold_target.py"
+   ],
    "pages": [
     "verification/experiments/java-pr-intake-2026-11-30/proofs.manifest.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/worker-stops/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51/receipt.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -1225,17 +1228,42 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/pr-intake-routing/cold_target.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "55b1fde66c95e08e6d3e2bde9400d075cbc4a3e5",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+    "at": "55b1fde66c95e08e6d3e2bde9400d075cbc4a3e5"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/cold-target.manifest.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/pr-intake-routing/controls.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261202-210500-pr-intake-routing-co-admission-e6d85887",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "42879706e6ebd1779fd1e2eb8969b136b5b597ae",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261202-210500-pr-intake-routing-co-admission-e6d85887",
+    "at": "42879706e6ebd1779fd1e2eb8969b136b5b597ae"
    },
    "tests": [],
    "code": [],
@@ -1275,18 +1303,24 @@
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+    "at": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d"
    },
    "tests": [],
-   "code": [],
-   "pages": [
-    "verification/experiments/pr-intake-routing/bytecode.manifest.json"
+   "code": [
+    "verification/experiments/pr-intake-routing/cold_target.py",
+    "verification/experiments/pr-intake-routing/startup_target.py"
    ],
-   "pagesCount": 1,
+   "pages": [
+    "verification/experiments/pr-intake-routing/bytecode.manifest.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/bytecode-question.json"
+   ],
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -1295,13 +1329,14 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 8,
-   "lastJob": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 10,
+   "lastJob": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "b3f92be224210ca3b2cc4af9c198d280b874c016",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+    "at": "b3f92be224210ca3b2cc4af9c198d280b874c016"
    },
    "tests": [],
    "code": [
@@ -1309,20 +1344,45 @@
    ],
    "pages": [
     "verification/experiments/pr-intake-routing/observations.manifest.json",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/observation-request.json",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/assessments/routing-1/observation-request.json",
     "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1/observation-request.json",
-    "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/observation-request.json",
-    "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/assessments/routing-1/observation-request.json",
-    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/observation-request.json"
+    "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/observation-request.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 12,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/protocol_model.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 2,
+   "lastJob": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "22627ccc8a59c8f482e0e6ec2c514c97b3bfd201",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f",
+    "at": "22627ccc8a59c8f482e0e6ec2c514c97b3bfd201"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296/collector-receipt.json",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol-question.json",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol.manifest.json"
+   ],
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
   {
    "script": "verification/experiments/pr-intake-routing/register.py",
-   "class": "historical-only tool",
-   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -1336,12 +1396,39 @@
    "code": [
     "verification/experiments/pr-intake-routing/evaluate.py"
    ],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "ARCHITECTURE.md",
+    "llm-dlc/project-proof.md"
+   ],
+   "pagesCount": 2,
    "records": [
     "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pr-intake-routing/startup_target.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
+    "at": "a70be71d95d6e4b0aca4897bb798b490d8e42585"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/bytecode-question.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/startup-target.manifest.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/proof-assembly-line/cost_collision.py",
@@ -2784,6 +2871,7 @@
     "llm-dlc/tools/sync.py",
     "verification/blind-caller/collector.py",
     "verification/capture.py",
+    "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
    ],
    "pages": [
@@ -3375,17 +3463,46 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "projects",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/pr-intake-routing/evaluate.py"
+   ],
+   "pages": [
+    "verification/experiments/pr-intake-routing/results.json",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/evidence-notes.md",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/plan.json"
+   ],
+   "pagesCount": 3,
+   "records": [
+    "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspect_archive.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "projects",
    "jobs": 1,
    "lastJob": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+    "at": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795"
    },
    "tests": [],
    "code": [],
@@ -3412,14 +3529,14 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/caller-target.json",
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/target.json",
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/plan.json",
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/records/controls.json",
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/records/execution.json",
-    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/plan.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/controls.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/execution.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/plan.json",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/controls.json"
    ],
-   "pagesCount": 10,
+   "pagesCount": 22,
    "records": [],
    "recordsCount": 0
   },
@@ -4154,13 +4271,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 166,
+  "of": 170,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
-   "supported campaign replay": 82,
-   "historical-only tool": 51,
+   "supported campaign replay": 87,
+   "historical-only tool": 50,
    "orphan candidate": 23
   }
  }
