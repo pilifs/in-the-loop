@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-numbers/pull/225",
+  "revisions": {
+    "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+    "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+  },
+  "trees": {
+    "parent": "93bed10e74f9bd38587e6dcb942eab02b25cec63",
+    "fix": "ff2bdff781a172ef022c39938172f9557d9c90af"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-2d2f7f820c34",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/DD.java",
+          "blob": "13f5f87c2af32a9a436d78b957935ad8d13d1fee",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-numbers-core",
+            "type": "jar",
+            "path": "commons-numbers-core/pom.xml",
+            "blob": "a498c2544108cc283ae760557471df970a9b3eb8"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/DD.java",
+          "blob": "615404901a411355cd7b06b2c1211738df929ad4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-numbers-core",
+            "type": "jar",
+            "path": "commons-numbers-core/pom.xml",
+            "blob": "a498c2544108cc283ae760557471df970a9b3eb8"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-73b231cf1b1c",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-numbers-core:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "commons-numbers-core/src/test/java/org/apache/commons/numbers/core/DDTest.java",
+          "blob": "ae18f54553329f09823afecdf0ec2abe1db24c54",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-numbers-core",
+            "type": "jar",
+            "path": "commons-numbers-core/pom.xml",
+            "blob": "a498c2544108cc283ae760557471df970a9b3eb8",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "commons-numbers-core/src/test/java/org/apache/commons/numbers/core/DDTest.java",
+          "blob": "c2cd5d33a4ba313feb5a4fbda46c7907df92b68b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-numbers-core",
+            "type": "jar",
+            "path": "commons-numbers-core/pom.xml",
+            "blob": "a498c2544108cc283ae760557471df970a9b3eb8",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
