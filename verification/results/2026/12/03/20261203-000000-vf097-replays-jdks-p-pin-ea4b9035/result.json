@@ -1,0 +1,254 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035",
+  "title": "Pin the inputs of the setup vf097-replays-jdks",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.0s, peak 394.1 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-000000-vf097-replays-jdks-p-pin-ea4b9035.json",
+    "sha256": "fcd3a6e3819553b445d6b0dacbeb2782df33d4883a3020c87d15f250ab20a320",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035",
+      "title": "Pin the inputs of the setup vf097-replays-jdks",
+      "description": "The pin job of the setup request verification/setups/vf097-replays-jdks/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "vf097-replays-jdks"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "vf097-replays-jdks-pin",
+        "row": "pin",
+        "work": "ea4b90353860df9a8d804240618c4550eff577da253c65f3cfbdf857b1d36add"
+      },
+      "submitted": {
+        "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+        "at": "2026-12-03T00:00:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/vf097-replays-jdks/request.json --run --out verification/setups/vf097-replays-jdks/pins.json --inputs 7dc4e38a76968919557a7cabf269272371791535dd6c0d122e78dcad9b2b8bba"
+        }
+      ],
+      "outputs": [
+        "verification/setups/vf097-replays-jdks/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "bc82d0ae2b7959c1ecab0aed13ec388f62e57bf5",
+  "startedAt": "2026-12-03T07:23:32+00:00",
+  "finishedAt": "2026-12-03T07:23:46+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1407978,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 413249536,
+    "wallSeconds": 2.0,
+    "cpuSeconds": 1.0,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/vf097-replays-jdks/request.json --run --out verification/setups/vf097-replays-jdks/pins.json --inputs 7dc4e38a76968919557a7cabf269272371791535dd6c0d122e78dcad9b2b8bba",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 2.003,
+      "cpuSeconds": 1.018,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 413249536,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 3,
+        "bytes": 492,
+        "sha256": "14feb93011a05e12a32beb82b0f2cf59760a332679730c0326108adc55ea9547",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "blocked: 14 entries",
+        "  blocked: tool jdk-temurin-26: the latest release of JDK 26 could not be asked for at https://api.adoptium.net/v3/assets/latest/26/hotspot?… (repository-unavailable: https://api.adoptium.net/v3/assets/latest/26/hotspot?… HTTP 403)",
+        "  blocked: tool jdk-temurin-27: the latest release of JDK 27 could not be asked for at https://api.adoptium.net/v3/assets/latest/27/hotspot?… (repository-unavailable: https://api.adoptium.net/v3/assets/latest/27/hotspot?… HTTP 403)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/vf097-replays-jdks/pins.json",
+      "change": "added",
+      "bytes": 8152,
+      "sha256": "aeac3ec69571e8d910acde50730ed295629241aea6d344f93d78455a726308fa",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T07:24:41+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/vf097-replays-jdks/pins.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "8b2b2539fb0a892c9c63f7289599304839efa059bddb3d3f319fa244d3ebc123"
+  },
+  "attempt": {
+    "id": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035.001.cccd41",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jdks-p-pin-ea4b9035/001-cccd41",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.2,
+  "declared": [
+    {
+      "path": "verification/setups/vf097-replays-jdks/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-000000-vf097-replays-jdks-p-pin-ea4b9035.001.cccd41"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "pin",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 26612.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 2.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T072346Z-050322b058e64954",
+      "outputs": "20261203T072346Z-0730950411803756",
+      "diff": "20261203T072346Z-094211f655a77067",
+      "workdir": "20261203T072407Z-967232aada327405"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jdks-p-pin-ea4b9035/001-cccd41/work"
+}
