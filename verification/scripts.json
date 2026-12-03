@@ -1551,6 +1551,28 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/verification-intake-fast-follow-10/evaluate.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/verification-intake-fast-follow-10-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/generated-observers/campaign.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -2835,6 +2857,7 @@
     "jobs/test_batch.py",
     "jobs/test_coexistence.py",
     "jobs/test_delayed_setup.py",
+    "jobs/test_disk_admission.py",
     "jobs/test_fanout.py",
     "jobs/test_formats.py",
     "jobs/test_script_inventory.py",
@@ -2891,7 +2914,7 @@
     "llm-dlc/loops/cleanup-jbmc.md",
     "llm-dlc/loops/cleanup-native.md"
    ],
-   "recordsCount": 37
+   "recordsCount": 38
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -3436,6 +3459,33 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/controls/encoding_oracle.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "projects",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/caller-target.json",
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/target.json",
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/plan.json",
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/controls.json",
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/records/execution.json",
+    "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json"
+   ],
+   "pagesCount": 10,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -3560,14 +3610,14 @@
     "verification/setups/java-pr-project-depth/case_task.sh"
    ],
    "pages": [
+    "jobs/profiles/junit-team/junit-framework.json",
     "verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
     "verification/readiness/01ad411146b400b84b0df3846aa19b9650da7603e0a3b2ad7728159af51e85fa.json",
     "verification/readiness/1038ff7120e98f74196c15d653ccdc5fa97832c59e1c8c4a0e82b993ba33eae8.json",
     "verification/readiness/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json",
-    "verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json",
-    "verification/readiness/12f7422433f83a33b88503715597281825f2f5b3143e808277a4a5f9f338187a.json"
+    "verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json"
    ],
-   "pagesCount": 157,
+   "pagesCount": 160,
    "records": [
     "llm-dlc/loops/java-pr-fast-follow-brief-setup.md"
    ],
@@ -3639,14 +3689,14 @@
     "verification/setups/java-pr-intake-2026-11-30/tika_task.sh"
    ],
    "pages": [
+    "jobs/profiles/apache/kafka.json",
+    "jobs/profiles/google/guava.json",
     "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
     "verification/readiness/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json",
     "verification/readiness/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json",
-    "verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json",
-    "verification/readiness/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
-    "verification/readiness/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json"
+    "verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json"
    ],
-   "pagesCount": 35,
+   "pagesCount": 38,
    "records": [
     "llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md"
    ],
@@ -3799,14 +3849,14 @@
     "verification/setups/java-pr-project-depth/make_request.py"
    ],
    "pages": [
+    "jobs/profiles/apache/lucene.json",
     "verification/readiness/073b0471db179abd0e9391a0b03cc08a918b5c353c12caa92be90c986ee36094.json",
     "verification/readiness/091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2.json",
     "verification/readiness/0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633.json",
     "verification/readiness/0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992.json",
-    "verification/readiness/0e9852a8cdfbcdecec0cdbf3f7554d5f70837ac1730e06b8f99863f294e6fc0f.json",
-    "verification/readiness/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json"
+    "verification/readiness/0e9852a8cdfbcdecec0cdbf3f7554d5f70837ac1730e06b8f99863f294e6fc0f.json"
    ],
-   "pagesCount": 140,
+   "pagesCount": 142,
    "records": [
     "llm-dlc/loops/java-pr-project-depth-brief-setup.md"
    ],
@@ -4114,10 +4164,10 @@
    "class": "test",
    "why": "run by the default test run",
    "owner": "the pipeline",
-   "jobs": 0,
-   "lastJob": null,
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 2,
+   "lastJob": "20261203-080659-vf-097-items-1-and-2-replayed-the-free-d",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "176ef0ea465ef1fa227988c9a183bddd41a30a6e",
    "replayCheck": {
     "kind": "test",
     "by": "verification/test_pipeline.py"
@@ -4147,7 +4197,7 @@
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
     "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
    ],
-   "recordsCount": 9
+   "recordsCount": 10
   },
   {
    "script": "verification/triage/stub-reachability.sh",
@@ -4271,13 +4321,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 170,
+  "of": 172,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
-   "supported campaign replay": 87,
-   "historical-only tool": 50,
+   "supported campaign replay": 88,
+   "historical-only tool": 51,
    "orphan candidate": 23
   }
  }

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T14:38:17.053Z",
-  "duration_seconds": 1545050,
+  "ended": "2026-12-03T14:39:29.065Z",
+  "duration_seconds": 1545122,
   "stats": {
-    "turns": 2582,
-    "api_calls": 10732,
-    "tool_calls": 9305,
+    "turns": 2583,
+    "api_calls": 10737,
+    "tool_calls": 9308,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26856,
-      "output_tokens": 4214287,
-      "cache_read_input_tokens": 3595145368,
-      "cache_creation_input_tokens": 14625107
+      "input_tokens": 26868,
+      "output_tokens": 4215580,
+      "cache_read_input_tokens": 3595930569,
+      "cache_creation_input_tokens": 14628406
     }
   },
   "tools": {
-    "Bash": 8908,
+    "Bash": 8911,
     "SendMessage": 184,
     "Edit": 60,
     "ToolSearch": 32,
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T14:38:17.053Z",
-      "turns": 1,
-      "api_calls": 2,
+      "ended": "2026-12-03T14:39:29.065Z",
+      "turns": 2,
+      "api_calls": 7,
       "usage": {
-        "input_tokens": 4,
-        "output_tokens": 1698,
-        "cache_read_input_tokens": 182308,
-        "cache_creation_input_tokens": 126802
+        "input_tokens": 16,
+        "output_tokens": 2991,
+        "cache_read_input_tokens": 967509,
+        "cache_creation_input_tokens": 130101
       },
-      "peak_context_tokens": 155403
+      "peak_context_tokens": 158702
     }
   ],
   "log": {
-    "sha256": "ff7175029a849c2c0d0a66c5d59b5bd1970bdb458a49a51d7a2dd181bfdf9cf8",
-    "bytes": 162432288,
-    "lines": 96079,
-    "gzip_bytes": 25085566,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ff7175029a849c2c0d0a66c5d59b5bd1970bdb458a49a51d7a2dd181bfdf9cf8.jsonl.gz"
+    "sha256": "087231186f38c3928451dc0dc0f88c551e94feeba58f75bb640e4240be96cd38",
+    "bytes": 162513670,
+    "lines": 96125,
+    "gzip_bytes": 25098693,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/087231186f38c3928451dc0dc0f88c551e94feeba58f75bb640e4240be96cd38.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26028,6 +26028,14 @@
       "summary": "Merge verification-intake-fast-follow-10's domain line",
       "body": "single_run.py land stopped at twelve review.md files under verification/projects/ (Commons Codec #455 base and strict-hex-1, Log4j 2 #4260, Tika #3473, Caffeine #2010 base and original-core-1, Gson #3157, JUnit #6322, Micronaut Core #14581 base and processor-path-1, Netty #17610, Spring Boot #52368). The default line held each as a short placeholder of 250-290 bytes, written when the reviews were registered; the domain line held the finished review of 4.6-13.3 KB. The resolution takes the domain line's file for all twelve; every other file of the 141 both lines touched was identical on both sides. The agent's session manifest was regenerated, and adopt-logs reports every log bound.",
       "log_sha256": "ff7175029a849c2c0d0a66c5d59b5bd1970bdb458a49a51d7a2dd181bfdf9cf8"
+    },
+    {
+      "change_id": "kwyluoxsnxknzvwyqokqxzvmmrnnvpxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/verification-intake-fast-follow-10/evaluate.py, verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/controls/encoding_oracle.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "087231186f38c3928451dc0dc0f88c551e94feeba58f75bb640e4240be96cd38"
     }
   ],
   "logs": {
@@ -26462,6 +26470,12 @@
       "lines": 37057,
       "gzip_bytes": 10982930,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0823b481f7935f15baa3029359ae10e69899b8d341cb94133454667f56fa33dd.jsonl.gz"
+    },
+    "087231186f38c3928451dc0dc0f88c551e94feeba58f75bb640e4240be96cd38": {
+      "bytes": 162513670,
+      "lines": 96125,
+      "gzip_bytes": 25098693,
+      "url": null
     },
     "087ecc0016560dde2447eeaf2412f2e0a1c899e32acc0f1ae408b304714e4a06": {
       "bytes": 157767005,
