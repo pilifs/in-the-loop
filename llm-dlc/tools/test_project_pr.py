@@ -122,8 +122,18 @@ class ProjectComparison(unittest.TestCase):
             self.assertEqual(project_evidence.JobOutput(root, job).output("empty.stderr"), b"")
             with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
                 project_evidence.JobOutput(root, job).output("invalid.stderr")
+            import gzip
+            receipt = base / "result.json"
+            receipt.write_text(json.dumps({**json.loads(receipt.read_text()), "changesDiff": "changes.diff.gz"}))
+            compressed = base / "changes.diff.gz"
+            compressed.write_bytes(gzip.compress(patch_file.read_bytes()))
             patch_file.write_text(patch_file.read_text().replace("+{}", "+[]"))
+            self.assertEqual(project_evidence.JobOutput(root, job).output(rel), original)
+            compressed.write_bytes(gzip.compress(patch_file.read_bytes()))
             with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
+                project_evidence.JobOutput(root, job).output(rel)
+            compressed.write_bytes(compressed.read_bytes()[:-4])
+            with self.assertRaisesRegex(project_pr.Problem, "intact compressed collector patch"):
                 project_evidence.JobOutput(root, job).output(rel)
     def test_rebased_series_checks_the_entire_patch_and_refuses_an_ambiguous_range(self):
         change = {"filename": "A.java", "status": "modified", "sha": B, "additions": 1, "deletions": 1,

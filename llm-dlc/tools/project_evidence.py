@@ -1,12 +1,14 @@
 """Join a pinned project comparison to setup and to the original outputs the runner recorded."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import zlib
 
 import project_pr
 import project_routing
@@ -270,7 +272,13 @@ class JobOutput:
             if data is not None and digest(data) == item["sha256"] and len(data) == item["bytes"]:
                 return data
         if self.diff is None:
-            self.diff = self.read(self.directory / "changes.diff") or b""
+            if self.receipt.get("changesDiff") == "changes.diff.gz":
+                try:
+                    self.diff = gzip.decompress(self.read(self.directory / "changes.diff.gz") or b"")
+                except (EOFError, OSError, zlib.error) as exc:
+                    raise project_pr.Problem(f"{self.receipt['id']}: recover the intact compressed collector patch") from exc
+            else:
+                self.diff = self.read(self.directory / "changes.diff") or b""
         data = added_file(self.diff, name)
         if data is not None and digest(data) == item["sha256"] and len(data) == item["bytes"]:
             return data
