@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-gradle-39630-normali-85e5940a",
+  "title": "gradle-39630: normalization-fixture on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "gradle-39630",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "gradle-39630-normalization-fixture",
+    "work": "85e5940aea4d1ed187827779afc39c0a6c8bab366d2e2e14e44736b5dc8a9fa6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "becfb5c97e41fe2ab2b3ab589b4b0367b846bafb29658fffc2af47520e1fa119"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture\" && python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture\" && python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture/fixture-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/normalization-fixture/fixture-fix.json"
+  ]
+}

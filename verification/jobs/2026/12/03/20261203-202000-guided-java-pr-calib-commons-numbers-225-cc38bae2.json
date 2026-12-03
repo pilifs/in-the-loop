@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
+  "title": "Review https://github.com/apache/commons-numbers/pull/225 on the pinned landed change",
+  "description": "On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-numbers-225-f4b8ab6442a6",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-callers",
+    "row": "commons-numbers-225",
+    "work": "cc38bae29effa324cc1dc86c5d2b2b294eff629aa76e6d3a0ea5644560b69b8a"
+  },
+  "submitted": {
+    "at": "2026-12-03T20:20:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "5G",
+    "duration": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c b07df69c5cdd7bbfadfc58d4a6e53ebb055bfa1b9eebe0f723df47254245601b",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/runs"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "cache": "receipt-inputs",
+  "jdk": "21.0.13.0+9-tem",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "sha256": {
+    "fix/sqlite-jdbc-3.53.4.1-SNAPSHOT.jar": "750d138afcb425acae0b0b4ebd5dd448b8259b6b78ea000b04bd61d3dc4e8ca2",
+    "dependencies/slf4j-api-1.7.36.jar": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+    "parent/sqlite-jdbc-3.53.4.1-SNAPSHOT.jar": "ccdaf10195fda7c2d4f66115bcf17cc5c3cac16a8b10abbd75c192dd3b63ebef"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "fix": [
+          "fix/sqlite-jdbc-3.53.4.1-SNAPSHOT.jar",
+          "dependencies/slf4j-api-1.7.36.jar"
+        ],
+        "parent": [
+          "parent/sqlite-jdbc-3.53.4.1-SNAPSHOT.jar",
+          "dependencies/slf4j-api-1.7.36.jar"
+        ]
+      },
+      "providers": {
+        "org.sqlite.JDBC": 0
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

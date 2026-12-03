@@ -1,0 +1,73 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/xerial/sqlite-jdbc/pull/1486",
+  "revisions": {
+    "parent": "77ea1b1a9b6238f3c7c64fc46e90af2f7206c286",
+    "fix": "201218fa2e0aa974529bc9b283d9a33b54289f9f"
+  },
+  "entry": "The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.",
+  "questions": [
+    {
+      "id": "nulls",
+      "role": "Intent",
+      "args": [
+        "nulls"
+      ],
+      "history": "New on-disk SQLite database per run; null length 0, 1, -1, empty stream and two sentinel bytes.",
+      "prediction": "Null stream at length zero and one is stored as SQL NULL on landed. The parent leaves distinct bind outcomes. Negative length is rejected.",
+      "basis": "Close the JDBC writer after each transaction, reopen its on-disk database with Python sqlite3; record row id, nullness, storage type and length alongside bind exceptions.",
+      "refutation": "A different bind or row observation, failure of a positive control or a reader still sharing the writer connection.",
+      "control": "nonnull",
+      "expected": {
+        "parent": {
+          "contains": [
+            "bind=1:committed,2:bind-java.lang.NullPointerException,5:bind-java.sql.SQLException,3:committed,4:committed|",
+            "rows=1:0:blob:0:,3:0:blob:0:,4:0:blob:2:1234|",
+            "|reader=",
+            "|native=",
+            "|db="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "bind=1:committed,2:committed,5:bind-java.sql.SQLException,3:committed,4:committed|",
+            "rows=1:1:null:NULL:,2:1:null:NULL:,3:0:blob:0:,4:0:blob:2:1234|",
+            "|reader=",
+            "|native=",
+            "|db="
+          ]
+        }
+      }
+    },
+    {
+      "id": "nonnull",
+      "role": "Control",
+      "args": [
+        "nonnull"
+      ],
+      "history": "Non-null streams with lengths zero and two after commit and writer close.",
+      "prediction": "Independent reader recognizes a committed empty BLOB and two specific bytes from a fresh writer.",
+      "basis": "Close the JDBC writer after each transaction, reopen its on-disk database with Python sqlite3; record row id, nullness, storage type and length alongside bind exceptions.",
+      "refutation": "A different bind or row observation, failure of a positive control or a reader still sharing the writer connection.",
+      "control": "nonnull",
+      "expected": {
+        "parent": {
+          "contains": [
+            "bind=3:committed,4:committed|rows=3:0:blob:0:,4:0:blob:2:1234|",
+            "|reader=",
+            "|native=",
+            "|db="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "bind=3:committed,4:committed|rows=3:0:blob:0:,4:0:blob:2:1234|",
+            "|reader=",
+            "|native=",
+            "|db="
+          ]
+        }
+      }
+    }
+  ]
+}

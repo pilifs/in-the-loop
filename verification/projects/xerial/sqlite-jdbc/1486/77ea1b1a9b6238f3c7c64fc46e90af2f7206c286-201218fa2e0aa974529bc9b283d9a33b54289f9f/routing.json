@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/xerial/sqlite-jdbc/pull/1486",
+  "revisions": {
+    "parent": "77ea1b1a9b6238f3c7c64fc46e90af2f7206c286",
+    "fix": "201218fa2e0aa974529bc9b283d9a33b54289f9f"
+  },
+  "trees": {
+    "parent": "57fe1aa4088af7334bffbe5ad93621d2c3283883",
+    "fix": "abcf571cede34427b254ac2c0035a80eafafd6a7"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-afe490d42ec2",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/sqlite/jdbc3/JDBC3PreparedStatement.java",
+          "blob": "3b8a0886368fc2e65a3392bdec46c7ff86166fcb",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "sqlite-jdbc",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "039e91700e50f5500035d8e7e9852b74e4c81d58"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/sqlite/jdbc3/JDBC3PreparedStatement.java",
+          "blob": "6d11f028537ddd45765a0314d6d95d2f3dd0814b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "sqlite-jdbc",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "039e91700e50f5500035d8e7e9852b74e4c81d58"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-6e5a1eae152e",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/sqlite/PrepStmtTest.java",
+          "blob": "3dca80ed8f47af1138d40174e00b6da2049abe0c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "sqlite-jdbc",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "039e91700e50f5500035d8e7e9852b74e4c81d58"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/sqlite/PrepStmtTest.java",
+          "blob": "3a360ed1a683679156ef3b33e7c6ef5ceb63c012",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "sqlite-jdbc",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "039e91700e50f5500035d8e7e9852b74e4c81d58"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -620,6 +620,39 @@
             "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
             "because": "the build's parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is gone from every repository the request names"
           }
+        },
+        {
+          "name": "independent-avro-writer",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1200,
+          "title": "Prepare an independent Apache Avro writer, schema fingerprints and control payloads",
+          "steps": [
+            {
+              "name": "produce",
+              "run": "python3 verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "producer.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "12m"
+          },
+          "describes": {
+            "scope": "Apache Avro producer only",
+            "inputs": {
+              "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/Produce.java": "bdd66b1dec3bf63c694c5f064785a12bdae01c7f7e2eb68ba73c18bca68cce9d",
+              "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py": "6b4b952c61301a609df6ca53a0da616d03ed7cd4745a8913967a34155a25ad51",
+              "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/pom.xml": "b0f819021afe94404f813eb75541afd3bd37cafb9c40d974dac26acc863d20bc"
+            }
+          },
+          "missing": "Both original Jackson deployments are withheld. Prepare the independently produced schema, wire payloads, alias readback and unframed control.",
+          "askedBy": "guided calibration caller author"
         }
       ],
       "released": {
@@ -1291,6 +1324,44 @@
               "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "normalization-fixture",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1200,
+          "title": "Measure receipt, relocation and class-member inputs in an isolated Gradle cache fixture",
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py fix \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "fixture-parent.json"
+            },
+            {
+              "path": "fixture-fix.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "describes": {
+            "scope": "cache normalization fixture only",
+            "inputs": {
+              "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py": "b074866628cf8a2ca04f2278937b035b78213797ddc08f0493a03ce397b81d3f"
+            }
+          },
+          "missing": "The real architecture tasks lack the Ivy nightly. The separate fixture reads the input declarations from each original plugin and measures real Gradle cache outcomes with a must-miss.",
+          "askedBy": "guided calibration caller author"
         }
       ]
     }
