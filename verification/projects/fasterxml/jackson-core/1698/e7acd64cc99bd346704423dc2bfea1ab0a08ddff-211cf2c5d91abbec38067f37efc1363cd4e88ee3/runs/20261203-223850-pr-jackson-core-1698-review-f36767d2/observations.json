@@ -1,0 +1,442 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "4830e7c7e7a1e633aa475557c0cafd75063d1f60f305a2bfacd739c237b5dce7",
+  "runtimeSha256": "91fec01fbe7c6464c34e432dbc03a82132b0a10cd5684abca52b9f1b4197700f",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "abde57a40d16c58320246f260f2fe331316c8ec0dcf0c2dca87157214df37bfa"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$CountingConfiguration.class": "8d4836334edaf6e344158c184ce131676e9600b1f28ec6a8aeb6b5308038b5a8",
+        "PublicCaller.class": "d96b5ccc3a1c3fe03b5d266496deb14d1535efe38dc801ad4e69f451f5219e8e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(ooak)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(kkao)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5-readings",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(oak)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(kao)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5-readings",
+          "outcome": {
+            "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+          },
+          "prediction": "matched"
+        }
+      ],
+      "callerInvocations": {
+        "parent": [
+          {
+            "caller": "twoCalls",
+            "offset": 1,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "twoCalls",
+            "offset": 21,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "spelling",
+            "offset": 26,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "spelling",
+            "offset": 37,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "counted",
+            "offset": 31,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "counted",
+            "offset": 42,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "drain",
+            "offset": 9,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "validArray",
+            "offset": 30,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 42,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 74,
+            "method": "getNonBlockingInputFeeder",
+            "descriptor": "()Lcom/fasterxml/jackson/core/async/NonBlockingInputFeeder;"
+          },
+          {
+            "caller": "validArray",
+            "offset": 121,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 133,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 9,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 36,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 47,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 64,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 75,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "readerError",
+            "offset": 28,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "readerError",
+            "offset": 39,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "asciiBackends",
+            "offset": 38,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "asciiBackends",
+            "offset": 49,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 12,
+            "method": "getNonBlockingInputFeeder",
+            "descriptor": "()Lcom/fasterxml/jackson/core/async/NonBlockingInputFeeder;"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 43,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 55,
+            "method": "close",
+            "descriptor": "()V"
+          }
+        ],
+        "fix": [
+          {
+            "caller": "twoCalls",
+            "offset": 1,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "twoCalls",
+            "offset": 21,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "spelling",
+            "offset": 26,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "spelling",
+            "offset": 37,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "counted",
+            "offset": 31,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "counted",
+            "offset": 42,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "drain",
+            "offset": 9,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "validArray",
+            "offset": 30,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 42,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 74,
+            "method": "getNonBlockingInputFeeder",
+            "descriptor": "()Lcom/fasterxml/jackson/core/async/NonBlockingInputFeeder;"
+          },
+          {
+            "caller": "validArray",
+            "offset": 121,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "validArray",
+            "offset": 133,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 9,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 36,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 47,
+            "method": "nextToken",
+            "descriptor": "()Lcom/fasterxml/jackson/core/JsonToken;"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 64,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "rootLiteral",
+            "offset": 75,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "readerError",
+            "offset": 28,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "readerError",
+            "offset": 39,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "asciiBackends",
+            "offset": 38,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "asciiBackends",
+            "offset": 49,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 12,
+            "method": "getNonBlockingInputFeeder",
+            "descriptor": "()Lcom/fasterxml/jackson/core/async/NonBlockingInputFeeder;"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 43,
+            "method": "close",
+            "descriptor": "()V"
+          },
+          {
+            "caller": "unicodeError",
+            "offset": 55,
+            "method": "close",
+            "descriptor": "()V"
+          }
+        ]
+      }
+    }
+  }
+}

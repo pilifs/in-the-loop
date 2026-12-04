@@ -1,0 +1,230 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+  "planSha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105",
+  "handoffSha256": "28a7bedcd729244c2a6ca04f62cf563cb88d137480a70ff6f1835774419b951f",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(ooak)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(kkao)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+      }
+    },
+    {
+      "claim": "q5-readings",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(oak)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(kao)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+      }
+    },
+    {
+      "claim": "q5-readings",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+      }
+    },
+    {
+      "claim": "three-letter-spelling",
+      "side": "fix",
+      "kind": "open",
+      "exhaustedUnwinding": [
+        {
+          "class": "com.fasterxml.jackson.core.io.CharTypes",
+          "method": "<clinit>",
+          "pc": 128,
+          "line": 50,
+          "unwind": 32,
+          "trips": 128,
+          "covering_unwind": 128
+        },
+        {
+          "class": "com.fasterxml.jackson.core.io.CharTypes",
+          "method": "<clinit>",
+          "pc": 213,
+          "line": 82,
+          "unwind": 32
+        },
+        {
+          "class": "java.util.Arrays",
+          "method": "fill",
+          "pc": 5,
+          "line": 3182,
+          "unwind": 32
+        }
+      ],
+      "blocker": "outside the fragment: arraycopy of summarized array cells",
+      "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-fix.json"
+    },
+    {
+      "claim": "three-letter-spelling",
+      "side": "parent",
+      "kind": "open",
+      "exhaustedUnwinding": [
+        {
+          "class": "com.fasterxml.jackson.core.io.CharTypes",
+          "method": "<clinit>",
+          "pc": 128,
+          "line": 50,
+          "unwind": 32,
+          "trips": 128,
+          "covering_unwind": 128
+        },
+        {
+          "class": "com.fasterxml.jackson.core.io.CharTypes",
+          "method": "<clinit>",
+          "pc": 213,
+          "line": 82,
+          "unwind": 32
+        },
+        {
+          "class": "java.util.Arrays",
+          "method": "fill",
+          "pc": 5,
+          "line": 3182,
+          "unwind": 32
+        }
+      ],
+      "blocker": "outside the fragment: arraycopy of summarized array cells",
+      "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-parent.json"
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

@@ -1,0 +1,325 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+  "domainBasis": "Reversing the same three source letters changes which one comes first.",
+  "cases": [
+    {
+      "args": [
+        "q2"
+      ],
+      "expected": {
+        "return": "START_ARRAY,JsonParseException(kkao)"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "sourceSha256": "abde57a40d16c58320246f260f2fe331316c8ec0dcf0c2dca87157214df37bfa",
+      "callerClassSha256": "d96b5ccc3a1c3fe03b5d266496deb14d1535efe38dc801ad4e69f451f5219e8e",
+      "classpath": [
+        "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+        "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+        "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+      ],
+      "dependency": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+      "clientArtifactSha256": "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "cb4a76da6a0c66fd755ca02c92386baa925ad96b1bc02005ea87610b877b2ab0",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "START_ARRAY,JsonParseException(kkao)"
+            },
+            {
+              "return": "START_ARRAY,JsonParseException(kkao)"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.fasterxml.jackson.core.ErrorReportConfiguration",
+        "com.fasterxml.jackson.core.ErrorReportConfiguration$Builder",
+        "com.fasterxml.jackson.core.JacksonException",
+        "com.fasterxml.jackson.core.JsonFactory",
+        "com.fasterxml.jackson.core.JsonFactory$Feature",
+        "com.fasterxml.jackson.core.JsonFactoryBuilder",
+        "com.fasterxml.jackson.core.JsonGenerator",
+        "com.fasterxml.jackson.core.JsonGenerator$Feature",
+        "com.fasterxml.jackson.core.JsonLocation",
+        "com.fasterxml.jackson.core.JsonParseException",
+        "com.fasterxml.jackson.core.JsonParser",
+        "com.fasterxml.jackson.core.JsonParser$Feature",
+        "com.fasterxml.jackson.core.JsonProcessingException",
+        "com.fasterxml.jackson.core.JsonStreamContext",
+        "com.fasterxml.jackson.core.JsonToken",
+        "com.fasterxml.jackson.core.SerializableString",
+        "com.fasterxml.jackson.core.StreamReadCapability",
+        "com.fasterxml.jackson.core.StreamReadConstraints",
+        "com.fasterxml.jackson.core.StreamWriteConstraints",
+        "com.fasterxml.jackson.core.TSFBuilder",
+        "com.fasterxml.jackson.core.TokenStreamFactory",
+        "com.fasterxml.jackson.core.Versioned",
+        "com.fasterxml.jackson.core.async.ByteArrayFeeder",
+        "com.fasterxml.jackson.core.async.ByteBufferFeeder",
+        "com.fasterxml.jackson.core.async.NonBlockingInputFeeder",
+        "com.fasterxml.jackson.core.base.GeneratorBase",
+        "com.fasterxml.jackson.core.base.ParserBase",
+        "com.fasterxml.jackson.core.base.ParserMinimalBase",
+        "com.fasterxml.jackson.core.exc.InputCoercionException",
+        "com.fasterxml.jackson.core.exc.StreamConstraintsException",
+        "com.fasterxml.jackson.core.exc.StreamReadException",
+        "com.fasterxml.jackson.core.io.CharTypes",
+        "com.fasterxml.jackson.core.io.ContentReference",
+        "com.fasterxml.jackson.core.io.DataOutputAsStream",
+        "com.fasterxml.jackson.core.io.IOContext",
+        "com.fasterxml.jackson.core.io.JsonEOFException",
+        "com.fasterxml.jackson.core.io.JsonStringEncoder",
+        "com.fasterxml.jackson.core.io.MergedStream",
+        "com.fasterxml.jackson.core.io.SerializedString",
+        "com.fasterxml.jackson.core.io.UTF32Reader",
+        "com.fasterxml.jackson.core.io.UTF8Writer",
+        "com.fasterxml.jackson.core.json.ByteSourceJsonBootstrapper",
+        "com.fasterxml.jackson.core.json.JsonGeneratorImpl",
+        "com.fasterxml.jackson.core.json.JsonParserBase",
+        "com.fasterxml.jackson.core.json.JsonReadContext",
+        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser",
+        "com.fasterxml.jackson.core.json.UTF8DataInputJsonParser",
+        "com.fasterxml.jackson.core.json.UTF8JsonGenerator",
+        "com.fasterxml.jackson.core.json.UTF8StreamJsonParser",
+        "com.fasterxml.jackson.core.json.WriterBasedJsonGenerator",
+        "com.fasterxml.jackson.core.json.async.NonBlockingByteBufferJsonParser",
+        "com.fasterxml.jackson.core.json.async.NonBlockingJsonParser",
+        "com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase",
+        "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
+        "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer",
+        "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
+        "com.fasterxml.jackson.core.util.BufferRecycler",
+        "com.fasterxml.jackson.core.util.BufferRecycler$Gettable",
+        "com.fasterxml.jackson.core.util.BufferRecyclers",
+        "com.fasterxml.jackson.core.util.InternCache",
+        "com.fasterxml.jackson.core.util.JacksonFeature",
+        "com.fasterxml.jackson.core.util.JacksonFeatureSet",
+        "com.fasterxml.jackson.core.util.JsonRecyclerPools",
+        "com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool",
+        "com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer",
+        "com.fasterxml.jackson.core.util.RecyclerPool",
+        "com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase",
+        "com.fasterxml.jackson.core.util.RecyclerPool$WithPool",
+        "com.fasterxml.jackson.core.util.TextBuffer"
+      ]
+    },
+    "new": {
+      "commit": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "sourceSha256": "abde57a40d16c58320246f260f2fe331316c8ec0dcf0c2dca87157214df37bfa",
+      "callerClassSha256": "d96b5ccc3a1c3fe03b5d266496deb14d1535efe38dc801ad4e69f451f5219e8e",
+      "classpath": [
+        "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+        "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+        "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+      ],
+      "dependency": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+      "clientArtifactSha256": "d3652db5b10a8d6850661afc0aff764d965e98fd22228aac98660b2a97089084",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "66a5a7f16ab1b63e864e266d71da4393c885752434d5e020b9e3ed9ecbdad134",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "START_ARRAY,JsonParseException(kao)"
+            },
+            {
+              "return": "START_ARRAY,JsonParseException(kao)"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.fasterxml.jackson.core.ErrorReportConfiguration",
+        "com.fasterxml.jackson.core.ErrorReportConfiguration$Builder",
+        "com.fasterxml.jackson.core.JacksonException",
+        "com.fasterxml.jackson.core.JsonFactory",
+        "com.fasterxml.jackson.core.JsonFactory$Feature",
+        "com.fasterxml.jackson.core.JsonFactoryBuilder",
+        "com.fasterxml.jackson.core.JsonGenerator",
+        "com.fasterxml.jackson.core.JsonGenerator$Feature",
+        "com.fasterxml.jackson.core.JsonLocation",
+        "com.fasterxml.jackson.core.JsonParseException",
+        "com.fasterxml.jackson.core.JsonParser",
+        "com.fasterxml.jackson.core.JsonParser$Feature",
+        "com.fasterxml.jackson.core.JsonProcessingException",
+        "com.fasterxml.jackson.core.JsonStreamContext",
+        "com.fasterxml.jackson.core.JsonToken",
+        "com.fasterxml.jackson.core.SerializableString",
+        "com.fasterxml.jackson.core.StreamReadCapability",
+        "com.fasterxml.jackson.core.StreamReadConstraints",
+        "com.fasterxml.jackson.core.StreamWriteConstraints",
+        "com.fasterxml.jackson.core.TSFBuilder",
+        "com.fasterxml.jackson.core.TokenStreamFactory",
+        "com.fasterxml.jackson.core.Versioned",
+        "com.fasterxml.jackson.core.async.ByteArrayFeeder",
+        "com.fasterxml.jackson.core.async.ByteBufferFeeder",
+        "com.fasterxml.jackson.core.async.NonBlockingInputFeeder",
+        "com.fasterxml.jackson.core.base.GeneratorBase",
+        "com.fasterxml.jackson.core.base.ParserBase",
+        "com.fasterxml.jackson.core.base.ParserMinimalBase",
+        "com.fasterxml.jackson.core.exc.InputCoercionException",
+        "com.fasterxml.jackson.core.exc.StreamConstraintsException",
+        "com.fasterxml.jackson.core.exc.StreamReadException",
+        "com.fasterxml.jackson.core.io.CharTypes",
+        "com.fasterxml.jackson.core.io.ContentReference",
+        "com.fasterxml.jackson.core.io.DataOutputAsStream",
+        "com.fasterxml.jackson.core.io.IOContext",
+        "com.fasterxml.jackson.core.io.JsonEOFException",
+        "com.fasterxml.jackson.core.io.JsonStringEncoder",
+        "com.fasterxml.jackson.core.io.MergedStream",
+        "com.fasterxml.jackson.core.io.SerializedString",
+        "com.fasterxml.jackson.core.io.UTF32Reader",
+        "com.fasterxml.jackson.core.io.UTF8Writer",
+        "com.fasterxml.jackson.core.json.ByteSourceJsonBootstrapper",
+        "com.fasterxml.jackson.core.json.JsonGeneratorImpl",
+        "com.fasterxml.jackson.core.json.JsonParserBase",
+        "com.fasterxml.jackson.core.json.JsonReadContext",
+        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser",
+        "com.fasterxml.jackson.core.json.UTF8DataInputJsonParser",
+        "com.fasterxml.jackson.core.json.UTF8JsonGenerator",
+        "com.fasterxml.jackson.core.json.UTF8StreamJsonParser",
+        "com.fasterxml.jackson.core.json.WriterBasedJsonGenerator",
+        "com.fasterxml.jackson.core.json.async.NonBlockingByteBufferJsonParser",
+        "com.fasterxml.jackson.core.json.async.NonBlockingJsonParser",
+        "com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase",
+        "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
+        "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer",
+        "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
+        "com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
+        "com.fasterxml.jackson.core.util.BufferRecycler",
+        "com.fasterxml.jackson.core.util.BufferRecycler$Gettable",
+        "com.fasterxml.jackson.core.util.BufferRecyclers",
+        "com.fasterxml.jackson.core.util.InternCache",
+        "com.fasterxml.jackson.core.util.JacksonFeature",
+        "com.fasterxml.jackson.core.util.JacksonFeatureSet",
+        "com.fasterxml.jackson.core.util.JsonRecyclerPools",
+        "com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool",
+        "com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer",
+        "com.fasterxml.jackson.core.util.RecyclerPool",
+        "com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase",
+        "com.fasterxml.jackson.core.util.RecyclerPool$WithPool",
+        "com.fasterxml.jackson.core.util.TextBuffer"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.331
+}

@@ -1,0 +1,263 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/7e0dcdda475ae203ac6a7ac51486653398435cf7/jvmcontract",
+    "prove",
+    "PublicCaller#exactSpelling(int,int,int)",
+    "--classes",
+    "/tmp/fast-follow-job-0wcz13oo/checker-caller",
+    "--classpath",
+    "/tmp/fast-follow-job-0wcz13oo/runtime/fix/jackson-core-2.18.11-SNAPSHOT.jar:/tmp/fast-follow-job-0wcz13oo/runtime/dependencies/fastdoubleparser-1.0.90.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#exactSpelling(int,int,int)",
+      "domain": "a: int × b: int × c: int",
+      "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "outside the fragment: arraycopy of summarized array cells",
+      "statement": "/tmp/jvmcontract-property-2292-1796368092217935894-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#exactSpelling(int,int,int) cannot be verified: outside the fragment: arraycopy of summarized array cells",
+          "uri": null,
+          "line": 193
+        }
+      ],
+      "output": "✗ PublicCaller#exactSpelling(int,int,int) cannot be verified: outside the fragment: arraycopy of summarized array cells\n",
+      "work": "/tmp/jvmcontract-property-2292-1796368092217935894-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.02338592,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 25,
+          "merges": 0,
+          "solver_calls": 61,
+          "solving_seconds": 0.001846484,
+          "gates_evaluated": 22783,
+          "evaluating_seconds": 0.000383949,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 5320,
+          "clauses": 11341,
+          "seconds": 0.021176409,
+          "loading_seconds": 0.001803419,
+          "decoding_seconds": 0.00116812,
+          "encoding_seconds": 0.002772479,
+          "witness_seconds": 0.0,
+          "loops": [
+            "com.fasterxml.jackson.core.io.CharTypes.<clinit> at pc 128",
+            "com.fasterxml.jackson.core.io.CharTypes.<clinit> at pc 213",
+            "java.util.Arrays.fill at pc 5"
+          ],
+          "exhausted_unwinding": [
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 128,
+              "line": 50,
+              "unwind": 32,
+              "trips": 128,
+              "covering_unwind": 128
+            },
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 213,
+              "line": 82,
+              "unwind": 32
+            },
+            {
+              "class": "java.util.Arrays",
+              "method": "fill",
+              "pc": 5,
+              "line": 3182,
+              "unwind": 32
+            }
+          ]
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.021,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.001,
+              "symbolic": 0.014,
+              "encoding": 0.003,
+              "solving": 0.002,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 5320,
+              "clauses": 11341
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.035,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.021,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.013
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "a",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            },
+            {
+              "name": "b",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            },
+            {
+              "name": "c",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "a: int × b: int × c: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "14",
+        "0",
+        "10"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "10",
+        "0",
+        "14"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "23",
+        "24",
+        "25"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "885ad42608d37f55027c0ff3eb526e352630024bccfe2b062e2e3aa81177b61c",
+    "PublicCaller$CountingConfiguration.class": "755ad63fe375e4230a6489164d51c3c247db475f88b5585a16e9561ec625f510"
+  },
+  "classpath": [
+    {
+      "file": "fix/jackson-core-2.18.11-SNAPSHOT.jar",
+      "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+    },
+    {
+      "file": "dependencies/fastdoubleparser-1.0.90.jar",
+      "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#exactSpelling(int,int,int)\",\n    \"domain\": \"a: int × b: int × c: int\",\n    \"assume\": \"a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"outside the fragment: arraycopy of summarized array cells\",\n    \"statement\": \"/tmp/jvmcontract-property-2292-1796368092217935894-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#exactSpelling(int,int,int) cannot be verified: outside the fragment: arraycopy of summarized array cells\",\n        \"uri\": null,\n        \"line\": 193\n      }\n    ],\n    \"output\": \"✗ PublicCaller#exactSpelling(int,int,int) cannot be verified: outside the fragment: arraycopy of summarized array cells\\n\",\n    \"work\": \"/tmp/jvmcontract-property-2292-1796368092217935894-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.02338592,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 25,\n        \"merges\": 0,\n        \"solver_calls\": 61,\n        \"solving_seconds\": 0.001846484,\n        \"gates_evaluated\": 22783,\n        \"evaluating_seconds\": 0.000383949,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 5320,\n        \"clauses\": 11341,\n        \"seconds\": 0.021176409,\n        \"loading_seconds\": 0.001803419,\n        \"decoding_seconds\": 0.00116812,\n        \"encoding_seconds\": 0.002772479,\n        \"witness_seconds\": 0.0,\n        \"loops\": [\n          \"com.fasterxml.jackson.core.io.CharTypes.<clinit> at pc 128\",\n          \"com.fasterxml.jackson.core.io.CharTypes.<clinit> at pc 213\",\n          \"java.util.Arrays.fill at pc 5\"\n        ],\n        \"exhausted_unwinding\": [\n          {\n            \"class\": \"com.fasterxml.jackson.core.io.CharTypes\",\n            \"method\": \"<clinit>\",\n            \"pc\": 128,\n            \"line\": 50,\n            \"unwind\": 32,\n            \"trips\": 128,\n            \"covering_unwind\": 128\n          },\n          {\n            \"class\": \"com.fasterxml.jackson.core.io.CharTypes\",\n            \"method\": \"<clinit>\",\n            \"pc\": 213,\n            \"line\": 82,\n            \"unwind\": 32\n          },\n          {\n            \"class\": \"java.util.Arrays\",\n            \"method\": \"fill\",\n            \"pc\": 5,\n            \"line\": 3182,\n            \"unwind\": 32\n          }\n        ]\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.021,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.002,\n            \"lowering\": 0.001,\n            \"symbolic\": 0.014,\n            \"encoding\": 0.003,\n            \"solving\": 0.002,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 5320,\n            \"clauses\": 11341\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.035,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.021,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.013\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"a\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          },\n          {\n            \"name\": \"b\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          },\n          {\n            \"name\": \"c\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"a: int × b: int × c: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}
