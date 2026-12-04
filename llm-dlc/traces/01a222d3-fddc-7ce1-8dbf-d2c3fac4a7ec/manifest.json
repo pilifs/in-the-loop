@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-04T10:53:09.059Z",
-  "duration_seconds": 500839,
+  "ended": "2026-12-04T10:59:20.268Z",
+  "duration_seconds": 501210,
   "stats": {
     "turns": 44,
-    "api_calls": 1023,
-    "tool_calls": 1947,
-    "tool_errors": 40,
+    "api_calls": 1037,
+    "tool_calls": 1976,
+    "tool_errors": 42,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 3562939,
-      "output_tokens": 379416,
-      "cache_read_input_tokens": 282528768,
+      "input_tokens": 3576610,
+      "output_tokens": 392552,
+      "cache_read_input_tokens": 287581056,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 944,
-    "exec": 905,
+    "Bash": 959,
+    "exec": 918,
     "wait": 70,
-    "apply_patch": 24,
+    "apply_patch": 25,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
   },
@@ -56,6 +56,7 @@
     "~/code/in-the-loop-vf095-evidence/llm-dlc/project-proof.md",
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/project_review.py",
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/test_project_pr.py",
+    "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/pr-consumer-evidence-brief.md"
   ],
   "context_windows": [
@@ -90,24 +91,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-04T10:53:09.059Z",
+      "ended": "2026-12-04T10:59:20.268Z",
       "turns": 10,
-      "api_calls": 161,
+      "api_calls": 175,
       "usage": {
-        "input_tokens": 939472,
-        "output_tokens": 43247,
-        "cache_read_input_tokens": 22669312,
+        "input_tokens": 953143,
+        "output_tokens": 56383,
+        "cache_read_input_tokens": 27721600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 348346
+      "peak_context_tokens": 373543
     }
   ],
   "log": {
-    "sha256": "c4de2041cb5d808a0c93cadfe5b105f04cae3af90439ce1d305103e4d7d18d2b",
-    "bytes": 15374757,
-    "lines": 7264,
-    "gzip_bytes": 2901280,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c4de2041cb5d808a0c93cadfe5b105f04cae3af90439ce1d305103e4d7d18d2b.jsonl.gz"
+    "sha256": "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209",
+    "bytes": 15639411,
+    "lines": 7373,
+    "gzip_bytes": 2945525,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -2488,20 +2489,28 @@
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
     },
     {
-      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "change_id": "otrkmozpswvwzmopqlxklxklstuqtqsm",
       "commit_id": null,
       "immutable": false,
-      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
-      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "summary": "Set up pr-commons-collect-731: request completed and pin job submitted (verification pending)",
+      "body": "The setup request for apache/commons-collections#731 (parent b76ec29cbf3b, fix b0ce37f0d62f) now points at this machine's existing commons-collections mirror, names the brief's routing index by SHA-256, resolves from the local S-batch Maven mirror then Central, and asks for three tasks on Maven 3.10.0 and JDK 21.0.13: landed-tests at tests-run (task template, runtime closure kept), caller-runtime at builds (the same template step under the plan's observation task), and attached-test-jar at builds, a step of the setup's own (attached_test_jar.py, adapted from the #742 step) that packages each pin with its own test tree and inventories the original main and tests JARs and the ordered test class path for the brief's Q6-Q7. Judgment calls J1-J4 record why.\n\nPin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 (batch pr-commons-collect-731-1393bc51f5f3-pin). The step script was syntax-checked only; nothing was built inline.",
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
     },
     {
-      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
+      "change_id": "okyqzzyowzlpmswxrowzqlsnworyywqs",
       "commit_id": null,
       "immutable": false,
-      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
-      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
+      "summary": "Set up pr-commons-collect-731: input lock composed and three task jobs submitted (verification pending)",
+      "body": "The pin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 passed. setup.py lock composed verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json from it: state pinned, 5 entries (the commons-collections mirror, both revisions, Temurin JDK 21.0.13 and Maven 3.10.0), and no problems. Both revisions are signed with keys that are not among the batch's keys, so their signatures are not checked and each revision is pinned by its commit id alone, which does not block the lock.\n\nsetup.py tasks wrote one readiness operation per task, and the manifest was submitted as batch pr-commons-collect-731-1393bc51f5f3. The jobs: landed-tests at tests-run, 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247; caller-runtime at builds, 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098; attached-test-jar at builds, 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262. The setup page's progress section is updated. The setup record follows the receipts.",
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
+    },
+    {
+      "change_id": "zozzxwmnlvnssypzmqnnkzrkrzvqvwql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-commons-collect-731: three tasks ready, setup record written",
+      "body": "Read the receipts of batch pr-commons-collect-731-1393bc51f5f3, which another line recorded in commit 815e5714aad9. All three tasks are ready and none was withheld: landed-tests at tests-run (receipt e03e03dc5a52; 147 tests on the fix and 145 on the parent, with no failures; the landed TransformedMultiValuedMapTest transplanted onto the parent fails exactly the two new tests with NullPointerException), caller-runtime at builds (083778389cdb) for Q1-Q5, and attached-test-jar at builds (245177b3fa44) for Q6-Q7. The last gives each pin's own -tests.jar, its main JAR and the ordered test class path, and both tests JARs hold TransformedMultiValuedMapTest.class. Each resolution ran through in one offline round and fetched nothing from outside the allowed sources.\n\nRecorded judgment J5 (each receipt's level is enough for the claims it serves; no fallback) and wrote the setup record with jobs/setup.py record into llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-setup.md, which reports 3 asked, 3 ready, 0 withheld and 5 judgments. Both revisions stay pinned by commit id alone, because their signature keys are not among the batch's keys.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
     },
     {
       "change_id": "wnxpskymwylyxzpoxuwnxnmmpqlvxlqw",
@@ -2536,6 +2545,22 @@
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
     },
     {
+      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
+      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
+    },
+    {
+      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
+      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
+    },
+    {
       "change_id": "nuzkxvwrlzsrroqytykkzlmquoxxwrlw",
       "commit_id": null,
       "immutable": false,
@@ -2566,30 +2591,6 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jsoup-2615-cc9e90192da1-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
-    },
-    {
-      "change_id": "otrkmozpswvwzmopqlxklxklstuqtqsm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up pr-commons-collect-731: request completed and pin job submitted (verification pending)",
-      "body": "The setup request for apache/commons-collections#731 (parent b76ec29cbf3b, fix b0ce37f0d62f) now points at this machine's existing commons-collections mirror, names the brief's routing index by SHA-256, resolves from the local S-batch Maven mirror then Central, and asks for three tasks on Maven 3.10.0 and JDK 21.0.13: landed-tests at tests-run (task template, runtime closure kept), caller-runtime at builds (the same template step under the plan's observation task), and attached-test-jar at builds, a step of the setup's own (attached_test_jar.py, adapted from the #742 step) that packages each pin with its own test tree and inventories the original main and tests JARs and the ordered test class path for the brief's Q6-Q7. Judgment calls J1-J4 record why.\n\nPin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 (batch pr-commons-collect-731-1393bc51f5f3-pin). The step script was syntax-checked only; nothing was built inline.",
-      "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
-    },
-    {
-      "change_id": "okyqzzyowzlpmswxrowzqlsnworyywqs",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up pr-commons-collect-731: input lock composed and three task jobs submitted (verification pending)",
-      "body": "The pin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 passed. setup.py lock composed verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json from it: state pinned, 5 entries (the commons-collections mirror, both revisions, Temurin JDK 21.0.13 and Maven 3.10.0), and no problems. Both revisions are signed with keys that are not among the batch's keys, so their signatures are not checked and each revision is pinned by its commit id alone, which does not block the lock.\n\nsetup.py tasks wrote one readiness operation per task, and the manifest was submitted as batch pr-commons-collect-731-1393bc51f5f3. The jobs: landed-tests at tests-run, 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247; caller-runtime at builds, 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098; attached-test-jar at builds, 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262. The setup page's progress section is updated. The setup record follows the receipts.",
-      "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
-    },
-    {
-      "change_id": "zozzxwmnlvnssypzmqnnkzrkrzvqvwql",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up pr-commons-collect-731: three tasks ready, setup record written",
-      "body": "Read the receipts of batch pr-commons-collect-731-1393bc51f5f3, which another line recorded in commit 815e5714aad9. All three tasks are ready and none was withheld: landed-tests at tests-run (receipt e03e03dc5a52; 147 tests on the fix and 145 on the parent, with no failures; the landed TransformedMultiValuedMapTest transplanted onto the parent fails exactly the two new tests with NullPointerException), caller-runtime at builds (083778389cdb) for Q1-Q5, and attached-test-jar at builds (245177b3fa44) for Q6-Q7. The last gives each pin's own -tests.jar, its main JAR and the ordered test class path, and both tests JARs hold TransformedMultiValuedMapTest.class. Each resolution ran through in one offline round and fetched nothing from outside the allowed sources.\n\nRecorded judgment J5 (each receipt's level is enough for the claims it serves; no fallback) and wrote the setup record with jobs/setup.py record into llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-setup.md, which reports 3 asked, 3 ready, 0 withheld and 5 judgments. Both revisions stay pinned by commit id alone, because their signature keys are not among the batch's keys.",
-      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
     },
     {
       "change_id": "mzroxxkpmtvqtqwlxzqunmqrkqysklnz",
@@ -2742,6 +2743,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "c4de2041cb5d808a0c93cadfe5b105f04cae3af90439ce1d305103e4d7d18d2b"
+    },
+    {
+      "change_id": "tpxlrsznkrtopmykmqtzxkvvlvuvwlpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-105252-resolve-80c9f8d29d36-pr-2595-build-the-j: passed: 1 passed step(s) in 1m40s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-105252-resolve-98b6d46c59ae-pr-2595-at-each-pin: failed: 1 failed step(s) in 2m01s, peak 1.2 GiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209"
     }
   ],
   "logs": {
@@ -3188,6 +3197,12 @@
       "lines": 293,
       "gzip_bytes": 198834,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55.jsonl.gz"
+    },
+    "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209": {
+      "bytes": 15639411,
+      "lines": 7373,
+      "gzip_bytes": 2945525,
+      "url": null
     },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {
       "bytes": 7620611,
