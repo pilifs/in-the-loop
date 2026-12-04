@@ -1,0 +1,505 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+  "title": "pr-731: attached-test-jar on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m52s, peak 913.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262.json",
+    "sha256": "788761d5f0aac141a8a3ff740570c843e9452edd0c62e775d8c2d39c347890ff",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+      "title": "pr-731: attached-test-jar on the prepared inputs",
+      "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-commons-collect-731-1393bc51f5f3"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        ],
+        "proof-generation": [
+          "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+        ],
+        "proof-producer": [
+          "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-731",
+      "batch": {
+        "id": "pr-commons-collect-731-1393bc51f5f3",
+        "row": "pr-731-attached-test-jar",
+        "work": "6e268262e4ddf8a67c50395a28d50ab0d4698be6427fdf1cab546b4dcec4a699"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:40:12.235629+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py fix verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py parent verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+          "phase": "build"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "bc2370143d0f1ce301c03ab3e68faa8449318726",
+  "startedAt": "2026-12-04T10:08:01+00:00",
+  "finishedAt": "2026-12-04T10:10:13+00:00",
+  "wallSeconds": 132.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2005894,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "12fe078bed55f1b596330643963151c8d62500bd",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 957300736,
+    "wallSeconds": 112.8,
+    "cpuSeconds": 129.5,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py fix verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 56.752,
+      "cpuSeconds": 66.052,
+      "cpuThrottledSeconds": 8.408,
+      "peakMemoryBytes": 909123584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 83,
+        "bytes": 7694,
+        "sha256": "8bb71abbb46763035ccf8f50df56770518789fe2606a0a696fecfb0232cf6180",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== package: exit 0",
+        "== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-colle",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---",
+        "[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/.testjar-fix-z70q7fgf/effective-pom.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.270 s",
+        "[INFO] Finished at: 2026-12-04T10:09:11Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== effective-pom: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb2",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/.testjar-fix-z70q7fgf/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.755 s",
+        "[INFO] Finished at: 2026-12-04T10:09:14Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "jars: [('commons-collections4-4.6.1-SNAPSHOT.jar', '61c095767bc5'), ('commons-collections4-4.6.1-SNAPSHOT-tests.jar', 'f759738ddf11')]; test class path: 31 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py parent verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 56.03,
+      "cpuSeconds": 63.44,
+      "cpuThrottledSeconds": 8.379,
+      "peakMemoryBytes": 957300736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 83,
+        "bytes": 7709,
+        "sha256": "f957ad1abb12a99af64e56ae484145dfe9eeb9e4aed3f068a4601b87e24e5131",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== package: exit 0",
+        "== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-colle",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---",
+        "[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/.testjar-parent-73hm_9xv/effective-pom.xm",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.381 s",
+        "[INFO] Finished at: 2026-12-04T10:10:09Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== effective-pom: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb2",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/.testjar-parent-73hm_9xv/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.744 s",
+        "[INFO] Finished at: 2026-12-04T10:10:11Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "jars: [('commons-collections4-4.6.1-SNAPSHOT.jar', '5d27ac7c702d'), ('commons-collections4-4.6.1-SNAPSHOT-tests.jar', '6fb457f2016c')]; test class path: 31 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+      "change": "added",
+      "bytes": 211875,
+      "sha256": "316ea609d8a52f33efc192f62847789145eef6275919675ff0d3af3a5186cb08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json",
+      "change": "added",
+      "bytes": 211730,
+      "sha256": "6f53ba58b18a5934cf461aa19c73501a4ecb9db36886b5478f8e7d9de03cb996",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262.001.1fb213",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/readiness/245177b3fa44f1b0",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/readiness/245177b3fa44f1b0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/readiness/245177b3fa44f1b0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262/001-1fb213/readiness/245177b3fa44f1b0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "4aab59d11963c07fac369b764b586eb17306a0a7689fc2c90d33f6bf69fc1548",
+      "receiptAt": "2026-12-04T10:06:50+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-100103-resolve-245177b3fa44-pr-731-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.6,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262.001.1fb213"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262.001.1fb213"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 41268.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 132.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 112.8,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 129.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 112.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T101013Z-901680764c1e8a84",
+      "outputs": "20261204T101013Z-951998c4cbfedf1c",
+      "diff": "20261204T101013Z-998982c45cb77b7b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 731514441728,
+    "peakBytes": 3037310976,
+    "endBytes": 2815901696,
+    "retainedBytes": 34242560,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,538 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+  "title": "pr-731: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m51s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.json",
+    "sha256": "99b1db3dd4142a5e0010bdba6070b1dc5f33d180da72e8419c7a81d69e104a41",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+      "title": "pr-731: caller-runtime on the prepared inputs",
+      "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-commons-collect-731-1393bc51f5f3"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        ],
+        "proof-generation": [
+          "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+        ],
+        "proof-producer": [
+          "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-731",
+      "batch": {
+        "id": "pr-commons-collect-731-1393bc51f5f3",
+        "row": "pr-731-caller-runtime",
+        "work": "9f7850989e3516622ae8757c3656113a8d7f49cb94be34a83a971c8b2990bbe1"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:40:12.235629+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-fix.json",
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-parent.json",
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "bc2370143d0f1ce301c03ab3e68faa8449318726",
+  "startedAt": "2026-12-04T10:08:02+00:00",
+  "finishedAt": "2026-12-04T10:10:11+00:00",
+  "wallSeconds": 129.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2005894,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "12fe078bed55f1b596330643963151c8d62500bd",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1377800192,
+    "wallSeconds": 111.0,
+    "cpuSeconds": 115.6,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 56.585,
+      "cpuSeconds": 59.241,
+      "cpuThrottledSeconds": 6.047,
+      "peakMemoryBytes": 1177452544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 145,
+        "bytes": 18367,
+        "sha256": "3ba1487c839725cca09aaa27110f4b1b6e3e964eabf1a6de60bac5b69ab8d12f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/target/commons-collectio",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/target/commons-collectio",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/t",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/target/moditect/org.apache.commons",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/target/mo",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-fix-hjfje5rl/tree/target/itl-runti",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  54.322 s",
+        "[INFO] Finished at: 2026-12-04T10:09:15Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-731\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from",
+        "binding control on commons-collections4-4.6.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/multimap/TransformedMultiValuedMap.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 54.454,
+      "cpuSeconds": 56.375,
+      "cpuThrottledSeconds": 5.324,
+      "peakMemoryBytes": 1377800192,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 145,
+        "bytes": 18493,
+        "sha256": "1c3af1e7a3fc4ea119f35ba667e4c6b70f1a41370456d04a463c17d6fca702a3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tree/target/commons-collec",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tree/target/commons-collec",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tre",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tree/target/moditect/org.apache.comm",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tree/target",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/.build-pr-731-parent-8ogpqqz4/tree/target/itl-ru",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  51.860 s",
+        "[INFO] Finished at: 2026-12-04T10:10:11Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-731\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from",
+        "binding control on commons-collections4-4.6.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/multimap/TransformedMultiValuedMap.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 809,
+      "sha256": "6c3c9eb88d9644c91fddc5feab0495de023cbf58a9029ffc92743cbbacf3c3da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 95667,
+      "sha256": "364c4ea2216a567a5e4ec3e7f3d15874a97f9a74c9c65ef5d476209a03b3d9b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 857,
+      "sha256": "4e5aed90d72092f7095956ee94f494b727913efa13fb823a47fe3172effe178b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 95670,
+      "sha256": "d303b7cac35b503351e940e45b4698dfd5cbd8d4cec6fbcf5204d507379b8efb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.001.b5842a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/readiness/083778389cdb677e",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/readiness/083778389cdb677e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/readiness/083778389cdb677e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098/001-b5842a/readiness/083778389cdb677e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "282b5dba069962251e687cbff1a0757f84fb1979e7df8a12e3308036ac3197ed",
+      "receiptAt": "2026-12-04T10:06:46+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-100103-resolve-083778389cdb-pr-731-each-pin-s-o",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.9,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.001.b5842a"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.001.b5842a"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.001.b5842a"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098.001.b5842a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 41269.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 129.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 111.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 115.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 111.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T101011Z-952561ca925a9980",
+      "outputs": "20261204T101011Z-986736af857f4af2",
+      "diff": "20261204T101012Z-013212d5621b295d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 731514286080,
+    "peakBytes": 3002208256,
+    "endBytes": 2816909312,
+    "retainedBytes": 33779712,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
