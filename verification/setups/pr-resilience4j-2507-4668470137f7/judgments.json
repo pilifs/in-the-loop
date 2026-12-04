@@ -26,5 +26,13 @@
     "why": "The build names no toolchain: build.gradle sets sourceCompatibility/targetCompatibility 21 at both pins and compiles on whatever JDK runs Gradle. The brief's plan names Java 21 for both the compile and the observation environment, and Gradle 9.4.1 runs on 21; building on 21 links the jars against the JDK 21 class library the observer uses. The machine holds 21.0.13+9 (Temurin).",
     "case": "pr-2507",
     "at": "2026-12-04T10:30:19+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The landed-tests receipt 426c29e0afc4 at tests-run is enough setup for claims .1-.7: the domain agent's Java 21 observer takes each pin's class path from the receipt (python3 jobs/classpath.py write 426c29e0afc4 --module resilience4j-bulkhead), which holds the pin's own resilience4j-bulkhead jar, its sibling resilience4j-core jar and org.slf4j:slf4j-api:1.7.30, the closure the brief asks for; no further task is asked for, and setup stops here",
+    "why": "All seven claims are in-process observations through builders, getters and identity comparisons on ThreadPoolBulkheadConfig, which need only the original bulkhead and core outputs of each pin and their runtime scope on JDK 21; the receipt shows both pins built offline on jdk-21.0.13-9-LTS and ThreadPoolBulkheadConfigTest run (26 tests executed, 0 failed), and the job's transplant step ran the landed test class on the parent: 17 tests, fromShouldNotMutateBaseConfig failed, the rest passed, as the brief's evidence predicts. The job's own rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, with every class entry equal, so the class path from the receipt carries the same code; the record keeps that difference under what may not be relied on. The scope row (subject-c40c0dab7f39) reads the two pinned test blobs, which the lock's revisions already give.",
+    "case": "pr-2507",
+    "rely": "may",
+    "at": "2026-12-04T11:49:14+00:00"
   }
 ]
