@@ -1,0 +1,40 @@
+// Setup of pr-resilience4j-2510-508c5babb80c, task micrometer-configurations: what the module's own configurations
+// resolve to at one pin, read and not changed, and, apart from them, the closure of the exporter the brief's callers
+// share. One line an artifact, in the configuration's order: kind, id, file. Nothing here looks a class up.
+gradle.projectsEvaluated {
+    def tree = System.getenv('ITL_CONFIG_TREE')
+    if (tree == null || gradle.rootProject.projectDir.canonicalFile != new File(tree).canonicalFile) return
+    def module = gradle.rootProject.project(System.getenv('ITL_CONFIG_PROJECT'))
+    // A configuration of its own: the module's configurations are not augmented by it.
+    def exporter = module.configurations.detachedConfiguration(module.dependencies.create(System.getenv('ITL_CONFIG_EXPORTER')))
+    exporter.attributes { a ->
+        a.attribute(Usage.USAGE_ATTRIBUTE, module.objects.named(Usage, Usage.JAVA_RUNTIME))
+        a.attribute(Category.CATEGORY_ATTRIBUTE, module.objects.named(Category, Category.LIBRARY))
+        a.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, module.objects.named(LibraryElements, LibraryElements.JAR))
+        a.attribute(Bundling.BUNDLING_ATTRIBUTE, module.objects.named(Bundling, Bundling.EXTERNAL))
+    }
+    def scopes = [testRuntimeClasspath: module.configurations.getByName('testRuntimeClasspath'),
+                  runtimeClasspath    : module.configurations.getByName('runtimeClasspath'),
+                  exporterClosure     : exporter]
+    module.tasks.register('itlConfigurations') { task ->
+        scopes.each { name, scope -> task.inputs.files(scope) }
+        task.doLast {
+            def into = new File(System.getenv('ITL_CONFIG_OUT'))
+            into.mkdirs()
+            scopes.each { name, scope ->
+                def lines = []
+                scope.incoming.artifacts.artifacts.each { artifact ->
+                    def id = artifact.id.componentIdentifier
+                    if (id instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier) {
+                        lines << "project\t${id.projectPath}\t${artifact.file}"
+                    } else if (id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                        lines << "module\t${id.group}:${id.module}:${id.version}\t${artifact.file}"
+                    } else {
+                        lines << "file\t\t${artifact.file}"
+                    }
+                }
+                new File(into, name + '.tsv').text = lines.join('\n') + (lines ? '\n' : '')
+            }
+        }
+    }
+}

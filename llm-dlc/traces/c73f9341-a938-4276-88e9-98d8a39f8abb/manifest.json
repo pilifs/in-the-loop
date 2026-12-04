@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "c73f9341-a938-4276-88e9-98d8a39f8abb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resilience4j-2510-508c5babb80c-br",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T11:15:44.698Z",
+  "ended": "2026-12-04T11:20:09.275Z",
+  "duration_seconds": 265,
+  "stats": {
+    "turns": 1,
+    "api_calls": 29,
+    "tool_calls": 31,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 144680,
+    "usage": {
+      "input_tokens": 58,
+      "output_tokens": 27885,
+      "cache_read_input_tokens": 2869130,
+      "cache_creation_input_tokens": 130916
+    }
+  },
+  "tools": {
+    "Bash": 27,
+    "Write": 3,
+    "Read": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2510-508c5babb80c-brief-setup.md",
+    "verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.gradle",
+    "verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T11:15:44.698Z",
+      "ended": "2026-12-04T11:20:09.275Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 58,
+        "output_tokens": 27885,
+        "cache_read_input_tokens": 2869130,
+        "cache_creation_input_tokens": 130916
+      },
+      "peak_context_tokens": 144680
+    }
+  ],
+  "log": {
+    "sha256": "b4b5fddc747af321725b9fee6231df9aef864044beb4ee7693da07c87ce934d5",
+    "bytes": 1087667,
+    "lines": 282,
+    "gzip_bytes": 218434,
+    "path": "llm-dlc/traces/c73f9341-a938-4276-88e9-98d8a39f8abb/logs/b4b5fddc747af321725b9fee6231df9aef864044beb4ee7693da07c87ce934d5.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uzsunvwznytxvttnrqwxrskquywlytmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Resilience4j #2510: request, template case and pin job (verification pending)",
+      "body": "The setup phase of the #2510 brief uses the project's existing setup request (case pr-2510, parent a8a33164, fix 158b64c2). It now records the brief's routing index, resolves mirror-first, and corrects the mirror path to the folder that exists. The case uses the landed-tests template, with the runtime closure of resilience4j-micrometer, on JDK 21 (J1). A hand-written task, micrometer-configurations (J2), records each pin's unaugmented testRuntimeClasspath and runtimeClasspath, and the Micrometer 1.16.0 Prometheus exporter's closure resolved apart from them.\n\nPin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (batch pr-resilience4j-2510-508c5babb80c-pin) is submitted. Checked with setup.py check and expand; nothing was built or fetched inline.",
+      "log_sha256": "b4b5fddc747af321725b9fee6231df9aef864044beb4ee7693da07c87ce934d5"
+    }
+  ],
+  "logs": {
+    "b4b5fddc747af321725b9fee6231df9aef864044beb4ee7693da07c87ce934d5": {
+      "bytes": 1087667,
+      "lines": 282,
+      "gzip_bytes": 218434,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-220aad43b5458b48b9"
+}
