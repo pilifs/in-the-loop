@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:58:47.608Z",
-  "duration_seconds": 1596681,
+  "ended": "2026-12-04T05:04:28.532Z",
+  "duration_seconds": 1597022,
   "stats": {
-    "turns": 2701,
-    "api_calls": 11228,
-    "tool_calls": 9719,
+    "turns": 2703,
+    "api_calls": 11244,
+    "tool_calls": 9734,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28090,
-      "output_tokens": 4409836,
-      "cache_read_input_tokens": 3705969310,
-      "cache_creation_input_tokens": 15273981
+      "input_tokens": 28126,
+      "output_tokens": 4418685,
+      "cache_read_input_tokens": 3711099123,
+      "cache_creation_input_tokens": 15298494
     }
   },
   "tools": {
-    "Bash": 9305,
-    "SendMessage": 189,
+    "Bash": 9319,
+    "SendMessage": 190,
     "Edit": 68,
     "ToolSearch": 34,
     "Read": 29,
@@ -448,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:58:47.608Z",
-      "turns": 39,
-      "api_calls": 220,
+      "ended": "2026-12-04T05:04:28.532Z",
+      "turns": 41,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 520,
-        "output_tokens": 94145,
-        "cache_read_input_tokens": 40003941,
-        "cache_creation_input_tokens": 437336
+        "input_tokens": 556,
+        "output_tokens": 102994,
+        "cache_read_input_tokens": 45133754,
+        "cache_creation_input_tokens": 461849
       },
-      "peak_context_tokens": 310630
+      "peak_context_tokens": 335143
     }
   ],
   "log": {
-    "sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985",
-    "bytes": 169991178,
-    "lines": 100490,
-    "gzip_bytes": 26284573,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985.jsonl.gz"
+    "sha256": "3858533c30d57ec1c4100f0a6de044172af39e03d02b0da1a8542ee0cb18b5d0",
+    "bytes": 170220928,
+    "lines": 100636,
+    "gzip_bytes": 26314717,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3858533c30d57ec1c4100f0a6de044172af39e03d02b0da1a8542ee0cb18b5d0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27455,91 +27455,107 @@
     },
     {
       "change_id": "popokpuutrqxovmqvosxkyuoysnluqwn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8232880acd9965537a147dbaf3fadd64e7660654",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6307-9d98b7524908-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "f60f0d7336bb442ebe07f05505ec7a3ed22ff8199190c4227b8ab8255126d91b"
     },
     {
       "change_id": "qxurlskmnyyxyyrnlmwrolnlsmntxlut",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1acc2093ac73a9a04e352198f8982190945b634",
+      "immutable": true,
       "summary": "Apply the proof-campaign replays' last pin output, which the input lock was made from",
       "body": "verification/setups/proof-campaign-replays/input-lock.json names its source as pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c, pins sha256 39e1a1cef405..., but the landed pins.json was the first pin job's (7ce32fb5, 3374ac97ad8f): the run worked in a workspace with no pins.json, so collection in the default checkout held each later pin output under its result's outputs/ as changed since the job's commit. The watcher copied that job's held output into place, byte for byte (sha256 39e1a1cef405 checked), which is what collection would have applied; nothing was edited by hand and the lock and record are unchanged.",
       "log_sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b"
     },
     {
       "change_id": "wqlttssxmmusorvqnlnnqttqxqzqqkxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4a4487ef69df05a9ebf5ac6c577a76a65111ff1d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-032519-resolve-910f2716224c-gradle-39630-build: failed: 1 failed step(s) in 46m40s, peak 15.0 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-junit-framework-6307-9d98b7524908-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970"
     },
     {
       "change_id": "vlylymnlolzmpmtuuukosxyyuuptotvr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7786401bb503a2ec82c48b867c5bb882ff81e737",
+      "immutable": true,
       "summary": "Record the watcher's decisions on pr-junit-framework-6307-9d98b7524908-generate",
       "body": "The watcher's verdicts on the single-agent run pr-junit-framework-6307-9d98b7524908-generate (llm-dlc/decisions/single-pr-junit-framework-6307-9d98b7524908-generate.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "538366f78e430a2288c3fcc4b932ebe0d6db983971bdbcf9b372456012e609da"
     },
     {
       "change_id": "utqukzunuqnskwkvqtzwnoymopkwvkkq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2a114cc72a1e02becd7107fa7d0dcfd77ef02cc8",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-spring-framewo-37234-7a405fbcacf2-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "611650033704f2295bec49b24d2bef915577ea79225c5687c0c65a11e77e4316"
     },
     {
       "change_id": "ponnpnvrvtnknmnlxvtrmsqkolmrtotk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ec21b0f1e9e40c09a60e572443924327029b9798",
+      "immutable": true,
       "summary": "Document the source scope of JUnit Framework PR 6307",
       "body": "Trace the constructor-state guidance through the Antora pages and Java and Kotlin demos. The complete pinned difference matches the existing documentation assessment, with zero behavioral claims. Compare every PR file hunk and resulting blob with the landing, verify the guide anchor and all four source includes, and record the earlier evidence and four-rule counts. The changed-test selector found no applicable tests.",
       "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
     },
     {
       "change_id": "qulmkutyvysuvpoxtlprnkpnlzlxxuyn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0333a78d98a265560be763c5b248686b84f6b251",
+      "immutable": true,
       "summary": "Let a generated brief land with its routing and earlier-work siblings",
       "body": "brief_queue.py next --finish refused to land JUnit #6307's generate run (pr-junit-framework-6307-9d98b7524908-generate, commit ponnpnvr): assembly_records.phase_outputs let a phase land the entry's -brief.md, -brief-generation.md, -brief-setup.md and -setup.md, but not the two files the generate prompt itself has the author save beside the brief, -brief.routing.json (llm-dlc/project-proof.md: 'its .routing.json sibling') and -brief.earlier-work.json, so every Proof Workflow generate run would stop at its landing. The two exact sibling paths of the entry's own brief are now allowed; another entry's sibling, or any other name, still goes to proposals/. A unit test covers both; test_proof_line passes (15), and the door, readiness and setup test files that test_costs.py run --changed chose pass with TMPDIR under ~/.cache/in-the-loop (they fail with /tmp, which the offline step mounts empty).",
       "log_sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518"
     },
     {
       "change_id": "qmtyskpmrwzknlmvlutzmpnlmyxxoxqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0f308207acb0d89cd196999ff6eb14280f729bdf",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-junit-framework-6307-9d98b7524908-generate into the line",
       "body": "The single-agent run pr-junit-framework-6307-9d98b7524908-generate (session 73f3a179-55aa-4d9d-975e-32bfe89a7c0a) worked in the workspace proof-line-c68a946e0be72b4705 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
     },
     {
       "change_id": "pqnntxnpqqqszvqyopknlmxrxnvwkysm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ed0e3335034aaf6857544822f78302d632e49d07",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-junit-framework-6307-9d98b7524908-generate finished its pinned generate phase.",
       "log_sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985"
     },
     {
       "change_id": "ksooxnorxlurvzuxmswmvwxkzkmlpnnm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a9166f3cc639546c85063ea86f13e6382c657f78",
+      "immutable": true,
       "summary": "Queue the brief pr-junit-framework-6307-9d98b7524908-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-junit-framework-6307-9d98b7524908-brief.md is copied unchanged to verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-junit-framework-6307-9d98b7524908-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-junit-framework-6307-9d98b7524908, with its own settings {\"generate\": \"none\"}. It was written by the generation run pr-junit-framework-6307-9d98b7524908-generate from the pull requests of ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-junit-framework-6307-9d98b7524908-urls.md.",
       "log_sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985"
     },
     {
       "change_id": "roxwkqswopxkuvtvqroloopuvvmruzyv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c34441a893152991b4262e87ebf53e035dfcd4a",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
       "log_sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985"
+    },
+    {
+      "change_id": "luowpnqrovkpkpszqkxymluptqrnlkup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Spring #37234 zero read-timeout brief",
+      "body": "Trace the two timeout setters from the pinned factory to a pending HTTP exchange and an unread response body. Register five in-process caller predictions, including the reversed setter order and the adjacent positive Duration values at the millisecond conversion limit.\n\nClassified the complete two-file change, checked the reported failure and upstream assertions, and recorded earlier Spring evidence. The handoff reader recovered all five claims with their controls and falsifiers. All local links resolve and the changed-test selector found no applicable tests.",
+      "log_sha256": "3858533c30d57ec1c4100f0a6de044172af39e03d02b0da1a8542ee0cb18b5d0"
+    },
+    {
+      "change_id": "stkvpukpwlumlykxpvpqotxurrqstnxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-spring-framewo-37234-7a405fbcacf2-generate into the line",
+      "body": "The single-agent run pr-spring-framewo-37234-7a405fbcacf2-generate (session cd94dc40-e339-4e5b-a100-8852b0c572ae) worked in the workspace proof-line-d1443f71f92af4f55f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "3858533c30d57ec1c4100f0a6de044172af39e03d02b0da1a8542ee0cb18b5d0"
     }
   ],
   "logs": {
@@ -29920,6 +29936,12 @@
       "lines": 21554,
       "gzip_bytes": 7743481,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/38261e392a932fb5956226d4cad087f3104cfb425e1d29bcda1027e0e19aa59b.jsonl.gz"
+    },
+    "3858533c30d57ec1c4100f0a6de044172af39e03d02b0da1a8542ee0cb18b5d0": {
+      "bytes": 170220928,
+      "lines": 100636,
+      "gzip_bytes": 26314717,
+      "url": null
     },
     "3892c1018b40f6b40e8c29c1b7ee848d2fde44464557fb4da09a12c1a27eb522": {
       "bytes": 142660981,
