@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T14:51:54.828Z",
-  "duration_seconds": 1632268,
+  "ended": "2026-12-04T15:03:52.724Z",
+  "duration_seconds": 1632986,
   "stats": {
     "turns": 2870,
-    "api_calls": 11998,
-    "tool_calls": 10450,
+    "api_calls": 12000,
+    "tool_calls": 10451,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29988,
-      "output_tokens": 4742650,
-      "cache_read_input_tokens": 3957935215,
-      "cache_creation_input_tokens": 16172383
+      "input_tokens": 29994,
+      "output_tokens": 4742990,
+      "cache_read_input_tokens": 3958400927,
+      "cache_creation_input_tokens": 16173571
     }
   },
   "tools": {
-    "Bash": 10004,
+    "Bash": 10005,
     "SendMessage": 205,
     "Edit": 76,
     "ToolSearch": 38,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T14:51:54.828Z",
+      "ended": "2026-12-04T15:03:52.724Z",
       "turns": 28,
-      "api_calls": 156,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 374,
-        "output_tokens": 53670,
-        "cache_read_input_tokens": 23171414,
-        "cache_creation_input_tokens": 203759
+        "input_tokens": 380,
+        "output_tokens": 54010,
+        "cache_read_input_tokens": 23637126,
+        "cache_creation_input_tokens": 204947
       },
-      "peak_context_tokens": 232574
+      "peak_context_tokens": 233762
     }
   ],
   "log": {
-    "sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4",
-    "bytes": 182642970,
-    "lines": 107848,
-    "gzip_bytes": 28331610,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4.jsonl.gz"
+    "sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384",
+    "bytes": 182660128,
+    "lines": 107860,
+    "gzip_bytes": 28333337,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30177,6 +30177,14 @@
       "summary": "Record the completed project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief-setup finished its pinned setup phase.",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
+    },
+    {
+      "change_id": "umnxkxmmusqtwutquvxtxxqtpqkrkzyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-commons-imaging-558-db574b819c7c-brief into its brief",
+      "body": "The setup run pr-commons-imaging-558-db574b819c7c-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/pr-commons-imaging-558-db574b819c7c-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/pr-commons-imaging-558-db574b819c7c-brief.md, for the domain agent.",
+      "log_sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384"
     }
   ],
   "logs": {
@@ -40895,6 +40903,12 @@
       "lines": 65656,
       "gzip_bytes": 17357516,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f3e9ec59cc19fa73b0e464f8628f6afccfc953902b4de170c14d94ae2202babd.jsonl.gz"
+    },
+    "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384": {
+      "bytes": 182660128,
+      "lines": 107860,
+      "gzip_bytes": 28333337,
+      "url": null
     },
     "f3f98c368201ffd23b8999386d534b0827a941e92ea302bdcb161bcca818cdb5": {
       "bytes": 91633047,
