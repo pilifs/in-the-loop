@@ -26,5 +26,13 @@
     "why": "The plan selects JDK 21 with the POM's Java 8 source and target and asks for one locked Maven and JDK across pins. A fresh local repository per side keeps the two installations of the same SNAPSHOT coordinate apart, as the brief requires. -nsu keeps the consumer from asking any repository for a newer Imaging SNAPSHOT, so it resolves the one its own side installed. Pinned plugin versions keep the queries off a version index that can move. The S-batch mirror holds commons-lang3 3.20.0 and 3.21.0 and commons-io 2.22.0; Central is the project's own repository for every release it names.",
     "case": "pr-558",
     "at": "2026-12-04T13:09:57+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5)",
+    "what": "Take receipt 49276f01a3b0 (consumer-runtime, ready at builds, resolved by job 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin; task job 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c passed on it) as enough for all five claims 558.1-558.5, and ask for no further task.",
+    "why": "Its offline round ran through with no network in one round and asked for nothing new; it fetched nothing from outside the listed sources and carries no warning. For each pin it built and installed commons-imaging into that pin's own local repository and resolved the fixed consumer with manage-lang off and on, writing per pin the installed artifacts (artifacts-{parent,fix}.json) and per pin and profile the dependency tree, the ordered runtime classpath and the active profiles, each entry with its digest: what 558.1-558.3 compare. 558.4-558.5 are in-process calls on the baseline classpath that the same bundle holds (no image files, no test), so no tests-run level is needed (J3). The receipt reads the git mirror unverified, but each revision is pinned by its commit id in the lock, so the trees are still fixed. Whether the observed versions and returns match the brief's predictions is the domain agent's to establish; setup has not read them as evidence.",
+    "case": "pr-558",
+    "rely": "may",
+    "at": "2026-12-04T14:26:10+00:00"
   }
 ]

@@ -26,8 +26,7 @@
       "level": "builds"
     }
   ],
-  "ready": [],
-  "withheld": [
+  "ready": [
     {
       "case": "pr-558",
       "task": "consumer-runtime",
@@ -36,14 +35,42 @@
       "operation": "verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json",
       "job": {
         "id": "20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c",
-        "state": "uncommitted",
+        "state": "recorded-elsewhere",
         "status": null
       },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
+      "receipt": "verification/readiness/receipts/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1194,
+        "bytes": 160491801,
+        "seconds": 1.591,
+        "reused": 1194,
+        "reusedBytes": 160491801,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2100,
+          "outside": 906
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:commons-imaging@cb880244831a5a1dc11144b5002993050aad01f2",
+        "revision:commons-imaging@ebe0572d828c9129869ec9d8b12e326cf4701681",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "98d0a6a1ddbb2988b8f111f5efb3c7dcd67f9a812637df173c5eccdce6c33e21"
     }
   ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5)",
@@ -76,12 +103,23 @@
       "case": "pr-558",
       "at": "2026-12-04T13:09:57+00:00",
       "n": 4
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5)",
+      "what": "Take receipt 49276f01a3b0 (consumer-runtime, ready at builds, resolved by job 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin; task job 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c passed on it) as enough for all five claims 558.1-558.5, and ask for no further task.",
+      "why": "Its offline round ran through with no network in one round and asked for nothing new; it fetched nothing from outside the listed sources and carries no warning. For each pin it built and installed commons-imaging into that pin's own local repository and resolved the fixed consumer with manage-lang off and on, writing per pin the installed artifacts (artifacts-{parent,fix}.json) and per pin and profile the dependency tree, the ordered runtime classpath and the active profiles, each entry with its digest: what 558.1-558.3 compare. 558.4-558.5 are in-process calls on the baseline classpath that the same bundle holds (no image files, no test), so no tests-run level is needed (J3). The receipt reads the git mirror unverified, but each revision is pinned by its commit id in the lock, so the trees are still fixed. Whether the observed versions and returns match the brief's predictions is the domain agent's to establish; setup has not read them as evidence.",
+      "case": "pr-558",
+      "rely": "may",
+      "at": "2026-12-04T14:26:10+00:00",
+      "n": 5
     }
   ],
   "rely": {
-    "may": [],
+    "may": [
+      "pr-558 consumer-runtime: ready at `builds` by receipt `49276f01a3b0`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-558: Take receipt 49276f01a3b0 (consumer-runtime, ready at builds, resolved by job 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin; task job 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c passed on it) as enough for all five claims 558.1-558.5, and ask for no further task. (setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5): Its offline round ran through with no network in one round and asked for nothing new; it fetched nothing from outside the listed sources and carries no warning. For each pin it built and installed commons-imaging into that pin's own local repository and resolved the fixed consumer with manage-lang off and on, writing per pin the installed artifacts (artifacts-{parent,fix}.json) and per pin and profile the dependency tree, the ordered runtime classpath and the active profiles, each entry with its digest: what 558.1-558.3 compare. 558.4-558.5 are in-process calls on the baseline classpath that the same bundle holds (no image files, no test), so no tests-run level is needed (J3). The receipt reads the git mirror unverified, but each revision is pinned by its commit id in the lock, so the trees are still fixed. Whether the observed versions and returns match the brief's predictions is the domain agent's to establish; setup has not read them as evidence.)"
+    ],
     "mayNot": [
-      "pr-558 consumer-runtime: no readiness yet (not resolved yet).",
       "revision `ebe0572d828c9129869ec9d8b12e326cf4701681` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
       "revision `cb880244831a5a1dc11144b5002993050aad01f2` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`)."
     ]
