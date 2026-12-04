@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:57:30.457Z",
-  "duration_seconds": 1596604,
+  "ended": "2026-12-04T04:58:40.217Z",
+  "duration_seconds": 1596674,
   "stats": {
     "turns": 2701,
-    "api_calls": 11225,
-    "tool_calls": 9717,
+    "api_calls": 11227,
+    "tool_calls": 9719,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28084,
-      "output_tokens": 4408454,
-      "cache_read_input_tokens": 3705041205,
-      "cache_creation_input_tokens": 15271961
+      "input_tokens": 28088,
+      "output_tokens": 4409297,
+      "cache_read_input_tokens": 3705659287,
+      "cache_creation_input_tokens": 15273376
     }
   },
   "tools": {
-    "Bash": 9304,
-    "SendMessage": 188,
+    "Bash": 9305,
+    "SendMessage": 189,
     "Edit": 68,
     "ToolSearch": 34,
     "Read": 29,
@@ -448,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:57:30.457Z",
+      "ended": "2026-12-04T04:58:40.217Z",
       "turns": 39,
-      "api_calls": 217,
+      "api_calls": 219,
       "usage": {
-        "input_tokens": 514,
-        "output_tokens": 92763,
-        "cache_read_input_tokens": 39075836,
-        "cache_creation_input_tokens": 435316
+        "input_tokens": 518,
+        "output_tokens": 93606,
+        "cache_read_input_tokens": 39693918,
+        "cache_creation_input_tokens": 436731
       },
-      "peak_context_tokens": 308610
+      "peak_context_tokens": 310025
     }
   ],
   "log": {
-    "sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518",
-    "bytes": 169952887,
-    "lines": 100463,
-    "gzip_bytes": 26279034,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518.jsonl.gz"
+    "sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614",
+    "bytes": 169986381,
+    "lines": 100486,
+    "gzip_bytes": 26283394,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27500,6 +27500,22 @@
       "summary": "Let a generated brief land with its routing and earlier-work siblings",
       "body": "brief_queue.py next --finish refused to land JUnit #6307's generate run (pr-junit-framework-6307-9d98b7524908-generate, commit ponnpnvr): assembly_records.phase_outputs let a phase land the entry's -brief.md, -brief-generation.md, -brief-setup.md and -setup.md, but not the two files the generate prompt itself has the author save beside the brief, -brief.routing.json (llm-dlc/project-proof.md: 'its .routing.json sibling') and -brief.earlier-work.json, so every Proof Workflow generate run would stop at its landing. The two exact sibling paths of the entry's own brief are now allowed; another entry's sibling, or any other name, still goes to proposals/. A unit test covers both; test_proof_line passes (15), and the door, readiness and setup test files that test_costs.py run --changed chose pass with TMPDIR under ~/.cache/in-the-loop (they fail with /tmp, which the offline step mounts empty).",
       "log_sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518"
+    },
+    {
+      "change_id": "ponnpnvrvtnknmnlxvtrmsqkolmrtotk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document the source scope of JUnit Framework PR 6307",
+      "body": "Trace the constructor-state guidance through the Antora pages and Java and Kotlin demos. The complete pinned difference matches the existing documentation assessment, with zero behavioral claims. Compare every PR file hunk and resulting blob with the landing, verify the guide anchor and all four source includes, and record the earlier evidence and four-rule counts. The changed-test selector found no applicable tests.",
+      "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
+    },
+    {
+      "change_id": "qmtyskpmrwzknlmvlutzmpnlmyxxoxqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-junit-framework-6307-9d98b7524908-generate into the line",
+      "body": "The single-agent run pr-junit-framework-6307-9d98b7524908-generate (session 73f3a179-55aa-4d9d-975e-32bfe89a7c0a) worked in the workspace proof-line-c68a946e0be72b4705 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
     }
   ],
   "logs": {
@@ -33036,6 +33052,12 @@
       "lines": 86069,
       "gzip_bytes": 22242275,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/85f77ebb868e425acffd02a59135626c412f39985c7b0f1ae41b6b566a3932d5.jsonl.gz"
+    },
+    "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614": {
+      "bytes": 169986381,
+      "lines": 100486,
+      "gzip_bytes": 26283394,
+      "url": null
     },
     "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b": {
       "bytes": 159758665,
