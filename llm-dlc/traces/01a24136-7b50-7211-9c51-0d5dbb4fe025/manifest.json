@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24136-7b50-7211-9c51-0d5dbb4fe025",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/pr-resilience",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T13:20:19.912Z",
+  "ended": "2026-12-04T13:46:50.094Z",
+  "duration_seconds": 1590,
+  "stats": {
+    "turns": 1,
+    "api_calls": 96,
+    "tool_calls": 253,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 205816,
+    "usage": {
+      "input_tokens": 168298,
+      "output_tokens": 31559,
+      "cache_read_input_tokens": 15377536,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 154,
+    "exec": 96,
+    "apply_patch": 3
+  },
+  "files_touched": [
+    "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/evidence-notes.md",
+    "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py",
+    "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T13:20:19.912Z",
+      "ended": "2026-12-04T13:46:50.094Z",
+      "turns": 1,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 168298,
+        "output_tokens": 31559,
+        "cache_read_input_tokens": 15377536,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 205816
+    }
+  ],
+  "log": {
+    "sha256": "024e26093a4b69e59d94cbeb0e50c6846e41af9986c42d82d59729f740e1a9da",
+    "bytes": 2095581,
+    "lines": 742,
+    "gzip_bytes": 440366,
+    "path": "llm-dlc/traces/01a24136-7b50-7211-9c51-0d5dbb4fe025/logs/024e26093a4b69e59d94cbeb0e50c6846e41af9986c42d82d59729f740e1a9da.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mktyustzuxpqwlqrxylwqrtnpslkkoqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register bulkhead derivation checks (verification pending)",
+      "body": "Keep the seven Resilience4j #2507 questions and independent controls on their frozen parent and landing. Job 20261203-224308-pr-resilience4j-2507-review-8bedd101 uses a fresh config caller, propagator and handler identities, the setup-bound Java 21 classpaths and a paired change plan. A separate strict predicate asks about every nonnegative int queue capacity.\n\nVerified the routed domains and launch order and compiled the case caller against each revision. The changed-test selection passed 98 of 100 files initially. The trace suite then passed all 122 tests with isolated session state, and all eight script-inventory tests passed against the projection generated for landing.",
+      "log_sha256": "024e26093a4b69e59d94cbeb0e50c6846e41af9986c42d82d59729f740e1a9da"
+    }
+  ],
+  "logs": {
+    "024e26093a4b69e59d94cbeb0e50c6846e41af9986c42d82d59729f740e1a9da": {
+      "bytes": 2095581,
+      "lines": 742,
+      "gzip_bytes": 440366,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-54f33aacb82cd8b95d"
+}

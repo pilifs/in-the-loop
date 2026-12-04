@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-resilience4j-2507-4668470137f7-proof",
+  "created": "2026-12-03T22:43:08.616571+00:00",
+  "title": "Review https://github.com/resilience4j/resilience4j/pull/2507 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/resilience4j/resilience4j/pull/2507 on the pinned landed change",
+        "description": "Run the seven frozen bulkhead configuration histories on the parent and landed original JARs, including both independent controls. Qualify each pair through the application change plan on the same ordered artifacts. Check the queue-isolation predicate across nonnegative int capacities and retain both first strict attempts.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-resilience4j-2507-4668470137f7",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Compare seven bulkhead caller histories and check isolation across queue capacities",
+            "run": "python3 verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py cabad4ebae0527472ecffe14005d066a6f60628765af0bfe7fcabc106d42289d",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs"
+        ],
+        "expected": "Fourteen independent JVM observations, a paired change-plan receipt for each registered history or its first failure, and a strict attempt with independent JVM witnesses on each revision."
+      }
+    }
+  ]
+}
