@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T09:43:36.986Z",
-  "duration_seconds": 1458354,
+  "ended": "2026-12-04T09:44:56.608Z",
+  "duration_seconds": 1458433,
   "stats": {
     "turns": 487,
     "api_calls": 5444,
@@ -378,7 +378,7 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T09:43:36.986Z",
+      "ended": "2026-12-04T09:44:56.608Z",
       "turns": 11,
       "api_calls": 282,
       "usage": {
@@ -391,11 +391,11 @@
     }
   ],
   "log": {
-    "sha256": "1d710ab324b0df6f2334176a2dd256e54e18aba403eac3ffeefe917511029fe9",
-    "bytes": 92407021,
-    "lines": 45311,
-    "gzip_bytes": 15385582,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1d710ab324b0df6f2334176a2dd256e54e18aba403eac3ffeefe917511029fe9.jsonl.gz"
+    "sha256": "fc27df4b1d9dc90e02e7b6808a2b2a717382fd4a930329d67c6a81d58e2f1887",
+    "bytes": 92407246,
+    "lines": 45312,
+    "gzip_bytes": 15385656,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/fc27df4b1d9dc90e02e7b6808a2b2a717382fd4a930329d67c6a81d58e2f1887.jsonl.gz"
   },
   "subagents": [
     {
@@ -25692,6 +25692,14 @@
       "summary": "Record VF-110: the shared project worker misses a JAR staged in a subfolder",
       "body": "Commons Collections #742's first review job stopped in project_worker.rebuilt, which read jars/fix/<artifact>.jar while the setup had staged it under jars/fix/main/; the domain run got round it with a case adapter and its follow-up job passed. The shared worker keeps the assumption, so the finding records it for repair after the first-attempt wave, by the advisor's rule against shared-tool repairs prompted by cohort positions.",
       "log_sha256": "1d710ab324b0df6f2334176a2dd256e54e18aba403eac3ffeefe917511029fe9"
+    },
+    {
+      "change_id": "nympuostyqrlootkymyzntvkqutwpzuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-redact-by-default",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-redact-by-default-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-redact-by-default-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before java-pr-proof-transfer-20, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
+      "log_sha256": "fc27df4b1d9dc90e02e7b6808a2b2a717382fd4a930329d67c6a81d58e2f1887"
     }
   ],
   "logs": {
@@ -29519,6 +29527,12 @@
       "bytes": 85936768,
       "lines": 41905,
       "gzip_bytes": 14323267,
+      "url": null
+    },
+    "fc27df4b1d9dc90e02e7b6808a2b2a717382fd4a930329d67c6a81d58e2f1887": {
+      "bytes": 92407246,
+      "lines": 45312,
+      "gzip_bytes": 15385656,
       "url": null
     },
     "fc8c2bbe13dcdc6ad1dd88b30e6da2d8e71bd8e695bc9c64da4bf88d164b58c9": {
