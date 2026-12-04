@@ -1,0 +1,555 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98",
+  "title": "pr-742: scope-and-package on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m58s, peak 1.0 GiB (estimated 20m00s, 3.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.json",
+    "sha256": "ad202dc91e7c1541890e097bc35ed1691c85c2c211f7f101cb607dd7145a6fad",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98",
+      "title": "pr-742: scope-and-package on the prepared inputs",
+      "description": "A task of the setup pr-commons-collect-742-22b415755218 (request verification/setups/pr-commons-collect-742-22b415755218/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-commons-collect-742-22b415755218"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0"
+        ],
+        "proof-generation": [
+          "400bfea8247595018bb244749214072e576537563a54e84f360060e2f8103125"
+        ],
+        "proof-producer": [
+          "pr-commons-collect-742-22b415755218-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-collect-742-22b415755218"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-742",
+      "batch": {
+        "id": "pr-commons-collect-742-22b415755218",
+        "row": "pr-742-scope-and-package",
+        "work": "a1fe7e98fd60607c3095b9688cb2bf930548cbec6ec54b350f7b2b8966923c3b"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:40:57.485455+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+          "phase": "build"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+        "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+        "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+        "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "1d9df5814e59fd99990659de9be1ebafd5cff746",
+  "startedAt": "2026-12-04T08:15:02+00:00",
+  "finishedAt": "2026-12-04T08:17:17+00:00",
+  "wallSeconds": 135.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3751659,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "c8cb75b18219d717ed402ee549cb14567a58fae7",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1119432704,
+    "wallSeconds": 118.7,
+    "cpuSeconds": 144.5,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 58.339,
+      "cpuSeconds": 69.527,
+      "cpuThrottledSeconds": 10.892,
+      "peakMemoryBytes": 1119432704,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 122,
+        "bytes": 10616,
+        "sha256": "44471cebc813438cfc1f5acc6c0c8b5bf5548aaed33ded667c1b32435a304e1b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== active-profiles: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e0",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/work/verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/.scope-fix-3y61lgc5/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.735 s",
+        "[INFO] Finished at: 2026-12-04T08:16:14Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "== build-classpath-runtime: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/00",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/work/verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/.scope-fix-3y61lgc5/classpath-runtime.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.084 s",
+        "[INFO] Finished at: 2026-12-04T08:16:16Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-runtime: exit 0",
+        "main JAR: [('commons-collections4-4.6.1-SNAPSHOT.jar', '8ac802a228f3')]; test: 31 entries; runtime: 1 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 60.39,
+      "cpuSeconds": 74.93,
+      "cpuThrottledSeconds": 11.906,
+      "peakMemoryBytes": 1070534656,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 121,
+        "bytes": 10643,
+        "sha256": "69eff728d66d724fe5ce389d2a6ba8917afe801a866f7aacfd8c25d2f2f90d56",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== active-profiles: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e0",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/work/verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/.scope-parent-mlpogs6k/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.816 s",
+        "[INFO] Finished at: 2026-12-04T08:17:14Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "== build-classpath-runtime: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/00",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/work/verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/.scope-parent-mlpogs6k/classpath-runtime.txt'",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.143 s",
+        "[INFO] Finished at: 2026-12-04T08:17:17Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-runtime: exit 0",
+        "main JAR: [('commons-collections4-4.6.1-SNAPSHOT.jar', 'fc9de9ef4521')]; test: 31 entries; runtime: 1 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+      "change": "added",
+      "bytes": 95239,
+      "sha256": "ccd95f3e253d77e68905c172e90d7888cacc8a8d1f453c4ceafc2623476ae801",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+      "change": "added",
+      "bytes": 13646,
+      "sha256": "e03126307ec2a6024a132c5e813924700e03e2e0706394d14add63df3a95d370",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+      "change": "added",
+      "bytes": 95242,
+      "sha256": "ae490b1a1ce46bc384e8b29b59074e0a8faae98300b1ff998a9ad4d0ed4b7c7f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json",
+      "change": "added",
+      "bytes": 13661,
+      "sha256": "b221508fc7c39a67aa92c31733ca533402ebb249e3c9a312316618435ee62b60",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T08:18:36+00:00",
+    "applied": [
+      "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+      "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+      "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+      "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "52c87a6b97bb3c1a80b492d49d7bfeb606af87cc15fbd0e7ea9cc9320da72528",
+    "disk": {
+      "resultBytes": 278528,
+      "retainedBytes": 31920128
+    }
+  },
+  "attempt": {
+    "id": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.001.b9e054",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/readiness/af5ac8d9b0f44c14",
+      "env": "PR742_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/readiness/af5ac8d9b0f44c14/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/readiness/af5ac8d9b0f44c14/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98/001-b9e054/readiness/af5ac8d9b0f44c14/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "12f6589586d3537e44585fcb1e2fbbcec01bc8b1efec1ae16ddd486f1113d4de",
+      "receiptAt": "2026-12-04T08:14:49+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-080925-resolve-af5ac8d9b0f4-pr-742-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.3,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.001.b9e054"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.001.b9e054"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.001.b9e054"
+    },
+    {
+      "path": "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98.001.b9e054"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 34444.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 135.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 118.7,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 144.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 118.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T081717Z-725691193e8ec4e5",
+      "outputs": "20261204T081717Z-75488952477d27f7",
+      "diff": "20261204T081717Z-778495b645a50c71"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 739857043456,
+    "peakBytes": 3016458240,
+    "endBytes": 2806185984,
+    "retainedBytes": 31895552,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
