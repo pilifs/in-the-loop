@@ -3,7 +3,7 @@ from pathlib import Path
 
 import project_pr
 import project_routing
-from project_evidence import digest, load, original_jars, pinned_runtime, within
+from project_evidence import digest, job_setup, load, original_jars, pinned_runtime, within
 
 ROLES = ("compile", "upstream-test", "observation", "checker")
 
@@ -38,9 +38,7 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
             raise project_pr.Problem(f"{role}: needs {wanted} ({mode}), prepared {actual} from {release.get('IMPLEMENTOR')}")
         if required.get("treeSha256", selected["treeSha256"]) != selected["treeSha256"]:
             raise project_pr.Problem(f"{role}: the prepared JDK tree digest differs")
-        task = next((t for t in prepared["tasks"] if t["task"] == required["task"] and t["jobStatus"] == "passed"), None)
-        if not task or not task["receiptKey"] or not task["jobReceiptSha256"]:
-            raise project_pr.Problem(f"{role}: the requested task has no passed readiness receipt")
+        task, mapping = served(root, plan, prepared, role, required["task"], revised_names(root, pair))
         if required.get("jdkId") and (selected["id"] != required["jdkId"] or
                                       selected["id"] not in task.get("lockedTools", [])):
             raise project_pr.Problem(f"{role}: the readiness task did not include the selected toolchain")
@@ -61,8 +59,66 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
                                 raise project_pr.Problem(f"{role}: {launch} {side} classpath needs the registered {name} artifact")
         answers[role] = {"requested": required, "resolved": {"version": actual, "vendor": release.get("IMPLEMENTOR"),
                          "treeSha256": selected["treeSha256"]}, "receiptKey": task["receiptKey"],
-                         "jobReceiptSha256": task["jobReceiptSha256"], "revisions": handoff["revisions"]}
+                         "jobReceiptSha256": task["jobReceiptSha256"], "revisions": handoff["revisions"],
+                         # The plan's task under another name: which task served it, by the setup's recorded mapping.
+                         **({"servedBy": {"planTask": required["task"], "task": task["task"], "by": mapping.get("by"), "why": mapping.get("why")}}
+                            if mapping else {})}
     return answers
+
+
+def revised_names(root, pair):
+    """The task names a recorded revision gave this comparison's plan (project_plan.py): none for a plan as frozen."""
+    try:
+        return job_setup.revision_named(root / project_pr.folder(pair))
+    except (project_pr.Problem, KeyError, TypeError):
+        return frozenset()
+
+
+def served(root, plan, prepared, role, name, held=frozenset()):
+    """The prepared task that serves the task a plan's role names, and the mapping it is served by (None for a task
+    of the plan's own name). A setup may serve the plan's task under another name only by a mapping it recorded
+    (`jobs/setup.py map`, the handoff's `serves`), and only where the mapped task's own receipt meets what the role
+    needs (`setup.falls_short`: its level, its inventories, a caller's runtime closure): the receipt is read, never
+    the setup's word. Until 2026-12-04 the lookup was by the exact name alone, and three setups that had served
+    `caller-runtime` as `landed-tests` were refused with no word of either name (VF-108)."""
+    passed = {t["task"]: t for t in prepared["tasks"] if t["jobStatus"] == "passed" and t["receiptKey"] and t["jobReceiptSha256"]}
+
+    def short_of(task, whole=True):
+        path = within(root, task["receipt"]) if task.get("receipt") else None
+        needs = job_setup.role_needs(plan, role)
+        return job_setup.falls_short(load(path) if path and path.is_file() else None, task["receiptKey"], needs if whole else {**needs, "runtime": False})
+    if name in passed:
+        # Under the plan's own name the task is held to the role by its receipt: its level, the tests it ran, what
+        # it built. A name a revision gave the plan (the setup revised the plan to name the task it prepared) and
+        # the copy `setup.py expand` writes under the plan's name (`fromPlan`) are held as a mapped task is, the
+        # runtime closure included (setup.role_needs). A receipt that is not in this checkout is not read against
+        # the role (a task of the plan's own name was never refused for that), except for a revised name.
+        path = within(root, passed[name]["receipt"]) if passed[name].get("receipt") else None
+        whole = name in held or bool(passed[name].get("fromPlan"))
+        if (name in held or (path and path.is_file())) and (short := short_of(passed[name], whole)):
+            raise project_pr.Problem(f"{role}: the plan was revised to name the task `{name}`, which does not meet the role: {short}" if name in held else
+                                     f"{role}: the task `{name}` does not meet the role: {short}")
+        return passed[name], None
+    have = ", ".join(f"`{t['task']}`" + (f" at `{t['level']}`" if t.get("level") else "") for t in prepared["tasks"]) or "none"
+    mapping = next((m for m in prepared.get("serves") or [] if m.get("planTask") == name), None)
+    if not mapping:
+        raise project_pr.Problem(f"{role}: the requested task has no passed readiness receipt: the plan names `{name}`, and the setup has no passed task of "
+                                 f"that name and records no mapping for it (its tasks: {have}). Add the task, map it to one that meets the role "
+                                 f"(`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)")
+    # A mapping is the record `setup.py map` kept beside the setup's request, which the handoff's entry names: one
+    # written into a handoff by hand has none, and is no mapping.
+    request = (prepared.get("setup") or {}).get("request")
+    unrecorded = job_setup.mapping_unrecorded(within(root, request).parent, (prepared.get("setup") or {}).get("case"), mapping) if request else \
+        "the handoff names no setup request to read the mapping's record beside"
+    if unrecorded:
+        raise project_pr.Problem(f"{role}: {unrecorded}")
+    task = passed.get(mapping.get("task"))
+    if not task:
+        raise project_pr.Problem(f"{role}: the plan's task `{name}` is mapped to `{mapping.get('task')}`, which has no passed readiness receipt (the setup's tasks: {have})")
+    short = short_of(task)
+    if short:
+        raise project_pr.Problem(f"{role}: the plan's task `{name}` is mapped to `{task['task']}`, which does not meet the role: {short}")
+    return task, mapping
 
 
 def with_control_stops(claims, blocked):
@@ -83,10 +139,17 @@ def admission(root, pair, plan, handoff):
     prepared, stops = {}, {}
     for role, requirement in environments.items():
         try:
-            prepared.update(qualify(root, pair, {"environments":{role:requirement}}, handoff, runtime=runtime))
+            prepared.update(qualify(root, pair, {"environments":{role:requirement}, "route":plan.get("route")}, handoff, runtime=runtime))
         except project_pr.Problem as exc:
             stops[role] = str(exc)
     route = plan.get("route", {})
+    route_mapping = None
+    if route.get("setupTask") and route.get("kind") in ("public-comparison", "numbered-target"):
+        # The task the proof job runs on is looked up as a role's is: by its name, or by the setup's mapping, held to its receipt.
+        try:
+            task, route_mapping = served(root, plan, handoff, "route", route["setupTask"], revised_names(root, pair))
+        except project_pr.Problem as exc:
+            stops["route"] = str(exc)
     native = route.get("formalAttempt")
     if native and (native.get("claim") not in {q["id"] for q in plan["claims"]} or "checker" not in environments):
         raise project_pr.Problem("bind the strict attempt to a registered question and checker environment")
@@ -103,12 +166,15 @@ def admission(root, pair, plan, handoff):
                 raise project_pr.Problem(f"{q['id']}: register the environments used by the executable route")
             roles = list(dict.fromkeys([*roles, *required]))
         scope = project_routing.behavioral_stop(routing, subjects.get(q.get("subjectId"))) if routing else None
-        why = scope or next((stops[r] for r in roles if r in stops), None)
+        why = scope or next((stops[r] for r in roles if r in stops), None) or stops.get("route")
         if why:
             blocked[q["id"]] = why
     blocked = with_control_stops(plan["claims"], blocked)
     allowed = [q["id"] for q in plan["claims"] if q["id"] not in blocked]
-    return {"eligible":allowed,"blocked":blocked,"prepared":prepared,"roleStops":stops}
+    return {"eligible":allowed,"blocked":blocked,"prepared":prepared,"roleStops":stops,
+            # The route's task under another name: which task the proof job runs on, by the setup's recorded mapping.
+            **({"routeServedBy": {"planTask": route["setupTask"], "task": task["task"], "by": route_mapping.get("by"), "why": route_mapping.get("why")}}
+               if route_mapping else {})}
 
 
 def execution_admission(root, pair, plan, handoff, execution):

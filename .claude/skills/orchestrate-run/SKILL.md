@@ -156,6 +156,13 @@ again, until it returns `ended`.
     error and puts the cycle to you as any other, with the agent's own message as the report. Judge it the same
     way. A `continue` resumes the same session, and if the client is still failing the loop stops there with
     status 1 and nothing lost; don't start the session again for a cycle that had ended.
+  - **A login that has run out is not put to you at all.** The loop stops with status 4 at the first turn the
+    client answers so (after a cycle that committed, or in a compaction), and `wait` returns the end with
+    `needs` first: "a person must sign in". Tell the user at once, in those words, and judge nothing else of the
+    run. Don't restart it, look for a token or change client: once they have signed in, `start NAME` continues
+    the session, at their word. If your own session shares the login, your next turn fails the same way, which
+    is why the loop also tells the user directly (`ITL_NOTIFY_COMMAND`, and their tmux terminals' status line;
+    `needs.told` says which reached them). [Operating notes](../../../llm-dlc/operating-notes.md#a-loop-that-stops-for-a-sign-in)
   - A run whose log has gone quiet may be held by a wait that can never end: a wait loop whose pattern only
     matches itself (VF-069), or a `pipeline.py wait --batch` over a batch every job left in which is held
     (readiness withheld, a newer runner needed, a drain: VF-097 items 17 and 19). Run
@@ -230,7 +237,8 @@ When the run has ended:
   cycle made no commit and no verdict came, or the loop could not start; the record's last line says which, and
   that the session needs attention. Report that as what it is, with the line, and do not land or call the
   outcome reached on the strength of earlier cycles. `start NAME` continues the session once the cause is gone
-  (a quota that has come back, say), at the user's word.
+  (a quota that has come back, say), at the user's word. **Status 4 is a sign-in**: the client's login no
+  longer works, the end's `needs` says so with the command, and only a person ends it (above).
 - Collect what is back (`single_run.py collect NAME`) and triage it as above.
 - A run in a workspace: `python3 llm-dlc/tools/single_run.py land NAME` brings its commits to this line, moved
   forward when the line has not moved, else by a merge with the generated trace files regenerated. A merge that

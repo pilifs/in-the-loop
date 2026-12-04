@@ -151,6 +151,44 @@ class KeepingTheQueue(test_landing.Fixture):
             self.assertEqual(queue_keeping.tend(self.run), {"kind": "assembly", "startedRuns": [], "reconciled": settled["reconciled"]})
         self.assertIsNone(self.run.read()["dispatchRefused"])  # the line is whole again: a later refusal is said again
 
+    def test_what_the_dispatcher_did_once_is_said_at_the_next_look_when_results_came_back_in_the_same_one(self):
+        """A refused landing, a set-aside and an unblock are in the report of the one `next` that made them. A landing
+        often follows a job's return, so that look has results to hand over: until 2026-12-04 the call was dropped."""
+        import brief_queue
+        self.run.update(workspace="proof-line-made-up")
+        queue = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "pr-made-up", "state": "queued", "project": "verification/projects/p/q/1/pins"}]}
+        once = {"refusedLandings": [{"name": "pr-made-up", "run": "pr-made-up-generate", "stage": "generate", "why": "only a person decides"}],
+                "deadLettered": [{"name": "pr-made-up", "blocker": {"kind": "land", "why": "only a person decides"}}]}
+        self.back(self.JOB, "passed")
+        with mock.patch.object(brief_queue, "read", return_value=queue):
+            with mock.patch.object(brief_queue, "cmd_next", return_value=once):
+                self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")
+            with mock.patch.object(brief_queue, "cmd_next", return_value={}):
+                thing = queue_keeping.tend(self.run)
+                self.assertEqual((thing["kind"], thing["refusedLandings"], thing["deadLettered"]), ("attention", once["refusedLandings"], once["deadLettered"]))
+                self.assertIn("the landing of pr-made-up-generate was refused", thing["what"])
+                self.assertIsNone(queue_keeping.tend(self.run))  # said once
+            # A phase that needs the watcher is said once, and again only when what is said of it changes; a look
+            # that found another `next` at work says nothing and forgets nothing.
+            needs = {"attention": {"pr-made-up": "pr-made-up-generate was stopped"}}
+            with mock.patch.object(brief_queue, "cmd_next", return_value=needs):
+                self.assertEqual(queue_keeping.tend(self.run)["attention"], needs["attention"])
+                self.assertIsNone(queue_keeping.tend(self.run))
+            with mock.patch.object(brief_queue, "cmd_next", return_value={"busy": {"by": "another next"}}):
+                self.assertIsNone(queue_keeping.tend(self.run))
+            with mock.patch.object(brief_queue, "cmd_next", return_value=needs):
+                self.assertIsNone(queue_keeping.tend(self.run))
+        # The refused entry was the last one the dispatcher had: it is in the dead-letter list, no Proof Workflow
+        # entry is left ahead of the briefs, and nothing is polled any more. What was kept is said all the same.
+        self.back(self.OTHER, "passed")
+        with mock.patch.object(brief_queue, "read", return_value=queue), mock.patch.object(brief_queue, "cmd_next", return_value=once):
+            self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")
+        emptied = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "a-brief-behind", "state": "queued"}], "deadLetter": queue["entries"]}
+        with mock.patch.object(brief_queue, "read", return_value=emptied), mock.patch.object(brief_queue, "cmd_next", side_effect=AssertionError("not polled")):
+            thing = queue_keeping.tend(self.run)
+            self.assertEqual((thing["kind"], thing["refusedLandings"]), ("attention", once["refusedLandings"]))
+            self.assertIsNone(queue_keeping.tend(self.run))
+
     def test_results_that_cannot_be_collected_are_told_once_and_tried_again(self):
         self.back(self.JOB, "passed")
         with mock.patch.dict(os.environ, {"STANDIN_COLLECT_FAILS": "1"}):

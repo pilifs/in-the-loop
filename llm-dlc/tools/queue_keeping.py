@@ -257,11 +257,58 @@ def tend(run: Run) -> dict | None:
         return {"kind": "attention", "what": f"the results that are back could not be collected: {e}",
                 "note": "read why and put it right if it is small (the run-verification skill's step 3); else tell the user"}
     run.update(collectFailed=None)
+    # Jobs that can start get their runner before anything else is done in this look. Until 2026-12-04 the runner was
+    # started by the function's last line, which every earlier `return` skipped: jsoup #2615's first review job
+    # waited 25 minutes with no runner at work while the looks returned other things. `start_runner` starts nothing
+    # while a runner is at work or admission is drained.
+    early = None
+    try:
+        if (first := queue(run.root)):
+            # Not for jobs that wait on an answer only the user can give: a runner could do nothing for them.
+            unanswered = {job for request in first.get("readiness") or [] if request.get("unanswered") for job in request.get("wantedBy") or []}
+            if [job for job in in_state(first, *CAN_START) if job not in unanswered]:
+                early = start_runner(run, first)
+    except Problem:
+        early = None
     if (run.read().get("workspace") or "").startswith("proof-line-"):
         import brief_queue
         data = brief_queue.read(run.root)
-        if data.get("assembly") and brief_queue.proof_line.prefix(data["entries"]):
-            dispatch = brief_queue.cmd_next(run.root, False)
+        reaches = bool(brief_queue.proof_line.prefix(data["entries"]))
+        if data.get("assembly") and (reaches or run.read().get("dispatchPending")):
+            # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
+            # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher
+            # (the last one was set aside, say) nothing is polled, and what an earlier look kept is still said.
+            dispatch = polled = brief_queue.cmd_next(run.root, False, wait=0) if reaches else {"busy": "nothing to dispatch"}
+            if dispatch.get("busy") is not None:
+                dispatch = {}
+            # What the dispatcher did by itself, and what it leaves to the watcher: a phase that stopped in a way that
+            # takes judgment, a landing that was refused (its phase awaits a decision, its entry is set aside), an
+            # entry with a named blocker set aside, an entry the line unblocked. Each is said once.
+            # A refusal, a set-aside and an unblock are in the report of the one `next` that made them. A look that
+            # has results to hand over says them at the next look: they are kept in the run's state until said.
+            state = run.read()
+            pending = dict(state.get("dispatchPending") or {})
+            for key in ("refusedLandings", "deadLettered", "unblocked"):
+                rows = [*(pending.get(key) or []), *[r for r in dispatch.get(key) or [] if r not in (pending.get(key) or [])]]
+                pending[key] = rows
+            if any(pending.values()) and pending != (state.get("dispatchPending") or {}):
+                run.update(dispatchPending=pending)
+            calls = {"attention": dispatch.get("attention") or {}, **pending}
+            said = json.dumps(calls["attention"], sort_keys=True)
+            if (any(pending.values()) or (calls["attention"] and state.get("dispatchSaid") != said)) and not got:
+                run.update(dispatchSaid=said, dispatchPending=None)
+                return {"kind": "attention", "what": "the Proof Workflow's dispatcher needs you: "
+                        + "; ".join([f"{name}: {why}" for name, why in calls["attention"].items()]
+                                    + [f"the landing of {r['run']} was refused ({r['why']})" for r in calls["refusedLandings"]]
+                                    + [f"{r['name']} is set aside ({r['blocker']['why']})" for r in calls["deadLettered"]]
+                                    + [f"{r['name']} is back in the queue, unblocked by {str(r.get('unblockedBy'))[:12]}" for r in calls["unblocked"]]),
+                        **{k: v for k, v in calls.items() if v},
+                        "note": "a phase that stopped is continued (`single_run.py start RUN`) or landed as it is (`brief_queue.py "
+                                "next --finish RUN GENERATION`); a refused landing waits for the decision it names, then "
+                                "`brief_queue.py release NAME`; an entry that was set aside is in `brief_queue.py list`, and is asked "
+                                "again after each landing. Everything else the dispatcher lands and admits by itself"}
+            if "busy" not in polled and not calls["attention"] and run.read().get("dispatchSaid"):
+                run.update(dispatchSaid=None)
             # A line with an unresolved conflict: the queue recorded nothing and dispatched nothing. Said once, as
             # a collection that fails is, and the next look asks again.
             refused = dispatch.get("refused")
@@ -279,8 +326,11 @@ def tend(run: Run) -> dict | None:
                 if settled:
                     got["reconciled"] = settled
             elif started or settled:
-                return {"kind": "assembly", "startedRuns": started or [], **({"reconciled": settled} if settled else {})}
+                return {"kind": "assembly", "startedRuns": started or [], **({"reconciled": settled} if settled else {}),
+                        **({"started": early} if early else {})}
     if got:
+        if early:
+            got["started"] = early
         return {"kind": "results", **got,
                 "note": "say what came back in a line. Triage each one in `attention` as the run-verification skill's "
                         "step 4 says, and record what needs a person in verification/findings.md (its step 5): a "
@@ -289,10 +339,10 @@ def tend(run: Run) -> dict | None:
                         "--only $(python3 verification/pipeline.py commit-paths)`"
                         if got["attention"] else "say what came back in a line: every job passed"}
     if (cases := transfer_cases(run)) is not None:
-        return cases
+        return {**cases, **({"started": early} if early else {})}
     status = queue(run.root)
     if not status:
-        return None
+        return early
     try:
         admitted = admit(run, status)
     except Problem as e:
@@ -303,11 +353,11 @@ def tend(run: Run) -> dict | None:
         # relay came back at every look and nothing behind it started (review finding C6).
         # Not for the jobs that wait on that answer alone: a runner can do nothing for them, and would be started again at every look.
         held = {job for request in status.get("readiness") or [] if request.get("unanswered") for job in request.get("wantedBy") or []}
-        started = start_runner(run, status) if [job for job in in_state(status, *CAN_START) if job not in held] else None
+        started = (early or start_runner(run, status)) if [job for job in in_state(status, *CAN_START) if job not in held] else None
         if run.read().get("unansweredSaid") == admitted["what"]:
             return started
         run.update(unansweredSaid=admitted["what"])
         return {**admitted, **({"started": started, "note": f"{admitted['note']}. Meanwhile: {started['note']}"} if started else {})}
     if run.read().get("unansweredSaid"):
         run.update(unansweredSaid=None)       # answered, admitted or withdrawn: a later one that waits is said again
-    return admitted or start_runner(run, status)
+    return admitted or early or start_runner(run, status)

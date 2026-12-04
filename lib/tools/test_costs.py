@@ -758,6 +758,11 @@ NOT_BY_NAME = re.compile(r"^(llm-dlc/traces/|llm-dlc/index\.json$|llm-dlc/README
                          r"verification/jobs/|lib/tests/costs\.json$|examples/index\.json$|examples/README\.md$)")
 INVENTORY_PATH = "lib/tests/costs.json"
 TIERS_READS = re.compile(r"lib/tools/(test_costs|cost_tier)\.py")
+# A case's own folder (the Proof Workflow's cases, one a pull request): its path, and its repository. What is in it
+# is the case's alone, whatever its name: the shared tools find it by its path.
+CASE_LOCAL = re.compile(r"^(verification/projects/([^/]+/[^/]+)/[^/]+)/")
+CASE_NAMED = re.compile(r"(?:^|/)verification/projects/[^/]+/[^/]+/[^/]+/")  # a path that goes through a case's folder
+CASES = "verification/projects"  # the cases' folder, as a test that reads every case names it
 SHARED = {"cost_tier.py"}  # imported by every test file: what it names says nothing of one test
 
 
@@ -785,8 +790,8 @@ def changed_paths(root, since=None):
 
 def _python_modules(root):
     """Every Python file of the repository by its module name's last part: an import names a module, not a path, and
-    the tests put several folders on sys.path, so a name is taken to mean every file of that name (more is chosen,
-    never less)."""
+    the tests put several folders on sys.path, so a name can mean every file of that name. `_direct` says which of
+    them it is taken to mean."""
     out = {}
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
@@ -797,19 +802,204 @@ def _python_modules(root):
     return out
 
 
-def _imports(path):
+def case_of(path, root=None):
+    """The case a file belongs to (`verification/projects/OWNER/REPO/NUMBER`), or None for a shared file. PATH is a
+    repository path, or with ROOT a file under it."""
+    if root is not None:
+        try:
+            path = Path(path).relative_to(root).as_posix()
+        except ValueError:
+            return None
+    found = CASE_LOCAL.match(str(path))
+    return found[1] if found else None
+
+
+LOADERS = {"spec_from_file_location", "run_path", "SourceFileLoader"}  # the calls that load a Python file by its path
+
+
+def _called(node):
+    """The name a call calls: `load` for `load(...)` and for `records.load(...)`."""
+    return getattr(node.func, "attr", getattr(node.func, "id", None))
+
+
+def _loaders(modules, cache):
+    """LOADERS, and the repository's own functions that hand one of their arguments to one of them (`load(name,
+    path)` in jobs/records.py, which jobs/pipeline.py loads each of its neighbours with): a call of one of those
+    loads a file by its path too. Only the files that name a loader at all are parsed for it. Kept in CACHE."""
     import ast
+    if "loaders" not in cache:
+        found, trees = set(LOADERS), []
+        for path in dict.fromkeys(f for files in modules.values() for f in files):
+            try:
+                text = path.read_text()
+                if any(name in text for name in LOADERS):
+                    trees.append(ast.parse(text))
+            except (OSError, SyntaxError, ValueError):
+                pass
+        for tree in trees:  # one step only: a wrapper of a wrapper would soon be every function called `run`
+            for f in ast.walk(tree):
+                if not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                own = {a.arg for a in (*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs)} - {"self", "cls"}
+                if any(isinstance(c, ast.Call) and _called(c) in LOADERS
+                       and any(isinstance(n, ast.Name) and n.id in own for a in c.args for n in ast.walk(a))
+                       for c in ast.walk(f)):
+                    found.add(f.name)
+        cache["loaders"] = frozenset(found)
+    return cache["loaders"]
+
+
+def _imports(path, loaders=frozenset(LOADERS), cache={}):
+    """What a Python file imports, as (name, of) pairs, and the files it loads by path, as the path each call names.
+
+    OF is None for a name that can only be a module (`import a.b` gives a and b, `from a.b import c` gives a and b),
+    and for the c of `from a.b import c` it is b, the module the name is taken from: c is then a module of the
+    package b, or one of the things the module b defines.
+
+    A load by path is a call of one of LOADERS: the strings ending in `.py` among its arguments, and, where an
+    argument is a name, among what the file assigns to that name (`SCRIPT = HERE / "tool.py"`, then
+    `spec_from_file_location("tool", SCRIPT)`). The joined parts of a path are kept apart as the code has them
+    (`ROOT / "jobs" / "pipeline.py"` is `pipeline.py`; the folders are among the strings the file names). Until
+    2026-12-04 a load by path was not followed at all: `jobs/pipeline.py` loads each of its neighbours that way, and
+    a change to one of them (`jobs/archives.py`) chose the tests of the pipeline only by the chance of a shared name."""
+    import ast
+    path = Path(path)
+    if (path, loaders) in cache:
+        return cache[path, loaders]
     try:
-        tree = ast.parse(Path(path).read_text())
+        tree = ast.parse(path.read_text())
     except (OSError, SyntaxError, ValueError):
-        return set()
-    names = set()
-    for node in ast.walk(tree):
+        cache[path, loaders] = (set(), set())
+        return cache[path, loaders]
+    names, loads, assigned = set(), set(), {}
+    scripts = lambda node: {n.value for n in ast.walk(node)
+                            if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py")}
+    nodes = list(ast.walk(tree))
+    for node in nodes:
         if isinstance(node, ast.Import):
-            names |= {part for a in node.names for part in a.name.split(".")}
+            names |= {(part, None) for a in node.names for part in a.name.split(".") if part}
         elif isinstance(node, ast.ImportFrom):
-            names |= set((node.module or "").split(".")) | {a.name for a in node.names}
-    return names - {""}
+            parts = [part for part in (node.module or "").split(".") if part]
+            names |= {(part, None) for part in parts}
+            names |= {(a.name, parts[-1] if parts else None) for a in node.names if a.name}
+    calls = [node for node in nodes if isinstance(node, ast.Call) and _called(node) in loaders]
+    for node in nodes if calls else ():  # what the file assigns to each name: read only where something is loaded
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+            for target in (node.targets if isinstance(node, ast.Assign) else [node.target]):
+                for n in ast.walk(target):
+                    if isinstance(n, (ast.Name, ast.Attribute)):
+                        assigned.setdefault(n.id if isinstance(n, ast.Name) else n.attr, set()).update(scripts(node.value))
+    for node in calls:
+        for arg in [*node.args, *(k.value for k in node.keywords)]:
+            loads |= scripts(arg)
+            for n in ast.walk(arg):
+                if isinstance(n, (ast.Name, ast.Attribute)):
+                    loads |= assigned.get(n.id if isinstance(n, ast.Name) else n.attr, set())
+    cache[path, loaders] = (names, loads)
+    return cache[path, loaders]
+
+
+def _named_folders(path, cache={}):
+    """The words a file's code names in its strings, split at slashes and spaces: where a folder it puts on sys.path,
+    or joins a path from, shows (`ROOT / "jobs"`, `"lib/tools"`)."""
+    path = Path(path)
+    if path not in cache:
+        cache[path] = set(re.split(r"[\s/\\]+", _strings(path)))
+    return cache[path]
+
+
+def _meant(path, found, modules=None):
+    """Of the files FOUND that a name in PATH can mean, the ones it is taken to mean: those beside PATH and those in
+    a folder PATH names in its code, when there are any, and every one of them when there are none.
+
+    Until 2026-12-04 a name meant every file of that name, always. With 59 names that several files share
+    (`evidence`, `measure`, `transfers`, `replay`, `pipeline`, 54 times `oracle`), the files a test "imported" ran
+    together: `jobs/readiness.py` imports its neighbour `jobs/evidence.py`, and was taken to import a benchmark's
+    `evidence.py` too, which leads on to most of the repository. A change to any shared tool then chose 93 of the 134
+    test files, whatever it was. Python finds a module in the folders on sys.path, and a file's own folder is there
+    whenever the file was itself imported by name, so a neighbour of that name is what the name means; a module of
+    another folder is reached because somebody put that folder on the path, and the file that imports it usually
+    names the folder. Where neither shows, nothing is known and every file of the name is kept."""
+    if len(found) < 2:
+        return found
+    home = lambda m: m.parent.parent if m.name == "__init__.py" else m.parent
+    words = _named_folders(path)
+    near = [m for m in found if home(m) == path.parent or home(m).name in words]
+    return near or found
+
+
+def _direct(path, modules, cache, root=None):
+    """The repository's Python files PATH imports itself (resolved, in a stable order): by name, by a load by path
+    (`_imports`), and its own package's `__init__.py`. Which files a name means is narrowed three ways, each of which
+    keeps what Python would really load:
+
+    - a name taken from a plain module. `from project_environment import qualify` takes a function, and was read as
+      an import of every `qualify.py`. Where the repository has a file `OF.py` for the module the name is taken from,
+      the name means only a file in a folder called OF (a module of a package of that name, with or without an
+      `__init__.py`), so nothing a package really holds is lost;
+    - a case's own helper (a file under `verification/projects/OWNER/REPO/NUMBER/`). The tools load one by its path,
+      and its name is its case's alone, so it is what a name means only for a file of the same case, or for a load
+      that gives its path;
+    - among several files of one name, the neighbours and the ones in a folder the file names (`_meant`).
+
+    The first two were seen on 2026-12-03, when a one-line fix of jsoup #2615's own `public/adapters/qualify.py`
+    chose 92 of the 93 test files. CACHE keeps each file's answer; ROOT, resolved, is what a case's folder is told
+    by (none: no file is a case's)."""
+    path = Path(path)
+    if path not in cache:
+        own, found = case_of(path, root) if root is not None else None, {}
+        shared = lambda m: root is None or case_of(m, root) in (None, own)
+        names, loads = _imports(path, _loaders(modules, cache))
+        for name, of in sorted(names, key=lambda pair: (pair[0], pair[1] or "")):
+            plain = of is not None and any(f.name != "__init__.py" for f in modules.get(of, []))
+            files = [m.resolve() for m in modules.get(name, [])]
+            if plain:
+                files = [m for m in files if m.parent.name == of or (m.name == "__init__.py" and m.parent.parent.name == of)]
+            found.update(dict.fromkeys(_meant(path, [m for m in files if shared(m)])))
+        for load in sorted(loads):
+            found.update(dict.fromkeys(_by_path(path, load, modules, shared)))
+        if path.name != "__init__.py" and (path.parent / "__init__.py").is_file():
+            found[(path.parent / "__init__.py").resolve()] = None
+        found.pop(path.resolve(), None)
+        cache[path] = list(found)
+    return cache[path]
+
+
+def _by_path(path, named, modules, shared=lambda m: True):
+    """The repository's Python files that NAMED, a path ending in `.py` as PATH's code has it, can mean: with its
+    folders, the files that path ends (a case's too); a bare file name, the shared files of that name (`_meant`)."""
+    parts = [part for part in named.replace("\\", "/").split("/") if part not in ("", ".", "..")]
+    if not parts:
+        return []
+    files = [m.resolve() for m in modules.get(parts[-1][:-3], []) if m.name == parts[-1]]
+    if len(parts) > 1:
+        files = [m for m in files if m.as_posix().endswith("/" + "/".join(parts))]
+        # A path that only ends a case's file (a fixture's "public/adapters/qualify.py", the place every case keeps
+        # its adapter) means that case's file when it goes through the case's folder, and otherwise none of them:
+        # a test's made-up case is not jsoup #2615's adapter.
+        if not CASE_NAMED.search("/".join(parts) + "/"):
+            files = [m for m in files if shared(m)]
+    else:
+        files = [m for m in files if shared(m)]
+    return _meant(Path(path), files)
+
+
+SCRIPT_NAMED = re.compile(r"[\w.+-]+(?:/[\w.+-]+)*\.py")
+
+
+def _scripts(path, modules, cache, root=None):
+    """The Python files PATH's code names, each as a whole string (`"sync.py"`, `"jobs/pipeline.py"`, a part of
+    `ROOT / "llm-dlc/tools" / "sync.py"`; not a sentence that mentions one): the scripts a test runs as commands."""
+    path = Path(path)
+    if ("scripts", path) not in cache:
+        own, found = case_of(path, root) if root is not None else None, {}
+        shared = lambda m: root is None or case_of(m, root) in (None, own)
+        for named in sorted({s.strip() for s in _strings(path).split("\n")}):
+            if SCRIPT_NAMED.fullmatch(named):
+                found.update(dict.fromkeys(_by_path(path, named, modules, shared)))
+        found.pop(path.resolve(), None)
+        cache["scripts", path] = list(found)
+    return cache["scripts", path]
 
 
 def _strings(path, cache={}):
@@ -831,17 +1021,16 @@ def _strings(path, cache={}):
     return cache[path]
 
 
-def closure(path, modules, cache):
-    """The repository's Python files a test file imports, itself included, transitively."""
+def closure(path, modules, cache, root=None):
+    """The repository's Python files a test file imports, itself included, transitively (`_direct` says what one
+    file's imports mean)."""
     seen, todo = set(), [Path(path).resolve()]
     while todo:
         p = todo.pop()
         if p in seen:
             continue
         seen.add(p)
-        if p not in cache:
-            cache[p] = _imports(p)
-        todo += [m.resolve() for name in cache[p] for m in modules.get(name, [])]
+        todo += _direct(p, modules, cache, root)
     return seen
 
 
@@ -850,7 +1039,18 @@ def changed_selection(root, doc, changed):
     files with why each). A Python file is chosen when it changed, when a module it imports (transitively) changed,
     or when its source or that of a module it imports names a changed file by its path or, for a distinctive name,
     by its file name: a test that reads a schema, a sidecar or a script it runs. Naming counts in the test file and
-    the modules it imports directly, and not for the files NOT_BY_NAME lists. Rust runs when lib/ changed beyond
+    the modules it imports directly, and not for the files NOT_BY_NAME lists. A script named there as a whole string
+    (`_scripts`: one the test runs as a command) chooses the test for what the script imports, too.
+
+    A case's own file (`case_of`: its helpers, adapters and records under `verification/projects/OWNER/REPO/NUMBER/`)
+    is never chosen for by its file name, which it shares with every other case's and with shared modules
+    (`qualify.py`, `measure.py`, `result.json`: a report of jsoup #2615 chose 89 test files on 2026-12-03, 69 of them
+    for a `result.json`). It chooses the tests of its case: a test file in the case's folder, one that imports it
+    from there, and one whose code, or that of a module it imports directly, names the file's path, the case's
+    folder or the case's repository (`OWNER/REPO`, in any letter case: a test that reads a case as its fixture
+    finds it by its path or by its pull request's address).
+
+    Rust runs when lib/ changed beyond
     its Python tools and pages; only the test binaries that changed, when nothing else of lib/ did (and `tiers`, the
     one binary that reads them, for the two Python tools). A change to the
     inventory (lib/tests/costs.json) chooses nothing, in either language: it is an indicative file that every test
@@ -865,32 +1065,73 @@ def changed_selection(root, doc, changed):
         # The two Python tools are Rust's input for one binary alone: tests/tiers.rs reads them for its lint.
         only_tests = all(re.fullmatch(r"lib/tests/[^/]+\.rs", c) or TIERS_READS.fullmatch(c) for c in rust_changed)
         rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed}) if only_tests else []
-    modules, cache, chosen = _python_modules(root), {}, {}
+    modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
     changed_abs = {(root / c).resolve(): c for c in changed}
-    names = [(c, Path(c).name) for c in changed]
+    named = [(c, Path(c).name, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
+    cases = {m[1]: c for c, _, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
+    reach = {}  # a named script's own imports, found once
     for rel in sorted({r["file"] for r in doc["python"]}):
         test = (root / rel).resolve()
         if not test.exists():
             continue
-        files = closure(test, modules, cache)
+        files = closure(test, modules, cache, real)
         why = None
         if test in changed_abs:
             why = "it changed"
-        elif hit := next((changed_abs[f] for f in files if f in changed_abs), None):
+        elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}"
+        elif case_of(rel) in cases:
+            why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
-            direct = [test] + [m.resolve() for n in cache.get(test, set()) for m in modules.get(n, [])
-                               if m.name not in SHARED]
+            direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
             text = "\n".join(_strings(f) for f in dict.fromkeys(direct))
-            for c, name in names:
-                if NOT_BY_NAME.search(c):
-                    continue
-                if c in text or (len(name) >= 10 and name != "README.md" and name in text):
+            lower = text.lower() if cases else ""
+            # A test that reads every case names the cases' folder whole (`ROOT / "verification/projects"`), never one
+            # case: it holds something of each case's code, so a case's changed Python file chooses it.
+            every = cases and CASES in {s.strip().strip("/") for s in _strings(test).split("\n")}
+            for c, name, case in named:
+                if case:  # a case's own file: by its path, its case's folder or its case's repository, never its name
+                    if c in text or case[1] in text or case[2].lower() in lower:
+                        why = f"it names {c}" if c in text else f"it names the case of {c}"
+                        break
+                    if every and c.endswith(".py"):
+                        why = f"it reads every case's Python files ({CASES}), and {c} is one"
+                        break
+                elif c in text or (len(name) >= 10 and name != "README.md" and name in text):
                     why = f"it names {c}"
                     break
+            if not why:  # a script it runs as a command imports what changed
+                for script in dict.fromkeys(s for f in dict.fromkeys(direct) for s in _scripts(f, modules, cache, real)):
+                    if script not in reach:
+                        reach[script] = closure(script, modules, cache, real)
+                    if hit := next((c for f, c in changed_abs.items() if f in reach[script]), None):
+                        try:
+                            shown = script.relative_to(real).as_posix()
+                        except ValueError:
+                            shown = script.name
+                        why = f"it names {shown}, which imports {hit}"
+                        break
         if why:
             chosen[rel] = why
     return rust, chosen
+
+
+def case_lines(changed, chosen):
+    """For a reader of `run --changed`: one line for each case with changed files of its own, saying how many they
+    are and how many test files were chosen for them, so that a change of a case's helper that chooses nothing is
+    not read as a selection that failed."""
+    cases = {}
+    for c in changed:
+        if case := case_of(c):
+            cases.setdefault(case, []).append(c)
+    lines = []
+    for case, files in cases.items():
+        tests = sum(1 for why in chosen.values() if case + "/" in why)
+        lines.append(f"  {len(files)} of them {'is' if len(files) == 1 else 'are'} the case "
+                     f"{case.removeprefix('verification/projects/')}'s own: they choose the tests of that case alone "
+                     f"(a test file in its folder, or one that imports or names it), here "
+                     f"{f'{tests} test file(s)' if tests else 'none: what a case holds is run by its jobs'}")
+    return lines
 
 
 RUST_FAILED = re.compile(r"^test (\S+) \.\.\. FAILED$", re.M)
@@ -1047,6 +1288,8 @@ def run_tier(tier, path=INVENTORY, root=ROOT, only=None, tests=(), test_threads=
               if rust is not None else "no cargo test") + f", {len(chosen)} Python test file(s)")
         for rel, why in chosen.items():
             print(f"  {rel}: {why}")
+        for line in case_lines(changed, chosen):
+            print(line)
         if rust:
             runs = [r for r in runs if r[0] != "cargo test"] + tier_runs(tier, doc, root, "rust", rust, test_threads)
         runs = [r for r in runs if (r[0] == "cargo test" and rust is not None) or r[0] in chosen]
@@ -1359,8 +1602,9 @@ def main(argv=None):
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
     r.add_argument("--changed", action="store_true", help="only the tests of what changed in @ (jj diff): the files that "
-                   "changed, import what changed, or name a changed file; cargo test when lib/ changed. When @ is a "
-                   "merge, what differs from any of its parents, not only the conflict resolution")
+                   "changed, import what changed, or name a changed file; cargo test when lib/ changed. A case's own "
+                   "file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is "
+                   "a merge, what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")

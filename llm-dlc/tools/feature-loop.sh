@@ -57,7 +57,8 @@
 # transcript keeps its times in UTC.
 #
 # Exits 0 when the cycles run out or the watcher ends the run, 1 when a turn or a compaction did not end well, a
-# cycle made no commit and no verdict came, or the scope cannot start, 2 for a bad argument, and 130 if interrupted.
+# cycle made no commit and no verdict came, or the scope cannot start, 2 for a bad argument, 4 when the client's
+# login no longer works and a person must sign in (stop_for_sign_in), and 130 if interrupted.
 #
 # Until 2026-11-27 this script ran four kinds of loop: moonshots by name, templated moonshots over a list of
 # examples, briefs by name or file, and this one. The others are retired (llm-dlc/retired.md says where to read
@@ -449,6 +450,11 @@ compact_session() {
   log "$1: compact"
   run_claude "/compact" "$STATE.compact" compact || log "$1: compact exited with status $?"
   failure=$(turn_failure "$STATE.compact" compact)
+  local signed_out
+  if signed_out=$(turn_sign_in "$STATE.compact"); then
+    rm -f "$STATE.compact"
+    stop_for_sign_in "$signed_out" "the compaction, $1"
+  fi
   rm -f "$STATE.compact"
 }
 
@@ -537,6 +543,25 @@ for line in lines:
     closed = last.get("type") == "text" and bool((last.get("text") or "").strip())
 sys.exit(0 if closed else 1)
 ' "$1"
+}
+
+# Why the turn whose event stream is in a file ended for want of a login, in the client's own words; exit 1 when it
+# did not (agent_client.py, turn_sign_in: one reading for both clients, since both streams are in one format).
+turn_sign_in() {
+  python3 "$AGENT_CLIENT" sign-in "$1" 2>/dev/null
+}
+
+# A client whose login has run out can run no turn at all: not the next cycle, not the compaction, not the summary,
+# and not the watcher's own session if it is the same login. So the loop stops there, with a status of its own (4)
+# and nothing asked of the watcher. On 2026-12-04 at 00:17Z an expired login was read as an error after the closing
+# message: the loop waited 900 s for a verdict from a watcher that was logged out too, went on, and failed again.
+# $1 is what the client said, $2 when.
+stop_for_sign_in() {
+  log "$2: a person must sign in ($1), stopping: no turn can run until then; session $SESSION_ID keeps what it had"
+  note; note "Stopped $(stamp): a person must sign in ($2): $(one_line "$1"); session $SESSION_ID keeps what it had."
+  tell sign-in "when=$(one_line "$2")" "session=$SESSION_ID" "client=$CLIENT" "reason=$(one_line "$1")"
+  log "record of the run: $SUMMARY"
+  exit 4
 }
 
 # Ask the session for a summary of the run's commits and append it to the record.
@@ -760,6 +785,14 @@ while :; do
 
   after=$(last_change) || exit 1
   failure=$(turn_failure "$STATE.turn")
+  if signed_out=$(turn_sign_in "$STATE.turn"); then
+    # Before anything else is read into the turn's end: whether the cycle had committed and closed or not, no
+    # further turn can run. What it committed is in the record, and the loop stops for a person, not for a verdict.
+    if [[ "$after" != "$before" ]]; then
+      note "- cycle $cycle, $(stamp), \`$(jj log --no-graph -r @- -T 'change_id.short()')\`: $(jj log --no-graph -r @- -T 'description.first_line()')"
+    fi
+    stop_for_sign_in "$signed_out" "cycle $cycle"
+  fi
   client_error=
   if [[ -n "$failure" && "$after" != "$before" ]] && turn_closed "$STATE.turn"; then
     # The cycle's work is done: it committed, and the agent's closing message is the last thing in the turn. What

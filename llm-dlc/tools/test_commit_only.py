@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests for `sync.py commit --only`: what is set aside before the commit and put back after it, on a real jj
-repository in a temporary directory, and what `pipeline.py commit-paths` names for the result collector.
+"""Tests for `sync.py commit --only`: the commit made beside the working copy and what stays uncommitted in it, on
+a real jj repository in a temporary directory, and what `pipeline.py commit-paths` names for the result collector.
+The shared working copy with a merge in progress is in test_shared_working_copy.py.
 Run: python3 llm-dlc/tools/test_commit_only.py"""
 from __future__ import annotations
 
@@ -50,13 +51,10 @@ class CommitOnly(unittest.TestCase):
         (self.root / path).write_text(text)
 
     def commit(self, only: list[str], message: str) -> list[str]:
-        """What cmd_commit does around its own steps: set aside, describe and start a new change, put back."""
-        other, theirs = sync.set_aside(only)
-        self.jj("describe", "-m", message)
-        committed = self.jj("log", "--no-graph", "-r", "@", "-T", "change_id").strip()
-        self.jj("new")
-        sync.put_back(other, committed)
-        return theirs
+        """What cmd_commit does around its sync: the commit beside the working copy, then the trace files into it."""
+        made = sync.beside(only, message)
+        sync.traces_into(made, self.jj("log", "--no-graph", "-r", "@", "-T", "commit_id").strip())
+        return made["theirs"]
 
     @cost("tool")
     def test_the_commit_takes_the_named_paths_and_leaves_the_rest_uncommitted_as_it_was(self):
@@ -76,7 +74,7 @@ class CommitOnly(unittest.TestCase):
         self.assertNotIn("wip", self.jj("log", "--no-graph", "-r", "all()", "-T", 'description ++ "\\n"'))
 
     @cost("tool")
-    def test_thousands_of_other_files_are_set_aside_by_one_short_command(self):
+    def test_thousands_of_other_files_are_left_where_they_are_by_one_short_command(self):
         for i in range(600):  # as an example's records are, added by one session while another commits its own
             self.write(f"examples/901-made-up/records/calls/abc/cases/p{i}/native.json", "[]\n")
         self.write('lib/odd "name" here.txt', "theirs too\n")
@@ -85,8 +83,9 @@ class CommitOnly(unittest.TestCase):
         with mock.patch.object(sync, "jj", lambda *args: calls.append(args) or real(*args)):
             theirs = self.commit(["verification"], "Record a finding")
         self.assertEqual(len(theirs), 601)
-        split = next(args for args in calls if args[0] == "split")
-        self.assertLess(sum(len(a) for a in split), 200)  # it names what stays; the paths that go are not on the line
+        squash = next(args for args in calls if args[0] == "squash")
+        self.assertLess(sum(len(a) for a in squash), 200)  # it names what it takes; the other paths are not on the line
+        self.assertNotIn("split", [args[0] for args in calls])  # nothing of theirs is put into a commit, even for a moment
         self.assertEqual(self.jj("diff", "-r", "@-", "--name-only").split(), ["verification/findings.md"])
         self.assertEqual(len(self.jj("diff", "-r", "@", "--name-only").splitlines()), 601)
         self.assertEqual(sync.listed(theirs, most=2).split(" and ")[1], "599 more")
@@ -110,20 +109,18 @@ class CommitOnly(unittest.TestCase):
     def test_a_late_edit_to_an_excluded_new_file_does_not_publish_a_conflict(self):
         self.write("jobs/ours.txt", "job")
         self.write("lib/theirs.txt", "first edit")
-        other, _ = sync.set_aside(["jobs"])
-        self.jj("describe", "-m", "Only the job")
-        self.write("lib/theirs.txt", "second edit")
+        made = sync.beside(["jobs"], "Only the job")
+        since = self.jj("log", "-r", "@", "--no-graph", "-T", "commit_id").strip()
+        self.write("lib/theirs.txt", "second edit")  # the disk stays live while the commit's sync writes its trace
         self.write("lib/late.txt", "a new file")
-        ident = self.jj("log", "-r", "@", "--no-graph", "-T", "change_id").strip()
-        self.jj("new")
-        sync.put_back(other, ident, ["jobs"])
+        sync.traces_into(made, since)
         self.assertEqual(self.jj("log", "-r", "@- & conflicts()", "--no-graph", "-T", "change_id"), "")
         self.assertEqual(self.jj("diff", "-r", "@-", "--name-only").split(), ["jobs/ours.txt"])
         self.assertEqual((self.root / "lib/theirs.txt").read_text(), "second edit")
         self.assertEqual((self.root / "lib/late.txt").read_text(), "a new file")
 
     @cost("tool")
-    def test_with_nothing_else_changed_nothing_is_set_aside(self):
+    def test_with_nothing_else_changed_the_working_copy_is_left_empty(self):
         self.write("verification/findings.md", "VF-1\n")
         self.assertEqual(self.commit(["verification"], "Record a finding"), [])
         self.assertEqual(self.jj("diff", "-r", "@-", "--name-only").split(), ["verification/findings.md"])

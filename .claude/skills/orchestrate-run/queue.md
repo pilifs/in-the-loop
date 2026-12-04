@@ -12,18 +12,45 @@ watcher's place reads `brief_queue.py status` and carries on.
 - **Adding.** A brief copied or linked into the user's inbox (`~/code/scripts/analysis/queue/`) is added by the
   next `inbox` or `next`, in the order the files were put there. A link to the user's original makes that original
   the brief's source, so its setup notes go there. `brief_queue.py add BRIEF [--first | --after NAME] [KEY=VALUE ...]`
-  adds any other. Each brief's copy goes into `llm-dlc/loops/` unchanged and is committed. The defaults are what
-  the user asked for with each brief until now:
-  - an Opus 5.5 setup phase;
-  - Codex Astra 6.2 at max effort, continuing the session of the domain run before it;
-  - the workspace the domain runs share, and no limit on cycles;
-  - the two texts of its kind (`prompt=by-kind`): a brief that proves pull requests (a list of their links, the
-    brief generated from one, a campaign that names them) gets `llm-dlc/loops/domain-prompt-aspirational.md`,
-    and a product brief gets `domain-prompt-aspirational-product.md`, the same without "The last few runs have
-    gone quite well" (the user, 2026-12-02). `add` prints the kind it took the brief for and the texts that
-    gives; `kind=product` or `kind=pull-requests` says so where it took it wrong.
+  adds any other. Each brief's copy goes into `llm-dlc/loops/` unchanged and is committed. What a brief is
+  started with is decided by its kind, so nothing has to be typed with it:
+  - a brief that proves pull requests (`pull-requests`: a list of their links, the brief generated from one, a
+    campaign that names them) has an Opus 5.5 setup phase, then Codex Astra 6.2 at max effort, and the texts of
+    `llm-dlc/loops/domain-prompt-aspirational.md`;
+  - a product brief (`product`: work on this repository's tooling) has no setup phase, Claude Fable 5.2 at high
+    effort, and the texts of `domain-prompt-aspirational-product.md`, the same without "The last few runs have
+    gone quite well" (the user, 2026-12-02). Until 2026-12-04 its client, model, effort and session were typed
+    by hand with every such brief, and what was not typed was Codex Astra at max;
+  - both continue the last session of **the same kind and client** (`session=previous`), so a product brief
+    never continues a pull-request campaign's session; both run in the workspace the domain runs share, with no
+    limit on cycles.
 
-  A brief overrides a default with `KEY=VALUE`, or with `queue.KEY: VALUE` lines in a `---` block at its top.
+  `add` prints the kind it took the brief for, the texts that gives, and what each phase will run with and where
+  each setting comes from (`runsWith`); `kind=product` or `kind=pull-requests` says so where it took it wrong.
+- **The settings of a kind** are in one committed file beside the texts,
+  [`llm-dlc/loops/brief-kinds.json`](../../../llm-dlc/loops/brief-kinds.json): the client, model and effort
+  (`effort` is the client's reasoning effort; there is no second setting for reasoning), the session policy, the
+  handover and its compaction point, the setup model and effort, the template, and the brief author's settings
+  for a list. It covers `pull-requests`, `product`, and the Proof Workflow's three phases (`proof-generate`,
+  `proof-setup`, `proof-domain`), which were constants in `single_run.py` until then.
+  - An entry's settings resolve in this order: its own (`KEY=VALUE` with `add` or `set`, or `queue.KEY: VALUE`
+    lines in a `---` block at the brief's top), then its kind's, then the queue's defaults (`defaults KEY=VALUE`).
+  - `brief_queue.py defaults` shows every kind, with what an entry of it resolves to and where each value comes
+    from. `brief_queue.py defaults --kind KIND KEY=VALUE ...` changes a kind: it checks that the client, model
+    and effort go together and that the template is there, logs the change and commits the file. `KEY=` takes a
+    setting off the kind; `--new` defines another kind of brief, which `kind=NAME` then names. It is yours or
+    the user's to run: it is refused from inside a run, whose agent says in its report what should change.
+  - A kind's settings are read when a phase starts, so a change reaches every entry of the kind that has not
+    started that phase. **An entry queued before the file existed (2026-12-04) has no kind's settings** and
+    resolves as it always did, its generated brief included; `previous` for it is the client's last session.
+  - A Proof Workflow phase always starts in a session of its own. That is the dispatcher's rule, not a setting,
+    and `defaults --kind proof-domain session=...` is refused.
+  - Each run's record names what it was started with: the queue's `start` line, the entry (`ranWith`) and the
+    run's own record (`queue` in its `watch.json`) hold the entry, the phase, the kind and each setting with
+    where it came from (`entry`, `kind NAME`, `queue`, `built-in`, or `dispatcher`).
+  - A campaign over pull requests that should have the product texts and stay on Codex names both
+    (`kind=pull-requests prompt=aspirational-product`), or a kind of its own: `kind=product` alone now means
+    Claude Fable as well.
 - **A queued brief's texts** are changed in one step, with the entry: `brief_queue.py set NAME first="..."
   continue="..."` gives the domain run's two texts inline (`{brief}` stands for the brief's path), and
   `setupFirst="..." setupContinue="..."` the setup run's (`{brief}` and `{record}`). Each is checked when it is
@@ -105,8 +132,61 @@ watcher's place reads `brief_queue.py status` and carries on.
   reported nothing. `python3 llm-dlc/tools/brief_queue.py assembly` shows the cap as it stands (`spend`) and every
   phase (`usage.phases`). When `next` reports `configured model spend budget exhausted`, nothing more is admitted:
   what runs finishes and lands as usual. Tell the user the figures. Raising the cap (`assembly maxSpendCents=N`) is
-  theirs, never the watcher's. The ledger is not reset between waves: the cap is over everything the queue has
-  admitted since the ledger began.
+  the user's decision: the command does not check who runs it, so don't run it without their word. Since 2026-12-04 the cap and `maxStarts` are held against the current wave
+  (`limitScope=wave`, the default: from its first admission to the moment nothing of it is open: the dispatcher has no Proof Workflow entry left, or no phase of an entry in the queue is open, no case is in flight and every entry it still has was added after the wave's last admission), a submitted batch, a stated period or the ledger's lifetime, and either may be
+  `unlimited`; the ledger's lifetime totals are kept and shown whatever the scope.
+- **A Proof Workflow wave runs without you, except for what takes judgment** (since 2026-12-04; `autoLand=1`).
+  Each look of `single_run.py wait` polls the dispatcher, which reads where every stopped phase stands from its
+  own records and the runner's:
+  - a run that ended by itself, with none of its own jobs outstanding, is landed, and the next phase is admitted.
+    No `next --finish` is needed for it;
+  - a run that stopped with jobs of its own still out is *waiting*: it holds no running slot and no session, its
+    case stays open (the cap `inFlight`), and when its jobs are back it is continued in its session as soon as its
+    stage has a running slot (`single_run.py jobs` and `start`, done for you). Such a continuation is a leg of
+    the phase that was admitted: it is no start against `maxStarts`, reserves nothing more, and is made also
+    when either limit is reached;
+  - a run that did not end by itself is yours: an error, a stop you or anyone asked (`single_run.py stop` and `cycles RUN 0` record
+    it in the run's state, since the loop deletes the command once it has taken it; a stop typed at the loop's own terminal is not recorded), a sign-in, a run whose record
+    or whose jobs could not be read, and a run that ended with a job of its own that never ran and will not start
+    as things are (blocked, held, unschedulable, invalid). `wait` returns `attention` with the run and the reason,
+    once, and again when the reason changes. Continue it (`single_run.py start RUN`) or land it as it is (`next
+    --finish RUN GENERATION`, which works as before for any stopped phase). A sign-in is neither: it waits for
+    the person;
+  - a landing that is refused frees its slot at once, its phase is closed at what its turns cost and marked as
+    awaiting a decision, and its entry goes to the dead-letter list. You are told at the next look that has
+    nothing else to hand you, also when that entry was the last one the dispatcher had. It stays there until the decision is made and `brief_queue.py release NAME` asks
+    again. One kind returns by itself: a refusal the queue can ask again without landing (uncommitted files in
+    the run's workspace, a decision no person is recorded as having taken, a conflict with the line, a file the
+    phase may not land) is asked after each landing, and returns when it is gone;
+  - an entry with a named blocker (a frozen routing that leaves the case open, a setup handoff the domain gate
+    refuses, a brief or notes step that fails, a start that fails three times the same way) leaves the queue for the
+    **dead-letter list**, with its state, its records and its place, and the queue goes on to what is behind it,
+    briefs included. An entry whose routing or handoff refuses is set aside wherever it stands in the queue, also
+    behind a brief. After each landing the queue makes, every entry of the list is asked again against the landed
+    line, and one the line has unblocked returns to its place: the log's `unblocked` line names the commit. A
+    commit that is no landing of the queue's (its own log lines, a session's commit on the line) asks nothing
+    again; `release NAME` does, for one entry. A step or a start that failed is tried again after a landing, twice
+    at most. `brief_queue.py list` shows the list, `blocked` what the next `next` would set aside (it reads only),
+    `hold NAME` keeps an entry there (or puts a started entry with no phase running there, and gives back the
+    reservation of a phase that stopped and has not landed), `release NAME` ends that and asks again. A hold a
+    person set is a person's to end.
+  A whole submitted batch can be held in the list (`hold --batch ID --reason TEXT`, kept in the committed
+  `llm-dlc/loops/dead-letter-holds.json`); ending a batch's hold and reopening a withdrawn generation
+  (`reopen NAME --generation G`, `--dry-run` for anyone) are a person's. An entry whose routing is frozen is not
+  unblocked by a better classifier: `list` offers `reassess NAME KEY`, which records today's decision beside the
+  frozen one under a new key; using it is the user's choice.
+- **No queue command waits behind a whole landing.** `next` holds the handover's lock while it works, not the
+  queue's: `add`, `set`, `move`, `remove` and `hold` change the queue at once while a landing is under way, and
+  what they change is brought together with what the handover did when it saves. Each then commits its line of
+  the log, and that commit can wait for the one `sync.py` step the landing is in: the command says so (`the
+  commit of ... is waiting for ... to finish with this repository`). A second `next` during one says who is at
+  work, since when and for what (`busy`) and does nothing. A command that has to wait for either lock says the
+  same and gives up after a stated time (60 s for the queue's own, 120 s for the handover's). Two exceptions:
+  the handover's own save waits until it has the lock, since what it did is in no file yet; and `prove` holds
+  the queue's lock across the commit of its inputs, so a command behind a `prove` may be told to try again.
+- **`move` takes a started Proof Workflow entry** whose phases are not running, and commits its line of the log.
+  It says why when it cannot move an entry (a run under way, the dead-letter list, a started brief of the Brief
+  Workflow).
 - **A hold pauses the queue between briefs.** When the user asks to pause after the run under way (to work on the
   code by hand, say), run `brief_queue.py hold --reason "..."`. The handover goes on as usual: `next --finished`
   still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run (no generation,
@@ -114,7 +194,8 @@ watcher's place reads `brief_queue.py status` and carries on.
   `brief_queue.py resume` and then `next`, which starts what is due from develop as it is then. To pause after a
   later brief instead, set it `brief_queue.py set NAME holdAfter=yes`: the briefs before it run on, and the queue
   holds itself once that brief is done.
-- **"Finished" is your judgment, as `stop` is.** A setup run that stopped to wait on its jobs is not finished:
+- **"Finished" is your judgment, as `stop` is, for a brief of the Brief Workflow** (the Proof Workflow's phases are
+  read from their records, above). A setup run that stopped to wait on its jobs is not finished:
   `single_run.py jobs`, then `start`, as [`setup.md`](setup.md) says. The setup run is watched by that page's rules,
   and the domain run by [`SKILL.md`](SKILL.md).
 - **A waiting brief makes a plateau a reason to stop.** The user wants runs to go on while they advance. But when
@@ -127,6 +208,32 @@ watcher's place reads `brief_queue.py status` and carries on.
   - use a new name and a new session, with the queue's prompt files (`~/.cache/in-the-loop/prompts/NAME-*.txt`);
   - point the queue at it with `brief_queue.py set NAME run=NEWNAME`;
   - for later briefs to continue the new session, nothing is needed: `previous` follows the queue's last start of
-    the same client, kept per client, so a Codex brief never continues a Claude session or the reverse. For a run
-    started by hand, record it with `brief_queue.py defaults --last-session ID --last-session-client CLIENT`.
+    the same kind and client, so a Codex brief never continues a Claude session or the reverse, and a product
+    brief never a campaign's. For a run started by hand, record it with `brief_queue.py defaults --last-session ID
+    --last-session-client CLIENT --kind KIND` (without `--kind` it is told for every kind of that client).
 - **Report from the queue:** `brief_queue.py report` gives each brief's runs, legs and landing.
+- **Which session worked which brief:** `brief_queue.py report NAME` lists every session that worked the brief, in
+  order, one line a leg of each of its runs (a restart after an error or an expired login is a second leg of the
+  same run), with the leg's time span, its cycles and how it ended. `report --session ID` (the beginning of the id
+  is enough) lists every brief and phase that session worked, what it was forked from, and whether `previous`
+  continues it; `report --sessions` lists them all, and `--since 2026-12-02` keeps what ran from then on. It
+  reads the queue, its log and the runs' own records, and writes nothing, so it is safe at any time and from any
+  workspace. A line marked `reconstructed` is from before the queue kept its sessions record (2026-12-04); what
+  no record holds is said, not guessed.
+- **Several briefs of one kind at once are built and switched off.** A kind may have a count of agents beside its
+  settings (`defaults --kind KIND agents=N`); no kind has one, and you do not set one: raising a count is the
+  user's, at their terminal (the command refuses it from a session). What it does when it is on, so that you know
+  the reports:
+  - up to N briefs of the kind are at work at once: the first in the queue's workspace and the kind's own
+    session, each further one in a jj workspace of its own (`agent-KIND-NAME-…`) and a session **forked** from
+    that one, so it starts with what the session knows. The entry is marked (`agent`), `next` lists it under
+    `alsoAtWork`, and its `start` line and run record name what it was forked from and at which point (the time,
+    the line's commit, the length of the parent's transcript);
+  - `session=previous` keeps meaning the kind's own session: a fork is never continued by a later brief;
+  - only a client that can fork a session may have a count above 1 (Claude Code today): a cold session beside a
+    warm one is refused, and so is changing the kind to such a client while its count is above 1;
+  - landing stays one at a time. `next --finished` speaks for the only run that has stopped; when two have, it
+    refuses and you say which finished, `next --finished RUN`, in the order they did. A conflict between two
+    briefs' landings is handled as any landing that conflicts;
+  - the lane ends at the first entry that is not a brief of the same kind (or has a generation phase, or a
+    client that cannot fork): no entry is passed that has not started.

@@ -430,7 +430,69 @@ def markdown(a: dict, missing: list[str], top: int = 15) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --------------------------------------------------------------------------- one turn's split, after the fact
+
+TEST_CATEGORIES = ("integration check", "cargo test", "python tests")
+
+
+def split_calls(calls: list[dict]) -> list[dict]:
+    """read_calls' calls as session_costs.split_of reads them (seconds, with each call's kind for the split). A
+    call that only waits on a test run started in the background is a test's time; Codex's `wait` on a running
+    command is a sleep, which split_of counts with what the turn last looked at."""
+    import session_costs
+    rows = []
+    for c in calls:
+        kind = "sleep" if c["name"] == "wait" else session_costs.call_kind(c["name"], c["input"].get("command"))
+        if kind == "other" and c["category"].startswith(WAIT) and c["category"].removeprefix(WAIT) in TEST_CATEGORIES:
+            kind = "tests"
+        rows.append({"kind": kind, "start": c["start"] / 1000, "end": c["end"] / 1000})
+    return rows
+
+
+def turn_split(entries: list[dict], start: str | float | None = None, end: str | float | None = None) -> dict | None:
+    """Where the time of one turn went (turn-split/v1, session_costs.py), read off a session's log after the fact:
+    the calls between START and END (ISO times, or seconds since the epoch; the log's first and last call when not
+    given). For a turn nobody measured as it ran, and for the Codex binding, which reads its thread's log when a
+    turn ends. None when the log holds no call in that span."""
+    import session_costs
+
+    def seconds(value):
+        if value is None or isinstance(value, (int, float)):
+            return value
+        return metrics._ms(value) / 1000
+
+    calls = split_calls(read_calls(entries))
+    a, b = seconds(start), seconds(end)
+    inside = [c for c in calls if (a is None or c["end"] > a) and (b is None or c["start"] < b)]
+    if not inside:
+        return None
+    a = min(c["start"] for c in inside) if a is None else a
+    b = max(c["end"] for c in inside) if b is None else b
+    return session_costs.split_of(inside, a, b, "log")
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["split"]:
+        # python3 llm-dlc/tools/tool_time.py split SESSION [--from TIME] [--to TIME]: one turn of a stored log
+        sp = argparse.ArgumentParser(prog="tool_time.py split", description="where the time of one turn of a session went: "
+                                     "tests, waits on the job queue, and the rest (turn-split/v1), from its stored redacted log")
+        sp.add_argument("session")
+        sp.add_argument("--from", dest="start", help="the turn's start (ISO time); the log's first call when not given")
+        sp.add_argument("--to", dest="end", help="the turn's end (ISO time); the log's last call when not given")
+        sp.add_argument("--fetch", action="store_true")
+        sp.add_argument("--root", type=Path, default=ROOT)
+        sp.add_argument("--json", action="store_true")
+        a = sp.parse_args(argv[1:])
+        entries = load_entries(a.root, a.session, a.fetch)
+        found = turn_split(entries, a.start, a.end) if entries is not None else None
+        if found is None:
+            print(f"no stored log of session {a.session}, or no call of it in that span", file=sys.stderr)
+            return 1
+        import session_costs
+        print(json.dumps(found, indent=1) if a.json else session_costs.split_said(found))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--loop", action="append", default=[], help="only this loop (repeatable)")
     ap.add_argument("--exclude", action="append", default=[], help="leave this loop out (repeatable)")

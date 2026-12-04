@@ -78,6 +78,7 @@ def originals():
 HERE = "verification"
 JOBS = f"{HERE}/jobs"
 RESULTS = f"{HERE}/results"
+FINDINGS_PAGE = f"{HERE}/findings.md"  # written by people and agents, never by a collect (cmd_commit_paths)
 # Where a job and its result are, by id: flat as every job until now, or under the day it was submitted
 # (layout.py). Every path of a job or a result below comes from there.
 _layout = importlib.util.spec_from_file_location("verification_layout", CODE / HERE / "layout.py")
@@ -102,6 +103,8 @@ batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # What is free where the runner writes, and what a job's folders hold while it runs (the free-disk floor, VF-099).
 disk = records.load("jobs_disk", Path(__file__).resolve().parent / "disk.py")
+# When a job was written, announced, first seen by a runner and admitted, each by the clock of the command that did it.
+job_times = records.load("jobs_job_times", Path(__file__).resolve().parent / "job_times.py")
 
 
 def job_spool(job):
@@ -872,13 +875,14 @@ def show_many(commit, paths):
     return found
 
 
-def committed_jobs(rev, needs_source=None, diagnostics=None):
+def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file: the code the job was written for. It
     takes a git process for each job, so `needs_source(job id)` may say which jobs it is wanted for (a job that
-    has run needs none); the others come with None."""
+    has run needs none); the others come with None. HELD: job files, by the id their path gives, that the caller
+    has from another commit already and that are left out here, unread (queued_jobs)."""
     listing = git("ls-tree", "-r", "--name-only", rev, "--", JOBS + "/").stdout.split()
-    paths = sorted(p for p in listing if layout.job_id_of(p))
+    paths = sorted(p for p in listing if layout.job_id_of(p) and not (held and layout.job_id_of(p) in held))
     blobs = show_many(rev, paths)
     jobs = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -901,8 +905,9 @@ def committed_jobs(rev, needs_source=None, diagnostics=None):
             continue
         change = git("log", "-1", "--format=%H%n%B", rev, "--", path).stdout
         commit, _, message = change.partition("\n")
-        # sync.py set_aside() briefly places the files outside --only in an ancestor of @. They are still
-        # uncommitted work, even when some other workspace polls the queue during that split.
+        # Until 2026-12-04 `sync.py commit --only` briefly placed the files outside --only in an ancestor of @, under
+        # this message. They were still uncommitted work, even when some other workspace polled the queue during that
+        # split. It no longer does (sync.py, beside); a checkout whose tools are older still may.
         if jj_workspace and message.partition("\n")[0] == "wip: another session's files":
             continue
         try:
@@ -915,13 +920,18 @@ def committed_jobs(rev, needs_source=None, diagnostics=None):
 
 
 def queued_jobs(revs, needs_source=None, diagnostics=None):
-    """committed_jobs over several commits, each job once, as the first commit that has it holds it."""
-    seen, jobs = set(), []
+    """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
+    commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
+    waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
+    had left (each one's `@-` is a commit of the queue, queue_revs) one `view` of 2,995 jobs took 87 seconds, 84 of
+    them in 4,687 git processes. The watcher's look at the queue reads the view before it can start a runner."""
+    seen, held, jobs = set(), set(), []
     for rev in revs:
-        for job, path, source in committed_jobs(rev, needs_source, diagnostics):
+        for job, path, source in committed_jobs(rev, needs_source, diagnostics, held):
             job_id = job.get("id") or Path(path).stem
             if job_id not in seen:
                 seen.add(job_id)
+                held.add(layout.job_id_of(path))
                 jobs.append((job, path, source))
     return jobs
 
@@ -1587,6 +1597,16 @@ class Runner:
         if document != getattr(self, "said", None):
             self.said = document
             write_json(self.state / "scheduling.json", {"schema": "itl-job-scheduling/v1", "at": iso(now()), **document})
+        # The first time each state of a job is said, with its reason: where the time between a runner's first sight
+        # of a job and its admission went (jobs/job_times.py).
+        for job_id, decision in decisions.items():
+            self.moment(job_id, "decided", state=decision.get("state"), why=decision.get("why"))
+
+    def moment(self, job_id, event, **fields):
+        """One moment of a job by this runner's clock, each asked once of the record (the set is this runner's own)."""
+        if not hasattr(self, "timed"):
+            self.timed = job_times.Seen()
+        job_moment(self.state, job_id, event, self.timed, pid=os.getpid(), **fields)
 
     def fits(self, cpus, memory):
         used_cpus = sum(r["cpus"] for r in self.running.values())
@@ -1729,6 +1749,7 @@ class Runner:
             step_network(job, s) == "fetch" for s in job.get("steps", []))), spool=job_spool(job))
         if not self.claim(job_id, resources):
             return False
+        self.moment(job_id, "admitted", source=source)
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
                  "started": time.monotonic(),
                  # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
@@ -2248,7 +2269,11 @@ class Runner:
             if unmet["kind"] == "output":
                 attention.append(unmet["why"] + ": the job is not fulfilled without it")
         result["attention"] = list(dict.fromkeys(attention))
-        result.update(lifecycle.facets(job, result))
+        try:    # the job's moments before this attempt began, by the clocks of the commands that had them
+            waited = job_times.block(job_times.by_job(times_file(self.state)).get(job["id"]), result.get("startedAt"))
+        except Exception:  # noqa: BLE001
+            waited = None
+        result.update(lifecycle.facets(job, result, queue=waited))
         concluded = adapter.conclusion(job, result)
         if concluded is not None:
             result["conclusion"] = concluded
@@ -2338,6 +2363,38 @@ def text_diff(path, old, new):
 NUDGE = "nudge"  # in the state directory: its time says when the queue last changed, as far as anyone said
 
 
+def times_file(state) -> Path:
+    """Where the jobs' times are kept (jobs/job_times.py): the store every workspace of the repository shares when
+    the state is the workspace's own (a job is written in a run's workspace and admitted by the runner of the
+    default one), else the state directory itself (a plain git checkout, a test's throwaway state)."""
+    state = Path(state)
+    try:
+        own = state.resolve() == (ROOT / HERE / ".state").resolve()
+    except OSError:
+        own = False
+    return job_times.file(repo_store() if own else None, state)
+
+
+def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
+    """Record one moment of a job (written, announced, seen, decided, admitted) by this command's clock. An account
+    and never a gate: whatever goes wrong with the record, the command goes on. FIELDS are the moment's own words
+    (a decision's `state` and `why` among them)."""
+    try:
+        job_times.record(times_file(state_dir), job_id, event, iso(now()), known, **fields)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def announced_jobs(rev=None) -> list[str]:
+    """The jobs whose files the commit added or changed (the latest one here by default): what its announcement is
+    about. One git process; empty when it cannot be asked."""
+    try:
+        said = git("diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", rev or default_rev(), "--", JOBS + "/", check=False)
+        return sorted({layout.job_id_of(p) for p in said.stdout.split() if layout.job_id_of(p)}) if said.returncode == 0 else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def nudge_time(state):
     try:
         return (state / NUDGE).stat().st_mtime_ns
@@ -2382,9 +2439,18 @@ def cmd_nudge(args):
     (state / NUDGE).write_text(iso(now()) + "\n")
     pid = runner_pid(state)
     other = None if pid else runner_elsewhere()
+    # When the announcement was made, for each job of the commit it is about, and whether a runner was there to
+    # hear it (jobs/job_times.py): with none at work the job waits for whoever starts one, and that wait is a job's own.
+    known = job_times.Seen()
+    for job_id in announced_jobs():
+        job_moment(state, job_id, "announced", known, runner=pid, elsewhere=(other or {}).get("pid"), root=str(ROOT))
+    # With no runner at work a nudge starts nothing. Until 2026-12-04 it said that "a verification loop waiting for
+    # work looks at the queue now": that loop was retired on 2026-11-27 (llm-dlc/retired.md), and since then the
+    # runner is started by the watcher of a run at its next look at the queue, or by hand.
     print(f"the runner (pid {pid}) reads the queue again now" if pid else
           f"no runner is at work here; the runner of {other['root']} (pid {other['pid']}) finds the change when it next reads the queue" if other else
-          "no runner is at work: a verification loop waiting for work looks at the queue now")
+          "no runner is at work, and this announcement starts none: the watcher of a run starts the runner at its next look at the "
+          "queue (`single_run.py wait`), and with no watcher `python3 jobs/pipeline.py run` does")
     return 0
 
 
@@ -2926,6 +2992,7 @@ def cmd_resolve(args):
         target = layout.new_job(ROOT, job["id"])
         if not args.dry_run:
             write_json(target, ordered({"$schema": schema_ref(target, "job.schema.json", True), **job}))
+            job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
         written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
                         "operation": path.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
         uncommitted_resolvers[key] = written[-1]["path"]
@@ -3055,6 +3122,8 @@ def cmd_run(args):
             revs = [resolve(args.rev)] if args.rev else queue_revs()
             with runner.lock:
                 queue = runner.pending(revs, wanted, args.min_priority)
+            for job, path, _ in queue:  # the first look of a runner that found each job: until then nobody could start it
+                runner.moment(job.get("id") or Path(path).stem, "seen")
             last_scan = time.monotonic()
             wants_landed = False     # asked again of the queue as it is read now
             # The code of this runner's checkout, read again with the queue: when a run has landed it is no longer
@@ -3318,6 +3387,10 @@ def lifecycle_view(config, revs, full=()):
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away)
     capture = originals()
+    try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
+        timed, asked_at = job_times.by_job(times_file(state)), iso(now())
+    except Exception:  # noqa: BLE001
+        timed, asked_at = {}, None
     rows, seen = [], set()
     for job, path, source in sorted(queue, key=queue_order(priorities)):
         job_id = job.get("id") or Path(path).stem
@@ -3330,6 +3403,10 @@ def lifecycle_view(config, revs, full=()):
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
                "priority": priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
                "needs": [], "plan": None, "claim": None, "attempts": [], "result": None}
+        if job_id in timed:
+            # Before its start: `submittedAt` is the job file's own word (a batch's manifest's `created`), these are
+            # the moments as they happened. `waitingSeconds` only while it has not been admitted.
+            row["times"] = job_times.shown(timed[job_id], asked_at)
         if job_id in has_attempts:
             row["attempts"] = [{"id": a.id, "number": a.number, "state": a.state(), "status": a.record.get("status"),
                                 "startedAt": a.record.get("startedAt"), "finishedAt": a.record.get("finishedAt"),
@@ -3672,7 +3749,11 @@ def legacy_rows(view):
             mark = f"[priority {level}{': ' + why if why else ''}]  " if level else ""
             asked = (f"  ({p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, ~{fmt_seconds(p['durationEstimate'])}"
                      f" at {(job.get('source') or '?')[:12]})") if p else ""
-            rows["pending"].append(f"{mark}{line}{asked}{fit + job['why'] if fit else ''}")
+            # Since when it waits, once that is a minute or more: from the moment it was written, and whether a
+            # runner was at work when its commit was announced (jobs/job_times.py).
+            times = job.get("times") or {}
+            waited = f"; {job_times.said(times)}" if times.get("waitingSeconds", 0) >= 60 else ""
+            rows["pending"].append(f"{mark}{line}{asked}{fit + job['why'] if fit else ''}{waited}")
     return {**rows, "not committed": [job["id"] for job in view["jobs"] if job["state"] == "uncommitted"]}
 
 
@@ -3927,22 +4008,41 @@ def collectors_own():
     return (HERE, *workload("verification").COLLECTORS_OWN)
 
 
+def collects_own():
+    """The places in this folder that the job tools write and no person or agent writes by hand: the results and
+    their indexes, the jobs (a resubmitted one is the collector's own), the priorities, the Proof Workflow's
+    records of a collect, the batches' maps, the readiness records and the test observations."""
+    return (RESULTS, JOBS, PRIORITIES, batch.assembly_records.ROOT.as_posix(), batch.FOLDER, readiness.FOLDER, f"{HERE}/test-costs")
+
+
 def cmd_commit_paths(args):
-    """What a commit of collected results holds, one path a line, for `sync.py commit --only`: this folder (the
-    results, the findings, a resubmitted job), the examples table that collecting regenerates, and the outputs
-    applied for each result that is not committed yet. Anything else changed in the working copy is another
-    session's, and a commit of these paths alone leaves it where it is."""
-    paths = list(collectors_own())
-    proc = run_quiet(["jj", "diff", "--name-only", RESULTS], cwd=ROOT) if (ROOT / ".jj").exists() and shutil.which("jj") \
-        else run_quiet(["git", "status", "--porcelain", "--untracked-files=all", RESULTS], cwd=ROOT)
-    changed = {Path(line.split()[-1]).parent for line in proc.stdout.splitlines()
-               if (layout.result_id_of(line.split()[-1]) or ("", ""))[1] == "result.json"}
+    """What a commit of collected results holds, one path a line, for `sync.py commit --only`: the places in this
+    folder that the job tools write (collects_own), the examples table that collecting regenerates, and the outputs
+    applied for each result that is not committed yet, wherever they are. Anything else changed in the working
+    copy is another session's, and a commit of these paths alone leaves it where it is.
+
+    Until 2026-12-04 this named the folder whole, and whatever a session had written anywhere in it went into the
+    queue keeper's commit of results: an advisor's note in the findings page did, that day. The page was then left
+    out while it had a change; the rest of the folder (its README, a case's or a setup's files a session is at
+    work on, a run's own scripts) was still named. Now nothing hand-written is. The findings page is named with
+    --findings, by the session that wrote in it."""
+    own = collects_own()
+    paths = [*own, *collectors_own()[1:]]
+    proc = run_quiet(["jj", "diff", "--name-only", HERE], cwd=ROOT) if (ROOT / ".jj").exists() and shutil.which("jj") \
+        else run_quiet(["git", "status", "--porcelain", "--untracked-files=all", HERE], cwd=ROOT)
+    names = [line.split()[-1] for line in proc.stdout.splitlines() if line.strip()]
+    if getattr(args, "findings", False):
+        paths.append(FINDINGS_PAGE)
+    elif FINDINGS_PAGE in names:
+        print(f"{FINDINGS_PAGE} has a change and is left out: no collect writes it. If the change is yours, name it "
+              f"too (`commit-paths --findings`)", file=sys.stderr)
+    changed = {Path(n).parent for n in names if (layout.result_id_of(n) or ("", ""))[1] == "result.json"}
     for folder in sorted(changed):
         try:
             applied = (json.loads((ROOT / folder / "result.json").read_text()).get("collected") or {}).get("applied") or []
         except (OSError, ValueError):
             continue
-        paths += [a for a in applied if a not in paths and not a.startswith(HERE + "/")]
+        paths += [a for a in applied if a not in paths and not any(a == p or a.startswith(p + "/") for p in own)]
         if any(a.startswith("verification/test-costs/observations/") for a in applied) and "lib/tests/costs.json" not in paths:
             paths.append("lib/tests/costs.json")
     print("\n".join(paths))
@@ -4754,6 +4854,8 @@ def cmd_report(args):
             "links": r["job"]["spec"].get("links", {}), "description": r["job"]["spec"].get("description"),
             "expected": r["job"]["spec"].get("expected"), "sourceCommit": r["sourceCommit"],
             "finishedAt": r["finishedAt"], "usage": r.get("usage"), "estimate": r.get("estimate"),
+            # From the moment the job was written to its start, span by span; None for a result that did not measure it.
+            "startedAt": r.get("startedAt"), "queue": (r.get("timing") or {}).get("queue"),
             "steps": [{"name": s["name"], "status": s["status"], "exitCode": s.get("exitCode"),
                        "wallSeconds": s.get("wallSeconds"), "peakMemoryBytes": s.get("peakMemoryBytes"),
                        "signalCounts": s.get("signalCounts"), "tail": (s.get("tail") or [])[-args.tail:],
@@ -4776,6 +4878,8 @@ def cmd_report(args):
             print(f"- **{r['status']}** at `{r['sourceCommit'][:12]}`, capabilities {', '.join(job_capabilities(spec))}, on {machine_label(r)}")
             if note := submitted_note(r["id"], spec.get("submitted")):
                 print(f"- {note}")
+            if note := job_times.said((r.get("timing") or {}).get("queue")):
+                print(f"- {note}")
             print(f"- {r['summary']}")
             for a in r["attention"]:
                 print(f"- attention: {a}")
@@ -4790,6 +4894,9 @@ def cmd_report(args):
         print("\n## Passed\n")
         for r in clean:
             note = submitted_note(r["id"], r["job"]["spec"].get("submitted"))
+            waited = (r.get("timing") or {}).get("queue") or {}
+            if (waited.get("writtenToStart") or {}).get("seconds") and waited["writtenToStart"]["seconds"] >= 60:
+                note = ", ".join(filter(None, [note, job_times.said(waited)]))   # a wait of a minute or more is said
             print(f"- `{r['id']}` {r.get('title')}: {r['summary']} (on {machine_label(r)}){', ' + note if note else ''}")
     for host, cal in calibration_by_host(results).items():
         print(f"\n## Estimates against use on {host} (median ratio of used to estimated)\n")
@@ -4853,6 +4960,13 @@ def cmd_submit_manifest(args):
         said = batch.submit(manifest, sys.modules[__name__], dry_run=args.dry_run)
     except batch.Problem as e:
         sys.exit(f"not a valid batch, and nothing of it was written ({len(e.problems)} problem(s)):\n  " + "\n  ".join(e.problems))
+    if not args.dry_run:
+        # A batch's jobs carry their manifest's `created` as `submitted.at`, so that the same manifest gives the same
+        # ids: when this command wrote each of them is recorded apart (jobs/job_times.py), once.
+        state, known = load_config()["runner"]["state_dir"], job_times.Seen()
+        for row in said["rows"]:
+            if row["did"] in ("written", "superseded"):
+                job_moment(state, row["job"], "written", known, by="submit --manifest", batch=said["batch"])
     if args.json:
         print(json.dumps({"schema": "itl-job-batch-submit/v1", **said}, indent=2))
         return 0
@@ -5060,6 +5174,7 @@ def cmd_submit(args):
     else:
         write_json(path, job)
     config = load_config()
+    job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
     p = plan(job, config)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
@@ -5119,6 +5234,7 @@ def cmd_resubmit(args):
     if "$schema" in job:
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
     write_json(path, job)
+    job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
     old = json.loads(old_path.read_text())
     followed = batch.follow(ROOT, sys.modules[__name__], old, job["id"], "resubmitted: the same work, with other resources or at another time")
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
@@ -5302,6 +5418,8 @@ def main(argv=None):
     p.set_defaults(func=cmd_recover)
 
     p = sub.add_parser("commit-paths", help="the paths a commit of collected results holds, for sync.py commit --only")
+    p.add_argument("--findings", action="store_true",
+                   help="also the findings page, when the session that commits wrote in it (no collect does)")
     p.set_defaults(func=cmd_commit_paths)
 
     p = sub.add_parser("report", help="a digest of collected results")

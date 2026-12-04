@@ -13,7 +13,11 @@ session of their own, and you orchestrate all three:
 |---|---|---|
 | Generation: `single_run.py generate` | Codex Astra 6.2 at ultra effort, compacting at 600k tokens | the brief author's, continued by every generation (`generateSession=previous`), never the domain runs' |
 | Setup: `single_run.py setup` | Claude Opus 5.5 at high | a new one for each brief |
-| Verification: `single_run.py start` | Codex Astra 6.2 at max | the domain runs', continued by every domain run |
+| Verification: `single_run.py start` | Codex Astra 6.2 at max | the domain runs', continued by every domain run of the same kind and client |
+
+These are the settings of the `pull-requests` kind, kept in `llm-dlc/loops/brief-kinds.json`
+(`brief_queue.py defaults` shows them; [queue.md](queue.md), *The settings of a kind*). A list's own settings
+stand over them.
 
 The author's instructions and the brief's format are the user's handoff, `llm-dlc/loops/brief-generation-handoff.md`
 (theirs, unchanged), wrapped by the two texts of `llm-dlc/loops/brief-generation-template.md`:

@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""One declaration of what a Proof Workflow phase writes (jobs/assembly_records.py: PHASE_FILES, PHASE_RULES): the
+prompts name a phase's files from it and the landing admits a phase's files by it, so the two cannot drift.
+
+Until 2026-12-04 the generate prompt had the brief author save two files beside the brief in its own words, the
+landing kept a list of its own without them, and every generate land of the first live wave was refused until the
+list was mended by hand (qulmkuty). The last two tests here take a real generation run, on a stand-in client in a
+made-up jj repository, from `single_run.py generate` through the loop to `single_run.py land`.
+Run: python3 llm-dlc/tools/test_phase_outputs.py
+No model is called and nothing touches this repository or ~/.claude."""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import single_run
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
+sys.path.append(str(TOOLS.parents[1] / "jobs"))
+from cost_tier import cost  # noqa: E402
+import assembly_records as records  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+ENTRY = "pr-made-up-1-0a1b2c3d4e5f"
+CASE = "verification/projects/made/up/1/" + "a" * 8 + "-" + "b" * 8
+BRIEF = f"llm-dlc/loops/{ENTRY}-brief.md"
+SCOPE = {"case": CASE, "generation": "c" * 64, "producer": ENTRY + "-generate"}
+
+
+def a_case(root: Path) -> None:
+    (root / CASE).mkdir(parents=True)
+    (root / CASE / "comparison.json").write_text(json.dumps(
+        {"entry": ENTRY, "url": "https://github.com/made/up/pull/1", "before": "1" * 40, "after": "2" * 40}))
+
+
+def placeholders(text: str) -> set[str]:
+    return set(re.findall(r"\{([a-z]+)\}", text))
+
+
+class OneDeclaration(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        a_case(self.root)
+
+    def lands(self, *paths: str) -> None:
+        records.phase_outputs(self.root, SCOPE, lambda path: None, list(paths))
+
+    def test_a_file_a_prompt_names_is_a_file_the_landing_admits_and_the_reverse(self):
+        """Every file a phase's template is given a name for lands, the phase is told every one of them when it
+        starts, and a file added to the declaration reaches both at once."""
+        for stage in records.STAGES:
+            told = records.outputs_text(self.root, SCOPE, stage)
+            for key, path in records.siblings(stage, BRIEF).items():
+                self.lands(path)
+                self.assertIn(f"`{path}`", told, f"the {stage} phase is told its {key}")
+        self.assertEqual(single_run.generation_record(BRIEF), records.siblings("generate", BRIEF)["record"])
+        self.assertEqual(single_run.setup_record(BRIEF), records.siblings("setup", BRIEF)["record"])
+        extra = f"llm-dlc/loops/{ENTRY}-brief.made-up.json"
+        with self.assertRaisesRegex(ValueError, "proposals"):
+            self.lands(extra)  # the control: not declared, not landed
+        self.assertNotIn(extra, records.outputs_text(self.root, SCOPE, "generate"))
+        declared = {**records.PHASE_FILES, "generate": records.PHASE_FILES["generate"] + (("madeup", "beside", ".made-up.json", "a made-up file"),)}
+        with mock.patch.object(records, "PHASE_FILES", declared):
+            self.lands(extra)
+            self.assertIn(f"`{extra}` (a made-up file)", records.outputs_text(self.root, SCOPE, "generate"))
+            self.assertEqual(single_run.phase_files("generate", BRIEF)["madeup"], extra, "and `generate` has it to fill in")
+
+    def test_the_templates_name_no_file_of_their_own(self):
+        """A template's placeholders are the run's own (the input, the handoff, the brief) or the declaration's,
+        each declared file of the generate phase is named in both of its texts, and no text spells a saved file's
+        suffix out itself, which is how the prompt and the landing came apart."""
+        own = {"generate": {"input", "handoff"}, "setup": {"brief"}}
+        for stage, name in (("generate", single_run.GENERATE_TEMPLATE), ("generate", single_run.PLANNING_TEMPLATE),
+                            ("setup", single_run.SETUP_TEMPLATE)):
+            template = (TOOLS.parents[1] / name).read_text()
+            texts = template.split("## First text", 1)[1]
+            declared = {key for key, *_ in records.PHASE_FILES[stage]}
+            self.assertLessEqual(placeholders(texts), own[stage] | declared, name)
+            for suffix in (suffix for _, _, suffix, _ in records.PHASE_FILES[stage] if suffix != ".md"):
+                self.assertNotIn(suffix, texts, f"{name} spells out {suffix}: name the file by its placeholder")
+        first, cont = (TOOLS.parents[1] / single_run.GENERATE_TEMPLATE).read_text().split("## First text", 1)[1].split("## Continue message")
+        for key, *_ in records.PHASE_FILES["generate"]:
+            for text in (first, cont):
+                self.assertIn("{" + key + "}", text, f"the generate texts name {key}")
+
+    def test_the_rest_of_what_a_phase_may_land_is_told_from_the_same_rows(self):
+        scope = {**SCOPE, "setup": "verification/setups/made-up-setup"}
+        told = records.outputs_text(self.root, scope, "domain")
+        for words in (f"`{CASE}/`", "`verification/setups/made-up-setup/`", "sync.py allow propose", "verification/jobs/",
+                      "verification/batches/", "verification/readiness/", "--reserve-example", f"`{CASE}/proposals/`"):
+            self.assertIn(words, told)
+        self.assertNotIn("llm-dlc/traces", told, "what the tools write is the landing's to know, not the agent's")
+        self.assertNotIn("setups", records.outputs_text(self.root, SCOPE, "domain"), "no setup folder, none named")
+        # Each rule that is told is a rule the landing asks, by one table: nothing is told that is not checked.
+        self.assertEqual(sum(1 for _, text, _ in records.PHASE_RULES if text), told.count("\n- ") - 0)
+        with self.assertRaisesRegex(ValueError, "no phase"):
+            records.outputs_text(self.root, SCOPE, "review")
+
+
+# The stand-in client: one invocation is one turn. A working turn saves the files its text names as the phase's own
+# (the line "this phase's own files: ..."), then whatever STANDIN_STRAY names, and commits as an agent's commit does.
+STANDIN = r'''#!/usr/bin/env python3
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+args = sys.argv[1:]
+value = lambda flag: args[args.index(flag) + 1] if flag in args else None
+prompt = value("-p")
+session = value("--session-id") or value("--resume")
+projects = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / re.sub(r"[^A-Za-z0-9]", "-", os.getcwd())
+work = prompt != "/compact" and not prompt.startswith(("The feature loop is ending", "This conversation goes on"))
+with open(os.environ["STANDIN_LOG"], "a") as f:
+    f.write(json.dumps({"prompt": prompt, "cwd": os.getcwd(), "work": work}) + "\n")
+if work:
+    own = re.search(r"this phase's own files: (.*)", prompt)
+    named = re.findall(r"`([^`]+)`", own.group(1)) if own else []
+    for path in named + [p for p in os.environ.get("STANDIN_STRAY", "").split(",") if p]:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text("made up, for %s\n" % path)
+    subprocess.run(["jj", "--quiet", "describe", "-m", "Made-up brief"], check=True)
+    subprocess.run(["jj", "--quiet", "new"], check=True)
+projects.mkdir(parents=True, exist_ok=True)
+with open(projects / (session + ".jsonl"), "a") as f:
+    f.write("{}\n")
+print(json.dumps({"type": "result", "subtype": "success", "result": "The brief is complete (1 pull request).", "num_turns": 1,
+                  "duration_ms": 1, "total_cost_usd": 0.5, "session_id": session, "uuid": "standin"}), flush=True)
+'''
+
+
+@cost("tool")
+class AGenerateRunToItsLand(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root = self.tmp / "checkout"
+        tools = self.root / "llm-dlc/tools"
+        tools.mkdir(parents=True)
+        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py", "session_costs.py"):
+            shutil.copy(TOOLS / name, tools / name)
+        (self.root / "llm-dlc/loops").mkdir()
+        for name in (single_run.GENERATE_TEMPLATE, single_run.GENERATE_HANDOFF):
+            shutil.copy(TOOLS.parents[1] / name, self.root / name)
+        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\nverification/.state/\n")
+        (self.root / "CLAUDE.md").write_text("- A made-up rule of this checkout.\n")
+        a_case(self.root)
+        self.list = f"{CASE}/{ENTRY}-urls.md"
+        (self.root / self.list).write_text("https://github.com/made/up/pull/1\n")
+        bin = self.tmp / "bin"
+        bin.mkdir()
+        (bin / "claude").write_text(STANDIN)
+        (bin / "claude").chmod(0o755)
+        self.log = self.tmp / "standin.jsonl"
+        env = {"PATH": f"{bin}:{os.environ['PATH']}", "CLAUDE_CONFIG_DIR": str(self.tmp / "claude-config"), "STANDIN_LOG": str(self.log),
+               "XDG_STATE_HOME": str(self.tmp / "state"), "XDG_CACHE_HOME": str(self.tmp / "cache"), "XDG_RUNTIME_DIR": str(self.tmp),
+               "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "ITL_NOTIFY": "off"}
+        self.enterContext(mock.patch.dict(os.environ, env))
+        for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY"))] + \
+                ["LOOP_CONDUCTOR", "TMUX", "TMUX_PANE", "IN_THE_LOOP_MODE", "ITL_PROOF_SCOPE", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
+                 "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID"]:
+            os.environ.pop(key, None)
+        self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)
+        self.jj("describe", "-m", "The made-up checkout")
+        self.jj("new")
+        self.addCleanup(self.end)
+
+    def jj(self, *args, cwd=None):
+        return subprocess.run(["jj", "--quiet", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
+
+    def end(self):
+        for path in (self.root / "llm-dlc/loop-summaries").glob("single-*/watch.json"):
+            pid = (json.loads(path.read_text()).get("loop") or {}).get("pid")
+            if pid and single_run.run_common.alive(pid):
+                with contextlib.suppress(OSError):
+                    os.killpg(int(pid), 9)
+
+    def tool(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = single_run.main([str(a) for a in args], root=self.root)
+        return status, out.getvalue(), err.getvalue()
+
+    def generated(self, **env) -> str:
+        """A generation run of the made-up entry, as the dispatcher starts one (its scope in the environment, a
+        workspace of the comparison's own), run to the end of its one cycle. The run's name."""
+        run = SCOPE["producer"]
+        with mock.patch.dict(os.environ, {"ITL_PROOF_SCOPE": json.dumps(SCOPE), **env}):
+            status, out, err = self.tool("generate", run, "--input", self.list, "--output", BRIEF, "--client", "claude",
+                                         "--model", "claude-fable-5-2", "--effort", "high", "--workspace", "proof-line-madeup",
+                                         "--memory", "none", "--cycles", "1", "--no-verification", "--verdict-wait", "5")
+        self.assertEqual(status, 0, err + out)
+        until = time.time() + 90
+        while time.time() < until and single_run.Run(self.root, run).running():
+            time.sleep(0.1)
+        state = single_run.Run(self.root, run).read()
+        self.assertEqual((state["loop"] or {}).get("status"), 0, (self.root / "llm-dlc/loop-summaries" / f"single-{run}" / "loop.log").read_text()[-2000:])
+        return run
+
+    def first_text(self) -> str:
+        return next(json.loads(line) for line in self.log.read_text().splitlines() if json.loads(line)["work"])["prompt"]
+
+    @cost("tool")
+    def test_it_lands_with_exactly_the_files_its_prompt_declared(self):
+        run = self.generated()
+        declared = records.siblings("generate", BRIEF)
+        text = self.first_text()
+        for key in ("routing", "lookup"):
+            self.assertIn(f"`{declared[key]}`", text.split("What this generate phase may put on the line")[0],
+                          f"the template's own words name the {key} by the declaration")
+        self.assertNotIn("{", text.split("What this generate phase may put on the line")[0])
+        self.assertIn("What this generate phase may put on the line", single_run.Run(self.root, run).message.read_text(),
+                      "a cycle after a compaction is told as well")
+        before = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 0, err + out)
+        landed = subprocess.run(["git", "diff", "--name-only", before, self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")],
+                                cwd=self.root, capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(sorted(landed), sorted(declared.values()), "the brief, its record, the routing and the lookup, and nothing else")
+
+    @cost("tool")
+    def test_a_file_it_was_not_told_of_is_refused_at_its_land_and_sent_to_proposals(self):
+        run = self.generated(STANDIN_STRAY="lib/shared.py")
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"{run} cannot land lib/shared.py directly; keep the source patch and base in {CASE}/proposals/", err + out)
+        self.assertFalse((self.root / "lib/shared.py").exists(), "nothing of the phase reached the line")
+        self.assertFalse((self.root / BRIEF).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

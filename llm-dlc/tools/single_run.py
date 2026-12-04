@@ -52,7 +52,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         block until no verification job is queued, running or back and not collected,
                                         keeping the queue meanwhile: for a run stopped only to wait on its jobs,
                                         which `start` then continues. Returns early with a result that did not pass.
-    single_run.py land NAME             bring a workspace's commits to this checkout's line (landing.py's `land`)
+    single_run.py land NAME             bring a workspace's commits to this checkout's line (landing.py's `land`);
+                                        `timing` in what it prints says where the attempt's time went, and a
+                                        refused attempt's is kept too (landing_timing.py NAME reads them)
     single_run.py unhang NAME [--min-age MINUTES] [--dry-run]
                                         end the run's hung waits: a wait loop (until/while ... pgrep -f PATTERN ...) in
                                         the run's processes, at least MINUTES old (10), whose PATTERN no process matches
@@ -102,6 +104,7 @@ import fcntl
 import json
 import os
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -338,6 +341,19 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
                 raise Problem("this workspace belongs to a different project comparison")
             marker.write_text(scope)
+            if new:
+                # The phase is told what it may put on the line, from the declaration its landing is checked
+                # against (jobs/assembly_records.py, PHASE_RULES): in its first text, and in its continue message,
+                # which is all a cycle after a compaction is given.
+                from assembly_records import outputs_text
+                stage = next((s for s in ("generate", "setup") if (extra or {}).get(s)), "domain")
+                try:
+                    told = outputs_text(run.root, claim, stage)
+                except (OSError, ValueError, KeyError) as e:
+                    raise Problem(f"the {stage} phase of {claim['case']} cannot be told its outputs: {e}")
+                if prompt is not None:
+                    prompt = prompt.rstrip() + "\n\n" + told + "\n"
+                given = (given if given is not None else DEFAULT_CONTINUE).rstrip() + "\n\n" + told + "\n"
         else:
             marker.touch()
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
@@ -417,6 +433,17 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         cycles = data["cycles"]
         kept.append(f"cycles: {cycles}, as the leg before (--cycles N changes it, --cycles 0 removes the limit)")
     cycles = cycles or None  # 0 is no limit
+    # What the brief queue started this run for (its entry, phase and kind) and with which settings, each with where
+    # it came from: the run's record names them, whatever the kinds' settings are changed to later. A run started by
+    # hand has none, and a leg keeps the first one's unless the queue gives its own.
+    queued_as = data.get("queue")
+    if getattr(a, "queue_record", None):
+        try:
+            queued_as = json.loads(a.queue_record)
+        except ValueError:
+            raise Problem("--queue-record takes the brief queue's record of the start, as JSON")
+        if not isinstance(queued_as, dict):
+            raise Problem("--queue-record takes the brief queue's record of the start, as a JSON object")
     queue = "off" if a.no_verification else "on" if is_default(run.root) else "off: this checkout is not the default workspace"
     if not new and not a.no_verification and not a.verification and data.get("verification") == "off":
         queue = "off"
@@ -437,10 +464,12 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                effort=a.effort or data.get("effort") or EFFORT, memory=memory, cycles=cycles,
                verdictWait=a.verdict_wait or data.get("verdictWait") or VERDICT_WAIT, verification=queue,
                base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
+               stopAsked=None,  # a stop was asked of the leg before, not of this one (cmd_stop)
                # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
                # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
                landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
                compactFirst=compact_first,
+               **({"queue": queued_as} if queued_as else {}),
                **({"compactAt": compact_at} if compact_at else {}),
                **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
@@ -456,6 +485,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         "effort": data["effort"], **({"compactAt": compact_at} if compact_at else {}), "memory": memory,
         "cycles": cycles or "no limit",
         **({"compactFirst": "the session is compacted before this leg's first text"} if compact_first else {}),
+        **({"queue": {k: queued_as[k] for k in ("entry", "phase", "kind") if k in queued_as}} if queued_as else {}),
         "firstCycleTakes": legs[-1]["first"], "continueMessage": run.message.read_text().strip(), "brief": brief,
         "verificationQueue": queue, **({"keptFromTheLegBefore": kept} if kept else {}), **(extra or {}),
         "output": str(run.dir / "loop.log"),
@@ -592,14 +622,98 @@ def cmd_loop(run: Run) -> int:
            1: "a turn or a compaction did not end well (a quota, a cut-off, an error of the client), a cycle made no commit "
               "and no verdict came, the session compacted and was stopped, or the loop could not start: the record's "
               "last line says which",
-           2: "the loop refused its arguments", 130: "interrupted"}.get(status, "see the loop's output")
-    loop = {**(run.read().get("loop") or {}), "ended": conductor.now(), "status": status, "record": record}
+           2: "the loop refused its arguments", SIGN_IN_STATUS: SIGN_IN, 130: "interrupted"}.get(status, "see the loop's output")
+    needs = sign_in_needed(run, data) if status == SIGN_IN_STATUS else None
+    if needs:
+        how = needs["say"]
+        needs["told"] = tell_person(needs["say"])
+    loop = {**(run.read().get("loop") or {}), "ended": conductor.now(), "status": status, "record": record,
+            **({"needs": needs} if needs else {})}
     legs = list(run.read().get("legs") or [])
     if legs:
-        legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record}
+        legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record, **({"needs": needs["kind"]} if needs else {})}
     run.update(loop=loop, legs=legs)
-    conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how)
+    conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
+                           **({"needs": needs} if needs else {}))
     return status
+
+
+# -- a stop that only a person ends
+
+# feature-loop.sh's status when the client's login no longer works (stop_for_sign_in). The loop asks nothing of the
+# watcher then, whose own session may be signed out with it, and the run says so before anything else, wherever it
+# is read: `wait` (the end's `needs`, and the summary's first line), `list` (first, with the reason), and
+# `brief_queue.py status` through people_needed.
+SIGN_IN_STATUS = 4
+SIGN_IN = "a person must sign in"
+
+
+def sign_in_needed(run: Run, data: dict) -> dict:
+    """What a loop that stopped for a sign-in leaves in the run's state: the client, its words, and what to do."""
+    said = next((e for e in reversed(conductor.read_events(run.dir)) if e.get("type") == "sign-in"), {})
+    client = said.get("client") or data.get("client") or "claude"
+    command = agent_client.SIGN_IN_COMMANDS.get(client, f"the {client} client's sign-in")
+    reason = said.get("reason") or "the client's login no longer works"
+    then = f"python3 llm-dlc/tools/single_run.py start {run.name}"
+    return {"kind": "sign-in", "client": client, "reason": reason, "during": said.get("when"), "since": conductor.now(),
+            "next": f"at a terminal, `{command}`; then `{then}` continues the run in its session",
+            "say": f"{SIGN_IN}: the run {run.name} stopped because the {client} client's login no longer works ({reason}). "
+                   f"No turn of any {client} session on this login can run until then, a watcher's own included. "
+                   f"At a terminal: `{command}`, then `{then}`."}
+
+
+def tell_person(text: str) -> list[str]:
+    """Say TEXT to a person directly, past every agent: a watcher that shares the login cannot pass it on. Two ways,
+    each tried and each said in the run's state when it worked: the command in ITL_NOTIFY_COMMAND, run with the
+    text as its last argument (a person's own: a mail, a phone notification), and every terminal attached to the
+    user's tmux server, in its status line until a key is pressed (nothing of a terminal is read). ITL_NOTIFY=off
+    turns both off, ITL_NOTIFY_TMUX=off the second."""
+    reached = []
+    if os.environ.get("ITL_NOTIFY") == "off":
+        return reached
+    if command := os.environ.get("ITL_NOTIFY_COMMAND"):
+        try:
+            if subprocess.run([*shlex.split(command), text], stdin=subprocess.DEVNULL, capture_output=True, timeout=30).returncode == 0:
+                reached.append("ITL_NOTIFY_COMMAND")
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    if os.environ.get("ITL_NOTIFY_TMUX") != "off":
+        try:
+            clients = subprocess.run(["tmux", "list-clients", "-F", "#{client_name}"], stdin=subprocess.DEVNULL,
+                                     capture_output=True, text=True, timeout=10).stdout.split()
+            shown = sum(subprocess.run(["tmux", "display-message", "-c", client, "-d", "0", text], stdin=subprocess.DEVNULL,
+                                       capture_output=True, timeout=10).returncode == 0 for client in clients)
+            if shown:
+                reached.append(f"tmux, {shown} terminal(s)")
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return reached
+
+
+def needs_now(data: dict) -> dict | None:
+    """What a run's state still asks a person for: what its last leg stopped for (`loop.needs`), until the run is
+    started again (`start` begins a new loop record), landed as it is, or gone with its folder. A run that was
+    landed or abandoned after a sign-in stop went on saying "a person must sign in" in every status until then."""
+    needs = (data.get("loop") or {}).get("needs")
+    if not isinstance(needs, dict) or data.get("landed"):
+        return None
+    folder = data.get("folder")
+    return None if folder and not Path(folder).is_dir() else needs
+
+
+def people_needed(root: Path) -> list[dict]:
+    """The runs of this checkout that stopped for something only a person ends (a sign-in) and have not been
+    started again, landed or abandoned since (needs_now): [{"run", "kind", "client", "reason", "since", "next",
+    "told"}], oldest first. For a status page to say before anything else."""
+    rows = []
+    for path in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json")):
+        try:
+            needs = needs_now(json.loads(path.read_text()))
+        except (OSError, ValueError, AttributeError):
+            continue
+        if needs:
+            rows.append({"run": path.parent.name.removeprefix("single-"), **{k: v for k, v in needs.items() if k != "say"}})
+    return sorted(rows, key=lambda row: row.get("since") or "")
 
 
 # -- where the run stands
@@ -834,6 +948,9 @@ def state(run: Run) -> dict:
             **({"runs": data["runs"]} if data.get("runs") and data.get("runs") != data.get("model") else {}),
             "effort": data.get("effort"), "brief": data.get("brief"),
             "started": loop.get("started"), "ended": loop.get("ended"), "status": loop.get("status"),
+            # What only a person ends (a sign-in: sign_in_needed), from the loop's end until the run is started again,
+            # landed or gone (needs_now).
+            **({"needs": needs} if (needs := needs_now(data)) else {}),
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
@@ -855,6 +972,8 @@ def state(run: Run) -> dict:
 def summary(s: dict) -> str:
     now = time.strftime("%H:%M", time.gmtime())
     lines = [f"### {now} UTC · single-agent run {s['name']} · {s['elapsed'] or 'not started'}{'' if s['running'] else ' · not running'}"]
+    if s.get("needs"):  # before anything else: nothing below moves until a person has done it
+        lines.append(f"- **{s['needs'].get('say') or SIGN_IN}**")
     if s.get("preservationReview"):
         lines.append(s["preservationReview"])
     c = s["cycle"]
@@ -917,7 +1036,13 @@ def next_thing(run: Run, interval: float) -> dict | None:
     if event is not None:
         if event.get("type") == "ended":
             (run.dir / "ended.seen").write_text(conductor.now() + "\n")
-            return {"kind": "ended", "event": event, "state": state(run)}
+            needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
+            return {"kind": "ended",
+                    # First, and in words for the user: a watcher that reads this tells them at once, and judges
+                    # nothing else of the run until they have signed in.
+                    **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
+                        "your own session stops at its next turn if it shares this login"} if needs else {}),
+                    "event": event, "state": state(run)}
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": f"python3 llm-dlc/tools/single_run.py answer {run.name} {'|'.join(conductor.answers(event))} "
                          f"--reason TEXT [--confidence medium]"}
@@ -1001,6 +1126,9 @@ def cmd_cycles(run: Run, line: str) -> int:
         raise Problem(f"cycles takes +N, -N, =N or inf, as the loop's terminal does: {line!r}")
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")
+    if line.replace(" ", "") in ("0", "=0"):
+        # No cycle more: a stop, by another name, and recorded as one (cmd_stop says why the state keeps it).
+        run.update(stopAsked={"at": conductor.now(), "now": False, "leg": len(run.read().get("legs") or []), "by": "cycles 0"})
     conductor.cmd_command(run.dir, line)
     print(f"left for the loop: {line} (applied when its cycle under way ends)")
     return 0
@@ -1011,6 +1139,11 @@ def cmd_stop(run: Run, now: bool) -> int:
     if not run.running():
         print(f"the run {run.name} is not under way")
         return 0
+    # That a stop was asked of this leg stays in the run's own state. The command's file does not: the loop takes it
+    # (conductor.py commands deletes `commands.taken` once read) and then ends with status 0, as a run that ended by
+    # itself does, and a reader of the end (brief_queue.run_end, for the dispatcher) must be able to tell the two
+    # apart. `start` clears it with the loop's record.
+    run.update(stopAsked={"at": conductor.now(), "now": bool(now), "leg": len(run.read().get("legs") or [])})
     if now:
         os.killpg(int(loop["pid"]), signal.SIGINT)  # the loop records the interruption; its files stay as they are
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
@@ -1279,9 +1412,19 @@ def setup_texts(template: str, brief: str, record: str) -> tuple[str, str]:
     return template_texts(template, {"brief": f"`{brief}`", "record": record})
 
 
+def phase_files(stage: str, brief: str) -> dict[str, str]:
+    """The files a phase keeps for a brief, by the name its template calls each. They are declared once, in
+    jobs/assembly_records.py (PHASE_FILES), where the landing of a Proof Workflow phase reads its allow-list: a
+    template that names a file the landing does not know cannot be written."""
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+    import assembly_records
+    path = brief if brief.endswith(".md") else brief + ".md"  # a brief named without its suffix keeps its name
+    return assembly_records.siblings(stage, path)
+
+
 def setup_record(brief: str) -> str:
     """Where a brief's setup is written down by default: beside the briefs, named for this one."""
-    return f"llm-dlc/loops/{Path(brief).stem}-setup.md"
+    return phase_files("setup", f"llm-dlc/loops/{Path(brief).stem}.md")["record"]
 
 
 def notes_of(text: str) -> str | None:
@@ -1355,7 +1498,7 @@ def cmd_setup(run: Run, a: argparse.Namespace) -> int:
 
 def generation_record(output: str) -> str:
     """Where a brief's generation is written down by default: beside the briefs, named for the brief it writes."""
-    return f"llm-dlc/loops/{Path(output).stem}-generation.md"
+    return phase_files("generate", f"llm-dlc/loops/{Path(output).stem}.md")["record"]
 
 
 def output_named(run: Run, output: str) -> str:
@@ -1399,7 +1542,10 @@ def cmd_generate(run: Run, a: argparse.Namespace) -> int:
     source = brief_named(run, a.input, a.workspace)
     output = output_named(run, a.output)
     record = a.record or generation_record(output)
+    # The files the author saves beside the brief, by the declaration the landing reads (phase_files).
+    beside = phase_files("generate", output)
     a.prompt, cont = template_texts(template, {"input": f"`{source}`", "output": f"`{output}`", "record": f"`{record}`",
+                                               "routing": f"`{beside['routing']}`", "lookup": f"`{beside['lookup']}`",
                                                "handoff": f"`{handoff}`"}, template_name)
     setattr(a, "continue", cont)
     a.brief = None  # the brief does not exist yet: the agent's instructions are the handoff, named in its texts
@@ -1460,8 +1606,11 @@ def cmd_list(root: Path) -> int:
             continue
         data = run.read()
         loop = data.get("loop") or {}
-        rows.append({"name": run.name, "running": run.running(), "started": loop.get("started"), "ended": loop.get("ended"),
+        needs = needs_now(data)
+        rows.append({**({"needs": needs["say"]} if needs else {}),
+                     "name": run.name, "running": run.running(), "started": loop.get("started"), "ended": loop.get("ended"),
                      "workspace": data.get("workspace"), "session": data.get("session")})
+    rows.sort(key=lambda row: "needs" not in row)  # a run that waits for a person is said first
     print(json.dumps(rows, indent=1))
     return 0
 
@@ -1507,6 +1656,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                        help="compact the session this leg continues before its first text, so that a session near its "
                             "compaction point does not compact itself in the middle of the first cycle; this leg's alone")
         p.add_argument("--cycles", type=int)
+        p.add_argument("--queue-record", metavar="JSON",
+                       help="the brief queue's: the entry, phase and kind this run is started for and the settings it "
+                            "resolved, each with where it came from; kept in the run's record as `queue`")
         p.add_argument("--verdict-wait", type=int, help=f"seconds the loop waits for the watcher after a cycle ({VERDICT_WAIT})")
         p.add_argument("--no-verification", action="store_true", help="leave the verification queue alone")
         p.add_argument("--verification", action="store_true",

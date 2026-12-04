@@ -54,7 +54,18 @@ def write(path, document):
 
 
 def registered_plan(directory, pair):
+    """The plan in force for a comparison: `plan.json`, checked. Where the plan was revised by a later phase
+    (project_plan.py), `plan.json` is the latest revision and must be the plan that revision left: the frozen plan
+    and every revision before it are kept beside it."""
     plan = load(directory / "plan.json")
+    if (directory / "plan-revisions").is_dir():
+        import project_plan
+        project_plan.in_force(directory)
+    return validated(plan, directory, pair)
+
+
+def validated(plan, directory, pair):
+    """PLAN checked as the registered plan of this comparison is: a plan on file, or a successor before it is recorded."""
     if (plan.get("schema") != "project-review-plan/v1" or plan.get("url") != pair["url"] or
             plan.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
         raise project_pr.Problem("the registered plan does not identify the submitted PR and exact comparison")
@@ -108,6 +119,41 @@ def describe_members(changes):
         status = "added" if pair["setupSha256"] is None else "removed" if pair["executedSha256"] is None else "changed"
         labels.append(f"{status} {name}")
     return ", ".join(labels)
+
+
+def route_task(plan, handoff):
+    """The prepared task a plan's route runs on: the task of the name the plan gives (`route.setupTask`), or the one
+    the setup mapped that name to (the handoff's `serves`, from `jobs/setup.py map`). None when the handoff has
+    neither. Whether a mapped task meets the role is the gate's to say (project_environment.served)."""
+    name = (plan.get("route") or {}).get("setupTask")
+    tasks = {t["task"]: t for t in handoff.get("tasks") or []}
+    if name in tasks:
+        return tasks[name]
+    mapping = next((m for m in handoff.get("serves") or [] if m.get("planTask") == name), None)
+    return tasks.get(mapping.get("task")) if mapping else None
+
+
+def staged_path(folder, row, declared=None):
+    """Where a setup's build left one archive of a side, under that side's folder (`$CASE_JARS_TO/SIDE/`), found
+    through what the setup recorded and not by a fixed layout. In order: the place the inventory's own row gives
+    (`staged`); the place the setup record gives for the task (`staged`: a folder, or each archive's path by its
+    name; `jobs/setup.py staged`); the side's folder itself, where the task template puts every archive. A record
+    that names no place, with no file at the top, is read by the archive's name: the one file of that name below
+    the folder. Two files of one name are not chosen between. Until 2026-12-04 the worker read the top of the
+    folder alone, and two review jobs whose setups staged under `main/` stopped at their first digest check (VF-110)."""
+    folder, name = Path(folder), row["name"]
+    said = row.get("staged") or (declared.get(name) if isinstance(declared, dict) else f"{declared}/{name}" if declared else None)
+    if said:
+        if not job_setup.inside(said):
+            raise project_pr.Problem(f"the setup records a place for {name} that leaves its side's folder: {said}")
+        return folder / said
+    if (folder / name).is_file():
+        return folder / name
+    found = sorted(p for p in folder.rglob(name) if p.is_file())
+    if len(found) > 1:
+        raise project_pr.Problem(f"{name} is staged in {len(found)} places under {folder.name}/ ({', '.join(str(p.relative_to(folder)) for p in found[:4])}): "
+                                 "the setup's record must say which (`jobs/setup.py staged`)")
+    return found[0] if found else folder / name
 
 
 def original_jars(handoff, task):
@@ -183,7 +229,7 @@ def verify_public_runtime(registered, executed, changes):
 def ordered_inputs(root, pair, plan, handoff):
     """The project agent's launch order, with setup's actual artifact identities in that order."""
     route = plan["route"]
-    task = next((t for t in handoff["tasks"] if t["task"] == route.get("setupTask")), None)
+    task = route_task(plan, handoff)
     if not task:
         raise project_pr.Problem("recover the setup task for the original launch order")
     jars = original_jars(handoff, task)
@@ -361,6 +407,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         raise project_pr.Problem(f"setup must pin the installed JDK used by this case: {selected_id}")
     jobs = {j["id"]: j for j in view["jobs"]}
     operations = {r["task"]: r["key"] for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
+    copies = job_setup.copies_of(case)
     ready = []
     for row in record["ready"]:
         if row["case"] != case["case"] or row.get("level") == "released-input":
@@ -384,12 +431,38 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
                       # What the setup record says a review that uses this task must repeat: the build's own verification
                       # turned off, its build files edited, an input that is a reconstruction.
                       **({"conditions": row["conditions"]} if row.get("conditions") else {}),
+                      # Where the task's steps put the archives they keep, when the setup record says so (VF-110).
+                      **({"staged": row["staged"]} if row.get("staged") else {}),
+                      # `expand`'s copy of the template's step under a name the plan looks it up by: the gate holds
+                      # it to the plan's role as it holds a mapped task (project_environment.served).
+                      **({"fromPlan": True} if row["task"] in copies else {}),
                       **({"lockedTools":row.get("lock", [])} if role_source or observation.get("jdkId") else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
+    serves = [{k: m[k] for k in ("planTask", "task", "by", "why", "at", "event") if k in m} for m in case.get("serves") or []]
+    for mapping in serves:
+        # A mapping is `setup.py map`'s record, named by the request's entry: one typed into the request has none.
+        if why := job_setup.mapping_unrecorded(root / folder, case["case"], mapping):
+            raise project_pr.Problem(f"the setup is not complete: {why}")
     prepared = {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
             "lock": str(folder / "input-lock.json"), "lockSha256": digest((root / folder / "input-lock.json").read_bytes()),
-            "jdk": {"id": jdk["id"], "path": jdk["path"], "treeSha256": jdk["tree"]["sha256"]}, "tasks": ready}
+            "jdk": {"id": jdk["id"], "path": jdk["path"], "treeSha256": jdk["tree"]["sha256"]}, "tasks": ready,
+            # The tasks of the plan that the setup serves under another name, as it recorded them (`jobs/setup.py map`).
+            **({"serves": serves} if serves else {})}
+    if not role_source and plan_path.is_file():
+        # A setup lands as complete only when it accounts for every task its plan names (VF-108): a task of that
+        # name, or a mapping to a ready task whose receipt meets the role. What is missing is said with both names,
+        # here, where the setup lands, and not first by the proof stage's gate.
+        left = job_setup.incomplete(job_setup.plan_coverage(
+            declaration, {t["task"]: {"key": t["receiptKey"], "level": t["level"]} for t in ready}, [t["name"] for t in case.get("tasks") or []], serves,
+            lambda key: next((load(within(root, t["receipt"])) for t in ready if t["receiptKey"] == key and (root / t["receipt"]).is_file()), None),
+            job_setup.revision_named(directory),
+            # Why a task that was asked for is not ready, as the setup record says it.
+            {w["task"]: (f"withheld at the {w['stage']} stage, {w.get('outcome')}: " if w.get("stage") else "") + str(w.get("why") or "no readiness yet")
+             for w in record.get("withheld") or [] if w.get("case") == case["case"] and w.get("task") and w.get("stage") != "plan"},
+            copies))
+        if left:
+            raise project_pr.Problem("the setup is not complete: " + "; ".join(row["why"] for row in left))
     if not role_source and routing and plan_path.is_file():
         plan = registered_plan(directory, pair)
         for role, need in plan.get("environments",{}).items():
@@ -407,6 +480,22 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     return prepared
 
 
+def write_handoff(root, pair, view):
+    """Write a comparison's setup handoff as a setup's landing does: `handoff.json` when the setup is verified and
+    accounts for every task its plan names, else `setup-stop.json` with the first blocker. Returns the file written,
+    relative to the checkout. The re-check of an entry that waits on its setup calls it too: after a short setup
+    cycle (a task added, a mapping recorded, the plan revised) the handoff is written from the setup's record as it
+    stands, and the entry needs no new setup."""
+    case = root / project_pr.folder(pair)
+    try:
+        document, destination = handoff(root, pair, view), case / "handoff.json"
+    except (OSError, ValueError, KeyError, job_setup.Problem) as exc:
+        document = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": str(exc)}
+        destination = case / "setup-stop.json"
+    write(destination, document)
+    return str(destination.relative_to(root))
+
+
 def work_key(root, directory):
     plan = load(directory / "plan.json")
     asset = (root / plan["route"]["asset"]).resolve()
@@ -415,7 +504,7 @@ def work_key(root, directory):
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
     if (directory / "caller-target.json").is_file():
         inputs.append(directory / "caller-target.json")
-    inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
+    inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py")]
     if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
         inputs += [root / "examples/tools/targets" / name for name in ("public_comparison.py", "java/UpgradeObservation.java")]
     if plan.get("routingSha256"):
@@ -436,9 +525,16 @@ def job_manifest(root, pair):
         raise project_pr.Problem(routing["firstBlocker"] or "source scope is complete without a proof job")
     if plan.get("route", {}).get("kind") not in ("public-comparison", "numbered-target"):
         raise project_pr.Problem("select a numbered target or an original public comparison for the registered claim")
-    task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)
+    task = route_task(plan, ready)
     if not task:
-        raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
+        raise project_pr.Problem("request the missing setup task with jobs/setup.py add (or map the plan's task to a ready one with jobs/setup.py map) "
+                                 "and refresh the project handoff")
+    # The job's own first step refuses the same: said here, it costs no job.
+    import case_helpers
+    try:
+        case_helpers.refuse_ambiguous(root, root / directory)
+    except case_helpers.Problem as exc:
+        raise project_pr.Problem(str(exc)) from None
     formal = plan["route"]["kind"] == "numbered-target"
     native = plan["route"].get("formalAttempt")
     checker = formal or bool(native)

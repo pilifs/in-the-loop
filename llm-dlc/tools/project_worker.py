@@ -9,7 +9,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, target_side, verify_public_runtime, within, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, route_task, staged_path, target_side, verify_public_runtime, within, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -112,7 +112,16 @@ def rebuilt(handoff, task, work, fresh=False):
         if manifest and (manifest["revision"] != handoff["revisions"][side] or manifest["case"] != case["case"]):
             raise Problem("fresh build manifest identifies the wrong source")
         for row in entries:
-            path = kept / side / row["name"]
+            # Where the setup's build left the archive, by what the setup recorded (VF-110); it is then put at the
+            # side's folder under its own name, where every reader of this job finds it.
+            path, staged = kept / side / row["name"], staged_path(kept / side, row, task.get("staged"))
+            if staged != path:
+                if not staged.is_file():
+                    raise Problem(f"the build left no {row['name']} at {staged.relative_to(kept)}, where the setup's record says its {side} archive is staged")
+                shutil.copyfile(staged, path)
+            elif not path.is_file():
+                raise Problem(f"the build left no {row['name']} for the {side} under {side}/: the setup's record must say where its task stages it "
+                              "(`jobs/setup.py staged`)")
             actual = digest(path.read_bytes())
             if actual == row["sha256"]:
                 continue
@@ -267,9 +276,15 @@ def run_public(plan, handoff, task, asset, out, work, result):
         discovered = public_observation.watch(plan["url"], work / "packet", work / "discovery")
         write(out / "discovery.json", discovered)
         result["inventory"] = "inventory.json"
-    measured = public_comparison.replay(case, record=True, authored=True)
     write(out / "runtime.json", runtime)
-    write(out / "observations.json", measured)
+    # An earlier attempt's observations stand in for new ones when everything they rest on is unchanged, by the
+    # records themselves (project_reuse.py): a repair of the case's adapter alone runs no JVM readback again.
+    import project_reuse
+    measured, result["measurement"] = project_reuse.observed(
+        ROOT, out.parent.parent, result["job"], case, out,
+        project_reuse.fields(ROOT, result, handoff, release, bound, case),
+        lambda: public_comparison.replay(case, record=True, authored=True),
+        why_fresh=project_reuse.unbound(runtime, plan))
     result.update(classpath=bound, observations="observations.json", jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
     result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
                       for deployment in measured["deployments"].values() for row in deployment["observations"]]
@@ -406,13 +421,19 @@ def main(directory):
     asset = (ROOT / plan["route"]["asset"]).resolve()
     if not asset.is_relative_to(ROOT):
         raise Problem("project assets must be inside the checkout")
-    task = next(row for row in handoff["tasks"] if row["task"] == plan["route"]["setupTask"])
+    task = route_task(plan, handoff)
+    if task is None:
+        raise Problem(f"the handoff has no task for the plan's `{plan['route'].get('setupTask')}`, by its name or by a mapping the setup recorded")
     out = directory / "runs" / job
     out.mkdir(parents=True, exist_ok=False)
     result = {"schema": "project-execution/v1", "url": pair["url"], "revisions": revisions, "job": job,
               "planSha256": digest((directory / "plan.json").read_bytes()),
               "handoffSha256": digest((directory / "handoff.json").read_bytes()), "rows": []}
     try:
+        # Before anything is measured: a later step of this job is often the case's own script, and a helper it
+        # imports by a name several files carry fails only once the measurements have run (jsoup #2615, 2026-12-04).
+        import case_helpers
+        case_helpers.refuse_ambiguous(ROOT, directory)
         if pair.get("routingSha256"):
             from project_environment import admission
             gate = admission(ROOT, pair, plan, handoff)

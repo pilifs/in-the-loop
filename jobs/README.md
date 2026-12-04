@@ -104,7 +104,7 @@ One status word used to answer several questions. A result now keeps them apart,
 | `declared` | What became of each declared output? | `added`, `modified`, `deleted`, `changed`, `unchanged`, `missing` (every step ran to its exit and it is not there), `never-reached` (the job was stopped, or skipped a step, before it); with `required`, the consumer the job named and the attempt that produced it. The files' digests are under `outputs` |
 | a step's `evidence`, `network`, `phase` | What did the step do besides exiting, and with what network? | The tests executed, failed and skipped, the names of the ones that failed, and the source read (`junit-xml`, `log: cargo test`, ..., or `none`: nothing shows any ran); the probe of a step that had no network |
 | `conclusion` | What does it mean for the question asked? | The workload's: `established`, `refuted`, `open`, `mixed`, `none` for the verification workload. Absent where the workload concludes nothing |
-| `timing` | What did it cost, and of what is each number a measure? | `queueWait`, `elapsed`, `preparation`, `requestedSteps`, each with seconds and a state: `measured` (a measured zero is one), `derived`, `partial`, `not-run`, `unknown` |
+| `timing` | What did it cost, and of what is each number a measure? | `queueWait`, `elapsed`, `preparation`, `requestedSteps`, each with seconds and a state: `measured` (a measured zero is one), `derived`, `partial`, `not-run`, `unknown`; and `queue`, the job's moments before the attempt began and the spans between them (below) |
 
 `status` stays the one word the indexes and the reports use. For a job of the second format it is `passed` only
 when the job is fulfilled: a job whose every process exited as expected and which did not deliver what it
@@ -115,6 +115,35 @@ A result written before the blocks were kept (every one collected until 2026-11-
 them from what it does hold and marks them `derived`: the receipt of `20261127-054106` then says 41 seconds
 elapsed, measured, 41 seconds of preparation, derived, and requested steps that were `not-run`, where its index
 entry said 0 seconds and its receipt 41.
+
+**From the moment a job was written to its start.** `queueWait` is counted from the job file's `submitted.at`,
+and for a batch's job that is its manifest's `created`, not the moment the job was written (the same manifest must
+give the same ids). The first review job of jsoup #2615 read as having waited 12 hours 13 minutes; from the
+command that wrote it to its start it waited 40. Since 2026-12-04 each moment is recorded by the command that
+has the clock at that moment ([`job_times.py`](job_times.py)), one line each:
+
+| Moment | Recorded by |
+|---|---|
+| `written` | the command that wrote the job's file: `submit`, a manifest's row, `resubmit`, `resolve` |
+| `announced` | `nudge`, which `sync.py commit` runs for a commit that changed the queue, for the jobs of that commit, with whether a runner was at work to hear it |
+| `seen` | a runner's first look at the queue that found the job |
+| `decided` | the first time a runner said each state of it that is not a start (`waiting`, `deferred`, `held`, `blocked`), with the reason |
+| `admitted` | a runner's claim of the job, once for each attempt |
+
+A result keeps them as `timing.queue`: the five times (`writtenAt`, `announcedAt`, `seenAt`, `admittedAt`,
+`startedAt`), `runnerAtWorkWhenAnnounced`, what the runner said (`decisions`), and the spans `writtenToAnnounced`,
+`announcedToSeen`, `seenToAdmitted`, `admittedToStart` and `writtenToStart`. A span is `measured` only when both
+of its ends were recorded, and `unknown` otherwise, which is not zero; a result for whose job nothing was
+recorded has no `queue` block at all. `view` gives the same moments on a job's row (`times`, with
+`waitingSeconds` while it has not been admitted), `status` adds "written 24m00s ago, announced with no runner at
+work, not seen by a runner yet" to the line of a job that has waited a minute or more, and `report` says
+"started 39m54s after it was written" with where that went (`report --format json`: `queue`).
+
+The lines are in a file the repository's workspaces share, `verification-job-times.jsonl` beside the runner's
+lock in jj's store, since a job is written and announced in a run's workspace and admitted by the runner of the
+default one; in a plain git checkout, and wherever the state folder is not the workspace's own, they are in the
+state folder (`job-times.jsonl`). The file is not committed and decides nothing: a line that cannot be written
+changes no job.
 
 ## Setup a running case asks for
 
@@ -548,6 +577,8 @@ python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... co
 python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record (--supersedes N replaces J<N>)
 python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
 python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
+python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by WHO --why TEXT   # a task the plan names is served by another
+python3 jobs/setup.py staged REQUEST --case C --task TASK --at FOLDER   # where a task's steps keep their archives
 python3 jobs/setup.py fallback REQUEST    # the next step of the ladder for a SNAPSHOT parent that has gone
 python3 jobs/setup.py hold-jdks REQUEST   # hold each fetched JDK distribution as a folder of this machine
 ```
@@ -856,6 +887,58 @@ reads as a heading of the page. What stays the agent's is in its fourth section,
 which build configuration to try, whether to fall back to released inputs and on what evidence, whether a
 receipt's level is enough for the claims, and when to stop and report.
 
+**The tasks a plan names.** A case of the Proof Workflow has a plan (`plan.json` beside the `comparison` its
+case names), and the plan looks its tasks up by name: `route.setupTask`, the task the proof job runs on, and
+`environments.ROLE.task` for each role. A setup accounts for every such name, by one rule (`setup.plan_coverage`)
+that `setup.py record` and the handoff a setup's landing writes (`project_evidence.handoff`) both call; the proof
+stage's gate (`project_environment.served`) reads the same states from the handoff's task rows, as they were
+written, and holds each row's receipt to the role. A name is:
+
+| State | What it means | What follows |
+|---|---|---|
+| `ready` | a task of that name is ready, and its receipt meets every role that names it | nothing |
+| `mapped` | the setup recorded which other task serves the name (`setup.py map`), and that task's receipt meets every role that names it | the gate takes the mapped task and says so in its answer (`servedBy`, and `routeServedBy` for the route's) |
+| `withheld` | the request asks for a task of that name and it is not ready, or it is ready and its receipt falls short of a role | the record says why. Where the proof stage could admit no claim without the task (`blocksEveryClaim`: the route's task, a role every claim requires itself or through its control) the setup is not complete; otherwise the gate withholds the claims that need it |
+| `missing` | no task of that name and no mapping | the setup is not complete |
+| `insufficient` | mapped to a task that is not ready or whose receipt falls short; a name a revision gave the plan whose receipt falls short; or ready with no record of what it built | the setup is not complete |
+
+`expand` writes each name as a task of its own for a case that uses the task template: the template's step on
+the same spec, at the level the roles need (`builds`, or `tests-run` for a role that runs tests where the
+template has tests), marked `describes.fromPlan`. It leaves a task the case wrote itself under the name as it
+is, writes none for a name the setup mapped, and for a case without the template says which names nothing
+serves (`planTasks.notWritten`). What a role needs of the task that serves it is read from the receipt, never
+from the setup's word (`setup.falls_short`): the role's level at least; for `upstream-test`, tests that
+executed; for `observation`, `checker` and the route of an executable plan, an inventory of what each side built
+(`artifacts-SIDE.json`). That much is asked of every task, under the plan's own name too: `expand` writes a
+name at the template's level when the template found no test, and such a task is ready and still short of a
+role that runs tests. A task that serves a public caller's observation or route under another name, a name a
+revision gave the plan and `expand`'s copy are also asked for each side's runtime closure where the route names
+a module (the proof job then takes the caller's class path from the receipt); a task written for the plan under
+its own name is not, since its caller may list its class path itself.
+While a name is `missing` or `insufficient`, or `withheld` where every claim needs it, `record` still writes the
+record, with the name under what was withheld at the stage `plan`, and exits 1; the setup's landing writes
+`setup-stop.json` in place of the handoff, with the names and the reason. Until 2026-12-04 the gate matched
+exact names and nothing a setup read said so: three of twelve setups of one wave served `caller-runtime` as
+`landed-tests`, in prose, and landed as complete (VF-108). A plan revised to name the task a setup prepared
+(`llm-dlc/tools/project_plan.py revise`) is the third way through, and a name a revision gave the plan is held
+to the same check of the receipt; which names are a revision's is read from the frozen plan and the plan in
+force, not from what a revision's record says.
+
+A mapping is a record of its own. `map` keeps it under its digest beside the request
+(`task-mappings/DIGEST.json`: the case, both names, who, why and when), and the request's entry names it
+(`event`). `record`, the handoff and the gate take a mapping only with that record: a `serves` entry typed into
+a request or a handoff is refused as one that "names no record of its own". The review lists each mapping it
+rests on.
+
+**Where a task keeps its archives.** A job that builds a case's pins again (`CASE_JARS_TO`) finds each archive
+through the setup's record: the place the inventory's own row gives (`jars[].staged`), then the place the
+request gives for the task (`tasks[].staged`, a folder or each archive's path by its name; `setup.py staged`
+writes it, and the record and the handoff repeat it), then the side's own folder, where the template puts every
+archive. An archive that no record places is looked for by its name below the side's folder, and two files of
+one name are not chosen between (`project_evidence.staged_path`). The shared worker read the top of the folder
+alone until 2026-12-04, and two review jobs whose setups staged under `main/` stopped at their first digest
+check (VF-110).
+
 **Mid-proof,** a domain agent says the case, the task and what it is missing (`setup.py add`), and writes the
 tasks again. A task that is ready is the same request and nothing of it is asked again; the new one is one more
 operation, one more job that waits, and one resolution. A task of a name the case already has is refused unless
@@ -1080,13 +1163,27 @@ The spend cap (`maxSpendCents`) is held against what the phases' turns reported,
 
 Admission stops when the charges reach the cap, or when the phase that is next by priority does not fit with its reservation; `next` then says `configured model spend budget exhausted` with both figures, and a person raises the cap (`assembly maxSpendCents=N`) or leaves the wave there. `brief_queue.py assembly` prints the cap as it stands under `spend` and each phase under `usage.phases`. A reservation under a phase's real cost lets the phases in flight pass the cap by what they cost; one over it only delays an admission until the phase has ended. `--measured` sets its two controls (`setup=2`, `cpus=12`) and leaves every other one as it is.
 
-`brief_queue.py next` admits independent ready phases up to capacity. The watcher also polls during `single_run.py wait`. Each start reports the run and generation to pass to `next --finish RUN GENERATION`. A stopped proof can release its reservation with `next --park RUN GENERATION READINESS_KEY`. After that bundle verifies, `next --resume-run RUN GENERATION READINESS_KEY` continues its session. `hold` suppresses starts. `assembly mode=drain` finishes active phases and proceeds one case at a time using the existing receipts.
+`brief_queue.py next` admits independent ready phases up to capacity. The watcher also polls during `single_run.py wait`. Since 2026-12-04 a poll is all a wave needs (`autoLand=1`, the default): the dispatcher reads where each stopped phase stands from the run's own record and the runner's view of the jobs the run submitted (their `proof-producer` label).
 
-The watcher and runner share CPU, memory, download and spool reservations. Set `sessions`, `maxStarts`, `cpus`, `memoryGiB`, `memoryFloorGiB`, `downloads`, `spoolGiB`, `sessionCPUs` and `sessionGiB` on the assembly command. Each admitted phase requests one model session and one cycle. `maxStarts` bounds admissions across polls. `high` and `low` bound preparation ahead of proofs, and `projectShare` limits speculation for one repository. `proofReserveCPUs` and `proofReserveGiB` reserve capacity for checkers. The runner's existing worker and memory limits still apply.
+- A run that ended by itself with none of its jobs outstanding is landed, and what is next is admitted.
+- A run that stopped with jobs of its own still moving (`waiting`, `deferred`, `queued`, `running`, `finished` and not collected) is **waiting**: it gives its session reservation back, holds no running slot of its stage and no place in `ahead`, and its jobs are counted through the runner's claims, as before. When they are back (collected) and it has not read them, the same run is continued in the same session, once its stage has a running slot, also when `maxStarts` or the cap is reached: a continuation counts against neither. A job that settles as blocked or held without ever having run makes the phase the watcher's (the next bullet). A continuation is a leg of the phase that was admitted: it is logged (`continuations`, and a row of the admission log marked `leg`), it is no start against `maxStarts`, and it adds no reservation, so a phase that waits on its jobs six times is one start and one reservation.
+- A run that did not end by itself (a status other than 0, a stop that was asked, a sign-in) is the watcher's, and holds no slot meanwhile. So is a run that ended with a job of its own that never ran and will not start as things are (`uncommitted`, `invalid`, `unschedulable`, `blocked`, `held`, with no attempt), and a run whose jobs could not be read: a view that says its queue is unavailable, or that lacks the line the run's workspace stands on, answers nothing about the run. `next --finish RUN GENERATION` lands any stopped phase as it is, as before, and `autoLand=0` brings back the wait for it.
+
+Two kinds of limit follow. The stages' own numbers (`generate`, `setup`, `domain`) and `sessions` bound the phases with an agent at work. `inFlight` bounds the cases that are open at all, across every stage, waiting phases included (0, the default, is twice `sessions`): without it a phase that starts waiting frees its running slot and the dispatcher keeps opening cases, each with a workspace, its jobs' disk and its committed spend. At the cap no new case is opened even with running slots free, and the cases already open go on.
+
+`maxSpendCents` and `maxStarts` are held against a scope (`limitScope`): the current `wave` (the default: from its first admission to the moment nothing of it is open: the dispatcher has no Proof Workflow entry left, or no phase of an entry in the queue is open, no case is in flight and every entry it still has was added after the wave's last admission), the candidate's submitted `batch`, the last `limitHours` hours (`period`), or everything the ledger ever counted (`lifetime`, which was the only scope until 2026-12-04, so every later wave needed a person to raise both). Either may be `unlimited` (`brief_queue.py assembly maxSpendCents=unlimited maxStarts=unlimited`): nothing is then refused for it, and the ledger counts every phase's real cost and every start all the same. `assembly` and `next` print the lifetime totals (`chargedCents`, `starts`) beside what the scope counts (`spend.scope`), and the ledger keeps each finished wave's totals (`waves`).
+
+A landing that is refused frees its phase's reservation at once, closes the phase at what its turns reported (marked `awaiting: decision`), and sets its entry aside in the queue's dead-letter list, as an entry is whose routing is frozen open or whose setup handoff the domain gate refuses ([`brief_queue.py`](../llm-dlc/tools/brief_queue.py), [`dead_letter.py`](../llm-dlc/tools/dead_letter.py)). The queue then reaches what is behind it, and after each landing the queue makes the entries of the list are asked again against the landed line. A refused landing stays there until a person releases it, unless its refusal is one the queue can ask again without landing. The open wave ends when the dispatcher has no Proof Workflow entry left, or when no phase is open and no case is in flight (its last entries left by a command).
+
+Each start reports the run and generation to pass to `next --finish RUN GENERATION`. A stopped proof can release its reservation with `next --park RUN GENERATION READINESS_KEY`. After that bundle verifies, `next --resume-run RUN GENERATION READINESS_KEY` continues its session. `hold` suppresses starts. `assembly mode=drain` finishes active phases and proceeds one case at a time using the existing receipts.
+
+The watcher and runner share CPU, memory, download and spool reservations. Set `sessions`, `maxStarts`, `cpus`, `memoryGiB`, `memoryFloorGiB`, `downloads`, `spoolGiB`, `sessionCPUs` and `sessionGiB` on the assembly command. Each admitted phase requests one model session and one cycle. `maxStarts` bounds admissions across polls, within the scope the limits are held against. `high` and `low` bound preparation ahead of proofs, and `projectShare` limits speculation for one repository. `proofReserveCPUs` and `proofReserveGiB` reserve capacity for checkers. The runner's existing worker and memory limits still apply.
 
 Project workspaces attach their case, generation and producer to submitted jobs. Declared outputs belong under their project runs, proposals, setup outputs, or the immutable cost-observation directory. The runner and collector validate ownership. The collector retains each sealed attempt, original receipt, output bytes and patch base digests under `verification/assembly/attempts/`. It deposits a notification for the originating run, readable with `single_run.py status RUN`. The collector serializes publication and rebuilds result indexes from receipts. An overlapping source patch keeps both versions for integration.
 
 `collect --reindex` rebuilds result indexes and journaled batch maps. `brief_queue.py assembly --reserve-example URL --revision SHA` reserves one number when a case needs an example. `remove NAME --generation GENERATION --run RUN` withdraws a stopped project phase. A later delivery can still be read for the generation that earned it. The model admission budget uses `phaseCents` per start and `maxSpendCents` across starts. Reported cycle costs replace reservations when a phase finishes. Unpriced phases retain their reservation. This is an admission budget with one cycle per start.
+
+What a model phase's workspace may put on the line is one table, `PHASE_FILES` and `PHASE_RULES` in `jobs/assembly_records.py`. The landing reads it as its allow-list (`phase_outputs`), and the phase's prompt is rendered from it (`siblings` for the files a template names, `outputs_text` for the list every phase is told at its start), so a file the prompt asks for is a file the landing admits. Add an output there, never in a template's own words or a list beside the landing. [Phases](../llm-dlc/project-proof.md#worker-handoff)
 
 A worker can leave a shared-source edit under its comparison's `proposals/ID/`. Its `proposal.json` contains `schema: proof-line-patch/v1`, the comparison directory as `case`, the full Git commit as `base`, and a `files` array of repository-relative `path`, `baseSha256` and `sha256`. A missing side uses JSON null. Store each new file under `blobs/SHA256`. The ID is the SHA-256 of the manifest encoded by `jobs/immutable.py`. The integration writer takes an explicitly selected proposal with `brief_queue.py assembly --integrate URL ID --revision SHA`. It checks every base and blob before writing. An overlap retains its three digests under `verification/assembly/integration/`. An interrupted apply resumes against the same proposal. Other cases keep their own reports.
 
@@ -1095,6 +1192,16 @@ made before the attempt writes anything, whether or not the private archive answ
 work directory is removed only by a rule its record then names, and what a capture missed is sealed later, where
 it is. [`verification/README.md`](../verification/README.md#attempts-what-a-rerun-keeps-and-what-may-be-removed)
 has the rules of `prune` and `recover`.
+
+A Proof Workflow review job is a new job at every repair, and each job's `execution.json` under the comparison's
+`runs/JOB/` is that attempt's record. Since 2026-12-04 it holds a `measurement` block: the key of everything the
+JVM observations rest on, the digest of each field of it, and the digests of `observations.json` and
+`runtime.json`. A later job whose key is the same takes those two records from the earlier job, verified against
+the digests in that job's collected receipt, and says so (`measurement.reused`: the job taken from, the job that
+measured, the receipt's digest). One that measures although earlier attempts are there says why for each
+(`measurement.measuredAnew`, with the fields that differ). The earlier job's receipt has to be in the checkout the
+new job runs from: a result collected on another line is not taken.
+[`project_reuse.py`](../llm-dlc/tools/project_reuse.py)
 
 ## Reconciling the records
 
