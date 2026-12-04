@@ -61,6 +61,18 @@ Leave these out:
 - **A failed `prove` leaves a half-submission** on the line (Spring #37234's first attempt, 2026-12-03). Leave nothing until the entry can be named, or clean up.
 - **`brief_queue.py move` writes its log line but makes no commit.** Make it commit, as `add` and `set` do.
 
+## 5. Settings by kind of brief
+
+The first and continue texts are chosen by the brief's kind (`KIND_PROMPT`: `pull-requests` or `product`), but the model settings are not. Every product brief on 2026-12-02 to 12-04 was queued with `client=claude model=claude-fable-5-2 effort=high session=…` typed by hand. Anything not typed fell back to the one set of queue defaults (`DEFAULTS`: Codex, Astra 6.2, max). The Proof Workflow's generate and setup models are constants in `single_run.py`.
+
+Keep each kind's settings beside its texts, in a file a person can read and change with one command:
+- client, model, effort and reasoning;
+- session policy, handover and compaction point;
+- the setup model and effort;
+- the template.
+
+Cover `pull-requests`, `product`, and the Proof Workflow's generate, setup and domain phases. `brief_queue.py defaults` shows them. Resolve in this order: the entry's own settings, then its kind's, then the queue's defaults. Each run's record names the kind and the settings it ran with. `session=previous` means the last session of the same kind and client, so a product brief never continues a pull-request campaign's session. Entries already queued keep the settings they have.
+
 ## Acceptance
 
 Each item gets the cheapest test that fails on today's code (unit before tool; stand-ins for the dispatcher, the runner, the client and the remote), tagged in `lib/tests/costs.json`. Then replay these, with stand-ins unless named:
@@ -72,6 +84,7 @@ Each item gets the cheapest test that fails on today's code (unit before tool; s
 - **Plans and setups:** a generate run lands with exactly its declared outputs, and an undeclared file still goes to proposals. A plan and a setup with a recorded mapping pass the gate, and one without is refused with both names.
 - **Reassessment:** a stand-in entry with a frozen routing is reassessed under a new key, with the frozen one kept.
 - **Logins:** an expired login stops the loop with the sign-in reason.
+- **Settings by kind:** a product brief added with no settings runs with the product kind's model, effort, session and texts. A pull-request list runs with its own. An entry's own setting still wins. The run record names what was used.
 
 Never run a real promotion, push or upload a real log in a test.
 

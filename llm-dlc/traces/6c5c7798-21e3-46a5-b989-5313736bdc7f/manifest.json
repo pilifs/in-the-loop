@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T10:20:52.505Z",
-  "duration_seconds": 1616006,
+  "ended": "2026-12-04T10:22:43.254Z",
+  "duration_seconds": 1616117,
   "stats": {
-    "turns": 2797,
-    "api_calls": 11631,
-    "tool_calls": 10100,
+    "turns": 2799,
+    "api_calls": 11637,
+    "tool_calls": 10104,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29100,
-      "output_tokens": 4579991,
-      "cache_read_input_tokens": 3856100825,
-      "cache_creation_input_tokens": 15759717
+      "input_tokens": 29116,
+      "output_tokens": 4581523,
+      "cache_read_input_tokens": 3857656832,
+      "cache_creation_input_tokens": 15762835
     }
   },
   "tools": {
-    "Bash": 9669,
+    "Bash": 9673,
     "SendMessage": 197,
     "Edit": 73,
     "ToolSearch": 36,
@@ -462,24 +462,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T10:20:52.505Z",
-      "turns": 29,
-      "api_calls": 130,
+      "ended": "2026-12-04T10:22:43.254Z",
+      "turns": 31,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 324,
-        "output_tokens": 52013,
-        "cache_read_input_tokens": 27456970,
-        "cache_creation_input_tokens": 229008
+        "input_tokens": 340,
+        "output_tokens": 53545,
+        "cache_read_input_tokens": 29012977,
+        "cache_creation_input_tokens": 232126
       },
-      "peak_context_tokens": 257975
+      "peak_context_tokens": 261093
     }
   ],
   "log": {
-    "sha256": "4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab",
-    "bytes": 176547459,
-    "lines": 104476,
-    "gzip_bytes": 27321686,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab.jsonl.gz"
+    "sha256": "75ee743ad2db3a8b9b2ab6fbf62271b6c2ee69bf1b133ac614e1af8dbf3dc6ff",
+    "bytes": 176596605,
+    "lines": 104520,
+    "gzip_bytes": 27326558,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/75ee743ad2db3a8b9b2ab6fbf62271b6c2ee69bf1b133ac614e1af8dbf3dc6ff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28978,6 +28978,14 @@
       "summary": "Move JUnit #6307's blocked brief entry to the end of the queue",
       "body": "At the user's word: pr-junit-framework-6307-9d98b7524908-brief is blocked by its frozen routing and was never started, so it moves behind pr-consumer-evidence, where it no longer sits in the Proof Workflow prefix that would hold the briefs behind it once the wave's other entries finish (P57). Spring #37234's blocked entry could not move: brief_queue.py move takes only an entry still waiting, and it has started (setup). move records no commit of its own (P45); this commits its log line.",
       "log_sha256": "4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab"
+    },
+    {
+      "change_id": "kzvqqvkxtqtwzrktlrprwwxtvlrmtnly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add settings by kind of brief to the operations brief",
+      "body": "At the user's word: the first and continue texts are chosen by a brief's kind, but its model settings are not. Every product brief of 2026-12-02 to 12-04 was queued with its client, model, effort and session typed by hand, and the Proof Workflow's generate and setup models are constants. The queued operations brief gains a section: each kind (pull-requests, product, and the Proof Workflow's phases) keeps its client, model, effort, session policy, handover, setup model and template beside its texts; settings resolve entry, then kind, then queue defaults; the run record names what was used; and session=previous follows the same kind and client.",
+      "log_sha256": "75ee743ad2db3a8b9b2ab6fbf62271b6c2ee69bf1b133ac614e1af8dbf3dc6ff"
     }
   ],
   "logs": {
@@ -34074,6 +34082,12 @@
       "lines": 73922,
       "gzip_bytes": 19120104,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2.jsonl.gz"
+    },
+    "75ee743ad2db3a8b9b2ab6fbf62271b6c2ee69bf1b133ac614e1af8dbf3dc6ff": {
+      "bytes": 176596605,
+      "lines": 104520,
+      "gzip_bytes": 27326558,
+      "url": null
     },
     "7613f01603b526a1ebba8d230c6e664f12e3d8d5f6788f9465f62b313f936c8e": {
       "bytes": 104732003,
