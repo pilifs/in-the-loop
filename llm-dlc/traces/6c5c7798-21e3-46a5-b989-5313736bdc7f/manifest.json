@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T07:33:52.595Z",
-  "duration_seconds": 1605986,
+  "ended": "2026-12-04T07:41:33.354Z",
+  "duration_seconds": 1606447,
   "stats": {
-    "turns": 2748,
-    "api_calls": 11437,
-    "tool_calls": 9920,
+    "turns": 2750,
+    "api_calls": 11442,
+    "tool_calls": 9923,
     "tool_errors": 108,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28606,
-      "output_tokens": 4506677,
-      "cache_read_input_tokens": 3793755670,
-      "cache_creation_input_tokens": 15485767
+      "input_tokens": 28620,
+      "output_tokens": 4508121,
+      "cache_read_input_tokens": 3796376588,
+      "cache_creation_input_tokens": 15490431
     }
   },
   "tools": {
-    "Bash": 9496,
+    "Bash": 9499,
     "SendMessage": 194,
     "Edit": 72,
     "ToolSearch": 34,
@@ -448,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T07:33:52.595Z",
-      "turns": 86,
-      "api_calls": 429,
+      "ended": "2026-12-04T07:41:33.354Z",
+      "turns": 88,
+      "api_calls": 434,
       "usage": {
-        "input_tokens": 1036,
-        "output_tokens": 190986,
-        "cache_read_input_tokens": 127790301,
-        "cache_creation_input_tokens": 649122
+        "input_tokens": 1050,
+        "output_tokens": 192430,
+        "cache_read_input_tokens": 130411219,
+        "cache_creation_input_tokens": 653786
       },
-      "peak_context_tokens": 522416
+      "peak_context_tokens": 527080
     }
   ],
   "log": {
-    "sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660",
-    "bytes": 172695512,
-    "lines": 102478,
-    "gzip_bytes": 26618185,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660.jsonl.gz"
+    "sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152",
+    "bytes": 172748331,
+    "lines": 102520,
+    "gzip_bytes": 26625275,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27807,371 +27807,411 @@
     },
     {
       "change_id": "nzypzmyrtmmkqrtospwrltmuwrrkutzn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "983a06935276371ae869e850bd54a1f00e265738",
+      "immutable": true,
       "summary": "Set up Jackson Core #1698: request completed, pin job queued (verification pending)",
       "body": "The setup phase of the brief pr-jackson-core-1698-e733eae1f0cd completes the Proof Workflow's existing request for the pair e7acd64c..211cf2c5: the source now points at this machine's jackson-core mirror (which holds both pins), the case uses the landed-tests task template with its runtime closure (Maven 3.10.0, JDK 21.0.13+9, the Jackson build profile), a caller-runtime task gives the registered plan's observation task its name, and the routing index is recorded by digest. Five judgment calls are on record.\n\nPin job: 20261203-223850-pr-jackson-core-1698-pin-47c57711 (batch pr-jackson-core-1698-e733eae1f0cd-pin). setup.py check accepted the request; nothing was fetched or built inline.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "ruwwrlxuksoxltypxupozovlryzrzrsx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f317d37a0fed0964cb74ce4d60e6398172b00f9b",
+      "immutable": true,
       "summary": "Ask for the Spring #37234 setup and submit its pin job (verification pending)",
       "body": "The setup request for Spring Framework #37234 (zero read timeout in JdkClientHttpRequestFactory) now takes the task template landed-tests with the runtime closure of spring-web, names the generation's routing index by its SHA-256, and resolves from this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal and repo.spring.io. Pin job 20261203-223644-pr-spring-framewo-37-pin-5a3fcba6 (batch pr-spring-framewo-37234-7a405fbcacf2-pin) brings both pins into the mirror; expand, pin again, lock and tasks follow. Checked with setup.py check.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "rqrvylsvnzvswukpotokzoppuvxpvtrz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "846f6c2eb36e5d226014c3735ded022d72e03cc1",
+      "immutable": true,
       "summary": "Expand the Spring #37234 case from its template and pin it again (verification pending)",
       "body": "The first pin job of the setup pr-spring-framewo-37234-7a405fbcacf2 brought both revisions (parent 2d478f7d, fix 85c8bb67) into the mirror. setup.py expand then wrote the case's tools from the pins: Gradle 9.7.1 from the wrapper, this machine's Temurin JDKs 17.0.21, 21.0.13 and 25.0.5 for the build's toolchains (25.0.5 the case's JDK, the plan's observation feature), and the spring-web runtime closure. Because the tools changed, the pin manifest was written again and submitted: job 20261203-223644-pr-spring-framewo-37-pin-44ad3620 (batch pr-spring-framewo-37234-7a405fbcacf2-pin), superseding 20261203-223644-pr-spring-framewo-37-pin-5a3fcba6. Nothing was built or fetched inline; setup.py check accepts the request.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "norzylynsnyolltkqntkllumzzqzxkvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7b3a07d5f4916797ebcfaf405ae7d87cf9e38067",
+      "immutable": true,
       "summary": "Record the Spring #37234 setup's first judgment calls",
       "body": "Four calls for the setup pr-spring-framewo-37234-7a405fbcacf2, written with setup.py judge: the plan's caller-runtime observation is served by the template task landed-tests with the spring-web runtime closure (a handoff naming caller-runtime maps to it); no earlier receipt is reused (the #37445 receipt covers other pins); resolveFrom is the local mirror then the allowed Maven Central, plugin portal and repo.spring.io; the observation JDK is this machine's Temurin 25.0.5. The second pin job is still pending.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "uzkmztxxtpzwonlqwzurwuslsqwsuzwu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c0756c414202bea1b980269ed78b646020383e2",
+      "immutable": true,
       "summary": "Lock the Spring #37234 setup's inputs and submit its landed-tests task (verification pending)",
       "body": "The second pin job of the setup pr-spring-framewo-37234-7a405fbcacf2 (20261203-223644-pr-spring-framewo-37-pin-44ad3620) passed; its result is recorded on another line (c5036808fa11), where setup.py lock read it. The input lock has 7 entries and no problems: both revisions are in the mirror and pinned by commit and tree id alone (neither is signed), Gradle 9.7.1 by the publisher's checksum, Temurin 17.0.21, 21.0.13 and 25.0.5 by their tree digests.\n\nsetup.py tasks needed a shared operation base; the request now lays the task over an empty base with empty dependency caches, as the Spring #37445 setup did (judgment J5). It wrote one readiness operation, landed-tests at tests-run with the spring-web runtime closure (verification/readiness/01086f63...), and its job 20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b (batch pr-spring-framewo-37234-7a405fbcacf2), which waits for the watcher to admit its resolution. The setup record is written into llm-dlc/loops/pr-spring-framewo-37234-7a405fbcacf2-brief-setup.md (nothing ready yet, the task not resolved yet). Nothing was fetched or built inline.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "yoonzxuummuoumwvmyrnpxqkxwrkkswl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f6f17701df32f3b4ea4e5363821d932434610e79",
+      "immutable": true,
       "summary": "Queue the Jackson Core #1698 setup tasks (verification pending)",
       "body": "The pin job passed and the input lock of the setup pr-jackson-core-1698-e733eae1f0cd is pinned with no problems. The request gained the shared operation base (the empty /usr/share/base-files, every dependency through the door), the template case was expanded again for it, and the two readiness operations were written: landed-tests at tests-run (8d05196e18d3) and caller-runtime at builds (c46c024ed5e0).\n\nTask jobs are in the batch pr-jackson-core-1698-e733eae1f0cd; each waits for its resolution job, which the queue's keeper admits.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "wyqyuptkysvyltlvozrquztzykwvruty",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0b0744d914da9ca2f1b08cd73d49b32a1a93c495",
+      "immutable": true,
       "summary": "Jackson Core #1698 setup: rebuild the gone jackson-base 2.18.11-SNAPSHOT parent, pin again (verification pending)",
       "body": "Both task resolutions (readiness 8d05196e18d3 landed-tests, c46c024ed5e0 caller-runtime) were withheld at fetch as absent: com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT is no longer served by the local S mirror, Maven Central or Central's snapshot repository (2.18.11 was released 2026-09-20). Following run-setup step 4, the request adds FasterXML/jackson-bom (this machine's mirror) as a source and the case a rebuild of jackson-bom/jackson-base at 2.18.11-SNAPSHOT on branch 2.18; expand wrote the task rebuilt-inputs. Judgment J6 records the call. The pin job 20261203-223850-pr-jackson-core-1698-pin-678f6e81 brings the mirror's 2.18 branch up to date from github.com/FasterXML (an allowed source) and chooses the revision by the one rule; nothing was fetched or built in the session.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "xyspkytmrlpzkwosvlwrotpqmrystyxy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c3ab072874e4a3a6c1e328c1adaa4aeaf9baab6",
+      "immutable": true,
       "summary": "Jackson Core #1698 setup: lock pinned with jackson-bom 51eb4657, rebuild queued (verification pending)",
       "body": "The pin job 20261203-223850-pr-jackson-core-1698-pin-678f6e81 passed and setup.py lock composed the input lock (pinned, 7 entries, no problems). By the one rule the lock chose jackson-bom 51eb4657b141 on branch 2.18, the last commit before the fix's commit time that states 2.18.11-SNAPSHOT. setup.py tasks wrote the readiness operation 6092cf345d1c for the task rebuilt-inputs, which rebuilds jackson-bom and jackson-base at that revision; its job 20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3 is queued. landed-tests and caller-runtime wait for its receipt and are written again by tasks afterwards.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "wmtmuyktqsostvnnovrupvyxxrmowttu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "76467e92edc98d1dd2657334e597f7b3aa828e9d",
+      "immutable": true,
       "summary": "Jackson Core #1698 setup: rebuilt parent ready, landed-tests and caller-runtime queued on it (verification pending)",
       "body": "The task rebuilt-inputs (readiness 6092cf345d1c, job 20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3, result in commit 9144382e6b95) kept a tree of the jackson-bom and jackson-base 2.18.11-SNAPSHOT POMs rebuilt from jackson-bom 51eb4657. setup.py tasks then wrote the operations for landed-tests (dfb77acf7b3f, tests-run) and caller-runtime (1945dec9ba36, builds), which read that tree at their door; their jobs 20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574 and 20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-0a7d397b supersede the two blocked earlier.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "zomuqxnkymzwzvlszsomyqzknrxoxsrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e07dc350686d29eeb7fc11db219f6dfb05d2c136",
+      "immutable": true,
       "summary": "Jackson Core #1698 setup complete: landed tests run and caller runtime built on the rebuilt parent",
       "body": "Both task receipts, recorded by the watcher in commit 9fec6613eadf, are ready. landed-tests (readiness dfb77acf7b3f, tests-run): on the fix 211cf2c5 the landed classes ErrorReportConfigurationTest and ParserErrorHandlingTest ran 19 tests with 0 failures, errors or skips, including errorTokenLengthBoundedInAllModes and shortErrorTokenReportedExactlyInAllModes; on the parent e7acd64c 17 ran, all passing. caller-runtime (readiness 1945dec9ba36, builds) holds each pin's jackson-core JAR; its runtime scope is the JAR alone. Both ran offline in one round, the door closed, no unlisted source. Both pins build against jackson-bom/jackson-base 2.18.11-SNAPSHOT rebuilt from jackson-bom 51eb4657 (J6), which the record marks as a reconstruction. J7 records that these levels are enough for the brief; setup.py record wrote the setup record (3 ready, 0 withheld, 7 judgments) into the setup page.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "uxluqqtpsutuumprkyzmpuyrnsmuynuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dd33aeec74c4281b14eda7972b0ebc582007abc5",
+      "immutable": true,
       "summary": "Record the Spring #37234 setup as complete: landed-tests ready at tests-run",
       "body": "The resolution of readiness 01086f631956 made its receipt ready at tests-run with no warnings: one fetch run and one offline run, 40 tests executed, and the spring-web runtime closure (106 entries, with the sibling spring jars) kept at the parent 2d478f7d and the fix 85c8bb67. The landed-tests job 20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b is recorded in 132ef67ef665 on another line. Judgment J6 records that this receipt is enough for the brief's claims Q1-Q5 (an in-process caller on each pin's spring-web closure and the locked Temurin 25.0.5+8-LTS), so no further task is asked. The setup record (setup-record.json/.md and the loop page's Setup record section) was written again by setup.py record: 1 asked, 1 ready, 0 withheld, 6 judgments; both revisions stay pinned by commit id alone, their signatures missing.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "vqqkpqwzsvktxrvklkwlmtnpvzmwtzvx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a686c75259f5a6927b938d62f41143e229d56265",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261203-223850-pr-jackson-core-1698-pin-678f6e81: passed: 1 passed step(s) in 1.2s, peak 264.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "715259bc591b7e4fa9d86bfc4266e3585225234d69248edffb4f01d54248b7de"
     },
     {
       "change_id": "tqzynrklqnmtrlkupmplwqusyssswmvu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7ba732af7655b1f06a565f8459d600873328a413",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "3e746b7e19384f4a8daaaf29dc5862d15b33bf51449cefa988c1eba33ea319c7"
     },
     {
       "change_id": "uksrmspnnlwyowluzynqrollswvzzqrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6896d28464e8e75a8ae03cbcde94264354ba2dd2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261204-061029-resolve-6092cf345d1c-pr-1698-rebuild-its: passed: 1 passed step(s) in 55.1s, peak 749.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "3e746b7e19384f4a8daaaf29dc5862d15b33bf51449cefa988c1eba33ea319c7"
     },
     {
       "change_id": "zvxouzrrmmtnrknrsrzlykyumuuznrvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "953bb458ad9b054ba831548ae1042f3c0ee95ff3",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3: passed: 1 passed step(s) in 17.7s, peak 291.5 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-spring-framewo-37234-7a405fbcacf2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "04073dfe6813d4a7d6e920ac26600b3a7af46c3dc14911bce96980e473b320b7"
     },
     {
       "change_id": "lyqmyxtlpvsntxqpuvmtxswmkmkrunyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8eb3fa0ab6fde71ac9f1aeac337e42378e33693b",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261204-060137-resolve-01086f631956-pr-37234-build-the: passed: 1 passed step(s) in 11m41s, peak 7.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "51650af48b12085a0b41d4d00bde2ffce42b62140ae8bbb09057d96d3b68ac0b"
     },
     {
       "change_id": "mmnxppwztkkzmpnxrkwunrqyzkkkwzrn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "61badf5e6eb9de8395af758b61173ffcc1e65b83",
+      "immutable": true,
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "3bd387678a12063a5d9f8b12750a22da6176192ec5344fcd3943617df22209b9"
     },
     {
       "change_id": "kmxwrozrtqxnnvvvunxvxtzopryunsqv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bf3f9873bf7c3dfa7b5562439ba88866e90076e2",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261204-061957-resolve-1945dec9ba36-pr-1698-each-pin-s: passed: 1 passed step(s) in 2m33s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-061957-resolve-dfb77acf7b3f-pr-1698-build-the-j: passed: 1 passed step(s) in 2m32s, peak 997.3 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-spring-framewo-37234-7a405fbcacf2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "666bff2ca58512ac337631b3600f5a4b307a26e0326a51d40d1cd659e962314c"
     },
     {
       "change_id": "mwzwsnyrwqzmvznqsutorxpnkzoknwxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d21e45ed0591ec4f8f92b8418adc3a1930c2de3",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b: passed: 3 passed step(s) in 7m59s, peak 5.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-0a7d397b: passed: 2 passed step(s) in 1m09s, peak 678.4 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "666bff2ca58512ac337631b3600f5a4b307a26e0326a51d40d1cd659e962314c"
     },
     {
       "change_id": "luooyvruqottqmksmrynwmyslmtuskxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "00770a6b8c969e5da63bffcf2c3026145a309174",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574: passed: 3 passed step(s) in 1m42s, peak 710.2 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-spring-framewo-37234-7a405fbcacf2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "125b0ee5cf8ad6e6db2f839a6755b933890710a68e9a0261fb58730ea6d7df7b"
     },
     {
       "change_id": "xvuooquzoqltzzpxqtonywonrmwtmtuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b76ee829eb3877844dcad3bc3f6beb5047313905",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1698-e733eae1f0cd-brief-setup into the line",
       "body": "The single-agent run pr-jackson-core-1698-e733eae1f0cd-brief-setup (session 1f4734e1-b185-4644-8ffd-22b5881a8cb4) worked in the workspace proof-line-e233258193c8dac59f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "nzsvnnxusulnslrmwxpzpvxnzvsusqru",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "25fc68b0bcdf188ee9271f4a45d6a2cbc2a00c48",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1698-e733eae1f0cd-brief-setup finished its pinned setup phase.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "qwyyxprtoymssmslmvtqmmqxlwnwsupy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c3d8716873e30b1f4ae6b6f2cf3e00a33c9e4e47",
+      "immutable": true,
       "summary": "Put the setup record of pr-jackson-core-1698-e733eae1f0cd-brief into its brief",
       "body": "The setup run pr-jackson-core-1698-e733eae1f0cd-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/pr-jackson-core-1698-e733eae1f0cd-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/pr-jackson-core-1698-e733eae1f0cd-brief.md, for the domain agent.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "szmvmxuqwqyyorvuxylwptlmlyuvuwwq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51b9aa3f287fc9309df91391fa94539272f30fd7",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1698-e733eae1f0cd-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "zlrrssuvnuompwypunmovoxvuwyosllp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d3c1e3e38248877c3e1e32ab76810d43477d09c6",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1693-3242c3e4a84d-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     },
     {
       "change_id": "uvtqzyktzvsupzkqzwuprktnswswxmxt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "84e4c6a32e93402e6878a9f48734ceb02230d5c6",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-spring-framewo-37234-7a405fbcacf2-brief-setup into the line",
       "body": "The single-agent run pr-spring-framewo-37234-7a405fbcacf2-brief-setup (session dba75c5f-9396-4e15-84ab-d844255e4020) worked in the workspace proof-line-d1443f71f92af4f55f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "yxssrpouoqruzqspmsxvwwxqmuwllvnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "01b5911c7cacca2202079c89ebc23668e41336db",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-spring-framewo-37234-7a405fbcacf2-brief-setup finished its pinned setup phase.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "xqunnpzzkxykonkpuszqvounsstnlpxr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1374e487052d5e04a67e5a44dacb80d619e9c0b1",
+      "immutable": true,
       "summary": "Put the setup record of pr-spring-framewo-37234-7a405fbcacf2-brief into its brief",
       "body": "The setup run pr-spring-framewo-37234-7a405fbcacf2-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/pr-spring-framewo-37234-7a405fbcacf2-brief.md and ~/code/in-the-loop/verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/pr-spring-framewo-37234-7a405fbcacf2-brief.md, for the domain agent.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "myqwluvlqzpwxkrvvnvpvuyzktlsnrvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0bfb6bccb93981fed5fae6dfa98808893539af12",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-collect-731-1393bc51f5f3-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "d89b267230a04e1376a856b44fb9293c37a86eaf82bcaf3fd3063754f61dd521"
     },
     {
       "change_id": "vvrzuovlrvmmktomnnkppyxxpyotmykn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b8f9f76aa0b09dcfad0f1ba5bdc23790a629b071",
+      "immutable": true,
       "summary": "Record VF-108: a setup may serve the plan's named task under another name",
       "body": "Spring Framework #37234's domain stage is blocked with 'observation: the requested task has no passed readiness receipt': its plan names the observation task caller-runtime, and its setup agent served it with landed-tests (judgment J1) without a task of that name, while project_environment.qualify looks the task up by its exact name. Jackson Core #1698's setup agent made the opposite call in the same wave (J3). The finding asks for the rule to be built into the setup request or the skill, or for the gate to honour a recorded mapping.",
       "log_sha256": "ed4f46d6384a341086db279687a40b0b05084e42414d7bd09367aba80a693861"
     },
     {
       "change_id": "ksotymsnvtntktuppsxwswuyltuqmmvr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eba819667c62e8f1895fceabf2d837fb27300946",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223929-pr-jackson-core-1693-pin-c2d79dab: passed: 1 passed step(s) in 1.0s, peak 64.7 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-collect-731-1393bc51f5f3-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "ec0baf122312044f3497b18c23223611ce11937772bfad09486df6c149615cfd"
     },
     {
       "change_id": "vzqxxkrvrsrpwzpsnmlxnsnszkqokqsm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "407b0375c3ebb5535a60e758f767fe35d2a9f3e2",
+      "immutable": true,
       "summary": "Note in VF-108 that Spring #37234 stays blocked until the first attempts close",
       "body": "java-pr-proof-transfer-20's steps 1 and 6 run the cohort's first attempts before any shared tool is repaired and freeze every position's outcome, blocked ones included. Spring #37234 is position 1, so its caller-runtime blocker is its first attempt's row, and the fix waits for that brief's repair step or a fast follow (the advisor's recommendation; the user may decide otherwise).",
       "log_sha256": "8e485552785c0a8f90e43c5b7b2559b33fc4c175884681ea3c1e2d672a8c65ed"
     },
     {
       "change_id": "tzouppprumqovznqptktwoxozruqnokw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f011e26144a6ff7e5e7ac493fe894642ccbd2034",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "4e9b75599a7af1bf5db90f2b93340f77002739cf923bce73d2f6b31d7ca6629b"
     },
     {
       "change_id": "quolukxkqxtrlwqootkttyztlvskuzuk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "81ef6459dd136d77e6fe8c9281a55b903bf9a811",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261204-070134-resolve-dc1073f2d691-pr-1693-rebuild-its: passed: 1 passed step(s) in 41.5s, peak 502.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "229b09c10a934ea85aa98a42ebbab520acc2d1353a88971705319aed6642bb6e"
     },
     {
       "change_id": "yzuvkzpwkuyymwtypmkmwnwvtqyqmqtw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "915aab80e373ce697cdc1b2eea35ebbeba24096b",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b: passed: 1 passed step(s) in 18.6s, peak 300.2 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-collect-731-1393bc51f5f3-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "5852b86b254ae1f4f5a21d84761894df20e3058c3ac9aab078629afd12dcf968"
     },
     {
       "change_id": "qvzspnzxqvsstvnlqwwtwtwswzkznswt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "439886361169dddd10817ad55fef479c4b05fa77",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223850-pr-jackson-core-1698-review-f36767d2: passed: 1 passed step(s) in 33.5s, peak 177.9 MiB (estimated 6m00s, 4.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-jackson-core-1693-3242c3e4a84d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "de06b57af0427e3a9db00cfc87ecfb52bee0b1ee0c2de63c5eac4345e59fb1ee"
     },
     {
       "change_id": "prtsrqytoltkoomyrqlnurqkmtmrxswt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "54025f7e23640fea342c9f18447b24bd00f726df",
+      "immutable": true,
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "8b35042bd658b0d53773f0a9f13cf64da02b5c51bd7cda92bfd1c186c4065b2e"
     },
     {
       "change_id": "vovsuouunuzmrukvsyzpxkunzxposrpy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ce17505a7fab64bca5a5b0713f2fbc43b92ca440",
+      "immutable": true,
       "summary": "Record VF-109: an allow-list proposal made inside a Proof Workflow phase cannot land",
       "body": "Commons Collections #731's generate run wrote its brief and proposed a log finding (268019a9, a cached test file's basename) with sync.py allow propose, which commits llm-dlc/allowlist.json; assembly_records.phase_outputs refuses that path, so the whole land is refused and the phase keeps a session slot and its reservation. Which way to reconcile the two rules touches what a model phase may land in redaction files, so the finding leaves the choice to the advisor or the user.",
       "log_sha256": "52ff57a574cc56372c7ac322a2a5cf273bca630db880beae2ab12a0737c4f937"
     },
     {
       "change_id": "wpomkunluoxpwzpvqxopnlnkxwwwnqvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e0cb39f2bc836ecb047b2f269821ca09184a410a",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261204-071434-resolve-ce697eca8d95-pr-1693-build-the-j: passed: 1 passed step(s) in 1m49s, peak 985.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-071434-resolve-ff3dd36589f0-pr-1693-each-pin-s: passed: 1 passed step(s) in 1m50s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1698-e733eae1f0cd-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "4544509f5cb9fadda91e3a3e61b95b5e25b633e412a9ee1eb7236dbf57fe21b0"
     },
     {
       "change_id": "stysroqqxolpqwznoktmsmyoqkszzsuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05c812f48058b9bbf14e5982cb3999b775520c4b",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842: passed: 2 passed step(s) in 1m12s, peak 697.6 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261203-223929-pr-jackson-core-1693-pr-1693-landed-tests-2e0576f6: passed: 3 passed step(s) in 1m48s, peak 754.0 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-jackson-core-1693-3242c3e4a84d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c34e107daa856b798247dc49ca3b2a055a14170d2d47b5eabd979d70eb33dd56"
     },
     {
       "change_id": "yquwrmrnqoourzqqkypsupmxqkvuvypl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3b79110660a6f3d9002ceb07610721246d46bf32",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-collect-742-22b415755218-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "c34e107daa856b798247dc49ca3b2a055a14170d2d47b5eabd979d70eb33dd56"
     },
     {
       "change_id": "oqumlutomzumovxvyzqwozrozxknpqvu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b104720079b364b32c538b3daf24eb5da316ac3",
+      "immutable": true,
       "summary": "Queue Jackson Core 1698 caller checks (verification pending)",
       "body": "Bind the seven frozen parser questions to the two original Jackson Core builds, the receipt-ordered FastDoubleParser dependency and Temurin 21.0.13+9. Register the absolute getter readings and a separate strict spelling obligation for three distinct lowercase letters. The application change-plan job is 20261203-223850-pr-jackson-core-1698-review-f36767d2.\n\nVerified both caller compilations, the frozen questions, role admission, artifact hashes, and the named landed Surefire cases. All 46 selected test suites passed across the changed-file run and an isolated rerun of the trace-tool suite with the live session ID cleared.",
       "log_sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660"
     },
     {
       "change_id": "xrsuvzuxtvsnpkwupwouytzloqpzkkzt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3ac54d3d4aa72c8d096d69a130419b4e13283850",
+      "immutable": true,
       "summary": "Publish the Jackson Core 1698 caller review",
       "body": "On the exact 2.18 comparison, all seven registered questions and the supplemental getter readback match the original JVMs and the application change plan. DataInput now reports oak and kao exactly. The two known EOF and Unicode diagnostic differences persist across the pair. The named landed test passed its 256-character prefix and suffix check in five blocking modes.\n\nRetain the first native attempts and three parent counterexamples. The checker could not copy a summarized array on either revision, leaving the general landed spelling obligation open. Verified all 15 collector outputs by size and SHA-256, reopened both report formats by URL and landed revision, checked the local evidence links and passed all 89 selected test suites.",
       "log_sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660"
     },
     {
       "change_id": "vyynrowmxrnopxsqtuxvrvtmxxwosyrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4bbbf26f6d11974c7e59e6c44ccfed6301897f8",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1698-e733eae1f0cd-brief into the line",
       "body": "The single-agent run pr-jackson-core-1698-e733eae1f0cd-brief (session 444b1cf8-a075-4d14-9491-4babc2d8715e) worked in the workspace proof-line-e233258193c8dac59f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660"
     },
     {
       "change_id": "znpkuyqmssxyzopkqutquusyuknxotms",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae8dc40cb6b4733e6b8136bbf365996a9bc40811",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1698-e733eae1f0cd-brief finished its pinned domain phase.",
       "log_sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660"
     },
     {
       "change_id": "xzwpuwllonurwlsrqyzowswqkwotpsoz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5088062bf16e7ed20b625d82c8b22b19138b604c",
+      "immutable": true,
       "summary": "Publish the Proof Workflow review for https://github.com/fasterxml/jackson-core/pull/1698",
       "body": "The project review is rendered from the registered claims, setup handoff and collected evidence.",
       "log_sha256": "041357be0119bc124bd84650492593023368af3af79b341806b8ff628d37d660"
+    },
+    {
+      "change_id": "zykvkwlzywxnzokkpololwmyqrlpukuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Jackson Core #1693: request completed, pin job queued (verification pending)",
+      "body": "The setup phase of the brief pr-jackson-core-1693-3242c3e4a84d completes the Proof Workflow's existing request for the pair 0bbc66d7..67f2d5fe: the source now points at this machine's jackson-core mirror (which holds both pins), the case uses the landed-tests task template with its runtime closure (Maven 3.10.0, JDK 21.0.13+9, the Jackson build profile), a caller-runtime task gives the registered plan's observation task its name, and the gone jackson-base 3.1.7-SNAPSHOT parent is rebuilt from jackson-bom's 3.1 branch from the start, since an earlier setup already saw that coordinate answer 404 at every repository. The routing index is recorded by digest; six judgment calls are on record.\n\nPin job: 20261203-223929-pr-jackson-core-1693-pin-c2d79dab (batch pr-jackson-core-1693-3242c3e4a84d-pin). setup.py check accepted the request; nothing was fetched or built inline.",
+      "log_sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152"
+    },
+    {
+      "change_id": "ktunqzknyvozvrtokoxvymowznmokwkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the Jackson Core #1693 setup's inputs and submit its parent rebuild (verification pending)",
+      "body": "The pin job 20261203-223929-pr-jackson-core-1693-pin-c2d79dab passed; setup.py lock composed the input lock (pinned, 7 entries, no problems): both jackson-core revisions pinned by id (signatures missing or by a key outside the batch), JDK 21.0.13+9, Maven 3.10.0, and jackson-bom 113f6a1c10d6 chosen by the pin job's rule for rebuilding jackson-base 3.1.7-SNAPSHOT. setup.py tasks wrote the rebuilt-inputs readiness operation dc1073f2d691 alone; job 20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b in batch pr-jackson-core-1693-3242c3e4a84d. landed-tests and caller-runtime are written by tasks once its receipt is ready.",
+      "log_sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152"
+    },
+    {
+      "change_id": "nusysxzvlyvvrlrsqqnmsxnvnvunpznu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the Jackson Core #1693 setup's landed-tests and caller-runtime tasks on the rebuilt parent (verification pending)",
+      "body": "The parent rebuild for Jackson Core #1693 (jackson-base 3.1.7-SNAPSHOT from jackson-bom 113f6a1c10d6) came back ready at the level builds, proved with no network; its result is recorded on the default line (d80768ac7d36). setup.py tasks then wrote the case's two other readiness operations, which read the kept tree: landed-tests at tests-run (ce697eca8d95, runs the landed FailedParserConstructionCloseTest at both pins) and caller-runtime at builds (ff3dd36589f0, each pin's jackson-core JAR and runtime closure for the plan's route). Jobs 20261203-223929-pr-jackson-core-1693-pr-1693-landed-tests-2e0576f6 and 20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842, batch pr-jackson-core-1693-3242c3e4a84d. Verified by setup.py tasks writing them from the lock and the receipt; the jobs themselves are pending.",
+      "log_sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152"
+    },
+    {
+      "change_id": "oopzuxnuvynrlnksmpxusrswxtwznmmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the Jackson Core #1693 setup: three tasks ready, setup record written",
+      "body": "The landed-tests (readiness ce697eca8d95, tests-run) and caller-runtime (readiness ff3dd36589f0, builds) tasks came back ready, each proved with no network on JDK 21.0.13+9; their results are on the default line (4b19d6baa013). At the fix FailedParserConstructionCloseTest ran 12 tests with none failing; the parent holds no landed test class, so its side is build-only, and the landed class transplanted onto the parent failed 10 of 12. Judgment J7 records that these levels are enough for the brief's Q1-Q10, which are public calls on the kept JARs plus caller code the domain agent writes.\n\njobs/setup.py record wrote setup-record.json, setup-record.md and the Setup record section of the setup page: 3 asked, 3 ready, 0 withheld, 7 judgments. The parent POM jackson-base 3.1.7-SNAPSHOT is a reconstruction from jackson-bom 113f6a1c10d6, and the jackson-core revisions are pinned by their ids alone (parent unsigned; the fix's key B5690EEEBB952194 is not among the batch's keys).",
+      "log_sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152"
+    },
+    {
+      "change_id": "qssmkksowtlktryyxozwqzqrtxunnvkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1693-3242c3e4a84d-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1693-3242c3e4a84d-brief-setup (session 41eebc05-5c27-4aa5-82a6-a0caf3abb3bb) worked in the workspace proof-line-7c6d2b4f57ae99255c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152"
     }
   ],
   "logs": {
@@ -37801,6 +37841,12 @@
       "bytes": 157789755,
       "lines": 93398,
       "gzip_bytes": 24281167,
+      "url": null
+    },
+    "e5d74ed89f70c0b957d3add875091d1cf1d2594bf60ad9d72c94654921608152": {
+      "bytes": 172748331,
+      "lines": 102520,
+      "gzip_bytes": 26625275,
       "url": null
     },
     "e5fe017d0320321c563fe9a521482f608951f54f36d3045b7e1b81775dd60532": {

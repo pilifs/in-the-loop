@@ -1,0 +1,58 @@
+[
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "Kept the Proof Workflow's request and immutable pair (parent 0bbc66d7d41a0f92f59316b4367fce3b94dca398, fix 67f2d5fea86c02ef951f1513e29c1c579419de46), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+    "why": "That mirror already holds both pins by their commit ids, so the pin job clones nothing for jackson-core; the pins are unchanged. The submitted head 499b3a1f is not in the mirror and is not needed: it shares its tree with the landing",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:30+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's observation version 21), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profile's)",
+    "why": "The same configuration readied the sibling Jackson Core #1698 setup (receipts dfb77acf7b3f and 1945dec9ba36) on the same machine; both pins here are a single-module Maven build whose root POMs state Java 17 source/target, which JDK 21 compiles",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:30+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.1.7-SNAPSHOT from FasterXML/jackson-bom, branch 3.1, by the one rule (skill step 4), from the start rather than after a first withheld resolution; the source jackson-bom is added with this machine's mirror, and pinNetwork stays fetch so that the pin job brings the mirror's 3.1 branch (which it lacks: it has 2.18 and 3.x) up to date",
+    "why": "Both pins name that SNAPSHOT parent. jackson-bom 3.1.7 was released 2026-09-21 (tag jackson-bom-3.1.7 in the mirror), after the fix (2026-09-11), and the setup java-pr-project-depth recorded that very coordinate answering HTTP 404 at Central's snapshot repository, Maven Central and the Gradle plugin portal, with no repository on this machine holding it (#1695). Asking for it again would cost a withheld round with a known outcome. Its own parent, com.fasterxml:oss-parent:79, is a release. The parent is then a reconstruction, and every record says so",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:30+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "Three tasks: landed-tests at tests-run (the landed FailedParserConstructionCloseTest at the fix, and the parent side as the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds, the same template step on the same spec under the name the registered plan's route uses (setupTask caller-runtime, observation JDK 21)",
+    "why": "The brief cites the landed test's assertions as upstream evidence to keep identifiable, so a seen run of it at the fix is asked for; the parent does not have that class (InputStreamInitTest is what it holds), so its side is build-only unless the template finds otherwise. Adapting the landed test or the toy binary backend to the parent (Q6) is domain work, not setup. The Proof Workflow looks the original JARs and ordered runtime closure up by the task name caller-runtime",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:30+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.routing.json by its SHA-256; no routingSubject",
+    "why": "Its one position is this pair with the decision build-proof. The executable row is subject-717b9bb83eab (shipped-runtime, original-jvm), which caller-runtime serves; subject-ce32392dd550 (scope, pinned-source) and subject-54c12695335f (open, release notes) need only the pinned blobs, which the mirror holds, and no task",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:31+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "No earlier receipt reused; EW-1 (examples/555-jackson-utf32-refill/caller/PublicCaller.java at 1c5d83f5) and the #1695 writer caller need no setup",
+    "why": "No receipt covers this pair (the brief says so; the #1695 setup was released inputs at other pins). Both fixtures are caller-side source files the domain agent adapts and compiles against the caller-runtime JARs, using only jackson-core's public API; the small local file Q1, Q2 and Q9 need is the caller's own fixture at run time",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T06:41:31+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.md (Claude Opus 5.5)",
+    "what": "Took landed-tests at tests-run (readiness ce697eca8d95) and caller-runtime at builds (readiness ff3dd36589f0) as enough for the brief's claims Q1-Q10, and asked for no further task.",
+    "why": "Both receipts are ready with an enforced no-network proof on JDK 21.0.13+9 (Adoptium), the brief's observation JVM. At the fix, FailedParserConstructionCloseTest ran 12 tests with 0 failures; the parent holds no landed test class (build only), and the transplant of the landed class onto the parent failed 10 of 12 (the json/binary File, Path and byte-array close cases), so the landed test separates the two pins. caller-runtime keeps one jackson-core 3.1.7-SNAPSHOT JAR a pin (fastdoubleparser shaded; no other runtime entry) with its member hashes, the five changed classes named and a binding control that holds. Q1-Q10 are public calls on those JARs plus caller code (failing decorators, recording pools, Q6's toy BinaryTSFactory backend adapted from the landed test), which is the domain agent's work and needs no further prepared input. Both JARs build on the reconstructed parent POM (jackson-base 3.1.7-SNAPSHOT from jackson-bom 113f6a1c10d6), so they are builds of the pinned sources, not published artifacts.",
+    "case": "pr-1693",
+    "rely": "may",
+    "at": "2026-12-04T07:35:00+00:00"
+  }
+]

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a23f96-63d7-7a32-bd2a-3567c784cdd9",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/pr-jackson",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-04T05:45:51.671Z",
-  "ended": "2026-12-04T05:56:25.347Z",
-  "duration_seconds": 634,
+  "ended": "2026-12-04T05:59:54.706Z",
+  "duration_seconds": 843,
   "stats": {
-    "turns": 1,
-    "api_calls": 42,
-    "tool_calls": 100,
+    "turns": 2,
+    "api_calls": 62,
+    "tool_calls": 131,
     "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 147730,
+    "compactions": 1,
+    "peak_context_tokens": 153334,
     "usage": {
-      "input_tokens": 118174,
-      "output_tokens": 20434,
-      "cache_read_input_tokens": 4128384,
+      "input_tokens": 172828,
+      "output_tokens": 24205,
+      "cache_read_input_tokens": 6254464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 63,
-    "exec": 32,
+    "Bash": 77,
+    "exec": 49,
     "spawn_agent": 3,
     "followup_task": 1,
     "send_message": 1
@@ -40,34 +40,56 @@
     {
       "index": 0,
       "started": "2026-12-04T05:45:51.671Z",
-      "ended": "2026-12-04T05:56:25.347Z",
+      "ended": "2026-12-04T05:58:35.133Z",
       "turns": 1,
-      "api_calls": 42,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 118174,
-        "output_tokens": 20434,
-        "cache_read_input_tokens": 4128384,
+        "input_tokens": 123250,
+        "output_tokens": 22301,
+        "cache_read_input_tokens": 5920384,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 147730
+      "peak_context_tokens": 153334
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T05:58:35.138Z",
+      "ended": "2026-12-04T05:59:54.706Z",
+      "turns": 1,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 49578,
+        "output_tokens": 1904,
+        "cache_read_input_tokens": 334080,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 63637
     }
   ],
   "log": {
-    "sha256": "a2d5224460d1796c8bb98e2a3ccbf5ee5b5a438a3cb7f462f935c348609d729b",
-    "bytes": 1295301,
-    "lines": 324,
-    "gzip_bytes": 298275,
-    "path": "llm-dlc/traces/01a23f96-63d7-7a32-bd2a-3567c784cdd9/logs/a2d5224460d1796c8bb98e2a3ccbf5ee5b5a438a3cb7f462f935c348609d729b.jsonl.gz"
+    "sha256": "cfe8d54aff3264c8a1ef32e55edc5f64c5a656b91d3e77840e831465b6e3fb53",
+    "bytes": 1854994,
+    "lines": 456,
+    "gzip_bytes": 416786,
+    "path": "llm-dlc/traces/01a23f96-63d7-7a32-bd2a-3567c784cdd9/logs/cfe8d54aff3264c8a1ef32e55edc5f64c5a656b91d3e77840e831465b6e3fb53.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "wtlvuxqzvpnxywrzqmtwmymwokuyrpxl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "41d8b5466258c99572179cd58c856dfd3adaaf5c",
+      "immutable": true,
       "summary": "Write the Jackson Core #1693 parser ownership brief",
       "body": "Register ten caller observations for File, Path, caller-owned streams and decorated byte arrays. The handoff separates upstream results from predictions about handle closure, suppression order and recycler return. The submitted head and landing share a tree. The frozen classification, plan, brief rows and source links were checked against the complete comparison. The changed-test selector found no applicable repository tests.",
       "log_sha256": "a2d5224460d1796c8bb98e2a3ccbf5ee5b5a438a3cb7f462f935c348609d729b"
+    },
+    {
+      "change_id": "yoonzxuummuoumwvmyrnpxqkxwrkkswl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the Jackson Core #1698 setup tasks (verification pending)",
+      "body": "The pin job passed and the input lock of the setup pr-jackson-core-1698-e733eae1f0cd is pinned with no problems. The request gained the shared operation base (the empty /usr/share/base-files, every dependency through the door), the template case was expanded again for it, and the two readiness operations were written: landed-tests at tests-run (8d05196e18d3) and caller-runtime at builds (c46c024ed5e0).\n\nTask jobs are in the batch pr-jackson-core-1698-e733eae1f0cd; each waits for its resolution job, which the queue's keeper admits.",
+      "log_sha256": "cfe8d54aff3264c8a1ef32e55edc5f64c5a656b91d3e77840e831465b6e3fb53"
     }
   ],
   "logs": {
@@ -75,6 +97,12 @@
       "bytes": 1295301,
       "lines": 324,
       "gzip_bytes": 298275,
+      "url": null
+    },
+    "cfe8d54aff3264c8a1ef32e55edc5f64c5a656b91d3e77840e831465b6e3fb53": {
+      "bytes": 1854994,
+      "lines": 456,
+      "gzip_bytes": 416786,
       "url": null
     }
   },
