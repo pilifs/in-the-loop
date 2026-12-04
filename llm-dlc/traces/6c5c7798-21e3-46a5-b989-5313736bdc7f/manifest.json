@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T15:46:28.242Z",
-  "duration_seconds": 1635542,
+  "ended": "2026-12-04T15:49:53.413Z",
+  "duration_seconds": 1635747,
   "stats": {
-    "turns": 2875,
-    "api_calls": 12043,
-    "tool_calls": 10498,
+    "turns": 2876,
+    "api_calls": 12048,
+    "tool_calls": 10503,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30098,
-      "output_tokens": 4762215,
-      "cache_read_input_tokens": 3969277919,
-      "cache_creation_input_tokens": 16211142
+      "input_tokens": 30112,
+      "output_tokens": 4763663,
+      "cache_read_input_tokens": 3970640247,
+      "cache_creation_input_tokens": 16213570
     }
   },
   "tools": {
-    "Bash": 10046,
+    "Bash": 10051,
     "SendMessage": 210,
     "Edit": 77,
     "ToolSearch": 38,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T15:46:28.242Z",
-      "turns": 33,
-      "api_calls": 201,
+      "ended": "2026-12-04T15:49:53.413Z",
+      "turns": 34,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 484,
-        "output_tokens": 73235,
-        "cache_read_input_tokens": 34514118,
-        "cache_creation_input_tokens": 242518
+        "input_tokens": 498,
+        "output_tokens": 74683,
+        "cache_read_input_tokens": 35876446,
+        "cache_creation_input_tokens": 244946
       },
-      "peak_context_tokens": 271451
+      "peak_context_tokens": 273879
     }
   ],
   "log": {
-    "sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5",
-    "bytes": 183278740,
-    "lines": 108245,
-    "gzip_bytes": 28428997,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5.jsonl.gz"
+    "sha256": "4e3184c292f8b6c1018c1553c1d631151034cf57d428c7f73167c8d60a0d003d",
+    "bytes": 183322231,
+    "lines": 108280,
+    "gzip_bytes": 28434334,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4e3184c292f8b6c1018c1553c1d631151034cf57d428c7f73167c8d60a0d003d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30281,6 +30281,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-review-7ef17716: passed: 1 passed step(s) in 2m17s, peak 1.3 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5"
+    },
+    {
+      "change_id": "tmstumpzsrkwtlnwpslotnzlmryuqlmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that the queue no longer holds after the parent-child brief",
+      "body": "At the user's word, the advisor set holdAfter=no on in-the-loop-parent-child-assembly (brief_queue.py set, which does not commit): the user will review that brief's work, but the queue carries on into the Kafka brief and beyond unless it meets a major blocker or risk, when the watcher holds it by hand. This commits the set's log line.",
+      "log_sha256": "4e3184c292f8b6c1018c1553c1d631151034cf57d428c7f73167c8d60a0d003d"
     }
   ],
   "logs": {
@@ -33855,6 +33863,12 @@
       "lines": 11596,
       "gzip_bytes": 4516312,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4dacf8d87129c46932d0bbc064201c7923a2e196ce4c4e49209b9b372b13b336.jsonl.gz"
+    },
+    "4e3184c292f8b6c1018c1553c1d631151034cf57d428c7f73167c8d60a0d003d": {
+      "bytes": 183322231,
+      "lines": 108280,
+      "gzip_bytes": 28434334,
+      "url": null
     },
     "4e46c76c60d0125407ee27b5ca62d44c96dffe6f86c02ec2216202807483f0b3": {
       "bytes": 108650004,
