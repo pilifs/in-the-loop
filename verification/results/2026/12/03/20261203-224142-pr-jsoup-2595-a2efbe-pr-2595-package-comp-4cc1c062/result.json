@@ -1,0 +1,736 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062",
+  "title": "pr-2595: package-compatibility on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m15s, peak 864.8 MiB (estimated 20m00s, 3.0 GiB); 14 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.json",
+    "sha256": "7d137730c239ad0b5c8db9eaa63ffbba1272dd6884a3feb7cc2d5e4da28d7a48",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062",
+      "title": "pr-2595: package-compatibility on the prepared inputs",
+      "description": "A task of the setup pr-jsoup-2595-a2efbe9387fa (request verification/setups/pr-jsoup-2595-a2efbe9387fa/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-jsoup-2595-a2efbe9387fa"
+        ],
+        "proof-line": [
+          "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297"
+        ],
+        "proof-generation": [
+          "f4b7b5e3445718c919481505ce8b69480436ddbe0f1cde97dc8665699587423d"
+        ],
+        "proof-producer": [
+          "pr-jsoup-2595-a2efbe9387fa-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jsoup-2595-a2efbe9387fa"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-2595",
+      "batch": {
+        "id": "pr-jsoup-2595-a2efbe9387fa",
+        "row": "pr-2595-package-compatibility",
+        "work": "4cc1c062d5665a68e9380b7ba4eb84ad4c9845100dadd230aa15c76de040a363"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:41:42.026787+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py fix verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py parent verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+          "phase": "build"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-fix.json",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-fix.xml",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-fix.txt",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.log",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.tar.gz",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-fix.log.gz",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-parent.json",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-parent.xml",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-parent.txt",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.log",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.tar.gz",
+        "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-parent.log.gz"
+      ],
+      "supersedes": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e"
+    }
+  },
+  "sourceCommit": "be123cd4a75633c910936d26897534f9a343e59a",
+  "startedAt": "2026-12-04T12:15:41+00:00",
+  "finishedAt": "2026-12-04T12:17:21+00:00",
+  "wallSeconds": 100.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 765908,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "1cf464ffeebfaabf72dafd81e27a657822fb476c",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 906756096,
+    "wallSeconds": 75.5,
+    "cpuSeconds": 97.1,
+    "memoryOfEstimate": 0.28,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py fix verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 37.949,
+      "cpuSeconds": 48.832,
+      "cpuThrottledSeconds": 8.306,
+      "peakMemoryBytes": 880693248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 156,
+        "bytes": 7606,
+        "sha256": "81c0ef74f2f6a666aa34080ee20f86898e4c7d6f6b8d7d5b870b8bc6f766db50",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "role: 'org.apache.maven.plugin.Mojo', implementation: 'org.apache.maven.plugin.surefire.SurefireMojo', role hint: 'org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test'",
+        "---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "artifactId = 'null'",
+        "version = 'null'",
+        "classifier = 'null'",
+        "artifactId = 'null'",
+        "version = 'null'",
+        "classifier = 'null'",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-javadoc.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-sources.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-examples.jar",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---",
+        "      url: http://127.0.0.1:18480/",
+        "   layout: default",
+        "snapshots: [enabled => false, update => daily]",
+        " releases: [enabled => true, update => daily]",
+        "   blocked: false",
+        "]",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.diff'.",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.md'.",
+        "[INFO] Created file '$TREE/target/japicmp/japicmp.xml'.",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.html'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.140 s",
+        "[INFO] Finished at: 2026-12-04T12:16:42Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "jars: [('candidate', 'jsoup-1.24.1-SNAPSHOT.jar', '1a31fd9c4679'), ('baseline', 'jsoup-1.23.2.jar', 'e9d8c8568566')]; japicmp headers: ['[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---']; reports: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py parent verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 37.512,
+      "cpuSeconds": 48.243,
+      "cpuThrottledSeconds": 7.744,
+      "peakMemoryBytes": 906756096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 156,
+        "bytes": 7615,
+        "sha256": "da3caf68b7a819e8c9a59c2872bc67e554ed6474593dae6eb50dbdda9d658c26",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "role: 'org.apache.maven.plugin.Mojo', implementation: 'org.apache.maven.plugin.surefire.SurefireMojo', role hint: 'org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test'",
+        "---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "artifactId = 'null'",
+        "version = 'null'",
+        "classifier = 'null'",
+        "artifactId = 'null'",
+        "version = 'null'",
+        "classifier = 'null'",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-javadoc.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-sources.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-examples.jar",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---",
+        "      url: http://127.0.0.1:18480/",
+        "   layout: default",
+        "snapshots: [enabled => false, update => daily]",
+        " releases: [enabled => true, update => daily]",
+        "   blocked: false",
+        "]",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.diff'.",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.md'.",
+        "[INFO] Created file '$TREE/target/japicmp/japicmp.xml'.",
+        "[INFO] Written file '$TREE/target/japicmp/japicmp.html'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  29.697 s",
+        "[INFO] Finished at: 2026-12-04T12:17:20Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "jars: [('candidate', 'jsoup-1.24.1-SNAPSHOT.jar', '643b65216131'), ('baseline', 'jsoup-1.23.1.jar', '8b15e2b28eeb')]; japicmp headers: ['[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---']; reports: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+      "change": "added",
+      "bytes": 80233,
+      "sha256": "06d628ed1811c0be138114ed4fe5c432fbeb20b3ab9988e175621e6107b54ea2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-fix.json",
+      "change": "added",
+      "bytes": 6513,
+      "sha256": "d223471a6774e37686559f699e5507f24a1c760cc9ab87876f22a16ce9da9ed0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-fix.xml",
+      "change": "added",
+      "bytes": 47713,
+      "sha256": "b1d699b81c9e090a08b70d1b968b78653f606231de00dab4d12e7c388a3c3f41",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-fix.txt",
+      "change": "added",
+      "bytes": 255,
+      "sha256": "ffaf013dac6c8c914640bbae5a97ab11c329935a25d1e63c15bfdca82910b953",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.log",
+      "change": "added",
+      "bytes": 173236,
+      "sha256": "b7a1c8eda255e03cd2b5ddd4526e40a44ede54991e1598ff87adc3956c762ff4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.tar.gz",
+      "change": "added",
+      "bytes": 123699,
+      "sha256": "4e3f4a3645b77e0fda04500bc32832d03692853b3fe137327148224a451d344a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-fix.log.gz",
+      "change": "added",
+      "bytes": 91921,
+      "sha256": "de905195901a4b545865360ecf0a2827c9d1eb13d6b23b0601108a080f67dcc9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+      "change": "added",
+      "bytes": 79714,
+      "sha256": "f5ea985595a3b5116af63f747852c8450684733dd3bf95eed4bd6fc360ae0e60",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-parent.json",
+      "change": "added",
+      "bytes": 6427,
+      "sha256": "d9f77b1280538db61e884f574e807da3aacad4aa19d8104147a7f28e2986d425",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-parent.xml",
+      "change": "added",
+      "bytes": 47499,
+      "sha256": "10646a0b2fed122b4dd6e231ff5d926c51dee0ebef1810048820762ae69eed6c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-parent.txt",
+      "change": "added",
+      "bytes": 255,
+      "sha256": "ffaf013dac6c8c914640bbae5a97ab11c329935a25d1e63c15bfdca82910b953",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.log",
+      "change": "added",
+      "bytes": 173250,
+      "sha256": "74671bff870f7abdbaa94717bfb68110a790742852addf143a0f0912386d51b1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.tar.gz",
+      "change": "added",
+      "bytes": 137293,
+      "sha256": "c02234b563c693e1ffebd5fb8c350b7e82894f47bc7702d26ded742ae0ba58f4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-parent.log.gz",
+      "change": "added",
+      "bytes": 91928,
+      "sha256": "6aea2c86ee237170c780a6fde1c914406de589094928960ce89f53dd7da7e77f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T12:20:10+00:00",
+    "applied": [
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-fix.json",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-fix.xml",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-fix.txt",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.log",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.tar.gz",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-fix.log.gz",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-parent.json",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-parent.xml",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-parent.txt",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.log",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.tar.gz",
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-parent.log.gz"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "de1d6690a8667465fc33e971383d831a401c1991f693b3286a757f0aaec6e7c1",
+    "disk": {
+      "resultBytes": 684032,
+      "retainedBytes": 22806528
+    }
+  },
+  "attempt": {
+    "id": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/readiness/a8fa991bf91904f5",
+      "env": "PR2595_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/readiness/a8fa991bf91904f5/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/readiness/a8fa991bf91904f5/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/readiness/a8fa991bf91904f5/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "231696a6edba55f4542eb93cd590275f9eb45e2328344a844b3a6ea6be70ead1",
+      "receiptAt": "2026-12-04T12:14:24+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-120912-resolve-a8fa991bf919-pr-2595-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.0,
+  "declared": [
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-fix.xml",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-fix.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.log",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-fix.log.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-parent.xml",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-parent.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.log",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    },
+    {
+      "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-parent.log.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062.001.9c0951"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 48839.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 100.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 75.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 97.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 75.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T121721Z-0424863738f97f67",
+      "outputs": "20261204T121721Z-082934f7898c9d86",
+      "diff": "20261204T121721Z-11184241b6181c92"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 715511046144,
+    "peakBytes": 2916720640,
+    "endBytes": 2810150912,
+    "retainedBytes": 22777856,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

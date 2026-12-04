@@ -1,0 +1,156 @@
+case=pr-2595 side=parent revision=e333f6b60e216f31869aaad99e7146ee41dbae7b door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/.compat-parent-ax7692xc/effective-pom.xml
+== effective-pom: exit 0
+== active-profiles: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:active-profiles -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062/001-9c0951/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/.compat-parent-ax7692xc/active-profiles.txt
+== active-profiles: exit 0
+== package: mvn -B -e --no-transfer-progress -X -DskipTests package
+== package: exit 0
+m)
+Export-Package: 
+ org.jsoup;uses:="javax.net.ssl,org.jsoup.helper,org.jsoup.nodes,org.jso
+ up.parser,org.jsoup.safety,org.jspecify.annotations";version="1.24.1",
+ org.jsoup.examples;version="1.24.1",
+ org.jsoup.helper;uses:="javax.net.ssl,javax.xml.parsers,org.jsoup,org.j
+ soup.nodes,org.jsoup.parser,org.jsoup.select,org.jspecify.annotations,o
+ rg.w3c.dom";version="1.24.1",
+ org.jsoup.internal;uses:="org.jsoup,org.jsoup.nodes,org.jspecify.annota
+ tions";version="1.24.1",
+ org.jsoup.nodes;uses:="org.jsoup,org.jsoup.internal,org.jsoup.parser,or
+ g.jsoup.select,org.jspecify.annotations";version="1.24.1",
+ org.jsoup.parser;uses:="org.jsoup.nodes,org.jsoup.select,org.jspecify.a
+ nnotations";version="1.24.1",
+ org.jsoup.safety;uses:="org.jsoup.nodes";version="1.24.1",
+ org.jsoup.select;uses:="org.jsoup.helper,org.jsoup.nodes,org.jspecify.a
+ nnotations";version="1.24.1"
+Import-Package: 
+ org.jspecify.annotations;resolution:=optional,
+ com.google.re2j,
+ javax.net.ssl,
+ javax.xml.namespace,
+ javax.xml.parsers,
+ javax.xml.transform,
+ javax.xml.transform.dom,
+ javax.xml.transform.stream,
+ javax.xml.xpath,
+ org.w3c.dom
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Tool: Bnd-6.3.1.202206071316
+#-----------------------------------------------------------------------
+
+#-----------------------------------------------------------------------
+Manifest-Version: 1.0
+Build-Jdk-Spec: 21
+Bundle-Description: jsoup is a Java library that simplifies working with
+  real-world HTML and XML. It offers an easy-to-use API for URL fetching
+ , data parsing, extraction, and manipulation using DOM API methods, CSS
+ , and xpath selectors. jsoup implements the WHATWG HTML5 specification,
+  and parses HTML to the same DOM as modern browsers.
+Bundle-DocURL: https://jsoup.org/
+Bundle-License: https://jsoup.org/license
+Bundle-ManifestVersion: 2
+Bundle-Name: jsoup Java HTML Parser
+Bundle-SymbolicName: org.jsoup
+Bundle-Vendor: Jonathan Hedley
+Bundle-Version: 1.24.1.SNAPSHOT
+Created-By: Apache Maven Bundle Plugin 5.1.9
+Export-Package: 
+ org.jsoup;uses:="javax.net.ssl,org.jsoup.helper,org.jsoup.nodes,org.jso
+ up.parser,org.jsoup.safety,org.jspecify.annotations";version="1.24.1",
+ org.jsoup.examples;version="1.24.1",
+ org.jsoup.helper;uses:="javax.net.ssl,javax.xml.parsers,org.jsoup,org.j
+ soup.nodes,org.jsoup.parser,org.jsoup.select,org.jspecify.annotations,o
+ rg.w3c.dom";version="1.24.1",
+ org.jsoup.internal;uses:="org.jsoup,org.jsoup.nodes,org.jspecify.annota
+ tions";version="1.24.1",
+ org.jsoup.nodes;uses:="org.jsoup,org.jsoup.internal,org.jsoup.parser,or
+ g.jsoup.select,org.jspecify.annotations";version="1.24.1",
+ org.jsoup.parser;uses:="org.jsoup.nodes,org.jsoup.select,org.jspecify.a
+ nnotations";version="1.24.1",
+ org.jsoup.safety;uses:="org.jsoup.nodes";version="1.24.1",
+ org.jsoup.select;uses:="org.jsoup.helper,org.jsoup.nodes,org.jspecify.a
+ nnotations";version="1.24.1"
+Implementation-Title: jsoup Java HTML Parser
+Implementation-Vendor: Jonathan Hedley
+Implementation-Version: 1.24.1-SNAPSHOT
+Import-Package: 
+ org.jspecify.annotations;resolution:=optional,
+ com.google.re2j;resolution:=optional,
+ javax.net.ssl,
+ javax.xml.namespace,
+ javax.xml.parsers,
+ javax.xml.transform,
+ javax.xml.transform.dom,
+ javax.xml.transform.stream,
+ javax.xml.xpath,
+ org.w3c.dom
+Multi-Release: true
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Tool: Bnd-6.3.1.202206071316
+#-----------------------------------------------------------------------
+
+[INFO] Writing manifest: $TREE/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-java11-test-sources) @ jsoup ---
+[INFO] Test Source directory: $TREE/src/test/java11 added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jsoup ---
+
+directory $TREE/src/test/resources
+excludes []
+includes []
+[INFO] Copying 96 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (compile-java11-tests) @ jsoup ---
+[INFO] Compiling 99 source files with javac [debug release 11] to target/test-classes
+  $TREE/src/test/java
+  $TREE/src/test/java11
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-java8-api) @ jsoup ---
+[INFO] Checking unresolved references to org.codehaus.mojo.signature:java18:1.0
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ jsoup ---
+role: 'org.apache.maven.plugin.Mojo', implementation: 'org.apache.maven.plugin.surefire.SurefireMojo', role hint: 'org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test'
+---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---
+[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---
+artifactId = 'null'
+version = 'null'
+classifier = 'null'
+artifactId = 'null'
+version = 'null'
+classifier = 'null'
+[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-javadoc.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---
+[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-sources.jar
+[INFO] 
+[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---
+[INFO] Building jar: $TREE/target/jsoup-1.24.1-SNAPSHOT-examples.jar
+[INFO] 
+[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---
+      url: http://127.0.0.1:18480/
+   layout: default
+snapshots: [enabled => false, update => daily]
+ releases: [enabled => true, update => daily]
+   blocked: false
+]
+[INFO] Written file '$TREE/target/japicmp/japicmp.diff'.
+[INFO] Written file '$TREE/target/japicmp/japicmp.md'.
+[INFO] Created file '$TREE/target/japicmp/japicmp.xml'.
+[INFO] Written file '$TREE/target/japicmp/japicmp.html'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.697 s
+[INFO] Finished at: 2026-12-04T12:17:20Z
+[INFO] ------------------------------------------------------------------------
+jars: [('candidate', 'jsoup-1.24.1-SNAPSHOT.jar', '643b65216131'), ('baseline', 'jsoup-1.23.1.jar', '8b15e2b28eeb')]; japicmp headers: ['[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---']; reports: 5
