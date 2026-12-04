@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062",
+  "title": "pr-2595: package-compatibility on the prepared inputs",
+  "description": "A task of the setup pr-jsoup-2595-a2efbe9387fa (request verification/setups/pr-jsoup-2595-a2efbe9387fa/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jsoup-2595-a2efbe9387fa"
+    ],
+    "proof-line": [
+      "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297"
+    ],
+    "proof-generation": [
+      "f4b7b5e3445718c919481505ce8b69480436ddbe0f1cde97dc8665699587423d"
+    ],
+    "proof-producer": [
+      "pr-jsoup-2595-a2efbe9387fa-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jsoup-2595-a2efbe9387fa"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-2595",
+  "batch": {
+    "id": "pr-jsoup-2595-a2efbe9387fa",
+    "row": "pr-2595-package-compatibility",
+    "work": "4cc1c062d5665a68e9380b7ba4eb84ad4c9845100dadd230aa15c76de040a363"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:41:42.026787+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py fix verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py parent verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility",
+      "phase": "build"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-fix.json",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-fix.xml",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-fix.txt",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.log",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-fix.tar.gz",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-fix.log.gz",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/compat-parent.json",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/effective-pom-parent.xml",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/active-profiles-parent.txt",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.log",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/japicmp-parent.tar.gz",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/package-parent.log.gz"
+  ],
+  "supersedes": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e"
+}

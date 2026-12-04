@@ -83,7 +83,8 @@ def local_repositories() -> list[Path]:
 def japicmp_lines(lines: list[str]) -> list[str]:
     """The lines of the log that are about the japicmp execution: the build plan's entry for it, the configuration
     Maven gave the mojo (from `Configuring mojo` to `-- end configuration --`), and the execution's own output (from
-    its `--- japicmp:` header to the next execution's header, or to the end of the log when it broke the build)."""
+    its `--- japicmp:` header to the next execution's header, or to the end of the log when it broke the build). The
+    build plan closes its last entry with a rule of `=`, the others with one of `-`."""
     kept, state = [], None
     for line in lines:
         if state is None:
@@ -99,11 +100,26 @@ def japicmp_lines(lines: list[str]) -> list[str]:
             continue
         elif state == "execution" and re.search(r"\[INFO\] --- (?!japicmp:)", line):
             state = None
-        elif state == "plan" and re.search(r"\[DEBUG\] -{20,}", line):
+        elif state == "plan" and re.search(r"\[DEBUG\] [-=]{20,}", line):
             kept.append(line)
             state = None
             continue
         if state:
+            kept.append(line)
+    return kept
+
+
+def execution_lines(lines: list[str]) -> list[str]:
+    """The japicmp execution's own output alone: from its `--- japicmp:` header to the next execution's header or the
+    build's closing rule. A skip is read here only, so that another plugin's (surefire's `Tests are skipped.` under
+    -DskipTests) is not taken for japicmp's."""
+    kept, inside = [], False
+    for line in lines:
+        if re.search(r"\[INFO\] --- japicmp:", line):
+            inside = True
+        elif inside and re.search(r"\[INFO\] (--- |-{20,}|BUILD )", line):
+            inside = False
+        if inside:
             kept.append(line)
     return kept
 
@@ -195,7 +211,7 @@ def main() -> int:
         kept = japicmp_lines(lines)
         (out / f"japicmp-{side}.log").write_text("\n".join(kept) + "\n")
         headers = [l for l in lines if re.search(r"\[INFO\] --- japicmp:", l)]
-        skipped = [l for l in kept if re.search(r"\bskipp(ing|ed)\b", l, re.I) and not l.startswith("[DEBUG]")]
+        skipped = [l for l in execution_lines(lines) if re.search(r"\bskipp(ing|ed)\b", l, re.I) and not l.startswith("[DEBUG]")]
         if not headers:
             failed = True
             say("the japicmp execution is not in the package log: the plugin did not run")
