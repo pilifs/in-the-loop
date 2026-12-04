@@ -18,6 +18,24 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-113: remaining-defect claims in published reviews are not triaged
+
+- **Status**: open, for a later agent. Read-only, apart from the reproduction jobs that confirm a candidate.
+- **Raised**: 2026-12-04 by the advisor, at the user's request, after the user asked about the Jackson Core findings. The register VF-065 had gained no entry since 2026-11-26, though the Proof Workflow had published reviews with defects in them.
+- **Found**: the newest published review of 49 cases, from 2026-11-26 on, holds 71 claims with the role `Remaining defect`, each a registered prediction of a defect, mostly observed on the original JVM at both pins. In 29 the parent's and the merge's predictions differ (a candidate regression, or an intended change). In 36 they're the same on both revisions (a defect the PR left in place). Six have another shape. The reviews' headlines say "covered" or "open", and none of the claims reached VF-065 until entries 30–32 (Jackson Core #1818, #1693 and #1695). Count them again from each case's newest `review.json` (`claims[].role`). The 29 that differ are in Commons Collections #696 and #731, Commons Imaging #551, Commons IO #874, Commons Lang #1758, Log4j #4420, Lucene #16139 and #16271, AssertJ #4280 and #4423, Jackson Core #1693, #1695 and #1818, Jackson Databind #6453, #6454 and #6462, Guava #8882, Logback #1051, #1052, #1072 and #1077, Resilience4j #2507 and Vavr #3353.
+- **Also open, outside those claims**:
+  - two maintainer questions: Maven #12744 (the PR description keeps a nonmatching packaging profile; the merged transformation drops it) and Commons Imaging #551 (whether the list budget includes the 24-byte allowance decides whether admission at capacity three is a regression);
+  - Micronaut #14581's merged revision threw `RuntimeException` in all three caller claims, unexplained and more likely the harness.
+- **The work**: classify each claim as one of:
+  - a regression introduced by the merge;
+  - a defect the PR left in place;
+  - a harness or fixture artefact;
+  - intended or documented behaviour;
+  - a question for the maintainers.
+
+  Each classification carries its evidence link. Start with the 29 that differ. Each confirmed upstream defect becomes a VF-065 entry with a minimal public-API reproduction, ready for the user to file. Nothing goes outside the repository: the user files, or decides not to.
+- **Closes when**: every claim is classified here or in VF-065, and publication lists such claims and regressions in a review's headline and as register candidates by itself. The second half is the fast-follow brief `in-the-loop-review-defect-register`, queued after the operations brief.
+
 ### VF-112: a task that allows the parent's test failures can never reach the tests-run level
 
 - **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes (the advisor's rule against shared-tool repairs prompted by a cohort position).
@@ -973,6 +991,23 @@ All four Q-series cases reproduced on published Spring Framework 7.1.0. The reac
 **29. Apache Commons IO. A fresh mark(2) at offset two makes a bounded reader report immediate EOF.** With a six-character global bound, moving the mark from offset zero to one and two shortened the available read window from two characters to one and zero. The independent delegate read returned the same third character every time. This occurred on Commons IO 2.22.0 and both PR #860 pins. [Offset and reset measurements](merged-pr-links/r01-r50/upstream.md#mark-position-shortens-a-fresh-commons-io-read-window)
 
 For entries 25–28, released callers reproduced the marked skip on Commons IO 2.22.0, the sliced decimal on Avro 1.11.4 and 1.12.0, the negative retry notification on Resilience4j 2.2.0, and the record getter precedence on AssertJ 3.27.1. Resilience4j 2.1.0 stopped silently for the same returned value. [Release comparisons](merged-pr-links/r01-r50/upstream.md#what-reproduced-on-published-versions)
+
+Entries 30–32 come from the Proof Workflow's published reviews, where they are registered as `Remaining defect` claims and observed on the original JVM at both pins. The headlines of those reviews say "covered", so they didn't reach this register when they were found. [VF-113](#vf-113-remaining-defect-claims-in-published-reviews-are-not-triaged) triages the rest. To confirm each before reporting: reproduce on the current branch tip and the latest release, check the tracker and later commits, and check the intent where the entry says so.
+
+**30. Jackson Core, [PR #1818](https://github.com/FasterXML/jackson-core/pull/1818). After an exact decimal read, the long getter goes through a double.** Parse `9007199254740993.0`, call `getDecimalValue()`, then `getLongValue()`. The parent returns 9007199254740993 and the merge returns 9007199254740992. With `9223372036854775808.0` (exactly 2⁶³) in the same history, the parent signals numeric overflow and the merge returns `Long.MAX_VALUE`. Both are regressions introduced by the merge (`dfd3a5f6f098`): a silent off-by-one and a silent clamp. A third behaviour is on both revisions: with `ALLOW_NON_NUMERIC_NUMBERS` and NaN, `getBigIntegerValue()` throws `NumberFormatException` directly, but returns `BigInteger.ZERO` after `getIntValue()` (which returns 0). [Review, claims q5–q7](../projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/review.md)
+
+**31. Jackson Core, [PR #1693](https://github.com/FasterXML/jackson-core/pull/1693) and [PR #1695](https://github.com/FasterXML/jackson-core/pull/1695). When a stream throws the same exception object twice, Jackson's cleanup masks it with self-suppression.** This happens when read (or write) and close throw the very same exception `E`. Jackson's cleanup then calls `E.addSuppressed(E)`, which Java rejects with `IllegalArgumentException`, so the caller loses the original failure:
+- **#1693, both revisions:** `createParser` throws `IllegalArgumentException`, not `E`, after one read and one close (q7).
+- **#1693, regression on the merge (`67f2d5fea86c`):** in that same history, the parent returns its buffer recycler to a bounded pool (0 → 1), and the merge doesn't (0 → 0). The close helper now runs first, and the self-suppression interrupts the catch block before the context is released (q8).
+- **#1695, regression on the merge (`05ad83b681e6`):** when write and close throw the same `W`, the parent exposes `W` and the merge exposes `IllegalArgumentException` (q6). When the recycler's release throws a distinct `R`, the merge exposes `R`, and `W` is not even among its suppressed exceptions (q5). Check whether a throwing release is a supported configuration.
+
+Streams that remember a failure and rethrow the same instance make the first case realistic. [Review of #1693](../projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md) · [Review of #1695](../projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/review.md)
+
+**32. Jackson Core, [PR #1693](https://github.com/FasterXML/jackson-core/pull/1693), both revisions. Two cleanup gaps when parser construction fails.** Both depend on the intent, so check it before reporting:
+- **A decorator's failing close leaves Jackson's own file handle open (q9).** The decorator's `FilterInputStream` close throws before closing its delegate. The raw handle Jackson opened for a `File` is still readable after the exception (`raw.read()` returns 91).
+- **An `Error` skips all cleanup (q10).** An `AssertionError` from the first read leaves the stream unclosed and the recycler unreturned, because the cleanup guards catch `RuntimeException` and `IOException` only.
+
+[Review, claims q9 and q10](../projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md)
 
 #### Candidates to sort
 
