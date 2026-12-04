@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T10:11:49.740Z",
-  "duration_seconds": 1615463,
+  "ended": "2026-12-04T10:14:14.928Z",
+  "duration_seconds": 1615608,
   "stats": {
-    "turns": 2794,
-    "api_calls": 11622,
-    "tool_calls": 10092,
+    "turns": 2795,
+    "api_calls": 11625,
+    "tool_calls": 10095,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29076,
-      "output_tokens": 4577422,
-      "cache_read_input_tokens": 3853804404,
-      "cache_creation_input_tokens": 15754835
+      "input_tokens": 29084,
+      "output_tokens": 4578297,
+      "cache_read_input_tokens": 3854565129,
+      "cache_creation_input_tokens": 15756475
     }
   },
   "tools": {
-    "Bash": 9661,
+    "Bash": 9664,
     "SendMessage": 197,
     "Edit": 73,
     "ToolSearch": 36,
@@ -462,24 +462,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T10:11:49.740Z",
-      "turns": 26,
-      "api_calls": 121,
+      "ended": "2026-12-04T10:14:14.928Z",
+      "turns": 27,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 49444,
-        "cache_read_input_tokens": 25160549,
-        "cache_creation_input_tokens": 224126
+        "input_tokens": 308,
+        "output_tokens": 50319,
+        "cache_read_input_tokens": 25921274,
+        "cache_creation_input_tokens": 225766
       },
-      "peak_context_tokens": 253093
+      "peak_context_tokens": 254733
     }
   ],
   "log": {
-    "sha256": "0638a4e6c0497bd160add6791ac0f4e78644d18bfeaa6efbbc2db3c37748e665",
-    "bytes": 176464658,
-    "lines": 104397,
-    "gzip_bytes": 27314074,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0638a4e6c0497bd160add6791ac0f4e78644d18bfeaa6efbbc2db3c37748e665.jsonl.gz"
+    "sha256": "96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9",
+    "bytes": 176493324,
+    "lines": 104424,
+    "gzip_bytes": 27316555,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28946,6 +28946,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262: passed: 2 passed step(s) in 1m52s, peak 913.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098: passed: 2 passed step(s) in 1m51s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261204-100103-resolve-e03e03dc5a52-pr-731-build-the-ja: passed: 1 passed step(s) in 2m47s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jsoup-2595-a2efbe9387fa-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0638a4e6c0497bd160add6791ac0f4e78644d18bfeaa6efbbc2db3c37748e665"
+    },
+    {
+      "change_id": "myxxprkkrqkzpnqtpywmkoslklqlmqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound the cases in flight with one cap instead of an open limit per stage",
+      "body": "At the user's word, the queued operations brief keeps a running limit per stage (only phases with an agent at work count against sessions and in ahead) and replaces the per-stage open limits with one cap on cases in flight across all stages, waiting phases included. Without it a waiting phase frees its running slot and the dispatcher could keep opening cases, each holding a workspace, its jobs' disk and committed spend. The acceptance's replay checks that nothing new is admitted at the cap even with running slots free.",
+      "log_sha256": "96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9"
     }
   ],
   "logs": {
@@ -35432,6 +35440,12 @@
       "lines": 80645,
       "gzip_bytes": 20889876,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9682e6aa7cdc43e8b6b123e64bb4f1d6febba6a977435057e07cbb8467f956fc.jsonl.gz"
+    },
+    "96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9": {
+      "bytes": 176493324,
+      "lines": 104424,
+      "gzip_bytes": 27316555,
+      "url": null
     },
     "9753774624d8db6f8d33e50ac48381ad6373db819bb04ed641b9980095e336de": {
       "bytes": 146246814,

@@ -42,10 +42,10 @@ Leave these out:
 ## 2. The watcher only for what needs judgment
 
 - **A finished run waits for `--finish`.** Each run's slot frees only when the watcher acknowledges it. When a run ends and its land is clean (no refusal, no conflict), the dispatcher lands it and admits the next. The watcher is called for a refusal, a conflict or a stop.
-- **A phase waiting on its jobs counts as work in progress.** A setup or domain phase whose agent has stopped to wait for jobs (resolutions, builds, proofs) still takes its stage's slot, its session reservation and a place in `ahead`. On 2026-12-04 at 10:00Z, two setups waiting on resolutions held generation paused by the backpressure, while all three domain slots and most of the runner sat idle. A long proof job would hold a domain slot the same way. Give each stage two limits:
-  - one for its phases with an agent at work: these alone count against `sessions` and in `ahead`;
-  - one for its phases open in all, waiting ones included: the bound that keeps the host safe if many waits end at once.
-  A phase whose jobs return resumes only when its stage has a free running slot. A waiting phase holds no session reservation: its jobs are counted through the runner's claims, as today.
+- **A phase waiting on its jobs counts as work in progress.** A setup or domain phase whose agent has stopped to wait for jobs (resolutions, builds, proofs) still takes its stage's slot, its session reservation and a place in `ahead`. On 2026-12-04 at 10:00Z, two setups waiting on resolutions held generation paused by the backpressure, while all three domain slots and most of the runner sat idle. A long proof job would hold a domain slot the same way. Use two kinds of limit:
+  - **A running limit per stage**, for its phases with an agent at work. These alone count against `sessions` and in `ahead`.
+  - **One cap on cases in flight**, across all stages, waiting phases included. Without it, a phase that starts waiting frees its running slot, so the dispatcher can keep opening cases. Each holds a workspace, its jobs' disk and its committed spend, and many half-finished cases would pile up behind the runner.
+  A phase whose jobs return resumes only when its stage has a free running slot, so neither limit is exceeded when many waits end at once. A waiting phase holds no session reservation: its jobs are counted through the runner's claims, as today.
 - **The limits never reset.** `maxSpendCents` and `maxStarts` are lifetime totals (VF-104, left open 2), so every later wave needs a person to raise them. Scope both to a wave, a submitted batch or a stated period, keeping the lifetime totals for reports.
 
 ## 3. Phases that agree with each other
@@ -68,7 +68,7 @@ Each item gets the cheapest test that fails on today's code (unit before tool; s
 - **Blocks and refusals:** one entry blocks, moves to the dead-letter list, and the queue reaches the brief behind it. A later landing that removes its blocker returns it to dispatch, naming that commit. A held entry stays in the list. One land is refused and its slot frees at once.
 - **The real list:** after this lands, the two blocked entries of 2026-12-04 are in the dead-letter list. Spring #37234 is held for `java-pr-proof-transfer-20`. JUnit #6307's original waits for the user's choice between a reassessment and removal. Show the list as the queue gives it.
 - **Lock:** a queue command during a landing either finishes at once or says who holds the lock.
-- **Waiting phases:** with every running slot of a stage free but its open limit reached, the stage admits nothing. With setups and domains waiting on stand-in jobs, generation and the other stages go on up to their running limits. When more waits end than there are running slots, the extra phases wait their turn without exceeding either limit.
+- **Waiting phases:** with setups and domains waiting on stand-in jobs, generation and the other stages go on up to their running limits. With the cap on cases in flight reached, nothing new is admitted, even with running slots free. When more waits end than there are running slots, the extra phases wait their turn without exceeding either limit.
 - **Plans and setups:** a generate run lands with exactly its declared outputs, and an undeclared file still goes to proposals. A plan and a setup with a recorded mapping pass the gate, and one without is refused with both names.
 - **Reassessment:** a stand-in entry with a frozen routing is reassessed under a new key, with the frozen one kept.
 - **Logins:** an expired login stops the loop with the sign-in reason.
