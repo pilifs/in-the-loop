@@ -115,7 +115,9 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
     order = verifier["classpath"][side]
     original, = [a for a in order if a["role"] == "original"]
     deps = [a["sha256"] for a in order if a["role"] == "dependency"]
-    task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+    import project_evidence
+    task = project_evidence.route_task(plan, handoff)  # the plan's named task, or the one the setup mapped it to
+    checked(task is not None, "the caller target's route task has no prepared task in the setup handoff")
     runtime = [r["sha256"] for r in raw_native["classpath"]]
     checked([r["role"] for r in order] == ["original", *(["dependency"] * len(runtime))]
             and original["sha256"] == row["callerSha256"] and row["callerClasses"] == raw_native["callerClassSha256"] == native["callerClasses"]

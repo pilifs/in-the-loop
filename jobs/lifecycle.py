@@ -11,7 +11,8 @@ today and for a reader of a result written before these blocks were kept (`deriv
     `undetermined` (it was cancelled and runs again).
   - `timing(job, result)`: what it cost, by scope. Queue wait, the attempt's elapsed time, preparation, the
     requested steps, and their phases, each with its state: `measured` (a measured zero is one), `derived`,
-    `partial`, `not-run`, `unknown`.
+    `partial`, `not-run`, `unknown`. And `queue`, when the job's moments before its start were recorded
+    (jobs/job_times.py): when it was written, announced, first seen by a runner and admitted, and each span.
 
 The domain conclusion (a checker's verdict) is the workload's (`conclusion` in jobs/workloads/), and capture,
 collection, application and hooks are recorded by the steps that do them (`originals`, `collected`).
@@ -136,11 +137,13 @@ def _measure(seconds, state):
     return {"seconds": None if seconds is None else round(seconds, 1), "state": state}
 
 
-def timing(job: dict, result: dict) -> dict:
+def timing(job: dict, result: dict, queue: dict | None = None) -> dict:
     """What the attempt cost, by scope. `elapsed` is the attempt, start to end; `requestedSteps` the steps the job
     asked for; `preparation` what came before them (the export, and what the workload built for the job). A job
     that failed in preparation has an elapsed time, a preparation time and requested steps that were `not-run`:
-    41 seconds and 0 seconds are both true of it (20261127-054106), each of its own scope."""
+    41 seconds and 0 seconds are both true of it (20261127-054106), each of its own scope. QUEUE: what was recorded
+    of the job before this attempt began, by the commands that wrote, announced and admitted it
+    (jobs/job_times.py, `block`); a result with no `queue` block had none of it measured."""
     started, finished = _when(result.get("startedAt")), _when(result.get("finishedAt"))
     elapsed = result.get("wallSeconds")
     if elapsed is None and started and finished:
@@ -161,8 +164,9 @@ def timing(job: dict, result: dict) -> dict:
     submitted = _when(((job or {}).get("submitted") or {}).get("at"))
     wait = (started - submitted).total_seconds() if started and submitted else None
     block = {
-        # From submission to this attempt's start: the wait for a commit, for a runner, for room, for a
-        # prerequisite, and any earlier attempt, together.
+        # From `submitted.at` to this attempt's start: the wait for a commit, for a runner, for room, for a
+        # prerequisite, and any earlier attempt, together. For a batch's job `submitted.at` is its manifest's
+        # `created`, not the moment the job was written: `queue.writtenToStart` below is from that moment.
         "queueWait": _measure(wait, "measured") if wait is not None and wait >= 0 else _measure(None, "unknown"),
         "elapsed": _measure(elapsed, "measured" if elapsed is not None else "unknown"),
         "preparation": preparation,
@@ -177,12 +181,14 @@ def timing(job: dict, result: dict) -> dict:
             phases[s["phase"]] = round(phases.get(s["phase"], 0.0) + s["wallSeconds"], 1)
     if phases:
         block["byPhase"] = {p: phases[p] for p in PHASES if p in phases}
+    if queue:
+        block["queue"] = queue
     return block
 
 
-def facets(job: dict, result: dict, derived: bool = False) -> dict:
+def facets(job: dict, result: dict, derived: bool = False, queue: dict | None = None) -> dict:
     """The three blocks for one result. `derived`: computed by a reader from a result that did not keep them."""
-    blocks = {"execution": execution(result), "fulfillment": fulfillment(job, result), "timing": timing(job, result)}
+    blocks = {"execution": execution(result), "fulfillment": fulfillment(job, result), "timing": timing(job, result, queue)}
     if derived:
         for block in blocks.values():
             block["derived"] = True

@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, target_side, verify_public_runtime, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, route_task, target_side, verify_public_runtime, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -57,7 +57,7 @@ def verify_target(directory, row, plan, handoff, job):
     records = load(receipt.parent / "records/execution.json")["records"]
     verifier = next(r for r in records if r["kind"] == "verifier")["identities"]
     control = next(r for r in records if r["kind"] == "jvm-control" and r["status"] == "exited" and r["exitCode"] == 0)
-    prepared_task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+    prepared_task = route_task(plan, handoff)
     prepared = {a["sha256"] for a in original_jars(handoff, prepared_task)[side]}
     cp = verifier["classpath"][alias]
     originals = [a["sha256"] for a in cp if a["role"] == "original"]
@@ -109,6 +109,54 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json",
             **({"deployment": name} if "deployment" in claim else {}),
             **({"exceptionContext": trial["exceptionContext"]} if trial.get("exceptionContext") else {})}
+
+
+def graded_under(directory, raw, out, kept, receipt):
+    """An attempt made under an earlier plan, graded against that plan: each finite observation it recorded, held to
+    the prediction the plan it ran under made for it. None when the plan it names is not one this comparison keeps
+    (`plan-revisions/`, project_plan.kept_plans), or the attempt did not pass, or it recorded no finite observation.
+
+    A revision can change a prediction after an attempt has contradicted it, and the next attempt then matches. The
+    revision is labelled, and this is the other half: the contradicted grade stays on the page. It is a grade of the
+    attempt's own collected outcomes against that plan's predictions, and no more: the artifacts' binding to the
+    setup is checked for the attempts made under the plan in force, not again here (`basis`)."""
+    earlier = kept.get(raw.get("planSha256"))
+    if (not earlier or receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled"
+            or not raw.get("observations") or not (out / "observations.json").is_file() or not (out / "runtime.json").is_file()):
+        return None
+    observations = load(out / "observations.json")
+    if observations.get("runtimeSha256") != digest((out / "runtime.json").read_bytes()):
+        return None
+    rows = []
+    for row in raw["rows"]:
+        if row.get("kind") != "finite":
+            continue
+        try:
+            answer = finite(directory, row, earlier["plan"], raw, observations)
+            rows.append({k: answer[k] for k in ("claim", "side", "conclusion", "observation")})
+        except (Problem, StopIteration, KeyError) as exc:
+            rows.append({"claim": row["claim"], "side": row["side"], "conclusion": "not graded",
+                         "why": str(exc) or "the plan it ran under registers no such claim"})
+    if not rows:
+        return None
+    return {"revision": earlier["revision"], "planSha256": raw["planSha256"], "rows": rows,
+            "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' "
+                     "binding to the setup is not checked again here"}
+
+
+def graded_lines(attempt):
+    """What the review says of an attempt graded against the plan it ran under (graded_under): which plan, each
+    observation that plan's prediction did not expect, how many agreed, and what the grade rests on."""
+    graded = attempt.get("gradedAgainst")
+    if not graded:
+        return []
+    which = "the plan as frozen" if not graded["revision"] else f"revision {graded['revision']} of the plan"
+    apart = [r for r in graded["rows"] if r["conclusion"] not in ("matched", "observed only")]
+    said = ("; ".join(f"`{r['claim']}` at the {r['side']}: {r['conclusion']}"
+                      + (f" (observed {json.dumps(r['observation'], ensure_ascii=False)})" if "observation" in r else "") for r in apart)
+            + f"; the other {len(graded['rows']) - len(apart)} of its {len(graded['rows'])} finite observation(s) do not contradict that plan"
+            if apart else f"none of its {len(graded['rows'])} finite observation(s) contradicts that plan's predictions")
+    return ["", f"Attempt `{attempt['job']}` ran under {which}, and is graded against it: {said}. This grades {graded['basis']}."]
 
 
 def current_public_caller(root, asset, observations, revision, selected=None):
@@ -283,6 +331,7 @@ def collect(root, pair, view):
     fresh_builds = []
     member_summaries = {}
     paired = {}
+    kept_plans = None  # the plans this comparison has had on record, read when an attempt names an earlier one
     for item in history:
         job = item["job"]
         state = current.get(job, {})
@@ -342,6 +391,13 @@ def collect(root, pair, view):
             if not attempt.get("blocker"):
                 attempt["previousRegistration"] = "recorded against the preceding version of the plan or setup"
             attempt["evidence"] = relative(path, directory)
+            # Made under a plan a later phase revised: its finite observations are graded against the plan it ran
+            # under, so that a prediction revised after this attempt contradicted it keeps that grade on the page.
+            if kept_plans is None:
+                import project_plan
+                kept_plans = project_plan.kept_plans(directory)
+            if graded := graded_under(directory, raw, out, kept_plans, receipt):
+                attempt["gradedAgainst"] = graded
             if (receipt["status"] == "passed" and (receipt.get("fulfillment") or {}).get("state") == "fulfilled"
                     and any(r["kind"] in ("finite", "target") for r in raw["rows"])):
                 attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
@@ -366,6 +422,15 @@ def collect(root, pair, view):
             registration = None
             if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
                 raise Problem("finite JVM observations do not bind the executed runtime")
+            # An attempt that took an earlier attempt's observations (project_reuse.py) says which, and they must
+            # be that attempt's own collected records, byte for byte.
+            import project_reuse
+            try:
+                reused = project_reuse.checked_reuse(root, directory, job, raw, {j: s.get("result") for j, s in current.items()})
+            except ValueError as exc:
+                raise Problem(str(exc)) from None
+            if reused:
+                attempt["reusedObservations"] = reused
             if blocked:
                 selected = out / "selected-comparison.json"
                 original = load(asset / "comparison.json")
@@ -376,7 +441,7 @@ def collect(root, pair, view):
                 if first_useful is None:
                     first_useful = receipt["finishedAt"]
                 continue
-            task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+            task = route_task(plan, handoff)
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
             verify_public_runtime(pinned_runtime(root, plan), runtime, changes)
@@ -479,7 +544,9 @@ def collect(root, pair, view):
             **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
                if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
-                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus", "conditions") if k in t} for t in handoff["tasks"]]},
+                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus", "conditions") if k in t} for t in handoff["tasks"]],
+                # The plan's tasks this setup serves under another name, as it recorded them (`jobs/setup.py map`).
+                **({"serves": handoff["serves"]} if handoff.get("serves") else {})},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
                 "unexpectedDifferences": [c["id"] for c in claims if any(s["conclusion"] == "unexpected difference" for s in c["sides"].values())],
                 "contradictedProperties": [c["id"] for c in claims if any(s["conclusion"] == "refuted by original JVM" for s in c["sides"].values())],
@@ -513,10 +580,41 @@ def setup_conditions(review):
     return [*lines, ""]
 
 
+def setup_mappings(review):
+    """The lines a review says of a setup that serves a task of the plan under another name (`jobs/setup.py map`):
+    which task serves which, who said so and why. The gate held the serving task's own receipt to the plan's role."""
+    serves = (review.get("setup") or {}).get("serves") or []
+    if not serves:
+        return []
+    return ["**Tasks served under another name**", "",
+            *(f"- The plan's task `{m.get('planTask')}` is served by the setup's `{m.get('task')}`, whose receipt meets what the plan's role needs. "
+              f"Mapped by {m.get('by')}" + (f", {m['at']}" if m.get("at") else "") + f": {m.get('why')}"
+              + (f" (mapping record `{m['event'][:12]}`)" if m.get("event") else "") for m in serves), ""]
+
+
+def plan_revisions(review):
+    """The lines a review says of the plan it follows, where a later phase revised the plan the generate stage froze
+    (project_plan.py): which revision is in force, and each revision with who made it, what it changed and why. A
+    revision of a prediction, a control, the question or how a claim is checked that was made after results for it
+    were collected says so."""
+    state = review.get("planRevision")
+    if not state:
+        return []
+    lines = [f"**Plan in force: revision {state['revision']}** of the plan the generate stage froze. "
+             "[Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)", ""]
+    for r in state["revisions"]:
+        label = (" **Made after results were collected** for what it registers (" + ", ".join(f"`{run}`" for run in r["evidenceSeen"])
+                 + "): an attempt made under an earlier plan is listed under Execution, graded against the plan it ran under where it "
+                   "recorded finite observations.") if r.get("afterEvidence") else ""
+        lines.append(f"- Revision {r['revision']}, by the {r['by']['phase']} phase (`{r['by']['run']}`), {r['at']}: {r['what']} Why: {r['why']} "
+                     f"Changes: {', '.join(r['kinds'])}.{label} [Record](plan-revisions/{r['revision']}.json)")
+    return [*lines, ""]
+
+
 def render(review):
     if review.get("reuse"):
         import project_assessment
-        return project_assessment.render(review)
+        return project_assessment.render(review) + "".join(f"\n{line}" for line in plan_revisions(review))
     if review.get("sourceEvidence"):
         rendered = project_routing.render_source(review)
         if stop := review.get("firstPublicationStop"):
@@ -549,6 +647,8 @@ def render(review):
                     lines.append(f"- `{claim['id']}` · {blocked[claim['id']]}. [Admission decision]({path})")
             lines.append("")
     lines += setup_conditions(review)
+    lines += setup_mappings(review)
+    lines += plan_revisions(review)
     if review.get("questions"):
         lines += ["## Maintainer input", ""]
         for question in review["questions"]:
@@ -656,6 +756,10 @@ def render(review):
         if attempt.get("previousRegistration") and attempt.get("evidence"):
             lines += ["", f"Attempt `{attempt['job']}` used an earlier registration. "
                       f"[Original execution]({attempt['evidence']})"]
+        lines += graded_lines(attempt)
+        if took := attempt.get("reusedObservations"):
+            lines += ["", f"Attempt `{attempt['job']}` ran no JVM history again: its observations are those of "
+                      f"`{took['measuredBy']}`, taken by digest under the same measurement key (`{took['key'][:12]}`)."]
         if attempt.get("firstStopReceipt"):
             lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
         if attempt.get("openPairedClaims"):
@@ -762,6 +866,13 @@ def publish_current(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    import project_plan
+    # A registration is labelled by what the publisher knows was collected before it, whatever the workspace the
+    # revision was made in held (project_plan.labelled_at_publication).
+    revised = project_plan.labelled_at_publication(directory, project_plan.in_force(directory), review.get("attempts") or [])
+    if revised["revision"]:
+        # The review follows the plan's latest revision and names it; the frozen plan and each revision stay beside it.
+        review["planRevision"] = revised
     if pair.get("routingSha256"):
         review["planSha256"] = digest((directory / "plan.json").read_bytes())
         review["assessment"] = pair.get("assessment")

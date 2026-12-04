@@ -353,11 +353,17 @@ class SingleRunTest(unittest.TestCase):
         ended = self.wait(kind="ended")  # with no question: the stop was applied before one was asked
         self.assertEqual((ended["event"]["status"], len(ended["state"]["commits"])), (0, 1))
         self.assertEqual([e["type"] for e in conductor.read_events(self.run_dir())], ["cycle-start", "ended"])
+        # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
+        # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
+        self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))
+        asked = json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"]
+        self.assertEqual((asked["now"], asked["leg"], bool(asked["at"])), (False, 1, True))
         status, _, err = self.tool("start", "thing", "--fork", PARENT, ok=False)
         self.assertEqual(status, 1)
         self.assertIn("has its session", err)
         again = self.start(modes="commit")
         self.assertEqual((again["session"], again["firstCycleTakes"], again["newSession"]), (started["session"], "the continue message", False))
+        self.assertIsNone(json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"], "asked of the leg before, not of this one")
         self.wait()
         self.tool("answer", "thing", "stop", "--reason", "Enough.")
         ended = self.wait(kind="ended")
@@ -1123,7 +1129,8 @@ class TheGenerationPhase(unittest.TestCase):
 
     def test_the_template_gives_two_texts_with_the_input_the_brief_the_record_and_the_handoff_filled_in(self):
         self.assertEqual(single_run.generation_record("llm-dlc/loops/prs-brief.md"), "llm-dlc/loops/prs-brief-generation.md")
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
+        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "routing": "`out.routing.json`",
+                 "lookup": "`out.earlier-work.json`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
         first, cont = single_run.template_texts(self.TEMPLATE, fills, single_run.GENERATE_TEMPLATE)
         for text in (first, cont):
             self.assertNotIn("{", text)
@@ -1143,7 +1150,8 @@ class TheGenerationPhase(unittest.TestCase):
         """VF-075. Six generated briefs misread and missed nothing, but dropped or blurred the second observation
         that changes one input, accepted "either order" where the code defines one, and reached for heavier
         observations than needed. The rules are tested in the texts as `generate` renders them, not in the file."""
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
+        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "routing": "`out.routing.json`",
+                 "lookup": "`out.earlier-work.json`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
         first, cont = single_run.template_texts(self.TEMPLATE, fills, single_run.GENERATE_TEMPLATE)
         for name, text in (("first text", first), ("continue message", cont)):
             self.assertEqual(missing_case_rules(text), {}, f"the {name} lacks a case rule, or the words that carry it")

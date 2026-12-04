@@ -243,7 +243,7 @@ and results of that time stay as records.
 
 The procedure is in the [`/run-verification` skill](../.claude/skills/run-verification/SKILL.md). In short: `status`,
 then `run` (in the background, or `--watch`), then `collect`, `report`, triage what needs attention, and commit the
-results with `sync.py commit --only $(pipeline.py commit-paths)`, which takes its own files and leaves another session's uncommitted. Whatever needs a person (a verdict against a change,
+results with `sync.py commit --only $(pipeline.py commit-paths)`, which takes its own files and leaves another session's uncommitted (`commit-paths --findings` when you wrote in `findings.md` yourself: no collect writes that page, so it is named only when asked). Whatever needs a person (a verdict against a change,
 a submitter's error, a decision that changes what the results mean) goes into [`findings.md`](findings.md), which
 keeps it after the session ends; an entry is closed only by the check it names.
 
@@ -253,7 +253,11 @@ While a run is under way its watcher keeps the queue itself: at each look `singl
 for a longer one to end:
 
 - **The commit that queues a job announces it.** `sync.py commit` runs `pipeline.py nudge` when its commit changed
-  `verification/jobs/` or `priorities.json`. A nudge only touches a file in the state directory.
+  `verification/jobs/` or `priorities.json`. A nudge touches a file in the state directory and records when each
+  job of the commit was announced ([`jobs/README.md`](../jobs/README.md#what-its-result-says)). **It starts no
+  runner.** With none at work it says so, and the job waits for whoever starts one: the watcher of a run, at its
+  next look at the queue, or `pipeline.py run` by hand. That wait is in the job's result
+  (`timing.queue.announcedToSeen`, with `runnerAtWorkWhenAnnounced: false`).
 - A scoped commit temporarily sets other files aside in jj. The queue waits for a job in those files to receive
   its own commit. This also applies to a job that names a source revision explicitly.
 - **A runner at work takes the job into its run.** `run` reads the queue at its start, at once after a nudge, and

@@ -450,6 +450,31 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
   fails, and hand it none of its own pipes: with its guard out, one left a day-long process that held the
   harness for as long.
 
+## A plan's tasks are served by name, by a recorded mapping, or by a revision: never in prose
+
+- **The rule.** A Proof Workflow plan looks its tasks up by name (`route.setupTask`, `environments.ROLE.task`).
+  A setup prepares each under that name (`setup.py expand` writes them). A judgment call that says "the plan's
+  task X is served by Y" is read by no tool: record it with `python3 jobs/setup.py map`, which counts only where
+  Y's receipt meets what the plan's role needs, or revise the plan to name Y (`python3
+  llm-dlc/tools/project_plan.py revise ... --rename-task X=Y`). `setup.py record` exits 1 while a name is neither
+  ready nor mapped, and the setup's landing then writes a stop in place of the handoff.
+- **Why.** On 2026-12-04 three of the twelve first attempts of one wave blocked on it: their setups served
+  `caller-runtime` (and `micrometer-timer`) as the template's `landed-tests`, said so in a judgment call, and
+  landed as complete; the proof stage matched exact names and refused each with no word of either name
+  (VF-108). A fourth setup added a separate task and went through.
+- **An entry blocked this way needs a short setup cycle, not a new setup.** Add the task, record the mapping or
+  revise the plan, write the record again, and the handoff is written again from the record as it stands
+  (`project_evidence.write_handoff`, which the re-check of a waiting entry calls).
+- **A plan that was revised is changed only by another revision.** `plan.json` is the plan in force, and the
+  frozen plan and each revision are beside it (`plan-revisions/`). Once a revision is on record, an edit of
+  `plan.json` in place is refused wherever the plan is read. A change to a prediction, a control, the question
+  or how a claim is checked belongs before the results for it: one made after is labelled in the review, and an
+  attempt made under an earlier plan is graded against that plan there, for its finite observations.
+- **Say where a task keeps its archives.** A hand-written setup task that stages its JARs anywhere but
+  `$CASE_JARS_TO/SIDE/` records the place (`setup.py staged`, or `staged` on the inventory's row). The shared
+  worker finds an unrecorded archive by its name when exactly one file has it, and refuses to choose between two
+  (VF-110).
+
 ## Check for a decision before fixing an infrastructure problem met mid-task
 
 Look in [`verification/findings.md`](../verification/findings.md) and the run's decisions
@@ -506,6 +531,75 @@ into a `CARGO_TARGET_DIR` that already holds newer artifacts, cargo takes the ol
 verdict against the CLI of the same build.
 
 **Why:** a report that another line's fix fails, made from a stale build, is false and costs that line a cycle.
+
+## A commit from a working copy that several sessions share
+
+The default checkout is written by the watcher's landings, the queue's commands, the result collector and any
+session a person starts there, at once. A command that commits there commits what it made and nothing else, and it
+is not held up or refused because another session has work in progress (the user, 2026-12-04). The cases where
+that does not yet hold are named in the bullets below, each as an exception.
+
+- **Name your files.** `sync.py commit --only PATH ... -m ...` makes its commit *beside* the working copy: a new
+  change on the line (the working copy's first parent), holding what the working copy changes in the named paths
+  and the session's trace files. The working copy is moved on top of it and keeps every other change uncommitted,
+  under the change id it had. No file on disk is written, and no other session's file goes into the commit (two
+  narrow exceptions: a hand edit of `llm-dlc/README.md` made while the command's own sync runs, and the plain-path
+  case just below). Paths are read from the repository's root; an absolute path, `./PATH` (the file in the folder the
+  command runs in) and a plain path that is there only from that folder are taken for the file they mean. A plain
+  path that names one file from the root and another from the folder is not guessed at: no commit is made, and
+  the command says both (exit 2). From a subfolder, a plain path whose file there was deleted still means the
+  root's file of that name: write `./PATH` for a deletion.
+- **A merge in progress stays the working copy's own.** When `@` is a merge the watcher has made and not yet
+  committed, the commit goes on the line under the merge, and the merge has it as its first parent from then on.
+  The session that made the merge commits it as it would have. A landing that takes its merge back leaves the
+  commit on the line.
+- **Read what the command says of each path.** `in the commit: PATH`, or `NOT in the commit: PATH: WHY`. A path
+  with no change in the working copy is said, with the commit just before that changed it when there is one, and
+  with no changed path at all no commit is made and the command exits 1 (until 2026-12-04 it made a commit of the
+  trace manifests alone, under the message given). A path that had a change the commit does not hold also exits 1.
+  That happens for one reason: the change is made on top of a merge in progress whose other side changed the same
+  part of the file, so it cannot stand on the line alone. It stays uncommitted, and is committed after the merge.
+- **A file is taken whole.** Two sessions that both changed one file cannot be told apart by a path: the commit
+  takes the file as it is on disk. Keep to files of your own, and for a shared page (`verification/findings.md`)
+  commit your note as soon as it is written.
+- **Of `llm-dlc/README.md` only the session table travels with the trace files.** A commit takes the trace files a
+  sync wrote, and that page with them while nothing but its generated table differs from the line's. With a hand
+  edit outside the table it is another session's file: left where it is, and listed as left uncommitted. A
+  landing's merge is the exception: it regenerates the page, and a hand edit that was uncommitted there goes into
+  the merge's commit. Commit a hand edit of that page before anything lands.
+- **A commit of results names what the job tools write, never the folder.** `pipeline.py commit-paths` names
+  `verification/results`, `jobs`, `priorities.json`, `assembly`, `batches`, `readiness` and `test-costs`, the
+  examples table, and each output a collect applied, wherever it is. It does not name `verification/` whole: a
+  README, a case's or a setup's files, a run's scripts and the findings page are written by sessions, and stay
+  theirs. The findings page is named with `--findings`, which the session that wrote the note passes; the queue
+  keeper's own commit of results never does.
+- **A landing does not wait for the working copy to be clear, and nobody asks another session to commit first.**
+  When the line has moved and another session has uncommitted files in the default checkout, the working-copy
+  change becomes the merge (it is rebased onto both lines, so no file leaves the disk, a file written a moment
+  after the landing's look included), and once the merge is committed they are uncommitted again, bytes as they
+  were, and in no commit. Between the merge's commit and that step the merge's commit holds them, for as long as
+  the commit's own check takes: nothing is pushed in between, and the step runs also when the check reported an
+  error. A `commit --only` of such a file that runs in that gap is told `NOT in the commit: ... a commit just
+  before changed that path` and exits 1; nothing is lost, and the same command a moment later commits it. A file
+  both sides changed shows conflict markers on disk while the merge is in progress: don't save over one. A merge that
+  is taken back (a conflict in real work, a regeneration that failed) is rebased back onto the line, never
+  abandoned: what another session had there, and what it wrote while the merge was in progress, stays on disk. A
+  working copy that is already a merge in progress (a landing whose commit was never made) is named and nothing
+  lands on it.
+  The one conflict this adds: another session's uncommitted file that the incoming line also changed. The merge is
+  taken back, the file is as it was, and the landing says which file; its entry is set aside as a refused landing,
+  and `brief_queue.py release NAME` lands it once that session has committed.
+  Until 2026-12-04 a merge landing was refused outright while any such file was there, and a take-back removed
+  from disk whatever had been written during the merge.
+
+**Why:** three commits on 2026-12-04 took what another session had left. (1) An advisor's `commit --only` of a brief
+finished 17 seconds before the last step of a landing, which returns "another session's files" from its merge to
+the working copy; the step read them from `@-`, which was by then the advisor's commit, took the brief out of it and
+left the commit with its trace manifests alone; the next landing waited for the file. The step now names the merge
+by its change id. (2) An advisor's note in `verification/findings.md` went into the queue keeper's "Record
+verification results" commit, whose paths named the whole folder. (3) An advisor's queue `add` ran while `@` was the
+watcher's merge of a landed change: `--only` committed `@` itself, so the merge went onto the line under the add's
+message (as a commit of results had done on 2026-11-16). The tests are in `llm-dlc/tools/test_shared_working_copy.py`.
 
 ## Merging lines that both committed
 
@@ -566,8 +660,22 @@ in one that hid a real bug until the merge.
   `--dry-run`, `next`, `set`, `remove`, `hold` or `resume` from a run: the queue is the watcher's, and removal and
   resumption are the user's.
 
+- A case's own script (an adapter that a review job runs as a step) loads a helper by its path:
+  `case_helpers.load(ROOT / "verification/experiments/NAME/measure.py")`, after `import case_helpers` from
+  `llm-dlc/tools`. Don't put a helper's folder on `sys.path` and import it by name: `project-job` and the worker
+  refuse a case whose script imports a name that several files of the checkout carry, or a file of the case's own
+  folder. A module one shared file alone carries (`project_evidence`, `classpath`, `targets`) is imported as
+  before.
+- A repair that changes only the case's qualification adapter needs no new measurements: the next review job
+  takes the earlier attempt's observations by itself when the plan, the handoff, the JDK, the class paths, the
+  caller, the inputs and the runtime are the same, and its `execution.json` says so (`measurement.reused`). The
+  earlier job's result has to be collected and on the line the new job is submitted from. Set
+  `ITL_FRESH_OBSERVATIONS=1` in the job's step only when you want the histories run again.
+
 **Why:** runs 44 and 47 finished work the queue still held as waiting (VF-097); the watcher would have started
-fifteen generation runs for reviews already on its line.
+fifteen generation runs for reviews already on its line. jsoup #2615's second review job (2026-12-04) imported
+`measure` by name, got another file of that name and failed after its measurements; its third ran all 24 JVM
+readbacks again for a change to the adapter alone.
 
 ## A landing that conflicts
 
@@ -594,8 +702,10 @@ merge that conflicts in real work and says in which files. Two ways on:
   5. commit the merge with `sync.py commit`, saying what met and how it was settled;
   6. run `single_run.py land NAME` again: it finds the line has the work and records the landing.
 
-  A merge that does not come out clean is taken back (`jj abandon` the merge, with the working copy back on the
-  line's last commit) and reported to the user.
+  A merge that does not come out clean is taken back and reported to the user. Take it back as `landing.py` does:
+  rebase the merge's change onto the line's last commit alone (`jj rebase -r @ -d LINE`), then restore from the
+  line the trace files the regeneration wrote. Don't `jj abandon` it: the merge is the working copy, and whatever
+  another session has uncommitted there would leave the disk with it.
 
 A review that the line holds only as a submission's own record is not such a conflict any more either (since
 2026-12-04). A run that calls `prove` from inside itself has the submission recorded on the watcher's line while it
@@ -662,6 +772,65 @@ inventory reads the tracked files from Git's index, which holds the landed tree 
 The comparison takes about 0.1 s on this repository. The render reads every tracked file and every job, about 65 s
 (both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
 removed, which is what the test fails on.
+
+## Where a landing spent its time
+
+Every landing attempt leaves one line in its run's folder, `llm-dlc/loop-summaries/single-RUN/landings.jsonl`,
+whether it landed, found nothing to land or was refused; a retry is the next line. Read them with
+`python3 llm-dlc/tools/landing_timing.py [RUN ...] [--since TIME] [--json]`, which prints each attempt and then the
+slowest stage over all of them. `single_run.py land` gives the same figures as `timing` in what it prints. Read
+this before you conclude that a landing is slow, hung, or held up by another one:
+
+- `waitingForWriterSeconds` is the time before the attempt held the landing writer: another landing's time. It is
+  not part of `underWriterSeconds`, which runs from holding the writer to giving it back.
+- Under the writer each stage is counted once, under one of five kinds: `merge` (the move forward or the merge,
+  and what is given back to another session), `checks` (the incoming line's conflicts, a phase's declared outputs,
+  the decisions only a person takes, the landed tree), `projections` by name (`trace-files`, `test-costs`,
+  `script-inventory-listing` and the render itself, `script-inventory`), `publication` (`adopt-logs`; the queue adds
+  a review's publication and the develop checkpoint), and `commits`. A wait for sync.py's lock, which another
+  session's commit holds, is a kind of its own, `waits`, and is not in the stage that waited.
+- A kind says `measured`, `skipped` with the reason (a move forward has no merge to commit), `not reached` (the
+  attempt stopped first) or `not measured` (the attempt ended and nothing timed that kind: a gap in the
+  measurement, never zero seconds). `overhead` is what no stage accounts for. A refused attempt names the stage it
+  stopped in (`stopped`), with the time it had spent there.
+- A stage added to a landing gets its own `timing.stage(KIND, NAME)` (`landing_timing.py`), or its time shows up
+  as overhead.
+
+**Why:** on 2026-12-04 the landing of jsoup #2615's domain phase was seen still rendering the script inventory 942
+seconds in, and no record could say where those seconds had gone. The line's commits bound it only from outside:
+the inventory's commit came 175 s after the merge's, so at least 767 s of the 942 had passed before the merge was
+committed, in the wait for the writer, the checks, the merge, the trace files or the merge's commit, which nothing
+told apart. Of 29 landings by merge on 2026-12-03 and 12-04 whose commit times can be read, the eight that
+rendered the inventory took 123 to 175 s from the merge's commit to the inventory's (one took 2 s), and 16 that
+rendered nothing took 31 to 86 s from the merge's commit to the phase's record. Those are lower bounds read from commits, not
+measurements; the records above replace them from the first landing after 2026-12-04.
+
+## A finding is written under a provisional id, and the line numbers it
+
+Don't take the next `VF-NNN` yourself when you add an entry to [`verification/findings.md`](../verification/findings.md),
+in a run's workspace or on the line. Write the entry under a provisional id, `VF-NEW-SLUG`, with a slug in
+lower-case letters, digits and dashes that is particular to your work (the run's or the brief's name and the
+subject), and cite it by that id wherever you cite it: the results page, a comment in code, the commit message.
+`python3 llm-dlc/tools/finding_numbers.py new SLUG` prints the id and says when the slug is taken. An entry that
+exists already keeps its number, and you cite it by that.
+
+The line gives the numbers. Every landing does, by itself (`landing.py` calls `finding_numbers.at_landing`): each
+provisional entry that is committed there gets the next free number in the page's order, its id is rewritten in
+the tracked files that cite it, `verification/finding-ids.json` records which number each id got, and the three
+are committed as "Number the findings the landing brought". It reads and rewrites only files with no uncommitted
+change: while the page itself has one (another session's note in progress) nothing is numbered until a later
+landing, and a citing file with one keeps the provisional id, which the next numbering rewrites. A case's and a
+setup's records and a queued brief are never rewritten; the map resolves what they cite. An id two entries share
+is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs
+`python3 llm-dlc/tools/finding_numbers.py number` there when no landing is about to (it is refused in any other
+workspace, where `--dry-run` shows what the line would do). A commit message, a published log and a collected
+record keep the provisional id: `finding_numbers.py resolve ID` says which number it became, and the reverse.
+`finding_numbers.py check` exits 1 on a number or a provisional id that two entries have, and says which
+citations of an id numbered since are stale; the next numbering rewrites those.
+
+**Why:** on 2026-12-04 a run's agent and the watcher each took the next number where they stood. The watcher
+renumbered by hand at the landing, the run's VF-113 and VF-114 became VF-115 and VF-114, and the run's commit
+message still cites the old numbers, with nothing to say what they became.
 
 ## Look up a repository's earlier work before writing a brief or a setup for it
 
@@ -768,9 +937,37 @@ returns by itself in that case (exit 5), so this is for a wait an older line sta
 loop of your own that ignores its exit status: 5 means nothing in the batch will move until someone acts, and the
 output says who.
 
+## A loop that stops for a sign-in
+
+A client whose login has run out can run no turn: not the next cycle, not the compaction, not the summary, and not
+the watcher's own session if it shares the login. The loop therefore stops at the first turn that ends so, with
+status 4, and asks the watcher nothing. `agent_client.py` reads it from the turn's stream in either client's form
+(`sign-in STREAM`; Codex's turns get a result of subtype `error_authentication`), and only from what the client
+says of itself at the turn's end (an error with a 401 that the client retried and got over, in a turn that then
+completed, is not one): an agent that writes "run `claude auth login`" in its closing message has ended its turn well.
+
+The run then says "a person must sign in" before anything else, wherever it is read: the end that `single_run.py
+wait` returns (`needs`, with `tellTheUser`), the first line of its summary, the first row of `single_run.py list`,
+and `single_run.people_needed` for a status page. A watcher that reads it tells the user at once and judges
+nothing else of the run. Nothing an agent does mends it: don't restart the run, look for a token, or switch
+client. Once a person has signed in at a terminal (`claude auth login`, `codex login`), `single_run.py start NAME`
+continues the run in its session, and the state clears.
+
+A person is also told directly, past every agent, when the loop stops: the command in `ITL_NOTIFY_COMMAND`, run
+with the sentence as its last argument (theirs to set where runs are started: a mail, a phone notification), and
+every terminal attached to their tmux server, in its status line until a key is pressed. Nothing of a terminal is
+read. `ITL_NOTIFY=off` turns both off and `ITL_NOTIFY_TMUX=off` the second; the run's state says which reached
+them (`needs.told`).
+
+**Why:** on 2026-12-04 at 00:17Z Claude Code answered a finished cycle with "Failed to authenticate: this login
+reached its time limit". The loop took it for an error after the turn's closing message, waited 900 s for a
+verdict from a watcher that was logged out too, went on, and failed again in the compaction and the next cycle.
+
 ## A session carried across briefs
 
-A session that a queue continues from brief to brief (`session=previous`) grows. Near its compaction point it
+A session that a queue continues from brief to brief (`session=previous`) grows. Since 2026-12-04 `previous` is
+the last session of the same kind and client (`llm-dlc/loops/brief-kinds.json` holds each kind's settings), so
+the product briefs' session and a pull-request campaign's each grow on their own. Near its compaction point a session
 compacts itself in the middle of a cycle, and what the cycle had not committed is then known to it only as a
 summary: on 2026-12-03 session `2dca147d`, continued across three briefs, compacted at 585,691 tokens with nothing
 committed since the cycle began. Since that day the queue measures the session at each domain start and, at or
@@ -798,6 +995,21 @@ cycle of a continued session and every turn that was not a cycle, and a Codex ru
   turn that was ended from outside, the first turn of a resumed session with no earlier total on record. The first
   turn of a session these records had not seen yet is counted from the last cost state its transcript held when the
   turn began, and the row says so (`basis: cost-state`).
+- A turn's row also says where its time went (`split`): its seconds in tests, in waits on the job queue (a wait,
+  a look at it, a sleep between two looks), and in the rest, which add up to the turn. The loop's display measures
+  a Claude Code turn as its events arrive; the Codex binding reads a turn's calls off its thread's log when the
+  turn ends. `session_costs.py run DIRECTORY` prints each turn's split and the run's, and says how many turns
+  were not measured: a row with no `split` was recorded by someone who did not watch the turn, and its time is in
+  none of the figures. For a turn of before 2026-12-04, `python3 llm-dlc/tools/tool_time.py split SESSION --from
+  TIME --to TIME` reads it off the session's stored log. A command left in the background counts only while
+  nothing runs in the foreground, and the model's own time in such a moment is counted with the wait.
+- Read the split before calling a turn expensive for its evidence. jsoup #2615's domain turn of 2026-12-04 took
+  105 minutes: 31.8 of them were four runs of `test_costs.py run --changed` (630, 360, 409 and 507 seconds) and
+  40.4 were waits on the job queue, 16.8 of those in the 24 minutes its first review job waited for a runner
+  that nobody had started.
+- `session_costs.costly_phases` names a phase that has cost more than twice the median of its batch's other
+  completed phases of the same stage, a running phase on what it has cost so far. With fewer than three such
+  phases nothing is flagged: two phases are always one above and one below.
 - The Proof Workflow's spend cap is held against those records ([jobs/README.md](../jobs/README.md#concurrent-proof-workflow-jobs)).
   At the costs of 2026-12-03 one case's three phases come to about $80, so the default cap of $500
   (`maxSpendCents=50000`) is reached after about six cases: before a wave larger than that, read
@@ -918,6 +1130,20 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 **Why:** on 2026-11-22 a global OOM killed the watcher's window, with the runner in it, and at 04:16 on 2026-11-24 a
 loop's 20G cap killed a process beside its Codex agent. Every process had `oom_score_adj` 0, so the kernel took the
 biggest, whoever's it was.
+
+## A Proof Workflow wave: what the dispatcher does by itself, and what it leaves
+
+The first live parallel wave (2026-12-04, twelve first attempts and JUnit #6307's original) reached its results, but a person or the watcher stepped in again and again. Since then the dispatcher does what takes no judgment, and says what does.
+
+- **Don't acknowledge a phase that ended by itself.** The dispatcher lands it at the next poll (`single_run.py wait` polls). `next --finish RUN GENERATION` is for a phase the dispatcher handed to you (`attention`: an error, a stop, a run whose record or jobs could not be read, a run that ended with a job of its own that never ran), when you judge that it should land as it is. A phase that stopped for a sign-in is not yours to continue or to land: it waits for the person. *Why a stop is in the run's state:* the loop deletes its command file once it has taken a stop and then ends with status 0, as a run that ended by itself does, so `single_run.py stop` records the request (`stopAsked`) where the dispatcher reads it. *Why a job that never ran counts:* "none of its jobs outstanding" is also what a job looks like whose readiness was withheld before the first poll, and landing the phase would publish a stage whose own proof job did not run. A view of the job queue that says it is unavailable, or lacks the line the run's workspace is on, is not an empty queue either.
+- **A phase's agent that has only jobs left ends its turn.** It is then *waiting*: it holds no running slot and no session, and it is continued in its session when its jobs are back and its stage has a slot. An agent that waits inside its turn (`pipeline.py wait` in a long turn) holds its stage's slot and a session for the whole wait, as jsoup #2615's domain turn did for 40 minutes of its 105. *Why:* at 10:00Z two setups waiting on resolutions held generation paused while three domain slots sat idle.
+- **Don't withdraw a blocked entry to let the queue past it.** An entry with a named blocker is set aside in the dead-letter list by the dispatcher, and returns when the line unblocks it. Spring #37234, jsoup #2595 and Resilience4j #2510 were withdrawn on 2026-12-04 because nothing else let the queue reach the briefs behind them. `brief_queue.py hold NAME` sets a started entry aside by hand when its phases are not running.
+- **A fix that aims to unblock entries says which.** Its brief names them (`queue.aimsToUnblock: NAME, NAME` in its front matter), and its results page reports `brief_queue.py unblocked BRIEF`: for each, whether the line unblocked it and by which commit. That is how product or operational work shows that it did what it was for.
+- **A held batch stays where it is.** The blocked entries of batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4` (the twelve first attempts of `java-pr-proof-transfer-20`) are held in the list until that study has frozen its ledger (`llm-dlc/loops/dead-letter-holds.json`): no fix restarts one of its first attempts. Ending the hold, and reopening one of its withdrawn generations, are the user's; a reopened generation of a held batch returns to the list, held, whether or not anything blocks it that day, and reassessing one of its cases is the user's too.
+- **A refused landing is a decision that waits, not a slot that is held.** Its phase is closed at its real cost and its entry is set aside. When the decision is made (the rule changed on the line, the agent's stray file was moved to `proposals/`), `brief_queue.py release NAME` asks again. A refusal the queue can ask again without landing (uncommitted files in the run's workspace, a decision no person is recorded as having taken, a conflict with the line, a file the phase may not land: `brief_queue.land_refusal`) is asked after each landing and returns by itself when it is gone; any other stands until the release. *Why:* a refused landing that came back by itself was attempted and refused again at every poll, with two commits each time.
+- **"After each landing" means a landing the queue made.** The queue counts them (`landings` in its file), and the dead-letter list is asked again when the count has moved. The queue's own commits (a set-aside, a line of its log) and a session's commit on the line move `@-` and are no landing: until 2026-12-04's review they burned both retries of a failed step within three polls. After a fix that reached the line some other way, `brief_queue.py release NAME` asks for the entry it was for.
+- **The limits are per wave, and may be unlimited.** `maxSpendCents` and `maxStarts` no longer add up across waves, so a new wave needs nobody to raise them. A wave ends when nothing of it is open; the cases of a serial wave that have not had their turn are still the wave's. The user manages spend on their subscription for now and asked for `unlimited` on this machine (2026-12-04): `brief_queue.py assembly maxSpendCents=unlimited maxStarts=unlimited`. The ledger counts every phase's real cost and every start whatever the limits say.
+- **A queue command that seems to hang is saying why.** After a second it prints who holds the lock, since when and for what, and it gives up after 60 s (120 s for a second `next`). Nothing waits behind a whole landing any more: a command's own commit can wait for the one `sync.py` step a landing is in, and says so. If a command waits, read what it printed before you end it. The handover's own save is the one wait that does not give up: what it did is in no file until it is saved.
 
 ## Decisions of the user that are written nowhere else
 

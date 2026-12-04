@@ -284,7 +284,9 @@ class TheGenerationTexts(unittest.TestCase):
 
     def test_both_texts_run_the_lookup_and_ask_for_the_three_things_it_is_for(self):
         template = (TOOLS.parent / "loops/brief-generation-template.md").read_text()
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
+        beside = single_run.phase_files("generate", "out.md")  # as `generate` names them: the landing's own declaration
+        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`",
+                 "routing": f"`{beside['routing']}`", "lookup": f"`{beside['lookup']}`"}
         for text in single_run.template_texts(template, fills, single_run.GENERATE_TEMPLATE):
             flat = " ".join(text.split())
             self.assertNotIn("{", text)

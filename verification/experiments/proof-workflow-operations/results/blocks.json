@@ -1,0 +1,54 @@
+{
+ "blocked": {
+  "deadLettered": [
+   {
+    "name": "c0-brief",
+    "kind": "routing",
+    "step": "setup-start",
+    "state": "queued"
+   },
+   {
+    "name": "c1-brief",
+    "kind": "handoff",
+    "step": "domain-start",
+    "state": "setup"
+   }
+  ],
+  "projectEntriesLeftBeforeTheBrief": 0,
+  "theBriefBehindIsNowFirst": "the-brief-behind"
+ },
+ "unblocked": {
+  "returned": [
+   {
+    "name": "c1-brief",
+    "unblockedBy": "the-commit-that-unblocked-it"
+   }
+  ],
+  "thenDone": "done",
+  "setupRunAgain": 0,
+  "stillSetAside": [
+   "c0-brief"
+  ]
+ },
+ "held": {
+  "returnedWhileHeld": 0,
+  "stillInTheList": [
+   "c1-brief"
+  ]
+ },
+ "refusedLanding": {
+  "refused": [
+   "c0-generate"
+  ],
+  "slotsHeldAfterTheSameCall": [
+   "c1-generate"
+  ],
+  "phase": {
+   "open": false,
+   "awaiting": "decision",
+   "reportedCents": 1000,
+   "reservedCents": 1200
+  },
+  "chargedCents": 1000
+ }
+}

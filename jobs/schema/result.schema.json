@@ -415,6 +415,29 @@
         },
         "cpuSeconds": {"type": ["number", "null"]},
         "byPhase": {"description": "The requested steps' seconds by the phase each step names.", "type": "object", "additionalProperties": {"type": "number"}},
+        "queue": {
+          "description": "The job's moments before this attempt began, each by the clock of the command that had it (jobs/job_times.py), and the spans between them. queueWait above is counted from submitted.at, which for a batch's job is its manifest's created and not the moment the job was written; writtenToStart is from that moment. Absent in a result for whose job nothing was recorded: not measured, which is not zero.",
+          "type": "object",
+          "properties": {
+            "writtenAt": {"description": "A command wrote the job's file (submit, a manifest's row, resubmit, resolve).", "type": ["string", "null"]},
+            "announcedAt": {"description": "A commit that holds the job was announced (nudge, which sync.py commit runs).", "type": ["string", "null"]},
+            "runnerAtWorkWhenAnnounced": {"description": "Whether a runner was at work, here or in another workspace, when the job was announced. With none, an announcement starts nothing: the job waits for whoever starts a runner.", "type": "boolean"},
+            "seenAt": {"description": "A runner's look at the queue found the job, the first time.", "type": ["string", "null"]},
+            "admittedAt": {"description": "A runner claimed the job for this attempt.", "type": ["string", "null"]},
+            "startedAt": {"description": "This attempt's start (the result's startedAt).", "type": ["string", "null"]},
+            "writtenToAnnounced": {"description": "measured when both of its ends were recorded, else unknown with null seconds.", "type": "object", "required": ["seconds", "state"], "properties": {"seconds": {"type": ["number", "null"]}, "state": {"enum": ["measured", "unknown"]}}},
+            "announcedToSeen": {"description": "measured when both of its ends were recorded, else unknown with null seconds.", "type": "object", "required": ["seconds", "state"], "properties": {"seconds": {"type": ["number", "null"]}, "state": {"enum": ["measured", "unknown"]}}},
+            "seenToAdmitted": {"description": "measured when both of its ends were recorded, else unknown with null seconds.", "type": "object", "required": ["seconds", "state"], "properties": {"seconds": {"type": ["number", "null"]}, "state": {"enum": ["measured", "unknown"]}}},
+            "admittedToStart": {"description": "measured when both of its ends were recorded, else unknown with null seconds.", "type": "object", "required": ["seconds", "state"], "properties": {"seconds": {"type": ["number", "null"]}, "state": {"enum": ["measured", "unknown"]}}},
+            "writtenToStart": {"description": "measured when both of its ends were recorded, else unknown with null seconds.", "type": "object", "required": ["seconds", "state"], "properties": {"seconds": {"type": ["number", "null"]}, "state": {"enum": ["measured", "unknown"]}}},
+            "decisions": {
+              "description": "What a runner said of the job before it started it, each state once, in the order it was first said.",
+              "type": "array",
+              "items": {"type": "object", "properties": {"state": {"type": ["string", "null"]}, "why": {"type": ["string", "null"]}, "at": {"type": "string"}}}
+            },
+            "source": {"type": "string"}
+          }
+        },
         "source": {"description": "What measured it.", "type": "string"},
         "derived": {"type": "boolean"}
       }

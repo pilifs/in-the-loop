@@ -18,6 +18,10 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
     inventory is rendered again (jobs/script_inventory.py --write) in a commit of its own, so that a run's new
     script has its row without anyone's hand.
 
+Every attempt, a refused one too, leaves one line saying where its time went (landing_timing.py): the wait for the
+writer apart, then each stage under it once (the rebase or merge, the checks, each generated-file projection by
+name, the adoption of the logs, the commits), and what no stage accounts for. `land` returns it as `timing`.
+
 `onto_line` is the other direction: an idle workspace moved to the line's last commit, so that the next run there
 starts from everything landed. `trial_merge` says which files two commits would conflict in, beside every working
 copy, and leaves nothing behind.
@@ -40,6 +44,7 @@ import sys
 import uuid
 from pathlib import Path
 
+import landing_timing as timing
 from run_common import Problem, Run, head_change, jj, store, workspaces
 
 
@@ -172,7 +177,8 @@ def sync_lock(root: Path):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        with timing.stage(timing.WAITS, "sync-lock"):  # another session's sync.py command holds it meanwhile
+            fcntl.flock(fd, fcntl.LOCK_EX)
         yield
     finally:
         os.close(fd)
@@ -252,59 +258,93 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     from assembly_records import collector_lock
     common_store = store(run.root)
     shared = Path(common_store) if common_store else run.root / "verification/.state"
-    with writer(run.root), collector_lock(shared / "assembly-writer"):
-        return integrate(run, workspace, message, at_work)
+    # One record of where the attempt's time went, whatever its end (landing_timing.py). The queue's land step
+    # opens it further out, so that what it does before and after the writer is in the same record; here it is
+    # opened when nobody has (`single_run.py land` by hand).
+    with timing.attempt(run.dir, run=getattr(run, "name", None) or run.dir.name, workspace=workspace) as attempt:
+        attempt.asks()
+        with writer(run.root), collector_lock(shared / "assembly-writer"):
+            attempt.holds()
+            try:
+                out = integrate(run, workspace, message, at_work)
+            finally:
+                attempt.released()
+    out["timing"] = timing.brief(attempt.record or attempt.summary())
+    return out
 
 
 def integrate(run, workspace, message, at_work):
     root = run.root
-    incoming = commit_id(root, f"{workspace}@-")
-    blocked = jj(root, "log", "--no-graph", "-r", f"(@-..{incoming}) & conflicts()", "-T",
-                 'change_id.short(12) ++ "\\n"', snapshot=False)
-    if blocked.returncode or blocked.stdout.strip():
-        details = {p for rev in blocked.stdout.split() for p in conflicted(root, rev)}
-        raise Problem(f"the incoming line has an unresolved conflict: {', '.join(sorted(details)) or blocked.stderr.strip()}")
+    with timing.stage("checks", "incoming-conflicts"):
+        incoming = commit_id(root, f"{workspace}@-")
+        blocked = jj(root, "log", "--no-graph", "-r", f"(@-..{incoming}) & conflicts()", "-T",
+                     'change_id.short(12) ++ "\\n"', snapshot=False)
+        if blocked.returncode or blocked.stdout.strip():
+            details = {p for rev in blocked.stdout.split() for p in conflicted(root, rev)}
+            raise Problem(f"the incoming line has an unresolved conflict: {', '.join(sorted(details)) or blocked.stderr.strip()}")
     if workspace.startswith("proof-line-"):
-        from assembly_records import phase_outputs, worker
-        folder = Path(run.read()["folder"])
-        scope = worker(folder)
-        if not scope:
-            raise Problem("the project workspace lacks its producer identity")
-        base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,
-                              capture_output=True, text=True, check=True).stdout.strip()
-        changed = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True,
-                                 text=True, check=True).stdout.splitlines()
-        def original(path):
-            raw = subprocess.run(["git", "show", base + ":" + path], cwd=root, capture_output=True)
-            return None if raw.returncode else raw.stdout
-        try:
-            phase_outputs(folder, scope, original, changed)
-        except ValueError as exc:
-            raise Problem(str(exc)) from None
+        with timing.stage("checks", "phase-outputs"):
+            from assembly_records import phase_outputs, worker
+            folder = Path(run.read()["folder"])
+            scope = worker(folder)
+            if not scope:
+                raise Problem("the project workspace lacks its producer identity")
+            timing.identify(**{k: scope.get(k) for k in ("case", "generation", "producer")})
+            base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            changed = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True,
+                                     text=True, check=True).stdout.splitlines()
+            def original(path):
+                raw = subprocess.run(["git", "show", base + ":" + path], cwd=root, capture_output=True)
+                return None if raw.returncode else raw.stdout
+            try:
+                phase_outputs(folder, scope, original, changed)
+            except ValueError as exc:
+                raise Problem(str(exc)) from None
+    else:
+        timing.skip("checks", "phase-outputs", "not a Proof Workflow phase's workspace")
     out = _land(run, workspace, message, at_work)
-    if files := conflicted(root, "@-"):
-        raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
+    timing.note_landed(out.get("landed") or "landed")  # the line has the work: a problem from here leaves it incomplete
+    with timing.stage("checks", "landed-tree"):
+        if files := conflicted(root, "@-"):
+            raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
     # The landing stands whatever this finds: a log or a binding that is missing is said in the result, with its
     # owner, and landing again asks again (it finds the line has the work, and adopts).
-    if (logs := adopt_logs(run.root)) is not None:
+    with timing.stage("publication", "adopt-logs"):
+        logs = adopt_logs(run.root)
+    if logs is not None:
         out["logs"] = logs
     if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
         # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
         tool = run.root / "lib/tools/test_costs.py"
-        measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
-        if measured.returncode:
-            raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
-        inventory = "lib/tests/costs.json"
-        if jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip():
+        with timing.stage("projections", "test-costs"):
+            measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
+            if measured.returncode:
+                raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
+            inventory = "lib/tests/costs.json"
+            due = jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
+        if due:
             sync = run.root / "llm-dlc/tools/sync.py"
-            wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
-                                    "Project the integrated tests and their immutable timings"], cwd=run.root,
-                                   capture_output=True, text=True)
-            if wrote.returncode:
-                raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
+            with timing.stage("commits", "test-costs"):
+                wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
+                                        "Project the integrated tests and their immutable timings"], cwd=run.root,
+                                       capture_output=True, text=True)
+                if wrote.returncode:
+                    raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
+        else:
+            timing.skip("commits", "test-costs", "the cost projection changed nothing")
+    else:
+        timing.skip("projections", "test-costs", "not a Proof Workflow phase's workspace, or no cost baseline here")
     # After the cost projection: lib/tests/costs.json is a page that names scripts, so a render reads it too.
     if (inventory := script_inventory(run.root, workspace)) is not None:
         out["scriptInventory"] = inventory
+    # The findings the landing brought get their numbers here, on the line and inside its writer lock
+    # (finding_numbers.py): a commit of its own after the landing, as the inventory's is.
+    import finding_numbers
+    with timing.stage("projections", "finding-numbers"):
+        numbered = finding_numbers.at_landing(run.root)
+    if numbered is not None and any(numbered.get(k) for k in ("numbered", "files", "clashes", "deferred", "skipped")):
+        out["findingNumbers"] = numbered
     return out
 
 
@@ -352,38 +392,48 @@ def script_inventory(root: Path, workspace: str) -> dict | None:
     inventory tool (an older line, a test's made-up checkout). A failure is a Problem that says the source landed."""
     tool = root / "jobs" / "script_inventory.py"
     if not tool.exists():
+        timing.skip("projections", "script-inventory", "this checkout has no inventory tool")
         return None
-    # -B: importing the tool must leave no bytecode in the line's working copy for someone's commit to pick up.
-    asked = subprocess.run([sys.executable, "-B", "-c", TRACKED_SCRIPTS], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    try:
-        there = set(json.loads(asked.stdout)) if asked.returncode == 0 else None
-    except (ValueError, TypeError):
-        there = None
-    if there is None:
-        raise Problem(f"source landed, the script inventory is still due: its scripts could not be listed: "
-                      f"{(asked.stderr or asked.stdout).strip()[-500:]}")
-    before = listed_scripts(root, committed=True)
+    # The two parts are timed apart (landing_timing.py): the listing every landing pays, and the render, which on
+    # 2026-12-04 was seen still running 942 seconds into the landing of jsoup #2615's domain phase.
+    with timing.stage("projections", "script-inventory-listing"):
+        # -B: importing the tool must leave no bytecode in the line's working copy for someone's commit to pick up.
+        asked = subprocess.run([sys.executable, "-B", "-c", TRACKED_SCRIPTS], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        try:
+            there = set(json.loads(asked.stdout)) if asked.returncode == 0 else None
+        except (ValueError, TypeError):
+            there = None
+        if there is None:
+            raise Problem(f"source landed, the script inventory is still due: its scripts could not be listed: "
+                          f"{(asked.stderr or asked.stdout).strip()[-500:]}")
+        before = listed_scripts(root, committed=True)
     if there == before:
+        timing.skip("projections", "script-inventory", "no script was added or removed: nothing to render")
+        timing.skip("commits", "script-inventory", "no script was added or removed: nothing to render")
         return {"changed": False, "added": [], "removed": []}
-    made = subprocess.run([sys.executable, str(tool), "--write"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if made.returncode:
-        raise Problem(f"source landed, the script inventory is still due: {(made.stderr or made.stdout).strip()[-500:]}")
-    after = listed_scripts(root)
-    added, removed = sorted(after - before), sorted(before - after)
-    changed = bool(jj(root, "diff", "--name-only", "--", *SCRIPT_INVENTORY).stdout.strip())
+    with timing.stage("projections", "script-inventory"):
+        made = subprocess.run([sys.executable, str(tool), "--write"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if made.returncode:
+            raise Problem(f"source landed, the script inventory is still due: {(made.stderr or made.stdout).strip()[-500:]}")
+        after = listed_scripts(root)
+        added, removed = sorted(after - before), sorted(before - after)
+        changed = bool(jj(root, "diff", "--name-only", "--", *SCRIPT_INVENTORY).stdout.strip())
+    if not changed:
+        timing.skip("commits", "script-inventory", "the render changed nothing")
     if changed:
         what = "; ".join(f"{word} {', '.join(names)}" for word, names in (("added", added), ("removed", removed)) if names)
-        wrote = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *SCRIPT_INVENTORY,
-                                "-m", "Bring the script inventory up to the landed scripts",
-                                "-m", f"The landing of the workspace {workspace} left verification/scripts.md and scripts.json behind "
-                                      f"the scripts under verification/ ({what}). landing.py rendered them again with "
-                                      f"`jobs/script_inventory.py --write`, as it does when a landed line has a script the "
-                                      f"inventory lacks or lacks one it lists (VF-097 item 8), so that "
-                                      f"jobs/test_script_inventory.py holds on the line without anyone running it by hand."],
-                               cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        if wrote.returncode:
-            raise Problem(f"source landed, the script inventory is still due: it is rendered, and recording it needs attention: "
-                          f"{(wrote.stderr or wrote.stdout).strip()[-500:]}")
+        with timing.stage("commits", "script-inventory"):
+            wrote = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *SCRIPT_INVENTORY,
+                                    "-m", "Bring the script inventory up to the landed scripts",
+                                    "-m", f"The landing of the workspace {workspace} left verification/scripts.md and scripts.json behind "
+                                          f"the scripts under verification/ ({what}). landing.py rendered them again with "
+                                          f"`jobs/script_inventory.py --write`, as it does when a landed line has a script the "
+                                          f"inventory lacks or lacks one it lists (VF-097 item 8), so that "
+                                          f"jobs/test_script_inventory.py holds on the line without anyone running it by hand."],
+                                   cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if wrote.returncode:
+                raise Problem(f"source landed, the script inventory is still due: it is rendered, and recording it needs attention: "
+                              f"{(wrote.stderr or wrote.stdout).strip()[-500:]}")
     return {"changed": changed, "added": added, "removed": removed}
 
 
@@ -394,18 +444,31 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
     # its finding raised), and it does not come onto this line by a merge either; a person settles it first.
     tool = root / "llm-dlc" / "tools" / "sync.py"
     if tool.exists():
-        asked = subprocess.run([sys.executable, str(tool), "decisions", "--at", f"{workspace}@-"], cwd=root,
-                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        if asked.returncode != 0:
-            raise Problem(f"the workspace {workspace}'s line is not landed: it changes what only a person decides.\n"
-                          f"{(asked.stdout or asked.stderr).strip()[-1500:]}")
-    with sync_lock(root):
+        with timing.stage("checks", "decisions"):
+            asked = subprocess.run([sys.executable, str(tool), "decisions", "--at", f"{workspace}@-"], cwd=root,
+                                   capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if asked.returncode != 0:
+                raise Problem(f"the workspace {workspace}'s line is not landed: it changes what only a person decides.\n"
+                              f"{(asked.stdout or asked.stderr).strip()[-1500:]}")
+    else:
+        timing.skip("checks", "decisions", "this checkout has no sync.py to ask")
+    forward_only = "the line moved forward: nothing was merged"
+    with timing.stage("merge", "merge") as moving, sync_lock(root):
         dirty = jj(root, "diff", "-r", "@", "--name-only").stdout.split()  # also snapshots the working copy
+        under = jj(root, "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\n"', snapshot=False).stdout.split()
+        if len(under) > 1:
+            # A merge in progress is the working copy: a landing whose commit was never made, or another session's.
+            # `@-` is then two commits, and every step below would read it wrong.
+            raise Problem(f"the default working copy is a merge in progress (of {', '.join(c[:12] for c in under)}): commit it "
+                          f"or take it back (llm-dlc/operating-notes.md, \"A landing that conflicts\") before anything lands")
         theirs, ours = commit_id(root, f"{workspace}@-"), commit_id(root, "@-")
         left = jj(root, "diff", "-r", f"{workspace}@", "--name-only", snapshot=False).stdout.split()
         if left and not at_work:
             raise Problem(f"the workspace {workspace} has uncommitted changes ({', '.join(left[:5])}): its session commits them first")
         if is_ancestor(root, theirs, ours):
+            moving.rename("what-to-land", kind="checks")  # what this stage did was ask, and the answer was nothing
+            for kind, name in (("merge", "merge"), ("projections", "trace-files"), ("commits", "merge")):
+                timing.skip(kind, name, "nothing to land: the line already has it")
             return {"landed": "nothing to land: the line already has it", "commit": head_change(root)}
         # Uncommitted trace output is nobody's work, and the next sync.py run writes it again from the session
         # files: it neither waits for a session's commit nor comes along onto the other line, where it would meet
@@ -413,13 +476,13 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         dropped = [f for f in dirty if regenerable(root, f)]
         dirty = [f for f in dirty if f not in dropped]
         forward = is_ancestor(root, ours, theirs)
-        if dirty and not forward:
-            raise Problem(f"the default workspace has uncommitted changes ({', '.join(dirty[:5])}), and the line has moved, so "
-                          f"landing takes a merge: wait for their session's commit, and land again")
         if dropped:
             jj(root, "restore", "--", *dropped)
         before = jj(root, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=False).stdout.strip()
         if forward:
+            moving.rename("move-forward")
+            timing.skip("projections", "trace-files", forward_only)
+            timing.skip("commits", "merge", forward_only)
             r = jj(root, "rebase", "-s", "@", "-d", theirs)  # what is uncommitted here, another session's, comes along
             if r.returncode != 0:
                 raise Problem(f"could not move the line forward: {r.stderr.strip()}")
@@ -431,7 +494,16 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
                               f"committed them")
             return {"landed": "moved forward: the line had not moved since the workspace was made",
                     "commit": head_change(root), **({"dropped": dropped} if dropped else {})}
-        r = jj(root, "new", ours, theirs)
+        # Another session's uncommitted files may be here, and a landing is not held up for them (the user,
+        # 2026-12-04: a command must not wait because someone else has work in progress). The working-copy change
+        # becomes the merge itself, so that no file leaves the disk for a moment: it is rebased onto both lines,
+        # whether or not it held a file at the look above (the rebase takes its own snapshot, so a file written
+        # since comes along too; until the second review a clean working copy got a new change for the merge, and
+        # such a file went off the disk into the change left behind). What the merge holds beyond its own is
+        # returned to being uncommitted once it is committed (return-others-files), or when it is taken back.
+        if jj(root, "log", "--no-graph", "-r", "@", "-T", "description", snapshot=False).stdout.strip():
+            jj(root, "describe", "-r", "@", "-m", "", snapshot=False)  # a merge in progress has no words yet
+        r = jj(root, "rebase", "-r", "@", "-d", ours, "-d", theirs)
         if r.returncode != 0:
             raise Problem(f"the merge could not be made: {r.stderr.strip()}")
         if jj(root, "log", "--no-graph", "-r", f"{before} & empty() & ~@", "-T", "change_id", snapshot=False).stdout.strip():
@@ -440,21 +512,24 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         # Before anything is regenerated: a review the line holds only as a submission's own record gives way to the
         # review the workspace's line publishes there (submission_sides). What is left in conflict is real work.
         taken = submission_sides(root, ours, theirs, conflicted(root))
+        # Not a file another session has an uncommitted change in: that is its work, whatever the line holds there.
+        # It stays a conflict, and the merge is taken back with the file as it was.
+        taken = {path: why for path, why in taken.items() if path not in dirty}
         if taken:
             took = jj(root, "restore", "--from", theirs, "--", *(f"root-file:{json.dumps(path)}" for path in taken))
             if took.returncode != 0:
                 taken = {}  # left in conflict, and the merge is taken back below as any other
-    files, failed = conflicted(root), None
     sync = root / "llm-dlc" / "tools" / "sync.py"
-    if sync.exists():  # the generated trace files, which every line's commits rewrite
-        r = subprocess.run([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        files = conflicted(root)
-        if r.returncode != 0 and not files:  # it failed, and not on a conflict it left: the merge's files are not regenerated
-            failed = (r.stderr or r.stdout).strip()[-600:] or f"exit {r.returncode}"
+    with timing.stage("projections", "trace-files"):
+        files, failed = conflicted(root), None
+        if sync.exists():  # the generated trace files, which every line's commits rewrite
+            r = subprocess.run([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            files = conflicted(root)
+            if r.returncode != 0 and not files:  # it failed, and not on a conflict it left: the merge's files are not regenerated
+                failed = (r.stderr or r.stdout).strip()[-600:] or f"exit {r.returncode}"
     if files or failed:
-        with sync_lock(root):
-            jj(root, "new", ours)
-            jj(root, "abandon", merge)
+        with timing.stage("merge", "take-back"), sync_lock(root):
+            taken_back(root, merge, line_under(root, merge, workspace) or ours, taken)
         if failed:
             raise Problem(f"the merge's generated trace files could not be regenerated (sync.py regenerate: {failed}): taken "
                           f"back, and the line is where it was")
@@ -471,23 +546,69 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         said = ["-m", f"{len(taken)} review file(s) met that this line held only as a submission's own record, and the "
                       f"workspace {workspace}'s line publishes each: its side is taken (landing.py, submission_sides). "
                       + "; ".join(f"{path}: the line held {why}" for path, why in sorted(taken.items()))]
-    r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
-                       cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if r.returncode != 0:
-        raise Problem(f"the merge is made but its commit reported: {(r.stderr or r.stdout).strip()[-600:]}")
+    with timing.stage("commits", "merge"):
+        r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
+                           cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        reported = None if r.returncode == 0 else (r.stderr or r.stdout).strip()[-600:]
+        # sync.py's commit stands when only its check failed afterwards. Then the merge is a commit, with whatever
+        # another session had in the working copy inside it, and that goes back to being uncommitted all the same.
+        if reported and not jj(root, "log", "--no-graph", "-r", f"{merge} & ~@", "-T", "change_id", snapshot=False).stdout.strip():
+            raise Problem(f"the merge is made but its commit reported: {reported}")
     # A clean merge changes nothing itself but the files regenerated from the session files. Anything else in it was
     # written into this working copy by another session while the merge was being made (the result collector's
     # results, say): it goes back to being uncommitted, on top, the files on disk as they are, for that session's
     # own commit.
-    with sync_lock(root):
-        foreign = [f for f in jj(root, "diff", "-r", "@-", "--name-only").stdout.splitlines() if not generated(f) and f not in taken]
+    with timing.stage("merge", "return-others-files"), sync_lock(root):
+        # The merge by its own change id, never `@-`. sync.py's lock is free between the merge's commit and this
+        # step, and another session's `sync.py commit` may run there, so that `@-` is that session's commit. On
+        # 2026-12-04 it was: an advisor's `commit --only` of a brief ended 17 seconds before this step, which then
+        # took the brief out of the advisor's commit as "another session's file" and left it uncommitted. The commit
+        # kept its trace manifests alone, and the next landing waited for the file.
+        foreign = [f for f in jj(root, "diff", "-r", merge, "--name-only").stdout.splitlines() if not generated(f) and f not in taken]
+        # A file that a commit made on top of the merge since has changed again is what that commit stands on: it
+        # stays in the merge, and is said.
+        stacked = set(jj(root, "diff", "--from", merge, "--to", "@-", "--name-only", snapshot=False).stdout.splitlines())
+        kept, foreign = [f for f in foreign if f in stacked], [f for f in foreign if f not in stacked]
         if foreign:
-            moved = jj(root, "squash", "--from", "@-", "--into", "@", "--keep-emptied", "-u", "--", *foreign)
+            moved = jj(root, "squash", "--from", merge, "--into", "@", "--keep-emptied", "-u", "--", *foreign)
             if moved.returncode:
                 raise Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
+    if reported:
+        raise Problem(f"the merge is made but its commit reported: {reported}")
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
             **({"submissionReviews": sorted(taken)} if taken else {}),
-            **({"leftUncommitted": foreign} if foreign else {}), **({"dropped": dropped} if dropped else {})}
+            **({"leftUncommitted": foreign} if foreign else {}), **({"leftInMerge": kept} if kept else {}),
+            **({"dropped": dropped} if dropped else {})}
+
+
+def taken_back(root: Path, merge: str, line: str, taken: dict) -> None:
+    """Take a merge in progress back, keeping what is not the merge's own. The merge's change is rebased onto the
+    line alone, so that it is an ordinary working copy on the line again, and what the merge itself wrote there (the
+    regenerated trace files, a review taken from the workspace's side) is put back as the line has it. Whatever
+    another session has in the working copy stays exactly where it is, on disk and uncommitted: what it had before
+    the merge, what it wrote while the merge was in progress, and a change `sync.py commit --only` reported as held.
+    Until 2026-12-04 the merge was abandoned, and those files left the disk with it. Nothing is abandoned here: when a
+    step fails, the merge is left as it is and the problem says where the files are."""
+    moved = jj(root, "rebase", "-r", merge, "-d", line)
+    if moved.returncode != 0:
+        raise Problem(f"the merge could not be taken back ({moved.stderr.strip()[-300:]}): it is still the working copy "
+                      f"(change {merge[:12]}), with every uncommitted file in it. Nothing was abandoned")
+    own = [f for f in jj(root, "diff", "-r", merge, "--name-only", snapshot=False).stdout.splitlines() if generated(f) or f in taken]
+    # Of llm-dlc/README.md only the session table is generated: a hand edit of the page is another session's work.
+    own = [f for f in own if f != TABLE_README or regenerable(root, f)]
+    if own:
+        put = jj(root, "restore", "--from", line, "--into", merge, "--", *(f"root-file:{json.dumps(path)}" for path in own))
+        if put.returncode != 0:
+            raise Problem(f"the merge is taken back, and its regenerated files could not be put back as the line has them "
+                          f"({put.stderr.strip()[-300:]}): they are uncommitted in the working copy ({', '.join(own[:5])})")
+
+
+def line_under(root: Path, merge: str, workspace: str) -> str | None:
+    """The parent a merge in progress has on the line's side, as it is now: the one that is not of the workspace's
+    line. None when that is not exactly one commit."""
+    r = jj(root, "log", "--no-graph", "-r", f"parents({merge}) ~ ::({workspace}@-)", "-T", 'commit_id ++ "\\n"', snapshot=False)
+    found = r.stdout.split()
+    return found[0] if r.returncode == 0 and len(found) == 1 else None
 
 
 def trial_merge(root: Path, a: str, b: str) -> list[str]:

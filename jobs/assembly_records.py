@@ -276,56 +276,177 @@ def only_proposals_added(before, after):
                for fid in new["entries"].keys() - old["entries"].keys())
 
 
+# -- what a model phase writes: one declaration -----------------------------------------------------------------
+#
+# Read twice, so that the two cannot drift: by the landing, as the allow-list of what a phase's workspace may put on
+# the line (phase_outputs, below), and by the prompts, which name the same files to the agent. `single_run.py
+# generate` and `setup` take the files they fill into their templates from `siblings`, and every Proof Workflow
+# phase is told `outputs_text` when it starts. Until 2026-12-04 the generate prompt named two files beside the brief
+# in its own words, the landing listed its files in a tuple of its own, and every generate land of the first live
+# wave was refused until the tuple was mended by hand.
+#
+# PHASE_FILES: the files a phase keeps for a brief, by the name its prompt calls each (the placeholder the template
+# fills in). `beside` is beside the brief, wherever it is; `loops` is under llm-dlc/loops/, named for the brief.
+LOOPS = "llm-dlc/loops"
+PHASE_FILES = {
+    "generate": (("output", "beside", ".md", "the brief you write"),
+                 ("record", "loops", "-generation.md", "the record of its generation"),
+                 ("routing", "beside", ".routing.json", "the frozen classification of the pinned differences"),
+                 ("lookup", "beside", ".earlier-work.json", "the lookup of earlier work")),
+    "setup": (("record", "loops", "-setup.md", "the record of the setup, with its `## Setup record` section"),),
+    "domain": (),
+}
+STAGES = tuple(PHASE_FILES)
+
+
+def siblings(stage, brief):
+    """The files a phase of STAGE keeps for the brief at BRIEF (a repository path ending in .md), by the name its
+    prompt calls each: {"output": ..., "record": ..., ...}."""
+    path = PurePosixPath(brief)
+    if path.suffix != ".md":
+        raise ValueError(f"a brief is a Markdown file: {brief}")
+    place = {"beside": path.parent, "loops": PurePosixPath(LOOPS)}
+    return {key: str(place[where] / (path.stem + suffix)) for key, where, suffix, _ in PHASE_FILES[stage]}
+
+
+def entry_files(entry):
+    """Every file the phases of the comparison queued as ENTRY keep under llm-dlc/loops/: {path: (stage, what)}.
+    The brief is `ENTRY-brief.md`, which the generate phase writes and the two later phases read. A setup started
+    for the entry itself, before it had a generated brief, wrote `ENTRY-setup.md`, and still may."""
+    brief = f"{LOOPS}/{entry}-brief.md"
+    files = {}
+    for stage in STAGES:
+        named = siblings(stage, brief)
+        for key, _, _, what in PHASE_FILES[stage]:
+            files[named[key]] = (stage, what)
+    for key, _, _, what in PHASE_FILES["setup"]:
+        files.setdefault(siblings("setup", f"{LOOPS}/{entry}.md")[key], ("setup", what + " (of a setup started for the entry itself)"))
+    return files
+
+
+class _Phase:
+    """What the rules below read of one phase: its scope, its comparison and the line it started from."""
+
+    def __init__(self, root, scope, origin=None):
+        self.root, self.scope, self.origin = root, scope, origin
+        self.project, self.producer, self.setup = scope["case"], scope["producer"], scope.get("setup")
+        self.pair = json.loads((root / self.project / "comparison.json").read_bytes())
+        self.entry = self.pair["entry"]
+        self.sets = {self.entry, self.entry + "-proof"}
+        if self.setup:
+            self.sets.update([Path(self.setup).name, Path(self.setup).name + "-pin"])
+        self.files = entry_files(self.entry)
+        self._numbers = None
+
+    @property
+    def numbers(self):
+        if self._numbers is None:
+            reserved = [json.loads(p.read_bytes()) for p in (self.root / ROOT / "example-numbers").glob("*.json")]
+            self._numbers = {f"{row['number']:03}" for row in reserved if row["case"] == self.project}
+        return self._numbers
+
+
+def _published(phase, path):
+    # A plan's revisions are successors kept beside the frozen plan (llm-dlc/tools/project_plan.py): added, never changed.
+    if not path.startswith((phase.project + "/runs/", phase.project + "/assembly/", phase.project + "/plan-revisions/",
+                            "verification/test-costs/observations/")):
+        return False
+    before, after = phase.origin(path), phase.root / path
+    if before is not None and (not after.is_file() or before != after.read_bytes()):
+        raise ValueError(f"{phase.producer} changed an already published record {path}")
+    return True
+
+
+def _allow_list(phase, path):
+    if path != ALLOWLIST:
+        return False
+    after = phase.root / path
+    if after.is_file() and only_proposals_added(phase.origin(path), after.read_bytes()):
+        return True
+    raise ValueError(f"{phase.producer} may add proposed entries to {path} and change nothing else in it")
+
+
+def _own_job(phase, path):
+    if not path.startswith("verification/jobs/"):
+        return False
+    job = json.loads((phase.root / path).read_bytes())
+    if identity(job) and identity(job)["case"] == phase.project and identity(job)["generation"] == phase.scope["generation"]:
+        check_outputs(job)
+        return True
+    return False
+
+
+def _own_readiness(phase, path):
+    if not re.fullmatch(r"verification/readiness/[a-f0-9]{64}\.json", path):
+        return False
+    doc = json.loads((phase.root / path).read_bytes())
+    if doc.get("describes", {}).get("revisions") != {"parent": phase.pair["before"], "fix": phase.pair["after"]}:
+        return False
+    from readiness import key
+    return PurePosixPath(path).stem == key(doc)
+
+
+# PHASE_RULES: everything a phase may land, in the order the landing asks. Each row is a name, what the prompt says
+# of it (None: the tools write it, and the agent is not told), and the rule: whether it settles PATH as allowed.
+# A rule raises ValueError to refuse a path that is its own to judge.
+PHASE_RULES = (
+    ("published", "records already published under `{project}/runs/` and `{project}/assembly/`, and the measured test "
+                  "costs under `verification/test-costs/observations/`, may be added to and are never changed", _published),
+    ("case", "anything else under the comparison's own folder, `{project}/`", lambda phase, path: path.startswith(phase.project + "/")),
+    ("setup-folder", "anything under its setup's folder, `{setup}/`",
+     lambda phase, path: bool(phase.setup) and path.startswith(phase.setup + "/")),
+    ("traces", None, lambda phase, path: path.startswith("llm-dlc/traces/") or path == "llm-dlc/index.json"),
+    ("decisions", None, lambda phase, path: path in (f"llm-dlc/decisions/single-{phase.producer}.md",
+                                                     f"llm-dlc/decisions/single-{phase.producer}.jsonl")),
+    ("entry-files", "the files this comparison's phases keep under `llm-dlc/loops/`: {files}",
+     lambda phase, path: path in phase.files),
+    ("allow-list", "proposals added to `llm-dlc/allowlist.json` with `sync.py allow propose`, and nothing else in that file",
+     _allow_list),
+    ("jobs", "job descriptions under `verification/jobs/` that carry this comparison's labels and declare their "
+             "outputs inside it", _own_job),
+    ("batches", "the batches named for this entry or its setup, under `verification/batches/`",
+     lambda phase, path: path.startswith("verification/batches/") and (
+         PurePosixPath(path).stem in phase.sets
+         or any(path.startswith("verification/batches/history/" + name + "/") for name in phase.sets))),
+    ("readiness", "readiness operations under `verification/readiness/` that describe this pair of revisions",
+     _own_readiness),
+    ("examples", "the example folders reserved for this comparison (`brief_queue.py assembly --reserve-example`)",
+     lambda phase, path: path.startswith("examples/") and path.split("/")[1].split("-")[0] in phase.numbers),
+)
+
+
 def phase_outputs(root, scope, origin, changed):
-    """Validate a model phase's proposed writes before the integration writer moves the development line."""
-    project = scope["case"]
-    pair = json.loads((root / project / "comparison.json").read_bytes())
-    producer = scope["producer"]
-    entry = pair["entry"]
-    sets = {entry, entry + "-proof"}
-    setup = scope.get("setup")
-    if setup:
-        sets.update([Path(setup).name, Path(setup).name + "-pin"])
-    allowed_numbers = {f"{json.loads(p.read_bytes())['number']:03}" for p in (root / ROOT / "example-numbers").glob("*.json")
-                       if json.loads(p.read_bytes())["case"] == project}
+    """Validate a model phase's proposed writes before the integration writer moves the development line: each
+    changed path is settled by one of PHASE_RULES, or the landing is refused."""
+    phase = _Phase(root, scope, origin)
     for path in changed:
-        if path.startswith((project + "/runs/", project + "/assembly/", "verification/test-costs/observations/")):
-            before = origin(path)
-            after = root / path
-            if before is not None and (not after.is_file() or before != after.read_bytes()):
-                raise ValueError(f"{producer} changed an already published record {path}")
+        if not any(rule(phase, path) for _, _, rule in PHASE_RULES):
+            raise ValueError(f"{phase.producer} cannot land {path} directly; keep the source patch and base in {phase.project}/proposals/")
+
+
+def outputs_text(root, scope, stage):
+    """What a phase of STAGE is told of its outputs when it starts: PHASE_RULES in words, with this comparison's
+    paths filled in, the stage's own files first. The landing reads the same rows (phase_outputs)."""
+    if stage not in STAGES:
+        raise ValueError(f"no phase {stage}: {', '.join(STAGES)}")
+    phase = _Phase(root, scope)
+    brief = f"{LOOPS}/{phase.entry}-brief.md"
+    named = siblings(stage, brief)
+    own = [f"`{named[key]}` ({what})" for key, _, _, what in PHASE_FILES[stage]]
+    listed = ", ".join(f"`{path}`" for path in sorted(phase.files))
+    lines = [f"What this {stage} phase may put on the line. The landing checks every file your commits changed against "
+             f"this same list (`jobs/assembly_records.py`, `PHASE_RULES`), and refuses the whole landing for one file outside it:"]
+    if own:
+        lines.append(f"- this phase's own files: {'; '.join(own)};")
+    for name, told, _ in PHASE_RULES:
+        if told is None or (name == "setup-folder" and not phase.setup):
             continue
-        if (path.startswith(project + "/") or (setup and path.startswith(setup + "/")) or
-                path.startswith("llm-dlc/traces/") or
-                path in ("llm-dlc/index.json",) or path in (f"llm-dlc/decisions/single-{producer}.md", f"llm-dlc/decisions/single-{producer}.jsonl") or
-                path in (f"llm-dlc/loops/{entry}-brief.md", f"llm-dlc/loops/{entry}-brief-setup.md",
-                         f"llm-dlc/loops/{entry}-brief-generation.md", f"llm-dlc/loops/{entry}-setup.md",
-                         # The generate prompt has the author save its routing and its earlier-work lookup beside
-                         # the brief (llm-dlc/project-proof.md, "its .routing.json sibling").
-                         f"llm-dlc/loops/{entry}-brief.routing.json", f"llm-dlc/loops/{entry}-brief.earlier-work.json")):
-            continue
-        if path == ALLOWLIST:
-            after = root / path
-            if after.is_file() and only_proposals_added(origin(path), after.read_bytes()):
-                continue
-            raise ValueError(f"{producer} may add proposed entries to {path} and change nothing else in it")
-        if path.startswith("verification/jobs/"):
-            job = json.loads((root / path).read_bytes())
-            if identity(job) and identity(job)["case"] == project and identity(job)["generation"] == scope["generation"]:
-                check_outputs(job)
-                continue
-        if path.startswith("verification/batches/") and (PurePosixPath(path).stem in sets or
-                any(path.startswith("verification/batches/history/" + name + "/") for name in sets)):
-            continue
-        if re.fullmatch(r"verification/readiness/[a-f0-9]{64}\.json",path):
-            doc = json.loads((root / path).read_bytes())
-            if doc.get("describes",{}).get("revisions") == {"parent":pair["before"], "fix":pair["after"]}:
-                from readiness import key
-                if PurePosixPath(path).stem == key(doc):
-                    continue
-        if path.startswith("examples/") and path.split("/")[1].split("-")[0] in allowed_numbers:
-            continue
-        raise ValueError(f"{producer} cannot land {path} directly; keep the source patch and base in {project}/proposals/")
+        lines.append("- " + told.format(project=phase.project, setup=phase.setup, files=listed) + ";")
+    lines[-1] = lines[-1][:-1] + "."
+    lines.append(f"A change to anything else (shared code under `lib/`, `jobs/` or `llm-dlc/tools/`, a shared page, another "
+                 f"comparison's files) is kept as a patch with its base under `{phase.project}/proposals/` "
+                 f"(`jobs/README.md`, at \"A worker can leave a shared-source edit\"), for the integration writer.")
+    return "\n".join(lines)
 
 
 def integrate_proposal(root, case, proposal, base_bytes, current_revision=None):

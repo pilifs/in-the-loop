@@ -46,6 +46,14 @@ setup made, and each is now a default that is recorded where a domain agent read
      A distribution says how a task gets it: `as`, a place in the task's view, or `tree`, the folder it was
      unpacked to (with `path`, the archive, where the machine holds it, so that the two are compared). Name the
      distribution of a revision's Gradle wrapper as a tool (`wrapperOf`), or the record says nothing pins it;
+   - **the tasks a plan names:** a Proof Workflow case has a plan (`plan.json` beside the `comparison` its case
+     names), and the proof stage looks its tasks up by name: `route.setupTask`, and `environments.ROLE.task` for
+     each role. Each of those names is a task of the request, under that name. `expand` writes them for a case
+     that uses the task template (the template's step on the same spec, with a receipt of its own), leaves a task
+     you wrote under the name as you wrote it, and says which names a case without the template still lacks.
+     Three setups of one wave served `caller-runtime` as the template's `landed-tests`, said so in a judgment
+     call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04): a name is served by
+     another task only through a record the tools read (step 5);
    - **for a batch,** one case a row: the same fields, in the same file;
    - **where to resolve from** (`resolveFrom`): the repositories to ask, in order, mirrors on this machine first.
      This alone decides whether anything is asked outside the machine. A mirror here needs no permission. An
@@ -183,6 +191,33 @@ setup made, and each is now a default that is recorded where a domain agent read
    record page, from which `single_run.py notes` puts the section into the brief (it takes the record alone: the
    free-form notes of earlier setups are no longer handed over). A task is in the record as ready only by a
    receipt that shows it: for its operation, at its level, with an offline run that passed.
+
+   For a case with a plan, the record also says how the setup accounts for each task the plan names (`plan`:
+   `ready` under the plan's name, `mapped`, `withheld`, `missing` or `insufficient`), and **`record` exits 1 while
+   one is missing or insufficient, or is withheld and every claim needs it** (the route's task, a role every
+   claim requires: the proof stage could admit nothing), naming the plan's task and the tasks that are ready: the
+   setup is not complete, and its landing writes a stop in place of the handoff, so the entry waits where the
+   reason is said. A task under the plan's own name is held to its role too: one that `expand` wrote at `builds`
+   because the template found no test is ready and does not serve a role that runs tests, and the record says so.
+   The ways through, in the order to prefer them:
+   - prepare the task under the plan's name (`expand`, or `add` for a task of your own);
+   - map the name to a ready task: `python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by
+     WHO --why TEXT`. The mapping is your word for *which* task; whether it serves is read from that task's
+     receipt against what the plan's role needs (its level; for a role that runs tests, tests that executed; an
+     inventory of what each side built; for a public caller whose route names a module, each side's runtime
+     closure, the template's `runtime` option). A mapping whose receipt falls short is refused, saying what is
+     lacking. The command keeps the mapping as a record of its own beside the request (`task-mappings/`), and
+     only a mapping with that record counts: don't type `serves` into the request;
+   - revise the plan to name the task you prepared: `python3 llm-dlc/tools/project_plan.py revise URL --phase
+     setup --run RUN --rename-task NAME=TASK --what TEXT --why TEXT`. The frozen plan stays beside the revision,
+     the same check of the receipt applies, and the review names the revision. Don't look for revisions to make:
+     the command is there for when you see a reason.
+
+   Where a task's steps keep the archives they build anywhere but the side's own folder (`$CASE_JARS_TO/SIDE/`,
+   where the template puts them), record the place: `python3 jobs/setup.py staged REQUEST --case C --task TASK
+   --at main`, or give each row of the task's `artifacts-SIDE.json` its own `staged` path. The proof job finds
+   each archive through that record (VF-110: two review jobs stopped at their first digest check because their
+   setups staged under `main/`).
 
 6. **Mid-proof.** When your work on a case reaches a task its setup never made ready, say the case, the task and
    what you are missing: `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing "..." --by

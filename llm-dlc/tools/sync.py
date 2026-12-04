@@ -1525,13 +1525,21 @@ def link_commits(sid: str, m: dict, current: bool, publishing: bool = False) -> 
     sync, together with the manifest in its tree, so the two always agree. Other changes are
     stamped once, if they have no trailer for this session yet, and then left alone;
     immutable ones are never touched. When publishing, every change below @ is about to be
-    pushed unchanged, so its git SHA is recorded now rather than by a later commit."""
-    at = jj_commits("@")[0]["change_id"]
+    pushed unchanged, so its git SHA is recorded now rather than by a later commit.
+
+    A `commit --only` makes its commit beside the working copy (BESIDE): that change stands where @ does above, and
+    @ itself, which then holds other sessions' files or a merge in progress, is stamped for nobody. The ancestors
+    are that change's too: those of a merge in progress reach the other line's commits through its second parent,
+    and the commit made is not built on them (until 2026-12-04 they were described again with this session's
+    trailer and listed in its manifest)."""
+    at = BESIDE["change"] if BESIDE else jj_commits("@")[0]["change_id"]
     if m.get("started") and m.get("ended"):
-        made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
+        made = (f'mutable() & ::{at if BESIDE else "@"} & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
                 f' & ~(empty() & description(exact:""))')
+        if BESIDE:
+            made = f"({made}) ~ {BESIDE['working']}"
         if current:
-            made = f"({made}) | @"
+            made = f"({made}) | {at if BESIDE else '@'}"
         for c in jj_commits(made):
             if runtime_made(c["description"]):
                 continue  # contributed from a released copy: no session here made it, whenever it is dated
@@ -3220,6 +3228,10 @@ def recover_step(step: dict) -> str:
         write_index()
         return ("a sync stopped part way: rebuilt the global files; sessions it did not reach are synced "
                 "by the next commit, which sees they changed")
+    if kind == "describe" and step.get("beside"):
+        return (f"a commit of named paths ({step.get('summary')!r}) was made as {str(step['beside'])[:12]}, below the "
+                "working copy, but its trace record did not finish: the commit stands with its files, and the next "
+                "`sync.py commit` of the session that made it stamps it and commits its manifest")
     if kind == "describe":
         return (f"a commit described @ as {step.get('summary')!r} but did not finish (`jj new`); run "
                 "`sync.py commit` again to finish it, or `jj describe` to change the message")
@@ -5192,27 +5204,210 @@ def only_paths(args: list[str]) -> tuple[list[str] | None, list[str]]:
     if args[:1] != ["--only"]:
         return None, args
     at = args.index("-m") if "-m" in args else len(args)
-    return [a.rstrip("/") for a in args[1:at]], args[at:]
+    return [repo_path(a) for a in args[1:at]], args[at:]
 
 
-def set_aside(only: list[str]) -> tuple[str | None, list[str]]:
-    """Before a commit of `--only` paths: every other file changed in @ is another session's (two sessions that
-    share a working copy, as a loop and the result collector do), and goes into a change of its own below @, where
-    the commit does not take it. Returns that change and the files; (None, []) when there are none. The files on
-    disk don't change. What the trace tools write is never set aside: the commit regenerates it."""
-    named = lambda p: any(p == o or p.startswith(o + "/") for o in only)
-    changed = jj("diff", "--name-only").stdout.splitlines()
-    theirs = [p for p in changed if not named(p) and not trace_owned(p)]
-    if not theirs:
-        return None, []
-    # Named by what stays, not by what goes: the files set aside may be thousands (an example's records, packed or
-    # deleted), and that many paths are more than one command line holds.
-    kept = [*only, *(p for p in changed if trace_owned(p) and not named(p))]
-    quoted = " | ".join('root:"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"' for p in kept)
-    r = jj("split", "-r", "@", "-m", "wip: another session's files", "--", f"~({quoted})")
-    if r.returncode:
-        raise RuntimeError(f"could not set aside the files outside --only: {r.stderr.strip()}")
-    return jj("log", "--no-graph", "-r", "@-", "-T", "change_id").stdout.strip(), theirs
+class Ambiguous(Exception):
+    """A path of `--only` that names one file from the repository's root and another from the folder of the command."""
+
+
+def repo_path(arg: str) -> str:
+    """A path of `--only` as jj names it, from the repository's root, which is where the paths are read from wherever
+    the command is run. An absolute path inside the repository is that file, and `./x` or `../x` is the one from the
+    folder the command was run in. A plain path that is not there from the root and is there from that folder is
+    taken from the folder; one that is there from both is not guessed at (Ambiguous): the root's file may be
+    another session's. Until 2026-12-04 a path written any of those ways matched nothing: the file it meant was set
+    aside as another session's and the commit held the trace manifests alone, with nothing said. Anything else is
+    returned as given, and is then reported as not in the commit."""
+    given = Path(arg)
+    try:
+        if given.is_absolute():
+            return str(Path(os.path.normpath(given)).relative_to(REPO))
+        plain = os.path.normpath(arg)
+        here = Path(os.path.normpath(Path.cwd() / arg))
+        if here.exists() and here.is_relative_to(REPO) and here != REPO / plain:
+            if (REPO / plain).exists() and not arg.startswith(("./", "../")):
+                # Both are there: the root's file may be another session's, and a guess would commit it under this
+                # command's words while the file that was meant stayed uncommitted.
+                raise Ambiguous(f"{arg} names two files: {plain} from the repository's root and {here.relative_to(REPO)} from "
+                                f"the folder the command was run in. Give the path from the root, or ./{arg} for the one here")
+            return str(here.relative_to(REPO))
+        return plain
+    except (ValueError, OSError):
+        return arg.rstrip("/")
+
+
+def fileset(paths: list[str]) -> str:
+    """These repository paths as one jj fileset: each from the root, and quoted (a name may hold a space or a quote).
+    A folder names everything under it."""
+    return " | ".join('root:"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"' for p in paths)
+
+
+# The commit a `commit --only` is making beside the working copy, while it is made: {"change", "working", ...} as
+# beside() returns it. The commit's sync reads it (link_commits): the trailer and the manifest are that change's, and
+# the working copy, which holds other sessions' files or a merge in progress, is not this session's commit.
+BESIDE: dict | None = None
+FILESET_MOST = 300  # paths named in one jj command: one argument is capped by the OS (128 KiB on Linux)
+
+
+def trace_roots(readme: bool = True) -> list[str]:
+    """Where the trace tools write, as repository paths: what trace_owned says yes to, as three names. Without
+    README, the two that nobody writes by hand."""
+    return [str(p.relative_to(REPO)) for p in (TRACES, INDEX, *([CHANGES_README] if readme else []))]
+
+
+def readme_edited_by_hand(line: str) -> bool:
+    """Whether llm-dlc/README.md differs in the working copy from the commit LINE outside its generated session
+    table. The page is trace output only for that table: the rest is written by people and sessions, and an
+    uncommitted edit of it is theirs. Until 2026-12-04 every `commit --only` took the whole file with it as a trace
+    file, an unfinished paragraph of another session included, and said nothing of it. A page that cannot be
+    compared counts as edited: it is then left where it is."""
+    outside = lambda text: (text[:a] + text[b:]) if 0 <= (a := text.find(INDEX_BEGIN)) < (b := text.rfind(INDEX_END)) else text
+    path = str(CHANGES_README.relative_to(REPO))
+    was = jj("file", "show", "-r", line, "--", fileset([path]))
+    try:
+        now = CHANGES_README.read_text()
+    except FileNotFoundError:
+        return was.returncode == 0 and bool(was.stdout)
+    except OSError:
+        return True
+    return was.returncode != 0 or outside(was.stdout) != outside(now)
+
+
+def beside(only: list[str], message: str) -> dict:
+    """Make the commit of the `--only` paths beside the working copy, and leave the working copy as it is.
+
+    A default checkout is shared: a loop, the result collector, the queue's commands, an advisor and the watcher's
+    landings all write in one working copy, and @ may be a merge the watcher has made and not yet committed. Until
+    2026-12-04 `--only` split the other files into a change below @ ("wip: another session's files"), committed @
+    itself and put the files back. Where @ was a merge in progress, the merge became the commit, under the
+    command's message (a commit of results on 2026-11-16, a queue `add` on 2026-12-04), and while the other files
+    were set aside every reader of the line saw them in a commit.
+
+    Now @ is never the commit. A new change is made on the line, which is @'s first parent (of a merge in progress:
+    the side the merge was made onto); @ is moved on top of it, beside its other parents; and what @ changes in the
+    named paths moves down into it. @ has the same tree before and after each step, so no file on disk is written,
+    another session's files stay uncommitted in @ where they were, and a merge in progress stays the working copy's
+    own, under its own change id, for the session that made it to commit. Nothing here waits for another session
+    and nothing is refused because one has work in progress (the user, 2026-12-04).
+
+    Returns {"change": the commit's change id, or None when no named path has a change that can be taken (nothing
+    is made then), "working": @'s change id, "merge": whether @ is a merge, "own": the changed files the paths name,
+    "theirs": the other changed files, "held": {file: why} for a named file whose change could not be taken}.
+
+    A named file is taken whole: one that two sessions both changed goes into the commit as it is on disk. A change
+    that cannot stand on the line alone, because the line being merged in changed the same part of that file, is
+    held back with its reason and stays uncommitted in @."""
+    named = lambda p: any(o == "." or p == o or p.startswith(o + "/") for o in only)
+    changed = jj("diff", "--name-only").stdout.splitlines()  # snapshots; of a merge, against its parents as merged
+    own = [p for p in changed if named(p)]
+    at = jj("log", "--no-graph", "-r", "@", "-T", 'change_id ++ "\\t" ++ parents.map(|p| p.commit_id()).join(" ")')
+    working, _, parents = at.stdout.strip().partition("\t")
+    parents = parents.split()
+    # llm-dlc/README.md goes with the trace files only while nothing but its session table differs from the line's.
+    readme = str(CHANGES_README.relative_to(REPO))
+    # Of a merge in progress the page is also what the other line wrote in it, changed here or not.
+    by_hand = (not named(readme) and bool(parents) and (readme in changed or len(parents) > 1)
+               and readme_edited_by_hand(parents[0]))
+    theirs = [p for p in changed if not named(p) and (not trace_owned(p) or (p == readme and by_hand))]
+    out = {"change": None, "working": working, "merge": len(parents) > 1, "own": own, "theirs": theirs, "held": {},
+           "readme": not by_hand}
+    if not own:
+        return out
+    if at.returncode or not working or not parents:
+        raise RuntimeError(f"could not read the working copy's parents: {at.stderr.strip()}")
+    line = parents[0]
+    children = lambda: jj_commits(f"children({line})", must=True)
+    before = {c["change_id"] for c in children()}
+    made = jj("new", "--no-edit", line, "-m", message)
+    new = [c["change_id"] for c in children() if c["change_id"] not in before and c["description"].strip() == message.strip()]
+    if made.returncode or len(new) != 1:
+        raise RuntimeError(f"could not start the commit on the line: {made.stderr.strip() or f'{len(new)} new changes found'}")
+    change = new[0]
+    moved = jj("rebase", "-s", working, "-d", change, *(arg for p in parents[1:] for arg in ("-d", p)))
+    if moved.returncode:
+        jj("abandon", change)
+        raise RuntimeError(f"could not put the working copy on top of the commit: {moved.stderr.strip()}")
+    # Uncommitted trace output goes with the commit, as it always did: the commit's sync writes it again. Not a
+    # merge's: what its regeneration wrote is the merge's own.
+    traces = [] if out["merge"] or not any(trace_owned(p) and not named(p) for p in changed) else trace_roots(out["readme"])
+    taken = jj("squash", "--from", working, "--into", change, "--keep-emptied", "-u", "--", fileset([*only, *traces]))
+    if taken.returncode:
+        jj("abandon", change)  # empty still: the working copy goes back onto the line with its tree as it is
+        raise RuntimeError(f"could not move the named paths into the commit: {taken.stderr.strip()}")
+    said = jj("resolve", "--list", "-r", change)
+    conflicted = [m[1] for row in said.stdout.splitlines() if (m := RESOLVE_LIST_RE.match(row))] if said.returncode == 0 else []
+    if conflicted:
+        # The change stands on the merge in progress, not on the line: the file goes back to what the line has, and
+        # the working copy keeps its bytes (--restore-descendants), the change uncommitted in it as before.
+        back = jj("restore", "--from", line, "--into", change, "--restore-descendants", "--", fileset(conflicted))
+        if back.returncode:
+            raise RuntimeError(f"the commit {change[:12]} holds a conflict in {listed(conflicted)} that could not be "
+                               f"taken out of it: {back.stderr.strip()}")
+        for p in conflicted:
+            out["held"][p] = ("its change is made on top of the merge in progress in the working copy, whose other "
+                              "side changes the same part of the file, so it does not stand on the line alone")
+        if not jj("diff", "-r", change, "--name-only").stdout.strip():
+            jj("abandon", change)
+            return out
+    out["change"] = change
+    return out
+
+
+def traces_into(made: dict, since: str) -> list[str]:
+    """After the commit's sync: the trace files it wrote go into the commit, each exactly as written, and the working
+    copy keeps its tree. SINCE is @'s commit id before the sync. Beside a merge in progress those are the trace files
+    that changed on disk since then (what the merge's own regeneration wrote stays the merge's unless the sync wrote
+    it again); otherwise every trace file @ still changes. A manifest is written from the session files and from
+    every commit that carries a trailer, wherever @ is, so its bytes are right on the line as they are."""
+    # The page with another session's edit outside its table stays where it is, the table the sync wrote in it too.
+    mine = lambda p: trace_owned(p) and (made.get("readme", True) or p != str(CHANGES_README.relative_to(REPO)))
+    if made["merge"]:
+        now = jj_commits("@", must=True)[0]["commit_id"]  # snapshots
+        wrote = [p for p in jj("diff", "--from", since, "--to", now, "--name-only").stdout.splitlines() if mine(p)]
+        sets = [fileset(wrote[i:i + FILESET_MOST]) for i in range(0, len(wrote), FILESET_MOST)]
+    else:
+        wrote = [p for p in jj("diff", "--name-only").stdout.splitlines() if mine(p)]
+        sets = [fileset(trace_roots(made.get("readme", True)))] if wrote else []
+    for paths in sets:
+        r = jj("restore", "--from", "@", "--into", made["change"], "--restore-descendants", "--", paths)
+        if r.returncode:
+            raise RuntimeError(f"could not put the trace files into the commit {made['change'][:12]}: {r.stderr.strip()}")
+    return wrote
+
+
+IN_COMMIT, NOT_IN_COMMIT = "in the commit: ", "NOT in the commit: "  # how each line of only_report begins
+
+
+def only_report(only: list[str], made: dict) -> tuple[list[str], list[str]]:
+    """What a `commit --only` says of each path it was given, read from the commit as it stands: a line that begins
+    `in the commit: PATH`, or `NOT in the commit: PATH: WHY`. A caller reads those two beginnings. Returns the lines,
+    and the paths that had a change the commit does not hold, which fails the command."""
+    inside = jj("diff", "-r", made["change"], "--name-only").stdout.splitlines() if made["change"] else []
+    still = set(jj("diff", "--name-only").stdout.splitlines())
+    lines, missed = [], []
+    for o in only:
+        under = lambda p: o == "." or p == o or p.startswith(o + "/")
+        files, held = [p for p in inside if under(p)], {p: why for p, why in made["held"].items() if under(p)}
+        if files:
+            later = [p for p in files if p in still]
+            lines.append(f"{IN_COMMIT}{o}" + (f" ({len(files)} file(s))" if files != [o] else "")
+                         + (f"; changed again since, and that later change is uncommitted: {listed(later, 5)}" if later else ""))
+        if held:
+            missed.append(o)
+            lines += [f"{NOT_IN_COMMIT}{p}: {why}" for p, why in held.items()]
+        elif not files and any(under(p) for p in made["own"]):
+            missed.append(o)
+            lines.append(f"{NOT_IN_COMMIT}{o}: it had a change when the command began, and the commit does not hold it")
+        elif not files:
+            # Where its change may have gone: one of the last few commits under the working copy, as on 2026-12-04,
+            # when a landing's merge had taken the file a moment before the commit that named it.
+            recent = "ancestors(@-, 4)" + (f" ~ {made['change']}" if made["change"] else "")
+            last = jj("--ignore-working-copy", "log", "--no-graph", "-r", f"latest(({recent}) & files({fileset([o])}))", "-T",
+                      'change_id.short(12) ++ " " ++ json(description.first_line())')
+            where = f"; a commit just before changed that path: {last.stdout.strip()}" if last.returncode == 0 and last.stdout.strip() else ""
+            lines.append(f"{NOT_IN_COMMIT}{o}: it has no change in the working copy{where}")
+    return lines, missed
 
 
 def listed(paths: list[str], most: int = 40) -> str:
@@ -5220,45 +5415,18 @@ def listed(paths: list[str], most: int = 40) -> str:
     return " ".join(paths) if len(paths) <= most else f"{' '.join(paths[:most])} and {len(paths) - most:,} more"
 
 
-def put_back(other: str | None, committed: str, only: list[str] | None = None) -> None:
-    """After that commit: the change set aside goes on top of it and into the new @, uncommitted as it was."""
-    if only:
-        # The disk stayed live while sync wrote its trace. A new edit to an excluded path can therefore
-        # be in the just-frozen commit, on top of that path's earlier edit in OTHER. Move this delta to
-        # its owner before swapping the commits. Otherwise rebasing it onto a tree without the first edit
-        # can publish a conflict even though the final working file is sound.
-        changed = jj("diff", "-r", committed, "--name-only", "--ignore-working-copy")
-        if changed.returncode:
-            raise RuntimeError("cannot inspect the frozen paths of the selected commit")
-        late = [p for p in changed.stdout.splitlines() if not trace_owned(p) and
-                not any(p == named or p.startswith(named + "/") for named in only)]
-        if late:
-            kept = [*only, *(p for p in changed.stdout.splitlines() if trace_owned(p))]
-            quoted = " | ".join('root:"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"' for p in kept)
-            moved = jj("squash", "--from", committed, "--into", other or "@", "-u", "--", f"~({quoted})")
-            if moved.returncode:
-                raise RuntimeError(f"could not return the later edits outside --only: {moved.stderr.strip()}")
-    if not other:
-        return
-    for step in (("rebase", "-r", other, "-A", committed), ("squash", "--from", other, "--into", "@", "-u")):
-        r = jj(*step)
-        if r.returncode:
-            print(f"the files set aside are in the change {other[:12]}, not back in the working copy: jj {step[0]} "
-                  f"failed: {r.stderr.strip()}", file=sys.stderr)
-            return
-
-
 QUEUE = ("verification/jobs", "verification/priorities.json")  # what a commit changes when it changes the queue
 
 
-def nudge_queue() -> None:
+def nudge_queue(committed: str = "@-") -> None:
     """After a commit: if it changed the verification queue (a job, or the priorities), say so to the pipeline
     (jobs/pipeline.py nudge), so a runner at work takes the job into its run and a loop waiting for work
     looks at once. Whoever queues a job is the first to know, so nobody has to wait out an interval; the intervals
-    are still there when this fails, so it never fails the commit."""
+    are still there when this fails, so it never fails the commit. COMMITTED names the commit: `@-` after a plain
+    commit, the change itself after one made beside the working copy, whose parents may be two."""
     try:
         pipeline = REPO / "jobs" / "pipeline.py"
-        changed = jj("diff", "-r", "@-", "--name-only", *QUEUE)
+        changed = jj("diff", "-r", committed, "--name-only", *QUEUE)
         if pipeline.exists() and changed.returncode == 0 and changed.stdout.strip():
             said = subprocess.run([sys.executable, str(pipeline), "nudge"], capture_output=True, text=True, timeout=30, cwd=REPO)
             if said.returncode == 0:
@@ -5269,31 +5437,66 @@ def nudge_queue() -> None:
 
 def cmd_commit(args: list[str]) -> int:
     """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
-    `--only PATH ...` before the message, the commit takes those files and folders alone, and whatever else is
-    changed in the working copy stays uncommitted (set_aside)."""
-    only, args = only_paths(args)
+    `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
+    working copy (beside): whatever else is changed there stays uncommitted where it is, a merge in progress
+    included, and the command says of each path whether the commit holds it (only_report). It exits 1 when a
+    named path had a change that the commit does not hold, and when no named path has a change, in which case no
+    commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
+    global BESIDE
+    try:
+        only, args = only_paths(args)
+    except Ambiguous as unclear:
+        print(f"no commit was made: {unclear}", file=sys.stderr)
+        return 2
     message = commit_message(args)
     if message is None or only == []:
         print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
         return 2
-    other, theirs = set_aside(only) if only else (None, [])
-    if theirs:
-        print(f"left uncommitted, as outside --only: {listed(theirs)}")
+    made = beside(only, message) if only else None
+    if made:
+        if made["theirs"]:
+            print(f"left uncommitted, as outside --only: {listed(made['theirs'])}")
+        if made["merge"]:
+            print("the working copy is a merge in progress: it stays the working copy's own, uncommitted, and the "
+                  "commit is made on the line below it")
+        if not made["change"]:
+            print("\n".join(only_report(only, made)[0]))
+            print("no commit was made: no path named after --only has a change that a commit could take", file=sys.stderr)
+            return 1
     # Describe first: the sync then stamps the trailer onto this message and writes a manifest
     # that lists @ under its real summary, before `jj new` freezes both into the commit.
-    with journaled("describe", summary=message.split("\n", 1)[0]):
-        if jj("describe", "-r", "@", "-m", message).returncode:
-            print("jj describe failed", file=sys.stderr)
-            return 1
-        redact = cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
-        at = jj_commits("@")[0]
-        note_commit_made(at["change_id"], running_session())
-        if jj("new").returncode:
-            print("jj new failed", file=sys.stderr)
-            return 1
-        put_back(other, at["change_id"], only)
+    with journaled("describe", summary=message.split("\n", 1)[0], **({"beside": made["change"]} if made else {})):
+        if made:
+            # Described already, where it was made. The sync stamps that change and lists it; the manifests it
+            # writes land in the working copy, and go into the commit as written.
+            since = jj_commits("@", must=True)[0]["commit_id"]
+            BESIDE = made
+            try:
+                redact = cmd_sync([], render=False)
+            finally:
+                BESIDE = None
+            traces_into(made, since)
+            at = {"change_id": made["change"]}
+            note_commit_made(at["change_id"], running_session())
+        else:
+            if jj("describe", "-r", "@", "-m", message).returncode:
+                print("jj describe failed", file=sys.stderr)
+                return 1
+            redact = cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
+            at = jj_commits("@")[0]
+            note_commit_made(at["change_id"], running_session())
+            if jj("new").returncode:
+                print("jj new failed", file=sys.stderr)
+                return 1
     print(f"committed {at['change_id'][:12]}")
-    nudge_queue()
+    missed = []
+    if made:
+        lines, missed = only_report(only, made)
+        print("\n".join(lines))
+        if missed:
+            print(f"the commit {at['change_id'][:12]} does NOT hold {listed(missed)}, which had a change: it is still "
+                  f"uncommitted in the working copy. Read the lines above for why", file=sys.stderr)
+    nudge_queue(at["change_id"] if made else "@-")
     # The check that used to follow every commit, run here on what the commit left: the same one as
     # `sync.py check`, with its caches, so it rescans only what this commit added. The commit stands
     # either way; an error is fixed by a later commit, as before.
@@ -5301,7 +5504,7 @@ def cmd_commit(args: list[str]) -> int:
         failed = cmd_check([], redact=redact, notes_listed=False)  # LLM_TRACES_FULL=1: trusting no cache
     if failed:
         print(f"the check after commit {at['change_id'][:12]} found errors: fix them and commit the fix", file=sys.stderr)
-    return failed
+    return failed or (1 if missed else 0)
 
 
 def uncommitted_work() -> list[str]:

@@ -104,7 +104,11 @@ commands by hand to see: the runner is how they run, under limits.
 
 5. **Record.** `verification/findings.md` is the durable list of what needs a person; the results stay in
    `verification/results/`, and your report to the user does not outlive the session. Its header gives the format.
-   - **Add an entry** (`VF-NNN`, the next number, never reused) for each verdict that needs someone, each error that is
+   - **Add an entry** under a provisional id, `VF-NEW-SLUG` (`python3 llm-dlc/tools/finding_numbers.py new SLUG`), never
+     under the next number: the line gives the numbers, at the next landing or with `finding_numbers.py number` in the
+     default workspace, so that two sessions never take the same one
+     ([operating notes](../../../llm-dlc/operating-notes.md#a-finding-is-written-under-a-provisional-id-and-the-line-numbers-it)).
+     One for each verdict that needs someone, each error that is
      the submitter's to fix, and each decision you took that changes what the results mean or costs a rerun (results
      set aside, jobs not resubmitted, a budget or setting changed for the run). Give the job ids, the commit and the
      machine, what was found in enough detail to act on without the logs, what would settle it and who should act,
@@ -122,13 +126,21 @@ commands by hand to see: the runner is how they run, under limits.
    python3 llm-dlc/tools/sync.py commit --only $(python3 jobs/pipeline.py commit-paths) -m "..." -m "..."
    ```
 
-   `commit-paths` names what a commit of results holds: `verification/` (the results, `findings.md`, any job you
-   resubmitted), the regenerated `examples/README.md` and `examples/index.json`, and the outputs `collect`
-   applied. Another session often has uncommitted files in this working copy (a loop, a watcher's merge), and
-   the commit leaves them uncommitted where they are; it prints which (`left uncommitted, as outside --only`).
-   Read that line: if it names a file you changed yourself (an example's `notes`, say), commit again with that
-   path added after `--only`. Never commit without `--only` here: on 2026-11-16 a commit of results took a
-   watcher's unfinished merge with it. The commit checks the result itself. Push only if the user asks.
+   `commit-paths` names what a commit of results holds: the places under `verification/` that the job tools
+   write (`results`, `jobs` with any job you resubmitted, `priorities.json`, `assembly`, `batches`, `readiness`,
+   `test-costs`), the regenerated `examples/README.md` and `examples/index.json`, and the outputs `collect`
+   applied, wherever they are. It does not name `verification/` whole: what a session writes there by hand (a
+   README, a case's files, a script) is that session's, and a file of that kind you changed yourself goes after
+   `--only` by name. The findings page is one of them, and another session may have a note of its own in it:
+   `commit-paths` leaves it out, says so while it has a change, and you name it with `commit-paths --findings`
+   when the change is yours (step 5). Another session often has uncommitted files
+   in this working copy (a loop, a watcher's merge in progress), and the commit leaves them uncommitted where
+   they are, the merge included: it is made on the line beside the working copy, and is never refused for them.
+   It prints which files it left (`left uncommitted, as outside --only`) and, for each path, `in the commit:
+   PATH` or `NOT in the commit: PATH: WHY`. Read those lines: if one names a file you changed yourself (an
+   example's `notes`, say), commit again with that path added after `--only`. Never commit without `--only`
+   here: on 2026-11-16 a commit of results took a watcher's unfinished merge with it. The commit checks the
+   result itself. Push only if the user asks.
 
 7. **Report.** Tell the user, in this order: verdicts that need someone (with the job ids and what was found, and the
    `VF-` entry each is in), jobs that need a bigger machine or a rerun, errors, then a count of clean passes and how

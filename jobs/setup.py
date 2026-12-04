@@ -15,6 +15,9 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py lock REQUEST                 compose the input lock from what those jobs wrote
     python3 jobs/setup.py tasks REQUEST                from the lock: a readiness operation a task, and their manifest
     python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO     one more task, asked mid-proof
+    python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by WHO --why TEXT
+                                                       a task the case's plan names is served by another task of the case
+    python3 jobs/setup.py staged REQUEST --case C --task TASK --at FOLDER              where a task's steps put the archives they keep
     python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT [--supersedes N]  record a judgment call (or replace J<N>)
     python3 jobs/setup.py record REQUEST [--into FILE] the setup record, from the lock and the receipts
 
@@ -53,7 +56,14 @@ The request's keys, each as `problems` holds it to:
                                        "tasks": [...], "released": {...}}
     cases[].tasks[]                    {"name", "level", "steps": [{"name", "run"}], "tests" (at tests-run: {"min", "reports"}), "outputs",
                                        "tools", "timeout", "independent", "resources", "describes", "operation", "consumer": the case's own
-                                       job where it is not the task's steps ({"steps", "outputs", "resources", "stopOnFailure", "expected"})}
+                                       job where it is not the task's steps ({"steps", "outputs", "resources", "stopOnFailure", "expected"}),
+                                       "staged": where its steps keep the archives they build, under the side's folder, when that is not
+                                       the folder itself (a folder, or each archive's path by its name: `staged` writes it)}
+    cases[].comparison                 the comparison of a Proof Workflow case (verification/projects/.../comparison.json): its plan is the
+                                       plan.json beside it, and every task that plan names (route.setupTask, environments.ROLE.task) is a
+                                       task of the case under that name (`expand` writes them), or is mapped
+    cases[].serves[]                   {"planTask", "task", "by", "why"}: a task the plan names is served by another task of the case
+                                       (`map` writes it); it counts where that task's receipt meets what the plan's role needs
     cases[].released                   {"candidates": [{"coordinates", "sources", "jar"}], "revision": the side matched (fix), "against": the
                                        side its changed files are taken from (parent), "files": the files to match, where the request
                                        names them itself: the evidence then says so, and says how many the revision changed}
@@ -284,6 +294,16 @@ def problems(request) -> list[str]:
             outputs = task.get("outputs", [])
             if not isinstance(outputs, list) or not all(inside(o["path"] if isinstance(o, dict) else o) for o in outputs):
                 found.append(f"case {name}, task {task_name}: `outputs` are files the task writes, each a path inside its output folder")
+            staged = task.get("staged")
+            if staged is not None and not (inside(staged) or (isinstance(staged, dict) and staged and all(inside(k) and inside(v) for k, v in staged.items()))):
+                found.append(f"case {name}, task {task_name}: `staged` is where its steps put the archives they keep, under the side's folder: "
+                             "a folder (\"main\"), or each archive's own path by its name")
+        serves = case.get("serves", [])
+        if not isinstance(serves, list) or not all(isinstance(m, dict) and isinstance(m.get("planTask"), str) and m["planTask"] and m.get("task") in task_names
+                                                   and m["planTask"] != m["task"] and m.get("by") and m.get("why") for m in serves) \
+                or len({m.get("planTask") for m in serves if isinstance(m, dict)}) != len(serves):
+            found.append(f"case {name}: `serves` maps a task the plan names to the task of this case that serves it, each once: "
+                         "{\"planTask\", \"task\": one of the case's tasks, \"by\", \"why\"} (`setup.py map` writes it)")
         released = case.get("released")
         if released is not None and not (isinstance(released, dict) and isinstance(released.get("candidates"), list) and released["candidates"]
                                          and all(isinstance(c, dict) and c.get("coordinates") and c.get("sources") and c.get("jar") for c in released["candidates"])):
@@ -1887,11 +1907,293 @@ def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
         return None
 
 
+# ------------------------------------------------------------------------------- a plan's tasks and what serves them
+#
+# A Proof Workflow case has a plan (`plan.json` beside the comparison its case names), and the plan looks its tasks
+# up by name: `route.setupTask`, and `environments.ROLE.task` for each role. Until 2026-12-04 nothing a setup read
+# said so. Three of twelve setups of one wave served the plan's `caller-runtime` as the template's `landed-tests`,
+# said so in prose, landed as complete, and were refused by the proof stage, which matched names (VF-108). A setup
+# now accounts for every task the plan names, in one of three ways the tools read: a task of that name (`expand`
+# writes it), a mapping to another task whose receipt meets what the plan's role needs (`map`), or a revision of
+# the plan that names the task the setup prepared (llm-dlc/tools/project_plan.py). `plan_coverage` is the one rule,
+# read by `record` (what the setup agent sees), by the handoff a setup's landing writes and by the proof stage's gate.
+
+# What a role needs of the task that serves it: the least level, tests that ran for the role that runs them, and
+# for an executable route what the worker reads from the task. A task of the plan's own name is held to these by
+# its receipt as a mapped one is (role_needs says which of them, and for which task the runtime closure is asked).
+ROLE_LEVELS = {"compile": "builds", "upstream-test": "tests-run", "observation": "builds", "checker": "builds", "route": "builds"}
+MAPPING = "itl-setup-task-mapping/v1"
+SIDES = ("fix", "parent")
+
+
+def plan_of(case: dict) -> dict | None:
+    """The plan in force for a case of the Proof Workflow: `plan.json` beside the comparison the case names, which
+    is the plan's latest revision. None for a case that names no comparison, or that has no plan yet."""
+    comparison = case.get("comparison")
+    if not isinstance(comparison, str) or not inside(comparison):
+        return None
+    try:
+        plan = json.loads((ROOT / Path(comparison).parent / "plan.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return plan if isinstance(plan, dict) else None
+
+
+def plan_tasks(plan: dict) -> dict[str, list[str]]:
+    """Every task a plan names, with the roles that name it: `route.setupTask` (the role `route`: the task whose
+    build the proof job runs on) and each `environments.ROLE.task`. A role that selects another setup
+    (`environments.ROLE.setup`) is that setup's to serve, and is left out."""
+    named: dict[str, list[str]] = {}
+    route = plan.get("route") if isinstance(plan.get("route"), dict) else {}
+    if isinstance(route.get("setupTask"), str) and route["setupTask"]:
+        named.setdefault(route["setupTask"], []).append("route")
+    environments = plan.get("environments") if isinstance(plan.get("environments"), dict) else {}
+    for role, need in environments.items():
+        if isinstance(need, dict) and isinstance(need.get("task"), str) and need["task"] and not need.get("setup"):
+            named.setdefault(need["task"], []).append(role)
+    return named
+
+
+def role_needs(plan: dict, role: str) -> dict:
+    """What a role of this plan needs of the task that serves it. The level, the tests and the inventories are asked
+    of every task, under the plan's own name or another. The runtime closure is asked of a task that serves the
+    role under another name, of a name a revision gave the plan and of the copy `expand` writes under the plan's
+    name (`plan_coverage`, HELD and COPIES), and only where the route names a module: the proof job then takes the
+    caller's class path from the task's receipt (project_worker.py). A task written for the plan under its own name
+    is not asked for it: its caller may list its own class path, and recorded cases with a module do."""
+    route = plan.get("route") if isinstance(plan.get("route"), dict) else {}
+    kind = route.get("kind")
+    executable = kind in ("public-comparison", "numbered-target")
+    return {"level": ROLE_LEVELS.get(role, "builds"), "tests": role == "upstream-test",
+            "inventories": executable and role in ("observation", "checker", "route"),
+            "runtime": kind == "public-comparison" and role in ("observation", "route") and bool(route.get("module"))}
+
+
+def needed_by_every_claim(plan: dict) -> set[str]:
+    """The roles without which the proof stage admits no claim of this plan, as its gate decides it
+    (project_environment.admission): the route's task, and each role that every claim requires (a claim that names
+    no roles requires every environment; an executable route adds the observation, a numbered target the checker;
+    and a claim requires what its control requires, since the gate blocks a claim whose control is blocked)."""
+    route = plan.get("route") if isinstance(plan.get("route"), dict) else {}
+    environments = plan.get("environments") if isinstance(plan.get("environments"), dict) else {}
+    kind = route.get("kind")
+    needs, control = {}, {}
+    for i, claim in enumerate(plan.get("claims") or []):
+        if not isinstance(claim, dict):
+            continue
+        roles = claim.get("requiresRoles")
+        roles = set(roles) if isinstance(roles, list) else set(environments)
+        if kind in ("public-comparison", "numbered-target"):
+            roles |= {"observation"} | ({"checker"} if kind == "numbered-target" else set())
+        needs[claim.get("id", i)] = roles
+        control[claim.get("id", i)] = claim.get("control")
+    # A claim whose control is blocked is blocked with it (project_environment.with_control_stops): what its
+    # control needs, it needs, and so on along the chain.
+    moved = True
+    while moved:
+        moved = False
+        for claim, roles in needs.items():
+            more = needs.get(control.get(claim), set()) - roles
+            if more:
+                roles |= more
+                moved = True
+    every = None
+    for roles in needs.values():
+        every = set(roles) if every is None else every & roles
+    return {"route"} | (every or set())
+
+
+def inventories_in(receipt: dict) -> dict:
+    """The receipt's record of the archives a task built, a side: the rows of `offline.outputs` that are an
+    inventory (`artifacts-SIDE.json`), or one `deployment.json` that holds both."""
+    outputs = [o for o in ((receipt or {}).get("offline") or {}).get("outputs") or [] if isinstance(o, dict)]
+    both = next((o for o in outputs if str(o.get("path", "")).endswith("deployment.json")), None)
+    return {side: next((o for o in outputs if str(o.get("path", "")).endswith(f"artifacts-{side}.json")), both) for side in SIDES}
+
+
+def falls_short(receipt: dict | None, key: str, needs: dict) -> str | None:
+    """What a readiness receipt lacks for a role, or None: read from the receipt itself, never from what a setup
+    says of it. The receipt is this operation's, ready, with an offline run that passed; its level is the role's at
+    least; where the role runs tests, it shows tests that executed; where the role reads the build, it records what
+    each side built; and where the role observes a public caller, it keeps each side's runtime closure."""
+    if not isinstance(receipt, dict) or receipt.get("state") != "ready":
+        return "it has no ready receipt"
+    unshown = shows_ready(receipt, key, receipt.get("level"))
+    if unshown:
+        return unshown
+    if receipt["level"] not in readiness.LEVELS or readiness.LEVELS.index(receipt["level"]) < readiness.LEVELS.index(needs["level"]):
+        return f"its receipt is at the level `{receipt['level']}`, and the role needs `{needs['level']}`"
+    if needs.get("tests") and not int(((receipt.get("offline") or {}).get("evidence") or {}).get("executed") or 0) >= 1:
+        return "its receipt shows no test that executed, which the role needs"
+    recorded = inventories_in(receipt)
+    if needs.get("inventories"):
+        lacking = [side for side in SIDES if not recorded[side]]
+        if lacking:
+            return f"its receipt records no inventory of what was built at the {' and the '.join(lacking)} (`artifacts-SIDE.json`), which the role reads"
+    if needs.get("runtime"):
+        lacking = [side for side in SIDES if not (recorded[side] or {}).get("runtime")]
+        if lacking:
+            return (f"its receipt keeps no runtime closure at the {' and the '.join(lacking)}, which an observation of a public caller needs "
+                    "(the task template's `runtime` option)")
+    return None
+
+
+def mapping_unrecorded(folder, case: str, mapping: dict) -> str | None:
+    """Why a mapping of a setup's request (`serves`) is not one `setup.py map` recorded, or None. The command keeps
+    each mapping as a record of its own under its digest (`task-mappings/DIGEST.json` in the setup's FOLDER), and
+    the request's entry names it. A `serves` entry typed into the request, or into a handoff, has no such record:
+    the handoff and the proof stage's gate take none without it. What the record says (the case, both task names,
+    who, why, when) is what the entry says."""
+    import immutable
+    said = f"the mapping of the plan's task `{mapping.get('planTask')}` to `{mapping.get('task')}`"
+    event = mapping.get("event")
+    if not isinstance(event, str) or not re.fullmatch(r"[0-9a-f]{64}", event):
+        return f"{said} names no record of its own: `setup.py map` writes one, and a mapping is taken only with it"
+    path = Path(folder) / "task-mappings" / f"{event}.json"
+    try:
+        raw = path.read_bytes()
+        document = json.loads(raw)
+    except (OSError, ValueError):
+        return f"{said} names a record that is not there (`task-mappings/{event[:12]}….json` beside the setup's request)"
+    if immutable.digest(raw) != event or document.get("schema") != MAPPING or document.get("case") != case \
+            or any(document.get(k) != mapping.get(k) for k in ("planTask", "task", "by", "why", "at")):
+        return f"{said} differs from its record (`task-mappings/{event[:12]}….json`)"
+    return None
+
+
+def copies_of(case: dict) -> set[str]:
+    """The tasks of a request's case that `expand` wrote as the task template's step under a name the plan looks it
+    up by (plan_task, `describes.fromPlan`). Each is held to the plan's role as a mapping to the template's task
+    would be: it is that task under another name."""
+    return {t["name"] for t in case.get("tasks") or [] if isinstance(t, dict) and isinstance(t.get("describes"), dict) and t["describes"].get("fromPlan")}
+
+
+def revision_named(directory) -> set[str]:
+    """The task names that a revision gave the plan in DIRECTORY (`plan-revisions/N.json`, its changes of the kind
+    `task`: llm-dlc/tools/project_plan.py). A plan revised to name the task a setup prepared is held to the same
+    check as a mapping to it: the task's receipt meets what the plan's role needs."""
+    # Read from the two plans, never from what a revision's record says it changed: a name is a revision's when a
+    # role names it in the plan in force that did not name it in the plan as frozen. (A record that called a rename
+    # something else, or a role dropped in one revision and added back under another task in the next, gave nothing.)
+    kept = Path(directory, "plan-revisions", "frozen.json")
+    try:
+        frozen, current = plan_tasks(json.loads(kept.read_text())), plan_tasks(json.loads(Path(directory, "plan.json").read_text()))
+    except (OSError, ValueError, AttributeError):
+        return set()
+    return {name for name, roles in current.items() if any(role not in frozen.get(name, []) for role in roles)}
+
+
+def plan_coverage(plan: dict, ready: dict, asked, serves, receipt_for, held=frozenset(), reasons=None, copies=frozenset()) -> list[dict]:
+    """How a setup accounts for each task its plan names: one row a task, with its `state`.
+
+    `ready`: the setup's ready tasks by name, each {"key", "level"}; `asked`: the names of the tasks the request has
+    for the case; `serves`: the mappings the setup recorded ({"planTask", "task", ...}); `receipt_for(key)`: the
+    receipt of an operation, or None; `held`: the names a revision gave the plan (revision_named); `reasons`: why a
+    task that was asked for is not ready, by its name (the record's own words); `copies`: the names `expand` wrote
+    as the template's step under the plan's name (copies_of). A task is `ready` under the plan's own name when its receipt meets what every role that
+    names it needs; `mapped` to another task whose receipt does; `withheld` when the request asks for it under its
+    name and it is not ready, or it is ready and falls short of a role (the record says why, and the proof stage
+    withholds the claims that need it); `insufficient` when it is mapped to a task that is not ready or whose
+    receipt falls short, is a name the plan was revised to and falls short, or is ready with no record of what it
+    built where a role reads that; and `missing` when the setup has no task of that name and no mapping.
+
+    A setup cannot land as complete with a `missing` or an `insufficient` row, nor with a `withheld` one that the
+    proof stage could admit no claim without (`blocksEveryClaim`: the route's task, a role every claim requires).
+    Such a setup used to land, and the gate then refused every claim, which is how VF-108 went. `why` says the
+    names, the role and what is lacking. A role that some claims do without keeps the exemption: the setup lands,
+    and the gate withholds the claims that need it."""
+    mapped = {m["planTask"]: m for m in serves or [] if isinstance(m, dict) and m.get("planTask")}
+    critical = needed_by_every_claim(plan)
+    rows = []
+    for name, roles in plan_tasks(plan).items():
+        row = {"planTask": name, "roles": roles}
+        said = ", ".join(f"`{r}`" for r in roles)
+        vital = sorted(set(roles) & critical)
+        every = (f": the proof stage admits no claim of the plan without it (it serves {', '.join(f'`{r}`' for r in vital)}), so the setup is not "
+                 "complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)")
+        if name in ready:
+            receipt = receipt_for(ready[name]["key"])
+            reads = isinstance(receipt, dict) and any(role_needs(plan, role)["inventories"] for role in roles)
+            lacking = [side for side in SIDES if not inventories_in(receipt)[side]] if reads else []
+            # Under the plan's own name a task is held to each role by its receipt, as a mapped one is: its level,
+            # the tests it ran, what it built; and a caller's runtime closure where the name is a revision's or the
+            # task is `expand`'s copy (role_needs). Until the review of 2026-12-04 only a mapping and a revised name
+            # were held to anything, and the copy `expand` writes under the plan's name was held to nothing.
+            whole = name in held or name in copies
+            short = next((f"{role}: {why}" for role in roles if (isinstance(receipt, dict) or name in held)
+                          and (why := falls_short(receipt, ready[name]["key"], {**role_needs(plan, role), **({} if whole else {"runtime": False})}))), None)
+            if short and name in held:
+                rows.append({**row, "state": "insufficient", "task": name, "key": ready[name]["key"],
+                             "why": f"the plan was revised to name the task `{name}`, which does not meet the plan's role {short}"})
+            elif lacking:
+                rows.append({**row, "state": "insufficient", "task": name, "key": ready[name]["key"],
+                             "why": f"the plan's task `{name}` ({said}) is ready, and its receipt records no inventory of what was built at the "
+                                    f"{' and the '.join(lacking)} (`artifacts-SIDE.json`), which the plan's role reads: the setup's record lacks an artifact the plan needs"})
+            elif short:
+                why = f"the plan's task `{name}` ({said}) is ready and does not meet the plan's role {short}"
+                rows.append({**row, "state": "withheld", "task": name, "key": ready[name]["key"],
+                             **({"blocksEveryClaim": True, "why": why + every} if vital else
+                                {"why": why + ": the proof stage withholds the claims that need that role"})})
+            else:
+                rows.append({**row, "state": "ready", "task": name, "key": ready[name]["key"]})
+            continue
+        mapping = mapped.get(name)
+        if mapping:
+            served = ready.get(mapping.get("task"))
+            if not served:
+                rows.append({**row, "state": "insufficient", "task": mapping.get("task"), "mapping": mapping,
+                             "why": f"the plan's task `{name}` ({said}) is mapped to `{mapping.get('task')}`, which is not ready in this setup"})
+                continue
+            receipt = receipt_for(served["key"])
+            short = next((f"{role}: {why}" for role in roles if (why := falls_short(receipt, served["key"], role_needs(plan, role)))), None)
+            rows.append({**row, "task": mapping["task"], "key": served["key"], "mapping": mapping,
+                         **({"state": "insufficient", "why": f"the plan's task `{name}` is mapped to `{mapping['task']}`, which does not meet the plan's role {short}"}
+                            if short else {"state": "mapped"})})
+            continue
+        if name in set(asked or []):
+            reason = (reasons or {}).get(name) or "no readiness receipt yet"
+            rows.append({**row, "state": "withheld", "task": name,
+                         **({"blocksEveryClaim": True,
+                             "why": f"the plan's task `{name}` ({said}) is asked for and not ready ({reason})" + every} if vital else {})})
+            continue
+        have = ", ".join(f"`{task}` at `{r['level']}`" for task, r in sorted(ready.items())) or "nothing"
+        rows.append({**row, "state": "missing",
+                     "why": f"the plan names the task `{name}` ({said}), and this setup has no task of that name and no mapping for it (ready here: {have}). "
+                            f"Add the task (`setup.py expand`, or `setup.py add`), map it to a ready task that meets the role (`setup.py map ... --plan-task {name} "
+                            "--task TASK`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"})
+    return rows
+
+
+def incomplete(coverage: list[dict]) -> list[dict]:
+    """The rows of a coverage that a setup cannot land as complete with: a task the plan names that the setup has
+    not (`missing`), one served by a task that falls short (`insufficient`), and one that is not ready, or not up
+    to its role, where the proof stage could admit no claim without it (`withheld`, `blocksEveryClaim`)."""
+    return [row for row in coverage if row["state"] in ("missing", "insufficient") or (row["state"] == "withheld" and row.get("blocksEveryClaim"))]
+
+
+def plan_task(task: dict, name: str, roles: list[str], plan: dict, case: str, previous: dict | None = None) -> dict:
+    """The task template's task under a name the plan looks it up by: the same steps on the same spec, at the level
+    the plan's roles need (a role that runs tests keeps the template's own count of them), as a task of its own
+    with a receipt of its own. What Jackson Core #1698's setup wrote by hand on 2026-12-04, and three others did not."""
+    level = max((ROLE_LEVELS.get(role, "builds") for role in roles), key=readiness.LEVELS.index)
+    if readiness.LEVELS.index(level) > readiness.LEVELS.index(task["level"]):
+        level = task["level"]          # the template found no test to hold the task to: it is ready at what it can show
+    copy = {k: v for k, v in task.items() if k not in ("tests", "consumer", "name", "level", "title", "describes")}
+    return {"name": name, "level": level, **copy,
+            "title": f"{case}: the plan's task {name} ({', '.join(roles)}): the task template's step on the same spec, at the level {level}",
+            **({"tests": task["tests"]} if level == "tests-run" and task.get("tests") else {}),
+            **({"routingSubject": previous["routingSubject"]} if (previous or {}).get("routingSubject") else {}),
+            "describes": {**(task.get("describes") or {}),
+                          "fromPlan": {"task": name, "roles": roles,
+                                       "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; "
+                                             f"the landed tests' own result is the task {template.TASK}"}}}
+
+
 def record(request: dict, request_path: str, lock: dict | None, view: dict, judgments: list[dict], unpinned: str | None = None) -> dict:
     """The setup record: the five sections, from the request, the lock, the queue's view and the receipts.
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
     folder = folder_of(request)
-    asked, ready, withheld, may, may_not = [], [], [], [], []
+    asked, ready, withheld, may, may_not, accounted = [], [], [], [], [], []
     routes = routed_tasks(request)
     for case in request["cases"]:
         for task in case.get("tasks") or []:
@@ -1926,6 +2228,8 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
                               "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
                               "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
+                              # Where the task's steps put the archives they keep, when it is not the side's folder itself (VF-110).
+                              **({"staged": item["spec"]["staged"]} if item["spec"].get("staged") else {}),
                               **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
                 may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
                            "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
@@ -1961,6 +2265,39 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
         for row in waiting_tasks(request, lock):
             withheld.append({"case": row["case"], "task": row["task"], "stage": None, "outcome": None, "why": row["why"]})
             may_not.append(f"{row['case']} {row['task']}: no readiness yet ({row['why']}).")
+        # Every task the case's plan names, and how this setup accounts for it (plan_coverage): a task the plan
+        # names that is neither ready nor mapped is withheld here, at the stage `plan`, and the setup is not complete.
+        for case in request["cases"]:
+            plan = plan_of(case)
+            if not plan:
+                continue
+            mine = {r["task"]: {"key": r["key"], "level": r["level"]} for r in ready if r["case"] == case["case"] and r.get("key")}
+            # Why each task that was asked for is not ready, in the record's own words (the rows above).
+            reasons = {w["task"]: (f"withheld at the {w['stage']} stage, {w.get('outcome')}: " if w.get("stage") else "") + str(w.get("why") or "no readiness yet")
+                       for w in withheld if w.get("case") == case["case"] and w.get("task")}
+            # A mapping is the record `map` kept (mapping_unrecorded): an entry typed into the request serves nothing.
+            serves = []
+            for mapping in case.get("serves") or []:
+                if unrecorded := mapping_unrecorded(ROOT / folder, case["case"], mapping):
+                    withheld.append({"case": case["case"], "task": mapping.get("planTask"), "stage": "plan", "outcome": "unrecorded-mapping", "why": unrecorded})
+                    may_not.append(f"{case['case']}: {unrecorded}.")
+                else:
+                    serves.append(mapping)
+            for row in plan_coverage(plan, mine, [t["name"] for t in case.get("tasks") or []], serves,
+                                     lambda key: receipt_of(key, requests.get(key), view), revision_named((ROOT / case["comparison"]).parent), reasons,
+                                     copies_of(case)):
+                accounted.append({"case": case["case"], **row})
+                if row in incomplete([row]):
+                    withheld.append({"case": case["case"], "task": row["planTask"], "stage": "plan",
+                                     "outcome": {"missing": "not-prepared", "insufficient": "falls-short"}.get(row["state"], "needed-by-every-claim"),
+                                     "why": row["why"]})
+                    may_not.append(f"{case['case']}: {row['why']}.")
+                elif row["state"] == "withheld" and row.get("why"):
+                    may_not.append(f"{case['case']}: {row['why']}.")
+                elif row["state"] == "mapped":
+                    mapping = row["mapping"]
+                    may.append(f"{case['case']}: the plan's task `{row['planTask']}` ({', '.join(row['roles'])}) is served by `{row['task']}` (receipt `{row['key'][:12]}`), "
+                               f"whose receipt meets what the plan's role needs: mapped by {mapping.get('by')}: {mapping.get('why')}")
         for entry in lock["entries"]:
             if entry["kind"] == "released-input":
                 chosen = entry["evidence"].get("chosen") or {}
@@ -2041,6 +2378,8 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
             "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
             "resolveFrom": request.get("resolveFrom") or [],
             "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not},
+            # The plan's tasks, each with how the setup accounts for it; `complete` is False while one is neither ready nor mapped.
+            **({"plan": {"complete": not incomplete(accounted), "tasks": accounted}} if accounted else {}),
             **({"unprofiled": flagged} if flagged else {})}
 
 
@@ -2215,10 +2554,15 @@ def _expand(args) -> int:
     request = load(path)
     folder, judgments = folder_of(request), read_judgments(request)
     tools = {t["id"]: t for t in request.get("tools") or []}
-    cases, wrote, added, waiting = [], [], [], []
+    cases, wrote, added, waiting, plan_written, plan_kept, plan_left = [], [], [], [], [], [], []
     for case in request["cases"]:
         try:
             if template.options_of(case) is None:
+                # A case with tasks of its own: the template writes nothing for it, so what its plan names and it
+                # does not have is said, for whoever writes its tasks.
+                plan = plan_of(case)
+                have = {t.get("name") for t in case.get("tasks") or []} | {m.get("planTask") for m in case.get("serves") or []}
+                plan_left += [{"case": case["case"], "task": name, "roles": roles} for name, roles in (plan_tasks(plan) if plan else {}).items() if name not in have]
                 cases.append(case)
                 continue
             made = template.expanded(request, case, folder, judgments)
@@ -2234,9 +2578,25 @@ def _expand(args) -> int:
             if tool["id"] not in tools:
                 tools[tool["id"]] = tool
                 added.append(tool["id"])
-        ours = {template.TASK, *(t["name"] for t in made.get("tasks") or [])}
+        before = {t.get("name"): t for t in case.get("tasks") or [] if isinstance(t, dict)}
+        if (before.get(template.TASK) or {}).get("routingSubject"):
+            made["task"]["routingSubject"] = before[template.TASK]["routingSubject"]      # what the case said of its task stays over an expansion
+        # Every task the case's plan names is a task of its own (VF-108): the template's step under that name, unless
+        # the case has its own task of the name (left as written) or a mapping for it (`setup.py map`).
+        plan = plan_of(case)
+        copies = []
+        for name, roles in (plan_tasks(plan) if plan else {}).items():
+            own = before.get(name)
+            if name == template.TASK or name in {t["name"] for t in made.get("tasks") or []} or any(m.get("planTask") == name for m in case.get("serves") or []):
+                continue
+            if own and not (own.get("describes") or {}).get("fromPlan"):
+                plan_kept.append({"case": case["case"], "task": name, "roles": roles, "as": "the case's own task of that name"})
+                continue
+            copies.append(plan_task(made["task"], name, roles, plan, case["case"], own))
+            plan_written.append({"case": case["case"], "task": name, "roles": roles, "level": copies[-1]["level"]})
+        ours = {template.TASK, *(t["name"] for t in made.get("tasks") or []), *(t["name"] for t in copies)}
         others = [t for t in case.get("tasks") or [] if t.get("name") not in ours]
-        cases.append({**case, **made["case"], "tasks": [made["task"], *(made.get("tasks") or []), *others]})
+        cases.append({**case, **made["case"], "tasks": [made["task"], *(made.get("tasks") or []), *copies, *others]})
         for spec_path, document in {made["specPath"]: made["spec"], **(made.get("specs") or {})}.items():
             spec = ROOT / spec_path
             if not spec.is_file() or json.loads(spec.read_text()) != document:
@@ -2249,6 +2609,9 @@ def _expand(args) -> int:
     if changed != request:
         write_json(path, changed)
     print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote, "toolsAdded": added, "waiting": waiting,
+                      # The plan's tasks: those written as the template's step under the plan's name, those the case has
+                      # as tasks of its own, and those nothing serves yet (a case without the template: `add` or `map`).
+                      **({"planTasks": {"written": plan_written, "kept": plan_kept, "notWritten": plan_left}} if plan_written or plan_kept or plan_left else {}),
                       "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
                                  "profile": next((t["describes"]["profile"] for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
                                 for c in cases if c.get("template")],
@@ -2442,6 +2805,76 @@ def _add(args) -> int:
     return 0
 
 
+def cmd_map(args) -> int:
+    return edit_request(args, _map)
+
+
+def _map(args) -> int:
+    """Record that a task the plan names is served by another task of the case. The mapping is the setup's word for
+    which task; whether that task meets the plan's role is read from its receipt (`plan_coverage`), by `record`,
+    by the handoff a setup's landing writes and by the proof stage's gate."""
+    path = Path(args.request)
+    request = load(path)
+    case = next((c for c in request["cases"] if c["case"] == args.case), None)
+    if case is None:
+        raise Problem(f"the request has no case {args.case!r}: its cases are {', '.join(c['case'] for c in request['cases'])}")
+    plan = plan_of(case)
+    named = plan_tasks(plan) if plan else {}
+    if args.plan_task not in named:
+        raise Problem(f"the plan of case {args.case} names no task {args.plan_task!r}" + (f": it names {', '.join(sorted(named))}" if named else
+                      ": the case has no plan to read (`comparison` names the folder its plan.json is in)"))
+    tasks = [t["name"] for t in case.get("tasks") or []]
+    if args.task not in tasks or args.task == args.plan_task:
+        raise Problem(f"--task names another task of case {args.case}, which serves the plan's {args.plan_task!r}: its tasks are {', '.join(tasks) or 'none'}")
+    mapping = {"planTask": args.plan_task, "task": args.task, "by": one_line(args.by), "why": one_line(args.why)}
+    current = next((m for m in case.get("serves") or [] if m.get("planTask") == args.plan_task), None)
+    if current and {k: current.get(k) for k in mapping} == mapping and not mapping_unrecorded(path.parent, args.case, current):
+        print(json.dumps({"request": rel(path), "case": args.case, "planTask": args.plan_task, "task": args.task, "already": True}))
+        return 0
+    import immutable
+    mapping["at"] = now()
+    # The mapping's own record: who said which task serves which, why and when, kept under its digest beside the
+    # request. The request's entry names it (`event`), and the handoff and the gate take a mapping only with it.
+    event = immutable.encoded({"schema": MAPPING, "case": args.case, **mapping, "roles": named[args.plan_task], "previous": current})
+    mapping["event"] = immutable.digest(event)
+    changed = {**request, "cases": [{**c, "serves": [m for m in c.get("serves") or [] if m.get("planTask") != args.plan_task] + [mapping]} if c is case else c
+                                    for c in request["cases"]]}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("with that mapping the request is not one:\n  " + "\n  ".join(wrong))  # before anything is kept
+    saved = path.parent / "task-mappings" / (mapping["event"] + ".json")
+    immutable.publish(saved, event)
+    write_json(path, changed)
+    print(json.dumps({"request": rel(path), "case": args.case, "planTask": args.plan_task, "task": args.task, "roles": named[args.plan_task],
+                      "event": rel(saved), "next": [f"python3 jobs/setup.py record {rel(path)}   (it reads the mapped task's receipt against the plan's role)"]}, indent=1))
+    return 0
+
+
+def cmd_staged(args) -> int:
+    return edit_request(args, _staged)
+
+
+def _staged(args) -> int:
+    """Record where a task's steps put the archives they keep, when it is not the side's folder itself."""
+    path = Path(args.request)
+    request = load(path)
+    case = next((c for c in request["cases"] if c["case"] == args.case), None)
+    task = next((t for t in (case or {}).get("tasks") or [] if t.get("name") == args.task), None)
+    if task is None:
+        raise Problem(f"the request has no task {args.task!r} of a case {args.case!r}")
+    place = args.at.strip("/")
+    changed = {**request, "cases": [{**c, "tasks": [{**t, "staged": place} if t is task else t for t in c.get("tasks") or []]} if c is case else c
+                                    for c in request["cases"]]}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("with that place the request is not one:\n  " + "\n  ".join(wrong))
+    if changed != request:
+        write_json(path, changed)
+    print(json.dumps({"request": rel(path), "case": args.case, "task": args.task, "staged": place, "changed": changed != request,
+                      "next": [f"python3 jobs/setup.py record {rel(path)}"]}, indent=1))
+    return 0
+
+
 def read_judgments(request: dict) -> list[dict]:
     try:
         return list(json.loads((ROOT / folder_of(request) / "judgments.json").read_text()))
@@ -2512,13 +2945,21 @@ def cmd_record(args) -> int:
         wrote.append(rel(page))
     print(json.dumps({"record": wrote, "asked": len(document["asked"]), "ready": len(document["ready"]), "withheld": len(document["withheld"]),
                       "judgments": len(document["judgments"]),
+                      **({"plan": {"complete": document["plan"]["complete"],
+                                   "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in document["plan"]["tasks"]]}}
+                         if document.get("plan") else {}),
                       # What readied a task and no build profile holds: flagged here and in the record until it is there.
                       **({"unprofiled": [{k: r[k] for k in ("case", "kind", "profile", "lacking")} for r in document["unprofiled"]]} if document.get("unprofiled") else {})},
                      indent=1))
     for row in document.get("unprofiled") or []:
         print(f"warn  {row['case']}: {'; '.join(row['lacking'])} is in no build profile: put it into {row['profile']} with its reason, revisions and judgment",
               file=sys.stderr)
-    return 0
+    # A task the plan names that is neither ready nor mapped: the record is written, says so under what was withheld,
+    # and the command fails, so that the setup does not end as complete (its landing would be refused the same way).
+    left = incomplete((document.get("plan") or {}).get("tasks") or [])
+    for row in left:
+        print(f"ERROR {row['case']}: the setup is not complete: {row['why']}", file=sys.stderr)
+    return 1 if left else 0
 
 
 def main(argv=None) -> int:
@@ -2533,6 +2974,8 @@ def main(argv=None) -> int:
                               ("hold-jdks", cmd_hold_jdks, "hold each JDK the lock pins as a distribution, once fetched, as a folder of this machine"),
                               ("tasks", cmd_tasks, "from the lock: a readiness operation a task, and the manifest of their jobs"),
                               ("add", cmd_add, "one more task for a case, asked mid-proof"),
+                              ("map", cmd_map, "record that a task the case's plan names is served by another task of the case"),
+                              ("staged", cmd_staged, "record where a task's steps put the archives they keep"),
                               ("judge", cmd_judge, "record a judgment call, for the setup record"),
                               ("record", cmd_record, "write the setup record from the lock and the receipts")):
         p = sub.add_parser(name, help=about)
@@ -2542,8 +2985,16 @@ def main(argv=None) -> int:
             p.add_argument("--run", action="store_true", help="do the job's work: only a job's step says this")
             p.add_argument("--out", help="with --run: where the result is written")
             p.add_argument("--inputs", help="with --run: the digest of the request's inputs this job was written for (the manifest names it)")
-        if name in ("released", "add", "judge"):
-            p.add_argument("--case", required=name == "add")
+        if name in ("released", "add", "judge", "map", "staged"):
+            p.add_argument("--case", required=name in ("add", "map", "staged"))
+        if name == "map":
+            p.add_argument("--plan-task", required=True, help="the task as the plan names it (route.setupTask, environments.ROLE.task)")
+            p.add_argument("--task", required=True, help="the task of the case that serves it")
+            p.add_argument("--by", required=True, help="who maps it (a setup agent, of which run)")
+            p.add_argument("--why", required=True, help="why that task serves the plan's")
+        if name == "staged":
+            p.add_argument("--task", required=True, help="the task whose steps keep the archives")
+            p.add_argument("--at", required=True, help="where, under the side's folder ($CASE_JARS_TO/SIDE/): a folder, such as `main`")
         if name == "add":
             p.add_argument("--task", required=True, help="the task, as a file or as JSON: {\"name\", \"level\", \"steps\", \"outputs\", ...}")
             p.add_argument("--missing", required=True, help="what the agent is missing: what its work stopped for")

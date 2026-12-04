@@ -253,11 +253,85 @@ class Turn:
         # same figure, as it has since 2026-11-27, though Claude Code means the session's running total by that
         # field: nothing may add either client's up from it. session_costs.py records every turn under one meaning.
         own = priced_turn(rollout_of(self.thread), self.started_at) if self.thread else None
+        # Where the turn's time went, read off the same log (turn_split): kept in the turn's row beside its cost.
+        went = turn_split(rollout_of(self.thread), self.started_at) if self.thread else None
         return {"type": "result", "subtype": subtype, "is_error": subtype != "success", "result": text,
+                **({"split": went} if went else {}),
                 "session_id": self.session, "num_turns": self.items, "duration_ms": int((time.monotonic() - self.started) * 1000),
                 "total_cost_usd": own, "turn_cost_usd": own,
                 "usage": self.usage, "client": "codex", "thread_id": self.thread, "attempt": str(self.attempt),
                 **({"model": model} if model else {})}
+
+
+# -- a login that has run out
+#
+# A client whose login no longer works can run no turn at all, of this loop or of any other session of that client,
+# and nothing an agent or a watcher does mends it: a person signs in. On 2026-12-04 at 00:17Z Claude Code answered a
+# finished cycle with "Failed to authenticate: this login reached its time limit and cannot be renewed", in a result
+# whose subtype was `success` and whose `is_error` was true. The loop read it as an error after the turn's closing
+# message, waited 900 s for a watcher that was logged out as well, and started a next cycle that failed the same
+# way. These are the words each client is known to say it with: Claude Code in its result's text, Codex in the
+# error of a turn that failed or on its standard error when it starts no turn at all.
+SIGN_IN_WORDS = re.compile(
+    r"failed to authenticate|authentication[_ ]error|authentication[_ ]failed|invalid api key|please run /login|"
+    r"claude auth login|not logged in|codex login|sign in again|log in again|401 unauthorized|"
+    r"\b(?:status|code)(?: code)?:? 401\b|token_expired|"
+    r"\b(?:oauth|access|refresh|id) token\b.{0,60}\b(?:expired|revoked|invalid|reused|already (?:been )?used)\b", re.I | re.S)
+SIGN_IN_SUBTYPE = "error_authentication"
+AGENTS_WORDS = ("error_cancelled",)  # results whose text is the agent's last message, not the client's account of the end
+SIGN_IN_COMMANDS = {"claude": "claude auth login", "codex": "codex login"}
+
+
+def sign_in_words(text: str | None) -> str | None:
+    """The sentence of TEXT in which a client says its login no longer works, or None."""
+    if not text or not (found := SIGN_IN_WORDS.search(text)):
+        return None
+    line = next(line for line in text.splitlines() if found.group(0).splitlines()[0] in line)
+    return " ".join(line.split())[:300]
+
+
+def turn_sign_in(path: Path | str) -> str | None:
+    """Why the turn whose event stream is in a file ended for want of a login, in the client's words, or None. Only
+    what the client says of itself counts: a result that is an error (its subtype, or `is_error` beside a subtype of
+    `success`, as Claude Code reported it on 2026-12-04), or with no result at all, the client's own message in the
+    stream. An agent that writes "run claude auth login" in its closing message has ended its turn well, and that
+    is no sign of anything. Two more of the agent's words that are not the client's: the result of a turn that was
+    cancelled, whose text is the agent's last message (run_codex), and, where there is no result, a message of the
+    client that the model spoke after, since the client got over whatever it reported and the turn went on."""
+    last, own = None, []
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(e, dict):
+            continue
+        if e.get("type") == "result":
+            last = e
+        elif e.get("type") == "assistant":
+            message = e.get("message") or {}
+            content = message.get("content")
+            texts = [b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
+            # The client speaking, not the model: Claude Code's synthetic message of an API error, and Codex's
+            # error items as `translate` passes them on.
+            if message.get("model") == "<synthetic>" or e.get("isApiErrorMessage") or e.get("error") \
+                    or (texts and all(t.startswith("(the client reports:") for t in texts)):
+                own += texts
+            elif content:
+                own = []  # the model spoke since: what the client had reported did not end the turn
+    if last is not None:
+        if last.get("subtype") == SIGN_IN_SUBTYPE:
+            return " ".join(str(last.get("result") or "the client's login no longer works").split())[:300]
+        if last.get("subtype") in AGENTS_WORDS:
+            return None
+        if last.get("subtype") != "success" or last.get("is_error"):
+            return sign_in_words(str(last.get("result") or ""))
+        return None
+    return next((said for said in map(sign_in_words, reversed(own)) if said), None)
 
 
 def attempt_path(session: str, cwd: Path, n: int) -> Path:
@@ -332,6 +406,29 @@ def rollout_of(thread: str) -> Path | None:
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     found = sorted((home / "sessions").glob(f"*/*/*/rollout-*{thread}.jsonl"))
     return found[-1] if found else None
+
+
+def turn_split(path: Path | None, since: str) -> dict | None:
+    """Where the time of a Codex turn went (turn-split/v1, session_costs.py): its seconds in tests, in waits on the
+    job queue and in the rest, from the calls the thread's log holds at or after SINCE (the turn's start, ISO UTC).
+    The stream Codex prints says when a command starts and not when it ends, and names no sleep at all, so the
+    display's clock cannot measure a Codex turn as it measures a Claude Code one; the log has each call with both
+    times. None when the log cannot be read or holds no call of the turn: not measured, which is not zero."""
+    if path is None:
+        return None
+    try:
+        here = Path(__file__).resolve().parent
+        if str(here) not in sys.path:
+            sys.path.insert(0, str(here))
+        import codex_rollout
+        import tool_time
+        entries = tool_time.read_jsonl(Path(path).read_bytes())
+        if not codex_rollout.looks_like_rollout(entries):
+            return None
+        return tool_time.turn_split(codex_rollout.claude_view(entries), since + "+00:00" if since[-1:].isdigit() else since,
+                                    time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()))
+    except Exception:  # noqa: BLE001: an account of the turn, never a reason for it to fail
+        return None
 
 
 def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
@@ -491,6 +588,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     mismatch = None
+    got_over = False  # whether the turn completed after an `error` event: an error it went on from
     with open(attempt, "w") as raw:
         for line in child.stdout:
             raw.write(line)
@@ -527,7 +625,9 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
                 own, tokens = turn_tokens(event.get("usage") or {}, (before or {}).get("tokens"))
                 turn.usage = usage_of(own)
                 turn.ended = True
+                got_over = bool(turn.error)  # an `error` event the turn went on from (a retry) and then completed
             elif kind in ("turn.failed", "error"):
+                got_over = False
                 err = event.get("error") if isinstance(event.get("error"), dict) else event
                 turn.error = str(err.get("message") or err)[:2000]
                 turn.ended = turn.ended or kind == "turn.failed"
@@ -555,10 +655,25 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
         emit(turn.result("error_cancelled", final or "the turn was cancelled before it ended", model))
         return 128 + cancelled[0]
     if turn.error:
-        emit(turn.result("error_during_execution", turn.error, model))
+        # A login that has run out is a result of its own kind: the loop stops for a person to sign in (SIGN_IN_WORDS).
+        # Not for an error the turn got over: "401 Unauthorized; retrying 1/5", then the closing message and
+        # `turn.completed`, is a turn that had a login.
+        emit(turn.result(SIGN_IN_SUBTYPE if sign_in_words(turn.error) and not got_over else "error_during_execution", turn.error, model))
         print(f"agent_client.py: the turn failed: {turn.error} (attempt: {attempt})", file=sys.stderr)
         return code or 1
     if not turn.ended:
+        try:
+            # A client that is not logged in starts no turn, and says why on its standard error alone: among its last
+            # lines, and with no message of the agent in the attempt. A turn that worked for an hour and was then
+            # killed has a log that a tool's or an MCP server's own "401 Unauthorized" may be anywhere in.
+            ending = [line for line in attempt.with_suffix(".stderr").read_text(errors="replace")[-4000:].splitlines() if line.strip()]
+            said = None if turn.last_text else sign_in_words("\n".join(ending[-8:]))
+        except OSError:
+            said = None
+        if said:
+            emit(turn.result(SIGN_IN_SUBTYPE, said, model))
+            print(f"agent_client.py: the client is not signed in: {said} (attempt: {attempt})", file=sys.stderr)
+            return code or 1
         why = f"the client exited with status {code} and no result: its events and stderr are in {attempt.parent}"
         emit(turn.result("error_no_result", why, model))
         print(f"agent_client.py: {why}", file=sys.stderr)
@@ -800,8 +915,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--client", choices=CLIENTS, required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--effort", required=True)
+    g = sub.add_parser("sign-in", help="exit 0, with the client's words, when a turn's stream ended for want of a login")
+    g.add_argument("stream", type=Path)
     a = ap.parse_args(argv)
     try:
+        if a.command == "sign-in":  # the loops ask after each turn, of either client: the stream is in one format
+            said = turn_sign_in(a.stream)
+            if said:
+                print(said)
+            return 0 if said else 1
         if a.command == "resolve":
             print(resolve(a.client, a.model))
             return 0

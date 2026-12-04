@@ -8,7 +8,14 @@ brief ([`brief_queue.py`](../tools/brief_queue.py)). Its instructions and the br
 - `{input}`, the list of pull requests;
 - `{output}`, the brief to write;
 - `{record}`, where the generation is written down;
+- `{routing}` and `{lookup}`, the classification and the lookup of earlier work the author saves beside the brief;
 - `{handoff}`, the handoff.
+
+The names of `{record}`, `{routing}` and `{lookup}` are not written here: `generate` takes them from the one declaration
+of a phase's files (`jobs/assembly_records.py`, `PHASE_FILES`), which the landing of a Proof Workflow phase reads as
+its allow-list. Until 2026-12-04 this text spelled the two saved files out itself ("replacing its .md suffix with
+.routing.json"), the landing had a list of its own without them, and every generate land was refused. A file the
+author should save is added to that declaration, and then to the text by its placeholder.
 
 Nothing else changes. This file is not itself a brief: don't run a loop on it.
 
@@ -55,7 +62,7 @@ You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructi
 
 Classify the complete pinned difference before choosing claims. For a URL list, give
 `python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING` the ordered JSON records
-with url, before and after. Save ROUTING beside {output}, replacing its .md suffix with .routing.json. Link it from
+with url, before and after. Save ROUTING as {routing}, beside {output}. Link it from
 each case. A single project can already have a frozen routing.json in its comparison directory.
 Carry the subject, consumer, route, smallest prerequisite and decision digest into the handoff.
 A source-scoped disposition may finish with zero behavioral claims. Apply the behavioral
@@ -68,7 +75,7 @@ agents will read that same request. Keep the submitted head and target tip disti
 If revision discovery stopped, retain the URL and quote the record's first missing revision fact
 in the case section. The queue publishes that stop and a subsequent submission can resolve a new pair.
 
-Look up the earlier work on each repository before you write a case. Run `python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP`, where LIST is {input}, PINS is the records you gave the classification, and LOOKUP is beside {output}, with its .md suffix replaced by .earlier-work.json. It fetches nothing and takes seconds. Run it again whenever PINS has grown, and commit LOOKUP with {output}. Read it. For each repository of {input} it lists what this repository already holds: catalog examples, project records with their reviews and hints, setups with what came ready and what was withheld and why, results pages, and other registered evidence. Under `sharedFixtures` it proposes, each with an id such as EW-1, which cases of {input} could share a fixture and which earlier record a case could start from. Then, in the brief:
+Look up the earlier work on each repository before you write a case. Run `python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP`, where LIST is {input}, PINS is the records you gave the classification, and LOOKUP is {lookup}, beside {output}. It fetches nothing and takes seconds. Run it again whenever PINS has grown, and commit LOOKUP with {output}. Read it. For each repository of {input} it lists what this repository already holds: catalog examples, project records with their reviews and hints, setups with what came ready and what was withheld and why, results pages, and other registered evidence. Under `sharedFixtures` it proposes, each with an id such as EW-1, which cases of {input} could share a fixture and which earlier record a case could start from. Then, in the brief:
 - **The earlier evidence, in each case.** Name by path what the lookup found for the case's repository that bears on the case, and what the verifying agent can take from it. Where nothing bears on it, say that none does.
 - **One fixture where the lookup proposes one.** Where it proposes a shared fixture and the cases allow it, write one fixture for those cases: describe it once, and say in each case what that case adds to it. Name the proposal's id. A `same-package` proposal is the weak kind, so read the code before you share. Where you don't follow a proposal, name its id and say why in a sentence.
 - **What the run reused.** Carry the lookup's `askTheRunToRecord` sentence into the brief, word for word, where the brief tells the verifying agent what its results must hold.
@@ -99,9 +106,9 @@ At the end of your reply, say plainly where the brief stands:
 
 Continue writing the brief {output} from the pull requests in {input}, as {handoff} says. Read {record} first: it says which are written and what is open. Take the next pull requests in input order, write their case sections, commit {output} and {record}, and run the handoff's final check and the four rules below over what is written. When every pull request is accounted for and both hold, say plainly that the brief is complete, with the count of pull requests and the counts of the four rules, which also go into {record}: the `Variation` rows and how many of them are reversals, the orders left open, the observations that need more than a public call, and the `Remaining defect` rows. Otherwise say how many are written and which comes next.
 
-Reopen the frozen classification beside {output} (its .routing.json sibling) for each input position. Carry source dispositions, optional audits and unresolved prerequisites into the brief before choosing further setup work.
+Reopen the frozen classification beside {output}, {routing}, for each input position. Carry source dispositions, optional audits and unresolved prerequisites into the brief before choosing further setup work.
 
-Reopen the lookup of earlier work beside {output} as well (its .earlier-work.json sibling) for each repository you write next. Where it is missing, or the pinned records have grown since, write it again: `python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP`, where LIST is {input} and PINS is the records you gave the classification, and commit it with {output}. In each case section, name by path the earlier evidence it found that bears on the case, or say that none does. Where it proposes a shared fixture (`sharedFixtures`, each with an id such as EW-1) and the cases allow it, write one fixture for those cases and say in each what that case adds, naming the id; where you don't follow a proposal, name its id and say why. Carry its `askTheRunToRecord` sentence into the brief, word for word.
+Reopen the lookup of earlier work beside {output} as well, {lookup}, for each repository you write next. Where it is missing, or the pinned records have grown since, write it again: `python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP`, where LIST is {input}, PINS is the records you gave the classification and LOOKUP is {lookup}, and commit it with {output}. In each case section, name by path the earlier evidence it found that bears on the case, or say that none does. Where it proposes a shared fixture (`sharedFixtures`, each with an id such as EW-1) and the cases allow it, write one fixture for those cases and say in each what that case adds, naming the id; where you don't follow a proposal, name its id and say why. Carry its `askTheRunToRecord` sentence into the brief, word for word.
 
 The four rules for each case section, as your first text gave them:
 - **A second observation that changes one input.** A claim row of its own with the role `Variation`, beside the handoff's control and challenge. It repeats the case's main observation with exactly one input changed, names that input, and says what each revision should do. Where the behaviour depends on order, it is the reversal.

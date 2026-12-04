@@ -103,12 +103,19 @@ llm-dlc/
   tools/run_common.py               what the tools of a run share: a run's state, the clock, jj as they call it, the
                                     commits a run made, and the refusal to start a run from inside one;
                                     test_run_common.py tests it
+  tools/finding_numbers.py          the ids of verification/findings.md: an entry is written under a provisional id
+                                    (`new SLUG`) and numbered on the line at a landing (`number`), with `check` and
+                                    `resolve`; test_finding_numbers.py tests it
   tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
                                     session's running total, recorded once for the session and once for the run
                                     (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it
   tools/landing.py                  a workspace's commits brought to the default line (moved forward, or merged with the
                                     generated files regenerated), an idle workspace moved onto the line, and a merge
                                     tried without being made; test_landing.py tests it on real jj repositories
+  tools/landing_timing.py           where each landing attempt spent its time, one line an attempt in the run's own
+                                    folder (landings.jsonl): the wait for the writer apart, each stage once, what no
+                                    stage accounts for; `landing_timing.py [RUN ...]` reads them and names the slowest
+                                    stage; test_landing_timing.py tests it on a made-up clock
   tools/queue_keeping.py            the verification queue as a run's watcher keeps it: collects and commits what is
                                     back, starts the runner when jobs wait; test_queue_keeping.py tests it
   tools/agent_client.py             the client boundary of a loop's turn: starts, resumes and compacts a Codex turn and
@@ -289,9 +296,13 @@ Three things those sections said hold for every run:
 
 - **Two sessions in one working copy.** A watcher's landings and its collection of results both commit in the
   default workspace, where an agent may be at work too. `sync.py commit --only PATH ...` commits the named files
-  and folders alone and leaves everything else uncommitted where it is: results are committed with the paths
-  `pipeline.py commit-paths` names (the results, the findings, the examples table, the outputs applied), and an
-  agent names its own.
+  and folders alone and leaves everything else uncommitted where it is, a merge in progress included: the commit
+  is made on the line beside the working copy, no file on disk is written, and the command says of each path
+  whether the commit holds it (`in the commit: PATH`, `NOT in the commit: PATH: WHY`). It is never refused because
+  another session has work in progress. Results are committed with the paths `pipeline.py commit-paths` names (the
+  results, the examples table, the outputs applied; the findings page with `--findings`, by the session that wrote
+  in it), and an agent names its own
+  ([`operating-notes.md`](operating-notes.md#a-commit-from-a-working-copy-that-several-sessions-share)).
 - **A loop's session is given nothing of the run.** `feature-loop.sh` drops its own and the run's variables
   (`FEATURE_LOOP_*`, `LOOP_WATCH_*`, `LOOP_CONDUCTOR` and the retired workflows' prefixes) before it starts the
   client: with a watcher's variable in its shell, an agent's test of these scripts put its made-up questions to the
@@ -366,11 +377,21 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   other, each with its setup phase and then its domain run. The queue is data: `llm-dlc/loop-summaries/queue.json`,
   with every change logged in the committed `loops/queue.jsonl`. A brief copied into the user's inbox
   (`~/code/scripts/analysis/queue/`) is added in file-name order; `brief_queue.py add` adds any other. Each brief
-  takes the defaults of 2026-11-23 (Opus setup; Codex Astra at max effort, continuing the previous domain session
-  of the same client) and the two texts of its kind: the "aspirational" texts of
-  [`loops/domain-prompt-aspirational.md`](loops/domain-prompt-aspirational.md) for a brief that proves pull
-  requests, and [`loops/domain-prompt-aspirational-product.md`](loops/domain-prompt-aspirational-product.md) for a
-  product brief, unless it overrides them. `brief_queue.py set NAME first="..." continue="..."` gives a queued
+  takes the settings and the two texts of its kind, kept together in
+  [`loops/brief-kinds.json`](loops/brief-kinds.json): a brief that proves pull requests has an Opus setup phase,
+  Codex Astra at max effort and the "aspirational" texts of
+  [`loops/domain-prompt-aspirational.md`](loops/domain-prompt-aspirational.md); a product brief has no setup phase,
+  Claude Fable at high effort and the texts of
+  [`loops/domain-prompt-aspirational-product.md`](loops/domain-prompt-aspirational-product.md); each continues the
+  last domain session of the same kind and client. The same file holds the models of the Proof Workflow's three
+  phases. An entry's own settings stand over its kind's, and the queue's defaults under them;
+  `brief_queue.py defaults` shows them all, and `defaults --kind KIND KEY=VALUE` changes a kind and commits the
+  file. An entry queued before the file existed (2026-12-04) resolves as it did. A kind may also have a count of
+  agents there (`agents=N`): with N above 1 the queue has N briefs of the kind at work at once, each further one in
+  a jj workspace of its own and a session forked from the kind's own. It is built and switched off: no kind has a
+  count, and raising one is a person's command. `brief_queue.py report NAME` says which sessions worked a brief, in
+  order, and `report --session ID` which briefs a session worked, each run leg by leg
+  ([`tools/session_record.py`](tools/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
   brief texts of its own, checked as they are set. A brief states its stopping point under a `## Stopping point`
   heading, which the watcher's verdict is weighed against, and does not tell its reader to queue it: `add` warns
   of one that does. `brief_queue.py next [--finished]` is the whole handover between two briefs: it lands, checkpoints
@@ -535,8 +556,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2879 | 3735 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 542 | 3332 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2894 | 3740 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 542 | 3337 | ended |
 
 **Every other session:**
 
@@ -675,7 +696,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-02 21:55 UTC | [01a238c1-7b6f-73c0-ac11-387ec5f09c80](traces/01a238c1-7b6f-73c0-ac11-387ec5f09c80/summary.md) | 0 | 0 | ended |
 | 2026-12-02 20:33 UTC | [01a23876-7142-7793-9d27-b3bd2129aee5](traces/01a23876-7142-7793-9d27-b3bd2129aee5/summary.md) | 13 | 5 | ended |
 | 2026-12-02 19:30 UTC | [9a878f13-546c-4476-beee-5c74b5dc6a1c](traces/9a878f13-546c-4476-beee-5c74b5dc6a1c/summary.md) | 15 | 5 | ended |
-| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 106 | 70 | open |
+| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 112 | 71 | open |
 | 2026-12-01 20:07 UTC | [01a23338-a070-7f21-b72c-31c5cee61a0b](traces/01a23338-a070-7f21-b72c-31c5cee61a0b/summary.md) | 1 | 0 | ended |
 | 2026-12-01 20:07 UTC | [01a23337-ce89-7963-b829-d28a80b89146](traces/01a23337-ce89-7963-b829-d28a80b89146/summary.md) | 0 | 0 | ended |
 | 2026-12-01 19:38 UTC | [01a2331d-c209-75a3-a6e6-4fd26d0baf5e](traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/summary.md) | 7 | 5 | ended |

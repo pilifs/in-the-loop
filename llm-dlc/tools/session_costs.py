@@ -38,6 +38,12 @@ Two files hold the rows (`turn-cost/v1`, one JSON object a line), and neither is
 watcher's assessment of a cycle calls it again for the same events (single_run.py): a row is found again by the key
 of its event, so a turn is counted once whoever comes first.
 
+A row also says where the turn's time went, when someone measured it (`split`, turn-split/v1: the turn's seconds
+in tests, in waits on the job queue, and in the rest, which add up to the turn): the loop's display measures a
+Claude Code turn as its events arrive (TurnClock), and the Codex binding reads a turn's calls off the thread's log
+when the turn ends. `spent` adds the measured turns up, and says how many were not measured. `costly_phases` says
+which phases of a batch cost more than twice the median of the batch's other completed phases of the same stage.
+
     python3 llm-dlc/tools/session_costs.py run RUN_DIRECTORY [--json]     a run's turns and what they add up to
     python3 llm-dlc/tools/session_costs.py log LOOP_LOG [--client claude|codex] [--json]
                                                                           the `turn done` lines of a loop.log, each
@@ -271,15 +277,21 @@ def append(path: Path, row: dict) -> dict:
 
 
 def account(root: str | Path, event: dict, *, run_dir: str | Path | None = None, seen: dict | None = None,
-            fresh: bool = False, client: str | None = None, kind: str | None = None, cycle=None) -> dict:
+            fresh: bool = False, client: str | None = None, kind: str | None = None, cycle=None,
+            split: dict | None = None) -> dict:
     """Record what one turn cost, from its result event: in the session's ledger, and in the run's own file when the
-    turn is a run's. The same event gives the same row however often it is given."""
+    turn is a run's. The same event gives the same row however often it is given. SPLIT: where the turn's time
+    went (tests, waits on jobs, the rest), as whoever watched the turn measured it (TurnClock, below), unless the
+    event carries one of its own (`split`, which the Codex binding reads off the thread's log); kept in the row. A
+    row recorded by someone who did not watch the turn has none, which says "not measured"."""
     key = key_of(event, kind, cycle)
     session = event.get("session_id") or (seen or {}).get("session")
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    split = event.get("split") if isinstance(event.get("split"), dict) else split
     extra = {"schema": SCHEMA, "key": key, "at": stamp,
              **({"run": Path(run_dir).name} if run_dir else {}), **({"kind": kind} if kind else {}),
              **({"cycle": str(cycle)} if cycle not in (None, "") else {}),
+             **({"split": split} if isinstance(split, dict) and split.get("schema") == SPLIT_SCHEMA else {}),
              **{name: event[field] for name, field in (("steps", "num_turns"), ("durationMs", "duration_ms"), ("subtype", "subtype"))
                 if event.get(field) is not None}}
     ledger = ledger_path(root, session)
@@ -341,7 +353,242 @@ def spent(run_dir: str | Path) -> dict | None:
     for r in rows:
         if r.get("session") and r.get("sessionUsd") is not None:
             sessions[r["session"]] = r["sessionUsd"]
-    return {"turns": len(rows), "unknownTurns": len(rows) - len(known), "usd": usd, "cents": cents(usd), "sessions": sessions}
+    total = {"turns": len(rows), "unknownTurns": len(rows) - len(known), "usd": usd, "cents": cents(usd), "sessions": sessions}
+    time_went = split_total(rows)
+    if time_went is not None:
+        total["split"] = time_went
+    return total
+
+
+# ---------------------------------------------------------------------------------- where a turn's time went
+#
+# A turn's cost says nothing of where its time went. jsoup #2615's domain turn (2026-12-04) took 105 minutes and
+# $43.33, and it took a reading of its session's log, call by call, to find that 14 minutes of it were its tests
+# (one `test_costs.py run --changed` of 630 seconds) and 24 its wait for a runner. Each turn's row now says it:
+#
+#     split.turnSeconds      the turn, by the clock of whoever measured it
+#     split.testsSeconds     a test command was running
+#     split.jobWaitSeconds   the turn waited on the job queue: a wait, a look at it, a sleep between two looks
+#     split.restSeconds      everything else: the model's own time and every other tool
+#
+# The three add up to the turn, and each moment is counted once: a moment in which a test runs is the tests', then
+# a wait on jobs', whatever else ran beside it. A command started in the background counts only for the moments
+# in which nothing ran in the foreground (`inBackground` says how much of each figure that is): the model's own
+# time in such a moment cannot be told from waiting, and is counted as the wait.
+
+SPLIT_SCHEMA = "turn-split/v1"
+# A test run of this repository's, or of a project under test. An interpreter before a test file's or a test tool's
+# name: reading `test_costs.py` or `default_run.py` with sed is not a test run. A build tool's test goal is a word of
+# its own: `-Dmaven.test.skip=true package` runs none.
+TESTS = re.compile(r"\btest_costs\.py\s+run\b|\bpython[\d.]*\s+(?:-\S+\s+)*\S*\b(?:default_run|validate_example)\.py\b|-integration\.sh\b"
+                   r"|\bcargo\s+(?:\+\S+\s+)?(?:test|nextest)\b|\bpython[\d.]*\s+(?:-(?!m\b)\S+\s+)*\S*\btest_\w+\.py\b"
+                   r"|\bpython[\d.]*\s+(?:-\S+\s+)*-m\s+(?:unittest|pytest)\b|\bpytest\b"
+                   r"|\b(?:mvn|mvnw|gradle|gradlew)\b[^|;&\n]*(?<![\w.=-])(?:test|verify|check)(?![\w.=-])")
+# The job queue: a wait on it, a look at it, or a loop that sleeps until a result is there.
+JOB_WAITS = re.compile(r"\bpipeline\.py\s+(?:wait|view|status|report)\b|\bsingle_run\.py\s+jobs\b"
+                       r"|\b(?:until|while)\b[\s\S]*?\b(?:pipeline\.py|verification/results|verification/\.state|result\.json)\b[\s\S]*?\bsleep\b"
+                       r"|\b(?:until|while)\b[\s\S]*?\bsleep\b[\s\S]*?\b(?:pipeline\.py|verification/results|verification/\.state|result\.json)\b")
+BARE_SLEEP = re.compile(r"\s*sleep\s+[\d.]+[smh]?\s*")
+BACKGROUND_ID = re.compile(r"background with ID: (\w+)")
+SPLIT_SOURCES = {"display": "the clock of the loop's display, as the turn's events arrived",
+                 "log": "the times in the session's own log"}
+
+
+def call_kind(name: str | None, command: str | None) -> str:
+    """What a tool call is for the split: `tests`, `jobs` (a wait on the job queue or a look at it), `sleep` (a bare
+    sleep: a wait on whatever the turn last looked at, split_of decides) or `other`. A command that is both a test
+    run and a look at the queue is a test run."""
+    if name in ("sleep", "Sleep"):
+        return "sleep"
+    command = command or ""
+    if name not in ("Bash", "Monitor", "exec", "shell", "local_shell_call") and not command:
+        return "other"
+    if TESTS.search(command):
+        return "tests"
+    if JOB_WAITS.search(command):
+        return "jobs"
+    return "sleep" if BARE_SLEEP.fullmatch(command) else "other"
+
+
+def _union(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    merged: list[tuple[float, float]] = []
+    for start, end in sorted(s for s in spans if s[1] > s[0]):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _minus(spans: list[tuple[float, float]], taken: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """SPANS (merged) less TAKEN (merged)."""
+    left = []
+    for start, end in spans:
+        at = start
+        for a, b in taken:
+            if b <= at or a >= end:
+                continue
+            if a > at:
+                left.append((at, a))
+            at = max(at, b)
+            if at >= end:
+                break
+        if at < end:
+            left.append((at, end))
+    return left
+
+
+def _length(spans: list[tuple[float, float]]) -> float:
+    return sum(end - start for start, end in spans)
+
+
+def split_of(calls: list[dict], start: float, end: float, source: str = "display") -> dict:
+    """Where the time of a turn from START to END went, from its tool calls: each {"kind": call_kind's word,
+    "start", "end" (None: still open when the turn ended), "background": bool}, all in seconds on one clock. The
+    figures add up to the turn, and each moment is counted once (see above)."""
+    end = max(end, start)
+    spans = {"tests": [], "jobs": [], "tests-bg": [], "jobs-bg": [], "any": []}
+    counts = {"tests": 0, "jobWaits": 0}
+    last = None     # what the turn last ran or looked at, of the two: a bare sleep after it is a wait on that
+    for call in sorted(calls, key=lambda c: c["start"]):
+        kind = call.get("kind") or "other"
+        if kind in ("tests", "jobs"):
+            last = kind
+            counts["tests" if kind == "tests" else "jobWaits"] += 1
+        elif kind == "sleep":
+            kind = last or "other"
+        a, b = max(call["start"], start), min(end if call.get("end") is None else call["end"], end)
+        if b <= a:
+            continue
+        if call.get("background"):
+            if kind in ("tests", "jobs"):
+                spans[kind + "-bg"].append((a, b))
+        else:
+            spans["any"].append((a, b))
+            if kind in ("tests", "jobs"):
+                spans[kind].append((a, b))
+    front, tests = _union(spans["any"]), _union(spans["tests"])
+    jobs = _minus(_union(spans["jobs"]), tests)
+    tests_behind = _minus(_union(spans["tests-bg"]), front)
+    jobs_behind = _minus(_minus(_union(spans["jobs-bg"]), front), tests_behind)
+    turn = round(end - start, 1)
+    in_tests, in_jobs = round(_length(tests) + _length(tests_behind), 1), round(_length(jobs) + _length(jobs_behind), 1)
+    out = {"schema": SPLIT_SCHEMA, "turnSeconds": turn, "testsSeconds": in_tests, "jobWaitSeconds": in_jobs,
+           "restSeconds": round(max(turn - in_tests - in_jobs, 0.0), 1), "calls": counts,
+           "source": SPLIT_SOURCES.get(source, source)}
+    behind = {"testsSeconds": round(_length(tests_behind), 1), "jobWaitSeconds": round(_length(jobs_behind), 1)}
+    if any(behind.values()):
+        out["inBackground"] = behind
+    return out
+
+
+class TurnClock:
+    """Where a turn's time goes, measured by whoever reads the turn's events as they arrive (the loop's display):
+    a tool call begins when its `tool_use` arrives and ends when its `tool_result` does. A command started in the
+    background ends when its task's notification arrives, or with the turn. A subagent's calls are its own and are
+    left out: the call that started the subagent is the turn's."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.began = clock()
+        self.calls: dict[str, dict] = {}
+        self.tasks: dict[str, dict] = {}    # a background command's call, by its task's id
+
+    def see(self, event: dict) -> None:
+        now, kind = self.clock(), event.get("type")
+        if event.get("parent_tool_use_id"):
+            return
+        blocks = (event.get("message") or {}).get("content") if kind in ("assistant", "user") else None
+        if kind == "assistant" and isinstance(blocks, list):
+            for block in blocks:
+                if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("id") and block["id"] not in self.calls:
+                    given = block.get("input") or {}
+                    self.calls[block["id"]] = {"kind": call_kind(block.get("name"), given.get("command")), "start": now, "end": None,
+                                               "background": bool(given.get("run_in_background"))}
+        elif kind == "user" and isinstance(blocks, list):
+            for block in blocks:
+                call = self.calls.get(block.get("tool_use_id")) if isinstance(block, dict) and block.get("type") == "tool_result" else None
+                if call is None or call["end"] is not None:
+                    continue
+                if call["background"] and not call.get("task"):
+                    # Started, not finished: it runs on until its task says so. The result names the task.
+                    content = block.get("content")
+                    text = content if isinstance(content, str) else " ".join(
+                        b.get("text", "") for b in content or [] if isinstance(b, dict))
+                    found = BACKGROUND_ID.search(text or "")
+                    call["task"] = found[1] if found else block["tool_use_id"]
+                    self.tasks[call["task"]] = call
+                else:
+                    call["end"] = now
+        elif kind == "system" and event.get("subtype") == "task_notification":
+            named = event.get("task_id") or event.get("taskId") or event.get("id")
+            call = self.tasks.pop(named, None) if named in self.tasks else None
+            if call is None and self.tasks:   # a notification that names no task this clock knows: the oldest one open
+                call = self.tasks.pop(next(iter(self.tasks)))
+            if call is not None and call["end"] is None:
+                call["end"] = now
+
+    def split(self) -> dict:
+        return split_of(list(self.calls.values()), self.began, self.clock(), "display")
+
+
+def split_total(rows: list[dict]) -> dict | None:
+    """What a run's turns add up to, of the ones that were measured: None when none was. `unmeasuredTurns` is how
+    many rows carry no split, whose time is in none of the figures."""
+    measured = [r["split"] for r in rows if isinstance(r.get("split"), dict) and r["split"].get("schema") == SPLIT_SCHEMA]
+    if not measured:
+        return None
+    total = {key: round(sum(s.get(key) or 0 for s in measured), 1) for key in ("turnSeconds", "testsSeconds", "jobWaitSeconds", "restSeconds")}
+    return {**total, "measuredTurns": len(measured), "unmeasuredTurns": len(rows) - len(measured)}
+
+
+def split_said(split: dict | None) -> str:
+    """A split in a line: `105.3 min: 14.3 in tests, 24.1 waiting on jobs, 66.9 the rest`."""
+    if not split:
+        return "where its time went was not measured"
+    minutes = lambda key: f"{(split.get(key) or 0) / 60:.1f}"
+    return (f"{minutes('turnSeconds')} min: {minutes('testsSeconds')} in tests, {minutes('jobWaitSeconds')} waiting on jobs, "
+            f"{minutes('restSeconds')} the rest"
+            + (f" ({split['unmeasuredTurns']} turn(s) not measured)" if split.get("unmeasuredTurns") else ""))
+
+
+# ---------------------------------------------------------------------------------- a phase that cost too much
+
+COSTLY_FACTOR = 2.0   # a phase is flagged when it costs more than this many times the median of its batch's others
+COSTLY_LEAST = 3      # and only against the median of at least this many completed phases of the same stage
+
+
+def costly_phases(phases: list[dict], factor: float = COSTLY_FACTOR, least: int = COSTLY_LEAST) -> list[dict]:
+    """The phases that cost more than FACTOR times the median of their batch: each of PHASES is {"case", "batch",
+    "stage", "run", "cents", "open"} (`cents` None while nothing is reported; `open` while the phase runs). A phase
+    is held against the **other completed** phases of the same stage in the same batch (jsoup #2615's domain phase
+    cost $45.14 against a median of $14.06 for the batch's four other completed domain phases, 3.2 times), and
+    while it runs against what it has cost so far, which only grows. With fewer than LEAST such phases there is no
+    median worth the name, and nothing of that stage is flagged: two phases are always one above and one below.
+    A phase whose batch is not known is held against nothing: the phases with no batch are not one batch.
+    Returns one row for each flagged phase, the costliest ratio first."""
+    flagged = []
+    for phase in phases:
+        cents_ = phase.get("cents")
+        if not isinstance(cents_, (int, float)) or isinstance(cents_, bool) or cents_ <= 0 or phase.get("batch") is None:
+            continue
+        others = sorted(p["cents"] for p in phases
+                        if p is not phase and p.get("batch") == phase.get("batch") and p.get("stage") == phase.get("stage")
+                        and not p.get("open") and isinstance(p.get("cents"), (int, float)) and not isinstance(p.get("cents"), bool)
+                        and p["cents"] > 0 and not (p.get("run") is not None and p.get("run") == phase.get("run")))
+        if len(others) < least:
+            continue
+        middle = len(others) // 2
+        median = others[middle] if len(others) % 2 else (others[middle - 1] + others[middle]) / 2
+        if cents_ > factor * median:
+            ratio = round(cents_ / median, 1)
+            said_so_far = " so far" if phase.get("open") else ""
+            flagged.append({**{k: phase.get(k) for k in ("case", "batch", "stage", "run")}, "cents": cents_, "open": bool(phase.get("open")),
+                            "medianCents": median, "others": len(others), "ratio": ratio,
+                            "said": f"{phase.get('case') or phase.get('run')}: its {phase.get('stage')} phase has cost {money(cents_ / 100)}{said_so_far}, "
+                                    f"{ratio} times the {money(median / 100)} median of its batch's {len(others)} other completed "
+                                    f"{phase.get('stage')} phases"})
+    return sorted(flagged, key=lambda row: -row["ratio"])
 
 
 def money(value: float) -> str:
@@ -427,10 +674,12 @@ def main(argv=None) -> int:
             print(json.dumps({"turns": rows, "spent": total}, indent=1))
             return 0
         for r in rows:
-            print(f"{r.get('at')}  {(r.get('kind') or 'turn') + (' ' + r['cycle'] if r.get('cycle') else ''):<12} {r.get('client'):<7} {said(r)}")
+            print(f"{r.get('at')}  {(r.get('kind') or 'turn') + (' ' + r['cycle'] if r.get('cycle') else ''):<12} {r.get('client'):<7} {said(r)}"
+                  + (f"; {split_said(r['split'])}" if r.get("split") else ""))
         print("no turn of this run is on record" if total is None else
               f"{total['turns']} turn(s), {money(total['usd'])} for the ones whose cost is known"
-              + (f", {total['unknownTurns']} of unknown cost" if total["unknownTurns"] else ""))
+              + (f", {total['unknownTurns']} of unknown cost" if total["unknownTurns"] else "")
+              + (f"; {split_said(total['split'])}" if total.get("split") else "; where the turns' time went was not measured"))
         return 0
     path = Path(args.file)
     client, source = args.client, "given"

@@ -31,12 +31,16 @@ waiter = None
 # and that is what the line of this display says. What is on record of the session is read now, before the client
 # has written anything of this turn. A checkout without that file, or a record that cannot be written, changes
 # nothing for the turn: the line then gives the figure of the client and says what it means.
-costs = seen_before = None
+costs = seen_before = clock = None
 results = 0
 try:
     sys.dont_write_bytecode = True  # nothing of this display is left in the working copy of the session at work
     sys.path.insert(0, "llm-dlc/tools")
     import session_costs as costs
+    # Where the time of the turn goes (tests, waits on the job queue, the rest), by this display as the events of the
+    # turn arrive: kept in the row of the turn beside its cost. A checkout whose session_costs.py has no such clock
+    # measures nothing, and the row then says nothing of it.
+    clock = costs.TurnClock() if hasattr(costs, "TurnClock") else None
     if os.environ.get("LOOP_TURN_SESSION"):
         seen_before = costs.before(".", os.environ["LOOP_TURN_SESSION"], os.environ.get("LOOP_TURN_CLIENT"),
                                    fork_of=os.environ.get("LOOP_TURN_FORK_OF") or None,
@@ -48,9 +52,15 @@ def turn_cost(e):
     if costs is None:
         return None
     try:
+        went = {}
+        if clock is not None:
+            try:
+                went = {"split": clock.split()}
+            except Exception:
+                went = {}
         return costs.account(".", e, run_dir=conductor_dir or None, seen=seen_before,
                              client=os.environ.get("LOOP_TURN_CLIENT") or None,
-                             kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"))
+                             kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"), **went)
     except Exception as err:
         say("the cost of the turn could not be recorded (%s)" % err)
         return None
@@ -215,7 +225,16 @@ def event(e):
 try:
     for line in sys.stdin:
         try:
-            event(json.loads(line))
+            read = json.loads(line)
+        except ValueError:
+            continue
+        if clock is not None:
+            try:
+                clock.see(read)  # before the line is shown: a result is recorded with the calls that ended before it
+            except Exception:
+                pass
+        try:
+            event(read)
         except (ValueError, KeyError, TypeError, AttributeError):
             pass
 except KeyboardInterrupt:

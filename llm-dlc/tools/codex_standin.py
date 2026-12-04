@@ -10,6 +10,12 @@ what Codex CLI 0.169 spoke on 2026-11-18 (`exec --json` events, `exec resume`, `
                           commit    writes work.txt and commits it with jj, then answers
                           idle      answers and changes nothing
                           fail      the turn fails as a quota error does (turn.failed)
+                          signed-out  the turn fails because the login has run out (turn.failed, a 401)
+                          late-signed-out  commits and gives its closing message, and then fails the same way
+                          not-logged-in  no turn starts: the client says on standard error that it is not logged in
+                          got-over-a-401  a stream error with a 401 that the client retries; the turn then completes
+                          died-at-work  the agent has spoken, a tool's 401 is on standard error, and the client
+                                    exits with no result
                           late-error  commits and gives its closing message as `commit` does, and then the client
                                     fails (turn.failed: the model is at capacity)
                           cut-short commits, starts another command, and then the client fails with no closing message
@@ -34,6 +40,9 @@ from pathlib import Path
 
 VALUE_FLAGS = {"-m", "-c", "-o", "-C", "-s", "--model", "--config", "--sandbox", "--cd", "--output-last-message",
                "--thread", "--message"}
+# A made-up form of what a client whose login has run out answers a turn with (agent_client.py, SIGN_IN_WORDS).
+SIGNED_OUT = ("unexpected status 401 Unauthorized: Your access token could not be refreshed because your refresh token "
+              "has expired. Please log out and sign in again.")
 state = Path(os.environ.get("CODEX_STANDIN_STATE") or ".")
 state.mkdir(parents=True, exist_ok=True)
 
@@ -83,6 +92,9 @@ def run_exec(argv):
     fork = bool(rest) and rest[0] == "fork"
     rest = rest[1:] if resume or fork else rest
     mode = next_mode()
+    if mode == "not-logged-in":  # no turn starts at all, and the reason is on standard error alone
+        print("Not logged in. Run `codex login` to sign in.", file=sys.stderr)
+        return 1
     if fork:  # a new thread that starts from another session, which is left as it was
         thread, prompt = str(uuid.uuid4()), rest[1]
         (state / f"thread-{thread}.forked-from").write_text(rest[0] + "\n")
@@ -118,16 +130,25 @@ def run_exec(argv):
         say({"type": "error", "message": "You've hit your usage limit. Try again later."})
         say({"type": "turn.failed", "error": {"message": "You've hit your usage limit. Try again later."}})
         return 1
+    if mode == "signed-out":
+        say({"type": "error", "message": SIGNED_OUT})
+        say({"type": "turn.failed", "error": {"message": SIGNED_OUT}})
+        return 1
     say({"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": f"Starting turn {n}."}})
+    if mode == "got-over-a-401":  # a stream error the client retried and got over: the turn goes on and completes
+        say({"type": "error", "message": "stream error: unexpected status 401 Unauthorized; retrying 1/5"})
+    if mode == "died-at-work":  # the agent was at work; a server it used had said 401; then the client died with no result
+        print("mcp: the made-up server answered 401 Unauthorized", file=sys.stderr)
+        return 1
     if mode == "compacts" and os.environ.get("CODEX_HOME"):
         # as Codex does it: nothing in the stream, and a line in the thread's log
         with open(rollout, "a") as f:
             f.write(json.dumps({"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime()), "type": "compacted", "payload": {
                 "window_number": n, "latest_token_usage_record": {"usage": {"input_tokens": 123000, "total_tokens": 123456}}}}) + "\n")
-    command = "jj commit" if mode in ("commit", "late-error", "cut-short") else "true"
+    command = "jj commit" if mode in ("commit", "late-error", "late-signed-out", "cut-short") else "true"
     say({"type": "item.started", "item": {"id": "item_1", "type": "command_execution", "command": f"/bin/bash -lc '{command}'",
                                            "aggregated_output": "", "exit_code": None, "status": "in_progress"}})
-    if mode in ("commit", "late-error", "cut-short"):
+    if mode in ("commit", "late-error", "late-signed-out", "cut-short"):
         Path("work.txt").write_text(f"turn {n} of thread {thread}\n")
         subprocess.run(["jj", "--quiet", "describe", "-m", f"Made-up work by the stand-in, turn {n}"], check=True)
         subprocess.run(["jj", "--quiet", "new"], check=True)
@@ -144,6 +165,10 @@ def run_exec(argv):
     say({"type": "item.completed", "item": {"id": "item_2", "type": "agent_message", "text": final}})
     for path in options.get("-o", []):
         Path(path).write_text(final + "\n")
+    if mode == "late-signed-out":  # the work and its closing message are there, and then the login has run out
+        say({"type": "error", "message": SIGNED_OUT})
+        say({"type": "turn.failed", "error": {"message": SIGNED_OUT}})
+        return 1
     if mode == "late-error":  # as on 2026-12-03: the work and its closing summary are there, and then the client fails
         say({"type": "item.completed", "item": {"id": "item_e", "type": "error", "message": "Selected model is at capacity."}})
         say({"type": "error", "message": "Selected model is at capacity. Please try a different model."})

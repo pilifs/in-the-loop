@@ -53,6 +53,9 @@ FAKE_SYNC = textwrap.dedent('''\
         args = sys.argv[2:]
         paths = args[1:args.index("-m")] if args[0] == "--only" else []
         message = "\\n\\n".join(args[i + 1] for i, a in enumerate(args) if a == "-m")  # each -m a paragraph, as sync.py takes them
+        if os.environ.get("STANDIN_COMMIT") == "reports" and not paths:  # the commit stands, and the check after it failed
+            subprocess.run(["jj", "commit", "-m", message])
+            sys.exit("the made-up check found an error")
         sys.exit(subprocess.run(["jj", "commit", "-m", message, *paths]).returncode)
 ''')
 MESSAGE = ("Merge the run made-up into the line", "Its agent worked in a workspace of its own while this line moved on.")
@@ -73,7 +76,7 @@ class Fixture(unittest.TestCase):
                "STATUSES": str(self.statuses), "XDG_STATE_HOME": str(base / "state")}
         self.env = mock.patch.dict(os.environ, env)
         self.env.start()
-        for key in ("STANDIN_DECISIONS", "STANDIN_LATE", "STANDIN_ADOPTION", "STANDIN_REGENERATE"):
+        for key in ("STANDIN_DECISIONS", "STANDIN_LATE", "STANDIN_ADOPTION", "STANDIN_REGENERATE", "STANDIN_COMMIT"):
             os.environ.pop(key, None)
         files = {".gitignore": "llm-dlc/loop-summaries/\n", "llm-dlc/tools/sync.py": FAKE_SYNC, "sessions/base": "",
                  "llm-dlc/index.json": "base\n", "lib.txt": "one\n", **self.FILES}
@@ -220,6 +223,40 @@ class Landing(Fixture):
         self.assertTrue((self.root / "lib-work.txt").exists())
 
     @cost("tool")
+    def test_a_file_written_after_the_landings_look_at_a_clean_working_copy_stays_on_disk(self):
+        """The merge used to be a new change when the working copy was clean at the landing's look. A file another
+        session wrote a moment later was then snapshotted into the change left behind, and left the disk with it."""
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        real, written = landing.jj, []
+
+        def jj(root, *args, **kw):
+            done = real(root, *args, **kw)
+            if args[:3] == ("diff", "-r", "@") and not written:   # the look is over: now another session writes
+                (self.root / "advisor-note.md").write_text("written after the look\n")
+                written.append(True)
+            return done
+        with mock.patch.object(landing, "jj", jj):
+            out = landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual(out["leftUncommitted"], ["advisor-note.md"])
+        self.assertEqual((self.root / "advisor-note.md").read_text(), "written after the look\n")
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").split(), ["advisor-note.md"])
+        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "heads(all()) ~ @ ~ ws@", "-T", 'change_id ++ "\n"').split(), [],
+                         "no change is left beside the line")
+        self.assertEqual(len(self.jj(self.root, "log", "--no-graph", "-r", "parents(@-)", "-T", 'commit_id ++ "\n"').split()), 2)
+
+    @cost("tool")
+    def test_a_working_copy_that_is_a_merge_in_progress_is_named_and_nothing_lands_on_it(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        ours = self.head()
+        theirs = self.jj(self.root, "log", "--no-graph", "-r", "ws@-", "-T", "commit_id").strip()
+        self.jj(self.root, "new", ours, theirs)   # a landing whose commit was never made, or another session's merge
+        with self.assertRaisesRegex(landing.Problem, "the default working copy is a merge in progress"):
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual(len(self.jj(self.root, "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\n"').split()), 2, "left as it was")
+
+    @cost("tool")
     def test_what_another_session_wrote_during_the_merge_stays_uncommitted(self):
         self.work()
         self.write("lib.txt", "two\n", message="the line moves")
@@ -243,14 +280,82 @@ class Landing(Fixture):
         self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "heads(all()) & conflicts()", "-T", "commit_id"), "")
 
     @cost("tool")
-    def test_a_merge_waits_for_another_sessions_uncommitted_files_and_for_the_workspaces_own(self):
-        folder = self.work()
+    def uncommitted(self) -> list[str]:
+        return self.jj(self.root, "diff", "-r", "@", "--name-only").split()
+
+    def in_a_commit(self, path: str) -> str:
+        """The commits, the working copy apart, that hold a change to PATH."""
+        return self.jj(self.root, "log", "--no-graph", "-r", f'files("{path}") ~ @', "-T", 'description.first_line() ++ "\n"')
+
+    @cost("tool")
+    def test_a_merge_does_not_wait_for_another_sessions_uncommitted_files_and_leaves_them_as_they_were(self):
+        """Until 2026-12-04 this landing was refused ("wait for their session's commit, and land again"), and in a
+        wave, where almost every landing is a merge, an advisor's open note held every one of them up."""
+        self.work()
         self.write("lib.txt", "two\n", message="the line moves")
-        (self.root / "theirs.txt").write_text("uncommitted\n")
+        self.write("theirs.txt", "another session's, uncommitted\n")
+        self.write("lib.txt", "two\nand a line its session has not committed\n")  # a file the line has, changed
+        times = {p: (self.root / p).stat().st_mtime_ns for p in ("theirs.txt", "lib.txt")}
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual(sorted(out["leftUncommitted"]), ["lib.txt", "theirs.txt"])
+        self.assertEqual(sorted(self.uncommitted()), ["lib.txt", "theirs.txt"], "still uncommitted, and nothing else is")
+        self.assertEqual(((self.root / "theirs.txt").read_text(), (self.root / "lib.txt").read_text()),
+                         ("another session's, uncommitted\n", "two\nand a line its session has not committed\n"))
+        self.assertEqual(times, {p: (self.root / p).stat().st_mtime_ns for p in times}, "no file of theirs was written")
+        self.assertEqual(self.in_a_commit("theirs.txt"), "", "and it is in no commit")
+        self.assertEqual(self.jj(self.root, "file", "show", "-r", "@-", "lib.txt"), "two\n", "the merge holds the line's own")
+        self.assertIn(MESSAGE[0], self.head("description"))
+        self.assertTrue((self.root / "lib-work.txt").exists())
+
+    @cost("tool")
+    def test_a_merge_whose_commit_reports_a_problem_still_returns_another_sessions_files(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        self.write("theirs.txt", "another session's, uncommitted\n")
+        with mock.patch.dict(os.environ, {"STANDIN_COMMIT": "reports"}):  # sync.py's check failed: its commit stands
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertRegex(str(raised.exception), r"(?s)the merge is made but its commit reported: .*the made-up check found an error")
+        self.assertIn(MESSAGE[0], self.head("description"))
+        self.assertEqual((self.uncommitted(), self.in_a_commit("theirs.txt")), (["theirs.txt"], ""))
+
+    @cost("tool")
+    def test_a_merge_taken_back_leaves_on_disk_what_another_session_had_and_what_it_wrote_meanwhile(self):
+        """Until 2026-12-04 the take-back abandoned the merge, and a file written into the working copy while the
+        merge was in progress left the disk with it."""
+        self.work()
+        self.write("lib-work.txt", "the line's own\n", message="the line adds the same file")
+        self.write("theirs.txt", "another session's, uncommitted\n")
+        before = self.head()
+        with mock.patch.dict(os.environ, {"STANDIN_LATE": "1"}):  # and another writes a result during the merge
+            with self.assertRaises(run_common.Problem) as refused:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("conflicts in lib-work.txt: taken back", str(refused.exception))
+        self.assertEqual(self.head(), before)
+        self.assertEqual(sorted(self.uncommitted()), ["theirs.txt", "verification/late.txt"])
+        self.assertEqual(((self.root / "theirs.txt").read_text(), (self.root / "verification/late.txt").read_text()),
+                         ("another session's, uncommitted\n", "a result collected during the merge\n"))
+        self.assertEqual(((self.root / "lib-work.txt").read_text(), (self.root / "llm-dlc/index.json").read_text()),
+                         ("the line's own\n", "base\n"), "what the merge itself wrote is as the line has it")
+        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "heads(all()) & conflicts()", "-T", "commit_id"), "")
+
+    @cost("tool")
+    def test_another_sessions_file_that_meets_the_incoming_line_is_a_conflict_taken_back_with_the_file_as_it_was(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        self.write("lib-work.txt", "another session's, uncommitted\n")  # the run added it too
+        before = self.head()
         with self.assertRaises(run_common.Problem) as refused:
             landing.land(self.run, "ws", MESSAGE)
-        self.assertIn("uncommitted changes (theirs.txt)", str(refused.exception))
-        (self.root / "theirs.txt").unlink()
+        self.assertIn("conflicts in lib-work.txt: taken back", str(refused.exception))
+        self.assertEqual((self.head(), self.uncommitted()), (before, ["lib-work.txt"]))
+        self.assertEqual((self.root / "lib-work.txt").read_text(), "another session's, uncommitted\n")
+
+    @cost("tool")
+    def test_a_merge_waits_for_the_workspaces_own_uncommitted_files(self):
+        folder = self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
         self.write("unfinished.txt", "the agent's, not committed\n", folder)
         self.jj(folder, "status")  # jj has seen it
         with self.assertRaises(run_common.Problem) as refused:
@@ -367,6 +472,21 @@ class ASubmissionsOwnReviews(Fixture):
         self.assertIn(f"{CASE}/review.md", self.head("description"), "the merge says which file it took, and why")
         self.assertIn("placeholder", self.head("description"))
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "and the review is in the merge, not left on top")
+
+    @cost("tool")
+    def test_a_placeholder_another_session_has_an_uncommitted_edit_of_is_not_overwritten(self):
+        """The line's committed bytes are the placeholder, and what is on disk there is another session's unfinished
+        words: the run's side is not restored over them. It is a conflict, taken back with the file as it was."""
+        import project_pr
+        folder = self.work()
+        self.published(folder)
+        self.submitted(project_pr.queued_placeholder(PAIR))
+        words = project_pr.queued_placeholder(PAIR) + "\nA note its session has not committed.\n"
+        (self.root / CASE / "review.md").write_text(words)
+        with self.assertRaisesRegex(landing.Problem, "conflicts in .*review.md.*taken back"):
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual((self.root / CASE / "review.md").read_text(), words)
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").split(), [f"{CASE}/review.md"])
         self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "::@ & conflicts()", "-T", "commit_id"), "")
 
     @cost("tool")
