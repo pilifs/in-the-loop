@@ -2,7 +2,7 @@
 
 The brief is [`in-the-loop-review-defect-register-brief.md`](in-the-loop-review-defect-register-brief.md). One agent worked on it on 2026-12-04 in the workspace `in-the-loop-foundation-domain-streams`, on `nzytnpqw` (`16835189`, `develop` after the operations brief landed). It had no setup phase and queued no job: its tests are unit tier but for three landings in a throwaway jj repository, and the replays read records that are already on this machine. Two readers who had seen none of the work reviewed it before it was committed, and a third reran their probes on the fixed code.
 
-The finding that records this run is [`VF-NEW-review-defect-register`](../../verification/findings.md), numbered when this lands. [VF-113](../../verification/findings.md#vf-113-remaining-defect-claims-in-published-reviews-are-not-triaged) has where the triage stands.
+The finding that records this run is [`VF-117`](../../verification/findings.md), numbered when this lands. [VF-113](../../verification/findings.md#vf-113-remaining-defect-claims-in-published-reviews-are-not-triaged) has where the triage stands.
 
 ## Stopping point
 
