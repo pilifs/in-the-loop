@@ -1,0 +1,136 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/742",
+  "revisions": {
+    "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+    "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+  },
+  "routingSha256": "a9d47c6e4d603c653f79a7c9e20cc0e7923f5a2b4422bcb2d241879748fbad25",
+  "brief": "llm-dlc/loops/pr-commons-collect-742-22b415755218-brief.md",
+  "summary": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+  "entry": "Capture the dependency plugin's ordered classpaths. In each view use a fresh URLClassLoader parented by the platform class loader, enumerate the class resource, then use Class.forName(name, false, loader). Match the defining JAR's SHA-256 to the resolved Maven coordinate. For the package challenge first load CollectionUtils from the original main JAR and call size(Object).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public",
+    "module": "commons-collections4",
+    "setupTask": "scope-and-package"
+  },
+  "environments": {
+    "compile": {
+      "task": "scope-and-package",
+      "match": "compatible",
+      "version": "21"
+    },
+    "observation": {
+      "task": "scope-and-package",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "prerequisites": {
+    "request": "verification/setups/pr-commons-collect-742-22b415755218/request.json",
+    "case": "pr-742",
+    "task": "scope-and-package",
+    "compile": "Package the root module at each pin using the same pinned Maven and JDK with Java 8 source/target. Capture the effective model, main JAR and its SHA-256 per revision.",
+    "observation": "Capture coordinates, SHA-256s and ordered paths from org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath for includeScope=test and runtime, including transitives. Keep all other inputs fixed. Bind those two views and the single main-JAR view to their side. Only successful, complete resolution supplies a classpath.",
+    "status": "The request pins both revisions and has no tasks at authoring time. The role receipts, resolved graphs and packaged artifacts are outstanding."
+  },
+  "claims": [
+    {
+      "id": "CC742.1",
+      "role": "Intent",
+      "deployment": "test",
+      "domain": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+      "statement": "The only provider and defining JAR for Pair change from org.apache.commons:commons-lang3:3.20.0 to org.apache.commons:commons-lang3:3.21.0.",
+      "basis": "CountingPredicateTest invokes this class. Maven mediates to the project's direct declaration. Match the actual class code source to the resolved artifact by SHA-256.",
+      "falsifier": "An empty or duplicate resource enumeration, a different provider, a loading failure, or a provider digest that differs from the resolved artifact.",
+      "expected": {
+        "parent": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+        },
+        "fix": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3"
+    },
+    {
+      "id": "CC742.2",
+      "role": "Variation",
+      "deployment": "runtime",
+      "domain": "Repeat CC742.1, changing only the includeScope argument from test to runtime. Keep the same lookup and loader construction.",
+      "statement": "Both revisions yield an empty Pair resource enumeration and ClassNotFoundException.",
+      "basis": "Maven excludes the direct test-scoped edge from runtime. Searching the full resolved path also detects a copy supplied through another dependency.",
+      "falsifier": "A Pair resource, a successful load, or any failure other than ClassNotFoundException.",
+      "expected": {
+        "parent": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3"
+    },
+    {
+      "id": "CC742.3",
+      "role": "Control",
+      "deployment": "runtime",
+      "domain": "Use the same root runtime query. Look up org.apache.commons.codec.binary.Hex.",
+      "statement": "Both revisions expose exactly one Hex provider and load the class from commons-codec:commons-codec:1.22.1.",
+      "basis": "The unchanged direct Codec dependency has default compile scope. Optional dependencies are visible to the declaring project. A positive load distinguishes the intended runtime classpath from an empty one.",
+      "falsifier": "Missing or duplicate Hex, failure to load it, or an unexpected code-source artifact or digest.",
+      "expected": {
+        "parent": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        },
+        "fix": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3"
+    },
+    {
+      "id": "CC742.4",
+      "role": "Challenge",
+      "deployment": "main-jar",
+      "domain": "Use the original commons-collections4-4.6.1-SNAPSHOT.jar from this side alone in an otherwise empty directory and a fresh loader with the platform parent. Call org.apache.commons.collections4.CollectionUtils.size(Collections.singletonList(\"x\")), then look up Pair.",
+      "statement": "On each revision the Collections class loads from the recorded main JAR, size returns 1, the Pair resource enumeration is empty and loading Pair throws ClassNotFoundException.",
+      "basis": "The documented result for a collection is its size. A one-element JDK list has size one. A package-level readback can expose a bundled class that a Maven scope query omits.",
+      "falsifier": "Wrong Collections origin, failed call, a size other than 1, a Pair resource, or a different lookup outcome.",
+      "expected": {
+        "parent": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3"
+    }
+  ]
+}
