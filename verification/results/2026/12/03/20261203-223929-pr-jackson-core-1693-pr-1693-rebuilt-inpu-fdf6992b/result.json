@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b",
+  "title": "pr-1693: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 18.6s, peak 300.2 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b.json",
+    "sha256": "0e5e71b368693458e4cbb2fae9de690dfd0ca7d4a7d72445e5be2f20118687d0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b",
+      "title": "pr-1693: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup pr-jackson-core-1693-3242c3e4a84d (request verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-jackson-core-1693-3242c3e4a84d"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46"
+        ],
+        "proof-generation": [
+          "00749600fb09033605dafd8b6218707214a32a65224fb8ae4dc6587a6a4971f8"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1693-3242c3e4a84d-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jackson-core-1693-3242c3e4a84d"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-1693",
+      "batch": {
+        "id": "pr-jackson-core-1693-3242c3e4a84d",
+        "row": "pr-1693-rebuilt-inputs",
+        "work": "fdf6992b5d2c30e4e79463401f56e62486c1163bce8a530194f01e36974976b1"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:39:29.198509+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "rebuild",
+          "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.rebuild.json verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/rebuilt.json"
+      ]
+    }
+  },
+  "sourceCommit": "445106051159ad9adc4290e8b764182ff7a844c1",
+  "startedAt": "2026-12-04T07:05:09+00:00",
+  "finishedAt": "2026-12-04T07:05:41+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2447920,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "f011e26144a6ff7e5e7ac493fe894642ccbd2034",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 314732544,
+    "wallSeconds": 18.6,
+    "cpuSeconds": 14.3,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.rebuild.json verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 18.631,
+      "cpuSeconds": 14.307,
+      "cpuThrottledSeconds": 0.387,
+      "peakMemoryBytes": 314732544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-rebuild.log",
+        "lines": 73,
+        "bytes": 6537,
+        "sha256": "9b50be27a444bc6ed005eaa4eaf330d5fe7960167f28d0414d8ea655260c6fa3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --------------------------------[ pom ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.6.1:regex-property (regex-property) @ jackson-base ---",
+        "[INFO] ",
+        "[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-base ---",
+        "[INFO] Skipping Rule Enforcement.",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.14:prepare-agent (default) @ jackson-base ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] argLine set to empty",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-base ---",
+        "[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/base/target",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.6.1:add-resource (add-resource) @ jackson-base ---",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-base ---",
+        "[WARNING] Ignoring project type pom - supportedProjectTypes = [jar, bundle]",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-base ---",
+        "[INFO] No site descriptor found: nothing to attach.",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.14:report (report) @ jackson-base ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- install:3.1.4:install (default-install) @ jackson-base ---",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/base/pom.xml to /h",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Jackson BOM 3.1.7-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Jackson BOM ........................................ SUCCESS [  7.466 s]",
+        "[INFO] Jackson Base ....................................... SUCCESS [  0.916 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  17.106 s",
+        "[INFO] Finished at: 2026-12-04T07:05:41Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "jackson-bom: installed tools.jackson:jackson-base:3.1.7-SNAPSHOT, tools.jackson:jackson-bom:3.1.7-SNAPSHOT",
+        "rebuilt: 2 file(s), 35971 bytes, tree cf06300ed5de0c84fd276b47e51cf92aead07887b6744ff5d00d8d4c6f41ead4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 1308,
+      "sha256": "8e5826365d8900abfd465a3b9ec92ba7b2b7731b357482372c91c4f7e499d259",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T07:07:36+00:00",
+    "applied": [
+      "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c92651db3569574d0d92cfa424da2e10ae80e814f0f1e05f40774e97165c2f5c",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 16338944
+    }
+  },
+  "attempt": {
+    "id": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b.001.bc3327",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/readiness/dc1073f2d6916d98",
+      "env": "JC1693_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/readiness/dc1073f2d6916d98/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/readiness/dc1073f2d6916d98/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/readiness/dc1073f2d6916d98/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "3e80d4128b30c02618a314ccd0ca85752ea5388e019ec5174bb5c4c9640f1609",
+      "receiptAt": "2026-12-04T07:04:33+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-070134-resolve-dc1073f2d691-pr-1693-rebuild-its",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b.001.bc3327"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 30339.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 18.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 14.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 18.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T070541Z-579239b60fcaae74",
+      "outputs": "20261204T070541Z-604987093cc1482d",
+      "diff": "20261204T070541Z-62691235157bb839"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 743894216704,
+    "peakBytes": 2838065152,
+    "endBytes": 2778144768,
+    "retainedBytes": 16322560,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

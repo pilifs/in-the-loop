@@ -1,0 +1,73 @@
+case=pr-1693 step=rebuild door=http://127.0.0.1:18480/ phase=offline jdk=jdk-21.0.13-9-LTS
+rebuilding jackson-bom at 113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d (3.1.7-SNAPSHOT): -B -e --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/m2 -DskipTests -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true install
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Jackson BOM                                                        [pom]
+[INFO] Jackson Base                                                       [pom]
+[INFO] 
+[INFO] ---------------------< tools.jackson:jackson-bom >----------------------
+[INFO] Building Jackson BOM 3.1.7-SNAPSHOT                                [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-bom ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-bom ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/target/generated-sources added.
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-bom ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-bom ---
+[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/pom.xml to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/m2/tools/jackson/jackson-bom/3.1.7-SNAPSHOT/jackson-bom-3.1.7-SNAPSHOT.pom
+[INFO] 
+[INFO] ---------------------< tools.jackson:jackson-base >---------------------
+[INFO] Building Jackson Base 3.1.7-SNAPSHOT                               [2/2]
+[INFO]   from base/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.1:regex-property (regex-property) @ jackson-base ---
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-base ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ jackson-base ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-base ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/base/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-resource (add-resource) @ jackson-base ---
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-base ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [jar, bundle]
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-base ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ jackson-base ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-base ---
+[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/src/jackson-bom/base/pom.xml to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b/001-bc3327/work/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/rebuilt-inputs/.rebuild-pr-1693-n6w25fni/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Jackson BOM 3.1.7-SNAPSHOT:
+[INFO] 
+[INFO] Jackson BOM ........................................ SUCCESS [  7.466 s]
+[INFO] Jackson Base ....................................... SUCCESS [  0.916 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.106 s
+[INFO] Finished at: 2026-12-04T07:05:41Z
+[INFO] ------------------------------------------------------------------------
+jackson-bom: installed tools.jackson:jackson-base:3.1.7-SNAPSHOT, tools.jackson:jackson-bom:3.1.7-SNAPSHOT
+rebuilt: 2 file(s), 35971 bytes, tree cf06300ed5de0c84fd276b47e51cf92aead07887b6744ff5d00d8d4c6f41ead4
