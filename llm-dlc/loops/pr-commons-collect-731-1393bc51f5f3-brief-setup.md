@@ -33,4 +33,9 @@ No earlier receipt was reused: the earlier-work lookup found none for this pair.
 
 ## Progress
 
-- Pin job submitted (batch `pr-commons-collect-731-1393bc51f5f3-pin`). Then come the lock, `tasks`, and the record.
+- Pin job `20261203-224012-pr-commons-collect-7-pin-2b7ed7c2` passed. The input lock is `pinned` with 5 entries and
+  no problems. Both revisions carry OpenPGP signatures whose keys (`530AA5F25C25011F` on the parent,
+  `B5690EEEBB952194` on the fix) are not among the batch's keys. They are therefore not checked, and each revision is
+  pinned by its commit id alone.
+- Task jobs submitted (batch `pr-commons-collect-731-1393bc51f5f3`), one job a task: `landed-tests`,
+  `caller-runtime`, `attached-test-jar`. The record follows their receipts.

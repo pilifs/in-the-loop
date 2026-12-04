@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+  "title": "pr-731: caller-runtime on the prepared inputs",
+  "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-collect-731-1393bc51f5f3"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    ],
+    "proof-generation": [
+      "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+    ],
+    "proof-producer": [
+      "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-731",
+  "batch": {
+    "id": "pr-commons-collect-731-1393bc51f5f3",
+    "row": "pr-731-caller-runtime",
+    "work": "9f7850989e3516622ae8757c3656113a8d7f49cb94be34a83a971c8b2990bbe1"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:40:12.235629+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-fix.json",
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-parent.json",
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json"
+  ]
+}

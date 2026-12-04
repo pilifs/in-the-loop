@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+  "title": "pr-731: attached-test-jar on the prepared inputs",
+  "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-collect-731-1393bc51f5f3"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    ],
+    "proof-generation": [
+      "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+    ],
+    "proof-producer": [
+      "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-731",
+  "batch": {
+    "id": "pr-commons-collect-731-1393bc51f5f3",
+    "row": "pr-731-attached-test-jar",
+    "work": "6e268262e4ddf8a67c50395a28d50ab0d4698be6427fdf1cab546b4dcec4a699"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:40:12.235629+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py fix verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py parent verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+      "phase": "build"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json"
+  ]
+}
