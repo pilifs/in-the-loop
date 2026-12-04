@@ -1,0 +1,96 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal for the root build's plugins, and the Spring snapshot repository that resilience4j-micrometer/build.gradle names at both pins), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "R4J2510_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-2510: the resolved testRuntimeClasspath and runtimeClasspath of :resilience4j-micrometer, unmodified, and the closure of micrometer-registry-prometheus 1.16.0 resolved apart, at the fix and at the parent",
+  "consumer": "pr-2510",
+  "describes": {
+    "batch": "pr-resilience4j-2510-508c5babb80c",
+    "case": "pr-2510",
+    "project": "https://github.com/resilience4j/resilience4j.git",
+    "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "revisions": {
+      "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+      "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+    },
+    "task": "micrometer-configurations",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "recipe": {
+      "configurations.py": "c3bc643fbdf486f69e972ce9334afd8f8704b45c30dd5085f68baf8456909e83",
+      "configurations.gradle": "9b31d738fd5b52fbdeb50b6c8b5789c1edf34e03870f4e3a170afd03d5477928"
+    },
+    "build": "gradle (each pin's wrapper distribution, 9.4.1) on JDK 21, behind the case's door",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), as jobs/case_task.py does",
+    "what": "for :resilience4j-micrometer, the ordered artifacts of testRuntimeClasspath and runtimeClasspath, read and not augmented, and of a detached configuration holding io.micrometer:micrometer-registry-prometheus:1.16.0 alone (java-runtime, library, jar, external); each by kind, coordinate or project path, file name, bytes and SHA-256",
+    "not": "no class is looked up in any entry or jar: which entry provides which class is the domain work's (brief rows 6-7)"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.4.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+      "sha256": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-resilience4j-2510-508c5babb80c/input-lock.json",
+    "entries": [
+      "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
+      "revision:resilience4j@a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+      "tool:gradle-9.4.1",
+      "tool:jdk-21.0.13-9-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py fix"
+      },
+      {
+        "name": "parent",
+        "run": "python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py parent"
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "configurations-fix.json"
+    },
+    {
+      "path": "configurations-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "30m"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central), the japicmp baselines org.jsoup:jsoup:1.23.1 and 1.23.2 among them."
+  },
+  "view": {
+    "env": "PR2595_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-2595: at each pin, run the root Maven package with japicmp-maven-plugin 0.26.1:cmp left on, and keep the effective model, the mojo's configuration, its reports, and the candidate and baseline JARs (the plan's compile task, for B1 and B2)",
+  "consumer": "pr-2595",
+  "describes": {
+    "batch": "pr-jsoup-2595-a2efbe9387fa",
+    "case": "pr-2595",
+    "project": "https://github.com/jhy/jsoup.git",
+    "pullRequest": "https://github.com/jhy/jsoup/pull/2595",
+    "revisions": {
+      "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+      "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+    },
+    "task": "package-compatibility",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "step": "verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py",
+    "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own profiles (multi-release is active on JDK 11+)",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "package": "mvn -X -DskipTests package at the root: every plugin bound up to package runs as the POM configures it, japicmp's cmp (bound to package) included and not skipped; test sources compiled, no test run",
+    "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom and :active-profiles",
+    "japicmp": "the package log's lines for the japicmp execution (the build plan's entry, the configuration Maven gave the mojo, its own output), its reports under target/japicmp, and the JAR paths its XML report names",
+    "jars": "artifacts-SIDE.json: the candidate target/jsoup-1.24.1-SNAPSHOT.jar and the baseline org.jsoup:jsoup:OLDVERSION JAR japicmp resolved (oldVersion read from the effective model), each with its SHA-256 and entries",
+    "role": "the registered plan's setupTask `package-compatibility` for its environment compile (JDK 21)",
+    "stepSha256": "42ce3c24833b992c377a8e61ae45985e6121a8394833ee55c069ff0e61e8f816"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-jsoup-2595-a2efbe9387fa/input-lock.json",
+    "entries": [
+      "revision:jsoup@444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "revision:jsoup@e333f6b60e216f31869aaad99e7146ee41dbae7b",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "PR2595_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" PR2595_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR2595_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "compat-fix.json"
+    },
+    {
+      "path": "effective-pom-fix.xml"
+    },
+    {
+      "path": "active-profiles-fix.txt"
+    },
+    {
+      "path": "japicmp-fix.log"
+    },
+    {
+      "path": "japicmp-fix.tar.gz"
+    },
+    {
+      "path": "package-fix.log.gz"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "compat-parent.json"
+    },
+    {
+      "path": "effective-pom-parent.xml"
+    },
+    {
+      "path": "active-profiles-parent.txt"
+    },
+    {
+      "path": "japicmp-parent.log"
+    },
+    {
+      "path": "japicmp-parent.tar.gz"
+    },
+    {
+      "path": "package-parent.log.gz"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}
