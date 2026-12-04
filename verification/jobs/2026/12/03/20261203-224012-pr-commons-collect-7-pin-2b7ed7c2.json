@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pin-2b7ed7c2",
+  "title": "Pin the inputs of the setup pr-commons-collect-731-1393bc51f5f3",
+  "description": "The pin job of the setup request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-commons-collect-731-1393bc51f5f3"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    ],
+    "proof-generation": [
+      "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+    ],
+    "proof-producer": [
+      "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-commons-collect-731-1393bc51f5f3-pin",
+    "row": "pin",
+    "work": "2b7ed7c2c014a328e78de6ba6064f838f8850b10e1dd682f00f34b9b7e399c2f"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:40:12.235629+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json --run --out verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json --inputs 5dea38f2df417e4b68c1a27a9274f668afb8e83ffed988c83d26be6289874286"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json"
+  ]
+}

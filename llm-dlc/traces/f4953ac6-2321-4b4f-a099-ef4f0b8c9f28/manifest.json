@@ -1,0 +1,141 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "f4953ac6-2321-4b4f-a099-ef4f0b8c9f28",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.335"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T09:25:54.077Z",
+  "ended": "2026-12-04T10:25:14.389Z",
+  "duration_seconds": 3560,
+  "stats": {
+    "turns": 11,
+    "api_calls": 60,
+    "tool_calls": 64,
+    "tool_errors": 0,
+    "compactions": 2,
+    "peak_context_tokens": 117872,
+    "usage": {
+      "input_tokens": 124,
+      "output_tokens": 39327,
+      "cache_read_input_tokens": 4556375,
+      "cache_creation_input_tokens": 258084
+    }
+  },
+  "tools": {
+    "Bash": 60,
+    "Edit": 2,
+    "Write": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-setup.md",
+    "verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T09:25:54.077Z",
+      "ended": "2026-12-04T09:30:20.782Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 20561,
+        "cache_read_input_tokens": 2259632,
+        "cache_creation_input_tokens": 106149
+      },
+      "peak_context_tokens": 117872
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T09:31:09.635Z",
+      "ended": "2026-12-04T09:59:25.999Z",
+      "turns": 5,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 6623,
+        "cache_read_input_tokens": 833583,
+        "cache_creation_input_tokens": 67477
+      },
+      "peak_context_tokens": 81241
+    },
+    {
+      "index": 2,
+      "started": "2026-12-04T10:00:09.837Z",
+      "ended": "2026-12-04T10:25:14.389Z",
+      "turns": 5,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 12143,
+        "cache_read_input_tokens": 1463160,
+        "cache_creation_input_tokens": 84458
+      },
+      "peak_context_tokens": 98222
+    }
+  ],
+  "log": {
+    "sha256": "c33e6aaf782d10e934ccff64c965e44c1136c2fef7904c0c4120069272ba36a3",
+    "bytes": 2574825,
+    "lines": 675,
+    "gzip_bytes": 555948,
+    "path": "llm-dlc/traces/f4953ac6-2321-4b4f-a099-ef4f0b8c9f28/logs/c33e6aaf782d10e934ccff64c965e44c1136c2fef7904c0c4120069272ba36a3.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "otrkmozpswvwzmopqlxklxklstuqtqsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-commons-collect-731: request completed and pin job submitted (verification pending)",
+      "body": "The setup request for apache/commons-collections#731 (parent b76ec29cbf3b, fix b0ce37f0d62f) now points at this machine's existing commons-collections mirror, names the brief's routing index by SHA-256, resolves from the local S-batch Maven mirror then Central, and asks for three tasks on Maven 3.10.0 and JDK 21.0.13: landed-tests at tests-run (task template, runtime closure kept), caller-runtime at builds (the same template step under the plan's observation task), and attached-test-jar at builds, a step of the setup's own (attached_test_jar.py, adapted from the #742 step) that packages each pin with its own test tree and inventories the original main and tests JARs and the ordered test class path for the brief's Q6-Q7. Judgment calls J1-J4 record why.\n\nPin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 (batch pr-commons-collect-731-1393bc51f5f3-pin). The step script was syntax-checked only; nothing was built inline.",
+      "log_sha256": "ecd8e53e75bb9a7c6e8aa78929ec89b9b3d1b90c0eabc8c753804cf7fae27d49"
+    },
+    {
+      "change_id": "okyqzzyowzlpmswxrowzqlsnworyywqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-commons-collect-731: input lock composed and three task jobs submitted (verification pending)",
+      "body": "The pin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 passed. setup.py lock composed verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json from it: state pinned, 5 entries (the commons-collections mirror, both revisions, Temurin JDK 21.0.13 and Maven 3.10.0), and no problems. Both revisions are signed with keys that are not among the batch's keys, so their signatures are not checked and each revision is pinned by its commit id alone, which does not block the lock.\n\nsetup.py tasks wrote one readiness operation per task, and the manifest was submitted as batch pr-commons-collect-731-1393bc51f5f3. The jobs: landed-tests at tests-run, 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247; caller-runtime at builds, 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098; attached-test-jar at builds, 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262. The setup page's progress section is updated. The setup record follows the receipts.",
+      "log_sha256": "18e839bcb7796473574e7303a088c8064ab4096292d3a53c07e1a20834aefe77"
+    },
+    {
+      "change_id": "zozzxwmnlvnssypzmqnnkzrkrzvqvwql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-commons-collect-731: three tasks ready, setup record written",
+      "body": "Read the receipts of batch pr-commons-collect-731-1393bc51f5f3, which another line recorded in commit 815e5714aad9. All three tasks are ready and none was withheld: landed-tests at tests-run (receipt e03e03dc5a52; 147 tests on the fix and 145 on the parent, with no failures; the landed TransformedMultiValuedMapTest transplanted onto the parent fails exactly the two new tests with NullPointerException), caller-runtime at builds (083778389cdb) for Q1-Q5, and attached-test-jar at builds (245177b3fa44) for Q6-Q7. The last gives each pin's own -tests.jar, its main JAR and the ordered test class path, and both tests JARs hold TransformedMultiValuedMapTest.class. Each resolution ran through in one offline round and fetched nothing from outside the allowed sources.\n\nRecorded judgment J5 (each receipt's level is enough for the claims it serves; no fallback) and wrote the setup record with jobs/setup.py record into llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-setup.md, which reports 3 asked, 3 ready, 0 withheld and 5 judgments. Both revisions stay pinned by commit id alone, because their signature keys are not among the batch's keys.",
+      "log_sha256": "c33e6aaf782d10e934ccff64c965e44c1136c2fef7904c0c4120069272ba36a3"
+    }
+  ],
+  "logs": {
+    "18e839bcb7796473574e7303a088c8064ab4096292d3a53c07e1a20834aefe77": {
+      "bytes": 1689653,
+      "lines": 401,
+      "gzip_bytes": 375017,
+      "url": null
+    },
+    "c33e6aaf782d10e934ccff64c965e44c1136c2fef7904c0c4120069272ba36a3": {
+      "bytes": 2574825,
+      "lines": 675,
+      "gzip_bytes": 555948,
+      "url": null
+    },
+    "ecd8e53e75bb9a7c6e8aa78929ec89b9b3d1b90c0eabc8c753804cf7fae27d49": {
+      "bytes": 942579,
+      "lines": 206,
+      "gzip_bytes": 195776,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-6748a1e86e5247cc90"
+}

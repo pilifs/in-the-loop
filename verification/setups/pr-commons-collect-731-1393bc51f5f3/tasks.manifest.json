@@ -1,0 +1,158 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-731-1393bc51f5f3",
+  "title": "Fix putAll(K, Iterable) NPE for null value transformer",
+  "created": "2026-12-03T22:40:12.235629+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-commons-collect-731-1393bc51f5f3"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-731-landed-tests",
+      "override": {
+        "title": "pr-731: landed-tests on the prepared inputs",
+        "case": "pr-731",
+        "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json fix verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json parent verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json transplant verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/tests-fix.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/tests-parent.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-731-caller-runtime",
+      "override": {
+        "title": "pr-731: caller-runtime on the prepared inputs",
+        "case": "pr-731",
+        "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-collect-731-1393bc51f5f3/cases/pr-731.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-fix.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/tests-parent.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "pr-731-attached-test-jar",
+      "override": {
+        "title": "pr-731: attached-test-jar on the prepared inputs",
+        "case": "pr-731",
+        "description": "A task of the setup pr-commons-collect-731-1393bc51f5f3 (request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py fix verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars PR731_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR731_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR731_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py parent verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
