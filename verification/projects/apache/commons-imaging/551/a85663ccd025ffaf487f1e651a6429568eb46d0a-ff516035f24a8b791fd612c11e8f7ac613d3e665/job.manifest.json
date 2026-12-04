@@ -1,0 +1,57 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-imaging-551-f04bd1e4ad54-proof",
+  "created": "2026-12-03T22:44:44.908564+00:00",
+  "title": "Review https://github.com/apache/commons-imaging/pull/551 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Verify Commons Imaging #551 allocation diagnostics and test JAR delivery",
+        "description": "Run ten registered public histories on each original revision. Record the factory calls, exception fields, list readbacks and JarFile member lookups. Qualify each prediction through the application change plan on its registered deployment.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-imaging-551-f04bd1e4ad54",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan",
+            "build:artifact-check"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "needs": [
+          {
+            "readiness": "2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "6m",
+          "timeout": "20m"
+        },
+        "steps": [
+          {
+            "name": "Run the registered Allocator and JarFile callers and their change plans",
+            "run": "python3 verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public/adapter/review.py 02df49c845bd341a01510cabde3c595cba0f0ace4b9ba2a8841a8d63755b39a9",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/runs"
+        ],
+        "expected": "Twenty original-JVM readbacks, four identified classifier lookups, and the change-plan result or first failed operation for each deployment."
+      }
+    }
+  ]
+}
