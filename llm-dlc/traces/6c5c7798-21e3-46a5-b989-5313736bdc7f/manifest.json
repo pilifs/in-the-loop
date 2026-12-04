@@ -28434,6 +28434,14 @@
       "summary": "Merge the single-agent run pr-commons-collect-742-22b415755218-brief-setup into the line",
       "body": "The single-agent run pr-commons-collect-742-22b415755218-brief-setup (session ba5db8f2-b16f-4113-95ed-f1049efb9bb6) worked in the workspace proof-line-7c66fdf1ad237c7bac while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e"
+    },
+    {
+      "change_id": "zxnoptvoomkrsuwstwnnqyumqxlzqqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-7c66fdf1ad237c7bac left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e"
     }
   ],
   "logs": {
