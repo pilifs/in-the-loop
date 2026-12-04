@@ -184,14 +184,9 @@ def qualify(plan, spec, runtime, bound, measured, cache, jdk, work, out, job):
         first = "run the registered application change plan on " + view
         result = out / view / "change-plan/result.json"
         try:
-            # The baseline operand is the upgraded Lang JAR. Management keeps Lang fixed, so track Imaging there.
-            prefix, binary = (("commons-lang3-", "org.apache.commons.lang3.StringUtils") if view == "baseline" else
-                              ("commons-imaging-", "org.apache.commons.imaging.Imaging"))
-            positions = [[i for i, item in enumerate(order) if Path(item).name.startswith(prefix)]
-                         for order in launch["classpath"].values()]
-            require(len(positions[0]) == 1 and positions[0] == positions[1], f"ambiguous {view} change-plan operand")
-            operand = {**launch, "providers": {binary: positions[0][0]}}
-            trace(folder, cache, {**runtime, "deployments": {"pins": operand}}, jdk, out / view, scratch)
+            # Imaging is the consumer's sole direct dependency and the artifact upgraded on both launches.
+            # The IO control must be able to establish delivery without asking its loader for any Lang class.
+            trace(folder, cache, {**runtime, "deployments": {"pins": launch}}, jdk, out / view, scratch)
             if not result.is_file():
                 stop = result.with_name("first-stop.json")
                 answers[view] = {**load(stop), "receipt": str(stop.relative_to(CASE))}

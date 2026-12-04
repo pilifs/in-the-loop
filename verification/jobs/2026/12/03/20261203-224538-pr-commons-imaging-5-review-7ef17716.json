@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
+  "title": "Identify Commons Lang in the downstream Maven runtime for Imaging #558",
+  "description": "Run both application change plans with the original Imaging main JAR as the upgraded artifact. The IO control exercises delivery through Imaging without loading Lang. Keep the earlier Lang-operand stop and repeat all five original caller histories on identical Maven graphs, JARs and caller bytes.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "build:artifact-check",
+      "public:jvm",
+      "target:change-plan"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2"
+    ],
+    "proof-generation": [
+      "18c2ea3400a3a2e3138805f53e59638ef51c5814b4359e72c76bfdfe818a246d"
+    ],
+    "proof-producer": [
+      "pr-commons-imaging-558-db574b819c7c-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-imaging-558-db574b819c7c"
+    ]
+  },
+  "expected": "Ten side-specific JVM readbacks, their Maven and class-provider evidence, and a qualified change-plan receipt or a first failed operation for each deployment.",
+  "case": "pr-commons-imaging-558-db574b819c7c",
+  "batch": {
+    "id": "pr-commons-imaging-558-db574b819c7c-proof",
+    "row": "review",
+    "work": "7ef17716342d0e3d47ba4c9bbdbb91017aba429de7b8278eae443f8bccf76fe3"
+  },
+  "submitted": {
+    "at": "2026-12-03T22:45:38.545466+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "5m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay both downstream Maven profiles and qualify their change plans",
+      "phase": "proof",
+      "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public/adapter/consumer_review.py caa586d67e8c7cb40333c8b9232a0dc861c14e21b59fd612bf6f3709b6e8e156"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs"
+  ],
+  "supersedes": "20261203-224538-pr-commons-imaging-5-review-b62a3b63"
+}
