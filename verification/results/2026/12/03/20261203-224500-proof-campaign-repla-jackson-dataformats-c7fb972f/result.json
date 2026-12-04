@@ -1,0 +1,397 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f",
+  "title": "jackson-dataformats-binary-905: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m22s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f.json",
+    "sha256": "7c7a566ed1cbcdc8e1f770e29d1e4e6c868c75974e1457fe5ef43f9de677529b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f",
+      "title": "jackson-dataformats-binary-905: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "jackson-dataformats-binary-905",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "jackson-dataformats-binary-905-rebuilt-inputs",
+        "work": "c7fb972f5ca3c53def8663865be0d77789e156c81bdd236a78f7e8bb41c56f4a"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-03T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "rebuild",
+          "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json"
+      ],
+      "supersedes": "20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9"
+    }
+  },
+  "sourceCommit": "8cc34c808e19f78812fbdc450670a0b552aa222a",
+  "startedAt": "2026-12-03T23:59:42+00:00",
+  "finishedAt": "2026-12-04T00:01:19+00:00",
+  "wallSeconds": 97.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1698474,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "ccf878b58c461df033411c200b8192a5d7b2844c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1591803904,
+    "wallSeconds": 82.2,
+    "cpuSeconds": 127.6,
+    "memoryOfEstimate": 0.37,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 82.152,
+      "cpuSeconds": 127.571,
+      "cpuThrottledSeconds": 28.256,
+      "peakMemoryBytes": 1591803904,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-rebuild.log",
+        "lines": 429,
+        "bytes": 52931,
+        "sha256": "9074a7e82bf3b1a0657c9b275c56d070a656281bba58d1232be3b9a8e4b660db",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jack",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jack",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jack",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jack",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jack",
+        "[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jackson",
+        "[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/src/jackson",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v5",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.16:report (report) @ jackson-databind ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- enforcer:3.7.0:enforce (enforce-jacoco-exec) @ jackson-databind ---",
+        "[INFO] Skipping Rule Enforcement.",
+        "[INFO] ",
+        "[INFO] --- install:3.2.0:install (default-install) @ jackson-databind ---",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/.rebuild-jackson-dataformats-binary-905-1328v571/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  25.874 s",
+        "[INFO] Finished at: 2026-12-04T00:01:18Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "jackson-databind: installed tools.jackson.core:jackson-databind:3.4.0-SNAPSHOT",
+        "rebuilt: 12 file(s), 2857081 bytes, tree 6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 5157,
+      "sha256": "8b08c61c5cd88178b3c6bacb4677d2edfe29c4f2903a84683de8b0365c310e49",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T00:02:13+00:00",
+    "applied": [
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ce207a7f2f8bc9059cfdc85a6827c9c852ce0ca655de20546410cce0f8a613ce",
+    "disk": {
+      "resultBytes": 90112,
+      "retainedBytes": 24268800
+    }
+  },
+  "attempt": {
+    "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f.001.ae9034",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/readiness/50f09edc537b947d",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/readiness/50f09edc537b947d/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/readiness/50f09edc537b947d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f/001-ae9034/readiness/50f09edc537b947d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "04bee68ec74506c22c88fc9afb8d6c7edd1076d231abccb846a31fd6ebbfec0c",
+      "receiptAt": "2026-12-03T23:59:27+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-235407-resolve-50f09edc537b-jackson-dataformats",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.8,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f.001.ae9034"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4482.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 97.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 82.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 127.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 82.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T000119Z-17036804fb33b6bf",
+      "outputs": "20261204T000119Z-191187c128822cb1",
+      "diff": "20261204T000119Z-2090804a36e2c72c"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 781275373568,
+    "peakBytes": 2943967232,
+    "endBytes": 2748764160,
+    "retainedBytes": 24248320,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
