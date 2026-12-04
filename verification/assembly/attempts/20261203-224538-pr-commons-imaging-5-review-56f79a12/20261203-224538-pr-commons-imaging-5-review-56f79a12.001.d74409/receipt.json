@@ -1,0 +1,393 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224538-pr-commons-imaging-5-review-56f79a12",
+  "title": "Review https://github.com/apache/commons-imaging/pull/558 on the pinned landed change",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1m58s, peak 1.2 GiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224538-pr-commons-imaging-5-review-56f79a12.json",
+    "sha256": "1eb2db0848eff1559f73a6204cff0e20703dda38f30194d2b0de15c8338cb238",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224538-pr-commons-imaging-5-review-56f79a12",
+      "title": "Review https://github.com/apache/commons-imaging/pull/558 on the pinned landed change",
+      "description": "Identify the Lang provider selected by a downstream Maven consumer of the original Imaging package, with and without consumer version management. Exercise that provider through Imaging’s filename check.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2"
+        ],
+        "proof-generation": [
+          "18c2ea3400a3a2e3138805f53e59638ef51c5814b4359e72c76bfdfe818a246d"
+        ],
+        "proof-producer": [
+          "pr-commons-imaging-558-db574b819c7c-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-imaging-558-db574b819c7c"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-imaging-558-db574b819c7c",
+      "batch": {
+        "id": "pr-commons-imaging-558-db574b819c7c-proof",
+        "row": "review",
+        "work": "56f79a1244cf8806ac0d3a7698a18ff94bf7531d07b58290994bf360b296509b"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:45:38.545466+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2 8334f2bf61a15c4abf6d54a3531e4ba3d2c512456e746a7ffebabdf7f52b7bdf",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs"
+      ]
+    }
+  },
+  "sourceCommit": "114c7ce9e96712e02c5057863d813c5566f5671b",
+  "startedAt": "2026-12-04T15:24:12+00:00",
+  "finishedAt": "2026-12-04T15:26:23+00:00",
+  "wallSeconds": 131.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 457380,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "79181e0bf01d25a29df8ab0553c7e49a52b05fad",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1244610560,
+    "wallSeconds": 118.1,
+    "cpuSeconds": 160.1,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2 8334f2bf61a15c4abf6d54a3531e4ba3d2c512456e746a7ffebabdf7f52b7bdf",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 118.122,
+      "cpuSeconds": 160.139,
+      "cpuThrottledSeconds": 3.751,
+      "peakMemoryBytes": 1244610560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 472,
+        "bytes": 36305,
+        "sha256": "17fa3d944cff944e00ca3aa5f49846475ee2fd447ce5ae98d7e7dfbb51b0c68c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] -------------< invalid.itl.consumer:imaging-558-consumer >--------------",
+        "[INFO] Building imaging-558-consumer 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ imaging-558-consumer ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-ec6dye3d/build/.consumer-parent-xc9lt1jp/consumer-managed/classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.707 s",
+        "[INFO] Finished at: 2026-12-04T15:26:22Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== managed-build-classpath: exit 0",
+        "main JAR: [('commons-imaging-1.0.0-alpha7-SNAPSHOT.jar', '1e33ef7b8a0f')]; installed matches: True/True",
+        "baseline runtime class path: [('org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT', '1e33ef7b8a0f'), ('commons-io:commons-io:2.22.0', '2b9a7b1f726f'), ('org.apache.commons:commons-lang3:3.20.0', '69e5c9fa35da')]",
+        "managed runtime class path: [('org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT', '1e33ef7b8a0f'), ('commons-io:commons-io:2.22.0', '2b9a7b1f726f'), ('org.apache.commons:commons-lang3:3.20.0', '69e5c9fa35da')]",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/work/llm-dlc/tools/project_worker.py\", line 439, in <module>",
+        "    main(location)",
+        "    ~~~~^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/work/llm-dlc/tools/project_worker.py\", line 425, in main",
+        "    worker(plan, handoff, task, asset, out, Path(tmp), result)",
+        "    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/work/llm-dlc/tools/project_worker.py\", line 181, in run_public",
+        "    kept, jars, changes = rebuilt(handoff, task, work, plan[\"route\"].get(\"attestFreshBuild\", manifests == {\"parent\", \"fix\"}))",
+        "                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/work/llm-dlc/tools/project_worker.py\", line 116, in rebuilt",
+        "    actual = digest(path.read_bytes())",
+        "                    ~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 778, in read_bytes",
+        "    with self.open(mode='rb', buffering=0) as f:",
+        "         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 772, in open",
+        "    return io.open(self, mode, buffering, encoding, errors, newline)",
+        "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/project-proof-ec6dye3d/jars/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-56f79a12/execution.json",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "31aea16f789d6c3b276ab55dd834880a295a8d3b0a44328739a34d3ce8a7d46d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261203-224538-pr-commons-imaging-5-review-56f79a12.001.d74409",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/readiness/49276f01a3b0cf2c",
+      "env": "PR558_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/readiness/49276f01a3b0cf2c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/readiness/49276f01a3b0cf2c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/readiness/49276f01a3b0cf2c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "98d0a6a1ddbb2988b8f111f5efb3c7dcd67f9a812637df173c5eccdce6c33e21",
+      "receiptAt": "2026-12-04T14:08:36+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224538-pr-commons-imaging-5-review-56f79a12.001.d74409"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Check registered project claims",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 59913.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 131.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 118.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 160.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 118.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T152623Z-1086117843d5e208",
+      "outputs": "20261204T152623Z-1293959885c78cb3",
+      "diff": "20261204T152623Z-1464420395291ab6",
+      "workdir": "20261204T152628Z-503446a99c481cb3"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-56f79a12/001-d74409/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 708762419200,
+    "peakBytes": 3381780480,
+    "endBytes": 2875674624,
+    "retainedBytes": 2875674624,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
