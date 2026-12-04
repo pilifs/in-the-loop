@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2403b-a28b-77d1-aa50-e67ace596f87",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/pr-commons-co",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T08:46:20.299Z",
+  "ended": "2026-12-04T09:06:18.359Z",
+  "duration_seconds": 1198,
+  "stats": {
+    "turns": 1,
+    "api_calls": 71,
+    "tool_calls": 238,
+    "tool_errors": 8,
+    "compactions": 0,
+    "peak_context_tokens": 185347,
+    "usage": {
+      "input_tokens": 143138,
+      "output_tokens": 33802,
+      "cache_read_input_tokens": 10032384,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 166,
+    "exec": 71,
+    "apply_patch": 1
+  },
+  "files_touched": [
+    "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T08:46:20.299Z",
+      "ended": "2026-12-04T09:06:18.359Z",
+      "turns": 1,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 143138,
+        "output_tokens": 33802,
+        "cache_read_input_tokens": 10032384,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 185347
+    }
+  ],
+  "log": {
+    "sha256": "774f5d0d66e8ea07d589a47ad940ae0917fece03804f185904a7368d1fb7c4ad",
+    "bytes": 2063346,
+    "lines": 626,
+    "gzip_bytes": 458290,
+    "path": "llm-dlc/traces/01a2403b-a28b-77d1-aa50-e67ace596f87/logs/774f5d0d66e8ea07d589a47ad940ae0917fece03804f185904a7368d1fb7c4ad.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zwxwrnuslryyyytkvtzkmvyqoszrnkql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Collections 742 lookups (verification pending)",
+      "body": "Bind CC742.1 through CC742.4 to the landed parent and fix, the exact Maven and JDK setup, three ordered deployments and the unchanged Codec control. The case caller enumerates resources with a platform-parented loader and identifies the defining archive by its digest.\n\nQueue job 20261203-224057-pr-commons-collect-7-review-57e1b001. The caller compiled and all four claims passed admission. The changed-test selector passed 43 of 44 files on its first run. The trace performance suite passed all 122 tests with the outer Codex session ID cleared for its synthetic repository.",
+      "log_sha256": "774f5d0d66e8ea07d589a47ad940ae0917fece03804f185904a7368d1fb7c4ad"
+    }
+  ],
+  "logs": {
+    "774f5d0d66e8ea07d589a47ad940ae0917fece03804f185904a7368d1fb7c4ad": {
+      "bytes": 2063346,
+      "lines": 626,
+      "gzip_bytes": 458290,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-7c66fdf1ad237c7bac"
+}
