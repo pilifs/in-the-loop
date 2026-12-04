@@ -57,10 +57,18 @@
   "commits": [
     {
       "change_id": "ysxqttlskksvlrmkspmyzrlptsrpuwqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a2643d50407f636fb04a88751a4a48de15decd2d",
+      "immutable": true,
       "summary": "Write the jsoup 2615 verification brief and claim plan",
       "body": "Register twelve public observations on the parent and landed jsoup JARs. The cases distinguish template EOF recovery, fragment form nesting and DOM membership from form ownership. Two predictions test remaining ownership defects against the HTML rules.\n\nChecked the submitted and landed tree identities, complete four-file routing, earlier fixture provenance and pinned upstream assertions. The plan validator accepted all twelve rows, the four-rule check found one reversal and two remaining-defect rows, and the changed-test selector found no applicable tests. Runtime observations belong to the verification stage.",
+      "log_sha256": "ea45f6803da28091158fbd806092b3e217baa6faa6c9deb2c0209a682ae08f3e"
+    },
+    {
+      "change_id": "qyzunrrqolyvuxozuxzvmvvomrrlvqyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of jsoup #2615 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.\n\nPin job: 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c (batch pr-jsoup-2615-cc9e90192da1-pin).",
       "log_sha256": "ea45f6803da28091158fbd806092b3e217baa6faa6c9deb2c0209a682ae08f3e"
     }
   ],
