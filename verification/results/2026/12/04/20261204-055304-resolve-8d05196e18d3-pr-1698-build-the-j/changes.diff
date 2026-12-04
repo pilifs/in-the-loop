@@ -1,0 +1,404 @@
+--- /dev/null
++++ b/verification/readiness/receipts/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json
+@@ -0,0 +1,401 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots for the jackson-base SNAPSHOT parent)."
++    },
++    "view": {
++      "env": "JC1698_VIEW"
++    },
++    "door": {
++      "tools": [
++        "maven"
++      ]
++    },
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://central.sonatype.com/repository/maven-snapshots/"
++    ],
++    "schema": "itl-readiness-operation/v1",
++    "title": "pr-1698: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
++    "consumer": "pr-1698",
++    "describes": {
++      "batch": "pr-jackson-core-1698-e733eae1f0cd",
++      "case": "pr-1698",
++      "project": "https://github.com/FasterXML/jackson-core.git",
++      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1698",
++      "revisions": {
++        "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
++        "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-21.0.13-9-LTS",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "template": "jobs/case_task.py",
++      "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
++      "spec": {
++        "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json",
++        "sha256": "00e8237fc9f6caee031fd5a8d51b5a1616a8b3eedc8e60e31d1ec3560eadb8d3"
++      },
++      "build": "maven on JDK 21",
++      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
++      "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
++      "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
++      "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
++      "profile": {
++        "repository": "fasterxml/jackson-core",
++        "settings": [
++          "package-version-template"
++        ]
++      }
++    },
++    "level": "tests-run",
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/maven/3.10.0",
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/input-lock.json",
++      "entries": [
++        "revision:jackson-core@211cf2c5d91abbec38067f37efc1363cd4e88ee3",
++        "revision:jackson-core@e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
++        "tool:jdk-21.0.13-9-LTS",
++        "tool:maven-3.10.0"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600,
++      "tests": {
++        "reports": [
++          "reports/**/TEST-*.xml"
++        ],
++        "min": 1
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "artifacts-fix.json",
++        "archives": true
++      },
++      {
++        "path": "tests-parent.json"
++      },
++      {
++        "path": "artifacts-parent.json",
++        "archives": true
++      }
++    ],
++    "resources": {
++      "cpus": 2,
++      "memory": "4G",
++      "duration": "30m"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "fetch",
++  "outcome": "absent",
++  "why": "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/8d05196e18d3ea48-73e0a04d",
++          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-core.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 2.1
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 1.3
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/8d05196e18d3ea48-8c5737da/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [
++        "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT"
++      ],
++      "result": "failed",
++      "offlineSeconds": 3.5,
++      "askedNew": 1,
++      "door": {
++        "paths": 2,
++        "held": 0,
++        "staged": 0,
++        "notFound": 2
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "outside": []
++      }
++    },
++    {
++      "n": 2,
++      "fetched": [],
++      "missing": [],
++      "result": null,
++      "offlineSeconds": null,
++      "askedNew": 0,
++      "absent": [
++        "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404"
++      ]
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 6,
++      "outside": 4
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots for the jackson-base SNAPSHOT parent)."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "verified": true,
++      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++      "files": 113,
++      "bytes": 11784219
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261204-055304-resolve-8d05196e18d3-pr-1698-build-the-j",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-04T05:54:42+00:00",
++  "at": "2026-12-04T05:54:54+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/input-lock.json",
++    "entries": [
++      "revision:jackson-core@211cf2c5d91abbec38067f37efc1363cd4e88ee3",
++      "revision:jackson-core@e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
++      "tool:jdk-21.0.13-9-LTS",
++      "tool:maven-3.10.0"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 8.3,
++    "slot": {
++      "slot": 2,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 4.2
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 1.6
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/8d05196e18d3ea48-73e0a04d",
++          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-core.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/8d05196e18d3ea48-8c5737da/consumer-fetch.log",
++    "door": {
++      "requests": 2,
++      "paths": 2,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 0,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 2
++    },
++    "upstream": {
++      "asked": 6,
++      "fetched": 0,
++      "reused": 0,
++      "absent": 6,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom",
++          "outcome": "absent"
++        }
++      ]
++    },
++    "fetched": []
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 2
++  },
++  "resolution": {
++    "rounds": 2,
++    "fetchRuns": 1,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      1,
++      0
++    ],
++    "stopped": "nothing-new",
++    "why": "round 2 failed and asked for nothing a repository of the operation could still bring"
++  },
++  "disk": {
++    "peakBytes": 225280,
++    "endBytes": 225280,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 0
++  }
++}

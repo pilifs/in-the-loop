@@ -1,0 +1,322 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s",
+  "title": "Resolve readiness c46c024ed5e0: pr-1698: each pin's original jackson-core JAR and its ordered runtime closure for the public caller on JDK 21 (the plan's observation task)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 12.3s, peak 300.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s.json",
+    "sha256": "9b998c65ce49f2cf018b26b8e1fb29a5b9888132137d3487cd96a5f142170c92",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s",
+      "title": "Resolve readiness c46c024ed5e0: pr-1698: each pin's original jackson-core JAR and its ordered runtime closure for the public caller on JDK 21 (the plan's observation task)",
+      "description": "Makes the operation in verification/readiness/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-b68d2926.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        ],
+        "proof-generation": [
+          "2d92bda557d7160ba3ed791312f46c890bb0b118ea0c6e978feb7968cad178e4"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1698-e733eae1f0cd-brief-setup"
+        ],
+        "proof-operation": [
+          "c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-b68d2926"
+        ],
+        "paths": [
+          "verification/readiness/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "pr-1698",
+      "submitted": {
+        "at": "2026-12-04T05:53:04+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+      },
+      "source": {
+        "revision": "4585b017d193630075d3d0a5f3b7272f308c7315"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json --receipt verification/readiness/receipts/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "4585b017d193630075d3d0a5f3b7272f308c7315",
+  "startedAt": "2026-12-04T05:54:28+00:00",
+  "finishedAt": "2026-12-04T05:54:54+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1107842,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "aea63777d1fb5ad88def0f5c1a1fc1c040383b2f",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 314998784,
+    "wallSeconds": 12.3,
+    "cpuSeconds": 13.7,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json --receipt verification/readiness/receipts/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 12.275,
+      "cpuSeconds": 13.706,
+      "cpuThrottledSeconds": 1.971,
+      "peakMemoryBytes": 314998784,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 719,
+        "sha256": "b54d52a2ffdbdb2baf3638fbad57cc94460f500bac664f538e112e0f9004eee3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness c46c024ed5e0: failed after 1 fetch run(s) and 2 round(s), 0 file(s) fetched; round 2 failed and asked for nothing a repository of the operation could still bring; withheld at the fetch stage (absent): com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT: file:///home/filip/.cache/in-the-loo"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json",
+      "change": "added",
+      "bytes": 13965,
+      "sha256": "3a155c1b37e89e62cdb41937b180c11128da853b1ee14d0d5e6533e200f5336a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s.001.3defd8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s/001-3defd8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s.001.3defd8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 84.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 13.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 12.3
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "c46c024ed5e06f5ea5e0a519635f3fbe324e17fa4b56704343b160fe6451ed4e",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "absent",
+        "why": "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom: HTTP 404",
+        "level": "builds",
+        "rounds": 2,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 6,
+            "outside": 4
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T055454Z-27498426eab844a9",
+      "outputs": "20261204T055454Z-292450e57e1aa561",
+      "diff": "20261204T055454Z-308928208f4d8d9f",
+      "workdir": "20261204T055520Z-392102c8a97adbeb"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-055304-resolve-c46c024ed5e0-pr-1698-each-pin-s/001-3defd8/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 753630994432,
+    "peakBytes": 2753523712,
+    "endBytes": 2745204736,
+    "retainedBytes": 2744979456,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
