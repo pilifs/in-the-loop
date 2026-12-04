@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T12:28:34.186Z",
-  "duration_seconds": 1623667,
+  "ended": "2026-12-04T12:33:03.901Z",
+  "duration_seconds": 1623937,
   "stats": {
     "turns": 2831,
-    "api_calls": 11786,
-    "tool_calls": 10252,
+    "api_calls": 11788,
+    "tool_calls": 10253,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29478,
-      "output_tokens": 4665818,
-      "cache_read_input_tokens": 3909840999,
-      "cache_creation_input_tokens": 15926720
+      "input_tokens": 29482,
+      "output_tokens": 4666352,
+      "cache_read_input_tokens": 3910692119,
+      "cache_creation_input_tokens": 15928004
     }
   },
   "tools": {
-    "Bash": 9819,
+    "Bash": 9820,
     "SendMessage": 197,
     "Edit": 74,
     "ToolSearch": 36,
@@ -463,24 +463,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T12:28:34.186Z",
+      "ended": "2026-12-04T12:33:03.901Z",
       "turns": 63,
-      "api_calls": 285,
+      "api_calls": 287,
       "usage": {
-        "input_tokens": 702,
-        "output_tokens": 137840,
-        "cache_read_input_tokens": 81197144,
-        "cache_creation_input_tokens": 396011
+        "input_tokens": 706,
+        "output_tokens": 138374,
+        "cache_read_input_tokens": 82048264,
+        "cache_creation_input_tokens": 397295
       },
-      "peak_context_tokens": 425347
+      "peak_context_tokens": 426629
     }
   ],
   "log": {
-    "sha256": "4b9f4007c90752449b2694b27415eaa6917d16c8995b38f7dd6dcaa561b8fb5f",
-    "bytes": 178591462,
-    "lines": 105974,
-    "gzip_bytes": 27584083,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4b9f4007c90752449b2694b27415eaa6917d16c8995b38f7dd6dcaa561b8fb5f.jsonl.gz"
+    "sha256": "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298",
+    "bytes": 178639073,
+    "lines": 105996,
+    "gzip_bytes": 27594557,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -29403,6 +29403,22 @@
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062: passed: 2 passed step(s) in 1m15s, peak 864.8 MiB (estimated 20m00s, 3.0 GiB); 14 output file(s) changed Applied 14 output(s). 20261203-224444-pr-commons-imaging-5-pin-1142da85: passed: 1 passed step(s) in 5.5s, peak 154.5 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-120912-resolve-1d2c90542990-pr-2510-build-the-j: failed: 1 failed step(s) in 3m14s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261204-120912-resolve-a8fa991bf919-pr-2595-at-each-pin: passed: 1 passed step(s) in 1m58s, peak 1.2 GiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-120912-resolve-e8fb55f917c5-pr-2510-the-resolve: passed: 1 passed step(s) in 2m02s, peak 2.1 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-imaging-551-f04bd1e4ad54-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4b9f4007c90752449b2694b27415eaa6917d16c8995b38f7dd6dcaa561b8fb5f"
+    },
+    {
+      "change_id": "zmnyvkpttumoksyorolsuvyyvnkmzlrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed c3c76f62",
+      "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\nc3c76f62  long-token  apa…-N (43 chars): The masked occurrences are the placeholder queue-entry name apache-kafka-30-pr-project-affinity-phase-N, which the brief queue's watcher wrote in its notes on re-queuing the Kafka affinity brief after each round (brief_queue.py add ... --name <that name>). It is a hyphenated English name of a brief, not a credential.",
+      "log_sha256": "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298"
+    },
+    {
+      "change_id": "kxszovxupolnxszlpmzmvonzmltlqxlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8: passed: 2 passed step(s) in 53.4s, peak 1.3 GiB (estimated 30m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298"
     }
   ],
   "logs": {
@@ -30085,9 +30101,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0c3c2a8e2d70a1b7c3625f9e863b446ad2819662e1c44ab528d4a850e870ef61.jsonl.gz"
     },
     "0c47420bf3d7270eca5c5f689f802555b00ad24031ee7bc6822cabb4a4b5fe13": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 178491915,
+      "lines": 105894,
+      "gzip_bytes": 27571760,
       "url": null
     },
     "0c4c29780a1575c23425b0102c0455144abb2a896a39beba7386103ec5594a7e": {
@@ -37903,6 +37919,12 @@
       "lines": 6501,
       "gzip_bytes": 2537227,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c440461e89f225ae3f53274b2ab65e9056c8f64a48a2e63576e0b2686ea30ecd.jsonl.gz"
+    },
+    "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298": {
+      "bytes": 178639073,
+      "lines": 105996,
+      "gzip_bytes": 27594557,
+      "url": null
     },
     "c45d0e61e2513e0ed34e3f09e8b0bb6a03ccc88ddec0907a6e02282813ca536a": {
       "bytes": 126651195,

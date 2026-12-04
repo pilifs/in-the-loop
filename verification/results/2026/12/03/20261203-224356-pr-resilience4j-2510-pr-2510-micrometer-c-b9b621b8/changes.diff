@@ -1,0 +1,1273 @@
+--- /dev/null
++++ b/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-fix.json
+@@ -0,0 +1,665 @@
++{
++  "schema": "pr-2510-configurations/v1",
++  "case": "pr-2510",
++  "side": "fix",
++  "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
++  "project": ":resilience4j-micrometer",
++  "gradle": "9.4.1",
++  "jdk": "21.0.13+9-LTS",
++  "configurations": {
++    "testRuntimeClasspath": {
++      "resolved": true,
++      "entries": [
++        {
++          "kind": "project",
++          "id": ":resilience4j-micrometer",
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT-test-fixtures.jar",
++          "bytes": 3115,
++          "sha256": "ffa0aa8aa6fc70e7373de66b2621d3d1b6a0d83f54f2505dedee64b25e6c42fa",
++          "index": 0
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-micrometer",
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++          "bytes": 79734,
++          "sha256": "1f709878c7cc6297973326d21fa66713b92aacefd6bf78acdba49c53d8f2de54",
++          "index": 1
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-registry-prometheus:1.16.0",
++          "file": "micrometer-registry-prometheus-1.16.0.jar",
++          "bytes": 42454,
++          "sha256": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
++          "m2": "io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar",
++          "index": 2
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-core:1.16.0",
++          "file": "micrometer-core-1.16.0.jar",
++          "bytes": 911589,
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++          "index": 3
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation-test:1.16.0",
++          "file": "micrometer-observation-test-1.16.0.jar",
++          "bytes": 66824,
++          "sha256": "2409a0e1ded3f0d1dc3ba8c944e8f2f082eaec9a2e8363c88c3882b4b24c0a5f",
++          "m2": "io/micrometer/micrometer-observation-test/1.16.0/micrometer-observation-test-1.16.0.jar",
++          "index": 4
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation:1.16.0",
++          "file": "micrometer-observation-1.16.0.jar",
++          "bytes": 81908,
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++          "index": 5
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-bulkhead",
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "bytes": 57692,
++          "sha256": "51e81a98060714fafae2bf9dcf8769bc32261f4239ce065a81a745b2d5db14e6",
++          "index": 6
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-circuitbreaker",
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "bytes": 89144,
++          "sha256": "31ab462895fa2a1d60dfefccb77aba65711adc78f8188abe4932bc149f86f0a9",
++          "index": 7
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-ratelimiter",
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 44832,
++          "sha256": "fe845c62c06a78ed201768429e694efd283f0ab454b61c85eb2781485c05f342",
++          "index": 8
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-retry",
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "bytes": 50940,
++          "sha256": "8e76e6e7a7523d21c74f91f14e4caded9ceb3e104803f5b7fb430447f62cb180",
++          "index": 9
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-timelimiter",
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 30108,
++          "sha256": "f508f5415ba98473fe8c2d2e327747766a89828643b0d628e92b8b37c70e9328",
++          "index": 10
++        },
++        {
++          "kind": "module",
++          "id": "ch.qos.logback:logback-classic:1.2.3",
++          "file": "logback-classic-1.2.3.jar",
++          "bytes": 290339,
++          "sha256": "fb53f8539e7fcb8f093a56e138112056ec1dc809ebb020b59d8a36a5ebac37e0",
++          "m2": "ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
++          "index": 11
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-test",
++          "file": "resilience4j-test-0.1.0-SNAPSHOT.jar",
++          "bytes": 13256,
++          "sha256": "e76936fdc876e4603e7ce2d74be07d61d96b03d4feadac7d69202f40f8ec5027",
++          "index": 12
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-core",
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "bytes": 104813,
++          "sha256": "ee14f71dffba098210b2ba419a352e93dc803b9ee1d80fe31e1425c43c655ad6",
++          "index": 13
++        },
++        {
++          "kind": "module",
++          "id": "org.slf4j:slf4j-api:1.7.30",
++          "file": "slf4j-api-1.7.30.jar",
++          "bytes": 41472,
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "m2": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++          "index": 14
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter:6.0.3",
++          "file": "junit-jupiter-6.0.3.jar",
++          "bytes": 6378,
++          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3",
++          "m2": "org/junit/jupiter/junit-jupiter/6.0.3/junit-jupiter-6.0.3.jar",
++          "index": 15
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-launcher:6.0.3",
++          "file": "junit-platform-launcher-6.0.3.jar",
++          "bytes": 246132,
++          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301",
++          "m2": "org/junit/platform/junit-platform-launcher/6.0.3/junit-platform-launcher-6.0.3.jar",
++          "index": 16
++        },
++        {
++          "kind": "module",
++          "id": "org.mockito:mockito-junit-jupiter:5.16.1",
++          "file": "mockito-junit-jupiter-5.16.1.jar",
++          "bytes": 9186,
++          "sha256": "7ddf93c497dcb07bf4f694766a3d8d5eea6fa26f02c18cb0a1e598a5347e73f0",
++          "m2": "org/mockito/mockito-junit-jupiter/5.16.1/mockito-junit-jupiter-5.16.1.jar",
++          "index": 17
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-engine:6.0.3",
++          "file": "junit-jupiter-engine-6.0.3.jar",
++          "bytes": 356052,
++          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0",
++          "m2": "org/junit/jupiter/junit-jupiter-engine/6.0.3/junit-jupiter-engine-6.0.3.jar",
++          "index": 18
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-params:6.0.3",
++          "file": "junit-jupiter-params-6.0.3.jar",
++          "bytes": 296557,
++          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5",
++          "m2": "org/junit/jupiter/junit-jupiter-params/6.0.3/junit-jupiter-params-6.0.3.jar",
++          "index": 19
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-api:6.0.3",
++          "file": "junit-jupiter-api-6.0.3.jar",
++          "bytes": 250715,
++          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c",
++          "m2": "org/junit/jupiter/junit-jupiter-api/6.0.3/junit-jupiter-api-6.0.3.jar",
++          "index": 20
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-engine:6.0.3",
++          "file": "junit-platform-engine-6.0.3.jar",
++          "bytes": 280233,
++          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947",
++          "m2": "org/junit/platform/junit-platform-engine/6.0.3/junit-platform-engine-6.0.3.jar",
++          "index": 21
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-commons:6.0.3",
++          "file": "junit-platform-commons-6.0.3.jar",
++          "bytes": 171256,
++          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200",
++          "m2": "org/junit/platform/junit-platform-commons/6.0.3/junit-platform-commons-6.0.3.jar",
++          "index": 22
++        },
++        {
++          "kind": "module",
++          "id": "org.assertj:assertj-core:3.27.6",
++          "file": "assertj-core-3.27.6.jar",
++          "bytes": 1398872,
++          "sha256": "b27872b049abc88e23c853ce5917945dd57d43bd31175d852e3941d2a6fd0231",
++          "m2": "org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar",
++          "index": 23
++        },
++        {
++          "kind": "module",
++          "id": "org.mockito:mockito-core:5.16.1",
++          "file": "mockito-core-5.16.1.jar",
++          "bytes": 708066,
++          "sha256": "d72bf7d23ec19d0513c680bc7ebbaccef0c643af22c82c5ecfd999b2109fc797",
++          "m2": "org/mockito/mockito-core/5.16.1/mockito-core-5.16.1.jar",
++          "index": 24
++        },
++        {
++          "kind": "module",
++          "id": "org.awaitility:awaitility:4.3.0",
++          "file": "awaitility-4.3.0.jar",
++          "bytes": 97552,
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b",
++          "m2": "org/awaitility/awaitility/4.3.0/awaitility-4.3.0.jar",
++          "index": 25
++        },
++        {
++          "kind": "module",
++          "id": "io.vavr:vavr:0.10.2",
++          "file": "vavr-0.10.2.jar",
++          "bytes": 897876,
++          "sha256": "1b2ae46cf352627e05b39ac1f1d3bda7b285a8f643cdc7472aea4aa279492e54",
++          "m2": "io/vavr/vavr/0.10.2/vavr-0.10.2.jar",
++          "index": 26
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-commons:1.16.0",
++          "file": "micrometer-commons-1.16.0.jar",
++          "bytes": 51746,
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++          "index": 27
++        },
++        {
++          "kind": "module",
++          "id": "org.jspecify:jspecify:1.0.0",
++          "file": "jspecify-1.0.0.jar",
++          "bytes": 3819,
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++          "index": 28
++        },
++        {
++          "kind": "module",
++          "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++          "file": "HdrHistogram-2.2.2.jar",
++          "bytes": 177206,
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++          "index": 29
++        },
++        {
++          "kind": "module",
++          "id": "org.latencyutils:LatencyUtils:2.0.3",
++          "file": "LatencyUtils-2.0.3.jar",
++          "bytes": 29779,
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++          "index": 30
++        },
++        {
++          "kind": "module",
++          "id": "ch.qos.logback:logback-core:1.2.3",
++          "file": "logback-core-1.2.3.jar",
++          "bytes": 471901,
++          "sha256": "5946d837fe6f960c02a53eda7a6926ecc3c758bbdd69aa453ee429f858217f22",
++          "m2": "ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
++          "index": 31
++        },
++        {
++          "kind": "module",
++          "id": "net.bytebuddy:byte-buddy:1.17.7",
++          "file": "byte-buddy-1.17.7.jar",
++          "bytes": 9015334,
++          "sha256": "3575dcb8a98faf943d3c1595c47a16047c4fce8a83ebbb26262f1a2f67546357",
++          "m2": "net/bytebuddy/byte-buddy/1.17.7/byte-buddy-1.17.7.jar",
++          "index": 32
++        },
++        {
++          "kind": "module",
++          "id": "net.bytebuddy:byte-buddy-agent:1.15.11",
++          "file": "byte-buddy-agent-1.15.11.jar",
++          "bytes": 365425,
++          "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5",
++          "m2": "net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar",
++          "index": 33
++        },
++        {
++          "kind": "module",
++          "id": "org.objenesis:objenesis:3.3",
++          "file": "objenesis-3.3.jar",
++          "bytes": 49423,
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++          "m2": "org/objenesis/objenesis/3.3/objenesis-3.3.jar",
++          "index": 34
++        },
++        {
++          "kind": "module",
++          "id": "org.hamcrest:hamcrest:2.1",
++          "file": "hamcrest-2.1.jar",
++          "bytes": 123103,
++          "sha256": "ba93b2e3a562322ba432f0a1b53addcc55cb188253319a020ed77f824e692050",
++          "m2": "org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar",
++          "index": 35
++        },
++        {
++          "kind": "module",
++          "id": "io.vavr:vavr-match:0.10.2",
++          "file": "vavr-match-0.10.2.jar",
++          "bytes": 3039,
++          "sha256": "5d7a9515b05e3291194e04e641acf74a9a544c1caa1e2c24f59a1424c6ec8288",
++          "m2": "io/vavr/vavr-match/0.10.2/vavr-match-0.10.2.jar",
++          "index": 36
++        },
++        {
++          "kind": "module",
++          "id": "io.reactivex.rxjava2:rxjava:2.2.8",
++          "file": "rxjava-2.2.8.jar",
++          "bytes": 2340461,
++          "sha256": "adb6f9d8f85dc48626760a4aceb3490ecce7a077d4bae0b548058e944350823b",
++          "m2": "io/reactivex/rxjava2/rxjava/2.2.8/rxjava-2.2.8.jar",
++          "index": 37
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-core:1.4.2",
++          "file": "prometheus-metrics-core-1.4.2.jar",
++          "bytes": 96467,
++          "sha256": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
++          "m2": "io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar",
++          "index": 38
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-tracer-common:1.4.2",
++          "file": "prometheus-metrics-tracer-common-1.4.2.jar",
++          "bytes": 3350,
++          "sha256": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
++          "m2": "io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar",
++          "index": 39
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-exposition-formats:1.4.2",
++          "file": "prometheus-metrics-exposition-formats-1.4.2.jar",
++          "bytes": 2110628,
++          "sha256": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
++          "m2": "io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar",
++          "index": 40
++        },
++        {
++          "kind": "module",
++          "id": "org.opentest4j:opentest4j:1.3.0",
++          "file": "opentest4j-1.3.0.jar",
++          "bytes": 14304,
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++          "m2": "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
++          "index": 41
++        },
++        {
++          "kind": "module",
++          "id": "org.reactivestreams:reactive-streams:1.0.2",
++          "file": "reactive-streams-1.0.2.jar",
++          "bytes": 2097,
++          "sha256": "cc09ab0b140e0d0496c2165d4b32ce24f4d6446c0a26c5dc77b06bdf99ee8fae",
++          "m2": "org/reactivestreams/reactive-streams/1.0.2/reactive-streams-1.0.2.jar",
++          "index": 42
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-exposition-textformats:1.4.2",
++          "file": "prometheus-metrics-exposition-textformats-1.4.2.jar",
++          "bytes": 27080,
++          "sha256": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
++          "m2": "io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar",
++          "index": 43
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-model:1.4.2",
++          "file": "prometheus-metrics-model-1.4.2.jar",
++          "bytes": 101270,
++          "sha256": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
++          "m2": "io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar",
++          "index": 44
++        },
++        {
++          "kind": "module",
++          "id": "io.prometheus:prometheus-metrics-config:1.4.2",
++          "file": "prometheus-metrics-config-1.4.2.jar",
++          "bytes": 40404,
++          "sha256": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
++          "m2": "io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar",
++          "index": 45
++        }
++      ]
++    },
++    "runtimeClasspath": {
++      "resolved": true,
++      "entries": [
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-core:1.16.0",
++          "file": "micrometer-core-1.16.0.jar",
++          "bytes": 911589,
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++          "index": 0
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation:1.16.0",
++          "file": "micrometer-observation-1.16.0.jar",
++          "bytes": 81908,
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++          "index": 1
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-bulkhead",
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "bytes": 57692,
++          "sha256": "51e81a98060714fafae2bf9dcf8769bc32261f4239ce065a81a745b2d5db14e6",
++          "index": 2
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-circuitbreaker",
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "bytes": 89144,
++          "sha256": "31ab462895fa2a1d60dfefccb77aba65711adc78f8188abe4932bc149f86f0a9",
++          "index": 3
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-ratelimiter",
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 44832,
++          "sha256": "fe845c62c06a78ed201768429e694efd283f0ab454b61c85eb2781485c05f342",
++          "index": 4
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-retry",
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "bytes": 50940,
++          "sha256": "8e76e6e7a7523d21c74f91f14e4caded9ceb3e104803f5b7fb430447f62cb180",
++          "index": 5
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-timelimiter",
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 30108,
++          "sha256": "f508f5415ba98473fe8c2d2e327747766a89828643b0d628e92b8b37c70e9328",
++          "index": 6
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-core",
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "bytes": 104813,
++          "sha256": "ee14f71dffba098210b2ba419a352e93dc803b9ee1d80fe31e1425c43c655ad6",
++          "index": 7
++        },
++        {
++          "kind": "module",
++          "id": "org.slf4j:slf4j-api:1.7.30",
++          "file": "slf4j-api-1.7.30.jar",
++          "bytes": 41472,
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "m2": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++          "index": 8
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-commons:1.16.0",
++          "file": "micrometer-commons-1.16.0.jar",
++          "bytes": 51746,
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++          "index": 9
++        },
++        {
++          "kind": "module",
++          "id": "org.jspecify:jspecify:1.0.0",
++          "file": "jspecify-1.0.0.jar",
++          "bytes": 3819,
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++          "index": 10
++        },
++        {
++          "kind": "module",
++          "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++          "file": "HdrHistogram-2.2.2.jar",
++          "bytes": 177206,
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++          "index": 11
++        },
++        {
++          "kind": "module",
++          "id": "org.latencyutils:LatencyUtils:2.0.3",
++          "file": "LatencyUtils-2.0.3.jar",
++          "bytes": 29779,
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++          "index": 12
++        }
++      ]
++    }
++  },
++  "exporterClosure": {
++    "requested": "io.micrometer:micrometer-registry-prometheus:1.16.0",
++    "how": "a detached configuration of the module (java-runtime, library, jar, external), apart from the module's own configurations",
++    "resolved": true,
++    "entries": [
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-registry-prometheus:1.16.0",
++        "file": "micrometer-registry-prometheus-1.16.0.jar",
++        "bytes": 42454,
++        "sha256": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
++        "m2": "io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar",
++        "index": 0
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-core:1.16.0",
++        "file": "micrometer-core-1.16.0.jar",
++        "bytes": 911589,
++        "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++        "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++        "index": 1
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-observation:1.16.0",
++        "file": "micrometer-observation-1.16.0.jar",
++        "bytes": 81908,
++        "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++        "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++        "index": 2
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-commons:1.16.0",
++        "file": "micrometer-commons-1.16.0.jar",
++        "bytes": 51746,
++        "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++        "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++        "index": 3
++      },
++      {
++        "kind": "module",
++        "id": "org.jspecify:jspecify:1.0.0",
++        "file": "jspecify-1.0.0.jar",
++        "bytes": 3819,
++        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++        "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++        "index": 4
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-core:1.4.2",
++        "file": "prometheus-metrics-core-1.4.2.jar",
++        "bytes": 96467,
++        "sha256": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
++        "m2": "io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar",
++        "index": 5
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-tracer-common:1.4.2",
++        "file": "prometheus-metrics-tracer-common-1.4.2.jar",
++        "bytes": 3350,
++        "sha256": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
++        "m2": "io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar",
++        "index": 6
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-exposition-formats:1.4.2",
++        "file": "prometheus-metrics-exposition-formats-1.4.2.jar",
++        "bytes": 2110628,
++        "sha256": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
++        "m2": "io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar",
++        "index": 7
++      },
++      {
++        "kind": "module",
++        "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++        "file": "HdrHistogram-2.2.2.jar",
++        "bytes": 177206,
++        "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++        "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++        "index": 8
++      },
++      {
++        "kind": "module",
++        "id": "org.latencyutils:LatencyUtils:2.0.3",
++        "file": "LatencyUtils-2.0.3.jar",
++        "bytes": 29779,
++        "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++        "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++        "index": 9
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-exposition-textformats:1.4.2",
++        "file": "prometheus-metrics-exposition-textformats-1.4.2.jar",
++        "bytes": 27080,
++        "sha256": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
++        "m2": "io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar",
++        "index": 10
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-model:1.4.2",
++        "file": "prometheus-metrics-model-1.4.2.jar",
++        "bytes": 101270,
++        "sha256": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
++        "m2": "io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar",
++        "index": 11
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-config:1.4.2",
++        "file": "prometheus-metrics-config-1.4.2.jar",
++        "bytes": 40404,
++        "sha256": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
++        "m2": "io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar",
++        "index": 12
++      }
++    ]
++  },
++  "recipe": {
++    "configurations.py": "c3bc643fbdf486f69e972ce9334afd8f8704b45c30dd5085f68baf8456909e83",
++    "configurations.gradle": "9b31d738fd5b52fbdeb50b6c8b5789c1edf34e03870f4e3a170afd03d5477928"
++  }
++}
+--- /dev/null
++++ b/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-parent.json
+@@ -0,0 +1,602 @@
++{
++  "schema": "pr-2510-configurations/v1",
++  "case": "pr-2510",
++  "side": "parent",
++  "revision": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
++  "project": ":resilience4j-micrometer",
++  "gradle": "9.4.1",
++  "jdk": "21.0.13+9-LTS",
++  "configurations": {
++    "testRuntimeClasspath": {
++      "resolved": true,
++      "entries": [
++        {
++          "kind": "project",
++          "id": ":resilience4j-micrometer",
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT-test-fixtures.jar",
++          "bytes": 3076,
++          "sha256": "d933c01dc00f2d73f28eeb65b9b0b635bc495028e915a9869bcbe6b0a7df837f",
++          "index": 0
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-micrometer",
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++          "bytes": 79690,
++          "sha256": "26def8b000734bfcee2ae484e7b2b58c26a2e0188df37efa8803386180456fc9",
++          "index": 1
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-core:1.16.0",
++          "file": "micrometer-core-1.16.0.jar",
++          "bytes": 911589,
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++          "index": 2
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation-test:1.16.0",
++          "file": "micrometer-observation-test-1.16.0.jar",
++          "bytes": 66824,
++          "sha256": "2409a0e1ded3f0d1dc3ba8c944e8f2f082eaec9a2e8363c88c3882b4b24c0a5f",
++          "m2": "io/micrometer/micrometer-observation-test/1.16.0/micrometer-observation-test-1.16.0.jar",
++          "index": 3
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation:1.16.0",
++          "file": "micrometer-observation-1.16.0.jar",
++          "bytes": 81908,
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++          "index": 4
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-bulkhead",
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "bytes": 57691,
++          "sha256": "e0e9a6b7b5c5e20b2b194fcf67697c07151ba1552b709792dc6bb44fb04b60cb",
++          "index": 5
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-circuitbreaker",
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "bytes": 89143,
++          "sha256": "fe31980a453b9b343f11e56a78c666eee75ec440ae44c71418456c94eee6dbac",
++          "index": 6
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-ratelimiter",
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 44831,
++          "sha256": "5bb2e4faea84f851a155534b271bc4a6019f580f1b4462287d4873881249343e",
++          "index": 7
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-retry",
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "bytes": 50939,
++          "sha256": "b3594307d239be27058463ade18e1e5e64357b807f79604b241563de30d46e4f",
++          "index": 8
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-timelimiter",
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 30107,
++          "sha256": "8436a90b68161b1ab593a786f04559185f9eff08953d7df5c1a70a9fbc099467",
++          "index": 9
++        },
++        {
++          "kind": "module",
++          "id": "ch.qos.logback:logback-classic:1.2.3",
++          "file": "logback-classic-1.2.3.jar",
++          "bytes": 290339,
++          "sha256": "fb53f8539e7fcb8f093a56e138112056ec1dc809ebb020b59d8a36a5ebac37e0",
++          "m2": "ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
++          "index": 10
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-test",
++          "file": "resilience4j-test-0.1.0-SNAPSHOT.jar",
++          "bytes": 13255,
++          "sha256": "33dddcd7ddfc92a3b6ef3b56d4b69a5cd916d9876173dff8d5ae025d546464fd",
++          "index": 11
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-core",
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "bytes": 104812,
++          "sha256": "e5eba08b83b83657dadbe3200fc28abd9d167e28c12b5c1eb6c1cd27404e8a3e",
++          "index": 12
++        },
++        {
++          "kind": "module",
++          "id": "org.slf4j:slf4j-api:1.7.30",
++          "file": "slf4j-api-1.7.30.jar",
++          "bytes": 41472,
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "m2": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++          "index": 13
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter:6.0.3",
++          "file": "junit-jupiter-6.0.3.jar",
++          "bytes": 6378,
++          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3",
++          "m2": "org/junit/jupiter/junit-jupiter/6.0.3/junit-jupiter-6.0.3.jar",
++          "index": 14
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-launcher:6.0.3",
++          "file": "junit-platform-launcher-6.0.3.jar",
++          "bytes": 246132,
++          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301",
++          "m2": "org/junit/platform/junit-platform-launcher/6.0.3/junit-platform-launcher-6.0.3.jar",
++          "index": 15
++        },
++        {
++          "kind": "module",
++          "id": "org.mockito:mockito-junit-jupiter:5.16.1",
++          "file": "mockito-junit-jupiter-5.16.1.jar",
++          "bytes": 9186,
++          "sha256": "7ddf93c497dcb07bf4f694766a3d8d5eea6fa26f02c18cb0a1e598a5347e73f0",
++          "m2": "org/mockito/mockito-junit-jupiter/5.16.1/mockito-junit-jupiter-5.16.1.jar",
++          "index": 16
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-engine:6.0.3",
++          "file": "junit-jupiter-engine-6.0.3.jar",
++          "bytes": 356052,
++          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0",
++          "m2": "org/junit/jupiter/junit-jupiter-engine/6.0.3/junit-jupiter-engine-6.0.3.jar",
++          "index": 17
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-params:6.0.3",
++          "file": "junit-jupiter-params-6.0.3.jar",
++          "bytes": 296557,
++          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5",
++          "m2": "org/junit/jupiter/junit-jupiter-params/6.0.3/junit-jupiter-params-6.0.3.jar",
++          "index": 18
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.jupiter:junit-jupiter-api:6.0.3",
++          "file": "junit-jupiter-api-6.0.3.jar",
++          "bytes": 250715,
++          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c",
++          "m2": "org/junit/jupiter/junit-jupiter-api/6.0.3/junit-jupiter-api-6.0.3.jar",
++          "index": 19
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-engine:6.0.3",
++          "file": "junit-platform-engine-6.0.3.jar",
++          "bytes": 280233,
++          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947",
++          "m2": "org/junit/platform/junit-platform-engine/6.0.3/junit-platform-engine-6.0.3.jar",
++          "index": 20
++        },
++        {
++          "kind": "module",
++          "id": "org.junit.platform:junit-platform-commons:6.0.3",
++          "file": "junit-platform-commons-6.0.3.jar",
++          "bytes": 171256,
++          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200",
++          "m2": "org/junit/platform/junit-platform-commons/6.0.3/junit-platform-commons-6.0.3.jar",
++          "index": 21
++        },
++        {
++          "kind": "module",
++          "id": "org.assertj:assertj-core:3.27.6",
++          "file": "assertj-core-3.27.6.jar",
++          "bytes": 1398872,
++          "sha256": "b27872b049abc88e23c853ce5917945dd57d43bd31175d852e3941d2a6fd0231",
++          "m2": "org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar",
++          "index": 22
++        },
++        {
++          "kind": "module",
++          "id": "org.mockito:mockito-core:5.16.1",
++          "file": "mockito-core-5.16.1.jar",
++          "bytes": 708066,
++          "sha256": "d72bf7d23ec19d0513c680bc7ebbaccef0c643af22c82c5ecfd999b2109fc797",
++          "m2": "org/mockito/mockito-core/5.16.1/mockito-core-5.16.1.jar",
++          "index": 23
++        },
++        {
++          "kind": "module",
++          "id": "org.awaitility:awaitility:4.3.0",
++          "file": "awaitility-4.3.0.jar",
++          "bytes": 97552,
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b",
++          "m2": "org/awaitility/awaitility/4.3.0/awaitility-4.3.0.jar",
++          "index": 24
++        },
++        {
++          "kind": "module",
++          "id": "io.vavr:vavr:0.10.2",
++          "file": "vavr-0.10.2.jar",
++          "bytes": 897876,
++          "sha256": "1b2ae46cf352627e05b39ac1f1d3bda7b285a8f643cdc7472aea4aa279492e54",
++          "m2": "io/vavr/vavr/0.10.2/vavr-0.10.2.jar",
++          "index": 25
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-commons:1.16.0",
++          "file": "micrometer-commons-1.16.0.jar",
++          "bytes": 51746,
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++          "index": 26
++        },
++        {
++          "kind": "module",
++          "id": "org.jspecify:jspecify:1.0.0",
++          "file": "jspecify-1.0.0.jar",
++          "bytes": 3819,
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++          "index": 27
++        },
++        {
++          "kind": "module",
++          "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++          "file": "HdrHistogram-2.2.2.jar",
++          "bytes": 177206,
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++          "index": 28
++        },
++        {
++          "kind": "module",
++          "id": "org.latencyutils:LatencyUtils:2.0.3",
++          "file": "LatencyUtils-2.0.3.jar",
++          "bytes": 29779,
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++          "index": 29
++        },
++        {
++          "kind": "module",
++          "id": "ch.qos.logback:logback-core:1.2.3",
++          "file": "logback-core-1.2.3.jar",
++          "bytes": 471901,
++          "sha256": "5946d837fe6f960c02a53eda7a6926ecc3c758bbdd69aa453ee429f858217f22",
++          "m2": "ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
++          "index": 30
++        },
++        {
++          "kind": "module",
++          "id": "net.bytebuddy:byte-buddy:1.17.7",
++          "file": "byte-buddy-1.17.7.jar",
++          "bytes": 9015334,
++          "sha256": "3575dcb8a98faf943d3c1595c47a16047c4fce8a83ebbb26262f1a2f67546357",
++          "m2": "net/bytebuddy/byte-buddy/1.17.7/byte-buddy-1.17.7.jar",
++          "index": 31
++        },
++        {
++          "kind": "module",
++          "id": "net.bytebuddy:byte-buddy-agent:1.15.11",
++          "file": "byte-buddy-agent-1.15.11.jar",
++          "bytes": 365425,
++          "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5",
++          "m2": "net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar",
++          "index": 32
++        },
++        {
++          "kind": "module",
++          "id": "org.objenesis:objenesis:3.3",
++          "file": "objenesis-3.3.jar",
++          "bytes": 49423,
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++          "m2": "org/objenesis/objenesis/3.3/objenesis-3.3.jar",
++          "index": 33
++        },
++        {
++          "kind": "module",
++          "id": "org.hamcrest:hamcrest:2.1",
++          "file": "hamcrest-2.1.jar",
++          "bytes": 123103,
++          "sha256": "ba93b2e3a562322ba432f0a1b53addcc55cb188253319a020ed77f824e692050",
++          "m2": "org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar",
++          "index": 34
++        },
++        {
++          "kind": "module",
++          "id": "io.vavr:vavr-match:0.10.2",
++          "file": "vavr-match-0.10.2.jar",
++          "bytes": 3039,
++          "sha256": "5d7a9515b05e3291194e04e641acf74a9a544c1caa1e2c24f59a1424c6ec8288",
++          "m2": "io/vavr/vavr-match/0.10.2/vavr-match-0.10.2.jar",
++          "index": 35
++        },
++        {
++          "kind": "module",
++          "id": "io.reactivex.rxjava2:rxjava:2.2.8",
++          "file": "rxjava-2.2.8.jar",
++          "bytes": 2340461,
++          "sha256": "adb6f9d8f85dc48626760a4aceb3490ecce7a077d4bae0b548058e944350823b",
++          "m2": "io/reactivex/rxjava2/rxjava/2.2.8/rxjava-2.2.8.jar",
++          "index": 36
++        },
++        {
++          "kind": "module",
++          "id": "org.opentest4j:opentest4j:1.3.0",
++          "file": "opentest4j-1.3.0.jar",
++          "bytes": 14304,
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++          "m2": "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
++          "index": 37
++        },
++        {
++          "kind": "module",
++          "id": "org.reactivestreams:reactive-streams:1.0.2",
++          "file": "reactive-streams-1.0.2.jar",
++          "bytes": 2097,
++          "sha256": "cc09ab0b140e0d0496c2165d4b32ce24f4d6446c0a26c5dc77b06bdf99ee8fae",
++          "m2": "org/reactivestreams/reactive-streams/1.0.2/reactive-streams-1.0.2.jar",
++          "index": 38
++        }
++      ]
++    },
++    "runtimeClasspath": {
++      "resolved": true,
++      "entries": [
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-core:1.16.0",
++          "file": "micrometer-core-1.16.0.jar",
++          "bytes": 911589,
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++          "index": 0
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-observation:1.16.0",
++          "file": "micrometer-observation-1.16.0.jar",
++          "bytes": 81908,
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++          "index": 1
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-bulkhead",
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "bytes": 57691,
++          "sha256": "e0e9a6b7b5c5e20b2b194fcf67697c07151ba1552b709792dc6bb44fb04b60cb",
++          "index": 2
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-circuitbreaker",
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "bytes": 89143,
++          "sha256": "fe31980a453b9b343f11e56a78c666eee75ec440ae44c71418456c94eee6dbac",
++          "index": 3
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-ratelimiter",
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 44831,
++          "sha256": "5bb2e4faea84f851a155534b271bc4a6019f580f1b4462287d4873881249343e",
++          "index": 4
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-retry",
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "bytes": 50939,
++          "sha256": "b3594307d239be27058463ade18e1e5e64357b807f79604b241563de30d46e4f",
++          "index": 5
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-timelimiter",
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "bytes": 30107,
++          "sha256": "8436a90b68161b1ab593a786f04559185f9eff08953d7df5c1a70a9fbc099467",
++          "index": 6
++        },
++        {
++          "kind": "project",
++          "id": ":resilience4j-core",
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "bytes": 104812,
++          "sha256": "e5eba08b83b83657dadbe3200fc28abd9d167e28c12b5c1eb6c1cd27404e8a3e",
++          "index": 7
++        },
++        {
++          "kind": "module",
++          "id": "org.slf4j:slf4j-api:1.7.30",
++          "file": "slf4j-api-1.7.30.jar",
++          "bytes": 41472,
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "m2": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++          "index": 8
++        },
++        {
++          "kind": "module",
++          "id": "io.micrometer:micrometer-commons:1.16.0",
++          "file": "micrometer-commons-1.16.0.jar",
++          "bytes": 51746,
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++          "index": 9
++        },
++        {
++          "kind": "module",
++          "id": "org.jspecify:jspecify:1.0.0",
++          "file": "jspecify-1.0.0.jar",
++          "bytes": 3819,
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++          "index": 10
++        },
++        {
++          "kind": "module",
++          "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++          "file": "HdrHistogram-2.2.2.jar",
++          "bytes": 177206,
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++          "index": 11
++        },
++        {
++          "kind": "module",
++          "id": "org.latencyutils:LatencyUtils:2.0.3",
++          "file": "LatencyUtils-2.0.3.jar",
++          "bytes": 29779,
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++          "index": 12
++        }
++      ]
++    }
++  },
++  "exporterClosure": {
++    "requested": "io.micrometer:micrometer-registry-prometheus:1.16.0",
++    "how": "a detached configuration of the module (java-runtime, library, jar, external), apart from the module's own configurations",
++    "resolved": true,
++    "entries": [
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-registry-prometheus:1.16.0",
++        "file": "micrometer-registry-prometheus-1.16.0.jar",
++        "bytes": 42454,
++        "sha256": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
++        "m2": "io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar",
++        "index": 0
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-core:1.16.0",
++        "file": "micrometer-core-1.16.0.jar",
++        "bytes": 911589,
++        "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++        "m2": "io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar",
++        "index": 1
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-observation:1.16.0",
++        "file": "micrometer-observation-1.16.0.jar",
++        "bytes": 81908,
++        "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++        "m2": "io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar",
++        "index": 2
++      },
++      {
++        "kind": "module",
++        "id": "io.micrometer:micrometer-commons:1.16.0",
++        "file": "micrometer-commons-1.16.0.jar",
++        "bytes": 51746,
++        "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++        "m2": "io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar",
++        "index": 3
++      },
++      {
++        "kind": "module",
++        "id": "org.jspecify:jspecify:1.0.0",
++        "file": "jspecify-1.0.0.jar",
++        "bytes": 3819,
++        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++        "m2": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
++        "index": 4
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-core:1.4.2",
++        "file": "prometheus-metrics-core-1.4.2.jar",
++        "bytes": 96467,
++        "sha256": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
++        "m2": "io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar",
++        "index": 5
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-tracer-common:1.4.2",
++        "file": "prometheus-metrics-tracer-common-1.4.2.jar",
++        "bytes": 3350,
++        "sha256": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
++        "m2": "io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar",
++        "index": 6
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-exposition-formats:1.4.2",
++        "file": "prometheus-metrics-exposition-formats-1.4.2.jar",
++        "bytes": 2110628,
++        "sha256": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
++        "m2": "io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar",
++        "index": 7
++      },
++      {
++        "kind": "module",
++        "id": "org.hdrhistogram:HdrHistogram:2.2.2",
++        "file": "HdrHistogram-2.2.2.jar",
++        "bytes": 177206,
++        "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++        "m2": "org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar",
++        "index": 8
++      },
++      {
++        "kind": "module",
++        "id": "org.latencyutils:LatencyUtils:2.0.3",
++        "file": "LatencyUtils-2.0.3.jar",
++        "bytes": 29779,
++        "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++        "m2": "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
++        "index": 9
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-exposition-textformats:1.4.2",
++        "file": "prometheus-metrics-exposition-textformats-1.4.2.jar",
++        "bytes": 27080,
++        "sha256": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
++        "m2": "io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar",
++        "index": 10
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-model:1.4.2",
++        "file": "prometheus-metrics-model-1.4.2.jar",
++        "bytes": 101270,
++        "sha256": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
++        "m2": "io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar",
++        "index": 11
++      },
++      {
++        "kind": "module",
++        "id": "io.prometheus:prometheus-metrics-config:1.4.2",
++        "file": "prometheus-metrics-config-1.4.2.jar",
++        "bytes": 40404,
++        "sha256": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
++        "m2": "io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar",
++        "index": 12
++      }
++    ]
++  },
++  "recipe": {
++    "configurations.py": "c3bc643fbdf486f69e972ce9334afd8f8704b45c30dd5085f68baf8456909e83",
++    "configurations.gradle": "9b31d738fd5b52fbdeb50b6c8b5789c1edf34e03870f4e3a170afd03d5477928"
++  }
++}
