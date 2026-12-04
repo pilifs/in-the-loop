@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23fc6-4805-7183-837b-fb67d8963940",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T06:38:09.541Z",
+  "ended": "2026-12-04T07:01:04.840Z",
+  "duration_seconds": 1375,
+  "stats": {
+    "turns": 1,
+    "api_calls": 66,
+    "tool_calls": 172,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 192213,
+    "usage": {
+      "input_tokens": 151108,
+      "output_tokens": 32258,
+      "cache_read_input_tokens": 9910656,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 105,
+    "exec": 66,
+    "apply_patch": 1
+  },
+  "files_touched": [
+    "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T06:38:09.541Z",
+      "ended": "2026-12-04T07:01:04.840Z",
+      "turns": 1,
+      "api_calls": 66,
+      "usage": {
+        "input_tokens": 151108,
+        "output_tokens": 32258,
+        "cache_read_input_tokens": 9910656,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 192213
+    }
+  ],
+  "log": {
+    "sha256": "814cdf2da813b23a8e307161c3e5be31359d5c030d58765d2a408cb4de00ef6f",
+    "bytes": 1930594,
+    "lines": 541,
+    "gzip_bytes": 402239,
+    "path": "llm-dlc/traces/01a23fc6-4805-7183-837b-fb67d8963940/logs/814cdf2da813b23a8e307161c3e5be31359d5c030d58765d2a408cb4de00ef6f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oqumlutomzumovxvyzqwozrozxknpqvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue Jackson Core 1698 caller checks (verification pending)",
+      "body": "Bind the seven frozen parser questions to the two original Jackson Core builds, the receipt-ordered FastDoubleParser dependency and Temurin 21.0.13+9. Register the absolute getter readings and a separate strict spelling obligation for three distinct lowercase letters. The application change-plan job is 20261203-223850-pr-jackson-core-1698-review-f36767d2.\n\nVerified both caller compilations, the frozen questions, role admission, artifact hashes, and the named landed Surefire cases. All 46 selected test suites passed across the changed-file run and an isolated rerun of the trace-tool suite with the live session ID cleared.",
+      "log_sha256": "814cdf2da813b23a8e307161c3e5be31359d5c030d58765d2a408cb4de00ef6f"
+    }
+  ],
+  "logs": {
+    "814cdf2da813b23a8e307161c3e5be31359d5c030d58765d2a408cb4de00ef6f": {
+      "bytes": 1930594,
+      "lines": 541,
+      "gzip_bytes": 402239,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-e233258193c8dac59f"
+}
