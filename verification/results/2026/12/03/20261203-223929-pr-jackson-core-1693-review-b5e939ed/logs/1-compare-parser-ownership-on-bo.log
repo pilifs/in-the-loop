@@ -1,0 +1,24 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+pins parent q1 {'return': 'File(decorations=1,E[],91),Path(decorations=1,E[],91)'}
+pins parent q2 {'return': 'Path(decorations=1,E[],91),File(decorations=1,E[],91)'}
+pins parent q3 {'return': 'decorations=1,sameInput,catch(E[]),close=0,read=91'}
+pins parent q4 {'return': 'pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1'}
+pins parent q5 {'return': 'decorate,read,close,release,catch(E[C,R])'}
+pins parent q6 {'return': 'decorate,backend(sameStream),release,catch(E[])'}
+pins parent q7 {'return': 'read=1,close=1,catch=IllegalArgumentException!=E,E[]'}
+pins parent q8 {'return': 'pool=0,close=1,catch=IllegalArgumentException,pool=1'}
+pins parent q9 {'return': 'decorate,read,closeWrapper,catch(E[C]),raw=91'}
+pins parent q10 {'return': 'decorate,read,catch(A),close=0,pool=0'}
+pins fix q1 {'return': 'File(decorations=1,E[],closed),Path(decorations=1,E[],closed)'}
+pins fix q2 {'return': 'Path(decorations=1,E[],closed),File(decorations=1,E[],closed)'}
+pins fix q3 {'return': 'decorations=1,sameInput,catch(E[]),close=0,read=91'}
+pins fix q4 {'return': 'pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1'}
+pins fix q5 {'return': 'decorate,read,close,release,catch(E[C,R])'}
+pins fix q6 {'return': 'decorate,backend(sameStream),close,release,catch(E[])'}
+pins fix q7 {'return': 'read=1,close=1,catch=IllegalArgumentException!=E,E[]'}
+pins fix q8 {'return': 'pool=0,close=1,catch=IllegalArgumentException,pool=0'}
+pins fix q9 {'return': 'decorate,read,closeWrapper,catch(E[C]),raw=91'}
+pins fix q10 {'return': 'decorate,read,catch(A),close=0,pool=0'}
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established'), ('q7', 'established'), ('q8', 'established'), ('q9', 'established'), ('q10', 'established')]
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2

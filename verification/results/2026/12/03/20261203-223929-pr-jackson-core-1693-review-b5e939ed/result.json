@@ -1,0 +1,469 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1693 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 41.5s, peak 169.8 MiB (estimated 6m00s, 4.0 GiB); 17 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-223929-pr-jackson-core-1693-review-b5e939ed.json",
+    "sha256": "a474d8e7704596d2bef1c2dc702adcd88af78bb8c5c74818d13a56ec87bc9b17",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+      "title": "Review https://github.com/fasterxml/jackson-core/pull/1693 on the pinned landed change",
+      "description": "Measure the ten registered parser-construction histories on the original parent and landed Jackson classes, compare independently recorded results through the change plan, and check the owned-input predicate across both overloads and every first byte. Restore each runtime and its ordered dependency from the offline caller-runtime receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm",
+          "jvmcontract:prove"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46"
+        ],
+        "proof-generation": [
+          "00749600fb09033605dafd8b6218707214a32a65224fb8ae4dc6587a6a4971f8"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1693-3242c3e4a84d-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jackson-core-1693-3242c3e4a84d"
+        ]
+      },
+      "expected": "Paired change-plan receipts and independent JVM observations for all ten histories, plus the first strict checker operation and JVM witnesses on each pin.",
+      "case": "pr-jackson-core-1693-3242c3e4a84d",
+      "batch": {
+        "id": "pr-jackson-core-1693-3242c3e4a84d-proof",
+        "row": "review",
+        "work": "b5e939eddd50e452ca3c795e933603a3e75581c87cb7f3e0f82b5fc36d67494a"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:39:29.198509+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "6m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare parser ownership on both pins and check the first-byte domain",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46 5da21d4a1ebaff8580d4df38003189097a4257995abecc4e997de09ae5374e2e"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs"
+      ]
+    }
+  },
+  "sourceCommit": "031f73755c53d074a2439c8b91686aaee53ee9b3",
+  "startedAt": "2026-12-04T08:06:52+00:00",
+  "finishedAt": "2026-12-04T08:07:46+00:00",
+  "wallSeconds": 54.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3636120,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "ba376209a32e3ba3c45fd5d49c09219a1d14f82d",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 178053120,
+    "wallSeconds": 41.5,
+    "cpuSeconds": 53.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare parser ownership on both pins and check the first-byte domain",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46 5da21d4a1ebaff8580d4df38003189097a4257995abecc4e997de09ae5374e2e",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 41.54,
+      "cpuSeconds": 53.868,
+      "cpuThrottledSeconds": 8.543,
+      "peakMemoryBytes": 178053120,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-parser-ownership-on-bo.log",
+        "lines": 24,
+        "bytes": 1996,
+        "sha256": "5f87073e505e2c476ab89b9af8573193b91543e8262f1d1124e7ceeabf93ef97",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2",
+        "pins parent q1 {'return': 'File(decorations=1,E[],91),Path(decorations=1,E[],91)'}",
+        "pins parent q2 {'return': 'Path(decorations=1,E[],91),File(decorations=1,E[],91)'}",
+        "pins parent q3 {'return': 'decorations=1,sameInput,catch(E[]),close=0,read=91'}",
+        "pins parent q4 {'return': 'pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1'}",
+        "pins parent q5 {'return': 'decorate,read,close,release,catch(E[C,R])'}",
+        "pins parent q6 {'return': 'decorate,backend(sameStream),release,catch(E[])'}",
+        "pins parent q7 {'return': 'read=1,close=1,catch=IllegalArgumentException!=E,E[]'}",
+        "pins parent q8 {'return': 'pool=0,close=1,catch=IllegalArgumentException,pool=1'}",
+        "pins parent q9 {'return': 'decorate,read,closeWrapper,catch(E[C]),raw=91'}",
+        "pins parent q10 {'return': 'decorate,read,catch(A),close=0,pool=0'}",
+        "pins fix q1 {'return': 'File(decorations=1,E[],closed),Path(decorations=1,E[],closed)'}",
+        "pins fix q2 {'return': 'Path(decorations=1,E[],closed),File(decorations=1,E[],closed)'}",
+        "pins fix q3 {'return': 'decorations=1,sameInput,catch(E[]),close=0,read=91'}",
+        "pins fix q4 {'return': 'pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1'}",
+        "pins fix q5 {'return': 'decorate,read,close,release,catch(E[C,R])'}",
+        "pins fix q6 {'return': 'decorate,backend(sameStream),close,release,catch(E[])'}",
+        "pins fix q7 {'return': 'read=1,close=1,catch=IllegalArgumentException!=E,E[]'}",
+        "pins fix q8 {'return': 'pool=0,close=1,catch=IllegalArgumentException,pool=0'}",
+        "pins fix q9 {'return': 'decorate,read,closeWrapper,catch(E[C]),raw=91'}",
+        "pins fix q10 {'return': 'decorate,read,catch(A),close=0,pool=0'}",
+        "Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established'), ('q7', 'established'), ('q8', 'established'), ('q9', 'established'), ('q10', 'established')]",
+        "Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0529e56096e8d1c56bab09cecb71b8f0b2fdb93c967b0a319b0c73ca58c267cb.json",
+      "change": "added",
+      "bytes": 16398,
+      "sha256": "58cd34f1951af0d8219eeba1b550fcdfad7979c0ae75ba6a006954a0aaa90717",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/098c448544ef13dab815cc7b3c2116c8957443864a35dda6f8d36d3f339f4df9.json",
+      "change": "added",
+      "bytes": 16464,
+      "sha256": "f6dc946b74c76feecdb4190d0b3e07b0741a8af8ae4ef94a1a5e824c33507bb5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0f2ae22fb5ea6d1fcc65185d65027294845928505db7630f81b8bc60b0f7ab77.json",
+      "change": "added",
+      "bytes": 16299,
+      "sha256": "4d1bfde45945b2868adb2886d7f3e6f3a8b396abb4fb00410d3c175bd8575606",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/145a7f2f48c2bf807e0b238b58d442729720250dc6bbfd12224e8d0e600abad1.json",
+      "change": "added",
+      "bytes": 17237,
+      "sha256": "7b4df787d917ecb9ccd2c5449fe88d32df19d8902bfc5170179d5b589cc0627c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/1a0ab0bd9c2b33e63377b1e5073b459c4f032bb4cfaced6a251207565e0b3e74.json",
+      "change": "added",
+      "bytes": 15778,
+      "sha256": "dbeb3be6fb9ba0f931b64482897ea5a560e21871cec1a756980729efb9c5da67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/663f91bf0bc1117ae091122abc7f845c0511f78d42ec705b5877660538770794.json",
+      "change": "added",
+      "bytes": 15864,
+      "sha256": "ddb662d681f4a527ef877f00984e2ad7eea89c5b950a08326773db83a30aee0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/82a6063de09da45bfb32dabeb112722a313705af8dafd14a26fbb10f0de20640.json",
+      "change": "added",
+      "bytes": 11296,
+      "sha256": "5e2d792073fdab3528c0de930768f384cc9b7be44476369a851f5c3f222f1e9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/b23c539e85e911609f18ecabb935acfbda4be0b5309ddab3c2677e52eab9585b.json",
+      "change": "added",
+      "bytes": 15886,
+      "sha256": "4fe9c19a6c5dbfccac3bd5d999728748b0c4d8a1ab45449ee0cecf1baa78707c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/e0501eaddfa47efa7b524c3e2853b6e3e28aa0d57dc0b2d69692b2f40d5dbf20.json",
+      "change": "added",
+      "bytes": 15919,
+      "sha256": "13ccdcae1df5dcf245f765121094e07fb22c4b9eef2b46cd46b8b816534208a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/fb4e2b0e38c3c5ddc29b5d65c2c0aeba7b2df66c4980764958add3535c9f9c0b.json",
+      "change": "added",
+      "bytes": 15901,
+      "sha256": "3632e42b6bc2fa05790f658a3a30d56cd5bc86b8afd8fc5b0cd3de0c41ba918c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json",
+      "change": "added",
+      "bytes": 96866,
+      "sha256": "5dded7b7742a509b36bd45615718c47fb2797de6e428d2e648bacbcac9b4a83e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 12679,
+      "sha256": "8b5dd5693606e979eaf7833c5009897ac6ca2857d345311d61187bcd7e431d8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/execution.json",
+      "change": "added",
+      "bytes": 6417,
+      "sha256": "e9371423fa674cc320a9d403afa597419408e640c981e6cb1aca12f6d8d25efe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-fix.json",
+      "change": "added",
+      "bytes": 17997,
+      "sha256": "be45165c980dda34cea25748d3f40965533eeab427f9370dc81d1d0e5f64834b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-parent.json",
+      "change": "added",
+      "bytes": 18011,
+      "sha256": "8d7120965ede25b42e3947d6b7c464b460e5aa8d8865e5555778381868e1c468",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+      "change": "added",
+      "bytes": 6441,
+      "sha256": "3cd64a3ebeaad6cc8bdc44c948ab177efc96dbb40dbdc6a06cf2e652d05e19f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/runtime.json",
+      "change": "added",
+      "bytes": 1037,
+      "sha256": "5b22d0497af21a6f0e3444bd6405d358b6e19c718f1a9df3c62d26feaa8e7136",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T08:12:17+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0529e56096e8d1c56bab09cecb71b8f0b2fdb93c967b0a319b0c73ca58c267cb.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/098c448544ef13dab815cc7b3c2116c8957443864a35dda6f8d36d3f339f4df9.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0f2ae22fb5ea6d1fcc65185d65027294845928505db7630f81b8bc60b0f7ab77.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/145a7f2f48c2bf807e0b238b58d442729720250dc6bbfd12224e8d0e600abad1.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/1a0ab0bd9c2b33e63377b1e5073b459c4f032bb4cfaced6a251207565e0b3e74.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/663f91bf0bc1117ae091122abc7f845c0511f78d42ec705b5877660538770794.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/82a6063de09da45bfb32dabeb112722a313705af8dafd14a26fbb10f0de20640.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/b23c539e85e911609f18ecabb935acfbda4be0b5309ddab3c2677e52eab9585b.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/e0501eaddfa47efa7b524c3e2853b6e3e28aa0d57dc0b2d69692b2f40d5dbf20.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/fb4e2b0e38c3c5ddc29b5d65c2c0aeba7b2df66c4980764958add3535c9f9c0b.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.preservation.md",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/execution.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-fix.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-parent.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "00ba8a690d9348675224373cac8b6102cb6db608e89a1b52a3e33babd14827e9",
+    "disk": {
+      "resultBytes": 368640,
+      "retainedBytes": 778240
+    }
+  },
+  "attempt": {
+    "id": "20261203-223929-pr-jackson-core-1693-review-b5e939ed.001.273094",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223929-pr-jackson-core-1693-review-b5e939ed/001-273094",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "7e0dcdda475ae203ac6a7ac51486653398435cf7",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/7e0dcdda475ae203ac6a7ac51486653398435cf7/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 17
+      },
+      "producer": "20261203-223929-pr-jackson-core-1693-review-b5e939ed.001.273094"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 34042.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 54.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 41.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 53.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 41.5
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T080746Z-2804381658e262f9",
+      "outputs": "20261204T080746Z-30476522aa8fc273",
+      "diff": "20261204T080746Z-32638406211738b5"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 740180365312,
+    "peakBytes": 2776670208,
+    "endBytes": 2776670208,
+    "retainedBytes": 757760,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
