@@ -1,0 +1,33 @@
+[
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "The plan's observation task caller-runtime is served by the template task landed-tests with the spring-web runtime closure (template option runtime: [spring-web]); no separate hand-written caller-runtime task was added.",
+    "why": "The brief asks for each pin's original spring-web JAR, its ordered runtime closure and the JVM identity; run-setup step 1a gives a merged PR's two pins the landed-tests template, whose runtime option keeps exactly those jars and their resolved runtime scope in the receipt, from which python3 jobs/classpath.py write RECEIPT --module spring-web takes the caller's class path. A handoff or domain tool that looks the task up by the plan's name caller-runtime must map it to landed-tests (the #37445 capture recipe is reused through the template, not its hand-written case_task.sh).",
+    "case": "pr-37234",
+    "rely": "may",
+    "at": "2026-12-04T05:49:29+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "No earlier receipt or fixture is reused; the #37445 caller-runtime receipt 1107e11c covers b29f36d1/ab937eeb, not these pins.",
+    "why": "A receipt is valid only for the revisions it pinned; the brief asks to reuse the capture recipe at the present pins, which the template's runtime option does.",
+    "case": "pr-37234",
+    "rely": "may",
+    "at": "2026-12-04T05:49:29+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "resolveFrom: this machine's s-full-mirror first, then Maven Central, the Gradle plugin portal, repo.spring.io milestone and snapshot.",
+    "why": "A local mirror needs no permission and comes first; the outside repositories are the ones the Spring build profile and earlier Spring setups used, all on the runner's allowed list, so nothing waits on a person for a source.",
+    "rely": "may",
+    "at": "2026-12-04T05:49:29+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "The observation JDK is this machine's Temurin 25.0.5+8-LTS (jdk-25.0.5-8-LTS), the JDK the template chose for the build's Java 25 toolchain.",
+    "why": "The plan selects JDK feature 25 for both observations and the brief leaves the exact build to setup; the machine holds 25.0.5, so no JDK is fetched; the pin job records its identity.",
+    "case": "pr-37234",
+    "rely": "may",
+    "at": "2026-12-04T05:49:30+00:00"
+  }
+]
