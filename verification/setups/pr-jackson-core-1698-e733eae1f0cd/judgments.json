@@ -46,5 +46,13 @@
     "case": "pr-1698",
     "rely": "may",
     "at": "2026-12-04T06:01:37+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "The two receipts are enough for the brief: landed-tests (readiness dfb77acf7b3f, tests-run) for the named landed-revision test result it asks for, and caller-runtime (readiness 1945dec9ba36, builds) for the per-pin JARs and runtime closure the seven public-API observations Q1-Q7 run on, on JDK 21.0.13+9 (Temurin). Setup is complete with no fallback.",
+    "why": "Both resolutions passed offline in one round with the door closed, no unlisted source. In landed-tests, the fix side ran 19 tests in ErrorReportConfigurationTest and ParserErrorHandlingTest with 0 failures, 0 errors, 0 skipped, including errorTokenLengthBoundedInAllModes and shortErrorTokenReportedExactlyInAllModes; the parent side ran 17 of them, all passing. caller-runtime builds both pins; the runtime scope of jackson-core is the JAR alone (FastDoubleParser is shaded into it), so the caller's class path is that JAR plus the JDK. Condition: both pins were built against jackson-base/jackson-bom 2.18.11-SNAPSHOT rebuilt from jackson-bom 51eb4657 (J6), a reconstruction of build configuration only; the jackson-core classes are compiled from the exact pinned sources, so the observations are about those revisions' code, not about any artifact FasterXML published.",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T06:29:41+00:00"
   }
 ]
