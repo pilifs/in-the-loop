@@ -13,18 +13,54 @@
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public",
     "module": "commons-collections4",
-    "setupTask": "scope-and-package"
+    "setupTask": "scope-and-package",
+    "runtimeSha256": "bb4fd48748e39ace9260aab826dc5f42a0e1261505c6ab29de2a6e4fc5549ffc"
   },
   "environments": {
     "compile": {
       "task": "scope-and-package",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+        }
+      }
     },
     "observation": {
       "task": "scope-and-package",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+        }
+      }
+    },
+    "checker": {
+      "task": "scope-and-package",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+        }
+      }
     }
   },
   "prerequisites": {
@@ -33,7 +69,8 @@
     "task": "scope-and-package",
     "compile": "Package the root module at each pin using the same pinned Maven and JDK with Java 8 source/target. Capture the effective model, main JAR and its SHA-256 per revision.",
     "observation": "Capture coordinates, SHA-256s and ordered paths from org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath for includeScope=test and runtime, including transitives. Keep all other inputs fixed. Bind those two views and the single main-JAR view to their side. Only successful, complete resolution supplies a classpath.",
-    "status": "The request pins both revisions and has no tasks at authoring time. The role receipts, resolved graphs and packaged artifacts are outstanding."
+    "status": "Ready at builds on both revisions by af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353 and its passed task 20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98. The collector's scope and main-JAR inventories determine the three views.",
+    "launcher": "The outer JVM anchors the revision with FunctorException in the original main JAR. The fresh platform-parented loader receives only the Maven dependency entries in their emitted order for test and runtime, or only the main JAR for the package challenge."
   },
   "claims": [
     {
@@ -132,5 +169,26 @@
       ],
       "control": "CC742.3"
     }
-  ]
+  ],
+  "limitations": [
+    "The test lookup covers the resolved Maven dependency classpath. Class origin inside a forked Surefire JVM remains open. The package check covers one public call on the unclassified main JAR. Consumers of the attached tests JAR remain outside its domain."
+  ],
+  "changePlans": {
+    "deployments": [
+      "test",
+      "runtime",
+      "main-jar"
+    ],
+    "requiresRoles": [
+      "compile",
+      "observation",
+      "checker"
+    ],
+    "method": "Run one application change plan per named deployment on the registered caller bytecode. Check its full returns against the independent JVM histories on that deployment.",
+    "checker": "job-built jvmcontract on the pinned JDK",
+    "inputs": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  }
 }

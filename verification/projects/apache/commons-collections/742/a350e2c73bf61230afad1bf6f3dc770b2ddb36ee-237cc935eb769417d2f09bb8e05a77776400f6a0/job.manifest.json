@@ -1,0 +1,56 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-742-22b415755218-proof",
+  "created": "2026-12-03T22:40:57.485455+00:00",
+  "title": "Review https://github.com/apache/commons-collections/pull/742 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Check Commons Collections #742 on the resolved Maven scopes and the original main JAR",
+        "description": "Replay all four frozen caller histories and their Codec control on both pins behind the setup door. Capture resource URLs and defining JAR bytes. Run the application change plan separately for test, runtime and the main JAR and compare each result with its independent JVM observations.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-742-22b415755218",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm",
+            "build:artifact-check"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "5m",
+          "timeout": "20m"
+        },
+        "steps": [
+          {
+            "name": "Check the Maven scopes and package with the JVM and three registered change plans",
+            "run": "python3 verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public/adapter/scope_review.py 1511352e9162321f991029d13af789217b2433978877f1d0e260f0c2c46c4b2f",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs"
+        ],
+        "expected": "Retain the exact Maven entry sequences, eight JVM readbacks, provider URLs and one change-plan result or first failed operation for each named deployment."
+      }
+    }
+  ]
+}

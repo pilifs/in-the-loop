@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224057-pr-commons-collect-7-review-57e1b001",
+  "title": "Review https://github.com/apache/commons-collections/pull/742 on the pinned landed change",
+  "description": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0"
+    ],
+    "proof-generation": [
+      "400bfea8247595018bb244749214072e576537563a54e84f360060e2f8103125"
+    ],
+    "proof-producer": [
+      "pr-commons-collect-742-22b415755218-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-collect-742-22b415755218"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-collect-742-22b415755218",
+  "batch": {
+    "id": "pr-commons-collect-742-22b415755218-proof",
+    "row": "review",
+    "work": "57e1b001031bd9de1c60e98ea0168c82df637b87c55696b5b67c00e9d5576677"
+  },
+  "submitted": {
+    "at": "2026-12-03T22:40:57.485455+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0 683163c372069a0bc02f0b0726b5e374fdf2bd352e635dc3faf11338e224c60f",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs"
+  ]
+}
