@@ -1,0 +1,258 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224012-pr-commons-collect-7-pin-2b7ed7c2",
+  "title": "Pin the inputs of the setup pr-commons-collect-731-1393bc51f5f3",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.8s, peak 82.7 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224012-pr-commons-collect-7-pin-2b7ed7c2.json",
+    "sha256": "498bd17d18cbec1c76d050df8759462eddc817f383ca3465d12657b241a8d87e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224012-pr-commons-collect-7-pin-2b7ed7c2",
+      "title": "Pin the inputs of the setup pr-commons-collect-731-1393bc51f5f3",
+      "description": "The pin job of the setup request verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "pr-commons-collect-731-1393bc51f5f3"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        ],
+        "proof-generation": [
+          "24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc"
+        ],
+        "proof-producer": [
+          "pr-commons-collect-731-1393bc51f5f3-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-collect-731-1393bc51f5f3"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "pr-commons-collect-731-1393bc51f5f3-pin",
+        "row": "pin",
+        "work": "2b7ed7c2c014a328e78de6ba6064f838f8850b10e1dd682f00f34b9b7e399c2f"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:40:12.235629+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json --run --out verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json --inputs 5dea38f2df417e4b68c1a27a9274f668afb8e83ffed988c83d26be6289874286"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "27b7006303063093444d5deb31d8dc305ad0013c",
+  "startedAt": "2026-12-04T09:31:31+00:00",
+  "finishedAt": "2026-12-04T09:31:46+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1376427,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "17e2356ea4f6bd85fd61ba9cd20a428ba827cf25",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 86667264,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json --run --out verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json --inputs 5dea38f2df417e4b68c1a27a9274f668afb8e83ffed988c83d26be6289874286",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.802,
+      "cpuSeconds": 0.589,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 86667264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "b65e531a3f63447f3c639a583ea45f87ef0d52d608f003c8c0ee2ef2a915b802",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 5 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json",
+      "change": "added",
+      "bytes": 2575,
+      "sha256": "958d0d64f3738d56d672ff398522c68c283c4f0f26e401637bba3dd5e9b32458",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261203-224012-pr-commons-collect-7-pin-2b7ed7c2.001.b29eda",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pin-2b7ed7c2/001-b29eda",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.3,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224012-pr-commons-collect-7-pin-2b7ed7c2.001.b29eda"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 39078.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 0.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T093146Z-209326157dc285e2",
+      "outputs": "20261204T093146Z-236655bfe6bdd8ef",
+      "diff": "20261204T093146Z-261726d8f22e8dd9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 733178888192,
+    "peakBytes": 2781904896,
+    "endBytes": 2781904896,
+    "retainedBytes": 53248,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
