@@ -57,5 +57,13 @@
     "case": "pr-2595",
     "rely": "may",
     "at": "2026-12-04T11:50:30+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Receipt a8fa991b (package-compatibility, builds, ready; offline run behind the closed door passed; no unlisted source, no redirect) is enough setup for B1 and B2, as J8 said; its task job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062 passed.",
+    "why": "At each pin the package exited 0 and the japicmp 0.26.1 cmp execution ran (its header, its configuration and five reports, no skip in its own output). Its XML report names the baseline it compared: jsoup-1.23.2 (e9d8c8568566) at the fix and jsoup-1.23.1 (8b15e2b28eeb) at the parent. The mojo's configuration carries excludes [org.jsoup.internal.*] at the fix only. artifacts-SIDE.json lists the candidate jsoup-1.24.1-SNAPSHOT.jar (fix 1a31fd9c4679, which matches #2596's recorded JAR; parent 643b65216131) with both org/jsoup/Jsoup.class and org/jsoup/internal/Normalizer.class among its entries. These are the inputs B1 and B2 read; the baseline, the exclusion and the class-file magic stay the domain agent's observations, not setup's.",
+    "case": "pr-2595",
+    "rely": "may",
+    "at": "2026-12-04T12:47:20+00:00"
   }
 ]
