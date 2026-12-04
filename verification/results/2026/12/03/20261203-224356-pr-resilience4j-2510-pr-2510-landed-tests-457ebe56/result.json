@@ -1,0 +1,707 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+  "title": "pr-2510: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m24s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.json",
+    "sha256": "5a327106bea49af80038e3a0bc09864990d731dabd79cedf599b35626726d725",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+      "title": "pr-2510: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-resilience4j-2510-508c5babb80c (request verification/setups/pr-resilience4j-2510-508c5babb80c/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-resilience4j-2510-508c5babb80c"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30"
+        ],
+        "proof-generation": [
+          "3f3b620ab1d9dcb1695e63a50e47d83ec2d16565477e6b10932b182ec3b921cd"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2510-508c5babb80c-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-resilience4j-2510-508c5babb80c"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-2510",
+      "batch": {
+        "id": "pr-resilience4j-2510-508c5babb80c",
+        "row": "pr-2510-landed-tests",
+        "work": "457ebe56118d3edb1781fd9fa64bebaa0456d62947611806926e8b3cabf0deb2"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:43:56.926889+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json fix verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json parent verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json transplant verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-fix.json",
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-parent.json",
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023"
+    }
+  },
+  "sourceCommit": "12d2739ccf0b5aa820084586f070abe7d2e00869",
+  "startedAt": "2026-12-04T13:35:21+00:00",
+  "finishedAt": "2026-12-04T13:36:59+00:00",
+  "wallSeconds": 98.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2108703,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "87ef18a00839a1823519a1c90bd7b656f45e3220",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1653383168,
+    "wallSeconds": 84.5,
+    "cpuSeconds": 225.2,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json fix verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 32.057,
+      "cpuSeconds": 84.554,
+      "cpuThrottledSeconds": 5.821,
+      "peakMemoryBytes": 1653383168,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 201,
+        "bytes": 22096,
+        "sha256": "32adfbd903c2770c39dd285afd296219e2f826ac567c6d321a8057849ef03c77",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :resilience4j-micrometer:processResources NO-SOURCE",
+        "> Task :resilience4j-micrometer:classes",
+        "> Task :resilience4j-ratelimiter:processResources NO-SOURCE",
+        "> Task :resilience4j-ratelimiter:classes",
+        "> Task :resilience4j-ratelimiter:jar",
+        "> Task :resilience4j-retry:processResources NO-SOURCE",
+        "> Task :resilience4j-retry:classes",
+        "> Task :resilience4j-retry:jar",
+        "> Task :resilience4j-timelimiter:processResources NO-SOURCE",
+        "> Task :resilience4j-timelimiter:classes",
+        "> Task :resilience4j-timelimiter:jar",
+        "> Task :resilience4j-micrometer:jar",
+        "> Task :resilience4j-micrometer:compileTestFixturesJava",
+        "> Task :resilience4j-micrometer:processTestFixturesResources NO-SOURCE",
+        "> Task :resilience4j-micrometer:testFixturesClasses",
+        "> Task :resilience4j-micrometer:testFixturesJar",
+        "> Task :resilience4j-test:compileJava",
+        "> Task :resilience4j-micrometer:compileTestJava",
+        "> Task :resilience4j-micrometer:processTestResources NO-SOURCE",
+        "> Task :resilience4j-micrometer:testClasses",
+        "> Task :resilience4j-test:processResources NO-SOURCE",
+        "> Task :resilience4j-test:classes",
+        "> Task :resilience4j-test:jar",
+        "> Task :resilience4j-micrometer:test",
+        "> Task :resilience4j-micrometer:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-fix-hez4f5x4",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 30s",
+        "21 actionable tasks: 21 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-2510\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fro",
+        "binding control on resilience4j-micrometer-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/micrometer/internal/TimerImpl$ContextImpl.class changed it is not bound",
+        "7 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "io.github.resilience4j.micrometer.TimerPrometheusTest"
+          ],
+          "executed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json parent verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 24.041,
+      "cpuSeconds": 65.28,
+      "cpuThrottledSeconds": 4.372,
+      "peakMemoryBytes": 1235386368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 189,
+        "bytes": 21290,
+        "sha256": "7fcaa17b9cb793e345e47379f03d668cb70419d72d2e73520c2d58ba49e30f5c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>asyncContext()",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-parent-1i44wpll/tree/resilience4j-retry/src/main/java/io/github/r",
+        "    public Context context() {",
+        "                   ^",
+        "  return type requires unchecked conversion from Context to Context<T>",
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>context()",
+        "9 warnings",
+        "",
+        "> Task :resilience4j-timelimiter:compileJava",
+        "> Task :resilience4j-micrometer:compileJava",
+        "> Task :resilience4j-micrometer:processResources NO-SOURCE",
+        "> Task :resilience4j-micrometer:classes",
+        "> Task :resilience4j-ratelimiter:processResources NO-SOURCE",
+        "> Task :resilience4j-ratelimiter:classes",
+        "> Task :resilience4j-ratelimiter:jar",
+        "> Task :resilience4j-retry:processResources NO-SOURCE",
+        "> Task :resilience4j-retry:classes",
+        "> Task :resilience4j-retry:jar",
+        "> Task :resilience4j-timelimiter:processResources NO-SOURCE",
+        "> Task :resilience4j-timelimiter:classes",
+        "> Task :resilience4j-timelimiter:jar",
+        "> Task :resilience4j-micrometer:jar",
+        "> Task :resilience4j-micrometer:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-parent-1i44w",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 22s",
+        "15 actionable tasks: 15 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-2510\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's own, r",
+        "binding control on resilience4j-micrometer-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/micrometer/internal/TimerImpl$ContextImpl.class changed it is not bound",
+        "7 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json transplant verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 28.445,
+      "cpuSeconds": 75.397,
+      "cpuThrottledSeconds": 3.811,
+      "peakMemoryBytes": 1554296832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 256,
+        "bytes": 27454,
+        "sha256": "de5ee4216299b5a310448ce59c140cfc31a9c1df0023e03f735d8cea2aa48de5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "* What went wrong:",
+        "Execution failed for task ':resilience4j-micrometer:compileTestJava'.",
+        "> Compilation failed; see the compiler output below.",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/",
+        "      private PrometheusMeterRegistry registry;",
+        "              ^",
+        "    symbol:   class PrometheusMeterRegistry",
+        "    location: class TimerPrometheusTest",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/",
+        "          registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);",
+        "                         ^",
+        "    symbol:   class PrometheusMeterRegistry",
+        "    location: class TimerPrometheusTest",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/",
+        "          registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);",
+        "                                                 ^",
+        "    symbol:   variable PrometheusConfig",
+        "    location: class TimerPrometheusTest",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/",
+        "  import io.micrometer.prometheusmetrics.PrometheusConfig;",
+        "                                        ^",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/",
+        "  import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;",
+        "                                        ^",
+        "  5 errors",
+        "",
+        "* Try:",
+        "> Check your code and dependencies to fix the compilation error(s)",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 26s",
+        "19 actionable tasks: 19 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"pr-2510\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's own, re"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1136,
+      "sha256": "09c80c36b5f893e7135bf7b292c01f1a12b66df0e2348969a4b6ebb5e97fca4d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 55596,
+      "sha256": "fa35f0dc79f96f6a5b5895fcf3b0af096782c6d745d2cff1703664bab7643f6d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1158,
+      "sha256": "5299379fabdc74264b81c3e8609da68109b7cbe7eeec3cda9cb29e410c806227",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 55599,
+      "sha256": "f27100fde61bec03151bc2eac86908bda40d506cd5d557db4fe2292c9415adb2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 715,
+      "sha256": "da92d0dd7ad6cc9258d198a6cb95c29a670360339b04373fd3f57c2b9e97e410",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T13:41:15+00:00",
+    "applied": [
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-fix.json",
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-parent.json",
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a1e63c838ee3a794c59470f6ab886e9a4b8fb2cf6737bb607c744addf42bd9cd",
+    "disk": {
+      "resultBytes": 237568,
+      "retainedBytes": 9261056
+    }
+  },
+  "attempt": {
+    "id": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/readiness/765c7612fc3114f0",
+      "env": "R4J2510_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/readiness/765c7612fc3114f0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/readiness/765c7612fc3114f0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/readiness/765c7612fc3114f0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "2050820e00ce1cff4886212eedff7d39fdfb310450ac22e4257e56eba6084031",
+      "receiptAt": "2026-12-04T13:34:11+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-132834-resolve-765c7612fc31-pr-2510-build-the-j",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.0,
+  "declared": [
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675"
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675"
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675"
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675"
+    },
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56.001.7e8675"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 53484.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 98.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 84.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 225.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 84.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T133659Z-747512cc956e8bb6",
+      "outputs": "20261204T133659Z-7754383f6bacfa94",
+      "diff": "20261204T133659Z-797107808d67c9dd"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 713386467328,
+    "peakBytes": 3237335040,
+    "endBytes": 2816897024,
+    "retainedBytes": 9228288,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

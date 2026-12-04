@@ -1,0 +1,256 @@
+transplanted resilience4j-circuitbreaker/src/test/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfigTest.java
+transplanted resilience4j-hedge/src/test/java/io/github/resilience4j/hedge/HedgeConfigTest.java
+transplanted resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java
+transplanted resilience4j-timelimiter/src/test/java/io/github/resilience4j/timelimiter/TimeLimiterConfigTest.java
+case=pr-2510 step=transplant revision=a8a33164256ddb6e4bbc168f5c47ac34a348ee7f tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: resilience4j-micrometer; landed test classes at this pin: io.github.resilience4j.micrometer.TimerPrometheusTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/gradle-dist-9.4.1/gradle-9.4.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/readiness/765c7612fc3114f0/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/mavenlocal-empty --continue :resilience4j-micrometer:test --tests io.github.resilience4j.micrometer.TimerPrometheusTest
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :resilience4j-core:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:83: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:86: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:114: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:117: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:134: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:137: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:165: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:168: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:195: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:198: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:216: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:219: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/CheckedFunctionUtils.java:75: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static <X extends Throwable, T> CheckedSupplier<T> recover(CheckedSupplier<T> supplier,
+                                                              ^
+13 warnings
+
+> Task :resilience4j-bulkhead:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:130: warning: [unchecked] unchecked conversion
+        private Class<? extends ContextPropagator>[] contextPropagatorClasses = new Class[0];
+                                                                                ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:178: warning: [unchecked] Possible heap pollution from parameterized vararg type Class<? extends ContextPropagator>
+            @Nullable Class<? extends ContextPropagator>... contextPropagatorClasses) {
+                                                            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:181: warning: [unchecked] unchecked conversion
+                : new Class[0];
+                  ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+3 warnings
+
+> Task :resilience4j-bulkhead:processResources NO-SOURCE
+> Task :resilience4j-bulkhead:classes
+> Task :resilience4j-core:processResources NO-SOURCE
+> Task :resilience4j-core:classes
+> Task :resilience4j-core:jar
+> Task :resilience4j-bulkhead:jar
+> Task :resilience4j-circuitbreaker:compileJava
+> Task :resilience4j-circuitbreaker:processResources NO-SOURCE
+> Task :resilience4j-circuitbreaker:classes
+> Task :resilience4j-circuitbreaker:jar
+> Task :resilience4j-ratelimiter:compileJava
+
+> Task :resilience4j-retry:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/RetryConfig.java:163: warning: [unchecked] unchecked conversion
+        return consumeResultBeforeRetryAttempt;
+               ^
+  required: BiConsumer<Integer,T>
+  found:    BiConsumer
+  where T is a type-variable:
+    T extends Object declared in method <T>getConsumeResultBeforeRetryAttempt()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:61: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfig, tags);
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:85: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfigSupplier.get(), tags);
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:189: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:265: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:376: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:439: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:115: warning: [unchecked] asyncContext() in RetryImpl implements <T>asyncContext() in Retry
+    public AsyncContext asyncContext() {
+                        ^
+  return type requires unchecked conversion from AsyncContext to AsyncContext<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>asyncContext()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:109: warning: [unchecked] context() in RetryImpl implements <T>context() in Retry
+    public Context context() {
+                   ^
+  return type requires unchecked conversion from Context to Context<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>context()
+9 warnings
+
+> Task :resilience4j-timelimiter:compileJava
+> Task :resilience4j-micrometer:compileJava
+> Task :resilience4j-micrometer:processResources NO-SOURCE
+> Task :resilience4j-micrometer:classes
+> Task :resilience4j-ratelimiter:processResources NO-SOURCE
+> Task :resilience4j-ratelimiter:classes
+> Task :resilience4j-ratelimiter:jar
+> Task :resilience4j-retry:processResources NO-SOURCE
+> Task :resilience4j-retry:classes
+> Task :resilience4j-retry:jar
+> Task :resilience4j-timelimiter:processResources NO-SOURCE
+> Task :resilience4j-timelimiter:classes
+> Task :resilience4j-timelimiter:jar
+> Task :resilience4j-micrometer:jar
+> Task :resilience4j-micrometer:compileTestFixturesJava
+> Task :resilience4j-micrometer:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-micrometer:testFixturesClasses
+> Task :resilience4j-micrometer:testFixturesJar
+> Task :resilience4j-test:compileJava
+
+> Task :resilience4j-micrometer:compileTestJava FAILED
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:18: error: package io.micrometer.prometheusmetrics does not exist
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+                                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:19: error: package io.micrometer.prometheusmetrics does not exist
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+                                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:35: error: cannot find symbol
+    private PrometheusMeterRegistry registry;
+            ^
+  symbol:   class PrometheusMeterRegistry
+  location: class TimerPrometheusTest
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:39: error: cannot find symbol
+        registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+                       ^
+  symbol:   class PrometheusMeterRegistry
+  location: class TimerPrometheusTest
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:39: error: cannot find symbol
+        registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+                                               ^
+  symbol:   variable PrometheusConfig
+  location: class TimerPrometheusTest
+5 errors
+
+> Task :resilience4j-micrometer:processTestResources NO-SOURCE
+> Task :resilience4j-test:processResources NO-SOURCE
+> Task :resilience4j-test:classes
+> Task :resilience4j-test:jar
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':resilience4j-micrometer:compileTestJava'.
+> Compilation failed; see the compiler output below.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:35: error: cannot find symbol
+      private PrometheusMeterRegistry registry;
+              ^
+    symbol:   class PrometheusMeterRegistry
+    location: class TimerPrometheusTest
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:39: error: cannot find symbol
+          registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+                         ^
+    symbol:   class PrometheusMeterRegistry
+    location: class TimerPrometheusTest
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:39: error: cannot find symbol
+          registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+                                                 ^
+    symbol:   variable PrometheusConfig
+    location: class TimerPrometheusTest
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:18: error: package io.micrometer.prometheusmetrics does not exist
+  import io.micrometer.prometheusmetrics.PrometheusConfig;
+                                        ^
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56/001-7e8675/work/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/.build-pr-2510-transplant-67qgtwsk/tree/resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java:19: error: package io.micrometer.prometheusmetrics does not exist
+  import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+                                        ^
+  5 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 26s
+19 actionable tasks: 19 executed
+build-exit=1
+{"buildExit": 1, "case": "pr-2510", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.github.resilience4j.micrometer.TimerPrometheusTest"], "reports": 0, "revision": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}
