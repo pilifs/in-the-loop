@@ -1,0 +1,129 @@
+--- /dev/null
++++ b/verification/setups/pr-spring-framewo-37234-7a405fbcacf2/pins.json
+@@ -0,0 +1,126 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-spring-framewo-37234-7a405fbcacf2",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T05:49:18+00:00",
++  "job": "20261203-223644-pr-spring-framewo-37-pin-44ad3620",
++  "inputs": "989dbb54c53e177a9abb4049bab4e28f9b546734c23424b72a435c2590befc4b",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:spring-framework",
++      "kind": "git-mirror",
++      "name": "spring-framework",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
++      "url": "https://github.com/spring-projects/spring-framework.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:spring-framework@2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
++      "cases": [
++        {
++          "case": "pr-37234",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "c77f228f26b1001f75181ea2b8c676307fb6130e",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.7.1"
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:spring-framework@85c8bb674cd7dbef46f172da8b7fc048f45f53be",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
++      "cases": [
++        {
++          "case": "pr-37234",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "935dddabe8d61d864d5129b287848fc5f4f76cb1",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.7.1"
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:jdk-17.0.21-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "tree": {
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "files": 454,
++        "bytes": 332654293
++      },
++      "release": {
++        "JAVA_VERSION": "17.0.21",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "17.0.21+9"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-25.0.5-8-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "tree": {
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "files": 399,
++        "bytes": 316636509
++      },
++      "release": {
++        "JAVA_VERSION": "25.0.5",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
++      }
++    },
++    {
++      "id": "tool:gradle-9.7.1",
++      "kind": "gradle-distribution",
++      "version": "9.7.1",
++      "wrapperOf": {
++        "source": "spring-framework",
++        "revision": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++      "sha256": "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a",
++      "pinnedBy": [
++        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
++      ],
++      "as": "downloads/gradle-9.7.1-bin.zip"
++    }
++  ],
++  "problems": []
++}
