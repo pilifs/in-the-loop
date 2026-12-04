@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T10:09:25.934Z",
-  "duration_seconds": 1615319,
+  "ended": "2026-12-04T10:10:15.271Z",
+  "duration_seconds": 1615369,
   "stats": {
-    "turns": 2792,
-    "api_calls": 11612,
-    "tool_calls": 10081,
+    "turns": 2793,
+    "api_calls": 11615,
+    "tool_calls": 10085,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29052,
-      "output_tokens": 4574137,
-      "cache_read_input_tokens": 3851305465,
-      "cache_creation_input_tokens": 15748441
+      "input_tokens": 29060,
+      "output_tokens": 4575465,
+      "cache_read_input_tokens": 3852048548,
+      "cache_creation_input_tokens": 15751054
     }
   },
   "tools": {
-    "Bash": 9650,
+    "Bash": 9654,
     "SendMessage": 197,
     "Edit": 73,
     "ToolSearch": 36,
@@ -462,24 +462,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T10:09:25.934Z",
-      "turns": 24,
-      "api_calls": 111,
+      "ended": "2026-12-04T10:10:15.271Z",
+      "turns": 25,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 276,
-        "output_tokens": 46159,
-        "cache_read_input_tokens": 22661610,
-        "cache_creation_input_tokens": 217732
+        "input_tokens": 284,
+        "output_tokens": 47487,
+        "cache_read_input_tokens": 23404693,
+        "cache_creation_input_tokens": 220345
       },
-      "peak_context_tokens": 246701
+      "peak_context_tokens": 249314
     }
   ],
   "log": {
-    "sha256": "cb5f6929853fde506e968b20b2d7da56929abfb1e8f090cb2cbf23d45256fd09",
-    "bytes": 176364488,
-    "lines": 104315,
-    "gzip_bytes": 27302832,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cb5f6929853fde506e968b20b2d7da56929abfb1e8f090cb2cbf23d45256fd09.jsonl.gz"
+    "sha256": "7b7feb1d5d0e7252cdbed712f669eaea205a58535c4868d246720b11b563e273",
+    "bytes": 176395962,
+    "lines": 104337,
+    "gzip_bytes": 27306626,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7b7feb1d5d0e7252cdbed712f669eaea205a58535c4868d246720b11b563e273.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28922,6 +28922,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2507-4668470137f7-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "cb5f6929853fde506e968b20b2d7da56929abfb1e8f090cb2cbf23d45256fd09"
+    },
+    {
+      "change_id": "mssyvtmqzwtksxzpywzqoquzkzqxqukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count only phases at work against a stage's running limit, with a second limit for all open phases",
+      "body": "At the user's word, the queued operations brief gains an item: a setup or domain phase waiting on its jobs no longer takes a running slot, a session reservation or a place in the backpressure's ahead count; each stage has one limit for phases with an agent at work and one for all open phases, so the host stays safe when many waits end at once. Seen at 10:00Z on 2026-12-04, when two waiting setups held generation paused while the domain slots and most of the runner were idle; long proof jobs would hold domain slots the same way. The acceptance gains the replay for it.",
+      "log_sha256": "7b7feb1d5d0e7252cdbed712f669eaea205a58535c4868d246720b11b563e273"
     }
   ],
   "logs": {
@@ -34216,6 +34224,12 @@
       "lines": 11372,
       "gzip_bytes": 4447700,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7b762ec15d7b3f8abd9a96b3a4f13ea469b5857a3ea05337aa2316fc9e529092.jsonl.gz"
+    },
+    "7b7feb1d5d0e7252cdbed712f669eaea205a58535c4868d246720b11b563e273": {
+      "bytes": 176395962,
+      "lines": 104337,
+      "gzip_bytes": 27306626,
+      "url": null
     },
     "7b9d5b44ae1fb634a8a09db089a1525f866bdd87a1cba0f21536a33a3c4350f0": {
       "bytes": 110760534,

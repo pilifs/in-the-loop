@@ -25878,6 +25878,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2507-4668470137f7-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "430aa569bbb532ab58695d9919cb1d819596a14e63522a452f0c49e0c19134a8"
+    },
+    {
+      "change_id": "mssyvtmqzwtksxzpywzqoquzkzqxqukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count only phases at work against a stage's running limit, with a second limit for all open phases",
+      "body": "At the user's word, the queued operations brief gains an item: a setup or domain phase waiting on its jobs no longer takes a running slot, a session reservation or a place in the backpressure's ahead count; each stage has one limit for phases with an agent at work and one for all open phases, so the host stays safe when many waits end at once. Seen at 10:00Z on 2026-12-04, when two waiting setups held generation paused while the domain slots and most of the runner were idle; long proof jobs would hold domain slots the same way. The acceptance gains the replay for it.",
+      "log_sha256": "430aa569bbb532ab58695d9919cb1d819596a14e63522a452f0c49e0c19134a8"
     }
   ],
   "logs": {
