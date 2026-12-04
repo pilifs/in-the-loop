@@ -40,3 +40,6 @@ The setup phase of [`java-pr-proof-transfer-20-brief.md`](java-pr-proof-transfer
   (J6).
 - Reactor's two-actor jcstress fixture is not prepared by setup. The landed JUnit tests are; running the fixture is
   case 18's own observation, to be asked for mid-proof (J7).
+- The second pin job (`20261204-230517-java-pr-proof-transf-pin-22287853`) passed: 35 entries, no problems, the five
+  parents and Gradle 9.9.1 among them. The input lock was composed from it, and the nine cases' `landed-tests`
+  tasks were submitted as batch `java-pr-proof-transfer-20`.

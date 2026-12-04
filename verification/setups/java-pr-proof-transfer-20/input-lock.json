@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/java-pr-proof-transfer-20/request.json",
-    "inputs": "bb5bc92f50593938847bda6356cec9b44d559486a1b6d9f42c659affe50eba3e"
+    "inputs": "77646036d84c563271edf3145850c63f50f0972b209a8b583fb8ad6f834a00ae"
   },
-  "pinnedAt": "2026-12-04T23:06:59+00:00",
+  "pinnedAt": "2026-12-04T23:15:03+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261204-230517-java-pr-proof-transf-pin-d22bd169",
+      "job": "20261204-230517-java-pr-proof-transf-pin-22287853",
       "status": "passed",
-      "sha256": "01f095423af430c0324d5fa3f68e7637da7a207630f210d35a2e66232622b415"
+      "sha256": "5028f2685a7a0056d7a8f4a3fca42a59a3524e489dc222af1f2cc72663660be0"
     }
   ],
   "keys": null,
@@ -81,7 +81,27 @@
       "name": "commons-lang",
       "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
       "url": "https://github.com/apache/commons-lang.git",
-      "how": "fetched"
+      "how": "held"
+    },
+    {
+      "id": "revision:commons-lang@9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+      "cases": [
+        {
+          "case": "p13-lang-1875",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e5853ff37f8c00b7c6580ec58a05bff72ed108f7",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
     },
     {
       "id": "revision:commons-lang@8fb5908762d48add7c2666dab9daffd1a63a6f97",
@@ -100,6 +120,26 @@
         "state": "not-checked",
         "kind": "openpgp",
         "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-lang@d4cb5926ad85e592c22834f219710d31415e9f87",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "d4cb5926ad85e592c22834f219710d31415e9f87",
+      "cases": [
+        {
+          "case": "p15-lang-1519",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "36de622b2d3aa4454dd6214a378ece854d53759e",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
         "why": "its key is not among the batch's keys, and no key is looked up outside"
       }
     },
@@ -177,10 +217,31 @@
       "name": "agrona",
       "mirror": "~/.cache/in-the-loop/git-mirrors/agrona.git",
       "url": "https://github.com/aeron-io/agrona.git",
-      "how": "fetched",
-      "unlisted": {
-        "folder": "https://github.com/aeron-io/",
-        "first": "https://github.com/aeron-io/agrona.git"
+      "how": "held"
+    },
+    {
+      "id": "revision:agrona@d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+      "kind": "revision",
+      "source": "agrona",
+      "commit": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+      "cases": [
+        {
+          "case": "p16-agrona-385",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "dc99fc65382702fed62d89e1b956c73cc765bf48",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.0-all"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
       }
     },
     {
@@ -199,7 +260,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0-all"
       },
       "signature": {
         "state": "not-checked",
@@ -262,7 +323,32 @@
       "name": "reactor-core",
       "mirror": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
       "url": "https://github.com/reactor/reactor-core.git",
-      "how": "fetched"
+      "how": "held"
+    },
+    {
+      "id": "revision:reactor-core@23630dfe55bc874ff4e2f375f04380d228f8ec46",
+      "kind": "revision",
+      "source": "reactor-core",
+      "commit": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+      "cases": [
+        {
+          "case": "p18-reactor-4440",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "ce87ba62473cf4526eaa420f25c658620bc13065",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.9.1"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
     },
     {
       "id": "revision:reactor-core@4879646289bab14c87c9704fa518b1f1cd55152a",
@@ -280,7 +366,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "not-checked",
@@ -295,7 +381,27 @@
       "name": "h2database",
       "mirror": "~/.cache/in-the-loop/git-mirrors/h2database.git",
       "url": "https://github.com/h2database/h2database.git",
-      "how": "fetched"
+      "how": "held"
+    },
+    {
+      "id": "revision:h2database@98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+      "kind": "revision",
+      "source": "h2database",
+      "commit": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+      "cases": [
+        {
+          "case": "p19-h2-4572",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c40ee157da088dd955f070ada9e7ff720de43d5a",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
     },
     {
       "id": "revision:h2database@9c0bd44d741215871a8600bb7dad21aa7304e687",
@@ -460,6 +566,40 @@
         "the publisher's checksum at https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz.sha256.txt"
       ],
       "as": "downloads/jdk-temurin-27.tar.gz"
+    },
+    {
+      "id": "tool:gradle-9.8.0-all",
+      "kind": "gradle-distribution",
+      "version": "9.8.0",
+      "wrapperOf": {
+        "source": "agrona",
+        "revision": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
+      "sha256": "46ac66d47f30f3dacfdf306e0b714a91a34fb94a22ba0a744b280933f47bc0cf",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.8.0-all.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.0-all.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.1",
+      "kind": "gradle-distribution",
+      "version": "9.9.1",
+      "wrapperOf": {
+        "source": "reactor-core",
+        "revision": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+      "sha256": "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.1-bin.zip"
     }
   ],
   "problems": []

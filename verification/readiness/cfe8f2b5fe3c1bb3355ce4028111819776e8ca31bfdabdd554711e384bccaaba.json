@@ -1,0 +1,138 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and each build tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PT20_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "p20-guava-8850: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "p20-guava-8850",
+  "describes": {
+    "batch": "java-pr-proof-transfer-20",
+    "case": "p20-guava-8850",
+    "project": "https://github.com/google/guava.git",
+    "pullRequest": "https://github.com/google/guava/pull/8850",
+    "revisions": {
+      "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+      "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json",
+      "sha256": "ec5014ff8d927d3bd78631ea356f91fe0870b5b350be143ebe21fb10fbd13032"
+    },
+    "build": "maven on JDK 25",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "google/guava",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/guava.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/jdk-temurin-27.tar.gz",
+      "url": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+      "sha256": "005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+    "entries": [
+      "revision:guava@1b402e477ebdc9b032cd1761882480a93d75224b",
+      "revision:guava@d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+      "tool:jdk-11.0.33-10",
+      "tool:jdk-17.0.21-9",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:jdk-25.0.5-8-LTS",
+      "tool:jdk-temurin-27",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

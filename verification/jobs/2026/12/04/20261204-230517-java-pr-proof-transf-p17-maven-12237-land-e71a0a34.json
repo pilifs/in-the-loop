@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34",
+  "title": "p17-maven-12237: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-proof-transfer-20"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "p17-maven-12237",
+  "batch": {
+    "id": "java-pr-proof-transfer-20",
+    "row": "p17-maven-12237-landed-tests",
+    "work": "e71a0a34b9b46804e94ae67345ed3698f5b48364894b2f2760d3e8e7b041de0e"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+    "at": "2026-12-04T23:05:17+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json transplant verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json"
+  ]
+}
