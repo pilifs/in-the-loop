@@ -26453,6 +26453,30 @@
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
       "log_sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992"
+    },
+    {
+      "change_id": "tkqzwukntowzlotqqsquntltlyxxymxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for jsoup #2595's setup: landed tests at runtime and the japicmp package at each pin (verification pending)",
+      "body": "The setup request for llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief.md now asks for two tasks on its immutable pair (parent e333f6b6, fix 444c5a5d). The first is the task template's landed-tests with runtime: true at tests-run, for the runtime claims J1-J11. The second is a hand-written package-compatibility task at builds, for B1/B2: Maven package with japicmp-maven-plugin 0.26.1:cmp left on, keeping the effective model, the mojo's configuration, its reports and the candidate and baseline JARs. The template skips japicmp, so it cannot answer B1/B2. The mirror path was corrected to the one this machine holds, and judgments J1-J5 are recorded.\n\nPin job 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2 (batch pr-jsoup-2595-a2efbe9387fa-pin) is submitted. jobs/setup.py check accepts the request, expand wrote the case spec, and the step script parses and its japicmp log filter was tried on a sample log.",
+      "log_sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992"
+    },
+    {
+      "change_id": "zowszsovqyrkykqqtuprttsnuxxvuvnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jsoup #2595's inputs and ask for its two tasks (verification pending)",
+      "body": "The pin job 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2 passed; jobs/setup.py lock composed the input lock (pinned, 5 entries, no problems): the jsoup mirror, both commits by id (signed by key B5690EEEBB952194, which is not among the batch's keys, so pinned by id alone), Temurin 21.0.13+9 and Maven 3.10.0 by tree digest. setup.py tasks wrote readiness operations 80c9f8d2 (landed-tests, tests-run) and 98b6d46c (package-compatibility, builds) and batch pr-jsoup-2595-a2efbe9387fa, jobs 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f and 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e. The setup record is written into the setup page by setup.py record; both tasks are not resolved yet.",
+      "log_sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992"
+    },
+    {
+      "change_id": "xltvpwytquvuruokyzyulnkozmqtznxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix jsoup #2595's package-compatibility step and ask for it again (verification pending)",
+      "body": "Setup of pr-jsoup-2595-a2efbe9387fa. The landed-tests task is ready at tests-run by receipt 80c9f8d2 (offline run passed, no unlisted source; its task job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f passed), judged enough for the brief's runtime claims J1-J11 (J6). The package-compatibility receipt 98b6d46c was withheld by a fault of the setup's own step, not of the build: at both pins mvn package exited 0 and japicmp 0.26.1:cmp ran and wrote its reports, but the step's log filter never closed the build plan's japicmp entry (Maven ends the plan with a rule of '=') and read surefire's 'Tests are skipped.' as japicmp skipping. package_compatibility.py now closes the plan on either rule and reads a skip only inside japicmp's own execution; checked on the withheld run's two package logs (no surefire line kept, japicmp's own skip message still caught). The request's stepSha256 names the fixed step, so the task is a new operation, a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf, and job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062 supersedes ...-package-comp-6131039e (J7). Its level, builds, is judged enough for B1 and B2 once ready (J8). The setup record and its section in llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief-setup.md were written again by setup.py record: 2 asked, 1 ready, 1 waiting.",
+      "log_sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992"
     }
   ],
   "logs": {
