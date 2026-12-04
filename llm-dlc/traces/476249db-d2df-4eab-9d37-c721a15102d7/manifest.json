@@ -111,22 +111,6 @@
       "log_sha256": "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b"
     },
     {
-      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
-      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
-      "log_sha256": "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7"
-    },
-    {
-      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
-      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
-      "log_sha256": "e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9"
-    },
-    {
       "change_id": "wnxpskymwylyxzpoxuwnxnmmpqlvxlqw",
       "commit_id": null,
       "immutable": false,
@@ -157,6 +141,22 @@
       "summary": "Queue the brief in-the-loop-proof-workflow-operations",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-workflow-operations-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-workflow-operations-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-redact-by-default, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
       "log_sha256": "e4901a09401107be8009c66382f782c1541737bc509c8d1c9f405cd19d1b3183"
+    },
+    {
+      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
+      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "log_sha256": "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7"
+    },
+    {
+      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
+      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9"
     }
   ],
   "logs": {
