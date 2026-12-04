@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T10:02:19.019Z",
-  "duration_seconds": 1459476,
+  "ended": "2026-12-04T10:03:22.527Z",
+  "duration_seconds": 1459539,
   "stats": {
     "turns": 491,
-    "api_calls": 5467,
-    "tool_calls": 4778,
+    "api_calls": 5469,
+    "tool_calls": 4779,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112547,
-      "output_tokens": 3420542,
-      "cache_read_input_tokens": 1886926905,
-      "cache_creation_input_tokens": 10773616
+      "input_tokens": 112551,
+      "output_tokens": 3422059,
+      "cache_read_input_tokens": 1887940929,
+      "cache_creation_input_tokens": 10775732
     }
   },
   "tools": {
-    "Bash": 4264,
+    "Bash": 4265,
     "SendMessage": 182,
     "Edit": 95,
     "Read": 72,
@@ -380,24 +380,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T10:02:19.019Z",
+      "ended": "2026-12-04T10:03:22.527Z",
       "turns": 15,
-      "api_calls": 305,
+      "api_calls": 307,
       "usage": {
-        "input_tokens": 722,
-        "output_tokens": 206581,
-        "cache_read_input_tokens": 96720147,
-        "cache_creation_input_tokens": 787908
+        "input_tokens": 726,
+        "output_tokens": 208098,
+        "cache_read_input_tokens": 97734171,
+        "cache_creation_input_tokens": 790024
       },
-      "peak_context_tokens": 506486
+      "peak_context_tokens": 508600
     }
   ],
   "log": {
-    "sha256": "74f1ef262992547d7cbb4ea4bcb7659de64d57b57012f33336158584bbf6a1fc",
-    "bytes": 92875647,
-    "lines": 45532,
-    "gzip_bytes": 15463484,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/74f1ef262992547d7cbb4ea4bcb7659de64d57b57012f33336158584bbf6a1fc.jsonl.gz"
+    "sha256": "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d",
+    "bytes": 92916743,
+    "lines": 45548,
+    "gzip_bytes": 15472322,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d.jsonl.gz"
   },
   "subagents": [
     {
@@ -25806,6 +25806,38 @@
       "summary": "Queue the brief in-the-loop-proof-workflow-operations",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-workflow-operations-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-workflow-operations-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-redact-by-default, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
       "log_sha256": "74f1ef262992547d7cbb4ea4bcb7659de64d57b57012f33336158584bbf6a1fc"
+    },
+    {
+      "change_id": "qyzunrrqolyvuxozuxzvmvvomrrlvqyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of jsoup #2615 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.\n\nPin job: 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c (batch pr-jsoup-2615-cc9e90192da1-pin).",
+      "log_sha256": "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d"
+    },
+    {
+      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
+      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "log_sha256": "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d"
+    },
+    {
+      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
+      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d"
+    },
+    {
+      "change_id": "nuzkxvwrlzsrroqytykkzlmquoxxwrlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jsoup-2615-cc9e90192da1-brief-setup into the line",
+      "body": "The single-agent run pr-jsoup-2615-cc9e90192da1-brief-setup (session 476249db-d2df-4eab-9d37-c721a15102d7) worked in the workspace proof-line-125aaf6bf55b55cf31 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d"
     }
   ],
   "logs": {
@@ -26324,6 +26356,12 @@
       "lines": 15782,
       "gzip_bytes": 6619842,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/274df7edd25400a4c75e8810653923c6195a51cd81011e32c4f0ca435f928156.jsonl.gz"
+    },
+    "275aec59293e35d906be89ed0fa2c3dbb3b3de7a2caaf29c9f20d183b595367d": {
+      "bytes": 92916743,
+      "lines": 45548,
+      "gzip_bytes": 15472322,
+      "url": null
     },
     "27c2466eead7451f9009da4c520d5920d5b4584884d19a442669c9028577c7cd": {
       "bytes": 6902149,

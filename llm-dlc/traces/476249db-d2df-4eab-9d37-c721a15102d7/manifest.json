@@ -1,0 +1,139 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "476249db-d2df-4eab-9d37-c721a15102d7",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/pr-jsoup-2615-cc9e90192da1-brief.md`. Your role is s",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.335"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T08:55:00.443Z",
+  "ended": "2026-12-04T09:58:02.619Z",
+  "duration_seconds": 3782,
+  "stats": {
+    "turns": 11,
+    "api_calls": 62,
+    "tool_calls": 63,
+    "tool_errors": 1,
+    "compactions": 2,
+    "peak_context_tokens": 98720,
+    "usage": {
+      "input_tokens": 128,
+      "output_tokens": 30629,
+      "cache_read_input_tokens": 4477516,
+      "cache_creation_input_tokens": 241603
+    }
+  },
+  "tools": {
+    "Bash": 62,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jsoup-2615-cc9e90192da1-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T08:55:00.443Z",
+      "ended": "2026-12-04T08:57:59.050Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 10624,
+        "cache_read_input_tokens": 1532380,
+        "cache_creation_input_tokens": 84956
+      },
+      "peak_context_tokens": 98720
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T08:58:45.354Z",
+      "ended": "2026-12-04T09:36:29.614Z",
+      "turns": 5,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 9711,
+        "cache_read_input_tokens": 1435221,
+        "cache_creation_input_tokens": 74756
+      },
+      "peak_context_tokens": 88520
+    },
+    {
+      "index": 2,
+      "started": "2026-12-04T09:37:16.674Z",
+      "ended": "2026-12-04T09:58:02.619Z",
+      "turns": 5,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 10294,
+        "cache_read_input_tokens": 1509915,
+        "cache_creation_input_tokens": 81891
+      },
+      "peak_context_tokens": 95655
+    }
+  ],
+  "log": {
+    "sha256": "e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9",
+    "bytes": 2416144,
+    "lines": 701,
+    "gzip_bytes": 527745,
+    "path": "llm-dlc/traces/476249db-d2df-4eab-9d37-c721a15102d7/logs/e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qyzunrrqolyvuxozuxzvmvvomrrlvqyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of jsoup #2615 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.\n\nPin job: 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c (batch pr-jsoup-2615-cc9e90192da1-pin).",
+      "log_sha256": "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b"
+    },
+    {
+      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
+      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "log_sha256": "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7"
+    },
+    {
+      "change_id": "mwpnqlpupmoluyunyvnwtonxronnxwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jsoup #2615's landed-tests receipt as ready and complete its setup",
+      "body": "Resolution job 20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j made readiness acac9f076c1a ready at tests-run in one round, with an offline proof that passed. Task job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c passed on it. Both results are recorded in commit 02df18614084 (change slwuqykulqop) on another head, and setup.py record read them there. At the fix 294 HtmlParserTest tests ran with no failures. At the parent its own copy ran 288. The fix's test class on the parent fails exactly the six landed tests. Each pin's runtime scope is jsoup-1.24.1-SNAPSHOT.jar plus re2j 1.8, on Temurin 21.0.13+9-LTS.\n\nJudgment J4 records that this receipt is enough for the brief's twelve runtime claims: nothing is withheld and no fallback is needed. The setup record, rewritten into the setup page by setup.py record, now says 1 asked, 1 ready, 0 withheld. Both revisions stay pinned by id alone, because signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9"
+    }
+  ],
+  "logs": {
+    "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7": {
+      "bytes": 1584814,
+      "lines": 443,
+      "gzip_bytes": 349146,
+      "url": null
+    },
+    "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b": {
+      "bytes": 793032,
+      "lines": 194,
+      "gzip_bytes": 171674,
+      "url": null
+    },
+    "e824fbe51d2064e9c659695af5aee6416ff61f408dcbae4743b3d77cee73acf9": {
+      "bytes": 2416144,
+      "lines": 701,
+      "gzip_bytes": 527745,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-125aaf6bf55b55cf31"
+}
