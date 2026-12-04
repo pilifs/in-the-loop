@@ -25,3 +25,7 @@ No earlier receipt matches these pins (the #37445 receipt covers other revisions
 - Pin job submitted (batch `pr-spring-framewo-37234-7a405fbcacf2-pin`); `expand` runs again once the pin job has
   brought both pins into the mirror (the request's mirror path does not exist yet on this machine, and the older
   shallow `spring-framework.git` mirror lacks the parent).
+- The first pin job ran (its result is recorded in `qlmmsxqq`, on another line). `expand` then read both pins:
+  Gradle 9.7.1 from the wrapper, toolchains 17, 21 and 25 (this machine's Temurin 17.0.21, 21.0.13 and 25.0.5,
+  the last the case's JDK, matching the plan's feature 25), no profile settings, runtime closure of `spring-web`.
+  The request's tools changed, so a second pin job was submitted (`…-pin-44ad3620`, superseding `…-pin-5a3fcba6`).
