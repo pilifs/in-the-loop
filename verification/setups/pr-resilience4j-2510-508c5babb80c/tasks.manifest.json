@@ -1,0 +1,115 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-resilience4j-2510-508c5babb80c",
+  "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+  "created": "2026-12-03T22:43:56.926889+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-resilience4j-2510-508c5babb80c"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-2510-landed-tests",
+      "override": {
+        "title": "pr-2510: landed-tests on the prepared inputs",
+        "case": "pr-2510",
+        "description": "A task of the setup pr-resilience4j-2510-508c5babb80c (request verification/setups/pr-resilience4j-2510-508c5babb80c/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json fix verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json parent verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json transplant verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-fix.json",
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-parent.json",
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-2510-micrometer-configurations",
+      "override": {
+        "title": "pr-2510: micrometer-configurations on the prepared inputs",
+        "case": "pr-2510",
+        "description": "A task of the setup pr-resilience4j-2510-508c5babb80c (request verification/setups/pr-resilience4j-2510-508c5babb80c/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations\" && python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py fix",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations\" && python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py parent",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-fix.json",
+          "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

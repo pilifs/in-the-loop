@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8",
+  "title": "pr-2510: micrometer-configurations on the prepared inputs",
+  "description": "A task of the setup pr-resilience4j-2510-508c5babb80c (request verification/setups/pr-resilience4j-2510-508c5babb80c/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-resilience4j-2510-508c5babb80c"
+    ],
+    "proof-line": [
+      "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30"
+    ],
+    "proof-generation": [
+      "3f3b620ab1d9dcb1695e63a50e47d83ec2d16565477e6b10932b182ec3b921cd"
+    ],
+    "proof-producer": [
+      "pr-resilience4j-2510-508c5babb80c-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-resilience4j-2510-508c5babb80c"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-2510",
+  "batch": {
+    "id": "pr-resilience4j-2510-508c5babb80c",
+    "row": "pr-2510-micrometer-configurations",
+    "work": "b9b621b82a3fdcdc2b44d05eacd20a91933d45b7a3f04b5b5a982e48adb624a5"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:43:56.926889+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations\" && python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py fix",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations\" && python3 verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py parent",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-fix.json",
+    "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/micrometer-configurations/configurations-parent.json"
+  ]
+}

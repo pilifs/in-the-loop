@@ -2927,6 +2927,30 @@
       "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
       "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
+    },
+    {
+      "change_id": "uzsunvwznytxvttnrqwxrskquywlytmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Resilience4j #2510: request, template case and pin job (verification pending)",
+      "body": "The setup phase of the #2510 brief uses the project's existing setup request (case pr-2510, parent a8a33164, fix 158b64c2). It now records the brief's routing index, resolves mirror-first, and corrects the mirror path to the folder that exists. The case uses the landed-tests template, with the runtime closure of resilience4j-micrometer, on JDK 21 (J1). A hand-written task, micrometer-configurations (J2), records each pin's unaugmented testRuntimeClasspath and runtimeClasspath, and the Micrometer 1.16.0 Prometheus exporter's closure resolved apart from them.\n\nPin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (batch pr-resilience4j-2510-508c5babb80c-pin) is submitted. Checked with setup.py check and expand; nothing was built or fetched inline.",
+      "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
+    },
+    {
+      "change_id": "vzpkuxrzpvwvzqntpytozyxooovmzrwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of the Resilience4j #2510 setup",
+      "body": "setup.py lock composed the input lock of pr-resilience4j-2510-508c5babb80c from the passed pin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (its result is in rousrxvkkzlp, recorded on the watcher's line): the bare mirror, both revisions (parent a8a33164, fix 158b64c2), the Gradle 9.4.1 distribution by its publisher's SHA-256 and Temurin 21.0.13+9. State pinned, no problems.",
+      "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
+    },
+    {
+      "change_id": "tuotzsmzntyrnlzutmrpwmrnzmxwnmvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the readiness tasks of the Resilience4j #2510 setup (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation for each task of pr-resilience4j-2510-508c5babb80c, and they were submitted as batch pr-resilience4j-2510-508c5babb80c. Task pr-2510-landed-tests (tests-run, operation 1d2c9054…, job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-54dfa372) builds both pins offline on prepared inputs, runs the landed test classes at the fix, and keeps each pin's main JAR and runtime classpath. Task pr-2510-micrometer-configurations (builds, operation e8fb55f9…, job 20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8) records each pin's unaugmented testRuntimeClasspath and runtimeClasspath and the Micrometer 1.16.0 Prometheus exporter's closure.\n\nThe setup page records the progress. Nothing was built or fetched inline.",
+      "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     }
   ],
   "logs": {

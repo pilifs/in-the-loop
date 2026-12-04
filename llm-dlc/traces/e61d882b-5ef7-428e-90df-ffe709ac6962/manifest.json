@@ -26813,6 +26813,62 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c: passed: 2 passed step(s) in 2m08s, peak 1.2 GiB (estimated 30m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "uzsunvwznytxvttnrqwxrskquywlytmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Resilience4j #2510: request, template case and pin job (verification pending)",
+      "body": "The setup phase of the #2510 brief uses the project's existing setup request (case pr-2510, parent a8a33164, fix 158b64c2). It now records the brief's routing index, resolves mirror-first, and corrects the mirror path to the folder that exists. The case uses the landed-tests template, with the runtime closure of resilience4j-micrometer, on JDK 21 (J1). A hand-written task, micrometer-configurations (J2), records each pin's unaugmented testRuntimeClasspath and runtimeClasspath, and the Micrometer 1.16.0 Prometheus exporter's closure resolved apart from them.\n\nPin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (batch pr-resilience4j-2510-508c5babb80c-pin) is submitted. Checked with setup.py check and expand; nothing was built or fetched inline.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "vzpkuxrzpvwvzqntpytozyxooovmzrwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of the Resilience4j #2510 setup",
+      "body": "setup.py lock composed the input lock of pr-resilience4j-2510-508c5babb80c from the passed pin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (its result is in rousrxvkkzlp, recorded on the watcher's line): the bare mirror, both revisions (parent a8a33164, fix 158b64c2), the Gradle 9.4.1 distribution by its publisher's SHA-256 and Temurin 21.0.13+9. State pinned, no problems.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "tuotzsmzntyrnlzutmrpwmrnzmxwnmvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the readiness tasks of the Resilience4j #2510 setup (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation for each task of pr-resilience4j-2510-508c5babb80c, and they were submitted as batch pr-resilience4j-2510-508c5babb80c. Task pr-2510-landed-tests (tests-run, operation 1d2c9054…, job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-54dfa372) builds both pins offline on prepared inputs, runs the landed test classes at the fix, and keeps each pin's main JAR and runtime classpath. Task pr-2510-micrometer-configurations (builds, operation e8fb55f9…, job 20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8) records each pin's unaugmented testRuntimeClasspath and runtimeClasspath and the Micrometer 1.16.0 Prometheus exporter's closure.\n\nThe setup page records the progress. Nothing was built or fetched inline.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "yryykxlovyyuyqrtvozwzswloyorqrqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rerun the Resilience4j #2510 landed-tests task with the parent's stale config tests allowed to fail (verification pending)",
+      "body": "Both readiness tasks of the #2510 setup came back. micrometer-configurations is ready at the level builds (receipt e8fb55f9…): offline, behind the closed door, it recorded both pins' testRuntimeClasspath and runtimeClasspath of resilience4j-micrometer and the Micrometer 1.16.0 Prometheus exporter closure. landed-tests was withheld (receipt 1d2c9054…, consumer stage, undiagnosed): the fix step passed, but at the parent the parent's own copies of the three changed config tests fail (16 toString assertion failures in 80 tests), which are the expectations this landing corrects; the parent's JAR and runtime closure were built all the same.\n\nJudgment J3 gives the case the template option parentFailures: allowed, so the parent's failures are recorded rather than fatal while the fix must still pass. expand and tasks wrote the new operation fedcce64…, submitted as job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023 in batch pr-resilience4j-2510-508c5babb80c; the configurations job is unchanged. The setup record (setup.py record --into the setup page) shows one task ready, one not resolved yet. No code changed, so no tests were run.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "wpqqwowmvnnnkqytrppyvknrnqqyomly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rerun the Resilience4j #2510 landed-tests task with the three changed config tests skipped (verification pending)",
+      "body": "Readiness fedcce64f214 (parentFailures: allowed) ran both steps through offline but was withheld at the level stage: the template's tests-run check counts the parent's reports too, so its 16 expected toString failures (tests whose expectations the PR corrects) still failed the level. Judgment J4 replaces J3: the case skips CircuitBreakerConfigTest, HedgeConfigTest and TimeLimiterConfigTest, on which no row of the brief rests, so the parent is build-only (it holds no TimerPrometheusTest) and the fix runs TimerPrometheusTest. expand and tasks wrote operation 765c7612; the micrometer-configurations task stays ready at builds (receipt e8fb55f9). The setup record was written again by setup.py record --into.\n\nJob: 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56 (batch pr-resilience4j-2510-508c5babb80c), waiting for the watcher to admit a resolution job for operation 765c7612.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "powpqzkquyrlmmkupspzqtrkzoyppnxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Finish the Resilience4j #2510 setup: both tasks ready",
+      "body": "Readiness 765c7612 (landed-tests, with the three changed config tests skipped by J4) came back ready at tests-run: one round, both pins offline behind the closed door with exit 0, no unlisted source; at the fix TimerPrometheusTest ran 6 tests, 0 failed; each pin kept the 13-entry runtime closure of resilience4j-micrometer. With micrometer-configurations already ready at builds (receipt e8fb55f9), the setup record (written by setup.py record) now shows 2 asked, 2 ready, 0 withheld. J5 records that the two receipts cover the brief's rows 1-7. Both jobs' results are on the watcher's line (svyxnwlrxwpr).",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "mrxtlpuqvtpukvnnwukzpvzyvstxnxsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup into the line",
+      "body": "The single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup (session c73f9341-a938-4276-88e9-98d8a39f8abb) worked in the workspace proof-line-220aad43b5458b48b9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
     }
   ],
   "logs": {
