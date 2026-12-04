@@ -1,0 +1,278 @@
+case=pr-742 side=fix revision=237cc935eb769417d2f09bb8e05a77776400f6a0 door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+xpressionCompatV2 (LicenseExpressionParser.java:164)
+    at org.spdx.library.LicenseInfoFactory.parseSPDXLicenseStringCompatV2 (LicenseInfoFactory.java:112)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseToSpdxLicense (SpdxV2LicenseManager.java:207)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseListToSpdxLicense (SpdxV2LicenseManager.java:162)
+    at org.spdx.maven.utils.SpdxV2DocumentBuilder.mavenLicenseListToSpdxLicenseExpression (SpdxV2DocumentBuilder.java:484)
+    at org.spdx.maven.CreateSpdxMojo.getSpdxProjectInfoFromParameters (CreateSpdxMojo.java:978)
+    at org.spdx.maven.CreateSpdxMojo.execute (CreateSpdxMojo.java:600)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---
+[INFO] Running jdeps --generate-module-info /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/tree/target/moditect --add-modules org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar --multi-release=9 /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+writing to /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/tree/target/moditect/org.apache.commons.collections4/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/tree/target/moditect/generated-sources/org.apache.commons.collections4/module-info.java
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  44.881 s
+[INFO] Finished at: 2026-12-04T09:21:51Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---
+[INFO] Effective-POM written to: /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.162 s
+[INFO] Finished at: 2026-12-04T09:21:53Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== active-profiles: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:active-profiles -Doutput=/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/active-profiles.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:active-profiles (default-cli) @ commons-collections4 ---
+[INFO] Active profile report written to: /tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/active-profiles.txt
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.354 s
+[INFO] Finished at: 2026-12-04T09:21:54Z
+[INFO] ------------------------------------------------------------------------
+
+== active-profiles: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.794 s
+[INFO] Finished at: 2026-12-04T09:21:57Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+== build-classpath-runtime: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/classpath-runtime.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/project-proof-j21z3s46/build/.scope-fix-mtqug9an/classpath-runtime.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.984 s
+[INFO] Finished at: 2026-12-04T09:21:59Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-runtime: exit 0
+main JAR: [('commons-collections4-4.6.1-SNAPSHOT.jar', '8ac802a228f3')]; test: 31 entries; runtime: 1 entries
+case=pr-742 side=parent revision=a350e2c73bf61230afad1bf6f3dc770b2ddb36ee door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+patV2 (LicenseExpressionParser.java:164)
+    at org.spdx.library.LicenseInfoFactory.parseSPDXLicenseStringCompatV2 (LicenseInfoFactory.java:112)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseToSpdxLicense (SpdxV2LicenseManager.java:207)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseListToSpdxLicense (SpdxV2LicenseManager.java:162)
+    at org.spdx.maven.utils.SpdxV2DocumentBuilder.mavenLicenseListToSpdxLicenseExpression (SpdxV2DocumentBuilder.java:484)
+    at org.spdx.maven.CreateSpdxMojo.getSpdxProjectInfoFromParameters (CreateSpdxMojo.java:978)
+    at org.spdx.maven.CreateSpdxMojo.execute (CreateSpdxMojo.java:600)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---
+[INFO] Running jdeps --generate-module-info /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/tree/target/moditect --add-modules org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar --multi-release=9 /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+writing to /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/tree/target/moditect/org.apache.commons.collections4/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/tree/target/moditect/generated-sources/org.apache.commons.collections4/module-info.java
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  21.506 s
+[INFO] Finished at: 2026-12-04T09:22:22Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---
+[INFO] Effective-POM written to: /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.460 s
+[INFO] Finished at: 2026-12-04T09:22:24Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== active-profiles: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:active-profiles -Doutput=/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/active-profiles.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:active-profiles (default-cli) @ commons-collections4 ---
+[INFO] Active profile report written to: /tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/active-profiles.txt
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.336 s
+[INFO] Finished at: 2026-12-04T09:22:25Z
+[INFO] ------------------------------------------------------------------------
+
+== active-profiles: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.775 s
+[INFO] Finished at: 2026-12-04T09:22:27Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+== build-classpath-runtime: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-runtime.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-runtime.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.682 s
+[INFO] Finished at: 2026-12-04T09:22:28Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-runtime: exit 0
+main JAR: [('commons-collections4-4.6.1-SNAPSHOT.jar', 'fc9de9ef4521')]; test: 31 entries; runtime: 1 entries
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py", line 439, in <module>
+    main(location)
+    ~~~~^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py", line 425, in main
+    worker(plan, handoff, task, asset, out, Path(tmp), result)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py", line 181, in run_public
+    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
+                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py", line 116, in rebuilt
+    actual = digest(path.read_bytes())
+                    ~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/project-proof-j21z3s46/jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar'

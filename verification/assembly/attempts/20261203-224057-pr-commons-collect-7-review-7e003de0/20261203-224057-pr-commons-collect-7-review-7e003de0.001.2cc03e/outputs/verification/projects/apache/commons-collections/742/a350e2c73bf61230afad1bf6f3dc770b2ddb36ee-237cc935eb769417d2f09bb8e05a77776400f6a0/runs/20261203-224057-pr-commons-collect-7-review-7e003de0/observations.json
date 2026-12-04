@@ -1,0 +1,102 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "8cdc363d0f763e73ddaccf3cf7c947687230dac0e4416b2d37f02e13f55214c7",
+  "runtimeSha256": "bb4fd48748e39ace9260aab826dc5f42a0e1261505c6ab29de2a6e4fc5549ffc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7e5f81eac1150aa3035f80cd166c763198eeecf41a0aaaf76d3931fca558477d"
+  },
+  "deployments": {
+    "test": {
+      "callerClasses": {
+        "PublicCaller$Lookup.class": "11c246c7af9cd04c6fd52b188c929a27d4402f58db45f747769a13aa52505829",
+        "PublicCaller.class": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "CC742.1",
+          "outcome": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "CC742.1",
+          "outcome": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Lookup.class": "11c246c7af9cd04c6fd52b188c929a27d4402f58db45f747769a13aa52505829",
+        "PublicCaller.class": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "CC742.2",
+          "outcome": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "CC742.3",
+          "outcome": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "CC742.2",
+          "outcome": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "CC742.3",
+          "outcome": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "main-jar": {
+      "callerClasses": {
+        "PublicCaller$Lookup.class": "11c246c7af9cd04c6fd52b188c929a27d4402f58db45f747769a13aa52505829",
+        "PublicCaller.class": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "CC742.4",
+          "outcome": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "CC742.4",
+          "outcome": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

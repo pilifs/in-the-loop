@@ -1,0 +1,406 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224057-pr-commons-collect-7-review-57e1b001",
+  "title": "Review https://github.com/apache/commons-collections/pull/742 on the pinned landed change",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1m24s, peak 948.4 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224057-pr-commons-collect-7-review-57e1b001.json",
+    "sha256": "cf1abcd5dd0c6d5e12a593de00086139ac4bf3cdcb3d1dee2b2e800d903c0ac5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224057-pr-commons-collect-7-review-57e1b001",
+      "title": "Review https://github.com/apache/commons-collections/pull/742 on the pinned landed change",
+      "description": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0"
+        ],
+        "proof-generation": [
+          "400bfea8247595018bb244749214072e576537563a54e84f360060e2f8103125"
+        ],
+        "proof-producer": [
+          "pr-commons-collect-742-22b415755218-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-collect-742-22b415755218"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-collect-742-22b415755218",
+      "batch": {
+        "id": "pr-commons-collect-742-22b415755218-proof",
+        "row": "review",
+        "work": "57e1b001031bd9de1c60e98ea0168c82df637b87c55696b5b67c00e9d5576677"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:40:57.485455+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0 683163c372069a0bc02f0b0726b5e374fdf2bd352e635dc3faf11338e224c60f",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs"
+      ]
+    }
+  },
+  "sourceCommit": "ba85edcb9834b9fe0e07d4b3e1abdbd8f2653b31",
+  "startedAt": "2026-12-04T09:20:49+00:00",
+  "finishedAt": "2026-12-04T09:22:29+00:00",
+  "wallSeconds": 100.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1029180,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "3c1f8094c01b73627d7410de271ae6b24967919d",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 994512896,
+    "wallSeconds": 84.7,
+    "cpuSeconds": 142.5,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0 683163c372069a0bc02f0b0726b5e374fdf2bd352e635dc3faf11338e224c60f",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 84.728,
+      "cpuSeconds": 142.527,
+      "cpuThrottledSeconds": 4.762,
+      "peakMemoryBytes": 994512896,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 278,
+        "bytes": 19983,
+        "sha256": "8deac7d66426af16a30a56755232a741267a56b68a1b5bc1d1ae3d1bdcdad766",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== build-classpath-runtime: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-runtime.txt",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] --------------< org.apache.commons:commons-collections4 >---------------",
+        "[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-j21z3s46/build/.scope-parent-brkgc5d2/classpath-runtime.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.682 s",
+        "[INFO] Finished at: 2026-12-04T09:22:28Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-runtime: exit 0",
+        "main JAR: [('commons-collections4-4.6.1-SNAPSHOT.jar', 'fc9de9ef4521')]; test: 31 entries; runtime: 1 entries",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py\", line 439, in <module>",
+        "    main(location)",
+        "    ~~~~^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py\", line 425, in main",
+        "    worker(plan, handoff, task, asset, out, Path(tmp), result)",
+        "    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py\", line 181, in run_public",
+        "    kept, jars, changes = rebuilt(handoff, task, work, plan[\"route\"].get(\"attestFreshBuild\", manifests == {\"parent\", \"fix\"}))",
+        "                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work/llm-dlc/tools/project_worker.py\", line 116, in rebuilt",
+        "    actual = digest(path.read_bytes())",
+        "                    ~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 778, in read_bytes",
+        "    with self.open(mode='rb', buffering=0) as f:",
+        "         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 772, in open",
+        "    return io.open(self, mode, buffering, encoding, errors, newline)",
+        "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/project-proof-j21z3s46/jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs/20261203-224057-pr-commons-collect-7-review-57e1b001/execution.json",
+      "change": "added",
+      "bytes": 3213,
+      "sha256": "6e90b667e5b774233f842eaa56cd5feb881ce5da77de8035185f521f7e66aab4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T09:24:30+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs/20261203-224057-pr-commons-collect-7-review-57e1b001/execution.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "975d1819b62b3c67fd91e4c679c298d70fe39dc116b865e83f48c20b08fd907a",
+    "disk": {
+      "resultBytes": 90112,
+      "retainedBytes": 31465472
+    }
+  },
+  "attempt": {
+    "id": "20261203-224057-pr-commons-collect-7-review-57e1b001.001.0e35f0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/readiness/af5ac8d9b0f44c14",
+      "env": "PR742_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/readiness/af5ac8d9b0f44c14/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/readiness/af5ac8d9b0f44c14/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/readiness/af5ac8d9b0f44c14/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "12f6589586d3537e44585fcb1e2fbbcec01bc8b1efec1ae16ddd486f1113d4de",
+      "receiptAt": "2026-12-04T08:14:49+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-080925-resolve-af5ac8d9b0f4-pr-742-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.8,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224057-pr-commons-collect-7-review-57e1b001.001.0e35f0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Check registered project claims",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 38391.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 100.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 84.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 142.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 84.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T092229Z-379529c707420be3",
+      "outputs": "20261204T092229Z-402707be06f70032",
+      "diff": "20261204T092229Z-424363d7c2839ceb",
+      "workdir": "20261204T092234Z-861665dedd5185f4"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224057-pr-commons-collect-7-review-57e1b001/001-0e35f0/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 733422649344,
+    "peakBytes": 3047133184,
+    "endBytes": 2812813312,
+    "retainedBytes": 2812813312,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

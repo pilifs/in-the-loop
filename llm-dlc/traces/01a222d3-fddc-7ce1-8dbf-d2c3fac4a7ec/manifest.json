@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-04T03:28:38.690Z",
-  "duration_seconds": 474169,
+  "ended": "2026-12-04T09:25:54.021Z",
+  "duration_seconds": 495604,
   "stats": {
-    "turns": 41,
-    "api_calls": 989,
-    "tool_calls": 1866,
+    "turns": 42,
+    "api_calls": 990,
+    "tool_calls": 1869,
     "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 3239351,
-      "output_tokens": 362976,
-      "cache_read_input_tokens": 272789248,
+      "input_tokens": 3461901,
+      "output_tokens": 363320,
+      "cache_read_input_tokens": 272802944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 897,
-    "exec": 873,
+    "Bash": 899,
+    "exec": 874,
     "wait": 70,
     "apply_patch": 22,
     "send_message_to_user_async": 3,
@@ -89,24 +89,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-04T03:28:38.690Z",
-      "turns": 7,
-      "api_calls": 127,
+      "ended": "2026-12-04T09:25:54.021Z",
+      "turns": 8,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 615884,
-        "output_tokens": 26807,
-        "cache_read_input_tokens": 12929792,
+        "input_tokens": 838434,
+        "output_tokens": 27151,
+        "cache_read_input_tokens": 12943488,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235040
+      "peak_context_tokens": 236246
     }
   ],
   "log": {
-    "sha256": "a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b",
-    "bytes": 14222794,
-    "lines": 6999,
-    "gzip_bytes": 2643142,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b.jsonl.gz"
+    "sha256": "ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3",
+    "bytes": 14273895,
+    "lines": 7012,
+    "gzip_bytes": 2653133,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -2429,6 +2429,14 @@
       "summary": "Hold a job whose operation needs a newer runner (verification pending)",
       "body": "gRPC #13083 and Jackson Dataformats Binary #905 are ready at the level tests-run: their resolutions run readiness.py of the commit that asks, so their receipts are this line's. Their task jobs, which run the same steps again on the ready bundle, then failed on the watcher's runner, whose code is the line before: gRPC's because that runner's Gradle init script does not send the settings script's class path to the door (Could not GET r8-8.1.44.pom from Maven Central, with no network), Jackson's with KeyError 'path' on the prepared tree beside the base. The replay of a test run that leaves nothing to sync failed twice the same way: its step succeeded and the runner's reader of the promise knew none of the test runner's lines. Each failure said nothing of its case.\n\nThe job format already holds a job a runner cannot read (level 3, 2026-12-03). It now has a level 4 for what an operation asks of the runner: jobs/schema/job-format.json lists the operation's words that need it (door.pins, door.ivy, door.content, a prepared tree beside the base), and a job that needs such a readiness is stamped with that level when it is submitted (pipeline.operation_level, readiness_level, in stamp_format). A runner of an earlier line then leaves the job for the runner of the landed code instead of failing it. jobs/test_view.py holds the table to both lists and shows the stamping; it fails on the code before.\n\nAsked again at level 4, each superseding its failed job: 20261204-033039-grpc-java-13083-landed-tests-on-the-prep, 20261204-033040-jackson-dataformats-binary-905-landed-te, 20261204-033040-gradle-39630-landed-tests-on-the-prepare (whose resolution, readiness 910f2716224c, is running), and 20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0. They start once this line has landed and the runner has handed over; until then view shows them held, with both levels.\n\nVerified here: jobs/test_view.py and jobs/test_batch.py pass (30 tests); the cost lint agrees. jobs/README.md and the operating notes say the rule.",
       "log_sha256": "a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b"
+    },
+    {
+      "change_id": "wtyryttmwmmwwqmuurpwnvwrmqpsqrpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-224057-pr-commons-collect-7-review-57e1b001: failed: 1 failed step(s) in 1m24s, peak 948.4 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed 20261203-224057-pr-commons-collect-7-review-7e003de0: passed: 1 passed step(s) in 1m48s, peak 902.7 MiB (estimated 5m00s, 6.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the pr-commons-collect-742-22b415755218-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3"
     }
   ],
   "logs": {
@@ -2671,6 +2679,12 @@
       "lines": 3694,
       "gzip_bytes": 1410460,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/aad1dcc82b5cb6074d594a30e036353a6e7e3bdd953e803f05945d6bff68c64b.jsonl.gz"
+    },
+    "ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3": {
+      "bytes": 14273895,
+      "lines": 7012,
+      "gzip_bytes": 2653133,
+      "url": null
     },
     "af6f6ede368bfbc0bfe1d08603b27902d38f07aaa050a180ce01db6727782711": {
       "bytes": 10152598,

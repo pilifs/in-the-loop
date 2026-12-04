@@ -1,0 +1,2476 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/commons-collections/pull/742",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "sha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "junit-jupiter-engine-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+            "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "junit-platform-engine-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+            "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "opentest4j-1.3.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+            "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "junit-platform-commons-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+            "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "junit-jupiter-api-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+            "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "apiguardian-api-1.1.2.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+            "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "junit-jupiter-params-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+            "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "junit-pioneer-1.9.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+            "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "junit-platform-launcher-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+            "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "mockito-junit-jupiter-4.11.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+            "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "easymock-5.7.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+            "sha256": "db380e66369acd246cf6aff00416ac5dedf7a6ad42e17ddd63a31f660e49d612",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "byte-buddy-1.18.12.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+            "sha256": "2ed11da684a8f5b088e0222baa87461cd757e433a8dc4a03671457229d91d5fa",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "asm-9.10.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+            "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "objenesis-3.6.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+            "sha256": "6ecc0fc776af04e2bfd2bf42d618ab5161440dcb8a0e7dff9e84c065c7cec3dd",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "commons-lang3-3.20.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "guava-testlib-33.7.1-jre.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+            "sha256": "eaee6892e3ae43eced37ef4401fd8989dc4b0f0b47f21b01c0913159a787bb4e",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "jspecify-1.0.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "error_prone_annotations-2.50.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+            "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "j2objc-annotations-3.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "guava-33.7.1-jre.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+            "sha256": "796d8e28ac64e83a47c4c5935a8fecc4682650a04bbdead738ef0f5a3a0e6c46",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "failureaccess-1.0.3.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "junit-4.13.2.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+            "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "hamcrest-core-1.3.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+            "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "jmh-core-1.37.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+            "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "jopt-simple-5.0.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+            "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "commons-math3-3.6.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+            "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "mockito-core-4.11.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+            "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
+            "introducedBy": {
+              "root": 31
+            }
+          },
+          {
+            "name": "byte-buddy-agent-1.12.19.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+            "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
+            "introducedBy": {
+              "root": 32
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "537b66e4f5d48267405b5dd19775a8a2d04de3e92f2c691013f9da82579ec952",
+        "commit": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+        "sourceSha256": "7e5f81eac1150aa3035f80cd166c763198eeecf41a0aaaf76d3931fca558477d",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+              "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "sha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "junit-jupiter-engine-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+            "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "junit-platform-engine-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+            "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "opentest4j-1.3.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+            "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "junit-platform-commons-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+            "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "junit-jupiter-api-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+            "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "apiguardian-api-1.1.2.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+            "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "junit-jupiter-params-5.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+            "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "junit-pioneer-1.9.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+            "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "junit-platform-launcher-1.14.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+            "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "mockito-junit-jupiter-4.11.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+            "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "easymock-5.7.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+            "sha256": "db380e66369acd246cf6aff00416ac5dedf7a6ad42e17ddd63a31f660e49d612",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "byte-buddy-1.18.12.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+            "sha256": "2ed11da684a8f5b088e0222baa87461cd757e433a8dc4a03671457229d91d5fa",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "asm-9.10.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+            "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "objenesis-3.6.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+            "sha256": "6ecc0fc776af04e2bfd2bf42d618ab5161440dcb8a0e7dff9e84c065c7cec3dd",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "commons-lang3-3.21.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+            "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "guava-testlib-33.7.1-jre.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+            "sha256": "eaee6892e3ae43eced37ef4401fd8989dc4b0f0b47f21b01c0913159a787bb4e",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "jspecify-1.0.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "error_prone_annotations-2.50.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+            "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "j2objc-annotations-3.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "guava-33.7.1-jre.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+            "sha256": "796d8e28ac64e83a47c4c5935a8fecc4682650a04bbdead738ef0f5a3a0e6c46",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "failureaccess-1.0.3.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "junit-4.13.2.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+            "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "hamcrest-core-1.3.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+            "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "jmh-core-1.37.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+            "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "jopt-simple-5.0.4.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+            "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "commons-math3-3.6.1.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+            "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "mockito-core-4.11.0.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+            "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
+            "introducedBy": {
+              "root": 31
+            }
+          },
+          {
+            "name": "byte-buddy-agent-1.12.19.jar",
+            "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+            "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+            "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+            "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
+            "introducedBy": {
+              "root": 32
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+          "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "37b688ba56b42e7984f0ed5fad08c6eb3e464b9236bcc851844c5b93c46a6339",
+        "commit": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+        "sourceSha256": "7e5f81eac1150aa3035f80cd166c763198eeecf41a0aaaf76d3931fca558477d",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+              "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 35,
+      "artifacts": {
+        "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a": {
+          "classes": 2,
+          "physicalDefinitions": 2,
+          "skipped": []
+        },
+        "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b": {
+          "classes": 635,
+          "physicalDefinitions": 635,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11": {
+          "classes": 161,
+          "physicalDefinitions": 161,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c": {
+          "classes": 171,
+          "physicalDefinitions": 171,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b": {
+          "classes": 8,
+          "physicalDefinitions": 8,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1": {
+          "classes": 79,
+          "physicalDefinitions": 82,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f": {
+          "classes": 201,
+          "physicalDefinitions": 201,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38": {
+          "classes": 2,
+          "physicalDefinitions": 2,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870": {
+          "classes": 398,
+          "physicalDefinitions": 398,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230": {
+          "classes": 155,
+          "physicalDefinitions": 155,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228": {
+          "classes": 128,
+          "physicalDefinitions": 128,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537": {
+          "classes": 2,
+          "physicalDefinitions": 2,
+          "skipped": []
+        },
+        "db380e66369acd246cf6aff00416ac5dedf7a6ad42e17ddd63a31f660e49d612": {
+          "classes": 107,
+          "physicalDefinitions": 107,
+          "skipped": []
+        },
+        "2ed11da684a8f5b088e0222baa87461cd757e433a8dc4a03671457229d91d5fa": {
+          "classes": 3073,
+          "physicalDefinitions": 3073,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb": {
+          "classes": 38,
+          "physicalDefinitions": 38,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "6ecc0fc776af04e2bfd2bf42d618ab5161440dcb8a0e7dff9e84c065c7cec3dd": {
+          "classes": 44,
+          "physicalDefinitions": 44,
+          "skipped": []
+        },
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4": {
+          "classes": 421,
+          "physicalDefinitions": 421,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758": {
+          "classes": 428,
+          "physicalDefinitions": 428,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f": {
+          "classes": 150,
+          "physicalDefinitions": 150,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "eaee6892e3ae43eced37ef4401fd8989dc4b0f0b47f21b01c0913159a787bb4e": {
+          "classes": 617,
+          "physicalDefinitions": 617,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66": {
+          "classes": 4,
+          "physicalDefinitions": 4,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a": {
+          "classes": 29,
+          "physicalDefinitions": 29,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b": {
+          "classes": 24,
+          "physicalDefinitions": 24,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "796d8e28ac64e83a47c4c5935a8fecc4682650a04bbdead738ef0f5a3a0e6c46": {
+          "classes": 1964,
+          "physicalDefinitions": 1964,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb": {
+          "classes": 2,
+          "physicalDefinitions": 2,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99": {
+          "classes": 0,
+          "physicalDefinitions": 0,
+          "skipped": []
+        },
+        "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3": {
+          "classes": 350,
+          "physicalDefinitions": 350,
+          "skipped": []
+        },
+        "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9": {
+          "classes": 45,
+          "physicalDefinitions": 45,
+          "skipped": []
+        },
+        "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3": {
+          "classes": 332,
+          "physicalDefinitions": 332,
+          "skipped": []
+        },
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28": {
+          "classes": 59,
+          "physicalDefinitions": 59,
+          "skipped": []
+        },
+        "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308": {
+          "classes": 1301,
+          "physicalDefinitions": 1301,
+          "skipped": []
+        },
+        "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5": {
+          "classes": 579,
+          "physicalDefinitions": 579,
+          "skipped": []
+        },
+        "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8": {
+          "classes": 69,
+          "physicalDefinitions": 69,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1": {
+          "classes": 635,
+          "physicalDefinitions": 635,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe": {
+          "classes": 439,
+          "physicalDefinitions": 439,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "e0c9d5aae7759775388aeb5a99357f1092c3fe902863602349773d1604b8c96e": {
+      "schema": "java-entry-binding/v1",
+      "revision": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+      "side": "old",
+      "profile": "production",
+      "graph": "537b66e4f5d48267405b5dd19775a8a2d04de3e92f2c691013f9da82579ec952",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/junit/platform/commons/util/ModuleUtils$ModuleReferenceClassScanner.class in provider 5 (/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar, JDK 21): the deployed class may be META-INF/versions/9/org/junit/platform/commons/util/ModuleUtils$ModuleReferenceClassScanner.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+      "artifactSha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "artifactSha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+          "entry": "PublicCaller.class",
+          "classSha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "795482f5ff8fdfb48ffe4872e1a79312fdabcab9ef9e85f4aa28aa8cd260fdb0": {
+      "schema": "java-entry-binding/v1",
+      "revision": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+      "side": "new",
+      "profile": "production",
+      "graph": "37b688ba56b42e7984f0ed5fad08c6eb3e464b9236bcc851844c5b93c46a6339",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+            "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/junit/platform/commons/util/ModuleUtils$ModuleReferenceClassScanner.class in provider 5 (/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar, JDK 21): the deployed class may be META-INF/versions/9/org/junit/platform/commons/util/ModuleUtils$ModuleReferenceClassScanner.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+      "artifactSha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "artifactSha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+          "entry": "PublicCaller.class",
+          "classSha256": "6ee0dcce1de7b2fcee8c12bdfdcc0945d14cd7cd82851a103749fa5c49e299bf",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "e0c9d5aae7759775388aeb5a99357f1092c3fe902863602349773d1604b8c96e": [
+      {
+        "claim": "CC742.1",
+        "receipt": {
+          "path": "receipts/932f4e854efcb926998a3acd1751035dd9d12e4763a131b3554940b1d0ead32d.json",
+          "sha256": "73a4e7914adac8b21cbb81a2e7cac779831c7c431c0ff8793089eeb604ef4a8b"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "795482f5ff8fdfb48ffe4872e1a79312fdabcab9ef9e85f4aa28aa8cd260fdb0": [
+      {
+        "claim": "CC742.1",
+        "receipt": {
+          "path": "receipts/932f4e854efcb926998a3acd1751035dd9d12e4763a131b3554940b1d0ead32d.json",
+          "sha256": "73a4e7914adac8b21cbb81a2e7cac779831c7c431c0ff8793089eeb604ef4a8b"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "537b66e4f5d48267405b5dd19775a8a2d04de3e92f2c691013f9da82579ec952": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "sha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "junit-jupiter-engine-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "junit-platform-engine-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "opentest4j-1.3.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "junit-platform-commons-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "junit-jupiter-api-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "apiguardian-api-1.1.2.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "junit-jupiter-params-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "junit-pioneer-1.9.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "junit-platform-launcher-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "mockito-junit-jupiter-4.11.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+          "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "easymock-5.7.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+          "sha256": "db380e66369acd246cf6aff00416ac5dedf7a6ad42e17ddd63a31f660e49d612",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "byte-buddy-1.18.12.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+          "sha256": "2ed11da684a8f5b088e0222baa87461cd757e433a8dc4a03671457229d91d5fa",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "asm-9.10.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+          "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "objenesis-3.6.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+          "sha256": "6ecc0fc776af04e2bfd2bf42d618ab5161440dcb8a0e7dff9e84c065c7cec3dd",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "commons-lang3-3.20.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "guava-testlib-33.7.1-jre.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+          "sha256": "eaee6892e3ae43eced37ef4401fd8989dc4b0f0b47f21b01c0913159a787bb4e",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "jspecify-1.0.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "error_prone_annotations-2.50.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "j2objc-annotations-3.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "guava-33.7.1-jre.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+          "sha256": "796d8e28ac64e83a47c4c5935a8fecc4682650a04bbdead738ef0f5a3a0e6c46",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "failureaccess-1.0.3.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "junit-4.13.2.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+          "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "hamcrest-core-1.3.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+          "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "jmh-core-1.37.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "jopt-simple-5.0.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "commons-math3-3.6.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "mockito-core-4.11.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
+          "introducedBy": {
+            "root": 31
+          }
+        },
+        {
+          "name": "byte-buddy-agent-1.12.19.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar",
+          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
+          "introducedBy": {
+            "root": 32
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-engine-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-engine-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/opentest4j-1.3.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-commons-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-api-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/apiguardian-api-1.1.2.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-jupiter-params-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-pioneer-1.9.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-platform-launcher-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-junit-jupiter-4.11.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/easymock-5.7.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-1.18.12.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/asm-9.10.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/objenesis-3.6.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-lang3-3.20.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-io-2.22.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-codec-1.22.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-testlib-33.7.1-jre.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/jspecify-1.0.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/error_prone_annotations-2.50.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/j2objc-annotations-3.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/guava-33.7.1-jre.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/failureaccess-1.0.3.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/junit-4.13.2.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/hamcrest-core-1.3.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/jmh-core-1.37.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/jopt-simple-5.0.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/commons-math3-3.6.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/mockito-core-4.11.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/parent/test/byte-buddy-agent-1.12.19.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "537b66e4f5d48267405b5dd19775a8a2d04de3e92f2c691013f9da82579ec952",
+      "commit": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+      "sourceSha256": "7e5f81eac1150aa3035f80cd166c763198eeecf41a0aaaf76d3931fca558477d",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "37b688ba56b42e7984f0ed5fad08c6eb3e464b9236bcc851844c5b93c46a6339": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+          "sha256": "b6f108ba9d9264a7cc062fa2d3e27062ee8a2f2276d607238c8cdc3fb237098a",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "junit-jupiter-engine-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "junit-platform-engine-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "opentest4j-1.3.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "junit-platform-commons-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "junit-jupiter-api-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "apiguardian-api-1.1.2.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "junit-jupiter-params-5.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "junit-pioneer-1.9.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "junit-platform-launcher-1.14.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "mockito-junit-jupiter-4.11.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+          "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "easymock-5.7.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+          "sha256": "db380e66369acd246cf6aff00416ac5dedf7a6ad42e17ddd63a31f660e49d612",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "byte-buddy-1.18.12.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+          "sha256": "2ed11da684a8f5b088e0222baa87461cd757e433a8dc4a03671457229d91d5fa",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "asm-9.10.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+          "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "objenesis-3.6.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+          "sha256": "6ecc0fc776af04e2bfd2bf42d618ab5161440dcb8a0e7dff9e84c065c7cec3dd",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "commons-lang3-3.21.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "guava-testlib-33.7.1-jre.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+          "sha256": "eaee6892e3ae43eced37ef4401fd8989dc4b0f0b47f21b01c0913159a787bb4e",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "jspecify-1.0.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "error_prone_annotations-2.50.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "j2objc-annotations-3.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "guava-33.7.1-jre.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+          "sha256": "796d8e28ac64e83a47c4c5935a8fecc4682650a04bbdead738ef0f5a3a0e6c46",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "failureaccess-1.0.3.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "junit-4.13.2.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+          "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "hamcrest-core-1.3.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+          "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "jmh-core-1.37.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "jopt-simple-5.0.4.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "commons-math3-3.6.1.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "mockito-core-4.11.0.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
+          "introducedBy": {
+            "root": 31
+          }
+        },
+        {
+          "name": "byte-buddy-agent-1.12.19.jar",
+          "file": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+          "originalFile": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+          "deploymentPath": "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar",
+          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
+          "introducedBy": {
+            "root": 32
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr742-zpt8gf_u/change-plans/test/work/client.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/main/commons-collections4-4.6.1-SNAPSHOT.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-engine-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-engine-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/opentest4j-1.3.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-commons-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-api-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/apiguardian-api-1.1.2.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-jupiter-params-5.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-pioneer-1.9.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-platform-launcher-1.14.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-junit-jupiter-4.11.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/easymock-5.7.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-1.18.12.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/asm-9.10.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/objenesis-3.6.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-lang3-3.21.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-io-2.22.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-codec-1.22.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-testlib-33.7.1-jre.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/jspecify-1.0.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/error_prone_annotations-2.50.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/j2objc-annotations-3.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/guava-33.7.1-jre.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/failureaccess-1.0.3.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/junit-4.13.2.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/hamcrest-core-1.3.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/jmh-core-1.37.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/jopt-simple-5.0.4.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/commons-math3-3.6.1.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/mockito-core-4.11.0.jar",
+        "/tmp/pr742-zpt8gf_u/classpath/fix/test/byte-buddy-agent-1.12.19.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "37b688ba56b42e7984f0ed5fad08c6eb3e464b9236bcc851844c5b93c46a6339",
+      "commit": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+      "sourceSha256": "7e5f81eac1150aa3035f80cd166c763198eeecf41a0aaaf76d3931fca558477d",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "CC742.1",
+      "claimKey": "6c7405818f29829c755115e8a63e0984ce318b5ac1a68e9f2e86bb2a9103b656",
+      "executionKey": "d24febf8ee5889702040455d14a9573504bfe7ba7ea3a55b48bd281b8f09cd94",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+      "domain": [
+        {
+          "args": [
+            "scope",
+            "org.apache.commons.lang3.tuple.Pair",
+            "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4=org.apache.commons:commons-lang3:3.20.0",
+            "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f=commons-codec:commons-codec:1.22.1",
+            "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT",
+            "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe=org.apache.commons:commons-lang3:3.21.0",
+            "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT"
+          ],
+          "expected": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          }
+        }
+      ],
+      "scope": "CountingPredicateTest invokes this class. Maven mediates to the project's direct declaration. Match the actual class code source to the resolved artifact by SHA-256.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "e0c9d5aae7759775388aeb5a99357f1092c3fe902863602349773d1604b8c96e",
+        "new": "795482f5ff8fdfb48ffe4872e1a79312fdabcab9ef9e85f4aa28aa8cd260fdb0"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "scope",
+            "org.apache.commons.lang3.tuple.Pair",
+            "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4=org.apache.commons:commons-lang3:3.20.0",
+            "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f=commons-codec:commons-codec:1.22.1",
+            "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT",
+            "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe=org.apache.commons:commons-lang3:3.21.0",
+            "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT"
+          ],
+          "expected": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "old": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "new": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          },
+          "intendedChange": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          },
+          "status": "established",
+          "id": "fab6b521976b1381c2c662e26e962fadeb9f9971eedac6e5a0f1d7fd4685df90"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "fab6b521976b1381c2c662e26e962fadeb9f9971eedac6e5a0f1d7fd4685df90",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/932f4e854efcb926998a3acd1751035dd9d12e4763a131b3554940b1d0ead32d.json",
+        "sha256": "73a4e7914adac8b21cbb81a2e7cac779831c7c431c0ff8793089eeb604ef4a8b"
+      },
+      "observerAndReplaySeconds": 3.849
+    }
+  ],
+  "preparationSeconds": 1.3375,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 1
+    },
+    "additional": {},
+    "control": {}
+  },
+  "wallSeconds": 5.2607,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/commons-collections/pull/742",
+    "pair": "pair-e2093fcd4320392db65a378c",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-912135d4badb4344228a21f3",
+        "name": "CC742.1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "6c7405818f29829c755115e8a63e0984ce318b5ac1a68e9f2e86bb2a9103b656"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e2093fcd4320392db65a378c",
+        "claimKey": "6c7405818f29829c755115e8a63e0984ce318b5ac1a68e9f2e86bb2a9103b656",
+        "executionKey": "d24febf8ee5889702040455d14a9573504bfe7ba7ea3a55b48bd281b8f09cd94",
+        "domain": [
+          {
+            "args": [
+              "scope",
+              "org.apache.commons.lang3.tuple.Pair",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4=org.apache.commons:commons-lang3:3.20.0",
+              "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f=commons-codec:commons-codec:1.22.1",
+              "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT",
+              "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe=org.apache.commons:commons-lang3:3.21.0",
+              "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT"
+            ],
+            "expected": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair."
+        ],
+        "observation": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/932f4e854efcb926998a3acd1751035dd9d12e4763a131b3554940b1d0ead32d.json",
+          "sha256": "73a4e7914adac8b21cbb81a2e7cac779831c7c431c0ff8793089eeb604ef4a8b"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "scope",
+              "org.apache.commons.lang3.tuple.Pair",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4=org.apache.commons:commons-lang3:3.20.0",
+              "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f=commons-codec:commons-codec:1.22.1",
+              "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT",
+              "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe=org.apache.commons:commons-lang3:3.21.0",
+              "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b=org.apache.commons:commons-collections4:4.6.1-SNAPSHOT"
+            ],
+            "expected": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+            },
+            "old": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+            },
+            "new": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+            },
+            "intendedChange": {
+              "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+            },
+            "status": "established",
+            "id": "fab6b521976b1381c2c662e26e962fadeb9f9971eedac6e5a0f1d7fd4685df90"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-912135d4badb4344228a21f3"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-881dd3e5cd9c0e1c3555bb48"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-e2093fcd4320392db65a378c",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}
