@@ -8,19 +8,22 @@
     {
       "row": "review",
       "override": {
-        "title": "Review https://github.com/apache/commons-imaging/pull/558 on the pinned landed change",
-        "description": "Identify the Lang provider selected by a downstream Maven consumer of the original Imaging package, with and without consumer version management. Exercise that provider through Imaging’s filename check.",
-        "purpose": "test",
-        "workload": "generic",
+        "title": "Identify Commons Lang in the downstream Maven runtime for Imaging #558",
+        "description": "Reopen both installations behind the setup repository door. Match each fresh Maven tree, profile and classpath to the setup receipts, run all five public histories, retain their ordered resources and code sources, and qualify each profile with the application change plan.",
+        "purpose": "verify",
+        "workload": "verification",
         "case": "pr-commons-imaging-558-db574b819c7c",
         "labels": {
           "capability": [
-            "public:jvm"
+            "build:artifact-check",
+            "public:jvm",
+            "target:change-plan"
           ]
         },
         "requires": [
           "java",
-          "javac"
+          "javac",
+          "jvmcontract"
         ],
         "needs": [
           {
@@ -33,19 +36,20 @@
         "resources": {
           "cpus": 3,
           "memory": "6G",
-          "duration": "10m"
+          "duration": "5m",
+          "timeout": "20m"
         },
         "steps": [
           {
-            "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2 8334f2bf61a15c4abf6d54a3531e4ba3d2c512456e746a7ffebabdf7f52b7bdf",
-            "phase": "other"
+            "name": "Replay both downstream Maven profiles and qualify their change plans",
+            "phase": "proof",
+            "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public/adapter/consumer_review.py 26286fff883cf9b88c9fdb0cd4394dcd19a24d0a9fb2b86824ea12ddd2bb9e76"
           }
         ],
         "outputs": [
           "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs"
         ],
-        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+        "expected": "Ten side-specific JVM readbacks, their Maven and class-provider evidence, and a qualified change-plan receipt or a first failed operation for each deployment."
       }
     }
   ]
