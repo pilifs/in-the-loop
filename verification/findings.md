@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-108: a setup may serve the plan's named task under another name, and the proof stage then refuses it
+
+- **Status**: open.
+- **Raised**: 2026-12-04 by the brief queue's watcher, in the Proof Workflow wave: `pr-spring-framewo-37234-7a405fbcacf2-brief` (Spring Framework #37234) is blocked at its domain stage with "observation: the requested task has no passed readiness receipt", after its setup run (`pr-spring-framewo-37234-7a405fbcacf2-brief-setup`, Opus 5.5) reported setup complete.
+- **Found**: the generate stage froze the case's `plan.json` with `environments.observation.task: caller-runtime` (and `route.setupTask: caller-runtime`). The setup agent recorded judgment J1: "The plan's observation task caller-runtime is served by the template task landed-tests with the spring-web runtime closure … no separate hand-written caller-runtime task was added", and its record has one task, `landed-tests`, ready at `tests-run` (receipt `01086f631956`). `project_environment.qualify` looks the role's task up by its exact name in the handoff (`t["task"] == required["task"]`), so the domain stage refuses. Jackson Core #1698's setup agent made the opposite call in the same wave (its J3: "added a separate `caller-runtime` task, because the plan looks that task up by name") and its domain stage started. The rule decides whether a case can proceed, yet nothing both agents read states it: one setup knew it and one did not.
+- **Needs**: one of: the setup request expanded from the plan names the plan's `route.setupTask` / `environments.*.task` as tasks of their own (`setup.py expand`), or `/run-setup` says that the plan's task names must appear as tasks, or the gate honours a mapping the setup records. Meanwhile Spring #37234 needs a `caller-runtime` task with a passed receipt (a further setup cycle, or a person's decision), and the queue passes over it.
+- **Closes when**: Spring #37234's domain stage starts, and a setup that serves a plan's task under another name is either prevented or accepted by the gate.
+
 ### VF-107: "a test run leaves nothing" counts another live session's transcript as the tests' doing
 
 - **Status**: open.
