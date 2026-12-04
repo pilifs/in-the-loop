@@ -1,0 +1,113 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots, the Jackson profile's repository); the jackson-base 3.1.7-SNAPSHOT parent is rebuilt from jackson-bom."
+  },
+  "view": {
+    "env": "JC1693_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1693: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "consumer": "pr-1693",
+  "describes": {
+    "batch": "pr-jackson-core-1693-3242c3e4a84d",
+    "case": "pr-1693",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1693",
+    "revisions": {
+      "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+      "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.rebuild.json",
+      "sha256": "74a8e0c3edfcdeb0ad1e9b004cdce63c1b48762422ab836e8394c906b8760003"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.1",
+        "version": "3.1.7-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "Both pins name the parent tools.jackson:jackson-base:3.1.7-SNAPSHOT (jackson-bom's base module). jackson-bom 3.1.7 was released 2026-09-21, after the fix (2026-09-11), and the setup java-pr-project-depth already saw that very snapshot answer HTTP 404 at Central's snapshot repository, Maven Central and the Gradle plugin portal, with no repository on this machine holding it (verification/setups/java-pr-project-depth/setup-record.json, #1695). Its own parent, com.fasterxml:oss-parent:79, is a release."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d",
+        "branch": "3.1",
+        "at": "2026-09-12T03:53:22+00:00",
+        "atCommit": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+        "commitTime": "2026-08-14T19:50:39+00:00",
+        "walked": 20
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+  ],
+  "lock": {
+    "file": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d",
+      "revision:jackson-core@0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+      "revision:jackson-core@67f2d5fea86c02ef951f1513e29c1c579419de46",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
