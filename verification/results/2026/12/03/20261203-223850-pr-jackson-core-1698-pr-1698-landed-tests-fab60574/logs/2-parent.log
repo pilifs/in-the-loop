@@ -1,0 +1,131 @@
+case=pr-1698 step=parent revision=e7acd64cc99bd346704423dc2bfea1ab0a08ddff tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: com.fasterxml.jackson.core.ErrorReportConfigurationTest com.fasterxml.jackson.core.read.ParserErrorHandlingTest
+profile setting package-version-template: applied
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=com.fasterxml.jackson.core.ErrorReportConfigurationTest,com.fasterxml.jackson.core.ErrorReportConfigurationTest$*,com.fasterxml.jackson.core.read.ParserErrorHandlingTest,com.fasterxml.jackson.core.read.ParserErrorHandlingTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------< com.fasterxml.jackson.core:jackson-core >---------------
+[INFO] Building Jackson-core 2.18.11-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.0:regex-property (regex-property) @ jackson-core ---
+[INFO] 
+[INFO] --- enforcer:3.6.0:enforce (enforce-java) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.0:enforce (enforce-properties) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (default) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-source (add-generated-sources) @ jackson-core ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-resource (add-resource) @ jackson-core ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ jackson-core ---
+[INFO] Copying 6 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ jackson-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 136 source files with javac [debug:lines,source,vars deprecation target 1.8] to target/classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ jackson-core ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 227 source files with javac [debug:lines,source,vars deprecation target 1.8] to target/test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/src/test/java/com/fasterxml/jackson/core/json/InputStreamInitTest.java:[67,51] URL(java.lang.String) in java.net.URL has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/src/test/java/com/fasterxml/jackson/core/read/NumberParsingTest.java:[499,20] Double(java.lang.String) in java.lang.Double has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/src/test/java/com/fasterxml/jackson/core/read/NumberParsingTest.java:[1037,33] Double(java.lang.String) in java.lang.Double has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/src/test/java/com/fasterxml/jackson/core/read/NumberParsingTest.java:[1048,32] Float(java.lang.String) in java.lang.Float has been deprecated and marked for removal
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ jackson-core ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/preload.log
+[INFO] Running com.fasterxml.jackson.core.ErrorReportConfigurationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in com.fasterxml.jackson.core.ErrorReportConfigurationTest
+[INFO] Running com.fasterxml.jackson.core.read.ParserErrorHandlingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.fasterxml.jackson.core.read.ParserErrorHandlingTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (report) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ jackson-core ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/jackson-core-2.18.11-SNAPSHOT.jar
+[INFO] 
+[INFO] --- moditect:1.1.0:add-module-info (add-module-infos) @ jackson-core ---
+[INFO] 
+[INFO] --- shade:3.6.0:shade (shade-jackson-core) @ jackson-core ---
+[INFO] Including ch.randelshofer:fastdoubleparser:jar:1.0.90 in the shaded jar.
+[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.18.11-SNAPSHOT
+[WARNING] Removing module-info from jackson-core-2.18.11-SNAPSHOT.jar
+[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/dependency-reduced-pom.xml
+[INFO] Minimized 236 -> 229 (97%)
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/jackson-core-2.18.11-SNAPSHOT.jar with /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/jackson-core-2.18.11-SNAPSHOT-shaded.jar
+[INFO] 
+[INFO] --- gradle-module-metadata:0.4.0:gmm (default) @ jackson-core ---
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- find-and-replace:1.1.0:find-and-replace (exec) @ jackson-core ---
+[INFO] Mode set to file-contents
+[INFO] fileMasks set to: [dependency-reduced-pom.xml]
+[INFO] baseDir set to: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree
+[INFO] Executing find-and-replace maven plugin with options: FindAndReplaceMojo{baseDir='/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree', recursive=false, replacementType='file-contents', findRegex='<modelVersion>4.0.0</modelVersion>', replaceValue='<!-- This module was also published with a richer model, Gradle metadata,  -->
+  <!-- which should be used instead. Do not delete the following line which  -->
+  <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+  <!-- that they should prefer consuming it instead. -->
+  <!-- do_not_remove: published-with-gradle-metadata -->
+  <modelVersion>4.0.0</modelVersion>', fileMask='dependency-reduced-pom.xml', exclusions='null', skip=false, baseDirPath=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree, processFileContents=true, processFilenames=false, processDirectoryNames=false, fileMaskList=[dependency-reduced-pom.xml], exclusionsList=[], encoding=null}
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ jackson-core ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574/001-389921/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/.build-pr-1698-parent-bbw7gtof/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.934 s
+[INFO] Finished at: 2026-12-04T06:25:57Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-1698", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 17}, "profile": [{"applied": true, "id": "package-version-template"}], "runtime": {".": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.fasterxml.jackson.core.ErrorReportConfigurationTest", "com.fasterxml.jackson.core.read.ParserErrorHandlingTest"], "reports": 2, "revision": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff", "skipped": 0, "step": "parent", "tests": 17}
+binding control on jackson-core-2.18.11-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/fasterxml/jackson/core/json/ReaderBasedJsonParser.class changed it is not bound
+1 jar(s) kept; changed classes found: 4
