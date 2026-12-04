@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T10:35:49.977Z",
-  "duration_seconds": 1461487,
+  "ended": "2026-12-04T10:36:06.490Z",
+  "duration_seconds": 1461503,
   "stats": {
     "turns": 499,
-    "api_calls": 5495,
-    "tool_calls": 4801,
+    "api_calls": 5498,
+    "tool_calls": 4805,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112619,
-      "output_tokens": 3439388,
-      "cache_read_input_tokens": 1901469121,
-      "cache_creation_input_tokens": 10800391
+      "input_tokens": 112627,
+      "output_tokens": 3441141,
+      "cache_read_input_tokens": 1903072174,
+      "cache_creation_input_tokens": 10802692
     }
   },
   "tools": {
-    "Bash": 4279,
+    "Bash": 4281,
     "SendMessage": 182,
-    "Edit": 103,
+    "Edit": 105,
     "Read": 72,
     "Write": 62,
     "ToolSearch": 33,
@@ -380,24 +380,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T10:35:49.977Z",
+      "ended": "2026-12-04T10:36:06.490Z",
       "turns": 23,
-      "api_calls": 333,
+      "api_calls": 336,
       "usage": {
-        "input_tokens": 794,
-        "output_tokens": 225427,
-        "cache_read_input_tokens": 111262363,
-        "cache_creation_input_tokens": 814683
+        "input_tokens": 802,
+        "output_tokens": 227180,
+        "cache_read_input_tokens": 112865416,
+        "cache_creation_input_tokens": 816984
       },
-      "peak_context_tokens": 533701
+      "peak_context_tokens": 536002
     }
   ],
   "log": {
-    "sha256": "5859186a1ac5b222bc2d70f56e146210a2b3f88bc3335bc625656175c7f2e0a0",
-    "bytes": 93510388,
-    "lines": 45800,
-    "gzip_bytes": 15564582,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5859186a1ac5b222bc2d70f56e146210a2b3f88bc3335bc625656175c7f2e0a0.jsonl.gz"
+    "sha256": "bb6f692ab19f7799ef366aed4368fdb5499105e4d669d1da27831ed1ecbcd92e",
+    "bytes": 93544872,
+    "lines": 45821,
+    "gzip_bytes": 15569218,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bb6f692ab19f7799ef366aed4368fdb5499105e4d669d1da27831ed1ecbcd92e.jsonl.gz"
   },
   "subagents": [
     {
@@ -25990,6 +25990,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-6748a1e86e5247cc90 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "5859186a1ac5b222bc2d70f56e146210a2b3f88bc3335bc625656175c7f2e0a0"
+    },
+    {
+      "change_id": "yknwnzlqkrqkkutxsnkvvkzqtyrsumpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track which session worked on which brief, in the operations brief",
+      "body": "At the user's word: section 6 gains one record that answers, for a session, every brief and phase it worked (runs, cycles, time spans, what it was forked from) and, for a brief, every session that worked it in order, shown by brief_queue.py report. Today the start event names only the first session; restarts, compactions at handover and the Proof Workflow's new sessions are scattered. It is the base for later work across sessions such as shared memory, which the brief leaves out. The acceptance checks it on the real queue: the proof-campaign fast follow's sessions including its restart, and session 2dca147d's briefs since 2026-12-02.",
+      "log_sha256": "bb6f692ab19f7799ef366aed4368fdb5499105e4d669d1da27831ed1ecbcd92e"
     }
   ],
   "logs": {
@@ -28859,6 +28867,12 @@
       "bytes": 93255148,
       "lines": 45688,
       "gzip_bytes": 15525637,
+      "url": null
+    },
+    "bb6f692ab19f7799ef366aed4368fdb5499105e4d669d1da27831ed1ecbcd92e": {
+      "bytes": 93544872,
+      "lines": 45821,
+      "gzip_bytes": 15569218,
       "url": null
     },
     "bb9273623ec543d6d022a01d2bf3e2ffd96a2dfe86cdeac9a306b8488d42d8e1": {

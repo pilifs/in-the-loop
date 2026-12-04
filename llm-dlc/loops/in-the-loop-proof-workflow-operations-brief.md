@@ -80,6 +80,10 @@ Build, but don't switch on, the ability to run more than one agent of a kind at 
 - **Each extra agent is forked from the kind's current session**, so it starts with what that session knows, and works in a jj workspace of its own. A client that can't fork a session says so, and the queue refuses a count above 1 for it rather than starting cold sessions.
 - **Several sessions per kind and client, not one.** Record the current (primary) session and each fork: its parent, the point it was forked at, the entry it works and its state. `session=previous` keeps meaning the primary. Handover, compaction and the runs' records apply to each session. Which session a brief ran in, and what it was forked from, is in its run record.
 - Landing stays one at a time, in the order the runs finish, with conflicts handled as they are today.
+- **Which session worked on which brief.** Today the queue's `start` event names the session a brief began in. The rest is scattered: a run's legs, restarts after an error, a compaction at handover, the Proof Workflow's phases in new sessions. Keep one record that answers both directions:
+  - for a session: every brief and phase it worked, with its runs, cycles and time spans, and what it was forked from;
+  - for a brief: every session that worked it, in order.
+  `brief_queue.py report` shows it. This is the base for later work across sessions (shared memory, handing context between agents), which isn't part of this brief.
 
 ## Acceptance
 
@@ -93,7 +97,7 @@ Each item gets the cheapest test that fails on today's code (unit before tool; s
 - **Reassessment:** a stand-in entry with a frozen routing is reassessed under a new key, with the frozen one kept.
 - **Logins:** an expired login stops the loop with the sign-in reason.
 - **Settings by kind:** a product brief added with no settings runs with the product kind's model, effort, session and texts. A pull-request list runs with its own. An entry's own setting still wins. The run record names what was used.
-- **Several agents (stand-ins only):** with a count of 2 for a stand-in kind, two briefs start at once. The second runs in a session forked from the first's current session, in its own workspace. Both sessions are tracked with their parentage, and both land in the order they finish. With the count at 1 (the default left in place), nothing changes.
+- **Several agents (stand-ins only):** with a count of 2 for a stand-in kind, two briefs start at once. The second runs in a session forked from the first's current session, in its own workspace. Both sessions are tracked with their parentage, and both land in the order they finish. With the count at 1 (the default left in place), nothing changes. On the real queue, the record answers which sessions worked `in-the-loop-proof-campaign-fast-follow`, including its restart after the expired login, and which briefs session `2dca147d` worked since 2026-12-02.
 
 Never run a real promotion, push or upload a real log in a test.
 

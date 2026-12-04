@@ -29034,6 +29034,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-6748a1e86e5247cc90 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "13de6fae4e0284280c6028f72a9cad31e60663f6927895c1118de19bc8f93d70"
+    },
+    {
+      "change_id": "yknwnzlqkrqkkutxsnkvvkzqtyrsumpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track which session worked on which brief, in the operations brief",
+      "body": "At the user's word: section 6 gains one record that answers, for a session, every brief and phase it worked (runs, cycles, time spans, what it was forked from) and, for a brief, every session that worked it in order, shown by brief_queue.py report. Today the start event names only the first session; restarts, compactions at handover and the Proof Workflow's new sessions are scattered. It is the base for later work across sessions such as shared memory, which the brief leaves out. The acceptance checks it on the real queue: the proof-campaign fast follow's sessions including its restart, and session 2dca147d's briefs since 2026-12-02.",
+      "log_sha256": "13de6fae4e0284280c6028f72a9cad31e60663f6927895c1118de19bc8f93d70"
     }
   ],
   "logs": {
