@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T10:17:20.721Z",
-  "duration_seconds": 1615794,
+  "ended": "2026-12-04T10:20:52.505Z",
+  "duration_seconds": 1616006,
   "stats": {
-    "turns": 2796,
-    "api_calls": 11628,
-    "tool_calls": 10097,
+    "turns": 2797,
+    "api_calls": 11631,
+    "tool_calls": 10100,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29092,
-      "output_tokens": 4579014,
-      "cache_read_input_tokens": 3855330861,
-      "cache_creation_input_tokens": 15757891
+      "input_tokens": 29100,
+      "output_tokens": 4579991,
+      "cache_read_input_tokens": 3856100825,
+      "cache_creation_input_tokens": 15759717
     }
   },
   "tools": {
-    "Bash": 9666,
+    "Bash": 9669,
     "SendMessage": 197,
     "Edit": 73,
     "ToolSearch": 36,
@@ -462,24 +462,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T10:17:20.721Z",
-      "turns": 28,
-      "api_calls": 127,
+      "ended": "2026-12-04T10:20:52.505Z",
+      "turns": 29,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 316,
-        "output_tokens": 51036,
-        "cache_read_input_tokens": 26687006,
-        "cache_creation_input_tokens": 227182
+        "input_tokens": 324,
+        "output_tokens": 52013,
+        "cache_read_input_tokens": 27456970,
+        "cache_creation_input_tokens": 229008
       },
-      "peak_context_tokens": 256149
+      "peak_context_tokens": 257975
     }
   ],
   "log": {
-    "sha256": "0ac9af2fd382720937fb73b045fee326428a666f4b2c544c274064e1e4289e25",
-    "bytes": 176517785,
-    "lines": 104449,
-    "gzip_bytes": 27318802,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0ac9af2fd382720937fb73b045fee326428a666f4b2c544c274064e1e4289e25.jsonl.gz"
+    "sha256": "4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab",
+    "bytes": 176547459,
+    "lines": 104476,
+    "gzip_bytes": 27321686,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28970,6 +28970,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247: passed: 3 passed step(s) in 2m42s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2: passed: 1 passed step(s) in 0.6s, peak 54.0 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-collect-731-1393bc51f5f3-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0ac9af2fd382720937fb73b045fee326428a666f4b2c544c274064e1e4289e25"
+    },
+    {
+      "change_id": "omuumqmtnutzppnrrqkssownxmzylpxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move JUnit #6307's blocked brief entry to the end of the queue",
+      "body": "At the user's word: pr-junit-framework-6307-9d98b7524908-brief is blocked by its frozen routing and was never started, so it moves behind pr-consumer-evidence, where it no longer sits in the Proof Workflow prefix that would hold the briefs behind it once the wave's other entries finish (P57). Spring #37234's blocked entry could not move: brief_queue.py move takes only an entry still waiting, and it has started (setup). move records no commit of its own (P45); this commits its log line.",
+      "log_sha256": "4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab"
     }
   ],
   "logs": {
@@ -32412,6 +32420,12 @@
       "lines": 6570,
       "gzip_bytes": 2568606,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4cea52ec32b474e38d481508fb9fd1cab080db066f03c25be70249bb4da9e228.jsonl.gz"
+    },
+    "4cfb140c4106f905b333d212a266f7aa3a327b1807f7531582f0b4ef86e209ab": {
+      "bytes": 176547459,
+      "lines": 104476,
+      "gzip_bytes": 27321686,
+      "url": null
     },
     "4d16a0edec250d1bc56ab8be3b5423f1472dea0e48a38f0aed460064946e8c0d": {
       "bytes": 154461976,
