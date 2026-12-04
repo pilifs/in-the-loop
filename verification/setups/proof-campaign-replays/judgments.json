@@ -22,5 +22,13 @@
     "case": "jackson-dataformats-binary-905",
     "rely": "may",
     "at": "2026-12-03T23:35:39+00:00"
+  },
+  {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (session 2dca147d)",
+    "what": "Gradle's own repositories are named for Gradle #39630 beside the request's: google() (https://dl.google.com/dl/android/maven2/), the Gradle public repository (https://repo.gradle.org/gradle/public/), CHAMP libs (https://releases.usethesource.io/maven/) and the Ivy repository googleApisJs (https://ajax.googleapis.com/ajax/libs/), whose jquery.min.js is pinned by the digest Gradle's own verification-metadata.xml states",
+    "why": "Each is a repository gradlebuild.repositories declares at both pins, with a content filter of its own, and the build cannot be configured without them once it runs as its project runs it: the second replay stopped at the Ivy repository and the third at com.android.tools:r8:8.5.35 from google(). None is on the machine's list of sources, so each fetch is warned about and the source proposed for the user's answer. What the door takes from them is held to a checksum the repository serves or to the pin, and Gradle's own verification, which is on, checks every file again against the metadata and keyring the pinned revision carries.",
+    "case": "gradle-39630",
+    "rely": "may",
+    "at": "2026-12-04T00:15:31+00:00"
   }
 ]
