@@ -46,7 +46,7 @@ Leave these out:
   - **A running limit per stage**, for its phases with an agent at work. These alone count against `sessions` and in `ahead`.
   - **One cap on cases in flight**, across all stages, waiting phases included. Without it, a phase that starts waiting frees its running slot, so the dispatcher can keep opening cases. Each holds a workspace, its jobs' disk and its committed spend, and many half-finished cases would pile up behind the runner.
   A phase whose jobs return resumes only when its stage has a free running slot, so neither limit is exceeded when many waits end at once. A waiting phase holds no session reservation: its jobs are counted through the runner's claims, as today.
-- **The limits never reset.** `maxSpendCents` and `maxStarts` are lifetime totals (VF-104, left open 2), so every later wave needs a person to raise them. Scope both to a wave, a submitted batch or a stated period, keeping the lifetime totals for reports.
+- **The limits never reset.** `maxSpendCents` and `maxStarts` are lifetime totals (VF-104, left open 2), so every later wave needs a person to raise them. Scope both to a wave, a submitted batch or a stated period, keeping the lifetime totals for reports. Let each also be set to `unlimited` (`brief_queue.py assembly maxSpendCents=unlimited maxStarts=unlimited`). The user runs on a subscription plan and manages spend there, for now. With a limit unlimited, nothing is refused for it, but the ledger still counts every phase's real cost and starts, and `assembly`, `status` and the reports show them. Make `unlimited` the setting on this machine once it is built, and say so in the results.
 
 ## 3. Phases that agree with each other
 
@@ -88,7 +88,7 @@ Build, but don't switch on, the ability to run more than one agent of a kind at 
 ## Acceptance
 
 Each item gets the cheapest test that fails on today's code (unit before tool; stand-ins for the dispatcher, the runner, the client and the remote), tagged in `lib/tests/costs.json`. Then replay these, with stand-ins unless named:
-- **Unattended wave:** a stand-in wave of four entries submits, generates, sets up, proves and publishes with no watcher call, under limits scoped to the wave.
+- **Unattended wave:** a stand-in wave of four entries submits, generates, sets up, proves and publishes with no watcher call, under limits scoped to the wave. Run it again with both limits `unlimited`: nothing is refused for them, and the ledger still shows the costs and starts.
 - **Blocks and refusals:** one entry blocks, moves to the dead-letter list, and the queue reaches the brief behind it. A later landing that removes its blocker returns it to dispatch, naming that commit. A held entry stays in the list. One land is refused and its slot frees at once.
 - **The real list:** after this lands, the two blocked entries of 2026-12-04 are in the dead-letter list. Spring #37234 is held for `java-pr-proof-transfer-20`. JUnit #6307's original waits for the user's choice between a reassessment and removal. Show the list as the queue gives it.
 - **Lock:** a queue command during a landing either finishes at once or says who holds the lock.
