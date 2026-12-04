@@ -3306,32 +3306,32 @@
     },
     {
       "change_id": "ynrnmqvwrpxusvwrvvnssyrzxpqkvrrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85919b07a84372f2e3b1841c6668f4282cbc93c8",
+      "immutable": true,
       "summary": "Set up pr-commons-imaging-558-db574b819c7c: request, consumer-runtime task and pin job (verification pending)",
       "body": "The setup request of the brief pr-commons-imaging-558-db574b819c7c (apache/commons-imaging#558, commons-lang3 3.20.0 -> 3.21.0) now asks for one task, consumer-runtime, at the level builds: at each pin the root module packaged and installed into a local repository of that pin's own, then a fixed downstream consumer POM (one dependency on the Imaging SNAPSHOT, an inactive profile manage-lang managing commons-lang3 at 3.20.0) resolved with the profile off and on, keeping its dependency tree and ordered runtime class path with digests. Its step is consumer_runtime.py beside the request; tools are Temurin 21.0.13 and Maven 3.10.0; resolution goes to the S-batch mirror then Maven Central. Four judgment calls are recorded (mirror path, hand-written task, level, build configuration). setup.py check accepts the request; the step script compiles; nothing was built inline.\n\nPin job: 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca (batch pr-commons-imaging-558-db574b819c7c-pin).",
       "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
     },
     {
       "change_id": "svzywtnyzoyyslpwnlrxzqmmnwqynzkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "524f0ef85d40587c01ddee06d40d7aeb23d2c381",
+      "immutable": true,
       "summary": "Lock the inputs of pr-commons-imaging-558-db574b819c7c and submit its consumer-runtime readiness job (verification pending)",
       "body": "The pin job 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca passed: both revisions of apache/commons-imaging#558 (parent ebe0572d828c, fix cb880244831a) are in the mirror, Temurin 21.0.13 and Maven 3.10.0 are pinned by their trees' digests. jobs/setup.py lock composed the input lock from it (state pinned, 5 entries, no problems); both revisions are pinned by id alone, since their signing keys are not among the batch's keys. jobs/setup.py tasks wrote the readiness operation for consumer-runtime at the level builds, and the manifest was submitted as batch pr-commons-imaging-558-db574b819c7c.",
       "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
     },
     {
       "change_id": "kynnuvzwkzooqmlklknpuptllqortmzz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "86993a159e2e2d0165f487addc2534a926b1bd4d",
+      "immutable": true,
       "summary": "Finish the setup of pr-commons-imaging-558-db574b819c7c: consumer-runtime ready at builds",
       "body": "Readiness receipt 49276f01a3b0 (resolution job 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin, recorded in commit 804dfde08bda) shows the consumer-runtime task of Commons Imaging #558 ready at the level builds: one offline round ran through with no network, nothing fetched from outside the listed sources, no warnings. The task job 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c (recorded in 857219631f7d) passed on it, writing per pin the installed artifacts and per pin and profile (manage-lang off and on) the dependency tree and ordered runtime classpath with digests. Judgment J5 takes that level as enough for claims 558.1-558.5. The setup record and the setup page were rewritten by setup.py record --into: 1 task asked, 1 ready, 0 withheld, 5 judgments; both revisions remain pinned by commit id alone (their signing keys are not among the batch's keys).",
       "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
     },
     {
       "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e9c462e9704268a8f6168850afe365118d7d7704",
+      "immutable": true,
       "summary": "Measure time spent in each Proof Workflow landing stage",
       "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
       "log_sha256": "d27b0d59f09b574772e4ca9793ddcf06b83aad41e1dae4580dee4919532f59de"

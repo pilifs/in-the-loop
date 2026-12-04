@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T16:09:02.583Z",
-  "duration_seconds": 1636896,
+  "ended": "2026-12-04T16:16:04.418Z",
+  "duration_seconds": 1637318,
   "stats": {
-    "turns": 2877,
-    "api_calls": 12054,
-    "tool_calls": 10507,
+    "turns": 2878,
+    "api_calls": 12060,
+    "tool_calls": 10513,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30126,
-      "output_tokens": 4765289,
-      "cache_read_input_tokens": 3972294161,
-      "cache_creation_input_tokens": 16219119
+      "input_tokens": 30140,
+      "output_tokens": 4768117,
+      "cache_read_input_tokens": 3974001436,
+      "cache_creation_input_tokens": 16231656
     }
   },
   "tools": {
-    "Bash": 10054,
+    "Bash": 10060,
     "SendMessage": 211,
     "Edit": 77,
     "ToolSearch": 38,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T16:09:02.583Z",
-      "turns": 35,
-      "api_calls": 212,
+      "ended": "2026-12-04T16:16:04.418Z",
+      "turns": 36,
+      "api_calls": 218,
       "usage": {
-        "input_tokens": 512,
-        "output_tokens": 76309,
-        "cache_read_input_tokens": 37530360,
-        "cache_creation_input_tokens": 250495
+        "input_tokens": 526,
+        "output_tokens": 79137,
+        "cache_read_input_tokens": 39237635,
+        "cache_creation_input_tokens": 263032
       },
-      "peak_context_tokens": 279428
+      "peak_context_tokens": 291965
     }
   ],
   "log": {
-    "sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a",
-    "bytes": 183394892,
-    "lines": 108327,
-    "gzip_bytes": 28445576,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a.jsonl.gz"
+    "sha256": "a502f5349508aa5f1a535eb4a87e0c2154bb7990f3eaa15e96518c27609b39bc",
+    "bytes": 183492984,
+    "lines": 108380,
+    "gzip_bytes": 28458050,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a502f5349508aa5f1a535eb4a87e0c2154bb7990f3eaa15e96518c27609b39bc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30132,227 +30132,235 @@
     },
     {
       "change_id": "ynrnmqvwrpxusvwrvvnssyrzxpqkvrrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85919b07a84372f2e3b1841c6668f4282cbc93c8",
+      "immutable": true,
       "summary": "Set up pr-commons-imaging-558-db574b819c7c: request, consumer-runtime task and pin job (verification pending)",
       "body": "The setup request of the brief pr-commons-imaging-558-db574b819c7c (apache/commons-imaging#558, commons-lang3 3.20.0 -> 3.21.0) now asks for one task, consumer-runtime, at the level builds: at each pin the root module packaged and installed into a local repository of that pin's own, then a fixed downstream consumer POM (one dependency on the Imaging SNAPSHOT, an inactive profile manage-lang managing commons-lang3 at 3.20.0) resolved with the profile off and on, keeping its dependency tree and ordered runtime class path with digests. Its step is consumer_runtime.py beside the request; tools are Temurin 21.0.13 and Maven 3.10.0; resolution goes to the S-batch mirror then Maven Central. Four judgment calls are recorded (mirror path, hand-written task, level, build configuration). setup.py check accepts the request; the step script compiles; nothing was built inline.\n\nPin job: 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca (batch pr-commons-imaging-558-db574b819c7c-pin).",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "svzywtnyzoyyslpwnlrxzqmmnwqynzkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "524f0ef85d40587c01ddee06d40d7aeb23d2c381",
+      "immutable": true,
       "summary": "Lock the inputs of pr-commons-imaging-558-db574b819c7c and submit its consumer-runtime readiness job (verification pending)",
       "body": "The pin job 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca passed: both revisions of apache/commons-imaging#558 (parent ebe0572d828c, fix cb880244831a) are in the mirror, Temurin 21.0.13 and Maven 3.10.0 are pinned by their trees' digests. jobs/setup.py lock composed the input lock from it (state pinned, 5 entries, no problems); both revisions are pinned by id alone, since their signing keys are not among the batch's keys. jobs/setup.py tasks wrote the readiness operation for consumer-runtime at the level builds, and the manifest was submitted as batch pr-commons-imaging-558-db574b819c7c.",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "kynnuvzwkzooqmlklknpuptllqortmzz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "86993a159e2e2d0165f487addc2534a926b1bd4d",
+      "immutable": true,
       "summary": "Finish the setup of pr-commons-imaging-558-db574b819c7c: consumer-runtime ready at builds",
       "body": "Readiness receipt 49276f01a3b0 (resolution job 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin, recorded in commit 804dfde08bda) shows the consumer-runtime task of Commons Imaging #558 ready at the level builds: one offline round ran through with no network, nothing fetched from outside the listed sources, no warnings. The task job 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c (recorded in 857219631f7d) passed on it, writing per pin the installed artifacts and per pin and profile (manage-lang off and on) the dependency tree and ordered runtime classpath with digests. Judgment J5 takes that level as enough for claims 558.1-558.5. The setup record and the setup page were rewritten by setup.py record --into: 1 task asked, 1 ready, 0 withheld, 5 judgments; both revisions remain pinned by commit id alone (their signing keys are not among the batch's keys).",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "mkymrxmzuqmyqqutywxsslsvzoqmxzmu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "93418259632a7b3e06b3181c18be2669a3f0fe3a",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-imaging-558-db574b819c7c-brief-setup into the line",
       "body": "The single-agent run pr-commons-imaging-558-db574b819c7c-brief-setup (session 00996b0a-5bb0-4d62-8e5d-accb9fb0f151) worked in the workspace proof-line-80dd33dc9e59a8b173 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "uzkvwvrskwqlzspyztytnvpnlxmpntss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7416614f7845ec9ff2a1410c1cb99029aeb0b268",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-80dd33dc9e59a8b173 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "yzovyszrozkoqvtnvywrynokvtpslxwl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3544881504e95b02bb650505a77e86bf0c46711e",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief-setup finished its pinned setup phase.",
       "log_sha256": "fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4"
     },
     {
       "change_id": "umnxkxmmusqtwutquvxtxxqtpqkrkzyk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff9fda142e6f1f2c0773e17b570ddbf829dbe174",
+      "immutable": true,
       "summary": "Put the setup record of pr-commons-imaging-558-db574b819c7c-brief into its brief",
       "body": "The setup run pr-commons-imaging-558-db574b819c7c-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/pr-commons-imaging-558-db574b819c7c-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/pr-commons-imaging-558-db574b819c7c-brief.md, for the domain agent.",
       "log_sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384"
     },
     {
       "change_id": "stpqzouowyrznztvsywqpnoxukvtqxnv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a7274ecf524a1666d3ebb5cbf38f79c70dcae05b",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384"
     },
     {
       "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e9c462e9704268a8f6168850afe365118d7d7704",
+      "immutable": true,
       "summary": "Measure time spent in each Proof Workflow landing stage",
       "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
       "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
     },
     {
       "change_id": "ouppqkmskzwqtpporwsvvxovozosommz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1b906dfe09ab3050dc7e565203f566f84ad10963",
+      "immutable": true,
       "summary": "Commit only what a command made, without blocking, in the operations brief",
       "body": "At the user's word, the queued operations brief gains an item beside the queue lock: any tool that commits from the shared default checkout (the queue's add, move and remove, sync.py commit --only) can take another session's uncommitted changes, as happened three times on 2026-12-04 (an advisor commit that held only manifests and left its edit to refuse the next landing, a finding note inside the watcher's results commit, the watcher's merge inside an advisor's add). The user does not want this solved by refusing or blocking: each command commits only what it made and leaves the rest untouched, for example by building its commit from its own paths, setting other changes aside, or separate workspaces, and a commit of named files says whether each is in it. The acceptance gains the replay. Built on the other agent's landing-timing edit (stoowmxx), which this commit carries.",
       "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
     },
     {
       "change_id": "womztkpwvpzqlprmoqnusvytxnxtyoxt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "358b91f3269bc901a985d73aa797e776e06da9fe",
+      "immutable": true,
       "summary": "Merge the operations brief's landing-timing and own-changes-only items",
       "body": "Brings in stoowmxx (from workspace landing-timing) and ouppqkms (advisor-notes), at the user's word: the queued in-the-loop-proof-workflow-operations brief now asks for each landing attempt's time per stage, with the wait for the writer shown apart, and for every command in the shared default checkout to commit only what it made and leave other sessions' changes untouched, each with an acceptance replay. Only the brief and the two sessions' log manifests change; the generated trace files were regenerated after the merge.",
       "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
     },
     {
       "change_id": "luwuytlmuwzrmusnowtywnunrkzvowkn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ea55681a13d9bb5183b6bfa32a4ad6161b1037a0",
+      "immutable": true,
       "summary": "Stage the continuous merged-PR verification brief for the queue",
       "body": "At the user's word, the product brief in-the-loop-continuous-merged-pr-verification-brief.md (its first deployment on FasterXML/jackson-core: merge discovery, proof suitability, complexity rating, reasoning effort, measured rollout) is copied unchanged into llm-dlc/loops/ from the advisor's workspace, so that the watcher can merge it and queue it at the end of the queue, before the blocked JUnit #6307 entry, without a commit from the shared default checkout. brief_queue.py add accepts an existing identical copy.",
       "log_sha256": "981dfc83144dfb7a4151b5271d25d5bc75d04b79e503a2578382dee136eed05d"
     },
     {
       "change_id": "moqqumxspnwkylyqvqszqwrkqyusmnzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "79181e0bf01d25a29df8ab0553c7e49a52b05fad",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-continuous-merged-pr-verific",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-continuous-merged-pr-verification-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before pr-junit-framework-6307-9d98b7524908-brief, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
       "log_sha256": "981dfc83144dfb7a4151b5271d25d5bc75d04b79e503a2578382dee136eed05d"
     },
     {
       "change_id": "xztlspzquxqorvtqnxylylwlmpouoyrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4bd1711f85572a8d642d2b5c9b9aa18dca401735",
+      "immutable": true,
       "summary": "Cite the repository selection analysis in the continuous merged-PR brief",
       "body": "At the user's word, the queued brief in-the-loop-continuous-merged-pr-verification-brief.md drops its link to a private chat conversation and cites instead the user's repository selection analysis of 2026-12-04, committed beside it as llm-dlc/loops/in-the-loop-repository-selection-2026-12-04.json (merged-PR counts for 18 Spring, Jackson and Apache repositories over three months, from the GitHub search API, with an independent data-quality review and a planning handoff). The brief's Jackson counts agree with it (Core 33/37/33, 103 in all; Databind 52/35/66, 153). One paragraph says what the analysis holds, that the run takes up, defers or declines its next tasks and open questions, and that the brief's own population governs where the analysis proposes a wider pilot. The user's source copy in ~/code/scripts/analysis is updated to the same text.",
       "log_sha256": "32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b"
     },
     {
       "change_id": "xxsqokmvoxpqqkryuuqqmqowqrpuzovm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c20a89d7824ddab4d2f0d8e3485e0c23b7a21306",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-224538-pr-commons-imaging-5-review-56f79a12: failed: 1 failed step(s) in 1m58s, peak 1.2 GiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b"
     },
     {
       "change_id": "wvpxkvskuzplorznosowqonqnlztlukl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5797ca9a122ace2026315b5f4fd9ac665dabaf87",
+      "immutable": true,
       "summary": "Add Commons Imaging #551 and #558 to VF-110",
       "body": "The shared project worker looked for Commons Imaging #558's rebuilt JAR at jars/fix/<jar> and stopped with FileNotFoundError (review job 20261203-224538-pr-commons-imaging-5-review-56f79a12, failed in step 1), as it did for Commons Collections #742; Commons Imaging #551's domain run had already worked round it with a case adapter. The failure is not out of time or memory and is not resubmitted; the domain run, still under way, reads the result itself. Verified from the job's step log.",
       "log_sha256": "04e530b8ef2879c5df6bc5fe42d6cf723ca9c7ea571aff6c32b7354e6c4a0984"
     },
     {
       "change_id": "kwxwzynryztuzvmqovqktwppnkpwqrno",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "24edfe488a5b67de1dbea01f05e76dcd8bd741e4",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-review-b62a3b63: passed: 1 passed step(s) in 2m18s, peak 1.2 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "e7b9bef9ce4d49b2a17be93906299b1066b1b30ede9e815c54d535ef7b129806"
     },
     {
       "change_id": "txpmtwztxnlkqoozkpuzwrmvoowmstlv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bde14a965dea22a0b214775af4a049a7dad0d31d",
+      "immutable": true,
       "summary": "Locate setup's artifacts through its record, in the operations brief",
       "body": "At the user's word, the queued operations brief gains VF-110 beside VF-108: the shared worker looks for a rebuilt JAR at a fixed place under jars/fix/ while setups stage it elsewhere (jars/fix/main/ for Commons Imaging #558), so Commons Collections #742's review job and #558's first review job stopped before any claim and #551 needed a case adapter reading the setup receipt. Setup records where it put each artifact the plan needs; the worker, adapters and gates find artifacts through that record; a setup lacking one can't land complete. The acceptance gains a stand-in replay. The VF-108 count is brought to three of twelve with Resilience4j #2510. The user's source copy is updated to the same text.",
       "log_sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5"
     },
     {
       "change_id": "xzmqrwvnwtqlzkqlsxlqluxqqxkwxtvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "45dea80ba03f9e0a4e4e462ae3bc5312f33022b4",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-review-7ef17716: passed: 1 passed step(s) in 2m17s, peak 1.3 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5"
     },
     {
       "change_id": "tmstumpzsrkwtlnwpslotnzlmryuqlmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b163d3509f40287fbaa6104f96c5f3bb26c69ba7",
+      "immutable": true,
       "summary": "Record that the queue no longer holds after the parent-child brief",
       "body": "At the user's word, the advisor set holdAfter=no on in-the-loop-parent-child-assembly (brief_queue.py set, which does not commit): the user will review that brief's work, but the queue carries on into the Kafka brief and beyond unless it meets a major blocker or risk, when the watcher holds it by hand. This commits the set's log line.",
       "log_sha256": "4e3184c292f8b6c1018c1553c1d631151034cf57d428c7f73167c8d60a0d003d"
     },
     {
       "change_id": "wuoozopqpkvzynplnxutoynvlwptsqsm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d717c6a0c67441c344fc7238609a435741d68082",
+      "immutable": true,
       "summary": "Register the downstream Maven caller for Imaging #558 (verification pending)",
       "body": "Preserve the five original claims, routing subject, controls and falsifiers. Bind the baseline and managed consumer graphs to the emitted order and archive digests from the setup collector, and compile the resource and filename caller on the locked Temurin build.\n\nJob 20261203-224538-pr-commons-imaging-5-review-56f79a12 runs the original JVM histories on the receipt-bound pair. The plan passed environment admission and the caller and change-plan probe compiled. The changed-file selector passed 43 test files. The remaining trace fixture passed all 122 tests when isolated from the invoking session identity.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "vsvsxnmkkxtpkxmzmzzxoropxmvsqxtu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "866b105646d791f1d3d2b45bcb532d1b443b1c8b",
+      "immutable": true,
       "summary": "Queue both application change plans for Imaging #558 (verification pending)",
       "body": "The case adapter reads the task's per-profile Maven staging layout. It checks the installed POM and archive, binds the live dependency tree, profile and classpath to the original receipts, and records resource and code-source digests for each caller. Each profile's application change plan is compared with its own independent JVM readbacks.\n\nJob 20261203-224538-pr-commons-imaging-5-review-b62a3b63 uses the existing readiness bundle and preserves the first worker job in the same batch history. The adapter parses and all six test files selected for the manifest change passed.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "mrnslnynqtmqmzkzqlumtyvqoywmowxn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47765b7e4bab502b0ec93810d45a7a5256050cea",
+      "immutable": true,
       "summary": "Qualify the IO control across the Imaging upgrade (verification pending)",
       "body": "All ten independent JVM observations matched in the preceding attempt. Its Lang-targeted trace stopped on the unchanged IO control because that lookup loads no Lang class. Keep the receipt and select the consumer's direct Imaging dependency as the upgraded artifact on both registered profiles. The caller, control, classpaths and predictions are identical.\n\nJob 20261203-224538-pr-commons-imaging-5-review-7ef17716 repeats the comparison and both change plans. The six test files selected for the adapter and manifest passed.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "xmkqxqsroousxutmklvyozpxylnkoyvp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "be70c2565387cdc9f3e54638bc19ad5316222128",
+      "immutable": true,
       "summary": "Publish the downstream Maven review for Commons Imaging #558",
       "body": "The default consumer loaded Commons Lang 3.20.0 on ebe0572d828c and 3.21.0 on cb880244831a. Consumer management kept 3.20.0 on both. The unchanged IO control loaded 2.22.0. Both original Imaging JARs accepted sample.PnG and sample.notpng, documenting an inherited filename false positive.\n\nBoth application change plans established all five registered histories against ten independent JVM observations. The review retains the shared worker's first missing-JAR operation and the earlier Lang-targeted IO tracer stop with their receipts. Compatibility outside the two registered graphs and filename samples remains open.\n\nReopened the change-plan qualifications, checked all 31 collected output files and the local report links, and verified that the two successful attempts had identical JVM observations and runtime manifests. All 89 selected test files passed.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "ywowrokqusuvtspvrvkmuruzmmusqumu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9aa02d5d4855049c15e6fb9710d0ef690ba8e689",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-imaging-558-db574b819c7c-brief into the line",
       "body": "The single-agent run pr-commons-imaging-558-db574b819c7c-brief (session e87d7fea-03fd-4671-9098-84d20f6eb44d) worked in the workspace proof-line-80dd33dc9e59a8b173 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "torumswkkvzwovxmykwlkmrtoruxuook",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3cebef327779824518b970717c5c401e46eb24ac",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-80dd33dc9e59a8b173 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public/adapter/consumer_review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "syqkruxrqkounrwwlprwkyrlzwlwtouo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8f30d950a25e403ccf63031d8b59aec069776e24",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief finished its pinned domain phase.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
     },
     {
       "change_id": "onsllqquunqumxwssrvtrvqmkwmsmtrs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe168b477e9ea80c8d80fb8de54fa0bc71fb314a",
+      "immutable": true,
       "summary": "Publish the Proof Workflow review for https://github.com/apache/commons-imaging/pull/558",
       "body": "The project review is rendered from the registered claims, setup handoff and collected evidence.",
       "log_sha256": "0fe0d26e0b419d106dd14d4dbb9b125a4a739d11ad8c863cd2e531e39d66250a"
+    },
+    {
+      "change_id": "zmmylkuqlsupnswqlvplwpqowwqzlkzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a502f5349508aa5f1a535eb4a87e0c2154bb7990f3eaa15e96518c27609b39bc"
     }
   ],
   "logs": {
@@ -37626,6 +37634,12 @@
       "bytes": 157639819,
       "lines": 93263,
       "gzip_bytes": 24264457,
+      "url": null
+    },
+    "a502f5349508aa5f1a535eb4a87e0c2154bb7990f3eaa15e96518c27609b39bc": {
+      "bytes": 183492984,
+      "lines": 108380,
+      "gzip_bytes": 28458050,
       "url": null
     },
     "a5048bf36ed0d93861825b1afbcbea04699e48ffe209c927eedeae99467e5e6c": {
