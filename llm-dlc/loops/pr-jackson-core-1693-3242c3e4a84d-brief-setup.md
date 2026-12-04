@@ -32,3 +32,12 @@ No earlier receipt covers this pair; EW-1 and the #1695 writer caller are caller
   `pr-jackson-core-1693-3242c3e4a84d-pin`); it also brings the jackson-bom mirror's `3.1` branch up to date and
   chooses the rebuild's revision. Then: lock, `tasks` (the rebuild alone), and `tasks` again for `landed-tests` and
   `caller-runtime` on the kept tree.
+- The pin job passed (its result is in the default line's commit `ksotymsnvtnt`). The input lock is `pinned`, seven
+  entries, no problems: both jackson-core revisions (the parent's signature missing, the fix's signed by key
+  `B5690EEEBB952194`, which is not among the batch's keys, so both are pinned by their ids alone), JDK 21.0.13+9,
+  Maven 3.10.0, and jackson-bom `113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d`, chosen by the pin job's rule (the last
+  commit on `3.1` at or before the fix whose root POM states `3.1.7-SNAPSHOT`).
+- `tasks` wrote the rebuild alone (operation `dc1073f2d691`, job
+  `20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b`, batch
+  `pr-jackson-core-1693-3242c3e4a84d`); `landed-tests` and `caller-runtime` wait for its receipt. VF-108 (the
+  domain gate looks the plan's task up by its exact name) confirms keeping `caller-runtime` as a task of its own.
