@@ -838,7 +838,13 @@ budget it started with.
   your line lands, because the runner hands over to its checkout's landed code when nothing is running (it
   records the code it runs in `.state/runner.json`, and each handover, made or refused, in
   `.state/runner-handovers.jsonl`). It hands over only to committed code that starts: don't edit the pipeline's
-  files in the checkout a runner works in and expect it to pick them up. What
+  files in the checkout a runner works in and expect it to pick them up. The same holds for what your line changes
+  in a readiness operation or in the runner's own reading, where no word of the job shows it: the runner makes the
+  view and the door a job's steps run behind, and reads a step's promise of tests, with its own code. Give such a
+  word of the operation its level in the table's `operation` (a job that needs that readiness is then stamped
+  with it), or state `format` in the job. A resolution is not affected: it runs `readiness.py` of the commit that
+  asks for it, so its receipt is your line's. On 2026-12-04 three task jobs whose receipts were ready failed on
+  the watcher's runner for want of this, each with a failure that said nothing of its case. What
   the runner itself does (its floor, each result's `disk`) is measured only by a runner on a line that has it:
   a job that depends on that states the level too (`"format": N` in its file or its manifest row).
 - `brief_queue.py next` hands over the same way (since 2026-12-04): after a landing it made, it asks whether the

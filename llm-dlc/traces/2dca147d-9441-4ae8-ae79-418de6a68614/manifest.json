@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T03:23:32.910Z",
-  "duration_seconds": 141482,
+  "ended": "2026-12-04T03:32:50.512Z",
+  "duration_seconds": 142039,
   "stats": {
     "turns": 100,
-    "api_calls": 2199,
-    "tool_calls": 2308,
-    "tool_errors": 30,
+    "api_calls": 2221,
+    "tool_calls": 2330,
+    "tool_errors": 31,
     "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 255507,
-      "output_tokens": 3006750,
-      "cache_read_input_tokens": 683111750,
-      "cache_creation_input_tokens": 8054976
+      "input_tokens": 255551,
+      "output_tokens": 3023998,
+      "cache_read_input_tokens": 690388161,
+      "cache_creation_input_tokens": 8083898
     }
   },
   "tools": {
-    "Bash": 1990,
+    "Bash": 2012,
     "Read": 174,
     "Write": 77,
     "Edit": 30,
@@ -343,24 +343,24 @@
     {
       "index": 15,
       "started": "2026-12-03T23:30:17.113Z",
-      "ended": "2026-12-04T03:23:32.910Z",
+      "ended": "2026-12-04T03:32:50.512Z",
       "turns": 5,
-      "api_calls": 148,
+      "api_calls": 170,
       "usage": {
-        "input_tokens": 251297,
-        "output_tokens": 118261,
-        "cache_read_input_tokens": 25714543,
-        "cache_creation_input_tokens": 945835
+        "input_tokens": 251341,
+        "output_tokens": 135509,
+        "cache_read_input_tokens": 32990954,
+        "cache_creation_input_tokens": 974757
       },
-      "peak_context_tokens": 314887
+      "peak_context_tokens": 343809
     }
   ],
   "log": {
-    "sha256": "2020734995fd32242030748bcc385fcd7e4fa78c6bdc569e4d1cc5c6500b8403",
-    "bytes": 61870649,
-    "lines": 23056,
-    "gzip_bytes": 10800783,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2020734995fd32242030748bcc385fcd7e4fa78c6bdc569e4d1cc5c6500b8403.jsonl.gz"
+    "sha256": "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d",
+    "bytes": 62185381,
+    "lines": 23248,
+    "gzip_bytes": 10834062,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d.jsonl.gz"
   },
   "subagents": [
     {
@@ -1505,6 +1505,14 @@
       "summary": "Ask a repository only for what it holds (verification pending)",
       "body": "A build asks each of its repositories for what its content filter names. A door stands for all of them at one address, and asked every repository for every path. Gradle #39630's fourth replay (readiness bf00221e80a1) showed what that costs: with the build's own three Maven repositories named, the door asked CHAMP's repository (which the build asks for io.usethesource alone) for a plugin marker's jar that no repository has, it answered 403 where the others answer 404, the door read that as a repository that could not be asked and told Gradle 503, and Gradle disabled the door and ended the build after 47 seconds. The resolver then went fifty rounds to its backstop (round-limit).\n\nAn operation can now say what a repository holds (door.content, from a profile's content: the repository, its groups, each with the groups under it, or group:artifact for one module). The door's upstream and a fetch by coordinates ask it for those paths alone. The same entry lists the 4xx statuses the repository answers for a file it lacks (absent: [403], as a bucket that may not be listed does): those read as not here, with the status kept in the reason; any other refusal is still repository-unavailable. Gradle's profile states the content of its three repositories as gradlebuild.repositories declares it. Two tests in jobs/test_door_vouching.py, one against a loopback server that answers 403 for everything, fail on the code before.\n\nJob 20261203-224500-proof-campaign-repla-gradle-39630-landed-6d6db4cc asks for Gradle #39630 again (readiness 910f2716224c). jobs/README.md and the profiles page say the rule.\n\nVerified here: jobs/test_door_vouching.py (15), test_template.py, test_door.py, test_rebuild.py, test_setup.py, test_readiness.py, test_entry_lists.py and test_delayed_setup.py pass; the cost lint agrees.",
       "log_sha256": "2020734995fd32242030748bcc385fcd7e4fa78c6bdc569e4d1cc5c6500b8403"
+    },
+    {
+      "change_id": "qowxysrsnkqvztxlnkxusxllqznpkyzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a job whose operation needs a newer runner (verification pending)",
+      "body": "gRPC #13083 and Jackson Dataformats Binary #905 are ready at the level tests-run: their resolutions run readiness.py of the commit that asks, so their receipts are this line's. Their task jobs, which run the same steps again on the ready bundle, then failed on the watcher's runner, whose code is the line before: gRPC's because that runner's Gradle init script does not send the settings script's class path to the door (Could not GET r8-8.1.44.pom from Maven Central, with no network), Jackson's with KeyError 'path' on the prepared tree beside the base. The replay of a test run that leaves nothing to sync failed twice the same way: its step succeeded and the runner's reader of the promise knew none of the test runner's lines. Each failure said nothing of its case.\n\nThe job format already holds a job a runner cannot read (level 3, 2026-12-03). It now has a level 4 for what an operation asks of the runner: jobs/schema/job-format.json lists the operation's words that need it (door.pins, door.ivy, door.content, a prepared tree beside the base), and a job that needs such a readiness is stamped with that level when it is submitted (pipeline.operation_level, readiness_level, in stamp_format). A runner of an earlier line then leaves the job for the runner of the landed code instead of failing it. jobs/test_view.py holds the table to both lists and shows the stamping; it fails on the code before.\n\nAsked again at level 4, each superseding its failed job: 20261204-033039-grpc-java-13083-landed-tests-on-the-prep, 20261204-033040-jackson-dataformats-binary-905-landed-te, 20261204-033040-gradle-39630-landed-tests-on-the-prepare (whose resolution, readiness 910f2716224c, is running), and 20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0. They start once this line has landed and the runner has handed over; until then view shows them held, with both levels.\n\nVerified here: jobs/test_view.py and jobs/test_batch.py pass (30 tests); the cost lint agrees. jobs/README.md and the operating notes say the rule.",
+      "log_sha256": "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d"
     }
   ],
   "logs": {
@@ -1710,6 +1718,12 @@
       "bytes": 1920383,
       "lines": 621,
       "gzip_bytes": 368682,
+      "url": null
+    },
+    "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d": {
+      "bytes": 62185381,
+      "lines": 23248,
+      "gzip_bytes": 10834062,
       "url": null
     },
     "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4": {

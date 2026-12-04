@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep",
+  "title": "grpc-java-13083: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-campaign-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "grpc-java-13083",
+  "batch": {
+    "id": "proof-campaign-replays",
+    "row": "grpc-java-13083-landed-tests",
+    "work": "c8ed8a3eef7dd635e7ed04fd16be9decf59132c7a88568652689ad782544fe23"
+  },
+  "submitted": {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+    "at": "2026-12-04T03:30:39+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-proof-campaign-fast-follow"
+  },
+  "needs": [
+    {
+      "readiness": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+    "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+    "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e",
+  "format": 4
+}

@@ -433,7 +433,7 @@ class HeldWork(View):
         self.assertIn(f"it needs job format level 2 (resources.disk), and the runner at work in {root} (pid {runner.pid}), which records no code version", jobs[newer]["why"])
         self.assertIn("the runner at work does not hand over", jobs[newer]["why"])       # a line of before the handover: someone restarts it
         self.assertIn("`resubmit ID --drop FIELD`", jobs[newer]["why"])
-        self.assertEqual((view["runner"]["reads"]["level"], view["runner"]["reads"]["recorded"], view["runner"]["thisCheckout"]["formatLevel"]), (1, False, 3))
+        self.assertEqual((view["runner"]["reads"]["level"], view["runner"]["reads"]["recorded"], view["runner"]["thisCheckout"]["formatLevel"]), (1, False, json.loads((HERE / "schema/job-format.json").read_text())["level"]))
         self.assertEqual(jobs[kept]["state"], "blocked")
         # A held job keeps no queue busy: nothing here can start, and the view says the queue is idle.
         self.assertIs(view["idle"], True)
@@ -644,12 +644,12 @@ class ARunnersCode(View):
         repo.commit("the run's line lands")
         result = wait_for("the job to run on the landed code", lambda: (state / "results" / job_id / "result.json").is_file() and
                           json.loads((state / "results" / job_id / "result.json").read_text()))
-        self.assertEqual((result["status"], result["runner"]["code"]["formatLevel"]), ("passed", 3))
+        self.assertEqual((result["status"], result["runner"]["code"]["formatLevel"]), ("passed", json.loads((HERE / "schema/job-format.json").read_text())["level"]))
         log = lambda: [json.loads(line) for line in (state / "runner-handovers.jsonl").read_text().splitlines()]
         handed = log()
-        self.assertEqual([(h["from"]["formatLevel"], h["to"]["formatLevel"], h["from"]["digest"] == first["code"]["digest"]) for h in handed], [(1, 3, True)])
+        self.assertEqual([(h["from"]["formatLevel"], h["to"]["formatLevel"], h["from"]["digest"] == first["code"]["digest"]) for h in handed], [(1, json.loads((HERE / "schema/job-format.json").read_text())["level"], True)])
         after = record()
-        self.assertEqual((after["pid"], after["code"]["formatLevel"], after["code"]["digest"]), (runner.pid, 3, handed[0]["to"]["digest"]))      # the same process, another image
+        self.assertEqual((after["pid"], after["code"]["formatLevel"], after["code"]["digest"]), (runner.pid, handed[0]["to"]["formatLevel"], handed[0]["to"]["digest"]))      # the same process, another image
         # An edit under way in the working copy is no landing: the runner is not handed over to code nobody committed.
         broken = repo.dir / "jobs/scheduling.py"
         kept = broken.read_text()
@@ -691,7 +691,26 @@ class ARunnersCode(View):
             self.assertEqual(later, sorted(k for k in table["introduced"] if "." not in k), f"{path.name}: a top-level word with no level in jobs/schema/job-format.json")
             more = sorted(f"resources.{k}" for k in set(schema["properties"]["resources"]["properties"]) - set(known["resources"]))
             self.assertEqual(more, sorted(k for k in table["introduced"] if k.startswith("resources.")), f"{path.name}: a word of resources with no level")
-        self.assertEqual(table["level"], max(table["introduced"].values()))
+        self.assertEqual(table["level"], max([*table["introduced"].values(), *table["operation"].values()]))
+        # A job on a readiness is of the level its operation's words need: the runner makes the view and the door its
+        # steps run behind (gRPC #13083's and Jackson Dataformats Binary #905's task jobs failed on a runner of the
+        # line before, which knew neither a pin nor a tree beside the base).
+        plain = {"door": {"tools": ["gradle"], "held": [{"layout": "maven", "path": "m2"}]}}
+        self.assertEqual([pipeline.operation_level(o) for o in (plain, {"door": {"tools": [], "pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}},
+                                                              {"door": {"ivy": ["https://dist.example.org/"]}}, {"door": {"ivy": []}}, {},
+                                                              {"door": {"held": [{"layout": "maven", "path": "m2"}, {"layout": "maven", "read": "/srv/tree", "owns": True}]}},
+                                                              {"door": {"content": [{"repository": "https://r.example.org/", "groups": ["g"]}]}})],
+                         [1, 4, 4, 1, 1, 4, 4])
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / pipeline.readiness.FOLDER
+            folder.mkdir(parents=True)
+            (folder / "aa.json").write_text(json.dumps(plain))
+            (folder / "bb.json").write_text(json.dumps({"door": {"pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}}))
+            self.assertEqual([pipeline.readiness_level({"needs": needs}, d) for needs in ([], [{"job": "x"}], [{"readiness": "aa"}], [{"readiness": "aa"}, {"readiness": "bb"}],
+                                                                                         [{"readiness": "not-there"}])], [1, 1, 1, 4, 1])
+            from unittest import mock
+            with mock.patch.object(pipeline, "ROOT", Path(d)):
+                self.assertEqual((pipeline.stamp_format({"needs": [{"readiness": "bb"}]}).get("format"), pipeline.stamp_format({"needs": [{"readiness": "aa"}]}).get("format")), (4, None))
         self.assertEqual(sorted(table["levels"]), [str(n) for n in range(1, table["level"] + 1)])
         # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
         self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),

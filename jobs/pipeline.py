@@ -222,7 +222,8 @@ def job_format(root=None):
     checkout that states none (a line of before 2026-12-03) reads level 1."""
     try:
         said = json.loads((Path(root or CODE) / JOB_FORMAT).read_text())
-        return {"level": int(said["level"]), "introduced": {str(k): int(v) for k, v in (said.get("introduced") or {}).items()}, "stated": True}
+        return {"level": int(said["level"]), "introduced": {str(k): int(v) for k, v in (said.get("introduced") or {}).items()}, "stated": True,
+                "operation": {str(k): int(v) for k, v in (said.get("operation") or {}).items()}}
     except (OSError, ValueError, KeyError, TypeError):
         pass
     # A line of before 2026-12-03 states none, and is told by what its schema knows: the line that added
@@ -252,12 +253,41 @@ def format_needed(job, table=None):
     return (stated if isinstance(stated, int) and not isinstance(stated, bool) and stated > level else level), fields
 
 
+def operation_level(operation, table=None):
+    """The level of the job format a readiness operation needs of the runner that runs a job on it: the highest
+    level of a word it uses (`operation` in the table). A list on the way stands for each of its items."""
+    def has(node, parts):
+        if not parts:
+            return node not in (None, [], {})
+        if isinstance(node, list):
+            return any(has(item, parts) for item in node)
+        return isinstance(node, dict) and has(node.get(parts[0]), parts[1:])
+    return max([1, *(since for path, since in ((table or job_format()).get("operation") or {}).items() if has(operation, path.split(".")))])
+
+
+def readiness_level(job, root=None):
+    """The level a job's readiness operations need (`operation_level`), read from the operations beside the job in
+    its checkout; 1 for a job that needs none, or whose operation is not there to read."""
+    level = 1
+    for need in job.get("needs") or []:
+        key = need.get("readiness") if isinstance(need, dict) else None
+        if key:
+            try:
+                level = max(level, operation_level(json.loads((Path(root or ROOT) / readiness.FOLDER / f"{key}.json").read_text())))
+            except (OSError, ValueError):
+                pass
+    return level
+
+
 def stamp_format(job, keep=True):
     """Write into a job the level it needs, or take the word out of one that needs the first: a job that uses no
     later field is then read by every runner, of whatever line. A level the job states above what its words explain
     stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false."""
     stated = job.pop("format", None)
     level, _ = format_needed(job)
+    # What its readiness asks of the runner: the runner makes the view and the door the steps run behind, so an
+    # operation with a word of a later level is a job of that level, whatever the job's own words are.
+    level = max(level, readiness_level(job))
     if keep and isinstance(stated, int) and not isinstance(stated, bool) and stated > level:
         level = stated
     # The word itself came with a level: a job that needs less is known by its words alone (`resources.disk`), and

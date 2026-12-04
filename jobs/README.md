@@ -1003,7 +1003,14 @@ said `queued` with no reason, and the runner went on running the old code after 
   the highest of its words'. `submit`, `submit --manifest` and `resubmit` write `format: N` into a job that needs
   level 3 or more; a job that needs less is known by its words alone and carries no `format`, so that a runner of
   the line that added `resources.disk` still reads it. A manifest or a job file may state a higher level than its
-  words explain (what it needs of the runner's own behaviour), and that stays. A new word in either job schema
+  words explain (what it needs of the runner's own behaviour), and that stays. A job on a readiness is also of
+  the level its operation's words need (`operation` in the same table; level 4: `door.pins`, `door.ivy`,
+  `door.content`, a prepared tree beside the base): the runner itself makes the view and the door a job's steps
+  run behind, so a runner of an earlier line would run such a job wrongly and record a failure that says nothing
+  of the case. It holds the job instead, and the runner of the landed code runs it. (On 2026-12-04 three task
+  jobs of this kind failed on a runner of the line before: gRPC #13083's for a settings class path its init
+  script did not send to the door, Jackson Dataformats Binary #905's on a tree beside the base it could not read,
+  and a test replay whose promise was read from lines its reader did not know.) A new word in either job schema
   without a level here fails a test. A checkout that states no levels (a line of before 2026-12-03) is read from
   its schema: level 2 when it knows `resources.disk`, else 1.
 - **The runner records its code.** `run` writes `STATE/runner.json` (`itl-job-runner/v1`: its pid, when it
