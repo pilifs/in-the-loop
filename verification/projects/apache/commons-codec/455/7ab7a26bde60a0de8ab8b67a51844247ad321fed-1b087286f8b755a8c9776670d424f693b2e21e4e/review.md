@@ -2,7 +2,7 @@
 
 Strict quoted-printable output for every non-null array of at most two octets.
 
-**Primary intent — refuted.** a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.** a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation
 
 | Subject | Registered method |
 |---|---|

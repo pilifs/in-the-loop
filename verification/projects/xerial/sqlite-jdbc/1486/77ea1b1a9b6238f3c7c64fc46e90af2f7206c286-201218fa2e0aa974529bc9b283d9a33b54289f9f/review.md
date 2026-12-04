@@ -2,7 +2,7 @@
 
 The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.
 
-**Primary intent — covered.** Durable SQLite rows on the recorded native platform and reader.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** Durable SQLite rows on the recorded native platform and reader.
 
 | Subject | Registered method |
 |---|---|

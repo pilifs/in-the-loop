@@ -2,7 +2,7 @@
 
 Detect an ordered map that moves surviving entries after removal
 
-**Primary outcome — established.** The finite histories do not exhaust the general public domain.
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** The finite histories do not exhaust the general public domain.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

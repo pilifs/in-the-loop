@@ -2,7 +2,7 @@
 
 The original binder returns allocator ownership after failed handoff; a successful handoff retains readable values until close.
 
-**Primary intent — open.** Only independently recorded ownership facts. Wider memory safety remains open.
+**Primary intent — open on both revisions.** Only independently recorded ownership facts. Wider memory safety remains open.
 
 | Subject | Registered method |
 |---|---|

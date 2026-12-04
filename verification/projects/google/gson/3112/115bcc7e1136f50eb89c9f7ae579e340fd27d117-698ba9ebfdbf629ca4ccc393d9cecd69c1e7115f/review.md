@@ -2,6 +2,14 @@
 
 Collection serialization should consider the runtime adapter when the declared element type is a wildcard.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both pins honor the adapter on the concrete declaration. On both the wildcard declaration still produces an object instead of the registered string. Both revisions returned `"custom",true`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json) · candidate [`RC-5c75406928`](../../../../../review-candidates.md#rc-5c75406928)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `115bcc7e1136`.** The original JVM returned `{"return": "[{},{}]"}`.
 
 **Landed revision `698ba9ebfdbf`.** The original JVM returned `{"return": "[\"s\",\"t\"]"}`.

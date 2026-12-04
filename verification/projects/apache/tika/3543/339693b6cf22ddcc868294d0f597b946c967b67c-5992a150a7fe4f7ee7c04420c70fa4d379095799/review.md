@@ -2,7 +2,7 @@
 
 Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture
 
-**Primary intent — covered.** ZipParser was built. This caller exercises OPCPackageDetector directly. Parser metadata and service discovery remain open.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** ZipParser was built. This caller exercises OPCPackageDetector directly. Parser metadata and service discovery remain open.
 
 | Subject | Registered method |
 |---|---|

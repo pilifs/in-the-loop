@@ -2,6 +2,14 @@
 
 Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units. The parent `e0394dccff43` returned `[97, 98, 46, 56832]`. The merge `4c83821cf01b` returned `[97, 98, 46]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json) · candidate [`RC-2d1cca9756`](../../../../../review-candidates.md#rc-2d1cca9756)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e0394dccff43`.** The original JVM returned `{"return": "[97, 55357, 46, 99]"}`.
 
 **Landed revision `4c83821cf01b`.** The original JVM returned `{"return": "[97, 46, 99]"}`.

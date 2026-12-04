@@ -2,7 +2,17 @@
 
 Compare the exact generated Micronaut metadata and schema bytes across two source permutations.
 
-**Primary intent — open.** Two configurations, one schema and two permutations. Other orders, processors and JDKs remain open.
+## What this review found
+
+**Not as predicted on either revision — 3.** Neither revision bore out the prediction: the behaviour, the prediction or the fixture is wrong.
+
+- `metadata` (Intent) · Generated metadata is stable on the landed processor. Both results retain both configurations' properties. The parent `e63b92c178b0` threw `java.lang.RuntimeException`, where it was predicted to return text containing `equal=false|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1=`. The merge `d9ef39aeed1a` threw `java.lang.RuntimeException`, where it was predicted to return text containing `equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1=`. [Claim](#intent--metadata) · [Evidence](runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json) · candidate [`RC-f85e33fd0d`](../../../../../review-candidates.md#rc-f85e33fd0d)
+- `schema` (Intent) · Landed schema bytes agree across declaration order and the schema still describes host and port. The parent `e63b92c178b0` threw `java.lang.RuntimeException`, where it was predicted to return text containing `equal=false|left={host=string, port=integer}|right={host=string, port=integer}|bytes1=`. The merge `d9ef39aeed1a` threw `java.lang.RuntimeException`, where it was predicted to return text containing `equal=true|left={host=string, port=integer}|right={host=string, port=integer}|bytes1=`. [Claim](#intent--schema) · [Evidence](runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json) · candidate [`RC-cb2cb5ff15`](../../../../../review-candidates.md#rc-cb2cb5ff15)
+- `control` (Control) · Both discovery orders preserve exactly the three registered names and types. The parent `e63b92c178b0` threw `java.lang.RuntimeException`, where it was predicted to return `{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}`. The merge `d9ef39aeed1a` threw `java.lang.RuntimeException`, where it was predicted to return `{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}`. [Claim](#control--control) · [Evidence](runs/20261203-121500-verification-intake-micronaut-core-14581-b4a6c81f/observations.json) · candidate [`RC-54dc3ee1c3`](../../../../../review-candidates.md#rc-54dc3ee1c3)
+
+A control is among them: the harness or the fixture is the likelier cause.
+
+**Primary intent — the parent and the merge both threw `java.lang.RuntimeException`, which neither prediction expected.** Two configurations, one schema and two permutations. Other orders, processors and JDKs remain open.
 
 | Subject | Registered method |
 |---|---|

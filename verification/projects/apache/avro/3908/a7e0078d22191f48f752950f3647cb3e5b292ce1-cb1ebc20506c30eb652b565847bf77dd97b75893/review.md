@@ -2,6 +2,8 @@
 
 Return no conversion when a registered Java class has no logical type
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `a7e0078d2219`.** The original JVM observation was `{"return": "NullPointerException"}`.
 
 **Landed revision `cb1ebc20506c`.** The original JVM observation was `{"return": "null"}`.

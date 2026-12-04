@@ -2,6 +2,8 @@
 
 Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `1a7ffb62400e`.** The original JVM returned `{"return": "-1"}`.
 
 **Landed revision `98dc24990bf9`.** The original JVM returned `{"return": "255"}`.

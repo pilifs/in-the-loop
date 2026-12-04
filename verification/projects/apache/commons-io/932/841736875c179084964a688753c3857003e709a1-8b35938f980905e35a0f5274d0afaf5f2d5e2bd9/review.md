@@ -2,6 +2,8 @@
 
 A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `841736875c17`.** The original JVM returned `{"return": "-1,98,99"}`.
 
 **Landed revision `8b35938f9809`.** The original JVM returned `{"return": "1,-1,99"}`.

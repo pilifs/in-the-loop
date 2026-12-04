@@ -2,6 +2,8 @@
 
 Exclude static getter methods from instance property discovery
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `50f923ace4f4`.** The original JVM observation was `{"return": "getId|true|42"}`.
 
 **Landed revision `badddeb0dcda`.** The original JVM observation was `{"return": "absent"}`.

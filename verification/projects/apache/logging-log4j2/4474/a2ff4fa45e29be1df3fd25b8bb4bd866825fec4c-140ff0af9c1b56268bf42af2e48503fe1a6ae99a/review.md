@@ -2,6 +2,8 @@
 
 Reject unusable configuration keys at construction
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `a2ff4fa45e29`.** The original JVM observation was `{"return": "null|v"}`.
 
 **Landed revision `140ff0af9c1b`.** The original JVM observation was `{"return": "IllegalArgumentException"}`.

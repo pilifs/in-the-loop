@@ -2,6 +2,8 @@
 
 Use a getter annotated for both map keys and scalar values in either context
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b4bd3ef340c1`.** The original JVM observation was `{"return": "InvalidDefinitionException|0"}`.
 
 **Landed revision `a95ad4fc2e30`.** The original JVM observation was `{"return": "[\"va\",\"vb\"]"}`.

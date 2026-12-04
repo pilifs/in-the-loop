@@ -2,6 +2,8 @@
 
 Reading an integer with a default function should preserve the full 32-bit value, including when a map entry is present.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b219ccbe7b95`.** The original JVM returned `{"return": "-24,[]"}`.
 
 **Landed revision `6171ecbb1dc8`.** The original JVM returned `{"return": "1000,[]"}`.

@@ -1,0 +1,136 @@
+{
+ "jacksonCore1818": {
+  "review": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/review.md",
+  "rendered": "its published page",
+  "outcomeWas": null,
+  "ownQuestion": "the change was observed as predicted, on the parent and on the merge",
+  "found": [
+   [
+    "q6",
+    "remaining-defect",
+    "changed"
+   ],
+   [
+    "q7",
+    "remaining-defect",
+    "changed"
+   ],
+   [
+    "q5",
+    "remaining-defect",
+    "both"
+   ]
+  ],
+  "firstLines": [
+   "# Proof Workflow review",
+   "",
+   "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+   "",
+   "## What this review found",
+   "",
+   "**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.",
+   "",
+   "- `q6` · Both decimal getters preserve the literal. Parent then yields 9007199254740993L. Predict the merge yields 9007199254740992L. The parent `fe1625a9d568` returned `true,9007199254740993`. The merge `dfd3a5f6f098` returned `true,9007199254740992`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-f640fc9808`](../../../../../review-candidates.md#rc-f640fc9808)",
+   "- `q7` · Parent should signal numeric overflow. Predict the merge returns Long.MAX_VALUE after binary64 comparison and narrowing. The parent `fe1625a9d568` returned `true,overflow`. The merge `dfd3a5f6f098` returned `true,9223372036854775807`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-ec0cc6d6f6`](../../../../../review-candidates.md#rc-ec0cc6d6f6)",
+   "",
+   "**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.",
+   "",
+   "- `q5` · Predict NumberFormatException on direct conversion, versus int 0 followed by BigInteger.ZERO on both revisions. Both revisions returned `NumberFormatException,0,0`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-9dafe4c4e9`](../../../../../review-candidates.md#rc-9dafe4c4e9)",
+   "",
+   "**Primary intent — the change was observed as predicted, on the parent and on the merge.**",
+   "",
+   "**Parent `fe1625a9d568`.** The original JVM returned `{\"return\": \"true,3fb99999a0000000\"}`.",
+   "",
+   "**Landed revision `dfd3a5f6f098`.** The original JVM returned `{\"return\": \"true,3fb999999999999a\"}`."
+  ]
+ },
+ "jacksonCore1693": {
+  "review": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md",
+  "rendered": "scratch (its published page is as it was)",
+  "outcomeWas": "covered",
+  "ownQuestion": "the change was observed as predicted, on the parent and on the merge",
+  "found": [
+   [
+    "q8",
+    "remaining-defect",
+    "changed"
+   ],
+   [
+    "q7",
+    "remaining-defect",
+    "both"
+   ],
+   [
+    "q9",
+    "remaining-defect",
+    "both"
+   ],
+   [
+    "q10",
+    "remaining-defect",
+    "both"
+   ]
+  ],
+  "firstLines": [
+   "# Proof Workflow review",
+   "",
+   "Check input ownership, exception identity, cleanup order and recycler return when Jackson parser construction fails.",
+   "",
+   "## What this review found",
+   "",
+   "**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.",
+   "",
+   "- `q8` · The pool goes from zero to one on the parent and stays at zero on the landing. Both calls attempt one stream close and throw IllegalArgumentException. The landing loses the recycler return that the parent performed. The parent `0bbc66d7d41a` returned `pool=0,close=1,catch=IllegalArgumentException,pool=1`. The merge `67f2d5fea86c` returned `pool=0,close=1,catch=IllegalArgumentException,pool=0`. [Claim](#remaining-defect--q8) · [Evidence](runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json) · candidate [`RC-06f827b619`](../../../../../review-candidates.md#rc-06f827b619)",
+   "",
+   "**Left in place by the pull request — 3.** The plan registered each as a defect, and the original JVM observed the same on both revisions.",
+   "",
+   "- `q7` · On both pins, after one read and one close attempt the public call throws IllegalArgumentException distinct from E. E has no suppressed exceptions. This masks the original read failure. Both revisions returned `read=1,close=1,catch=IllegalArgumentException!=E,E[]`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json) · candidate [`RC-f422f19834`](../../../../../review-candidates.md#rc-f422f19834)",
+   "- `q9` · Both record decorate, read, close wrapper, catch E[C]. The subsequent raw.read() returns 91. A wrapper close was attempted once while the actual file handle remained readable. Both revisions returned `decorate,read,closeWrapper,catch(E[C]),raw=91`. [Claim](#remaining-defect--q9) · [Evidence](runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json) · candidate [`RC-2459a9c1ba`](../../../../../review-candidates.md#rc-2459a9c1ba)",
+   "- `q10` · Both record decorate, read, catch the same A. At catch the close count is zero and the pool is empty. Neither resource was released during this ordinary Java assertion failure. Both revisions returned `decorate,read,catch(A),close=0,pool=0`. [Claim](#remaining-defect--q10) · [Evidence](runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json) · candidate [`RC-374d74c99e`](../../../../../review-candidates.md#rc-374d74c99e)",
+   "",
+   "**Primary intent — the change was observed as predicted, on the parent and on the merge.** The ten histories cover the pinned source builds on the receipt-bound JVM. A strict ownership claim spans both overloads and every first byte. Other callback histories, filesystems, production binary formats and distribution packaging require separate evidence."
+  ]
+ },
+ "commonsCodec455": {
+  "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/review.md",
+  "rendered": "its published page",
+  "outcomeWas": "refuted",
+  "ownQuestion": "the bug reproduced on the parent, and the fix holds on the merge",
+  "found": [],
+  "firstLines": [
+   "# Proof Workflow review",
+   "",
+   "Strict quoted-printable output for every non-null array of at most two octets.",
+   "",
+   "[Previous assessment](../../review.md)",
+   "",
+   "**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.** The strict caller target used unwind 96 after the earlier attempt at 32. [parent refuted](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json) · [fix established](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json) · [Original plan and scope](plan.json)"
+  ]
+ },
+ "everyReviewThatReadRefuted": [
+  {
+   "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.json",
+   "ownQuestion": "the bug reproduced on the parent, and the fix holds on the merge"
+  },
+  {
+   "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/review.json",
+   "ownQuestion": "the bug reproduced on the parent, and the fix holds on the merge"
+  },
+  {
+   "review": "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/review.json",
+   "ownQuestion": "the bug reproduced on the parent, and the fix holds on the merge"
+  }
+ ],
+ "heldBatch": {
+  "files": 21,
+  "changed": [],
+  "notRecorded": []
+ },
+ "checks": {
+  "1818 heads with its two regressions and their values": true,
+  "1693 heads with the lost recycler": true,
+  "the held batch's published reviews have the bytes they had": true,
+  "455 no longer reads as the pull request failing": true,
+  "no review that read refuted still does": true
+ }
+}

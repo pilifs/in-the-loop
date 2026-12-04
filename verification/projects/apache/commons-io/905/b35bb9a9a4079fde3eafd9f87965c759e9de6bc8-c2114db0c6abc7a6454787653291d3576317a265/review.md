@@ -2,6 +2,8 @@
 
 Count delegate reads once during BOM detection and single-byte reads
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b35bb9a9a407`.** The original JVM observation was `{"return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"}`.
 
 **Landed revision `c2114db0c6ab`.** The original JVM observation was `{"return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"}`.

@@ -2,7 +2,7 @@
 
 The same external client invoking ValueMetaBase(String,int) fails access on the parent and returns the specified name and type on landed.
 
-**Primary intent — covered.** One binary client and the measured factory startup.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** One binary client and the measured factory startup.
 
 | Subject | Registered method |
 |---|---|

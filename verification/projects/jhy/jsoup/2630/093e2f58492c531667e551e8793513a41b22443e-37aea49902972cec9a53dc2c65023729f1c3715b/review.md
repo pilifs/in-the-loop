@@ -2,6 +2,8 @@
 
 HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `093e2f58492c`.** The original JVM returned `{"return": "lineargradient,radialgradient,viewbox"}`.
 
 **Landed revision `37aea4990297`.** The original JVM returned `{"return": "linearGradient,radialGradient,viewBox"}`.

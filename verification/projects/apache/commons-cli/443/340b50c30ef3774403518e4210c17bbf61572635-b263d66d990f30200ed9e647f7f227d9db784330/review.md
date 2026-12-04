@@ -2,6 +2,14 @@
 
 Printing help for short options should leave a full padding gap after the Options header and align the version beneath Since.
 
+## What this review found
+
+**Not as predicted on either revision — 1.** Neither revision bore out the prediction: the behaviour, the prediction or the fixture is wrong.
+
+- `all-padding` (Formal obligation) · For a single short option, the version starts beneath Since at the seven-character header width plus left padding. The parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. The submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`. [Claim](#formal-obligation--all-padding) · [Parent evidence](runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json) · [Fix-side evidence](runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · candidate [`RC-36094a5a33`](../../../../../review-candidates.md#rc-36094a5a33)
+
+**Primary intent — the change was observed as predicted, on the parent and on the submitted revision.**
+
 **Parent.** The original JVM returned `{"return": "8,8"}`.
 
 **Submitted revision.** The original JVM returned `{"return": "10,10"}`.

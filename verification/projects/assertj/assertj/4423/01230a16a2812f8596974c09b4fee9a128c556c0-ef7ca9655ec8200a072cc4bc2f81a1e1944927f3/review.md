@@ -2,6 +2,14 @@
 
 Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access. The parent `01230a16a281` returned `true,org.assertj.core.internal.Uris`. The merge `ef7ca9655ec8` returned `absent`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json) · candidate [`RC-6b7ade14aa`](../../../../../review-candidates.md#rc-6b7ade14aa)
+
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `01230a16a281`.** The original JVM returned `{"return": "absence,true"}`.
 
 **Landed revision `ef7ca9655ec8`.** The original JVM returned `{"return": "absence,true"}`.

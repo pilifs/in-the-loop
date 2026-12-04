@@ -2,7 +2,7 @@
 
 Read MongoDB, Hazelcast and R2DBC health properties with the packaged Spring Boot metadata consumer.
 
-**Primary intent — covered.** Packaged configuration metadata. Runtime health indicator execution is outside this comparison.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** Packaged configuration metadata. Runtime health indicator execution is outside this comparison.
 
 | Subject | Registered method |
 |---|---|

@@ -2,6 +2,8 @@
 
 Keep escaped stars literal when consecutive wildcards collapse
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `263c3a4765f0`.** The original JVM observation was `{"return": "[false, true, true, false, false]|[false, true, true, false, false]|4,6|3,3"}`.
 
 **Landed revision `0c64c02c63d7`.** The original JVM observation was `{"return": "[false, true, true, false, false]|[false, true, true, false, false]|3,3|3,3"}`.

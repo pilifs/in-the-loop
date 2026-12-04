@@ -2,6 +2,14 @@
 
 Parsing and serializing HTML should respect the element-specific initial newline and null-character rules at the DOM boundary.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both pins serialize one LF and reparse to A. The merge succeeds for the single-node control but loses the leading LF with the empty first node. Both revisions returned `2,1,[65]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jsoup-2616-62be7254/observations.json) · candidate [`RC-ed77014c15`](../../../../../review-candidates.md#rc-ed77014c15)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `1eb02ea3948e`.** The original JVM returned `{"return": "[10, 65]"}`.
 
 **Landed revision `fcdb20f8f059`.** The original JVM returned `{"return": "[65]"}`.

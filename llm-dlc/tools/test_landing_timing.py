@@ -310,7 +310,7 @@ class ALandingsTime(base.Fixture):
         # Each projection by name: the render (942 s, and one question of jj after it) is the slow one.
         self.assertEqual(record["byKind"]["projections"]["stages"],
                          {"trace-files": JJ + REGENERATE + JJ, "script-inventory-listing": LISTING + JJ, "script-inventory": RENDER + JJ,
-                          "finding-numbers": 0.0})
+                          "review-candidates": 0.0, "finding-numbers": 0.0})
         self.assertEqual(said["slowest"], {"kind": "projections", "name": "script-inventory", "where": "writer", "seconds": RENDER + JJ})
         self.assertEqual(record["byKind"]["commits"]["stages"], {"merge": COMMIT, "script-inventory": COMMIT})
         self.assertEqual(record["byKind"]["checks"]["stages"]["decisions"], DECISIONS)
@@ -370,7 +370,7 @@ class ALandingsTime(base.Fixture):
         first, second = timing.read(self.run.dir)
         self.assertEqual(set(first["byKind"]["merge"]["stages"]), {"move-forward"})
         self.assertEqual(first["byKind"]["commits"]["state"], "skipped")  # no merge to commit, no script added or removed
-        self.assertEqual(first["byKind"]["projections"]["stages"], {"script-inventory-listing": LISTING + JJ, "finding-numbers": 0.0})
+        self.assertEqual(first["byKind"]["projections"]["stages"], {"script-inventory-listing": LISTING + JJ, "review-candidates": 0.0, "finding-numbers": 0.0})
         self.assertEqual(second["byKind"]["merge"], {"state": "skipped", "why": "nothing to land: the line already has it"})
         self.assertIn("what-to-land", second["byKind"]["checks"]["stages"])
         self.assertEqual(accounted(second)[0], second["underWriterSeconds"])

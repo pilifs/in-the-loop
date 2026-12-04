@@ -2,6 +2,8 @@
 
 A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `2c6141a99160`.** The original JVM returned `{"return": "[START_OBJECT, 2, END_OBJECT, EOF]"}`.
 
 **Landed revision `7083c4c1f292`.** The original JVM returned `{"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}`.

@@ -2,6 +2,14 @@
 
 Probing an inner iterator should preserve the elements of the outer concatenation that follow it.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both yield [] despite the appended 3. Both revisions returned `[],false`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc/observations.json) · candidate [`RC-c890863d19`](../../../../../review-candidates.md#rc-c890863d19)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `8a8e055575e6`.** The original JVM returned `{"return": "[1, 2],false"}`.
 
 **Landed revision `e57be79979c9`.** The original JVM returned `{"return": "[1, 2, 3, 4],false"}`.

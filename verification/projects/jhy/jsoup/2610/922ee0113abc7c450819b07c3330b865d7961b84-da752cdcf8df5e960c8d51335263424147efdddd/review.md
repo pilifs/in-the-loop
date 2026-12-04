@@ -2,6 +2,8 @@
 
 A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `922ee0113abc`.** The original JVM returned `{"return": "[]"}`.
 
 **Landed revision `da752cdcf8df`.** The original JVM returned `{"return": "[a]"}`.

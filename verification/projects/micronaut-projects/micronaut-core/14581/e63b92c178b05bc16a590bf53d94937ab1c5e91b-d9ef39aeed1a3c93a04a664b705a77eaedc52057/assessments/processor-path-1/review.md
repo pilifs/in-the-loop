@@ -4,7 +4,7 @@ Compare the exact generated Micronaut metadata and schema bytes across two sourc
 
 [Previous assessment](../../review.md)
 
-**Primary intent — partial.** Two configurations, one schema and two permutations. Other orders, processors and JDKs remain open.
+**Primary intent — `metadata`: the merge behaves as predicted; the parent did not behave as predicted; `schema`: the change was observed as predicted, on the parent and on the merge.** Two configurations, one schema and two permutations. Other orders, processors and JDKs remain open.
 
 | Subject | Registered method |
 |---|---|

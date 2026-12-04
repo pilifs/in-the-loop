@@ -2,7 +2,7 @@
 
 Defer the legacy stack-trace lookup until its public API is used
 
-**Primary outcome — established.** The identity property covers acyclic chains of depth zero through eight on the clean, pinned Temurin 17.0.10+7 JRE. Other JDKs, modified bootstrap search, cyclic graphs and general lazy-stack behavior remain open.
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** The identity property covers acyclic chains of depth zero through eight on the clean, pinned Temurin 17.0.10+7 JRE. Other JDKs, modified bootstrap search, cyclic graphs and general lazy-stack behavior remain open.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

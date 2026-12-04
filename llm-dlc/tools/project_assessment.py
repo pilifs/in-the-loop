@@ -266,9 +266,14 @@ def collect(root, pair, plan, routing, view):
 
 
 def render(review):
-    lines = ["# Proof Workflow review", "", review["summary"], "",
-             f"**Primary outcome — {review['primaryOutcome']}.** {review['limitation']}", "",
-             "| Subject | Consumer | Selected method |", "|---|---|---|"]
+    """A reassessment's page. Its first lines say what it found wrong, and word its own question as the comparison
+    it is (review_findings.py)."""
+    import review_findings
+    lines = ["# Proof Workflow review", "", review["summary"], ""]
+    lines += review_findings.headline(review, anchors=False)  # this page has a table of claims, no section for each
+    own = review_findings.own_question(review, review["claims"])
+    lines += [f"**Primary outcome — {own or review['primaryOutcome']}.** {review['limitation']}", "",
+              "| Subject | Consumer | Selected method |", "|---|---|---|"]
     for row in review["routing"]["rows"]:
         lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
     if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":

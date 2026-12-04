@@ -4,7 +4,7 @@ Strict quoted-printable output for every non-null array of at most two octets.
 
 [Previous assessment](../../review.md)
 
-**Primary intent — refuted.** The strict caller target used unwind 96 after the earlier attempt at 32. [parent refuted](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json) · [fix established](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json) · [Original plan and scope](plan.json)
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.** The strict caller target used unwind 96 after the earlier attempt at 32. [parent refuted](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json) · [fix established](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|

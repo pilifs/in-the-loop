@@ -4,7 +4,7 @@ Observe JCache disable calls at the real JMX query and unregister boundary.
 
 [Previous assessment](../../review.md)
 
-**Primary intent — covered.** The case tests the original core and JCache archives on the locked JDK 25. Other manager histories and support configurations remain open.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The case tests the original core and JCache archives on the locked JDK 25. Other manager histories and support configurations remain open.
 
 | Subject | Registered method |
 |---|---|

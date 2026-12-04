@@ -2,6 +2,14 @@
 
 Route tree and typed reads through every parser in a sequence
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken. Both revisions returned `[1, 2]|3`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2/observations.json) · candidate [`RC-f3a0e0faa4`](../../../../../review-candidates.md#rc-f3a0e0faa4)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `0d6c4707e4e9`.** The original JVM observation was `{"return": "[1, 2]"}`.
 
 **Landed revision `479765ba7abd`.** The original JVM observation was `{"return": "[1, 2, 3]"}`.

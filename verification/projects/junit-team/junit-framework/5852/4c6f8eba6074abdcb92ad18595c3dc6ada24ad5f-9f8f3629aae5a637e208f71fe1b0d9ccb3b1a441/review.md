@@ -2,6 +2,8 @@
 
 Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `4c6f8eba6074`.** The original JVM returned `{"return": "1/0|[[a, b\nc, d]]"}`.
 
 **Landed revision `9f8f3629aae5`.** The original JVM returned `{"return": "2/0|[[a, b], [c', d]]"}`.

@@ -2,7 +2,7 @@
 
 Observe JCache disable calls at the real JMX query and unregister boundary.
 
-**Primary intent — covered.** The changed JCache implementation is from each exact source revision. The supporting cache implementation is the explicitly pinned 3.2.4 dependency.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The changed JCache implementation is from each exact source revision. The supporting cache implementation is the explicitly pinned 3.2.4 dependency.
 
 | Subject | Registered method |
 |---|---|

@@ -2,6 +2,8 @@
 
 Keep column metadata when a Parquet field changes name
 
+**Primary intent — open on both revisions.**
+
 **Parent `0902b0105b62`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `14475eb186af`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.

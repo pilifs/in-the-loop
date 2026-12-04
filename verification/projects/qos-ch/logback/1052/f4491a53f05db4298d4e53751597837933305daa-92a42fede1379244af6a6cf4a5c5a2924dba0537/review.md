@@ -2,6 +2,14 @@
 
 Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Both should still report true. Before, the event throws; after, it silently produces null despite the true lifecycle flag and recorded ERROR. The parent `f4491a53f05d` returned `true,0,NullPointerException`. The merge `92a42fede137` returned `true,1,null`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json) · candidate [`RC-bf2fcc49d4`](../../../../../review-candidates.md#rc-bf2fcc49d4)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `f4491a53f05d`.** The original JVM returned `{"return": "0,NullPointerException"}`.
 
 **Landed revision `92a42fede137`.** The original JVM returned `{"return": "1,null"}`.

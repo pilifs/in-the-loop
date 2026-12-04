@@ -2,6 +2,8 @@
 
 A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `6c06cbc679fc`.** The original JVM returned `{"return": "JsonIOException/sentinel,0"}`.
 
 **Landed revision `c616243d1d78`.** The original JVM returned `{"return": "sentinel,0"}`.

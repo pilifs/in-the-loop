@@ -2,6 +2,14 @@
 
 Report a trailing UTF-16 encoding error at the read boundary
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent stays at −1. With the ordinary OpenJDK heap ByteBuffer implementation, landed is predicted to return 65 a second time after the exception, although no input remains. The parent `1902a0836dd3` returned `65|-1|-1`. The merge `a49c6036ee0e` returned `65|MalformedInputException|65`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json) · candidate [`RC-57982523fb`](../../../../../review-candidates.md#rc-57982523fb)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `1902a0836dd3`.** The original JVM observation was `{"return": "65|-1"}`.
 
 **Landed revision `a49c6036ee0e`.** The original JVM observation was `{"return": "65|MalformedInputException"}`.

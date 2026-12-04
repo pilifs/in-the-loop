@@ -2,6 +2,14 @@
 
 Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict X returns final but Y returns middle on both pins, despite exactly the same pre-call binding. X visits alias a twice after the prior successful target-only rewrite. Both revisions returned `final,middle`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json) · candidate [`RC-b071d62a7c`](../../../../../review-candidates.md#rc-b071d62a7c)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `393e5c4b14ba`.** The original JVM returned `{"return": "[],bean,bean,false"}`.
 
 **Landed revision `62c0f6f59e6b`.** The original JVM returned `{"return": "[bean/a],bean,bean,false"}`.

@@ -2,6 +2,15 @@
 
 Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Before, predict the path identifies v and element index 0. After, predict failure while checking emptiness carries the property but loses index 0. The parent `e47547ce754c` returned `path=true,true`. The merge `b63b8749041d` returned `path=true,false`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json) · candidate [`RC-356f6a84f3`](../../../../../review-candidates.md#rc-356f6a84f3)
+- `q6` · Before, expect no complete value for v. After, predict v=[] instead of the scalar x. The parent `e47547ce754c` returned `read error`. The merge `b63b8749041d` returned `[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json) · candidate [`RC-0f61cd03cb`](../../../../../review-candidates.md#rc-0f61cd03cb)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e47547ce754c`.** The original JVM returned `{"return": "read error"}`.
 
 **Landed revision `b63b8749041d`.** The original JVM returned `{"return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"}`.

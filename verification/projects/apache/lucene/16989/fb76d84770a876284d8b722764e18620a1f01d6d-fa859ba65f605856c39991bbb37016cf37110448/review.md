@@ -2,6 +2,8 @@
 
 Publish a segment's field metadata only when the update is eligible
 
+**Primary intent — open on both revisions.**
+
 **Parent `fb76d84770a8`.** Open. The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open.
 
 **Landed revision `fa859ba65f60`.** Open. The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open.

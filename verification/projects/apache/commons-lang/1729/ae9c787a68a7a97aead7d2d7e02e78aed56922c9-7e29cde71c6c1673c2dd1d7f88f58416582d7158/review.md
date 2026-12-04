@@ -2,6 +2,8 @@
 
 Filtering for decimal digits should retain supplementary Unicode digits as whole code points in encounter order.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `ae9c787a68a7`.** The original JVM returned `{"return": "[57],1"}`.
 
 **Landed revision `7e29cde71c6c`.** The original JVM returned `{"return": "[120783, 57],3"}`.

@@ -2,6 +2,8 @@
 
 Preserve the candidate window when masking live documents in bulk
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `8e3801b7655a`.** The original JVM observation was `{"return": "[0, 2, 3]|[0, 3]"}`.
 
 **Landed revision `25c489a9babe`.** The original JVM observation was `{"return": "[0, 2, 3]|[0, 3]"}`.

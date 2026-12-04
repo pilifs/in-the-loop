@@ -2,6 +2,8 @@
 
 Distinguish invalid schema metadata from an I/O failure while reading a valid container
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e1386c1b12d3`.** The original JVM observation was `{"return": "SchemaParseException"}`.
 
 **Landed revision `bb72c294b1c9`.** The original JVM observation was `{"return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"}`.

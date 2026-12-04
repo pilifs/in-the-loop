@@ -2,6 +2,14 @@
 
 Update an AtomicReference when the value deserializer has no update opinion
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent still fails and the original remains empty. Landed is predicted to return a different AtomicReference holding "b" while the original stays empty. The parent `03bfcb748120` returned `NullPointerException|null`. The merge `1019408ac599` returned `false|b|null`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-jackson-databind-646-661c40e8/observations.json) · candidate [`RC-c0448d264d`](../../../../../review-candidates.md#rc-c0448d264d)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `03bfcb748120`.** The original JVM observation was `{"return": "NullPointerException|a"}`.
 
 **Landed revision `1019408ac599`.** The original JVM observation was `{"return": "true|b|b"}`.

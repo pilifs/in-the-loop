@@ -2,7 +2,7 @@
 
 Filename-free Tika detection with the registry loaded from each original core JAR.
 
-**Primary intent — covered.** The evidence covers the registered inputs and environments.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The evidence covers the registered inputs and environments.
 
 | Subject | Registered method |
 |---|---|

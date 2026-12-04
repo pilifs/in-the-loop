@@ -2,6 +2,14 @@
 
 Keep the build-scan key out of JUnit's Gradle setup
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan. Both revisions returned `pages=1|[build-scan-25-noflaky-nonew]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json) · candidate [`RC-4a4c86c25e`](../../../../../review-candidates.md#rc-4a4c86c25e)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b96f096fb2a3`.** The original JVM observation was `{"return": "DEVELOCITY_ACCESS_KEY|25"}`.
 
 **Landed revision `9c86d95c9cb6`.** The original JVM observation was `{"return": "absent|25"}`.

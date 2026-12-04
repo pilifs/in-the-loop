@@ -1,0 +1,133 @@
+{
+ "schema": "review-candidates/v1",
+ "decisions": {
+  "RC-06f827b619": {
+   "classification": "regression",
+   "why": "Entry 31 of VF-065: when read and close throw the same exception object, the parent returns its buffer recycler to the pool and the merge 67f2d5fea86c does not.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "2df7bd3f6a5b5230bf5514a6295d1614ecfa2da2c959297601928edfc187861a",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 31
+   }
+  },
+  "RC-2459a9c1ba": {
+   "register": {
+    "finding": "VF-065",
+    "entry": 32
+   }
+  },
+  "RC-374d74c99e": {
+   "register": {
+    "finding": "VF-065",
+    "entry": 32
+   }
+  },
+  "RC-54dc3ee1c3": {
+   "classification": "artefact",
+   "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
+   "by": "Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614",
+   "at": "2026-12-04",
+   "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
+   "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-7b7aa07c58": {
+   "classification": "regression",
+   "why": "Entry 31 of VF-065 lists it with the regression on the merge 05ad83b681e6: when the recycler's release throws a distinct R, the merge exposes R and W is not among its suppressed exceptions. The entry asks to check first whether a throwing release is a supported configuration.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "04120d597e330894df4cf93c50d71be4afec77d4188bb24bd34a6bf5aa8ab73d",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 31
+   }
+  },
+  "RC-7c2907a2fd": {
+   "classification": "left-in-place",
+   "why": "The claim registers that the generic regex misses the real file name, and predicts that on both revisions: the second field of the observation is false on both. What differs between them (miss on the parent, 1,7 on the merge) is the fixed-date regex matching on the merge, which is the pull request's fix at work and not the defect.",
+   "by": "the run in-the-loop-review-defect-register, from the claim's own statement",
+   "at": "2026-12-04",
+   "observedSha256": "3132f05af869aaf079530a4a1b913fdcf6ee78999277d4e9f1711c2813d89ae0",
+   "evidence": "verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/review.md#remaining-defect--q5"
+  },
+  "RC-90e7f11e8c": {
+   "classification": "regression",
+   "why": "Entry 31 of VF-065: when write and close throw the same W, the parent exposes W and the merge 05ad83b681e6 exposes IllegalArgumentException.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "0bd24824dd6f1ca40a831b28364d5d06d1f03e3c32fcc794074a07d49c9f9b2c",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 31
+   }
+  },
+  "RC-9dafe4c4e9": {
+   "classification": "left-in-place",
+   "why": "Entry 30 of VF-065, its third behaviour: with ALLOW_NON_NUMERIC_NUMBERS and NaN, getBigIntegerValue() throws directly and returns zero after getIntValue(), on both revisions.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "bef5c0d740858c9840a54f02212e63680e9e7fbe5a601bf3e488268e4fd42e53",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 30
+   }
+  },
+  "RC-cb2cb5ff15": {
+   "classification": "artefact",
+   "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
+   "by": "Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614",
+   "at": "2026-12-04",
+   "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
+   "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-ec0cc6d6f6": {
+   "classification": "regression",
+   "why": "Entry 30 of VF-065: after an exact decimal read the long getter goes through a double, a silent off-by-one at 2^53+1 and a silent clamp at 2^63, both introduced by the merge dfd3a5f6f098. To confirm before reporting: the current branch tip, the latest release, the tracker.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "11c0dc381cee149d79e94384d9b34dd3b5e7aa19c17fdcdbc67f84ae56e5023b",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 30
+   }
+  },
+  "RC-f422f19834": {
+   "classification": "left-in-place",
+   "why": "Entry 31 of VF-065: on both revisions createParser throws IllegalArgumentException in place of the stream's own exception, by self-suppression.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "5135c6f74b013f203e53a37137ff28d9e978cd452fa2191ba53a034719bf928b",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 31
+   }
+  },
+  "RC-f640fc9808": {
+   "classification": "regression",
+   "why": "Entry 30 of VF-065: after an exact decimal read the long getter goes through a double, a silent off-by-one at 2^53+1 and a silent clamp at 2^63, both introduced by the merge dfd3a5f6f098. To confirm before reporting: the current branch tip, the latest release, the tracker.",
+   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
+   "at": "2026-12-04",
+   "observedSha256": "d7181fb02bcbc23efcf0a67cadbb282cc7ac6f8bcb8967c44041f1dc24002a90",
+   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
+   "register": {
+    "finding": "VF-065",
+    "entry": 30
+   }
+  },
+  "RC-f85e33fd0d": {
+   "classification": "artefact",
+   "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
+   "by": "Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614",
+   "at": "2026-12-04",
+   "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
+   "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  }
+ }
+}

@@ -2,6 +2,8 @@
 
 Preserve grouped key and value order in the Android sized multimap builder
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `cdb3863e02e9`.** The original JVM observation was `{"return": "[A, B, C]|[A=1, A=3, B=2, C=4]"}`.
 
 **Landed revision `16a9447acdc5`.** The original JVM observation was `{"return": "[A, B, C]|[A=1, A=3, B=2, C=4]"}`.

@@ -2,6 +2,8 @@
 
 A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b2ab08ea9d80`.** The original JVM returned `{"return": "9007199254740992"}`.
 
 **Landed revision `66ade1767434`.** The original JVM returned `{"return": "9007199254740993"}`.

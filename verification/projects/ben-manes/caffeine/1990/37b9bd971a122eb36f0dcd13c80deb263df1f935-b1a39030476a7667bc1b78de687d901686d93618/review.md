@@ -2,6 +2,8 @@
 
 Printing a simulator report to the console should flush the completed report and leave the process output stream usable.
 
+**Primary intent — open on both revisions.**
+
 **Parent `37b9bd971a12`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
 
 **Landed revision `b1a39030476a`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.

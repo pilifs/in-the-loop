@@ -2,7 +2,7 @@
 
 Keep a replacement share session when the old connection disconnects
 
-**Primary outcome — open.** The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.
+**Primary outcome — open on both revisions.** The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

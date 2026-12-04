@@ -2,6 +2,8 @@
 
 Keep non-finite classification attached to its own numeric token
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `9b1561f7d1ea`.** The original JVM observation was `{"return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]"}`.
 
 **Landed revision `895a149e0da4`.** The original JVM observation was `{"return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"}`.

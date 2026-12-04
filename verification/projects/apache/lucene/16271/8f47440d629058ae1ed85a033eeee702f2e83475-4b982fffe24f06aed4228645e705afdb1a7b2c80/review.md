@@ -2,6 +2,14 @@
 
 Explain filtered and missing-vector documents without changing top-K hits
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent generic reason as before. Landed is predicted to fall back to “Not in top 3 doc(s)” and lose the missing-vector reason that the single-segment case supplies. The parent `8f47440d6290` returned `[false:0:not in top 3 docs]`. The merge `4b982fffe24f` returned `[false:0:Not in top 3 doc(s)]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json) · candidate [`RC-1ff39349eb`](../../../../../review-candidates.md#rc-1ff39349eb)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `8f47440d6290`.** The original JVM observation was `{"return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"}`.
 
 **Landed revision `4b982fffe24f`.** The original JVM observation was `{"return": "[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]"}`.

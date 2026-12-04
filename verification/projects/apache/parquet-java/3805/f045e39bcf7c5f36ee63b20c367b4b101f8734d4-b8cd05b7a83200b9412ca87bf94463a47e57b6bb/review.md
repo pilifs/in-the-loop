@@ -2,6 +2,8 @@
 
 Read the finalized Parquet size after its output stream closes
 
+**Primary intent — open on both revisions.**
+
 **Parent `f045e39bcf7c`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `b8cd05b7a832`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.

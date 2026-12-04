@@ -2,6 +2,8 @@
 
 A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `7a28c809d8ba`.** The original JVM returned `{"return": "1,String=a,Integer=1"}`.
 
 **Landed revision `d26cb644d4d9`.** The original JVM returned `{"return": "2,String=a,Integer=1"}`.

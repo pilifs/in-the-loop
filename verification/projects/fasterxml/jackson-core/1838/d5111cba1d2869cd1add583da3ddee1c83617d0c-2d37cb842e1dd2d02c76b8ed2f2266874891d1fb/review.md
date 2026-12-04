@@ -2,6 +2,8 @@
 
 A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `d5111cba1d28`.** The original JVM returned `{"return": "'green'|true|none,quoted"}`.
 
 **Landed revision `2d37cb842e1d`.** The original JVM returned `{"return": "'green'|true|none,raw"}`.

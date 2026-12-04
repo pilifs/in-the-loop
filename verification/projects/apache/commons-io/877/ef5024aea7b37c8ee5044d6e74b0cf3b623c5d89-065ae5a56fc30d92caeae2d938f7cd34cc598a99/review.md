@@ -2,6 +2,8 @@
 
 Keep a writer builder’s charset and encoder in agreement
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `ef5024aea7b3`.** The original JVM observation was `{"return": "ISO-8859-1"}`.
 
 **Landed revision `065ae5a56fc3`.** The original JVM observation was `{"return": "UTF-16LE"}`.

@@ -2,6 +2,8 @@
 
 Read V1 double values when their level streams are absent
 
+**Primary intent — open on both revisions.**
+
 **Parent `a415da956ff6`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `1193f42ac439`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.

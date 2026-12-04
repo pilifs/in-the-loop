@@ -2,6 +2,8 @@
 
 A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `034fea0a8d8b`.** The original JVM returned `{"return": "-1,false"}`.
 
 **Landed revision `3e50a7f9cf10`.** The original JVM returned `{"return": "2,true"}`.

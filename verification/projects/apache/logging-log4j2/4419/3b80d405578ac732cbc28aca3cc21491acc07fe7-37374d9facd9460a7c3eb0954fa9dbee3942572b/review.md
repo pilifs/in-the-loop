@@ -2,6 +2,8 @@
 
 Mutate the registered logger configuration and respect dotted name boundaries
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `3b80d405578a`.** The original JVM observation was `{"return": "[true, true]"}`.
 
 **Landed revision `37374d9facd9`.** The original JVM observation was `{"return": "[false, true]"}`.

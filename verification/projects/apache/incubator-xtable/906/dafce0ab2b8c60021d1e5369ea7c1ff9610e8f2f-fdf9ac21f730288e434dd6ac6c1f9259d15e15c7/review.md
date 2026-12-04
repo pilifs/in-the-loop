@@ -2,7 +2,7 @@
 
 The landed shaded utilities bundle advertises the Delta provider while retaining an existing Spark provider.
 
-**Primary intent — open.** Artifact membership and successfully observed runtime selection have separate verdicts.
+**Primary intent — open on both revisions.** Artifact membership and successfully observed runtime selection have separate verdicts.
 
 | Subject | Registered method |
 |---|---|

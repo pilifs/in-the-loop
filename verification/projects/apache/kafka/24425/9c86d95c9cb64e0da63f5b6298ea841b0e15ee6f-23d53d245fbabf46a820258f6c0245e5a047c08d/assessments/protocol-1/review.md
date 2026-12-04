@@ -2,7 +2,7 @@
 
 Keep a replacement share session when the old connection disconnects
 
-**Primary outcome — open.** Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.
+**Primary outcome — open on both revisions.** Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

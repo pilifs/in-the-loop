@@ -2,6 +2,14 @@
 
 Tree serialization should accept finite BigDecimal and BigInteger values even when converting them to double would overflow.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both revisions accept the finite numeric literal on the text path and reject it on the tree path. Both revisions returned `rejected,true`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json) · candidate [`RC-c92d0807fa`](../../../../../review-candidates.md#rc-c92d0807fa)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `c22b2dcf2a28`.** The original JVM returned `{"return": "rejected"}`.
 
 **Landed revision `fdb93ae603b2`.** The original JVM returned `{"return": "true,true,1E+400"}`.

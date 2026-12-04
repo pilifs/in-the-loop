@@ -2,6 +2,8 @@
 
 Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.
 
+**Primary intent — open on both revisions.**
+
 **Parent `6d66c47b7d86`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable).
 
 **Landed revision `b9e876532a61`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable).

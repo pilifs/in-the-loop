@@ -2,6 +2,8 @@
 
 Resume bulk scoring at the next document window
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `a20960887bdb`.** The original JVM observation was `{"return": "[0]->1|[1, 2, 3]->END"}`.
 
 **Landed revision `99cbcf1294cd`.** The original JVM observation was `{"return": "[0]->1|[1, 2, 3]->END"}`.

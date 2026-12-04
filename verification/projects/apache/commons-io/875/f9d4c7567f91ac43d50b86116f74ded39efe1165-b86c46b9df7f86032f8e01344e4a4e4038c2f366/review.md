@@ -2,6 +2,8 @@
 
 Return each mapped byte as an unsigned int distinct from EOF
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `f9d4c7567f91`.** The original JVM observation was `{"return": "[0, 127, 65408, 65535, -1]"}`.
 
 **Landed revision `b86c46b9df7f`.** The original JVM observation was `{"return": "[0, 127, 128, 255, -1]"}`.

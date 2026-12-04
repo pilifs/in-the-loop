@@ -2,6 +2,14 @@
 
 Persist the layout header before the first event
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to produce [A,B] with no header. The landed change still leaves an empty pre-created log without the header required for a self-contained layout. Both revisions returned `A B`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json) · candidate [`RC-9f21d7d0da`](../../../../../review-candidates.md#rc-9f21d7d0da)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `df88b41665bd`.** The original JVM observation was `{"return": "A\nB\n"}`.
 
 **Landed revision `ea28f5a78b22`.** The original JVM observation was `{"return": "H\nA\nB\n"}`.

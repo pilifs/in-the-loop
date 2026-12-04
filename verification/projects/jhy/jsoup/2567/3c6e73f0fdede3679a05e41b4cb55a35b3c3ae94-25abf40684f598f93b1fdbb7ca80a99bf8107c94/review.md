@@ -2,6 +2,8 @@
 
 Inserting one node at multiple selected DOM positions should give each target the intended content and preserve observable sibling order.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `3c6e73f0fded`.** The original JVM returned `{"return": "absent"}`.
 
 **Landed revision `25abf40684f5`.** The original JVM returned `{"return": "xaxb,x,true"}`.

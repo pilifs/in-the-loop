@@ -2,7 +2,7 @@
 
 Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.
 
-**Primary intent — open.** The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap.
+**Primary intent — open on both revisions.** The ordinary two-revision recorder does not observe rejection and the pending counter within the overlap.
 
 | Subject | Registered method |
 |---|---|

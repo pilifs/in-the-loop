@@ -2,7 +2,7 @@
 
 Preserve nested live JsonArray views and measure delegate removals at three finite sizes.
 
-**Primary intent — covered.** The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The measured bound is three sizes with one instrumented ArrayList delegate; it provides no universal complexity or elapsed-time result.
 
 | Subject | Registered method |
 |---|---|

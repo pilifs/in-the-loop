@@ -2,6 +2,15 @@
 
 Preserve epochs, assignments and protocol preference during classic-group conversion
 
+## What this review found
+
+**Left in place by the pull request — 2.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to throw IllegalStateException naming T's UUID, partition 0 and the already-held epoch 10. No converted group returns. Both revisions returned `IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json) · candidate [`RC-fb2635c92b`](../../../../../review-candidates.md#rc-fb2635c92b)
+- `q6` · Both are predicted to report [500,777] even though the coordinator received no update. The source classic member should still report 500. Both revisions returned `500|777|500`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json) · candidate [`RC-634238dbe7`](../../../../../review-candidates.md#rc-634238dbe7)
+
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `8cdab7aace97`.** The original JVM observation was `{"return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"}`.
 
 **Landed revision `b96f096fb2a3`.** The original JVM observation was `{"return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"}`.

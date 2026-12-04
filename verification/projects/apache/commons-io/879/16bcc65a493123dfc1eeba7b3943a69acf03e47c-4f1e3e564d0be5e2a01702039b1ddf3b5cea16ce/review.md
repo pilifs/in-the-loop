@@ -2,6 +2,8 @@
 
 Resetting a byte-order-mark stream can change which remaining bytes a caller reads. Compare the public stream against an independent byte table on both original versions.
 
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.**
+
 **Parent.** The checker found a counterexample at `bytes(code=13)`. The original JVM reproduced it.
 
 **Submitted revision.** The strict native checker established the property for `code >= 0 && code < 36`. 36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.

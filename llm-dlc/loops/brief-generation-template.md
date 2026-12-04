@@ -33,7 +33,10 @@ the size of the list, and one thing went right that no rule asked for:
 - "either order" was accepted where the code defines an order;
 - a database, a broker or a child process was used where a public call would have shown the same;
 - the author's own predictions that the landed code is still wrong found real upstream defects, so the fourth rule
-  keeps them.
+  keeps them. Since 2026-12-04 it also asks what each revision should do, and names the merge's own breakage: 29 of
+  the 71 such rows in published reviews predicted a difference between the revisions (VF-113), and a review now
+  heads with what the rows observed. It stays one short rule: a plan that invents defects is worse than one that
+  misses them.
 
 Whoever rewords the rules keeps all four, in both texts:
 - **Both texts.** A later cycle starts after a compaction, and the continue message is all it is given.
@@ -86,7 +89,7 @@ Each case section follows four rules, beside what the handoff asks of it:
 - **A second observation that changes one input.** After the case's main observation, the one its intent claim rests on, add a second that repeats it with exactly one input changed and everything else held fixed: the order, the direction, one argument, a boundary. Give it a claim row of its own with the role `Variation`, beside the handoff's control and challenge and not in place of either. Name the one input it changes, and say what each revision should do. Where the behaviour depends on order, the second observation is the reversal.
 - **The order, wherever the behaviour defines one.** When the code under change produces an order, state that order and check it. Don't accept "either order" there, and don't compare as sets. Leave an order open only where the contract leaves it unspecified, and name the contract that does.
 - **The cheapest observation that shows the change.** Use a plain public call on the shipped API before a database, a message broker, a server or a child process: each of those has to be set up before anything can be verified. Use a heavier one only when the change can't be seen without it, and say why in the case's technical notes.
-- **A prediction for each defect that remains.** Where the landed code still looks wrong to you, say so as a separate prediction: a claim row of its own with the role `Remaining defect`, and an observation of its own. A case where you see none needs no such row.
+- **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, say so as a separate prediction: a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. The review heads with what these rows observe and each reaches the register's candidates, so predict only what the code gives you reason to: a case where you see none needs no such row.
 
 Keep a short record in {record}. For each pull request of {input}, record one of three states: written, not yet, or inaccessible (with what is still supportable). Also note the questions you left open, and anything you checked at authoring time, with the input and the outcome. Write it so that a later cycle, which starts after a compaction, can carry on from it.
 
@@ -114,4 +117,4 @@ The four rules for each case section, as your first text gave them:
 - **A second observation that changes one input.** A claim row of its own with the role `Variation`, beside the handoff's control and challenge. It repeats the case's main observation with exactly one input changed, names that input, and says what each revision should do. Where the behaviour depends on order, it is the reversal.
 - **The order, wherever the behaviour defines one.** When the code under change produces an order, state it and check it: no "either order" there, and no comparison as sets. An order stays open only where a contract you name leaves it unspecified.
 - **The cheapest observation that shows the change.** A plain public call on the shipped API before a database, a message broker, a server or a child process. A heavier one only when the change can't be seen without it, with the reason in the case's technical notes.
-- **A prediction for each defect that remains.** Where the landed code still looks wrong to you, a claim row of its own with the role `Remaining defect`, and an observation of its own.
+- **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. None where the code gives you no reason for one.

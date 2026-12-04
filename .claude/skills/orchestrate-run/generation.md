@@ -37,7 +37,9 @@ Both texts give the author **four rules for each case**, beside the handoff (VF-
 - the order stated and checked wherever the code under change produces one, never "either order" there;
 - the cheapest observation that shows the change: a public call before a database, a broker, a server or a child
   process, with the reason in the technical notes when a heavier one is needed;
-- a claim row with the role `Remaining defect` wherever the landed code still looks wrong to the author.
+- a claim row with the role `Remaining defect` wherever the landed code still looks wrong to the author, or newly
+  wrong where the parent was right, with what each revision should do. A review heads with what these rows observed,
+  and each reaches the register's candidates by itself (`verification/review-candidates.md`).
 
 With "The brief is complete" the author gives its own counts of these, and writes them into the record.
 

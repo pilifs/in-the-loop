@@ -2,7 +2,7 @@
 
 Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture
 
-**Primary outcome — established.** This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

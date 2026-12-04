@@ -2,7 +2,17 @@
 
 Report the first duplicate in a fresh Android map builder
 
-**Primary outcome — established.** The finite histories do not exhaust the general public domain.
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent iterates and returns [a=1,b=2]. Landed is predicted to return an empty map without obtaining the iterator. The parent `9d7e29c251d8` returned `[a=1, b=2]|iterated=true`. The merge `616f95b51edc` returned `[]|iterated=false`. [Evidence](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json) · candidate [`RC-a570a45d55`](../../../../../../../review-candidates.md#rc-a570a45d55)
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q6` · Both are predicted to identify the last collision (b=4 and b=3) in the later exception, even on landed. Both revisions returned `IllegalArgumentException|[b=4, b=3]`. [Evidence](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json) · candidate [`RC-61aad75aab`](../../../../../../../review-candidates.md#rc-61aad75aab)
+
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** The finite histories do not exhaust the general public domain.
 
 | Subject | Consumer | Selected method |
 |---|---|---|
