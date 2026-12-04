@@ -1,0 +1,75 @@
+# Let a Proof Workflow wave run unattended
+
+## Outcome
+
+The first live parallel wave of the Proof Workflow (2026-12-04: JUnit #6307's original and the eleven first attempts of `java-pr-proof-transfer-20`, under the assembly policy) reached its results. But a person or the watcher had to step in again and again:
+- every generate land was refused until a hand fix of the allowed outputs;
+- two lands were refused over an allow-list change, and each left its phase open, holding a slot, until the user decided;
+- a plan and its setup named the same task differently, and the entry blocked;
+- a frozen routing blocked an entry that today's classifier settles;
+- every finished run waited for the watcher's `--finish` before its slot freed;
+- a queue command waited 7.5 minutes, silently, behind a landing;
+- the spend and start limits had to be raised by hand because they never reset.
+
+After this brief a wave runs from submission to its last publication without a person, except for the decisions that are a person's. Each item below is something the product does itself, or refuses with a named reason, with a test that fails on today's code. Update `ARCHITECTURE.md`, `llm-dlc/specification.md`, `llm-dlc/project-proof.md`, `llm-dlc/operating-notes.md` and `jobs/README.md` in the same commits, and the findings named below, item by item.
+
+## Order and scope
+
+This runs after `in-the-loop-redact-by-default` and before `java-pr-proof-transfer-20`, whose twelve first attempts have ended but whose ledger that study still has to freeze. So:
+- **Don't reopen, rerun, replan or reland any entry of the batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4`**, and leave its recorded outcomes as they are, blocked ones included.
+- Test each change on stand-ins, or on cases of earlier campaigns (`verification-intake-fast-follow-10`, `guided-java-pr-calibration-10`).
+- A fix that would change how one of the twelve would have gone is recorded as such, for that study to read.
+
+Leave these out:
+- redaction (`in-the-loop-redact-by-default`);
+- runner compatibility and the publisher's evidence rules (`pr-consumer-evidence`);
+- the user's open decisions (VF-097 items 16 and 18, VF-100);
+- reusing segments between a session's snapshots;
+- the monitor checker's signature support.
+
+## 1. Nothing blocked holds the rest
+
+- **A blocked entry holds the whole queue.** `next` hands the queue to the dispatcher while the first entry left is a Proof Workflow entry (`brief_queue.py`, `cmd_next`), and goes no further. An entry blocked for a person's decision therefore stops every brief behind it: JUnit #6307's generated brief (frozen routing) and Spring #37234's (VF-108).
+- **Move a blocked entry to a dead-letter list until it is unblocked.** An entry whose blocker is named leaves the queue for that list, keeping its state, its blocker, its batch and position, and the commit at which it blocked. The queue moves on.
+  - After each landing, re-check every dead-lettered entry's blocker against the landed line.
+  - An entry the line now unblocks returns to dispatch, and the record names the commit that unblocked it. That is how product or operational work that aims to unblock cases shows that it did.
+  - A brief may name the dead-lettered entries it aims to unblock. Its results then say, for each, whether it was unblocked and by which commit.
+  - A person can hold an entry in the list whatever the line does. Hold the blocked entries of batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4` there until `java-pr-proof-transfer-20` has frozen its ledger: a fix from this brief must not restart one of its first attempts.
+  - `brief_queue.py list` and `status` show the list, and `release` and `hold` act on it.
+- **A refused land keeps its phase open.** It held a session slot and its reservation until a person acted, and with five open phases the wave stopped at "session capacity" (VF-109). A refused land frees the slot, keeps the reservation's real cost, and marks the phase as awaiting a decision.
+- **The queue lock is held through a whole landing.** `next --finish` lands and publishes inside `locked()`, so `add`, `set`, `move` and `remove` wait without a word. On 2026-12-04, an `add` waited 7.5 minutes behind Commons Collections #742's landing. Hold the lock only for the queue's own read-modify-write. A command that must wait says who holds the lock, since when and for what, and gives up after a stated time.
+
+## 2. The watcher only for what needs judgment
+
+- **A finished run waits for `--finish`.** Each run's slot frees only when the watcher acknowledges it. When a run ends and its land is clean (no refusal, no conflict), the dispatcher lands it and admits the next. The watcher is called for a refusal, a conflict or a stop.
+- **The limits never reset.** `maxSpendCents` and `maxStarts` are lifetime totals (VF-104, left open 2), so every later wave needs a person to raise them. Scope both to a wave, a submitted batch or a stated period, keeping the lifetime totals for reports.
+
+## 3. Phases that agree with each other
+
+- **A phase's outputs are declared in two places.** The generate prompt tells the author to save files that `assembly_records.phase_outputs` refused, so every generate land was refused until the watcher's hand fix. Make the prompt's list of a phase's outputs and the landing's allow-list come from one declaration. Add a test that takes a real generate run, on a stand-in client, through to its land.
+- **A plan and its setup name tasks independently** (VF-108). The plan named `caller-runtime`, setup served it with `landed-tests` (J1), and the gate matches exact names. Have setup create the tasks a plan names, and have the gate accept a mapping that setup recorded and named. An unmapped mismatch is still refused, saying both names.
+- **A frozen routing never benefits from a better classifier.** JUnit #6307's original is blocked by a decision frozen on 2026-12-03 that today's classifier settles as documentation. Offer a reassessment under a new key: the frozen decision is kept, and the new one is recorded beside it, as the blocked entry's next step. Using it on JUnit's entry is the user's.
+
+## 4. Smaller things the wave hit
+
+- **Findings numbers collide at landing.** The run and the watcher both took the next VF number, and the watcher renumbered by hand. Allocate numbers once, or use ids that can't collide and number them at landing.
+- **An expired login reads as an ordinary error.** At 00:17Z on 2026-12-04 it was taken for "an error after the closing message". The loop then waited 900 s for a watcher that was logged out too, and went on. An authentication error stops the loop as "a person must sign in" and reaches the user directly.
+- **A failed `prove` leaves a half-submission** on the line (Spring #37234's first attempt, 2026-12-03). Leave nothing until the entry can be named, or clean up.
+- **`brief_queue.py move` writes its log line but makes no commit.** Make it commit, as `add` and `set` do.
+
+## Acceptance
+
+Each item gets the cheapest test that fails on today's code (unit before tool; stand-ins for the dispatcher, the runner, the client and the remote), tagged in `lib/tests/costs.json`. Then replay these, with stand-ins unless named:
+- **Unattended wave:** a stand-in wave of four entries submits, generates, sets up, proves and publishes with no watcher call, under limits scoped to the wave.
+- **Blocks and refusals:** one entry blocks, moves to the dead-letter list, and the queue reaches the brief behind it. A later landing that removes its blocker returns it to dispatch, naming that commit. A held entry stays in the list. One land is refused and its slot frees at once.
+- **The real list:** after this lands, the two blocked entries of 2026-12-04 are in the dead-letter list. Spring #37234 is held for `java-pr-proof-transfer-20`. JUnit #6307's original waits for the user's choice between a reassessment and removal. Show the list as the queue gives it.
+- **Lock:** a queue command during a landing either finishes at once or says who holds the lock.
+- **Plans and setups:** a generate run lands with exactly its declared outputs, and an undeclared file still goes to proposals. A plan and a setup with a recorded mapping pass the gate, and one without is refused with both names.
+- **Reassessment:** a stand-in entry with a frozen routing is reassessed under a new key, with the frozen one kept.
+- **Logins:** an expired login stops the loop with the sign-in reason.
+
+Never run a real promotion, push or upload a real log in a test.
+
+## No setup phase
+
+Queue this without a setup phase. The work is in this repository's tooling, and its replays use stand-ins and the records already on this machine.
