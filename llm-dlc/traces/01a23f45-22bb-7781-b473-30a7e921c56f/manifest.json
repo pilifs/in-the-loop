@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23f45-22bb-7781-b473-30a7e921c56f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/pr-jun",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T04:17:05.751Z",
+  "ended": "2026-12-04T04:22:01.197Z",
+  "duration_seconds": 295,
+  "stats": {
+    "turns": 1,
+    "api_calls": 29,
+    "tool_calls": 76,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 92375,
+    "usage": {
+      "input_tokens": 72218,
+      "output_tokens": 9403,
+      "cache_read_input_tokens": 1908864,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 48,
+    "exec": 22,
+    "spawn_agent": 3,
+    "apply_patch": 2,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-junit-framework-6307-9d98b7524908-brief-generation.md",
+    "llm-dlc/loops/pr-junit-framework-6307-9d98b7524908-brief.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T04:17:05.751Z",
+      "ended": "2026-12-04T04:22:01.197Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 72218,
+        "output_tokens": 9403,
+        "cache_read_input_tokens": 1908864,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 92375
+    }
+  ],
+  "log": {
+    "sha256": "ae2a86aec5e59de1421b30dd7739b00bcb2cb9ff5a5c940c8c0e7eeecf08ba0b",
+    "bytes": 839106,
+    "lines": 237,
+    "gzip_bytes": 185898,
+    "path": "llm-dlc/traces/01a23f45-22bb-7781-b473-30a7e921c56f/logs/ae2a86aec5e59de1421b30dd7739b00bcb2cb9ff5a5c940c8c0e7eeecf08ba0b.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ponnpnvrvtnknmnlxvtrmsqkolmrtotk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document the source scope of JUnit Framework PR 6307",
+      "body": "Trace the constructor-state guidance through the Antora pages and Java and Kotlin demos. The complete pinned difference matches the existing documentation assessment, with zero behavioral claims. Compare every PR file hunk and resulting blob with the landing, verify the guide anchor and all four source includes, and record the earlier evidence and four-rule counts. The changed-test selector found no applicable tests.",
+      "log_sha256": "ae2a86aec5e59de1421b30dd7739b00bcb2cb9ff5a5c940c8c0e7eeecf08ba0b"
+    }
+  ],
+  "logs": {
+    "ae2a86aec5e59de1421b30dd7739b00bcb2cb9ff5a5c940c8c0e7eeecf08ba0b": {
+      "bytes": 839106,
+      "lines": 237,
+      "gzip_bytes": 185898,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c68a946e0be72b4705"
+}
