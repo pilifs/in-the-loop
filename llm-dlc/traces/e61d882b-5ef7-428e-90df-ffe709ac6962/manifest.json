@@ -27025,22 +27025,6 @@
       "log_sha256": "71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342"
     },
     {
-      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Measure time spent in each Proof Workflow landing stage",
-      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
-      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
-    },
-    {
-      "change_id": "ouppqkmskzwqtpporwsvvxovozosommz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Commit only what a command made, without blocking, in the operations brief",
-      "body": "At the user's word, the queued operations brief gains an item beside the queue lock: any tool that commits from the shared default checkout (the queue's add, move and remove, sync.py commit --only) can take another session's uncommitted changes, as happened three times on 2026-12-04 (an advisor commit that held only manifests and left its edit to refuse the next landing, a finding note inside the watcher's results commit, the watcher's merge inside an advisor's add). The user does not want this solved by refusing or blocking: each command commits only what it made and leaves the rest untouched, for example by building its commit from its own paths, setting other changes aside, or separate workspaces, and a commit of named files says whether each is in it. The acceptance gains the replay. Built on the other agent's landing-timing edit (stoowmxx), which this commit carries.",
-      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
-    },
-    {
       "change_id": "qntssuuxpopmmvtotmtysspylsuvsnvo",
       "commit_id": "506876a6e7f54461d0ee308f6fa70b42e7038f20",
       "immutable": true,
@@ -27118,6 +27102,30 @@
       "immutable": false,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "d331ed53691efdec830beb486155c9253debd4aa41ff20b52b59efde6e7605c0"
+    },
+    {
+      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure time spent in each Proof Workflow landing stage",
+      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
+      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
+    },
+    {
+      "change_id": "ouppqkmskzwqtpporwsvvxovozosommz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit only what a command made, without blocking, in the operations brief",
+      "body": "At the user's word, the queued operations brief gains an item beside the queue lock: any tool that commits from the shared default checkout (the queue's add, move and remove, sync.py commit --only) can take another session's uncommitted changes, as happened three times on 2026-12-04 (an advisor commit that held only manifests and left its edit to refuse the next landing, a finding note inside the watcher's results commit, the watcher's merge inside an advisor's add). The user does not want this solved by refusing or blocking: each command commits only what it made and leaves the rest untouched, for example by building its commit from its own paths, setting other changes aside, or separate workspaces, and a commit of named files says whether each is in it. The acceptance gains the replay. Built on the other agent's landing-timing edit (stoowmxx), which this commit carries.",
+      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
+    },
+    {
+      "change_id": "womztkpwvpzqlprmoqnusvytxnxtyoxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the operations brief's landing-timing and own-changes-only items",
+      "body": "Brings in stoowmxx (from workspace landing-timing) and ouppqkms (advisor-notes), at the user's word: the queued in-the-loop-proof-workflow-operations brief now asks for each landing attempt's time per stage, with the wait for the writer shown apart, and for every command in the shared default checkout to commit only what it made and leave other sessions' changes untouched, each with an acceptance replay. Only the brief and the two sessions' log manifests change; the generated trace files were regenerated after the merge.",
       "log_sha256": "d331ed53691efdec830beb486155c9253debd4aa41ff20b52b59efde6e7605c0"
     }
   ],

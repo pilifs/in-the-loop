@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T15:03:52.724Z",
-  "duration_seconds": 1632986,
+  "ended": "2026-12-04T15:06:09.649Z",
+  "duration_seconds": 1633123,
   "stats": {
-    "turns": 2870,
-    "api_calls": 12000,
-    "tool_calls": 10451,
+    "turns": 2871,
+    "api_calls": 12002,
+    "tool_calls": 10454,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29994,
-      "output_tokens": 4742990,
-      "cache_read_input_tokens": 3958400927,
-      "cache_creation_input_tokens": 16173571
+      "input_tokens": 30000,
+      "output_tokens": 4744134,
+      "cache_read_input_tokens": 3958868909,
+      "cache_creation_input_tokens": 16175049
     }
   },
   "tools": {
-    "Bash": 10005,
+    "Bash": 10008,
     "SendMessage": 205,
     "Edit": 76,
     "ToolSearch": 38,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T15:03:52.724Z",
-      "turns": 28,
-      "api_calls": 158,
+      "ended": "2026-12-04T15:06:09.649Z",
+      "turns": 29,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 380,
-        "output_tokens": 54010,
-        "cache_read_input_tokens": 23637126,
-        "cache_creation_input_tokens": 204947
+        "input_tokens": 386,
+        "output_tokens": 55154,
+        "cache_read_input_tokens": 24105108,
+        "cache_creation_input_tokens": 206425
       },
-      "peak_context_tokens": 233762
+      "peak_context_tokens": 235240
     }
   ],
   "log": {
-    "sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384",
-    "bytes": 182660128,
-    "lines": 107860,
-    "gzip_bytes": 28333337,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384.jsonl.gz"
+    "sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e",
+    "bytes": 182683290,
+    "lines": 107879,
+    "gzip_bytes": 28336551,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30193,6 +30193,30 @@
       "summary": "Record the admitted project phase",
       "body": "pr-commons-imaging-558-db574b819c7c-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384"
+    },
+    {
+      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure time spent in each Proof Workflow landing stage",
+      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
+      "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
+    },
+    {
+      "change_id": "ouppqkmskzwqtpporwsvvxovozosommz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit only what a command made, without blocking, in the operations brief",
+      "body": "At the user's word, the queued operations brief gains an item beside the queue lock: any tool that commits from the shared default checkout (the queue's add, move and remove, sync.py commit --only) can take another session's uncommitted changes, as happened three times on 2026-12-04 (an advisor commit that held only manifests and left its edit to refuse the next landing, a finding note inside the watcher's results commit, the watcher's merge inside an advisor's add). The user does not want this solved by refusing or blocking: each command commits only what it made and leaves the rest untouched, for example by building its commit from its own paths, setting other changes aside, or separate workspaces, and a commit of named files says whether each is in it. The acceptance gains the replay. Built on the other agent's landing-timing edit (stoowmxx), which this commit carries.",
+      "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
+    },
+    {
+      "change_id": "womztkpwvpzqlprmoqnusvytxnxtyoxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the operations brief's landing-timing and own-changes-only items",
+      "body": "Brings in stoowmxx (from workspace landing-timing) and ouppqkms (advisor-notes), at the user's word: the queued in-the-loop-proof-workflow-operations brief now asks for each landing attempt's time per stage, with the wait for the writer shown apart, and for every command in the shared default checkout to commit only what it made and leave other sessions' changes untouched, each with an acceptance replay. Only the brief and the two sessions' log manifests change; the generated trace files were regenerated after the merge.",
+      "log_sha256": "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e"
     }
   ],
   "logs": {
@@ -33477,6 +33501,12 @@
       "lines": 65817,
       "gzip_bytes": 17376063,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/47cecf5a23a4d9a294882f63bcebe0b5b2ff0098d059ff5d82a565971103cb31.jsonl.gz"
+    },
+    "4827289c036dc8f127bc04f2a9abb6fb1dea4a5231ad490cd6c2a9228c9ebd4e": {
+      "bytes": 182683290,
+      "lines": 107879,
+      "gzip_bytes": 28336551,
+      "url": null
     },
     "4838c76b5684ede840b5a6afd415c4c2d2bf8970073b7b1889dd1cab2f9a0849": {
       "bytes": 136954909,
