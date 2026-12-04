@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T13:57:38.119Z",
-  "duration_seconds": 1629011,
+  "ended": "2026-12-04T14:08:02.789Z",
+  "duration_seconds": 1629636,
   "stats": {
-    "turns": 2862,
-    "api_calls": 11931,
-    "tool_calls": 10380,
-    "tool_errors": 109,
+    "turns": 2866,
+    "api_calls": 11953,
+    "tool_calls": 10403,
+    "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29834,
-      "output_tokens": 4713380,
-      "cache_read_input_tokens": 3945308921,
-      "cache_creation_input_tokens": 16088102
+      "input_tokens": 29886,
+      "output_tokens": 4720484,
+      "cache_read_input_tokens": 3948782001,
+      "cache_creation_input_tokens": 16111056
     }
   },
   "tools": {
-    "Bash": 9940,
+    "Bash": 9962,
     "SendMessage": 201,
-    "Edit": 74,
+    "Edit": 75,
     "ToolSearch": 38,
     "Read": 31,
     "Write": 29,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T13:57:38.119Z",
-      "turns": 20,
-      "api_calls": 89,
+      "ended": "2026-12-04T14:08:02.789Z",
+      "turns": 24,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 24400,
-        "cache_read_input_tokens": 10545120,
-        "cache_creation_input_tokens": 119478
+        "input_tokens": 272,
+        "output_tokens": 31504,
+        "cache_read_input_tokens": 14018200,
+        "cache_creation_input_tokens": 142432
       },
-      "peak_context_tokens": 148293
+      "peak_context_tokens": 171247
     }
   ],
   "log": {
-    "sha256": "a745fa5e055c0e45a71f712fc62271e3827f54d4b686e757c689f774fd9abb5a",
-    "bytes": 181459605,
-    "lines": 107242,
-    "gzip_bytes": 28151036,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a745fa5e055c0e45a71f712fc62271e3827f54d4b686e757c689f774fd9abb5a.jsonl.gz"
+    "sha256": "90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96",
+    "bytes": 181717341,
+    "lines": 107411,
+    "gzip_bytes": 28180528,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -29739,6 +29739,30 @@
       "log_sha256": "8fc0b088b0b04568b9b91f2ba736af3e8094081d874233e0a61c11fabf5efc09"
     },
     {
+      "change_id": "yrsquntoywukywruxyulmupuqlqvkpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
+      "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
+      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
+    },
+    {
+      "change_id": "prowwrpurkzznvnvsmrluuxoruwqxppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Imaging #551: input lock, caller-runtime and three task jobs (verification pending)",
+      "body": "The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 passed. setup.py lock composed input-lock.json for case pr-551: pinned, 5 entries, no problems. setup.py expand wrote cases/pr-551.json and the landed-tests task, and added no tool, so the pin stands. A caller-runtime task was added: the template step at the level builds, under the registered plan's observation setupTask name, for routing subject subject-6228bf3b8855. Judgment J5 records this.\n\nsetup.py tasks wrote three readiness operations. Their jobs are submitted as batch pr-commons-imaging-551-f04bd1e4ad54: pr-551-landed-tests at tests-run (20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682), pr-551-caller-runtime at builds (20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e) and pr-551-attached-test-jar at builds (20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f). Each resolves behind a Maven door, from the local S-batch mirror and then Maven Central. Nothing was built or run in the session; the setup record is written once the receipts are back.",
+      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
+    },
+    {
+      "change_id": "xtzlowomxkklkkxyxskxxyyvosxxkpls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Imaging #551: setup record, all three tasks ready",
+      "body": "The batch pr-commons-imaging-551-f04bd1e4ad54 and its three resolution jobs ran (results recorded on the watcher's line, commit cc1264efe807). setup.py record read the receipts: landed-tests is ready at tests-run (receipt 94c364fd27ae, 2 tests executed at the fix, parent build-only by the template), caller-runtime at builds (f7e3abd51368, each pin's original main JAR and kept runtime closure for 551.1-551.8) and attached-test-jar at builds (2cac701336aa, each pin's main and -tests JAR with members and SHA-256 for 551.9-551.10). Nothing was withheld and no unlisted source was used.\n\nJudgment J6 records that these levels suffice for the brief's claims. setup.py record wrote setup-record.json/.md and the ## Setup record section of the setup page; nothing was built or run in the session.",
+      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
+    },
+    {
       "change_id": "kxnlrrxlsyozslxpqytzsqsxwkzxzsxv",
       "commit_id": null,
       "immutable": false,
@@ -29768,30 +29792,6 @@
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261204-132834-resolve-765c7612fc31-pr-2510-build-the-j: passed: 1 passed step(s) in 2m15s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
-    },
-    {
-      "change_id": "yrsquntoywukywruxyulmupuqlqvkpmn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
-      "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
-      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
-    },
-    {
-      "change_id": "prowwrpurkzznvnvsmrluuxoruwqxppm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up Commons Imaging #551: input lock, caller-runtime and three task jobs (verification pending)",
-      "body": "The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 passed. setup.py lock composed input-lock.json for case pr-551: pinned, 5 entries, no problems. setup.py expand wrote cases/pr-551.json and the landed-tests task, and added no tool, so the pin stands. A caller-runtime task was added: the template step at the level builds, under the registered plan's observation setupTask name, for routing subject subject-6228bf3b8855. Judgment J5 records this.\n\nsetup.py tasks wrote three readiness operations. Their jobs are submitted as batch pr-commons-imaging-551-f04bd1e4ad54: pr-551-landed-tests at tests-run (20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682), pr-551-caller-runtime at builds (20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e) and pr-551-attached-test-jar at builds (20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f). Each resolves behind a Maven door, from the local S-batch mirror and then Maven Central. Nothing was built or run in the session; the setup record is written once the receipts are back.",
-      "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
-    },
-    {
-      "change_id": "xtzlowomxkklkkxyxskxxyyvosxxkpls",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up Commons Imaging #551: setup record, all three tasks ready",
-      "body": "The batch pr-commons-imaging-551-f04bd1e4ad54 and its three resolution jobs ran (results recorded on the watcher's line, commit cc1264efe807). setup.py record read the receipts: landed-tests is ready at tests-run (receipt 94c364fd27ae, 2 tests executed at the fix, parent build-only by the template), caller-runtime at builds (f7e3abd51368, each pin's original main JAR and kept runtime closure for 551.1-551.8) and attached-test-jar at builds (2cac701336aa, each pin's main and -tests JAR with members and SHA-256 for 551.9-551.10). Nothing was withheld and no unlisted source was used.\n\nJudgment J6 records that these levels suffice for the brief's claims. setup.py record wrote setup-record.json/.md and the ## Setup record section of the setup page; nothing was built or run in the session.",
       "log_sha256": "2c797933b6574001e5e232e3b400c2015137a4ac7849ab5415ebd94be8d3b56b"
     },
     {
@@ -29873,6 +29873,14 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "a745fa5e055c0e45a71f712fc62271e3827f54d4b686e757c689f774fd9abb5a"
+    },
+    {
+      "change_id": "lqzlnuznrrlnurzuvooznvnnvzykpxyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-112: allowed parent test failures keep a task below tests-run",
+      "body": "Resilience4j #2510's setup asked for its landed tests at the tests-run level with the parent's failures allowed, since the PR changes three config tests that fail on the parent by design. The readiness level check counts every test report, the parent's allowed failures included, so the task was withheld (16 failures) and the setup had to skip the three tests instead. Recorded for after the first-attempt wave, under the advisor's rule against shared-tool repairs prompted by a cohort position; verified by reading jobs/readiness.py's level check and the withheld receipt.",
+      "log_sha256": "90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96"
     }
   ],
   "logs": {
@@ -36287,6 +36295,12 @@
       "lines": 41884,
       "gzip_bytes": 12134922,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/90c899aaa0d648c65e6ede52d5e60a4e7e672f17406479c0ad4dd3b58ce51f80.jsonl.gz"
+    },
+    "90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96": {
+      "bytes": 181717341,
+      "lines": 107411,
+      "gzip_bytes": 28180528,
+      "url": null
     },
     "90fbb2660abda45a8fef86cd8cd4507f99411979926640b9545b05865806e886": {
       "bytes": 120345060,

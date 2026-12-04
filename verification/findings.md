@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-112: a task that allows the parent's test failures can never reach the tests-run level
+
+- **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes (the advisor's rule against shared-tool repairs prompted by a cohort position).
+- **Raised**: 2026-12-04 by the brief queue's watcher, from Resilience4j #2510's setup (`pr-resilience4j-2510-508c5babb80c-brief-setup`, commit `powpqzkq`).
+- **Found**: the setup asked for `landed-tests` at `tests-run` with `parentFailures: allowed` (`jobs/template.py`), as the PR changes three config tests that fail on the parent by design. `jobs/case_task.py` lets the parent step pass with those failures, but the level check in `jobs/readiness.py` (`evidence.tests` over the task's outputs, then `Withheld("level", "tests-not-as-declared")`) counts every report, the parent's allowed failures included. Readiness `fedcce64f214` was withheld that way ("16 test(s) failed"; job `…-landed-tests-f260b023`). The setup got round it by skipping the three changed tests (its judgment J4; readiness `765c7612fc31` ready, job `…-landed-tests-457ebe56` passed). The two superseded jobs (`…-54dfa372`, `…-f260b023`) stay blocked in the queue, which has no command to cancel them.
+- **Needs**: the level check to leave out the parent step's reports when the task allows the parent's failures (or count them apart), with a unit test of a task whose parent fails as allowed and whose fix passes.
+- **Closes when**: a `tests-run` task with `parentFailures: allowed` and failing parent tests is ready, without skipping tests.
+
 ### VF-111: a review's publication fails to format a queued job that has no status reason
 
 - **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes (the advisor's rule against shared-tool repairs prompted by a cohort position).
