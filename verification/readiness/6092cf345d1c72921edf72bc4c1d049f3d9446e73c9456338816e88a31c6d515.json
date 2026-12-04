@@ -1,0 +1,113 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots for the jackson-base SNAPSHOT parent)."
+  },
+  "view": {
+    "env": "JC1698_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1698: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "consumer": "pr-1698",
+  "describes": {
+    "batch": "pr-jackson-core-1698-e733eae1f0cd",
+    "case": "pr-1698",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1698",
+    "revisions": {
+      "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json",
+      "sha256": "c9278c87fe0eaf27a1b906efdde96ce9c2220ca797642f34d698cc98add2c254"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "2.18",
+        "version": "2.18.11-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson:jackson-bom",
+          "com.fasterxml.jackson:jackson-base"
+        ],
+        "why": "Both pins name the parent com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT (from jackson-bom's base module). Both resolutions (readiness 8d05196e18d3, c46c024ed5e0) were withheld at fetch as absent for it at every repository the request names (the S mirror, Maven Central, Central's snapshot repository): 2.18.11 was released on 2026-09-20 and its snapshots are gone. Its own parent, jackson-parent 2.18.4, is a release."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "51eb4657b141f598bb285763ac42492bd23a1da3",
+        "branch": "2.18",
+        "at": "2026-09-11T17:19:46+00:00",
+        "atCommit": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+        "commitTime": "2026-08-16T03:10:00+00:00",
+        "walked": 0
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+  ],
+  "lock": {
+    "file": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@51eb4657b141f598bb285763ac42492bd23a1da3",
+      "revision:jackson-core@211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "revision:jackson-core@e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
