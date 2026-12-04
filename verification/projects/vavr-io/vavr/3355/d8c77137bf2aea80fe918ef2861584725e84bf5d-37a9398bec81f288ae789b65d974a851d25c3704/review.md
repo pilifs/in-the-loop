@@ -2,6 +2,8 @@
 
 Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `d8c77137bf2a`.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"}`.
 
 **Landed revision `37a9398bec81`.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"}`.

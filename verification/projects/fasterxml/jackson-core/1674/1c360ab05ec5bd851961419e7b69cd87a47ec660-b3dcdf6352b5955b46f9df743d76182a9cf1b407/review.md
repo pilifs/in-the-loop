@@ -2,6 +2,8 @@
 
 Preserve Base64 text, padding and separator position at a line boundary
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `1c360ab05ec5`.** The original JVM observation was `{"return": "\"AQID~\""}`.
 
 **Landed revision `b3dcdf6352b5`.** The original JVM observation was `{"return": "\"AQID~\""}`.

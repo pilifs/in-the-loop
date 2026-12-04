@@ -2,6 +2,14 @@
 
 Accept mixed option types when opening an in-memory channel
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30]. Both revisions returned `1|1|2|2|[30, 20]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json) · candidate [`RC-ef4f850691`](../../../../../review-candidates.md#rc-ef4f850691)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e92868f9f146`.** The original JVM observation was `{"return": "ClassCastException"}`.
 
 **Landed revision `a3fa2e73455b`.** The original JVM observation was `{"return": "1|1|2|2|[30, 20]"}`.

@@ -2,7 +2,7 @@
 
 Preserve eight-byte FarmHash fingerprints at the end of a slice
 
-**Primary outcome — established.** Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.
+**Primary outcome — the property holds on the parent and on the merge.** Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

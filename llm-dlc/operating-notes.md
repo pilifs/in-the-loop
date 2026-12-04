@@ -754,6 +754,49 @@ and the change is gone. A reader that finds a long list missing (`readiness.py e
 it) takes it back with `entries RECEIPT --from FILE`, from the original receipt or a task's inventory out of the
 private archive.
 
+## What a review found reaches the register's candidates by itself
+
+Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
+landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
+review and commits it alone when it changed ("Bring the review candidates up to the landed reviews"; the landing's
+result says `reviewCandidates`, with the ids new to the page), and the page lists every candidate until someone has
+decided what it is.
+
+- **Don't edit the page.** It is generated. What you decide about a candidate goes through
+  `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK]`, which records who
+  decided and commits the decisions and the page (`--no-commit` when the files go into your own commit).
+- **A candidate is not a confirmed defect.** A `Remaining defect` claim whose revisions differ is a candidate
+  regression: the plan predicted it as a defect, and whether the pull request intended the change is a
+  classification. Classify from evidence a reader can open, and give the link. VF-113 is the triage.
+- **The register stays VF-065, and the user's.** When a candidate is confirmed, write its entry there as before,
+  with a minimal public-API reproduction, and cite the candidate's id in it (or run `classify ID --entry N`): the
+  page then lists it with its entry. An agent prepares the report; the user files it or decides not to. Nothing
+  about a candidate goes outside the repository.
+- **A classification is for the observations it was made for.** When a later publication observes something else
+  for the same claim, the page asks again and keeps the earlier decision beside the question.
+- **A held batch's reviews are not rewritten.** `review_candidates.py rerender` gives a review published before
+  2026-12-04 its first lines and changes nothing else of its page. It leaves the pages of every comparison of a
+  batch that is held (`llm-dlc/loops/dead-letter-holds.json`), whoever runs it and whatever they forget to name;
+  `--except FILE` leaves further comparisons, and refuses a folder that names none; `--scratch DIR`, outside the
+  checkout, renders the held pages for a reader. When the hold's record cannot be read (a conflict in the file, a
+  queue log that is gone, a held batch the log names no comparison of), the command refuses and rewrites nothing:
+  mend the record, don't work around it.
+- **The page never stops a landing.** A run that classified in its own workspace committed the page it rendered,
+  and the line renders its own: the landing keeps the line's and renders it again from the merged records. An
+  uncommitted copy of the page in the default working copy is dropped, as uncommitted trace output is, and one a
+  workspace left uncommitted (`render` by hand, `classify --no-commit`) does not count as the run's unfinished work:
+  the landing takes what is committed. The decisions file is different: it is somebody's work, an uncommitted copy
+  stops a landing as any uncommitted file does, and two lines that classified at once meet in it as text.
+- **The page is rendered from the files on disk.** A landing in a checkout where another session has an uncommitted
+  review or decision renders that into the page it commits; the page is right again once that session commits.
+- When the page could not be rendered or committed, the landing stands and its result says so under
+  `reviewCandidates.problem`: `review_candidates.py render` says what is wrong, and the next landing renders again.
+
+**Why:** between 2026-11-26 and 2026-12-04 the register gained no entry while 49 published reviews held 71 claims
+registered as remaining defects, 29 of them differing between the two revisions (VF-113). Jackson Core #1818's page
+said nothing in its first lines of the two behaviours its merge changed, and Commons Codec #455's said "refuted" of
+a fix that held.
+
 ## A landing renders the script inventory itself
 
 After a landing nobody runs `python3 jobs/script_inventory.py --write` by hand any more. After every landing, also

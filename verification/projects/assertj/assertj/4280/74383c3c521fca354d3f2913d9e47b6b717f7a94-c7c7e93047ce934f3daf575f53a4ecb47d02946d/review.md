@@ -2,6 +2,14 @@
 
 Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent resolves the type and both public methods. Merge loses the old names, starting with `ClassNotFoundException` for the old enum. Existing code naming them requires migration. The parent `74383c3c521f` returned `both methods`. The merge `c7c7e93047ce` returned `ClassNotFoundException`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/observations.json) · candidate [`RC-d65b6c8189`](../../../../../review-candidates.md#rc-d65b6c8189)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `74383c3c521f`.** The original JVM returned `{"return": "passed,[]"}`.
 
 **Landed revision `c7c7e93047ce`.** The original JVM returned `{"return": "items.[1],[good, bad]"}`.

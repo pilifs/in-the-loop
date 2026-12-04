@@ -2,6 +2,8 @@
 
 The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `c3e09d34864d`.** The original JVM returned `{"return": "8000000000000000,8000000000000000"}`.
 
 **Landed revision `aafee70bfdfc`.** The original JVM returned `{"return": "0,8000000000000000"}`.

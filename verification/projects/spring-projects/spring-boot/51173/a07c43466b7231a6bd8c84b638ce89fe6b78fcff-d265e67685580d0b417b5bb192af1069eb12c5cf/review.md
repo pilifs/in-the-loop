@@ -2,6 +2,8 @@
 
 Align the default for server.tomcat.use-relative-redirects with Tomcat's default
 
+**Primary intent — open on both revisions.**
+
 **Parent.** Open. The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline.
 
 **Submitted revision.** Open. The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline.

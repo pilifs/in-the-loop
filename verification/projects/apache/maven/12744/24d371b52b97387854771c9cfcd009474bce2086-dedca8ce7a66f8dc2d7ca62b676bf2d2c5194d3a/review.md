@@ -2,7 +2,7 @@
 
 For nonmatching packaging the PR description predicts profile retention, whereas the landed source predicts removal. A plain match contributes its dependency and a mixed match retains its JDK gate.
 
-**Primary intent — open.** Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal.
+**Primary intent — open on both revisions.** Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal.
 
 | Subject | Registered method |
 |---|---|

@@ -2,6 +2,14 @@
 
 Preserve vector score order and delegate bulk scoring as a single operation
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both pins are predicted to throw ClassCastException before the caller can score. Both revisions returned `ClassCastException`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json) · candidate [`RC-4160fd2848`](../../../../../review-candidates.md#rc-4160fd2848)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b1099362566b`.** The original JVM observation was `{"return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"}`.
 
 **Landed revision `85db434b000b`.** The original JVM observation was `{"return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"}`.

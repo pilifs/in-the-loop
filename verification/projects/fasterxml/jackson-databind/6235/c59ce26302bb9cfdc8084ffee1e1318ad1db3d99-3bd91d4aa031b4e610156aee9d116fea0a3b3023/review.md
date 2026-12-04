@@ -2,6 +2,8 @@
 
 Emit enum names for string-shaped Month values
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `c59ce26302bb`.** The original JVM observation was `{"return": "[0,11]|[JANUARY, DECEMBER]"}`.
 
 **Landed revision `3bd91d4aa031`.** The original JVM observation was `{"return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"}`.

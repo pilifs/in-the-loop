@@ -2,6 +2,8 @@
 
 NumberUtils.createNumber(String): Float shortcut can bypass exact decimal parsing
 
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.**
+
 **Parent.** The checker found a counterexample at `precise(code=0)`. The original JVM reproduced it.
 
 **Submitted revision.** The strict native checker established the property for `code >= 0 && code < 3`. code >= 0 && code < 3

@@ -2,6 +2,8 @@
 
 A suite containing only two successful dynamic leaves should itself succeed. An empty dynamic container must still fail the no-tests check.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent.** The original JVM returned `{"return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException"}`.
 
 **Submitted revision.** The original JVM returned `{"return": "leaves=[A, B],unique=2,suite=SUCCESSFUL"}`.

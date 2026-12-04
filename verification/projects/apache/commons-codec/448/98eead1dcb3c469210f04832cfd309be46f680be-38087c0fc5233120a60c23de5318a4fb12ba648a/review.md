@@ -2,6 +2,14 @@
 
 Comparing a name that loses every character during cleaning should produce a phonetic comparison result without indexing an empty string.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable. Both revisions returned `true||`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json) · candidate [`RC-1672a1ddd2`](../../../../../review-candidates.md#rc-1672a1ddd2)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `98eead1dcb3c`.** The original JVM returned `{"return": "StringIndexOutOfBoundsException"}`.
 
 **Landed revision `38087c0fc523`.** The original JVM returned `{"return": "false"}`.

@@ -2,6 +2,8 @@
 
 Keep a replacement share session when the old connection disconnects
 
+**Primary intent — open on both revisions.**
+
 **Parent `9c86d95c9cb6`.** Open. Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.
 
 **Landed revision `23d53d245fba`.** Open. Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.

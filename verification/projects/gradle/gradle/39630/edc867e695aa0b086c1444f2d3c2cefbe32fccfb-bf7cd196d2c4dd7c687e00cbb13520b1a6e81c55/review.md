@@ -2,7 +2,7 @@
 
 A receipt-only timestamp change reuses the earlier output on landed; a changed inspected class member must miss.
 
-**Primary intent — open.** A normalization fixture cannot settle the two original architecture tasks.
+**Primary intent — open on both revisions.** A normalization fixture cannot settle the two original architecture tasks.
 
 | Subject | Registered method |
 |---|---|

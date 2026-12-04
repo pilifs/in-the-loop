@@ -2,6 +2,8 @@
 
 Scope the preferred-election regression to the partition whose ISR is ready
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `a6615d4a795f`.** The original JVM observation was `{"return": "[PREFERRED:all]|[success:T, error:U]|[1]"}`.
 
 **Landed revision `fdad93e630bf`.** The original JVM observation was `{"return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"}`.

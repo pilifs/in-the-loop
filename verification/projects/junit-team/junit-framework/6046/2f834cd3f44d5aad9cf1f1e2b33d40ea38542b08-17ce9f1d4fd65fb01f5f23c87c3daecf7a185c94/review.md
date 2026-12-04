@@ -2,6 +2,8 @@
 
 Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `2f834cd3f44d`.** The original JVM returned `{"return": "left-17/right-29-$literal,true,2"}`.
 
 **Landed revision `17ce9f1d4fd6`.** The original JVM returned `{"return": "left-17/right-29-$literal,true,2"}`.

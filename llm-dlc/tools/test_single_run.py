@@ -41,7 +41,8 @@ CASE_RULES = {
     "the order, wherever the behaviour defines one": ("produces an order", '"either order"', "as sets"),
     "the cheapest observation that shows the change": ("cheapest observation", "public call", "database",
                                                        "child process", "technical notes"),
-    "a prediction for each defect that remains": ("`Remaining defect`", "still looks wrong", "observation of its own"),
+    "a prediction for each defect that remains": ("`Remaining defect`", "still looks wrong", "newly wrong where the parent was right",
+                                                  "observation of its own"),
 }
 
 

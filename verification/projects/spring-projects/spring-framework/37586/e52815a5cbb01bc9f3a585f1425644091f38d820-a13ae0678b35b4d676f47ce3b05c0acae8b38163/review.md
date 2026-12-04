@@ -2,6 +2,8 @@
 
 Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e52815a5cbb0`.** The original JVM returned `{"return": "Long/9223372036854775807"}`.
 
 **Landed revision `a13ae0678b35`.** The original JVM returned `{"return": "IllegalArgumentException"}`.

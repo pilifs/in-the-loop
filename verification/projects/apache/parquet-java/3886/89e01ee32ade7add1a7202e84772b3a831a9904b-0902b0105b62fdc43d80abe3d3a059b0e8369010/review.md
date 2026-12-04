@@ -2,6 +2,8 @@
 
 Propagate non-strict merging into nested Parquet groups
 
+**Primary intent — open on both revisions.**
+
 **Parent `89e01ee32ade`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `0902b0105b62`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.

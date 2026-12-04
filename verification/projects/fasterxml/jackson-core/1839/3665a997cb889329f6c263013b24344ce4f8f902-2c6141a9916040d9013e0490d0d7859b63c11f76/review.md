@@ -2,6 +2,8 @@
 
 A filtering generator should expose the correct child filter for each array element when the caller starts an object.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `3665a997cb88`.** The original JVM returned `{"return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.
 
 **Landed revision `2c6141a99160`.** The original JVM returned `{"return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.

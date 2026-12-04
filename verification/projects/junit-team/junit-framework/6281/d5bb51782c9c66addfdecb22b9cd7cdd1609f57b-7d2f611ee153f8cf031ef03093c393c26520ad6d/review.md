@@ -2,6 +2,15 @@
 
 Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.
 
+## What this review found
+
+**Not as predicted on the merge — 2.** The parent bore out its prediction, or was not observed, and the merge did not bear out its own.
+
+- `q1` (Intent) · Parent should record [A-in,A-out,B,test,after]. Merge should record [A-in,A-out,after]. The parent `d5bb51782c9c` returned `[A-in, A-out, B, test, after]`. The merge `7d2f611ee153` returned `[A-in, A-out]`, where it was predicted to return `[A-in, A-out, after]`. [Claim](#intent--q1) · [Evidence](runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json) · candidate [`RC-8c69506abe`](../../../../../review-candidates.md#rc-8c69506abe)
+- `q2` (Variation) · Parent should record [B,A-in,A-out,test,after]; merge [B,A-in,A-out,after]. The parent `d5bb51782c9c` returned `[B, A-in, A-out, test, after]`. The merge `7d2f611ee153` returned `[B, A-in, A-out]`, where it was predicted to return `[B, A-in, A-out, after]`. [Claim](#variation--q2) · [Evidence](runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json) · candidate [`RC-52103eaf3c`](../../../../../review-candidates.md#rc-52103eaf3c)
+
+**Primary intent — the parent behaves as predicted; the merge does not.**
+
 **Parent `d5bb51782c9c`.** The original JVM returned `{"return": "[A-in, A-out, B, test, after]"}`.
 
 **Landed revision `7d2f611ee153`.** The original JVM returned `{"return": "[A-in, A-out]"}`.

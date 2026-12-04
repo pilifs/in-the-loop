@@ -474,6 +474,81 @@ class ASubmissionsOwnReviews(Fixture):
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "and the review is in the merge, not left on top")
 
     @cost("tool")
+    def test_what_a_landed_review_found_is_on_the_list_of_candidates_in_a_commit_of_its_own(self):
+        """Nobody carries a review's finding to the register's candidates: the landing renders the page from the
+        landed reviews (review_candidates.py) and commits it alone. A landing whose reviews found nothing makes no
+        page and no commit, which the tests above rest on."""
+        import json
+        import project_pr
+        import review_candidates
+        from test_review_findings import INTENT, REGRESSED, review
+        folder = self.work()
+        self.published(folder, {f"{CASE}/review.json": json.dumps(review(INTENT, REGRESSED))})
+        self.submitted(project_pr.queued_placeholder(PAIR))
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        ident, = out["reviewCandidates"]["new"]
+        self.assertEqual(out["reviewCandidates"], {"changed": True, "new": [ident]})
+        self.assertEqual(self.head("description").splitlines()[0], "Bring the review candidates up to the landed reviews")
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@-", "--name-only").split(), [review_candidates.PAGE])
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "and nothing is left uncommitted")
+        page = (self.root / review_candidates.PAGE).read_text()
+        self.assertIn(f"**`{ident}`** · [acme/widgets #7](https://github.com/acme/widgets/pull/7) · `q6` (Remaining defect)", page)
+        self.assertIn("## Regression candidates on a merged revision", page)
+        self.assertNotIn("reviewCandidates", landing.land(self.run, "ws", MESSAGE))     # landing again: the page is up to date
+
+    @cost("tool")
+    def test_a_page_of_candidates_that_both_lines_rendered_does_not_stop_the_landing(self):
+        """A run that classifies a candidate in its own workspace commits the page it rendered (review_candidates.py
+        classify), and the line renders its own at each landing. Two renderings of one generated page are nobody's
+        work: the landing merges, and renders the page from the merged records."""
+        import json
+        import project_pr
+        import review_candidates
+        from test_review_findings import INTENT, LEFT, REGRESSED, review
+        record = f"{CASE}/review.json"
+        self.write(record, json.dumps(review(INTENT, REGRESSED)))
+        self.write(review_candidates.PAGE, review_candidates.render(self.root), message="A review, and the page of its one candidate")
+        folder = self.work()
+        self.write(review_candidates.PAGE, "# The page as the run rendered it\n\n1 candidate, classified.\n", folder, "Classify a candidate")
+        self.write(record, json.dumps(review(INTENT, REGRESSED, LEFT)))                  # the line moved on: another finding landed
+        self.write(review_candidates.PAGE, review_candidates.render(self.root), message="Bring the review candidates up to the landed reviews")
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual((self.root / review_candidates.PAGE).read_text(), review_candidates.render(self.root))
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "nothing is left uncommitted")
+        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "::@ & conflicts()", "-T", "commit_id"), "")
+        # An uncommitted copy on the line is nobody's work either: it neither stops a landing nor stays behind.
+        (self.root / review_candidates.PAGE).write_text("# A rendering nobody committed\n")
+        self.write("lib.txt", "two\n", folder, "More work in the workspace")
+        again = landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual((self.root / review_candidates.PAGE).read_text(), review_candidates.render(self.root))
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", str(again))
+
+    @cost("tool")
+    def test_a_page_of_candidates_a_workspace_rendered_and_did_not_commit_does_not_stop_its_landing(self):
+        """`render` by hand, or `classify --no-commit`, leaves the generated page uncommitted in a workspace. The
+        run is told it has nothing uncommitted (single_run.uncommitted leaves generated files out), so the landing
+        must not refuse it for that file: it lands what is committed and renders the page itself. Decisions that
+        are not committed are somebody's work, and still stop it."""
+        import json
+        import review_candidates
+        import single_run
+        from test_review_findings import INTENT, REGRESSED, review
+        folder = self.work()
+        self.published(folder, {f"{CASE}/review.json": json.dumps(review(INTENT, REGRESSED))})
+        (folder / review_candidates.PAGE).parent.mkdir(parents=True, exist_ok=True)
+        (folder / review_candidates.PAGE).write_text("# The page as the workspace rendered it\n")
+        self.assertEqual(single_run.uncommitted(folder), [])
+        self.assertIn("reviewCandidates", landing.land(self.run, "ws", MESSAGE))
+        self.assertEqual((self.root / review_candidates.PAGE).read_text(), review_candidates.render(self.root))
+        self.write("lib.txt", "two\n", folder, "More work in the workspace")
+        (folder / review_candidates.DECISIONS).write_text('{"schema": "review-candidates/v1", "decisions": {}}\n')
+        self.assertEqual(single_run.uncommitted(folder), [review_candidates.DECISIONS])
+        with self.assertRaisesRegex(landing.Problem, "uncommitted changes .*review-candidates.json"):
+            landing.land(self.run, "ws", MESSAGE)
+
+    @cost("tool")
     def test_a_placeholder_another_session_has_an_uncommitted_edit_of_is_not_overwritten(self):
         """The line's committed bytes are the placeholder, and what is on disk there is another session's unfinished
         words: the run's side is not restored over them. It is a conflict, taken back with the file as it was."""

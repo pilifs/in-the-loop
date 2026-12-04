@@ -2,6 +2,8 @@
 
 Route directory copies through the destination wrapper's public output hook
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e40b4b188e1f`.** The original JVM observation was `{"return": "[]|11|22"}`.
 
 **Landed revision `7fbd268187fb`.** The original JVM observation was `{"return": "[x, y]|11|22"}`.

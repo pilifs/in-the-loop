@@ -12,32 +12,32 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T21:02:31.607Z",
-  "duration_seconds": 205020,
+  "ended": "2026-12-04T22:52:54.280Z",
+  "duration_seconds": 211643,
   "stats": {
-    "turns": 112,
-    "api_calls": 2775,
-    "tool_calls": 2996,
-    "tool_errors": 41,
-    "compactions": 19,
+    "turns": 125,
+    "api_calls": 2958,
+    "tool_calls": 3187,
+    "tool_errors": 42,
+    "compactions": 21,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 256665,
-      "output_tokens": 3869967,
-      "cache_read_input_tokens": 854891792,
-      "cache_creation_input_tokens": 10447812
+      "input_tokens": 257043,
+      "output_tokens": 4161828,
+      "cache_read_input_tokens": 905569786,
+      "cache_creation_input_tokens": 11191448
     }
   },
   "tools": {
-    "Bash": 2509,
-    "Read": 221,
+    "Bash": 2677,
+    "Read": 232,
     "Edit": 119,
-    "Write": 93,
-    "Agent": 40,
-    "ToolSearch": 7,
-    "SendMessage": 3,
+    "Write": 99,
+    "Agent": 43,
+    "ToolSearch": 8,
+    "SendMessage": 4,
     "TaskStop": 3,
-    "ListAgents": 1
+    "ListAgents": 2
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
@@ -60,6 +60,7 @@
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
     "llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md",
     "llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md",
+    "llm-dlc/loops/in-the-loop-review-defect-register-brief-results.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/specification.md",
     "llm-dlc/tools/brief_queue.py",
@@ -72,6 +73,8 @@
     "llm-dlc/tools/redactor.py",
     "llm-dlc/tools/rehearsal.py",
     "llm-dlc/tools/release.py",
+    "llm-dlc/tools/review_candidates.py",
+    "llm-dlc/tools/review_findings.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_performance.py",
@@ -80,12 +83,15 @@
     "llm-dlc/tools/test_redact_by_default.py",
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_review_candidates.py",
+    "llm-dlc/tools/test_review_findings.py",
     "llm-dlc/tools/test_single_run.py",
     "llm-dlc/tools/test_wave_operations.py",
     "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/transfers.py",
     "verification/experiments/proof-workflow-operations/replay.py",
     "verification/experiments/redact-by-default/replay.py",
+    "verification/experiments/review-defect-register/replay.py",
     "verification/findings.md",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_results.py",
@@ -422,24 +428,52 @@
     {
       "index": 19,
       "started": "2026-12-04T19:32:27.081Z",
-      "ended": "2026-12-04T21:02:31.607Z",
+      "ended": "2026-12-04T21:11:54.544Z",
       "turns": 1,
-      "api_calls": 163,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 326,
-        "output_tokens": 185580,
-        "cache_read_input_tokens": 47012849,
-        "cache_creation_input_tokens": 475906
+        "input_tokens": 330,
+        "output_tokens": 187882,
+        "cache_read_input_tokens": 47997539,
+        "cache_creation_input_tokens": 480682
       },
-      "peak_context_tokens": 491144
+      "peak_context_tokens": 495920
+    },
+    {
+      "index": 20,
+      "started": "2026-12-04T21:13:39.683Z",
+      "ended": "2026-12-04T22:32:14.068Z",
+      "turns": 8,
+      "api_calls": 120,
+      "usage": {
+        "input_tokens": 248,
+        "output_tokens": 239494,
+        "cache_read_input_tokens": 40657907,
+        "cache_creation_input_tokens": 526593
+      },
+      "peak_context_tokens": 538432
+    },
+    {
+      "index": 21,
+      "started": "2026-12-04T22:34:17.363Z",
+      "ended": "2026-12-04T22:52:54.280Z",
+      "turns": 5,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 126,
+        "output_tokens": 50065,
+        "cache_read_input_tokens": 9035397,
+        "cache_creation_input_tokens": 212267
+      },
+      "peak_context_tokens": 224106
     }
   ],
   "log": {
-    "sha256": "70d0c3c7faa0e209b9390f3999dcd50c3b335adba6fbef4bc4e943b0d376dd91",
-    "bytes": 79919569,
-    "lines": 30003,
-    "gzip_bytes": 13816748,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/70d0c3c7faa0e209b9390f3999dcd50c3b335adba6fbef4bc4e943b0d376dd91.jsonl.gz"
+    "sha256": "9dc38a617623803e5c4bafeb2542d8d9cb0d4a43757570fc159119f3f356d193",
+    "bytes": 86519382,
+    "lines": 32127,
+    "gzip_bytes": 15003139,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9dc38a617623803e5c4bafeb2542d8d9cb0d4a43757570fc159119f3f356d193.jsonl.gz"
   },
   "subagents": [
     {
@@ -548,6 +582,33 @@
         "lines": 328,
         "gzip_bytes": 377690,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/99ffd18102ce7c094c76a4a17686a3fae4cc6d59de7a626f483820ce2c10df64.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a17f43a4c628aac86",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 68,
+        "tool_calls": 73,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 298243,
+        "usage": {
+          "input_tokens": 138,
+          "output_tokens": 90667,
+          "cache_read_input_tokens": 13331781,
+          "cache_creation_input_tokens": 298241
+        }
+      },
+      "log": {
+        "sha256": "197381a3ac4a571bbfe2b5c403e8af17992aff752c70eb7667cbf04711a38535",
+        "bytes": 1710201,
+        "lines": 363,
+        "gzip_bytes": 376629,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/197381a3ac4a571bbfe2b5c403e8af17992aff752c70eb7667cbf04711a38535.jsonl.gz"
       }
     },
     {
@@ -845,6 +906,33 @@
         "lines": 517,
         "gzip_bytes": 409277,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/a5b723453b23ca5868ae8cedbd6fa78c301f6aa791e032f3cc0c685bef7510e7.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a5a6ca90da94217e1",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 54,
+        "tool_calls": 60,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 246497,
+        "usage": {
+          "input_tokens": 108,
+          "output_tokens": 91718,
+          "cache_read_input_tokens": 8870899,
+          "cache_creation_input_tokens": 246495
+        }
+      },
+      "log": {
+        "sha256": "7c1279c6a6e46789ee0eaa414aa5188329bbfcaa98fbcf9decceb62dd21257f0",
+        "bytes": 1418294,
+        "lines": 288,
+        "gzip_bytes": 298252,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7c1279c6a6e46789ee0eaa414aa5188329bbfcaa98fbcf9decceb62dd21257f0.jsonl.gz"
       }
     },
     {
@@ -1521,6 +1609,33 @@
         "gzip_bytes": 124618,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e5a68b331edfe3855acf2a6468b55ba92e83c55ad6e588bc1b3fe88e7a786a33.jsonl.gz"
       }
+    },
+    {
+      "agent": "agent-afc83634ccdb506c8",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 46,
+        "tool_calls": 53,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 275227,
+        "usage": {
+          "input_tokens": 92,
+          "output_tokens": 87614,
+          "cache_read_input_tokens": 8967653,
+          "cache_creation_input_tokens": 275225
+        }
+      },
+      "log": {
+        "sha256": "f2d7ec4a92cd98be4812091eb1c2a5506f138c2c4ece550838c4752265bafb35",
+        "bytes": 1530462,
+        "lines": 282,
+        "gzip_bytes": 341776,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/f2d7ec4a92cd98be4812091eb1c2a5506f138c2c4ece550838c4752265bafb35.jsonl.gz"
+      }
     }
   ],
   "commits": [
@@ -2086,11 +2201,19 @@
     },
     {
       "change_id": "ptlkxsrznzonwwtlyyozwmpyskqumxxv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "63f72936dbd6ddd7479db0fd17443e2b733f278f",
+      "immutable": true,
       "summary": "Let a Proof Workflow wave run unattended",
       "body": "The brief in-the-loop-proof-workflow-operations, from the first live parallel wave of 2026-12-04, in which a person or the watcher stepped in again and again. Its results page (llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md) says what was built item by item, each replay with its counts, what would have gone differently for the twelve first attempts of java-pr-proof-transfer-20 (none of which was reopened, rerun, replanned or relanded), and what is the user's. The finding that records it is written under a provisional id, VF-NEW-proof-workflow-operations, which the line numbers at the landing.\n\nThe queue: an entry with a named blocker leaves for a dead-letter list (dead_letter.py) and is asked again after each landing the queue makes; hold, release, reopen, reassess, blocked and unblocked act on it, and batch ad6115c7 is held there by a committed file. A refused landing frees its slot and awaits its decision. The queue's lock is held for its own read and write alone, a next holds a lock of its own, and what two commands changed is brought together (queue_lock.py, queue_merge.py). The dispatcher lands a phase that ended by itself, treats a phase waiting on its jobs as no work in progress and continues it when they are back, caps the cases in flight, and holds its limits against a wave, a batch or a period, with unlimited allowed (proof_line.py). Settings come by kind of brief (brief-kinds.json), and several agents of a kind are built and switched off (session_record.py).\n\nAround it: sync.py commit --only makes its commit beside the working copy and never commits a merge in progress; a landing merges with other sessions' uncommitted files in place and records where its time went (landing_timing.py); a phase's outputs are declared once; a plan's tasks and a setup's are held to one rule, with a recorded mapping or a plan revision as the ways through (setup.py map, project_plan.py; VF-108), and the worker finds staged archives through the setup's record (VF-110); finding numbers are given on the line (finding_numbers.py); an expired login stops the loop with status 4 for a person; test selection tells a case's helper from a shared module; a review job reuses an earlier attempt's observations under one key (project_reuse.py); a job records when it was written, announced, seen and admitted (jobs/job_times.py), and a turn's time is split into tests, waits on jobs and the rest.\n\nVerified by 218 tests in 15 new test files and more in five existing ones, each of which fails on the code before; by the replays the brief asks for, on stand-ins or read-only on records (verification/experiments/proof-workflow-operations/, results beside it); and by test_costs.py run --changed over the whole change (every selected test file passes). Before the commit, two rounds of independent review by readers who had seen none of the work reported 83 defects, most shown by a probe on a throwaway repository: the ones that would have bitten in a live wave are fixed with tests, the rest are in the finding's Left open, and the fixes of the second round were tested but not reviewed again. Nothing here has run in a live wave. No job was queued; nothing was pushed.",
       "log_sha256": "70d0c3c7faa0e209b9390f3999dcd50c3b335adba6fbef4bc4e943b0d376dd91"
+    },
+    {
+      "change_id": "olnlzrnyvvnupnuxtmvtyxzuqkvuyowq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Head a review with what it found wrong, and list every finding",
+      "body": "The brief in-the-loop-review-defect-register. A Proof Workflow review often finds more than the pull request's own question: its Remaining defect claims predict what is still wrong, or newly wrong, and the original JVM replays them on both revisions. Until now a review headed with covered, open or refuted, and nothing carried a finding to the register of upstream defects (VF-065), which gained no entry in eight days while 49 reviews held 71 such claims (VF-113). The results page (llm-dlc/loops/in-the-loop-review-defect-register-brief-results.md) says what was built, what the replays found and what is the user's; the finding is written under a provisional id, VF-NEW-review-defect-register, which the line numbers at the landing.\n\nA review's first lines are now generated from its claims and their observations (review_findings.py): what the merge changed that the plan registered as a defect, with the value each revision gave; what the fix side did that no prediction expected; what the pull request left in place; then the pull request's own question as the comparison it is (the bug reproduced on the parent, and the fix holds on the merge), never a bare refuted where the fix held. Every finding is a candidate by itself: publication writes it into review.json with an id that republication keeps, verification/review-candidates.md lists the candidates of every published review, and each landing renders that page and commits it alone when it changed (review_candidates.py, landing.py). A classification lives in verification/review-candidates.json, written by review_candidates.py classify and by no publication, with who decided, why and for which observations; an unclassified candidate stays on the page, a regression candidate on a merged revision is listed above the rest, and a candidate an entry of VF-065 holds is recognised. The planner's texts ask for a remaining defect where the code gives reason for one, and for none otherwise.\n\nThe 152 reviews published earlier, outside the held batch ad6115c7, were given the first lines in place with nothing else of their pages changed; no review.json changed. The batch's records were read and listed, never rewritten: its 21 published review files have the bytes they had, and review_candidates.py rerender leaves a held batch's pages by itself and refuses to rewrite anything while the hold's record cannot be read. ARCHITECTURE.md, llm-dlc/project-proof.md, the specification and the operating notes say what a review and the register now mean.\n\nThe replays (verification/experiments/review-defect-register/, read-only): the list reproduces VF-113's hand count from the records, 71 claims in 49 pull requests, 29 differing, 36 the same on both revisions, 6 unobserved, and also holds Maven #12744's and Commons Imaging #551's questions, Micronaut #14581's failure, and three things on no list before (Resilience4j #2507's question, JUnit #6281's q1 and q2, Commons CLI #443's all-padding): 80 candidates from 53 reviews. Entries 30 to 32 are recognised as registered. Jackson Core #1818 heads with its two regressions and their values, #1693 (in scratch only) with the lost recycler, Commons Codec #455 no longer reads as the pull request failing. Publishing every record twice in a copy gives one candidate set, and a classification made in between is kept. 61 candidates are still to classify in VF-113, 25 of them regression candidates on a merged revision; this run recorded 13 decisions that the records already settle.\n\nVerified by 40 unit tests in two new files and three real-jj landing tests, each failing on the code before, and by test_costs.py run --changed over the whole change. Two independent readers reviewed it before the commit (5 high, 10 medium, 16 low), and a third reran their probes on the fixed code and found two more of medium weight and seven low: what would have bitten is fixed with tests, every mutant the readers wrote is caught, and the rest is in the finding's Left open. The last round's fixes were tested and not reviewed again. Publication has not run live. No job was queued; nothing was pushed, and nothing went outside the repository.",
+      "log_sha256": "9dc38a617623803e5c4bafeb2542d8d9cb0d4a43757570fc159119f3f356d193"
     }
   ],
   "logs": {
@@ -2152,6 +2275,12 @@
       "bytes": 788266,
       "lines": 221,
       "gzip_bytes": 113873,
+      "url": null
+    },
+    "197381a3ac4a571bbfe2b5c403e8af17992aff752c70eb7667cbf04711a38535": {
+      "bytes": 1710201,
+      "lines": 363,
+      "gzip_bytes": 376629,
       "url": null
     },
     "1aede617b54bc214653e58a86f5cc6356372c9b3c36ebc2577cb10dcabdb9d94": {
@@ -2388,6 +2517,12 @@
       "gzip_bytes": 4968444,
       "url": null
     },
+    "7c1279c6a6e46789ee0eaa414aa5188329bbfcaa98fbcf9decceb62dd21257f0": {
+      "bytes": 1418294,
+      "lines": 288,
+      "gzip_bytes": 298252,
+      "url": null
+    },
     "7ee6d0f869c3b55b620cca6735902459f3f9cff470348478b1358508a9f3e076": {
       "bytes": 1413247,
       "lines": 306,
@@ -2500,6 +2635,12 @@
       "bytes": 62563249,
       "lines": 23480,
       "gzip_bytes": 10879616,
+      "url": null
+    },
+    "9dc38a617623803e5c4bafeb2542d8d9cb0d4a43757570fc159119f3f356d193": {
+      "bytes": 86519382,
+      "lines": 32127,
+      "gzip_bytes": 15003139,
       "url": null
     },
     "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa": {
@@ -2704,6 +2845,12 @@
       "bytes": 1875670,
       "lines": 488,
       "gzip_bytes": 407509,
+      "url": null
+    },
+    "f2d7ec4a92cd98be4812091eb1c2a5506f138c2c4ece550838c4752265bafb35": {
+      "bytes": 1530462,
+      "lines": 282,
+      "gzip_bytes": 341776,
       "url": null
     },
     "f55b3e0d3d6cdd4924accaea0bd04b75510fda2336035dea75ec531258756738": {

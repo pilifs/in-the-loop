@@ -2,6 +2,15 @@
 
 Close the underlying UTF-8 stream even when pending bytes cannot be written
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent exposes W and never reaches release. Landed closes the stream, invokes the recycler and is predicted to expose R with W absent from its suppressed exceptions. The parent `bed91e176ec5` returned `[write6162]|[W[]]`. The merge `05ad83b681e6` returned `[write6162, close, release]|[R[]]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json) · candidate [`RC-7b7aa07c58`](../../../../../review-candidates.md#rc-7b7aa07c58)
+- `q6` · Parent exposes W and never calls stream.close. Landed attempts the close and is predicted to expose IllegalArgumentException from self-suppression, despite the original buffered write failure. Its buffer is still released once. The parent `bed91e176ec5` returned `[write6162]|[W[]]`. The merge `05ad83b681e6` returned `[write6162, close, release]|[IllegalArgumentException[]]`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json) · candidate [`RC-90e7f11e8c`](../../../../../review-candidates.md#rc-90e7f11e8c)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `bed91e176ec5`.** The original JVM observation was `{"return": "[write6162, write6162]|[W[], W[]]"}`.
 
 **Landed revision `05ad83b681e6`.** The original JVM observation was `{"return": "[write6162, close, release]|[W[], ok]"}`.

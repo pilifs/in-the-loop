@@ -2,6 +2,8 @@
 
 Serialize AutoCloseable beans before closing them on caller-owned generators
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `226e67c0c6ec`.** The original JVM observation was `{"return": "[ClassCastException, ClassCastException]|[]|[]|true"}`.
 
 **Landed revision `fb784dfaebd3`.** The original JVM observation was `{"return": "[ok, ok]|[A, B]|[A, B]|true"}`.

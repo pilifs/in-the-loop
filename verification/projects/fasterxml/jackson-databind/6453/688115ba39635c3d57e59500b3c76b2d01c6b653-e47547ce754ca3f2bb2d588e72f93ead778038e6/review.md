@@ -2,6 +2,14 @@
 
 Reuse a converted value’s delegate once per type and property
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent is predicted to write ["00:00","02:00"]; landed ["00:00","00:00"]. The PR explicitly describes the first writer’s timezone remaining in effect. The parent `688115ba3963` returned `{"stamp":"00:00"}|{"stamp":"02:00"}`. The merge `e47547ce754c` returned `{"stamp":"00:00"}|{"stamp":"00:00"}`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json) · candidate [`RC-34e0b326a8`](../../../../../review-candidates.md#rc-34e0b326a8)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `688115ba3963`.** The original JVM observation was `{"return": "[\"A\",\"A\",\"B\"]|[A, A, B]"}`.
 
 **Landed revision `e47547ce754c`.** The original JVM observation was `{"return": "[\"A\",\"A\",\"B\"]|[A, B]"}`.

@@ -2,6 +2,8 @@
 
 Apply the content deserializer before the string-list converter
 
+**Primary intent — open on both revisions.**
+
 **Parent `93a315d523ce`.** Open. Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `f0354a00b2ec`.** Open. Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.

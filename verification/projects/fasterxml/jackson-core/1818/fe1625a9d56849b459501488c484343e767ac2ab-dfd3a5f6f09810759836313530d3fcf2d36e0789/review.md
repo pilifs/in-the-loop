@@ -2,6 +2,19 @@
 
 Reading a decimal token as a float should leave the original precision available to a later double getter.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q6` · Both decimal getters preserve the literal. Parent then yields 9007199254740993L. Predict the merge yields 9007199254740992L. The parent `fe1625a9d568` returned `true,9007199254740993`. The merge `dfd3a5f6f098` returned `true,9007199254740992`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-f640fc9808`](../../../../../review-candidates.md#rc-f640fc9808)
+- `q7` · Parent should signal numeric overflow. Predict the merge returns Long.MAX_VALUE after binary64 comparison and narrowing. The parent `fe1625a9d568` returned `true,overflow`. The merge `dfd3a5f6f098` returned `true,9223372036854775807`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-ec0cc6d6f6`](../../../../../review-candidates.md#rc-ec0cc6d6f6)
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict NumberFormatException on direct conversion, versus int 0 followed by BigInteger.ZERO on both revisions. Both revisions returned `NumberFormatException,0,0`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json) · candidate [`RC-9dafe4c4e9`](../../../../../review-candidates.md#rc-9dafe4c4e9)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `fe1625a9d568`.** The original JVM returned `{"return": "true,3fb99999a0000000"}`.
 
 **Landed revision `dfd3a5f6f098`.** The original JVM returned `{"return": "true,3fb999999999999a"}`.

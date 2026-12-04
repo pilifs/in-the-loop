@@ -2,7 +2,13 @@
 
 Keep the build-scan key out of JUnit's Gradle setup
 
-**Primary outcome — established.** The finite histories do not exhaust the general public domain.
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan. Both revisions returned `pages=1|[build-scan-25-noflaky-nonew]`. [Evidence](../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json) · candidate [`RC-4a4c86c25e`](../../../../../../../review-candidates.md#rc-4a4c86c25e)
+
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** The finite histories do not exhaust the general public domain.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

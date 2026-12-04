@@ -2,7 +2,7 @@
 
 Preserve grouped key and value order in the Android sized multimap builder
 
-**Primary outcome — established.** The finite histories do not exhaust the general public domain.
+**Primary outcome — the property holds on the parent and on the merge.** The finite histories do not exhaust the general public domain.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

@@ -2,6 +2,8 @@
 
 Compare decoded JSON Pointer prefixes in their direction of travel
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `a599dc31b38f`.** The original JVM observation was `{"return": "[a/b, 0]|[a/b]|true|absent"}`.
 
 **Landed revision `a983197a26f9`.** The original JVM observation was `{"return": "[a/b, 0]|[a/b]|true|true"}`.

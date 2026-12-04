@@ -2,6 +2,8 @@
 
 Register a record before resolving its fields while keeping dependency order
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e1894b397b1d`.** The original JVM observation was `{"return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"}`.
 
 **Landed revision `4502c1ba1c45`.** The original JVM observation was `{"return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"}`.

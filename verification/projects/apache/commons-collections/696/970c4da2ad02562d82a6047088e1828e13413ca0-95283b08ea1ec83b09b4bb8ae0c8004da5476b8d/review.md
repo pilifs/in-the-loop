@@ -2,6 +2,14 @@
 
 Building a predicate switch should preserve the caller’s map, including its null-key fallback and the priority of its ordinary entries.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys. The parent `970c4da2ad02` returned `first`. The merge `95283b08ea1e` returned `second`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json) · candidate [`RC-754380be4d`](../../../../../review-candidates.md#rc-754380be4d)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `970c4da2ad02`.** The original JVM returned `{"return": "A,D,AB,false"}`.
 
 **Landed revision `95283b08ea1e`.** The original JVM returned `{"return": "A,D,ABD,true"}`.

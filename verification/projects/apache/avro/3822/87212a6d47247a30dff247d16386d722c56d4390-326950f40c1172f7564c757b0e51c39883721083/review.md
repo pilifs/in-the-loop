@@ -2,6 +2,8 @@
 
 Keep the enum default and declaration order through an IDL round trip
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `87212a6d4724`.** The original JVM observation was `{"return": "[ACTIVE, INACTIVE]|null|false"}`.
 
 **Landed revision `326950f40c11`.** The original JVM observation was `{"return": "[ACTIVE, INACTIVE]|ACTIVE|true"}`.

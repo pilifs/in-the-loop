@@ -4,7 +4,7 @@ Audit the default bulk scorer’s cursor across adjacent and skipped document wi
 
 [Previous assessment](../routing-1/review.md)
 
-**Primary intent — covered.** Only the default bulk scorer over a four-document bit-set iterator was audited. Other scorer implementations, two-phase and competitive iterators, larger ID spaces and internal work between observations remain open.
+**Primary intent — the property holds on the parent and on the merge.** Only the default bulk scorer over a four-document bit-set iterator was audited. Other scorer implementations, two-phase and competitive iterators, larger ID spaces and internal work between observations remain open.
 
 | Subject | Registered method |
 |---|---|

@@ -2,6 +2,16 @@
 
 An AM/PM date pattern should advance the next rollover to its half-day boundary.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 3.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Before, expect next local midnight. After, predict 13:00 EDT (17:00Z), one hour late for local noon (16:00Z). The parent `42d75d76bebc` returned `2026-03-09T04:00:00Z`. The merge `ddc7459d0022` returned `2026-03-08T17:00:00Z`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1051-02718f61/observations.json) · candidate [`RC-27294a1f4e`](../../../../../review-candidates.md#rc-27294a1f4e)
+- `q6` · Before, expect a future date under daily periodicity. After, predict the exact input midnight again. The parent `42d75d76bebc` returned `later`. The merge `ddc7459d0022` returned `same`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1051-02718f61/observations.json) · candidate [`RC-b15711fd2f`](../../../../../review-candidates.md#rc-b15711fd2f)
+- `q7` · Both format the same filename component twice. Parent predicts false for the collision-free flag. The merge predicts true. The parent `42d75d76bebc` returned `false,true`. The merge `ddc7459d0022` returned `true,true`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1051-02718f61/observations.json) · candidate [`RC-aa7aef84d7`](../../../../../review-candidates.md#rc-aa7aef84d7)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `42d75d76bebc`.** The original JVM returned `{"return": "TOP_OF_DAY,2026-01-03T00:00:00Z"}`.
 
 **Landed revision `ddc7459d0022`.** The original JVM returned `{"return": "HALF_DAY,2026-01-02T12:00:00Z"}`.

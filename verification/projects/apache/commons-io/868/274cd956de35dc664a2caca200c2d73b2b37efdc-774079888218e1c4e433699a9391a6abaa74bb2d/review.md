@@ -2,6 +2,8 @@
 
 Append repeated low-order bytes and preserve the stream position
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `274cd956de35`.** The original JVM observation was `{"return": "absent|3|[65, 65, 66]|[65, 65, 66]|[]"}`.
 
 **Landed revision `774079888218`.** The original JVM observation was `{"return": "true|3|[65, 65, 66]|[65, 65, 66]|[]"}`.

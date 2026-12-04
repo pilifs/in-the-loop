@@ -2,6 +2,8 @@
 
 Exclude hidden static methods from merged annotation lookup
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `cc8f1d348de7`.** The original JVM observation was `{"return": "[i, j, base]"}`.
 
 **Landed revision `46da05492d83`.** The original JVM observation was `{"return": "[]"}`.

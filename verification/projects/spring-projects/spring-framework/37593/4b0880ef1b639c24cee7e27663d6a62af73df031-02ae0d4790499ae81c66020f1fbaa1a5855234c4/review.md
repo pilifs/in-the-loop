@@ -2,6 +2,14 @@
 
 Profile expressions missing an operand or an operator should fail during construction, before they can select a component.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both accept and match. The landed parser deliberately accepts the doubled operator, but the same branch also admits a third adjacent operator. Both revisions returned `true`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json) · candidate [`RC-3a85a7e334`](../../../../../review-candidates.md#rc-3a85a7e334)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `4b0880ef1b63`.** The original JVM returned `{"return": "true,false"}`.
 
 **Landed revision `02ae0d479049`.** The original JVM returned `{"return": "rejected,0"}`.

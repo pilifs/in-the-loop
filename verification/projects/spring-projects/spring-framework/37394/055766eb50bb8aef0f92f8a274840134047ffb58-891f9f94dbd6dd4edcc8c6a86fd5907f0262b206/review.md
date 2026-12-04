@@ -2,6 +2,15 @@
 
 Remove a colliding key through the map’s live key set
 
+## What this review found
+
+**Left in place by the pull request — 2.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to return true and expose B. A removal through the entry view that removes the corresponding mapping should leave k absent. Both revisions returned `A|true|B|null|B`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json) · candidate [`RC-a2f5c8d342`](../../../../../review-candidates.md#rc-a2f5c8d342)
+- `q6` · Both are predicted to return false and leave A visible, yet erase the hidden B from the second map. Removing an absent view element should leave its backing state intact. Both revisions returned `A|false|A|A|null`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json) · candidate [`RC-b192ee17de`](../../../../../review-candidates.md#rc-b192ee17de)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `055766eb50bb`.** The original JVM observation was `{"return": "A|true|B|null|B"}`.
 
 **Landed revision `891f9f94dbd6`.** The original JVM observation was `{"return": "A|true|null|null|null"}`.

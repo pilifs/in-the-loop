@@ -2,6 +2,8 @@
 
 Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `ef3426f03306`.** The original JVM returned `{"return": "0,[],[]"}`.
 
 **Landed revision `797dd5bcd6d3`.** The original JVM returned `{"return": "0,[65, 0, 66],[65, 0, 66]"}`.

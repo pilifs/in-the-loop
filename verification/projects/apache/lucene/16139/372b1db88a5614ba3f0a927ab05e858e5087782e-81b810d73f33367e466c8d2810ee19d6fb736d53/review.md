@@ -2,6 +2,14 @@
 
 Distinguish signed zero from a nonnegative SPL score
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent is predicted to yield −0 and landed +0, although the real-valued SPL formula gives approximately ln(2). The parent `372b1db88a56` returned `8000000000000000`. The merge `81b810d73f33` returned `0`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json) · candidate [`RC-82f853ebee`](../../../../../review-candidates.md#rc-82f853ebee)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `372b1db88a56`.** The original JVM observation was `{"return": "8000000000000000"}`.
 
 **Landed revision `81b810d73f33`.** The original JVM observation was `{"return": "0"}`.

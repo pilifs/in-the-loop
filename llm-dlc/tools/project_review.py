@@ -16,6 +16,7 @@ from targets import public_comparison, workflow
 import build
 import result_format
 import project_routing
+import review_findings
 
 
 def relative(path, directory):
@@ -612,6 +613,12 @@ def plan_revisions(review):
 
 
 def render(review):
+    """The review's page. Its first lines, after the summary, say what the review found wrong (review_findings.py):
+    what the change altered that the review registered as a defect, what the fix side did that no prediction
+    expected, what the pull request left in place; then the pull request's own question, worded as the comparison
+    it is ("the bug reproduced on the parent, and the fix holds on the merge", where the page said "refuted" until
+    2026-12-04). What a claim covers and what stays open are as they were. A page published before then takes the
+    same first lines from review_findings.with_first_lines, which changes nothing else of it."""
     if review.get("reuse"):
         import project_assessment
         return project_assessment.render(review) + "".join(f"\n{line}" for line in plan_revisions(review))
@@ -622,8 +629,12 @@ def render(review):
         return rendered
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
+    own = review_findings.own_question(review)
+    lines += review_findings.headline(review)
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
+    if own and not review.get("qualifiedQuestions"):
+        lines += [f"**Primary intent — {own}.**", ""]
     if review.get("qualifiedQuestions"):
         scope = review["limitation"]
         retries = [(side, result["targetQualification"]) for claim in review["claims"]
@@ -634,7 +645,7 @@ def render(review):
                      f"at {proof['previousBounds']['unwind']}. "
                      + " · ".join(f"[{side} {p['status']}]({p['receipt']})" for side, p in retries)
                      + " · [Original plan and scope](plan.json)")
-        lines += [f"**Primary intent — {review['primaryOutcome']}.** {scope}", "",
+        lines += [f"**Primary intent — {own or review['primaryOutcome']}.** {scope}", "",
                   "| Subject | Registered method |", "|---|---|"]
         lines += [f"| {r['subject']} | {r['method']} |" for r in review["routing"]["rows"]]
         lines += ["", "[Pinned source and consumers](routing.json)", ""]
@@ -952,6 +963,10 @@ def publish_current(root, pair, view):
         review["limitation"] = next(iter(plan.get("limitations", [])),
                                    next((q["firstOperation"] for q in review["qualifiedQuestions"] if q["firstOperation"]),
                                         "The evidence covers the registered inputs and environments."))
+    # What the review found, each finding with the id it keeps however often the review is published. The list of
+    # candidates for the register of upstream defects reads the claims themselves and comes to the same findings
+    # (review_candidates.py): these are the record's own copy, for a reader of the record alone.
+    review["findings"] = review_findings.findings(review)
     write(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review))
     return review

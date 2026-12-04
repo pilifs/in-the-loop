@@ -2,6 +2,8 @@
 
 Count nanoseconds on the negative side of the epoch
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `4bec628b057d`.** The original JVM observation was `{"return": "998999999"}`.
 
 **Landed revision `912ab25169ab`.** The original JVM observation was `{"return": "-1"}`.

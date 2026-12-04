@@ -2,6 +2,14 @@
 
 Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Predict −1 on both. The parent may probe hasNext but consumes zero items. The merge materializes [7,8] and consumes both in that order. The parent `607177756008` returned `-1,0`. The merge `6d4ac13c4485` returned `-1,2`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json) · candidate [`RC-80b516ab4a`](../../../../../review-candidates.md#rc-80b516ab4a)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `607177756008`.** The original JVM returned `{"return": "IllegalStateException,2"}`.
 
 **Landed revision `6d4ac13c4485`.** The original JVM returned `{"return": "3,1"}`.

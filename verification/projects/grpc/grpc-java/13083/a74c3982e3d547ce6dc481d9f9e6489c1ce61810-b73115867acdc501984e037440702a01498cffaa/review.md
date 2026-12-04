@@ -2,7 +2,7 @@
 
 The listener and registry settle in the registered client lifecycle; the production shutdown claim has a separate evidence requirement.
 
-**Primary intent — open.** An individual upstream test can establish its assertions. Production channel shutdown and unrestricted schedules stay open.
+**Primary intent — open on both revisions.** An individual upstream test can establish its assertions. Production channel shutdown and unrestricted schedules stay open.
 
 | Subject | Registered method |
 |---|---|

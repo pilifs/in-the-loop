@@ -4,7 +4,7 @@ Tika’s 3MF container metadata after a direct ZipParser call
 
 [Previous assessment](../packaging-1/review.md)
 
-**Primary intent — covered.** The original parser is called directly with a recording embedded-document extractor. Automatic parser selection, recursive child contents and other archives remain open.
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The original parser is called directly with a recording embedded-document extractor. Automatic parser selection, recursive child contents and other archives remain open.
 
 | Subject | Registered method |
 |---|---|

@@ -2,6 +2,8 @@
 
 Preserve eight-byte FarmHash fingerprints at the end of a slice
 
+**Primary intent — the property holds on the parent and on the merge.**
+
 **Parent `616f95b51edc`.** The original JVM observation was `{"return": "f3d2cee53d149ec9|f3d2cee53d149ec9"}`.
 
 **Landed revision `369c3f82fa11`.** The original JVM observation was `{"return": "f3d2cee53d149ec9|f3d2cee53d149ec9"}`.

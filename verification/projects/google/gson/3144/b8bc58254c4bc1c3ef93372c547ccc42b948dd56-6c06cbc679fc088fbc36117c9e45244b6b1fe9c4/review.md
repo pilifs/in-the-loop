@@ -2,6 +2,8 @@
 
 The URI and URL adapters should distinguish the JSON null token from the four-letter string that spells null.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b8bc58254c4b`.** The original JVM returned `{"return": "absent"}`.
 
 **Landed revision `6c06cbc679fc`.** The original JVM returned `{"return": "false:null"}`.

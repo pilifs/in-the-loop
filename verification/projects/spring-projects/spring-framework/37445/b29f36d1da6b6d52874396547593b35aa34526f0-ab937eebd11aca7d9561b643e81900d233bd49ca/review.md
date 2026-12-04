@@ -2,6 +2,8 @@
 
 Destroy filters in reverse registration order and preserve the first failure
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b29f36d1da6b`.** The original JVM observation was `{"return": "[C]|c|[]"}`.
 
 **Landed revision `ab937eebd11a`.** The original JVM observation was `{"return": "[C, B, A]|c|[a]"}`.

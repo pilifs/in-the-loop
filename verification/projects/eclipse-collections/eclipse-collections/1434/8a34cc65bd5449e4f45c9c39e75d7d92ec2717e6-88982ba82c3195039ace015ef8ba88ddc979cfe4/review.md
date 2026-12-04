@@ -2,6 +2,8 @@
 
 Fixed a bug in addAllAtIndex method. Closes #1433.
 
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.**
+
 **Parent.** The checker found a counterexample at `returns(code=2782)`. The original JVM reproduced it.
 
 **Submitted revision.** The strict native checker established the property for `code >= 0 && code < 2865`. code >= 0 && code < 2865

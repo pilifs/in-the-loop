@@ -2,6 +2,8 @@
 
 Detect an ordered map that moves surviving entries after removal
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `16a9447acdc5`.** The original JVM observation was `{"return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"}`.
 
 **Landed revision `0934bda08fa7`.** The original JVM observation was `{"return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"}`.

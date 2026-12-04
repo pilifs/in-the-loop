@@ -2,6 +2,8 @@
 
 Retaining against a bag containing more copies should preserve every copy already in the receiver and report that it did not change.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `e776a1cc9ac1`.** The original JVM returned `{"return": "true,0,0,5"}`.
 
 **Landed revision `eca074f6e218`.** The original JVM returned `{"return": "false,2,2,5"}`.

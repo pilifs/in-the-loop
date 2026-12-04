@@ -2,6 +2,8 @@
 
 Make equality symmetric for a composite map's visible entries
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `9bcdf1ad352a`.** The original JVM observation was `{"return": "false"}`.
 
 **Landed revision `e47c6c4ddc9f`.** The original JVM observation was `{"return": "true"}`.

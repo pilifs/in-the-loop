@@ -2,6 +2,8 @@
 
 Render an empty CSV row for a message with null parameters
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `668c0ccaa358`.** The original JVM observation was `{"return": "NullPointerException"}`.
 
 **Landed revision `abcb38f9ccbe`.** The original JVM observation was `{"return": "true|0d0a"}`.

@@ -2,6 +2,8 @@
 
 Freeze handler selectors when a predicate is built
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `b34ac80089f8`.** The original JVM observation was `{"return": "true|true"}`.
 
 **Landed revision `a5e9021c0c1b`.** The original JVM observation was `{"return": "false|true"}`.

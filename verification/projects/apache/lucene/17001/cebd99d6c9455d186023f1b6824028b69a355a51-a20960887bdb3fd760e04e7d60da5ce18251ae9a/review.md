@@ -2,6 +2,8 @@
 
 Emit tokens and offsets for both branches of a nondeterministic expression
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `cebd99d6c945`.** The original JVM observation was `{"return": "IllegalArgumentException"}`.
 
 **Landed revision `a20960887bdb`.** The original JVM observation was `{"return": "[ab:1:3, ac:4:6]"}`.

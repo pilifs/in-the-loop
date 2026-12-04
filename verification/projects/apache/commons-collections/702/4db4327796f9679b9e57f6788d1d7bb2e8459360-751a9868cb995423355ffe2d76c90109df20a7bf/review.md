@@ -2,6 +2,17 @@
 
 An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.
 
+## What this review found
+
+**Left in place by the pull request — 4.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Predict both revisions return null and size one yet enumerate [a,b], leaving the same stale key through a different Map operation. Both revisions returned `null,null,1,[a, b]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json) · candidate [`RC-35a410f2eb`](../../../../../review-candidates.md#rc-35a410f2eb)
+- `q6` · Predict both revisions report removal from the key set and enumerate [b], but get("a") still returns its original value and size stays two. Both revisions returned `true,A,2,[b]`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json) · candidate [`RC-6e47ddf73f`](../../../../../review-candidates.md#rc-6e47ddf73f)
+- `q7` · Predict both return a fresh view that still contains a followed by b, with get("a") still present. Both revisions returned `A,[a=A, b=B]`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json) · candidate [`RC-22a93466ee`](../../../../../review-candidates.md#rc-22a93466ee)
+- `q8` · On both, predict NullPointerException, no mapping for c, yet enumeration [a,b,c]. Both revisions returned `NullPointerException,null,[a, b, c]`. [Claim](#remaining-defect--q8) · [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json) · candidate [`RC-56af25c8ca`](../../../../../review-candidates.md#rc-56af25c8ca)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `4db4327796f9`.** The original JVM returned `{"return": "null,null,1,[a, b],[a, b]"}`.
 
 **Landed revision `751a9868cb99`.** The original JVM returned `{"return": "null,null,1,[b],[b, a]"}`.

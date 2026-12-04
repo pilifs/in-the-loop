@@ -4,7 +4,7 @@ With consumer POM flattening explicitly enabled, observe nonmatching profile ret
 
 [Previous assessment](../../review.md)
 
-**Primary intent — open.** Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal.
+**Primary intent — open on both revisions.** Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal.
 
 | Subject | Registered method |
 |---|---|

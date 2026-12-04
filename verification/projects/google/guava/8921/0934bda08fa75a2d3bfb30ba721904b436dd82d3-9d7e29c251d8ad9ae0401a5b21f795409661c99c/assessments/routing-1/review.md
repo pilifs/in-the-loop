@@ -2,7 +2,7 @@
 
 Defer the legacy stack-trace lookup until its public API is used
 
-**Primary outcome — established.** The original cold-start parent proof still stops in Class.forName. A target conditioned on observed initialization has an extra premise. Lookup timing and a paired cold-start proof retain their own results.
+**Primary outcome — the change was observed as predicted, on the parent and on the merge.** The original cold-start parent proof still stops in Class.forName. A target conditioned on observed initialization has an extra premise. Lookup timing and a paired cold-start proof retain their own results.
 
 | Subject | Consumer | Selected method |
 |---|---|---|

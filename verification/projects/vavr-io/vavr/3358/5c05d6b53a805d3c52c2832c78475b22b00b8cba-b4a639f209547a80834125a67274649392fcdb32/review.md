@@ -2,6 +2,8 @@
 
 Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `5c05d6b53a80`.** The original JVM returned `{"return": "[2, 1]"}`.
 
 **Landed revision `b4a639f20954`.** The original JVM returned `{"return": "[1, 2]"}`.

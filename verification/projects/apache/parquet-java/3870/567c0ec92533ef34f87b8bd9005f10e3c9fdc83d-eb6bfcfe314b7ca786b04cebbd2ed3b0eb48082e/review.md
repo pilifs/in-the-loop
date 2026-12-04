@@ -2,6 +2,8 @@
 
 Append into a partially filled ByteBuffer without losing its cursor
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `567c0ec92533`.** The original JVM observation was `{"return": "2|2|0,3|[9, 1, 2]"}`.
 
 **Landed revision `eb6bfcfe314b`.** The original JVM observation was `{"return": "2|2|3,8|[9, 1, 2]"}`.

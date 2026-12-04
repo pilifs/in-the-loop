@@ -2,7 +2,7 @@
 
 Apache Avro single-object messages, including concatenated messages and an aliased reader schema, decode on landed with opt-in; parent lacks the option.
 
-**Primary intent — open.** Producer evidence alone leaves original decoder behavior open.
+**Primary intent — open on both revisions.** Producer evidence alone leaves original decoder behavior open.
 
 | Subject | Registered method |
 |---|---|

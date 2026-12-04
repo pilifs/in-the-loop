@@ -2,6 +2,8 @@
 
 Defer the legacy stack-trace lookup until its public API is used
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `0934bda08fa7`.** The original JVM observation was `{"return": "root=true@1|lazy=false@0"}`.
 
 **Landed revision `9d7e29c251d8`.** The original JVM observation was `{"return": "root=true@0|lazy=false@1"}`.

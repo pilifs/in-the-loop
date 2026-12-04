@@ -2,6 +2,14 @@
 
 Merge duplicate syslog structured-data IDs with deterministic field precedence
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix. The parent `5077b39cefdd` returned `NullPointerException`. The merge `0abfa7ded449` returned `ctx.Amount="1" ctx.login="joe"`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json) · candidate [`RC-4b224ebde5`](../../../../../review-candidates.md#rc-4b224ebde5)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `5077b39cefdd`.** The original JVM observation was `{"return": "NullPointerException"}`.
 
 **Landed revision `0abfa7ded449`.** The original JVM observation was `{"return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"}`.

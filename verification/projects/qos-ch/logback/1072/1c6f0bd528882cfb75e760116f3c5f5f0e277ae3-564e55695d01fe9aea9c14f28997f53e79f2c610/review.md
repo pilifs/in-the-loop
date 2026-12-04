@@ -2,6 +2,19 @@
 
 Stopping an output-stream appender should finish the encoded stream and stop the encoder.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q7` · Predict one close attempt and a reported failure on both, with the stream still retained and open. The parent leaves the encoder running. The merge stops the encoder despite the unclosed stream. The parent `1c6f0bd52888` returned `HXF,false,true,[footer, close]|true,true`. The merge `564e55695d01` returned `HXF,false,false,[footer, close, stop:true]|true,true`. [Claim](#remaining-defect--q7) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json) · candidate [`RC-f377f54567`](../../../../../review-candidates.md#rc-f377f54567)
+
+**Left in place by the pull request — 2.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started. Both revisions returned `H,false,true,[]`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json) · candidate [`RC-93572f87a6`](../../../../../review-candidates.md#rc-93572f87a6)
+- `q6` · On both pins the exception is predicted to escape, with the stream open and encoder and appender still started. Both revisions returned `IllegalStateException|HX,true,true,[footer]`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json) · candidate [`RC-936b9f5c3a`](../../../../../review-candidates.md#rc-936b9f5c3a)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `1c6f0bd52888`.** The original JVM returned `{"return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"}`.
 
 **Landed revision `564e55695d01`.** The original JVM returned `{"return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"}`.

@@ -2,6 +2,14 @@
 
 Make charset and quality parameter names case-insensitive
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point. Both revisions returned `text/plain;q=0.1234`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json) · candidate [`RC-26a122a30d`](../../../../../review-candidates.md#rc-26a122a30d)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `ee19b96ee9a6`.** The original JVM observation was `{"return": "false|-1|false"}`.
 
 **Landed revision `2028eb3694ba`.** The original JVM observation was `{"return": "true|0|true"}`.

@@ -2,6 +2,8 @@
 
 A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `07663f0ccae4`.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"}`.
 
 **Landed revision `df9857ddc678`.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"}`.

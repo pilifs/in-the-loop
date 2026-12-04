@@ -2,6 +2,14 @@
 
 The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.
 
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `q5` · Both should accept the factor as at least one, yet return a zero maximum with positive parallelism. Both revisions returned `0,true`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-junit-framework-6111-4d0a1af6/observations.json) · candidate [`RC-42ee06baa3`](../../../../../review-candidates.md#rc-42ee06baa3)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `6c686ef812a7`.** The original JVM returned `{"return": "2,key,bound"}`.
 
 **Landed revision `eb84c3c12895`.** The original JVM returned `{"return": "0.5,key,bound"}`.

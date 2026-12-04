@@ -2,6 +2,8 @@
 
 Collapse equivalent index and doc-values alternatives while preserving matches
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `bc9adc96cc58`.** The original JVM observation was `{"return": "wrapper|true"}`.
 
 **Landed revision `a4d32c044e06`.** The original JVM observation was `{"return": "A|true"}`.

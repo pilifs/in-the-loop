@@ -2,7 +2,7 @@
 
 On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().
 
-**Primary intent — refuted.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) · [fix established](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) · [Original plan and scope](plan.json)
+**Primary intent — the bug reproduced on the parent, and the fix holds on the merge.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) · [fix established](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|

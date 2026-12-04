@@ -2,6 +2,8 @@
 
 Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `fe4f1859749f`.** The original JVM returned `{"return": "false,per-method"}`.
 
 **Landed revision `ee247528d86f`.** The original JVM returned `{"return": "false,[A, A, B]"}`.

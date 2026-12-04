@@ -2,7 +2,7 @@
 
 Bind the StackLocator caller frame to the actual base and Java 9 members of the packaged Log4j archives.
 
-**Primary intent — covered.** The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured.
+**Primary intent — the property holds on the parent and on the merge.** The core JAR is checked at the member level; its corresponding runtime callers remain unmeasured.
 
 | Subject | Registered method |
 |---|---|

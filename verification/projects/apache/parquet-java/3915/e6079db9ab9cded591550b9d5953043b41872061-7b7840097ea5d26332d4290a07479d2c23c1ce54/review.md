@@ -2,6 +2,8 @@
 
 Keep binary bounds and skip work on repeated bound instances
 
+**Primary intent — open on both revisions.**
+
 **Parent `e6079db9ab9c`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.
 
 **Landed revision `7b7840097ea5`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.

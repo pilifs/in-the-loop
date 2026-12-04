@@ -2,6 +2,14 @@
 
 Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.
 
+## What this review found
+
+**Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `q5` · The generic regex is predicted to miss the real name on both pins. The fixed-date regex should miss it on the parent but match and capture `7` on the merge. The parent `c74b5f592959` returned `r-2003+05-7|false|miss`. The merge `a82d3fa6e3a9` returned `r-2003+05-7|false|1,7`. [Claim](#remaining-defect--q5) · [Evidence](runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json) · candidate [`RC-7c2907a2fd`](../../../../../review-candidates.md#rc-7c2907a2fd)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `c74b5f592959`.** The original JVM returned `{"return": "miss"}`.
 
 **Landed revision `a82d3fa6e3a9`.** The original JVM returned `{"return": "1,7"}`.

@@ -2,6 +2,8 @@
 
 In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.
 
+**Primary intent — the change was observed as predicted, on the parent and on the merge.**
+
 **Parent `444c5a5d9ebf`.** The original JVM returned `{"return": "&copy-"}`.
 
 **Landed revision `cd22c55b4628`.** The original JVM returned `{"return": "©-"}`.
