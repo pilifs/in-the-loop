@@ -73,6 +73,14 @@ Keep each kind's settings beside its texts, in a file a person can read and chan
 
 Cover `pull-requests`, `product`, and the Proof Workflow's generate, setup and domain phases. `brief_queue.py defaults` shows them. Resolve in this order: the entry's own settings, then its kind's, then the queue's defaults. Each run's record names the kind and the settings it ran with. `session=previous` means the last session of the same kind and client, so a product brief never continues a pull-request campaign's session. Entries already queued keep the settings they have.
 
+## 6. Several agents of one kind: the foundation, switched off
+
+Build, but don't switch on, the ability to run more than one agent of a kind at a time. A future queue can then work several product briefs, or several pull-request briefs, in parallel.
+- **A count of agents per kind**, kept with section 5's settings. It defaults to 1, which behaves exactly as today. A count above 1 lets the queue start that many briefs of the kind at once.
+- **Each extra agent is forked from the kind's current session**, so it starts with what that session knows, and works in a jj workspace of its own. A client that can't fork a session says so, and the queue refuses a count above 1 for it rather than starting cold sessions.
+- **Several sessions per kind and client, not one.** Record the current (primary) session and each fork: its parent, the point it was forked at, the entry it works and its state. `session=previous` keeps meaning the primary. Handover, compaction and the runs' records apply to each session. Which session a brief ran in, and what it was forked from, is in its run record.
+- Landing stays one at a time, in the order the runs finish, with conflicts handled as they are today.
+
 ## Acceptance
 
 Each item gets the cheapest test that fails on today's code (unit before tool; stand-ins for the dispatcher, the runner, the client and the remote), tagged in `lib/tests/costs.json`. Then replay these, with stand-ins unless named:
@@ -85,6 +93,7 @@ Each item gets the cheapest test that fails on today's code (unit before tool; s
 - **Reassessment:** a stand-in entry with a frozen routing is reassessed under a new key, with the frozen one kept.
 - **Logins:** an expired login stops the loop with the sign-in reason.
 - **Settings by kind:** a product brief added with no settings runs with the product kind's model, effort, session and texts. A pull-request list runs with its own. An entry's own setting still wins. The run record names what was used.
+- **Several agents (stand-ins only):** with a count of 2 for a stand-in kind, two briefs start at once. The second runs in a session forked from the first's current session, in its own workspace. Both sessions are tracked with their parentage, and both land in the order they finish. With the count at 1 (the default left in place), nothing changes.
 
 Never run a real promotion, push or upload a real log in a test.
 
