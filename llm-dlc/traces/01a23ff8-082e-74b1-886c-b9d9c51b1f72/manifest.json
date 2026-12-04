@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23ff8-082e-74b1-886c-b9d9c51b1f72",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T07:32:29.367Z",
+  "ended": "2026-12-04T07:33:13.028Z",
+  "duration_seconds": 44,
+  "stats": {
+    "turns": 0,
+    "api_calls": 8,
+    "tool_calls": 21,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 60253,
+    "usage": {
+      "input_tokens": 10661,
+      "output_tokens": 1046,
+      "cache_read_input_tokens": 332544,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 9,
+    "Bash": 8,
+    "send_message": 2,
+    "spawn_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T07:32:29.367Z",
+      "ended": "2026-12-04T07:33:13.028Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 10661,
+        "output_tokens": 1046,
+        "cache_read_input_tokens": 332544,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 60253
+    }
+  ],
+  "log": {
+    "sha256": "03f53ffb574ed501d177f95cde08e17020d6764ecde40eb4979a63220fbd8995",
+    "bytes": 432615,
+    "lines": 81,
+    "gzip_bytes": 103362,
+    "path": "llm-dlc/traces/01a23ff8-082e-74b1-886c-b9d9c51b1f72/logs/03f53ffb574ed501d177f95cde08e17020d6764ecde40eb4979a63220fbd8995.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ymuktsosqmxwwlppxnyrmwtnsnkxmurm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Collections 742 test dependency brief",
+      "body": "The landed change updates test-scoped Commons Lang from 3.20.0 to 3.21.0. Record the complete pinned POM comparison, earlier build evidence, and four predictions covering the test provider, runtime scope, a positive Codec control, and the packaged Collections main JAR.\n\nChecked both POM blobs and the submitted patch, matched the generated routing decision to the frozen project record, and validated the plan, brief rules, and local links. The changed-test selector found no applicable tests. Maven resolution and the package observations belong to the verification stage.",
+      "log_sha256": "03f53ffb574ed501d177f95cde08e17020d6764ecde40eb4979a63220fbd8995"
+    }
+  ],
+  "logs": {
+    "03f53ffb574ed501d177f95cde08e17020d6764ecde40eb4979a63220fbd8995": {
+      "bytes": 432615,
+      "lines": 81,
+      "gzip_bytes": 103362,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-7c66fdf1ad237c7bac"
+}
