@@ -2866,56 +2866,56 @@
     },
     {
       "change_id": "tkqzwukntowzlotqqsquntltlyxxymxr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f633f50ca732bc3de18e369598cd19092dfaa39b",
+      "immutable": true,
       "summary": "Ask for jsoup #2595's setup: landed tests at runtime and the japicmp package at each pin (verification pending)",
       "body": "The setup request for llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief.md now asks for two tasks on its immutable pair (parent e333f6b6, fix 444c5a5d). The first is the task template's landed-tests with runtime: true at tests-run, for the runtime claims J1-J11. The second is a hand-written package-compatibility task at builds, for B1/B2: Maven package with japicmp-maven-plugin 0.26.1:cmp left on, keeping the effective model, the mojo's configuration, its reports and the candidate and baseline JARs. The template skips japicmp, so it cannot answer B1/B2. The mirror path was corrected to the one this machine holds, and judgments J1-J5 are recorded.\n\nPin job 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2 (batch pr-jsoup-2595-a2efbe9387fa-pin) is submitted. jobs/setup.py check accepts the request, expand wrote the case spec, and the step script parses and its japicmp log filter was tried on a sample log.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "zowszsovqyrkykqqtuprttsnuxxvuvnm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0becf39fb9843d885323959b54bb0ca1f1ba7073",
+      "immutable": true,
       "summary": "Pin jsoup #2595's inputs and ask for its two tasks (verification pending)",
       "body": "The pin job 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2 passed; jobs/setup.py lock composed the input lock (pinned, 5 entries, no problems): the jsoup mirror, both commits by id (signed by key B5690EEEBB952194, which is not among the batch's keys, so pinned by id alone), Temurin 21.0.13+9 and Maven 3.10.0 by tree digest. setup.py tasks wrote readiness operations 80c9f8d2 (landed-tests, tests-run) and 98b6d46c (package-compatibility, builds) and batch pr-jsoup-2595-a2efbe9387fa, jobs 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f and 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e. The setup record is written into the setup page by setup.py record; both tasks are not resolved yet.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "xltvpwytquvuruokyzyulnkozmqtznxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6c3048169eb682e7fd29f6fc2ebdc3ac165f1eac",
+      "immutable": true,
       "summary": "Fix jsoup #2595's package-compatibility step and ask for it again (verification pending)",
       "body": "Setup of pr-jsoup-2595-a2efbe9387fa. The landed-tests task is ready at tests-run by receipt 80c9f8d2 (offline run passed, no unlisted source; its task job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f passed), judged enough for the brief's runtime claims J1-J11 (J6). The package-compatibility receipt 98b6d46c was withheld by a fault of the setup's own step, not of the build: at both pins mvn package exited 0 and japicmp 0.26.1:cmp ran and wrote its reports, but the step's log filter never closed the build plan's japicmp entry (Maven ends the plan with a rule of '=') and read surefire's 'Tests are skipped.' as japicmp skipping. package_compatibility.py now closes the plan on either rule and reads a skip only inside japicmp's own execution; checked on the withheld run's two package logs (no surefire line kept, japicmp's own skip message still caught). The request's stepSha256 names the fixed step, so the task is a new operation, a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf, and job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062 supersedes ...-package-comp-6131039e (J7). Its level, builds, is judged enough for B1 and B2 once ready (J8). The setup record and its section in llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief-setup.md were written again by setup.py record: 2 asked, 1 ready, 1 waiting.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "ynnlkporntzrtpqsozrqzkvrnlpmvstt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cfc9f000a660bb82fcffe8053faf5fd108e4266f",
+      "immutable": true,
       "summary": "Request the setup of resilience4j #2507 and pin its inputs (verification pending)",
       "body": "The setup request for the brief pr-resilience4j-2507-4668470137f7 (ThreadPoolBulkheadConfig.from(base) isolating overrides) now asks for one landed-tests task from the task template with the runtime closure, at tests-run, for routing subject subject-af0190bfc1b8, resolved behind a Gradle door from the S-batch mirror, Maven Central and the Gradle plugin portal. Its mirror path was corrected to the bare mirror this machine holds, which lacks both pins, so the pin job fetches them. Judgments J1-J3 record these calls.\n\nPin job 20261203-224308-pr-resilience4j-2507-pin-a0234bcf (batch pr-resilience4j-2507-4668470137f7-pin) is queued; expand, lock and the task job follow once it has run.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "uwulxroznzuntpuqlzqkuqvzvkvklsmo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e4b5d8560064c226dde03acb7ec27d135429cf0",
+      "immutable": true,
       "summary": "Expand the resilience4j #2507 setup on JDK 21 and pin it again (verification pending)",
       "body": "The first pin job (20261203-224308-pr-resilience4j-2507-pin-a0234bcf, passed; its result is on another line) fetched both pins into the local mirror, so setup.py expand could read the build: Gradle 9.4.1 from the parent's wrapper, no toolchain, source and target 21. The template's default build JDK for Gradle is 25; judgment J4 sets the case template's jdk to 21, the version the brief's plan names for compile and observation, and expand wrote the landed-tests task (tests-run, runtime closure kept) and cases/pr-2507.json with Temurin 21.0.13+9. Because the tools changed, the pins are taken again: job 20261203-224308-pr-resilience4j-2507-pin-014037c3 in batch pr-resilience4j-2507-4668470137f7-pin. Checked with setup.py expand and pin; nothing was built or run inline.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "qzlummwrwymrkpzmuqsylsoprpuovprp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a92fed16a2a7b624e8ff4a64ef7a46adff1c5936",
+      "immutable": true,
       "summary": "Lock the resilience4j #2507 inputs and submit its landed-tests task (verification pending)",
       "body": "The second pin job (20261203-224308-pr-resilience4j-2507-pin-014037c3) passed, with its result on another line (commit 305d66340a6c). setup.py lock composed the input lock from it: pinned, 5 entries (the resilience4j git mirror, both revisions 158b64c2 and cec580d0 in it, Temurin JDK 21.0.13+9 and the Gradle 9.4.1 distribution by sha256), no problems. Both revisions are signed with OpenPGP key B5690EEEBB952194, which is not among the batch's keys, so each is pinned by its commit id alone.\n\nsetup.py tasks wrote one readiness operation (key 426c29e0...) for the landed-tests task of case pr-2507 at level tests-run, and job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 in batch pr-resilience4j-2507-4668470137f7. The setup record on the brief's setup page now lists the lock and the task as not resolved yet; it is written again when the receipt comes back.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     },
     {
       "change_id": "kxnprrqtrwzkwrypvotkwtkvtnspwssz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "715694901db27a2b2bb4a59b56fbb7823ce54c73",
+      "immutable": true,
       "summary": "Record the resilience4j #2507 setup as ready at tests-run",
       "body": "The landed-tests task of case pr-2507 is ready at tests-run by readiness receipt 426c29e0afc4. Its job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 passed. The result is in commit ba8a571f1c on the default line, and setup.py read it from there. Both pins built offline on JDK 21.0.13+9. ThreadPoolBulkheadConfigTest ran with 26 tests and none failed. Each pin's resilience4j-bulkhead jar keeps resilience4j-core and slf4j-api 1.7.30 as its runtime closure. The transplant step ran the landed test class on the parent, and fromShouldNotMutateBaseConfig failed there, as the brief predicts.\n\nJudgment J5 records that this receipt is enough for the brief's seven in-process claims, so no further task is asked for. The setup record and the brief's setup page were rewritten with setup.py record. Nothing was withheld. The job's rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, and the record lists that difference under what may not be relied on. Both revisions are pinned by id alone, because their signing key B5690EEEBB952194 is not among the batch's keys.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
