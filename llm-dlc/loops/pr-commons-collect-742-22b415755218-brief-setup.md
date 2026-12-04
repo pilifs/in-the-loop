@@ -38,3 +38,10 @@ inventory method (an original main JAR bound to its revision and SHA-256) is reu
 ## Progress
 
 - Pin job submitted (batch `pr-commons-collect-742-22b415755218-pin`). Then come the lock, `tasks`, and the record.
+- The pin job `20261203-224057-pr-commons-collect-7-pin-8d0c9cff` passed. The input lock is `pinned`, with five
+  entries and no problems. Both revisions are in the mirror, and each one's OpenPGP signature is `not-checked` (keys
+  `530AA5F25C25011F` and `B5690EEEBB952194` are not among the batch's keys, and none was looked up). So each pin is
+  bound only by its commit id and tree. The JDK and Maven are pinned by their trees.
+- `tasks` wrote the readiness operation `af5ac8d9b0f4…` for `pr-742-scope-and-package` (level `builds`). Its job
+  `20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98` is submitted in batch
+  `pr-commons-collect-742-22b415755218`. The record comes after its receipt.

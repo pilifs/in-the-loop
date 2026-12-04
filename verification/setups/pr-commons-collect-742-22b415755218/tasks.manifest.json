@@ -1,0 +1,61 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-742-22b415755218",
+  "title": "Bump org.apache.commons:commons-lang3 from 3.20.0 to 3.21.0",
+  "created": "2026-12-03T22:40:57.485455+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-commons-collect-742-22b415755218"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-742-scope-and-package",
+      "override": {
+        "title": "pr-742: scope-and-package on the prepared inputs",
+        "case": "pr-742",
+        "description": "A task of the setup pr-commons-collect-742-22b415755218 (request verification/setups/pr-commons-collect-742-22b415755218/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+          "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+          "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+          "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

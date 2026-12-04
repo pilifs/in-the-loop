@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98",
+  "title": "pr-742: scope-and-package on the prepared inputs",
+  "description": "A task of the setup pr-commons-collect-742-22b415755218 (request verification/setups/pr-commons-collect-742-22b415755218/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-collect-742-22b415755218"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0"
+    ],
+    "proof-generation": [
+      "400bfea8247595018bb244749214072e576537563a54e84f360060e2f8103125"
+    ],
+    "proof-producer": [
+      "pr-commons-collect-742-22b415755218-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-collect-742-22b415755218"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-742",
+  "batch": {
+    "id": "pr-commons-collect-742-22b415755218",
+    "row": "pr-742-scope-and-package",
+    "work": "a1fe7e98fd60607c3095b9688cb2bf930548cbec6ec54b350f7b2b8966923c3b"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:40:57.485455+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+      "phase": "build"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+    "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+    "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+    "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json"
+  ]
+}
