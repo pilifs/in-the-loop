@@ -1,0 +1,525 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224308-pr-resilience4j-2507-review-8bedd101",
+  "title": "Review https://github.com/resilience4j/resilience4j/pull/2507 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m36s, peak 1.4 GiB (estimated 10m00s, 6.0 GiB); 15 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224308-pr-resilience4j-2507-review-8bedd101.json",
+    "sha256": "76d87e7bb2464e5415cfec85a0a1e4d17afb3ba485fc65f2682747f3fbe02118",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224308-pr-resilience4j-2507-review-8bedd101",
+      "title": "Review https://github.com/resilience4j/resilience4j/pull/2507 on the pinned landed change",
+      "description": "Run the seven frozen bulkhead configuration histories on the parent and landed original JARs, including both independent controls. Qualify each pair through the application change plan on the same ordered artifacts. Check the queue-isolation predicate across nonnegative int capacities and retain both first strict attempts.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "target:change-plan",
+          "jvmcontract:prove"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779"
+        ],
+        "proof-generation": [
+          "137f8b16c0a4b447429e0cc3ad5367f6b37454621a251e23b012d079a491296e"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2507-4668470137f7-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-resilience4j-2507-4668470137f7"
+        ]
+      },
+      "expected": "Fourteen independent JVM observations, a paired change-plan receipt for each registered history or its first failure, and a strict attempt with independent JVM witnesses on each revision.",
+      "case": "pr-resilience4j-2507-4668470137f7",
+      "batch": {
+        "id": "pr-resilience4j-2507-4668470137f7-proof",
+        "row": "review",
+        "work": "8bedd1015665ff6a62300a2ac88ec1567667775bb87831ce4218bb7212419c3c"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:43:08.616571+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare seven bulkhead caller histories and check isolation across queue capacities",
+          "run": "python3 verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py cabad4ebae0527472ecffe14005d066a6f60628765af0bfe7fcabc106d42289d",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs"
+      ]
+    }
+  },
+  "sourceCommit": "2945d02b83124430321607e3d02ae8a6913d671d",
+  "startedAt": "2026-12-04T13:51:57+00:00",
+  "finishedAt": "2026-12-04T13:53:49+00:00",
+  "wallSeconds": 112.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2624312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "f040109b823817d0c550782d42057f283a66f993",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1540927488,
+    "wallSeconds": 96.8,
+    "cpuSeconds": 193.8,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare seven bulkhead caller histories and check isolation across queue capacities",
+      "run": "python3 verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py cabad4ebae0527472ecffe14005d066a6f60628765af0bfe7fcabc106d42289d",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 96.799,
+      "cpuSeconds": 193.781,
+      "cpuThrottledSeconds": 14.989,
+      "peakMemoryBytes": 1540927488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-seven-bulkhead-caller.log",
+        "lines": 311,
+        "bytes": 27493,
+        "sha256": "8874eea3cd05c4e26ad007b8ce477894a69b1178ab76380e15843e1672addbb1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :resilience4j-bulkhead:processTestResources NO-SOURCE",
+        "> Task :resilience4j-bulkhead:testClasses",
+        "> Task :resilience4j-core:processTestFixturesResources NO-SOURCE",
+        "> Task :resilience4j-core:testFixturesClasses",
+        "> Task :resilience4j-core:testFixturesJar",
+        "> Task :resilience4j-test:processResources NO-SOURCE",
+        "> Task :resilience4j-test:classes",
+        "> Task :resilience4j-test:jar",
+        "> Task :resilience4j-bulkhead:test",
+        "> Task :resilience4j-bulkhead:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/bulkhead-2507-pj_q9s_0/build/.build-pr-2507-parent-2d5kp4o9/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 32s",
+        "11 actionable tasks: 11 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-2507\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fro",
+        "binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 2",
+        "pins parent q1 {'return': 'pre=50[A] base=50[ABC] child=50[ABC] same=true'}",
+        "pins parent q2 {'return': 'pre=50[A] base=50[ACB] child=50[ACB] same=true'}",
+        "pins parent q3 {'return': 'pre=10[A] base=10[A] child=50[ABC] same=false'}",
+        "pins parent q4 {'return': 'base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true'}",
+        "pins parent q5 {'return': 'first=IAE baseMaxCore=4/5 base=10[A] retry=IAE'}",
+        "pins parent q6 {'return': 'setters=ok build=IAE baseMaxCore=4/2 base=10[A]'}",
+        "pins parent q7 {'return': 'once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true'}",
+        "pins fix q1 {'return': 'pre=10[A] base=10[A] child=50[ABC] same=false'}",
+        "pins fix q2 {'return': 'pre=10[A] base=10[A] child=50[ACB] same=false'}",
+        "pins fix q3 {'return': 'pre=10[A] base=10[A] child=50[ABC] same=false'}",
+        "pins fix q4 {'return': 'base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true'}",
+        "pins fix q5 {'return': 'first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct'}",
+        "pins fix q6 {'return': 'setters=ok build=IAE baseMaxCore=4/2 base=10[A]'}",
+        "pins fix q7 {'return': 'once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established'), ('q7', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+      "change": "added",
+      "bytes": 7877,
+      "sha256": "b3db01ea174fd602ea07518853fc1704ac1b6e666ddeefd8915a624dd498c5b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+      "change": "added",
+      "bytes": 7924,
+      "sha256": "77eb0650a8390d422f4f5e9a9188ba2e8b61a0201c2aacf28be9ef6442cdd0e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+      "change": "added",
+      "bytes": 7883,
+      "sha256": "9d89adbbe7a59b30aaaf8815de9ef89e08a30a60ecda6d842763ab4bb47eecef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+      "change": "added",
+      "bytes": 7781,
+      "sha256": "1d982405daf8c25accc135d43aed7024f62343496cc3d90105224f48c0598e2d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+      "change": "added",
+      "bytes": 8028,
+      "sha256": "66260cc70a4d1e1f290c16c1387bf8c227ed94f64c0b75faecb7e27087ae0483",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+      "change": "added",
+      "bytes": 7895,
+      "sha256": "9ea92cb7639a5430fa2f0c0204f3d432b251849106acced4c1c1a0e88d9617b1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+      "change": "added",
+      "bytes": 7971,
+      "sha256": "2cff4d05f244acc40de989772a6a9ebabca6f515005ab1f811f2ba7f366ac336",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/result.json",
+      "change": "added",
+      "bytes": 78338,
+      "sha256": "8b8bb1c97243b9c5b5ee9f1b98c7752f35e272a0d0b5fe4b9b8cc1d62eecebfe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 9914,
+      "sha256": "d72eede2d593926e63cb3b6492a7634164b2604e969c4c19fc8e6b9aa1f5eda5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/execution.json",
+      "change": "added",
+      "bytes": 11431,
+      "sha256": "86b5f8d2ba8e704038ac55e994dee1fd1ba03977efc9ae63474409c09d0e0259",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/fresh-builds.json",
+      "change": "added",
+      "bytes": 2885,
+      "sha256": "60d887e337003f205d9c1d54302ef8361c113989d0819d8f502d15d83956aad1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-fix.json",
+      "change": "added",
+      "bytes": 14904,
+      "sha256": "adea0694c6c329000b06b56bb8042aefa8e2d80f5ac09be93c8c72b4c01403c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-parent.json",
+      "change": "added",
+      "bytes": 14922,
+      "sha256": "2a7656f90df4478808b810be01b4c68cb5554d2d38cdb9805a4d55766a287ee0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json",
+      "change": "added",
+      "bytes": 4086,
+      "sha256": "cb884d25097e83667db42528456a8f544e876899f37a8ba71cf04ef5a9393e03",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/runtime.json",
+      "change": "added",
+      "bytes": 1471,
+      "sha256": "e9d23c109e082a747d1230d4975ecbd56f5b2ba17369ab5893d8a09aa2e83bc7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T13:55:55+00:00",
+    "applied": [
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/result.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/result.preservation.md",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/execution.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/fresh-builds.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-fix.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-parent.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json",
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c37040b5d7d16eb478a8ca43470f5714273d3d711751c785d116cfd30fd593fb",
+    "disk": {
+      "resultBytes": 270336,
+      "retainedBytes": 8118272
+    }
+  },
+  "attempt": {
+    "id": "20261203-224308-pr-resilience4j-2507-review-8bedd101.001.1cd411",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-review-8bedd101/001-1cd411",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-review-8bedd101/001-1cd411/readiness/426c29e0afc40642",
+      "env": "R4J2507_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-review-8bedd101/001-1cd411/readiness/426c29e0afc40642/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-review-8bedd101/001-1cd411/readiness/426c29e0afc40642/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-review-8bedd101/001-1cd411/readiness/426c29e0afc40642/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "d988596fedecac3ec39771f5f991c7e0a666dbd053510d43aad2455b320ee772",
+      "receiptAt": "2026-12-04T11:35:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "93f4bb25fc4d94e504942d9f0045a140eb32f959",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/93f4bb25fc4d94e504942d9f0045a140eb32f959/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 14.5,
+  "declared": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261203-224308-pr-resilience4j-2507-review-8bedd101.001.1cd411"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 54528.4,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 112.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 96.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 193.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 96.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T135349Z-55438258591bb3a6",
+      "outputs": "20261204T135349Z-57622026c86b26f4",
+      "diff": "20261204T135349Z-594184a54c6b2577"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 713191374848,
+    "peakBytes": 3289653248,
+    "endBytes": 2843017216,
+    "retainedBytes": 8093696,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

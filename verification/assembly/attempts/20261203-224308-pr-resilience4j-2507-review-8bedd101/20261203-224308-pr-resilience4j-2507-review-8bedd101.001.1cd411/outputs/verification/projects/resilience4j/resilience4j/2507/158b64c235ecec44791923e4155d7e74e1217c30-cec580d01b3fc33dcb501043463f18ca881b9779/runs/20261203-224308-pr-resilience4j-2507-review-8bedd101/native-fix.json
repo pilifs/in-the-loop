@@ -1,0 +1,239 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/93f4bb25fc4d94e504942d9f0045a140eb32f959/jvmcontract",
+    "prove",
+    "PublicCaller#isolatesQueue(int)",
+    "--classes",
+    "/tmp/bulkhead-2507-pj_q9s_0/checker-caller",
+    "--classpath",
+    "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "capacity >= 0",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#isolatesQueue(int)",
+      "domain": "capacity: int",
+      "assume": "capacity >= 0",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "statement": "/tmp/jvmcontract-property-980-1796392403133974493-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#isolatesQueue(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "uri": null,
+          "line": 152
+        }
+      ],
+      "output": "✗ PublicCaller#isolatesQueue(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+      "work": "/tmp/jvmcontract-property-980-1796392403133974493-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.004678352,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 2,
+          "merges": 0,
+          "solver_calls": 1,
+          "solving_seconds": 2.3734e-05,
+          "gates_evaluated": 1,
+          "evaluating_seconds": 1.162e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 33,
+          "clauses": 1,
+          "seconds": 0.003891646,
+          "loading_seconds": 0.000121586,
+          "decoding_seconds": 4.0726e-05,
+          "encoding_seconds": 1.634e-06,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "gaps": [
+          {
+            "id": "jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13",
+            "kind": "jdk-static-method",
+            "call": "java.time.Duration.ofSeconds(long)",
+            "sites": [
+              "PublicCaller.<clinit>:15"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+            "treatment": "refused"
+          }
+        ],
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.004,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 33,
+              "clauses": 1
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.015,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.004,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.009
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "capacity",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "capacity: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "capacity >= 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "10"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "50"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "2147483647"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "1bfd32c72df19e816552afad2b29cfc22cdc42ba0829d0d9794c3d735844c5b0",
+    "PublicCaller$Built.class": "c631257ef65eb2bd85b1af291f97d97467f271252ba44df205a7ff3383a1a205",
+    "PublicCaller$Propagator.class": "aff4b1c778ec9ff1cf18fad40f55d88929eb6e8ed37d396afd01c9f0c45364e0",
+    "PublicCaller$Snapshot.class": "7471de9e33560c0d8f6ca08a130338e43aad9585abbf638a4fe57ec046d5b51a"
+  },
+  "classpath": [
+    {
+      "file": "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+      "sha256": "e8929272aaa42f91533fc69a96f45f32626b9129e3247859107ebbbd386893dc"
+    },
+    {
+      "file": "fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+      "sha256": "6cb7bb03599a19ca42235f54a603c17e5ed41de7ac90681c742f721bde4f41b2"
+    },
+    {
+      "file": "dependencies/slf4j-api-1.7.30.jar",
+      "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#isolatesQueue(int)\",\n    \"domain\": \"capacity: int\",\n    \"assume\": \"capacity >= 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-980-1796392403133974493-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#isolatesQueue(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 152\n      }\n    ],\n    \"output\": \"✗ PublicCaller#isolatesQueue(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13 (java.time.Duration.ofSeconds(long) at PublicCaller.<clinit>:15). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-980-1796392403133974493-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.004678352,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 2,\n        \"merges\": 0,\n        \"solver_calls\": 1,\n        \"solving_seconds\": 0.000023734,\n        \"gates_evaluated\": 1,\n        \"evaluating_seconds\": 1.162e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 33,\n        \"clauses\": 1,\n        \"seconds\": 0.003891646,\n        \"loading_seconds\": 0.000121586,\n        \"decoding_seconds\": 0.000040726,\n        \"encoding_seconds\": 1.634e-6,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-static-method:java.time.Duration.ofSeconds(J)Ljava/time/Duration;@jdk-21.0.13\",\n          \"kind\": \"jdk-static-method\",\n          \"call\": \"java.time.Duration.ofSeconds(long)\",\n          \"sites\": [\n            \"PublicCaller.<clinit>:15\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.004,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 33,\n            \"clauses\": 1\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.015,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.004,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.009\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"capacity\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"capacity: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"capacity >= 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}

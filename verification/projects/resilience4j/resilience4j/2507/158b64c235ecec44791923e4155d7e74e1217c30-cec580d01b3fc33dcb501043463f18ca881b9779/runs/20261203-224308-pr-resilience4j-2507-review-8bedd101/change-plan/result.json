@@ -1,0 +1,2027 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/resilience4j/resilience4j/pull/2507",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "sha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "sha256": "a0b17f41e22c3e0dc4a7d3b70266e3964ceb6a84a8b2552d90e2eaa2978e9879",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "sha256": "ccbd05040d349c2d35234dfaa6aa2bcab3966f9565a3793e06828487ee05e4df",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.30.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+            "introducedBy": {
+              "root": 3
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "29f109528b0044397da7d9e7b3695f4ce5655b220f6ad3869518dd5d548a3524",
+        "commit": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "sourceSha256": "985e5e3bc0287f5085ee29592034f47f2688e160382d07ebdd8ffdeb12e7b1f1",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+              "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "selected_by": "rule",
+          "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "sha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "sha256": "e8929272aaa42f91533fc69a96f45f32626b9129e3247859107ebbbd386893dc",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+            "sha256": "6cb7bb03599a19ca42235f54a603c17e5ed41de7ac90681c742f721bde4f41b2",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.30.jar",
+            "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+            "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+            "introducedBy": {
+              "root": 3
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "14e46dbea5afb149224d41c69b363d57b10d5f6cc428f460193ba86a39405844",
+        "commit": "cec580d01b3fc33dcb501043463f18ca881b9779",
+        "sourceSha256": "985e5e3bc0287f5085ee29592034f47f2688e160382d07ebdd8ffdeb12e7b1f1",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+              "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "selected_by": "rule",
+          "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 6,
+      "artifacts": {
+        "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746": {
+          "classes": 4,
+          "physicalDefinitions": 4,
+          "skipped": []
+        },
+        "a0b17f41e22c3e0dc4a7d3b70266e3964ceb6a84a8b2552d90e2eaa2978e9879": {
+          "classes": 36,
+          "physicalDefinitions": 36,
+          "skipped": []
+        },
+        "ccbd05040d349c2d35234dfaa6aa2bcab3966f9565a3793e06828487ee05e4df": {
+          "classes": 80,
+          "physicalDefinitions": 80,
+          "skipped": []
+        },
+        "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57": {
+          "classes": 34,
+          "physicalDefinitions": 34,
+          "skipped": []
+        },
+        "e8929272aaa42f91533fc69a96f45f32626b9129e3247859107ebbbd386893dc": {
+          "classes": 36,
+          "physicalDefinitions": 36,
+          "skipped": []
+        },
+        "6cb7bb03599a19ca42235f54a603c17e5ed41de7ac90681c742f721bde4f41b2": {
+          "classes": 80,
+          "physicalDefinitions": 80,
+          "skipped": []
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3": {
+      "schema": "java-entry-binding/v1",
+      "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
+      "side": "old",
+      "profile": "production",
+      "graph": "29f109528b0044397da7d9e7b3695f4ce5655b220f6ad3869518dd5d548a3524",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "selected_by": "rule",
+        "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+      "artifactSha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "artifactSha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+          "entry": "PublicCaller.class",
+          "classSha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3": {
+      "schema": "java-entry-binding/v1",
+      "revision": "cec580d01b3fc33dcb501043463f18ca881b9779",
+      "side": "new",
+      "profile": "production",
+      "graph": "14e46dbea5afb149224d41c69b363d57b10d5f6cc428f460193ba86a39405844",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+            "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "selected_by": "rule",
+        "sha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+      "artifactSha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "artifactSha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+          "entry": "PublicCaller.class",
+          "classSha256": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+          "sha256": "b3db01ea174fd602ea07518853fc1704ac1b6e666ddeefd8915a624dd498c5b0"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+          "sha256": "1d982405daf8c25accc135d43aed7024f62343496cc3d90105224f48c0598e2d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+          "sha256": "9ea92cb7639a5430fa2f0c0204f3d432b251849106acced4c1c1a0e88d9617b1"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+          "sha256": "2cff4d05f244acc40de989772a6a9ebabca6f515005ab1f811f2ba7f366ac336"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+          "sha256": "77eb0650a8390d422f4f5e9a9188ba2e8b61a0201c2aacf28be9ef6442cdd0e8"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q6",
+        "receipt": {
+          "path": "receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+          "sha256": "9d89adbbe7a59b30aaaf8815de9ef89e08a30a60ecda6d842763ab4bb47eecef"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+          "sha256": "66260cc70a4d1e1f290c16c1387bf8c227ed94f64c0b75faecb7e27087ae0483"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+          "sha256": "b3db01ea174fd602ea07518853fc1704ac1b6e666ddeefd8915a624dd498c5b0"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+          "sha256": "1d982405daf8c25accc135d43aed7024f62343496cc3d90105224f48c0598e2d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+          "sha256": "9ea92cb7639a5430fa2f0c0204f3d432b251849106acced4c1c1a0e88d9617b1"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+          "sha256": "2cff4d05f244acc40de989772a6a9ebabca6f515005ab1f811f2ba7f366ac336"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+          "sha256": "77eb0650a8390d422f4f5e9a9188ba2e8b61a0201c2aacf28be9ef6442cdd0e8"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q6",
+        "receipt": {
+          "path": "receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+          "sha256": "9d89adbbe7a59b30aaaf8815de9ef89e08a30a60ecda6d842763ab4bb47eecef"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+          "sha256": "66260cc70a4d1e1f290c16c1387bf8c227ed94f64c0b75faecb7e27087ae0483"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "29f109528b0044397da7d9e7b3695f4ce5655b220f6ad3869518dd5d548a3524": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "sha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "a0b17f41e22c3e0dc4a7d3b70266e3964ceb6a84a8b2552d90e2eaa2978e9879",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "ccbd05040d349c2d35234dfaa6aa2bcab3966f9565a3793e06828487ee05e4df",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.30.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "introducedBy": {
+            "root": 3
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "29f109528b0044397da7d9e7b3695f4ce5655b220f6ad3869518dd5d548a3524",
+      "commit": "158b64c235ecec44791923e4155d7e74e1217c30",
+      "sourceSha256": "985e5e3bc0287f5085ee29592034f47f2688e160382d07ebdd8ffdeb12e7b1f1",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "14e46dbea5afb149224d41c69b363d57b10d5f6cc428f460193ba86a39405844": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+          "sha256": "b2640a0f9be464da5512795d87b676bc8a58742f43ecb9f4c92dc8f895abf746",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "e8929272aaa42f91533fc69a96f45f32626b9129e3247859107ebbbd386893dc",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "6cb7bb03599a19ca42235f54a603c17e5ed41de7ac90681c742f721bde4f41b2",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.30.jar",
+          "file": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "originalFile": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "deploymentPath": "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "introducedBy": {
+            "root": 3
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/bulkhead-2507-pj_q9s_0/client.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+        "/tmp/bulkhead-2507-pj_q9s_0/classpath/dependencies/slf4j-api-1.7.30.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "14e46dbea5afb149224d41c69b363d57b10d5f6cc428f460193ba86a39405844",
+      "commit": "cec580d01b3fc33dcb501043463f18ca881b9779",
+      "sourceSha256": "985e5e3bc0287f5085ee29592034f47f2688e160382d07ebdd8ffdeb12e7b1f1",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "claimKey": "f5646fb2ec7e65043321e6100844dbb23b5b40a9c8995e452f429ecfda80dd60",
+      "executionKey": "03d41a64953c777332973e97c04a2c3ebf04848d1920c0c53e759675026f2cf4",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child.",
+      "domain": [
+        {
+          "args": [
+            "q1"
+          ],
+          "expected": {
+            "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+          }
+        }
+      ],
+      "scope": "One child requests 50 and two extra registrations. The base was configured for 10 with A alone. The reporter observed the analogous scalar write-through, and the regression requires a distinct result.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q1"
+          ],
+          "expected": {
+            "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+          },
+          "old": {
+            "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+          },
+          "new": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "intendedChange": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "status": "established",
+          "id": "b8bb9519e227bd4f3e3fc1afef673e4257414484f4e000fb7cca49648f7fb369"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "b8bb9519e227bd4f3e3fc1afef673e4257414484f4e000fb7cca49648f7fb369",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+        "sha256": "b3db01ea174fd602ea07518853fc1704ac1b6e666ddeefd8915a624dd498c5b0"
+      },
+      "observerAndReplaySeconds": 3.444
+    },
+    {
+      "id": "q2",
+      "claimKey": "3180914df454f259fe5a0db7174abca5afec6d8a3753b9c87d01a64c17ed00cf",
+      "executionKey": "683a3d070e5a7ce2810050470e22bd4dad286ec009420d3d93b92750556aa1ca",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B).",
+      "domain": [
+        {
+          "args": [
+            "q2"
+          ],
+          "expected": {
+            "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+          }
+        }
+      ],
+      "scope": "A predates the overrides. The two supplied instances have reversed positions in the input array. Reading list elements by index distinguishes the histories.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B)."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q2"
+          ],
+          "expected": {
+            "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+          },
+          "old": {
+            "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+          },
+          "new": {
+            "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+          },
+          "intendedChange": {
+            "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+          },
+          "status": "established",
+          "id": "54d672c6e421e7c06357a6cfb3494ddf21acd2a20500cb7d3abaa2b55a76f0ba"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "54d672c6e421e7c06357a6cfb3494ddf21acd2a20500cb7d3abaa2b55a76f0ba",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+        "sha256": "1d982405daf8c25accc135d43aed7024f62343496cc3d90105224f48c0598e2d"
+      },
+      "observerAndReplaySeconds": 3.59
+    },
+    {
+      "id": "q3",
+      "claimKey": "727d35a6a6ee01be9d0badb8f735f10d5de130ffd578b00eae8c07b26a73a7a1",
+      "executionKey": "164a4eae4eb00f137b163c81a2d133e70fc8bb911a978bd129465e56726a8f21",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child.",
+      "domain": [
+        {
+          "args": [
+            "q3"
+          ],
+          "expected": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          }
+        }
+      ],
+      "scope": "The caller creates two builders from scratch and explicitly assigns every field. This establishes the observer\u2019s queue, reference and sequence readings independently of the copy constructor.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q3"
+          ],
+          "expected": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "old": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "new": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "status": "established",
+          "id": "adef7f38e5a35bafd262c6b6984cd5dad1c3b6a1d9e8ac2ef9d6c1e7d3f3989f"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "adef7f38e5a35bafd262c6b6984cd5dad1c3b6a1d9e8ac2ef9d6c1e7d3f3989f",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+        "sha256": "9ea92cb7639a5430fa2f0c0204f3d432b251849106acced4c1c1a0e88d9617b1"
+      },
+      "observerAndReplaySeconds": 3.432
+    },
+    {
+      "id": "q4",
+      "claimKey": "4e40ca03219cbb94f0f78a18c53a785ef55faa89ad2ab2ec4b8735a1b3d2464f",
+      "executionKey": "bd4f56f3cfdaf03c6876849430ae71d23ad085ecb2ced92604c11d3bd3c1f0d4",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order.",
+      "domain": [
+        {
+          "args": [
+            "q4"
+          ],
+          "expected": {
+            "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+          }
+        }
+      ],
+      "scope": "The two consumers supplied disjoint overrides to a common template. Only the first requested 50, B and C. Only the sibling requested D. Re-reading the first child detects a shared mutable list even if the config objects are distinct.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q4"
+          ],
+          "expected": {
+            "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+          },
+          "old": {
+            "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+          },
+          "new": {
+            "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+          },
+          "intendedChange": {
+            "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+          },
+          "status": "established",
+          "id": "f04677efece18a169285e2834fc2ef25b88b96d3c5c496be90314c2f64d6a86b"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "f04677efece18a169285e2834fc2ef25b88b96d3c5c496be90314c2f64d6a86b",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+        "sha256": "2cff4d05f244acc40de989772a6a9ebabca6f515005ab1f811f2ba7f366ac336"
+      },
+      "observerAndReplaySeconds": 3.389
+    },
+    {
+      "id": "q5",
+      "claimKey": "0a5fa5af34cd4cf7f06218b432dfb525ddc2a1870066be91ca528459b114fe49",
+      "executionKey": "9c313c7c4db4495344bc2b13c2821219f00d5335ad4fb0c998f78f7dbe637839",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds.",
+      "domain": [
+        {
+          "args": [
+            "q5"
+          ],
+          "expected": {
+            "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+          }
+        }
+      ],
+      "scope": "Core 5 exceeds max 4, so the first build must fail on both sides. The later caller requested the original valid template. Its success tests whether a rejected override escaped.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q5"
+          ],
+          "expected": {
+            "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+          },
+          "old": {
+            "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+          },
+          "new": {
+            "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+          },
+          "intendedChange": {
+            "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+          },
+          "status": "established",
+          "id": "c07dea39eb79ab574e40d24ee35a3d962f90009c0b2f478999f1d548f8db9281"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "c07dea39eb79ab574e40d24ee35a3d962f90009c0b2f478999f1d548f8db9281",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+        "sha256": "77eb0650a8390d422f4f5e9a9188ba2e8b61a0201c2aacf28be9ef6442cdd0e8"
+      },
+      "observerAndReplaySeconds": 3.475
+    },
+    {
+      "id": "q6",
+      "claimKey": "88f722a88418742c161c8dd006caf4aefc4010af522f1ec56e537a19fe6185fc",
+      "executionKey": "30519a79d7c936853411ad1c1eda769cb1bd93df6d39b3f7be65f6b9f7f59610",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state.",
+      "domain": [
+        {
+          "args": [
+            "q6"
+          ],
+          "expected": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          }
+        }
+      ],
+      "scope": "The independent builder has an invalid core/max pair. The unchanged upstream validation test checks this relation. The separately built base still has a valid pair.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q6"
+          ],
+          "expected": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          },
+          "old": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          },
+          "new": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          },
+          "status": "established",
+          "id": "4d521c6a3694ed6657572eeac40eb85ac0ffabd40d2ee0e117dadaf7da6d6a61"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "4d521c6a3694ed6657572eeac40eb85ac0ffabd40d2ee0e117dadaf7da6d6a61",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+        "sha256": "9d89adbbe7a59b30aaaf8815de9ef89e08a30a60ecda6d842763ab4bb47eecef"
+      },
+      "observerAndReplaySeconds": 3.5
+    },
+    {
+      "id": "q7",
+      "claimKey": "3ed45bcd20528a95ca5f24ecf4b2ee018a0542d3f864d41d32afabe7ac77b6d9",
+      "executionKey": "cb83a2549655ffc0e568300e0ff4befe412531028b22b15e82b8e9770210c56e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second.",
+      "domain": [
+        {
+          "args": [
+            "q7"
+          ],
+          "expected": {
+            "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          }
+        }
+      ],
+      "scope": "The caller registered B once. A single registration predicts one slot if the builder may be reused. Both pinned build methods append pending instances on every call and return their stored config.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "b7d237e976eba731f27ab852238bb196ed21c021e91aa8b00d558d43df1978a3",
+        "new": "813b2435f140d7f4d78f2fcaf0fc53918733639c71b0098a5b83f453f28729a3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "q7"
+          ],
+          "expected": {
+            "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "old": {
+            "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "new": {
+            "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "intendedChange": {
+            "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "status": "established",
+          "id": "65c035f64bd57365dcb303b6655ec74fbd509917b84173f95317091000c69ad6"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "65c035f64bd57365dcb303b6655ec74fbd509917b84173f95317091000c69ad6",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+        "sha256": "66260cc70a4d1e1f290c16c1387bf8c227ed94f64c0b75faecb7e27087ae0483"
+      },
+      "observerAndReplaySeconds": 3.304
+    }
+  ],
+  "preparationSeconds": 0.9239,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 5
+    },
+    "additional": {},
+    "control": {
+      "established": 2
+    }
+  },
+  "wallSeconds": 25.1061,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/resilience4j/resilience4j/pull/2507",
+    "pair": "pair-edc775186ca686e80382dcc9",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-0c1cce848b171815be46ddef",
+        "name": "q1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "f5646fb2ec7e65043321e6100844dbb23b5b40a9c8995e452f429ecfda80dd60"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "f5646fb2ec7e65043321e6100844dbb23b5b40a9c8995e452f429ecfda80dd60",
+        "executionKey": "03d41a64953c777332973e97c04a2c3ebf04848d1920c0c53e759675026f2cf4",
+        "domain": [
+          {
+            "args": [
+              "q1"
+            ],
+            "expected": {
+              "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child."
+        ],
+        "observation": "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/0e6b6ff385ffb7f2023c7d013b6a3672e37b2c8bc96ea932f9182285733a329f.json",
+          "sha256": "b3db01ea174fd602ea07518853fc1704ac1b6e666ddeefd8915a624dd498c5b0"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q1"
+            ],
+            "expected": {
+              "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+            },
+            "old": {
+              "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+            },
+            "new": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            },
+            "intendedChange": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            },
+            "status": "established",
+            "id": "b8bb9519e227bd4f3e3fc1afef673e4257414484f4e000fb7cca49648f7fb369"
+          }
+        ]
+      },
+      {
+        "id": "claim-cf5a1ed82298a93827a4dd49",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "3180914df454f259fe5a0db7174abca5afec6d8a3753b9c87d01a64c17ed00cf"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "3180914df454f259fe5a0db7174abca5afec6d8a3753b9c87d01a64c17ed00cf",
+        "executionKey": "683a3d070e5a7ce2810050470e22bd4dad286ec009420d3d93b92750556aa1ca",
+        "domain": [
+          {
+            "args": [
+              "q2"
+            ],
+            "expected": {
+              "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B)."
+        ],
+        "observation": "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B).",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/2d2723ce43a3aff6b391a2a9c06ae86dbd989a4a36cb5c099a57c30c635ca24a.json",
+          "sha256": "1d982405daf8c25accc135d43aed7024f62343496cc3d90105224f48c0598e2d"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q2"
+            ],
+            "expected": {
+              "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+            },
+            "old": {
+              "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+            },
+            "new": {
+              "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+            },
+            "intendedChange": {
+              "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+            },
+            "status": "established",
+            "id": "54d672c6e421e7c06357a6cfb3494ddf21acd2a20500cb7d3abaa2b55a76f0ba"
+          }
+        ]
+      },
+      {
+        "id": "claim-1db0e9aaa5fb2cfadcf92841",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "727d35a6a6ee01be9d0badb8f735f10d5de130ffd578b00eae8c07b26a73a7a1"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "727d35a6a6ee01be9d0badb8f735f10d5de130ffd578b00eae8c07b26a73a7a1",
+        "executionKey": "164a4eae4eb00f137b163c81a2d133e70fc8bb911a978bd129465e56726a8f21",
+        "domain": [
+          {
+            "args": [
+              "q3"
+            ],
+            "expected": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child."
+        ],
+        "observation": "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/f6a3a800c827dc09c645c1ac7c84bdfe46d528e341f19e9804995bb094fa90dd.json",
+          "sha256": "9ea92cb7639a5430fa2f0c0204f3d432b251849106acced4c1c1a0e88d9617b1"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q3"
+            ],
+            "expected": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            },
+            "old": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            },
+            "new": {
+              "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+            },
+            "status": "established",
+            "id": "adef7f38e5a35bafd262c6b6984cd5dad1c3b6a1d9e8ac2ef9d6c1e7d3f3989f"
+          }
+        ]
+      },
+      {
+        "id": "claim-ab9d30caaf4a61bffb009c72",
+        "name": "q4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "4e40ca03219cbb94f0f78a18c53a785ef55faa89ad2ab2ec4b8735a1b3d2464f"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "4e40ca03219cbb94f0f78a18c53a785ef55faa89ad2ab2ec4b8735a1b3d2464f",
+        "executionKey": "bd4f56f3cfdaf03c6876849430ae71d23ad085ecb2ced92604c11d3bd3c1f0d4",
+        "domain": [
+          {
+            "args": [
+              "q4"
+            ],
+            "expected": {
+              "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order."
+        ],
+        "observation": "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/f6e51835e98c66f44086658a980ceb0add73560ba0a83549712562281854ee43.json",
+          "sha256": "2cff4d05f244acc40de989772a6a9ebabca6f515005ab1f811f2ba7f366ac336"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q4"
+            ],
+            "expected": {
+              "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+            },
+            "old": {
+              "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+            },
+            "new": {
+              "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+            },
+            "intendedChange": {
+              "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+            },
+            "status": "established",
+            "id": "f04677efece18a169285e2834fc2ef25b88b96d3c5c496be90314c2f64d6a86b"
+          }
+        ]
+      },
+      {
+        "id": "claim-743c5ee6f173c2ec37f1348f",
+        "name": "q5",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "0a5fa5af34cd4cf7f06218b432dfb525ddc2a1870066be91ca528459b114fe49"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "0a5fa5af34cd4cf7f06218b432dfb525ddc2a1870066be91ca528459b114fe49",
+        "executionKey": "9c313c7c4db4495344bc2b13c2821219f00d5335ad4fb0c998f78f7dbe637839",
+        "domain": [
+          {
+            "args": [
+              "q5"
+            ],
+            "expected": {
+              "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds."
+        ],
+        "observation": "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/1be42311237ec0b57488c092144abc45d56f0d31c9558d87a54d346aebfa5945.json",
+          "sha256": "77eb0650a8390d422f4f5e9a9188ba2e8b61a0201c2aacf28be9ef6442cdd0e8"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q5"
+            ],
+            "expected": {
+              "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+            },
+            "old": {
+              "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+            },
+            "new": {
+              "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+            },
+            "intendedChange": {
+              "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+            },
+            "status": "established",
+            "id": "c07dea39eb79ab574e40d24ee35a3d962f90009c0b2f478999f1d548f8db9281"
+          }
+        ]
+      },
+      {
+        "id": "claim-666fd52983a0e9017d12a65a",
+        "name": "q6",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "88f722a88418742c161c8dd006caf4aefc4010af522f1ec56e537a19fe6185fc"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "88f722a88418742c161c8dd006caf4aefc4010af522f1ec56e537a19fe6185fc",
+        "executionKey": "30519a79d7c936853411ad1c1eda769cb1bd93df6d39b3f7be65f6b9f7f59610",
+        "domain": [
+          {
+            "args": [
+              "q6"
+            ],
+            "expected": {
+              "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state."
+        ],
+        "observation": "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/2cd2e2939c87c1543a3eb1e52236604e8fec7bc33ac66faf762d23c4adf9c1d0.json",
+          "sha256": "9d89adbbe7a59b30aaaf8815de9ef89e08a30a60ecda6d842763ab4bb47eecef"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q6"
+            ],
+            "expected": {
+              "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+            },
+            "old": {
+              "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+            },
+            "new": {
+              "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+            },
+            "status": "established",
+            "id": "4d521c6a3694ed6657572eeac40eb85ac0ffabd40d2ee0e117dadaf7da6d6a61"
+          }
+        ]
+      },
+      {
+        "id": "claim-e539e91cfb8a2bea2b7ef9c5",
+        "name": "q7",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "3ed45bcd20528a95ca5f24ecf4b2ee018a0542d3f864d41d32afabe7ac77b6d9"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-edc775186ca686e80382dcc9",
+        "claimKey": "3ed45bcd20528a95ca5f24ecf4b2ee018a0542d3f864d41d32afabe7ac77b6d9",
+        "executionKey": "cb83a2549655ffc0e568300e0ff4befe412531028b22b15e82b8e9770210c56e",
+        "domain": [
+          {
+            "args": [
+              "q7"
+            ],
+            "expected": {
+              "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second."
+        ],
+        "observation": "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/35f89aded007090b2955cc0e52c72f8e96a4875aba3def872a10e3634a7cb02c.json",
+          "sha256": "66260cc70a4d1e1f290c16c1387bf8c227ed94f64c0b75faecb7e27087ae0483"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "q7"
+            ],
+            "expected": {
+              "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            },
+            "old": {
+              "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            },
+            "new": {
+              "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            },
+            "intendedChange": {
+              "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+            },
+            "status": "established",
+            "id": "65c035f64bd57365dcb303b6655ec74fbd509917b84173f95317091000c69ad6"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-0c1cce848b171815be46ddef",
+          "claim-cf5a1ed82298a93827a4dd49",
+          "claim-1db0e9aaa5fb2cfadcf92841",
+          "claim-ab9d30caaf4a61bffb009c72",
+          "claim-743c5ee6f173c2ec37f1348f",
+          "claim-666fd52983a0e9017d12a65a",
+          "claim-e539e91cfb8a2bea2b7ef9c5"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-8b2fbb6553408c6f69536e20"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-edc775186ca686e80382dcc9",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}
