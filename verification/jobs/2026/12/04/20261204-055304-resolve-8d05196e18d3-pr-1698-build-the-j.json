@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-055304-resolve-8d05196e18d3-pr-1698-build-the-j",
+  "title": "Resolve readiness 8d05196e18d3: pr-1698: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fb69f884.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    ],
+    "proof-generation": [
+      "2d92bda557d7160ba3ed791312f46c890bb0b118ea0c6e978feb7968cad178e4"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1698-e733eae1f0cd-brief-setup"
+    ],
+    "proof-operation": [
+      "8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fb69f884"
+    ],
+    "paths": [
+      "verification/readiness/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1698",
+  "submitted": {
+    "at": "2026-12-04T05:53:04+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "source": {
+    "revision": "4585b017d193630075d3d0a5f3b7272f308c7315"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json --receipt verification/readiness/receipts/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8d05196e18d3ea48606f7f52be15dcc028b7b8fb61b79fd3b3e4f8ba59a95024.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
