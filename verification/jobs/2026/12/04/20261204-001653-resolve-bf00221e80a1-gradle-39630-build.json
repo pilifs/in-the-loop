@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-001653-resolve-bf00221e80a1-gradle-39630-build",
+  "title": "Resolve readiness bf00221e80a1: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-gradle-39630-landed-34e098f4.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224500-proof-campaign-repla-gradle-39630-landed-34e098f4"
+    ],
+    "paths": [
+      "verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "gradle-39630",
+  "submitted": {
+    "at": "2026-12-04T00:16:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "51ae8555e45a4946d9e23ec712c87fcf54513884"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json --receipt verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
