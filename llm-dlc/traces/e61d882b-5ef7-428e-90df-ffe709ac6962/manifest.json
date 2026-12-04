@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T10:15:18.897Z",
-  "duration_seconds": 1460255,
+  "ended": "2026-12-04T10:16:34.802Z",
+  "duration_seconds": 1460331,
   "stats": {
     "turns": 494,
-    "api_calls": 5477,
+    "api_calls": 5478,
     "tool_calls": 4787,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112573,
-      "output_tokens": 3428068,
-      "cache_read_input_tokens": 1892031439,
-      "cache_creation_input_tokens": 10782425
+      "input_tokens": 112575,
+      "output_tokens": 3428344,
+      "cache_read_input_tokens": 1892546730,
+      "cache_creation_input_tokens": 10783653
     }
   },
   "tools": {
@@ -380,24 +380,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T10:15:18.897Z",
+      "ended": "2026-12-04T10:16:34.802Z",
       "turns": 18,
-      "api_calls": 315,
+      "api_calls": 316,
       "usage": {
-        "input_tokens": 748,
-        "output_tokens": 214107,
-        "cache_read_input_tokens": 101824681,
-        "cache_creation_input_tokens": 796717
+        "input_tokens": 750,
+        "output_tokens": 214383,
+        "cache_read_input_tokens": 102339972,
+        "cache_creation_input_tokens": 797945
       },
-      "peak_context_tokens": 515293
+      "peak_context_tokens": 516521
     }
   ],
   "log": {
-    "sha256": "eebd8a929fa1604c7b615a2262d8d012356c174986782953e5e76aac5dee1c64",
-    "bytes": 93135405,
-    "lines": 45635,
-    "gzip_bytes": 15507208,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/eebd8a929fa1604c7b615a2262d8d012356c174986782953e5e76aac5dee1c64.jsonl.gz"
+    "sha256": "f463884bcb54e8fbbfa0988f7ba30da75b7a12b75f7dd57642c5c7aa7ecd391b",
+    "bytes": 93161040,
+    "lines": 45641,
+    "gzip_bytes": 15510814,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f463884bcb54e8fbbfa0988f7ba30da75b7a12b75f7dd57642c5c7aa7ecd391b.jsonl.gz"
   },
   "subagents": [
     {
@@ -25910,6 +25910,14 @@
       "summary": "Bound the cases in flight with one cap instead of an open limit per stage",
       "body": "At the user's word, the queued operations brief keeps a running limit per stage (only phases with an agent at work count against sessions and in ahead) and replaces the per-stage open limits with one cap on cases in flight across all stages, waiting phases included. Without it a waiting phase frees its running slot and the dispatcher could keep opening cases, each holding a workspace, its jobs' disk and committed spend. The acceptance's replay checks that nothing new is admitted at the cap even with running slots free.",
       "log_sha256": "eebd8a929fa1604c7b615a2262d8d012356c174986782953e5e76aac5dee1c64"
+    },
+    {
+      "change_id": "rlmowxowunwlopnmknktnpzyqrzpulwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224308-pr-resilience4j-2507-pin-a0234bcf: passed: 1 passed step(s) in 1.2s, peak 65.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "f463884bcb54e8fbbfa0988f7ba30da75b7a12b75f7dd57642c5c7aa7ecd391b"
     }
   ],
   "logs": {
@@ -29690,6 +29698,12 @@
       "lines": 29539,
       "gzip_bytes": 10279383,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c.jsonl.gz"
+    },
+    "f463884bcb54e8fbbfa0988f7ba30da75b7a12b75f7dd57642c5c7aa7ecd391b": {
+      "bytes": 93161040,
+      "lines": 45641,
+      "gzip_bytes": 15510814,
+      "url": null
     },
     "f46dc07853d514a8683eae1f4d14170966b15113b016344c562f5be46890ca8c": {
       "bytes": 18638458,

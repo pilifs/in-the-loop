@@ -1,0 +1,73 @@
+--- /dev/null
++++ b/verification/setups/pr-resilience4j-2507-4668470137f7/pins.json
+@@ -0,0 +1,70 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-resilience4j-2507-4668470137f7",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T10:13:49+00:00",
++  "job": "20261203-224308-pr-resilience4j-2507-pin-a0234bcf",
++  "inputs": "6351619f2526c0b728d14a5c7c4a4ea38187242e06dc71a5c09a8b2e957f2ada",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:resilience4j",
++      "kind": "git-mirror",
++      "name": "resilience4j",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
++      "url": "https://github.com/resilience4j/resilience4j.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
++      "kind": "revision",
++      "source": "resilience4j",
++      "commit": "158b64c235ecec44791923e4155d7e74e1217c30",
++      "cases": [
++        {
++          "case": "pr-2507",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "aca7379108ec6dc8d3c003d31de6994468a34139",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:resilience4j@cec580d01b3fc33dcb501043463f18ca881b9779",
++      "kind": "revision",
++      "source": "resilience4j",
++      "commit": "cec580d01b3fc33dcb501043463f18ca881b9779",
++      "cases": [
++        {
++          "case": "pr-2507",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "892236fa4797ce36f9dd8ef14875d4d5a9d1766c",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    }
++  ],
++  "problems": []
++}

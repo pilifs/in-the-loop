@@ -28954,6 +28954,14 @@
       "summary": "Bound the cases in flight with one cap instead of an open limit per stage",
       "body": "At the user's word, the queued operations brief keeps a running limit per stage (only phases with an agent at work count against sessions and in ahead) and replaces the per-stage open limits with one cap on cases in flight across all stages, waiting phases included. Without it a waiting phase frees its running slot and the dispatcher could keep opening cases, each holding a workspace, its jobs' disk and committed spend. The acceptance's replay checks that nothing new is admitted at the cap even with running slots free.",
       "log_sha256": "96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9"
+    },
+    {
+      "change_id": "rlmowxowunwlopnmknktnpzyqrzpulwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224308-pr-resilience4j-2507-pin-a0234bcf: passed: 1 passed step(s) in 1.2s, peak 65.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "96b3bcab1adf5b6281060a17bd4371db4d652b7c482fd7923b169c8d920281d9"
     }
   ],
   "logs": {
