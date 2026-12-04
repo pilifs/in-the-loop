@@ -535,8 +535,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2811 | 3579 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 499 | 3184 | ended |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2819 | 3590 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 503 | 3191 | open |
 
 **Every other session:**
 
@@ -547,7 +547,9 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-04 10:49 UTC | [01a240ac-649c-78c2-845f-41c37d1ce5cb](traces/01a240ac-649c-78c2-845f-41c37d1ce5cb/summary.md) | 0 | 1 | open |
 | 2026-12-04 10:48 UTC | [01a240ab-ba1e-7b91-95dc-780ad8c4e5f3](traces/01a240ab-ba1e-7b91-95dc-780ad8c4e5f3/summary.md) | 0 | 1 | open |
 | 2026-12-04 10:48 UTC | [01a240ab-8b2f-7133-bdff-8c1b6eb6ec2b](traces/01a240ab-8b2f-7133-bdff-8c1b6eb6ec2b/summary.md) | 1 | 1 | open |
-| 2026-12-04 09:25 UTC | [f4953ac6-2321-4b4f-a099-ef4f0b8c9f28](traces/f4953ac6-2321-4b4f-a099-ef4f0b8c9f28/summary.md) | 11 | 3 | open |
+| 2026-12-04 10:47 UTC | [01a240a2-e163-7153-8bc4-c04a74bf8c53](traces/01a240a2-e163-7153-8bc4-c04a74bf8c53/summary.md) | 1 | 1 | open |
+| 2026-12-04 10:39 UTC | [01a240a2-e142-72b2-bc05-c3c20a47626c](traces/01a240a2-e142-72b2-bc05-c3c20a47626c/summary.md) | 1 | 2 | open |
+| 2026-12-04 09:25 UTC | [f4953ac6-2321-4b4f-a099-ef4f0b8c9f28](traces/f4953ac6-2321-4b4f-a099-ef4f0b8c9f28/summary.md) | 15 | 23 | ended |
 | 2026-12-04 09:11 UTC | [01a2404c-6532-7092-b0df-26f4aaba0143](traces/01a2404c-6532-7092-b0df-26f4aaba0143/summary.md) | 0 | 1 | open |
 | 2026-12-04 09:06 UTC | [01a2404d-c28d-7450-a51e-9ebfde4e3004](traces/01a2404d-c28d-7450-a51e-9ebfde4e3004/summary.md) | 0 | 1 | open |
 | 2026-12-04 09:04 UTC | [01a2404c-9930-7cf2-aceb-958652eff52f](traces/01a2404c-9930-7cf2-aceb-958652eff52f/summary.md) | 0 | 1 | open |

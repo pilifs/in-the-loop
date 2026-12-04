@@ -1,0 +1,57 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-731-1393bc51f5f3-proof",
+  "created": "2026-12-03T22:40:12.235629+00:00",
+  "title": "Review https://github.com/apache/commons-collections/pull/731 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Verify Commons Collections #731 bulk insertion and its attached Jupiter tests",
+        "description": "Execute the seven registered caller histories on both immutable revisions. Record both ordered map readbacks, size, call outcome and classifier code source. Repeat each finite prediction through the change plan on its original deployment.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-731-1393bc51f5f3",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan",
+            "build:artifact-check"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "needs": [
+          {
+            "readiness": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "6m",
+          "timeout": "20m"
+        },
+        "steps": [
+          {
+            "name": "Run the original public calls, archive lookups and both change plans",
+            "run": "python3 verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/public/adapter/review.py baa8d31920359a3b062acdfd73019030e27269e8912ec6ed76613a3305859df4",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/runs"
+        ],
+        "expected": "Fourteen original-JVM outcomes, the six named method lookups with provenance, and a paired result or first failed operation for each change plan."
+      }
+    }
+  ]
+}
