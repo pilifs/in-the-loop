@@ -27,7 +27,10 @@ case `pr-2507`, its immutable pair unchanged (parent `158b64c235ecec44791923e415
 J1 to J3 in [`judgments.json`](../../verification/setups/pr-resilience4j-2507-4668470137f7/judgments.json): the
 request's mirror path corrected to the one this machine holds (`git-mirrors/resilience4j.git`, which ends in 2023
 and lacks both pins, so the pin job fetches them from the allowed `github.com/resilience4j/`); one runtime
-landed-tests task on Java 21; the S-batch mirror, Central and the plugin portal only.
+landed-tests task on Java 21; the S-batch mirror, Central and the plugin portal only. J4: the build has no
+toolchain (source and target 21 on whichever JDK runs Gradle), so the template's Gradle default of JDK 25 was
+replaced by `jdk: 21`, the plan's compile and observation version; `expand` then named Temurin 21.0.13+9 and the
+Gradle 9.4.1 distribution of the parent's wrapper, and the pins were taken again with those tools.
 
 ## Earlier evidence
 

@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224308-pr-resilience4j-2507-pin-014037c3",
+  "title": "Pin the inputs of the setup pr-resilience4j-2507-4668470137f7",
+  "description": "The pin job of the setup request verification/setups/pr-resilience4j-2507-4668470137f7/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-resilience4j-2507-4668470137f7"
+    ],
+    "proof-line": [
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779"
+    ],
+    "proof-generation": [
+      "137f8b16c0a4b447429e0cc3ad5367f6b37454621a251e23b012d079a491296e"
+    ],
+    "proof-producer": [
+      "pr-resilience4j-2507-4668470137f7-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-resilience4j-2507-4668470137f7"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-resilience4j-2507-4668470137f7-pin",
+    "row": "pin",
+    "work": "014037c3342bb9e51264f463937cb2a3b3ef61cc51b1491eebdb34f3c24c4df0"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:43:08.616571+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-resilience4j-2507-4668470137f7/request.json --run --out verification/setups/pr-resilience4j-2507-4668470137f7/pins.json --inputs 45c0217bb089f5f6aca14b7376383564d0f2e1c5339c18bb8f88acb50ae50081"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-resilience4j-2507-4668470137f7/pins.json"
+  ],
+  "supersedes": "20261203-224308-pr-resilience4j-2507-pin-a0234bcf"
+}
