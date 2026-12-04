@@ -1,0 +1,88 @@
+--- /dev/null
++++ b/verification/setups/pr-commons-imaging-558-db574b819c7c/pins.json
+@@ -0,0 +1,85 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-commons-imaging-558-db574b819c7c",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T13:18:14+00:00",
++  "job": "20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca",
++  "inputs": "b15695438afbfd797c3f145b499c7c323362cb8409c3dc6957a0b8b54f6015d7",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:commons-imaging",
++      "kind": "git-mirror",
++      "name": "commons-imaging",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
++      "url": "https://github.com/apache/commons-imaging.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:commons-imaging@ebe0572d828c9129869ec9d8b12e326cf4701681",
++      "kind": "revision",
++      "source": "commons-imaging",
++      "commit": "ebe0572d828c9129869ec9d8b12e326cf4701681",
++      "cases": [
++        {
++          "case": "pr-558",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "8d143c215cf55bc19da00738080ea5652794e8f0",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "530AA5F25C25011F",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:commons-imaging@cb880244831a5a1dc11144b5002993050aad01f2",
++      "kind": "revision",
++      "source": "commons-imaging",
++      "commit": "cb880244831a5a1dc11144b5002993050aad01f2",
++      "cases": [
++        {
++          "case": "pr-558",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "8ed523eeb2963cdb6386d4828f1335e63bf29887",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": []
++}
