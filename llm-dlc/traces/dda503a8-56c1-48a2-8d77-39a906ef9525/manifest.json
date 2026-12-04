@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "dda503a8-56c1-48a2-8d77-39a906ef9525",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-brie",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T11:56:12.776Z",
+  "ended": "2026-12-04T11:58:30.877Z",
+  "duration_seconds": 138,
+  "stats": {
+    "turns": 1,
+    "api_calls": 23,
+    "tool_calls": 25,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 117888,
+    "usage": {
+      "input_tokens": 46,
+      "output_tokens": 14361,
+      "cache_read_input_tokens": 1923548,
+      "cache_creation_input_tokens": 104124
+    }
+  },
+  "tools": {
+    "Bash": 23,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-imaging-551-f04bd1e4ad54-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T11:56:12.776Z",
+      "ended": "2026-12-04T11:58:30.877Z",
+      "turns": 1,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 14361,
+        "cache_read_input_tokens": 1923548,
+        "cache_creation_input_tokens": 104124
+      },
+      "peak_context_tokens": 117888
+    }
+  ],
+  "log": {
+    "sha256": "d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace",
+    "bytes": 961307,
+    "lines": 232,
+    "gzip_bytes": 197812,
+    "path": "llm-dlc/traces/dda503a8-56c1-48a2-8d77-39a906ef9525/logs/d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yrsquntoywukywruxyulmupuqlqvkpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
+      "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
+      "log_sha256": "d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace"
+    }
+  ],
+  "logs": {
+    "d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace": {
+      "bytes": 961307,
+      "lines": 232,
+      "gzip_bytes": 197812,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-4b314d8457d27e37d9"
+}
