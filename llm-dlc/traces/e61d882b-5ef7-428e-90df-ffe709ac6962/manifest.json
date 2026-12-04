@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T14:14:36.164Z",
-  "duration_seconds": 1474613,
+  "ended": "2026-12-04T14:18:26.423Z",
+  "duration_seconds": 1474843,
   "stats": {
-    "turns": 525,
-    "api_calls": 5660,
-    "tool_calls": 4947,
+    "turns": 526,
+    "api_calls": 5671,
+    "tool_calls": 4961,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113027,
-      "output_tokens": 3584564,
-      "cache_read_input_tokens": 1951479294,
-      "cache_creation_input_tokens": 11146774
+      "input_tokens": 113051,
+      "output_tokens": 3593475,
+      "cache_read_input_tokens": 1955446619,
+      "cache_creation_input_tokens": 11181801
     }
   },
   "tools": {
-    "Bash": 4408,
+    "Bash": 4422,
     "SendMessage": 186,
     "Edit": 109,
     "Read": 74,
@@ -395,24 +395,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T14:14:36.164Z",
-      "turns": 20,
-      "api_calls": 137,
+      "ended": "2026-12-04T14:18:26.423Z",
+      "turns": 21,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 334,
-        "output_tokens": 119939,
-        "cache_read_input_tokens": 34750081,
-        "cache_creation_input_tokens": 316193
+        "input_tokens": 358,
+        "output_tokens": 128850,
+        "cache_read_input_tokens": 38717406,
+        "cache_creation_input_tokens": 351220
       },
-      "peak_context_tokens": 345540
+      "peak_context_tokens": 380567
     }
   ],
   "log": {
-    "sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510",
-    "bytes": 97437185,
-    "lines": 47378,
-    "gzip_bytes": 16330468,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510.jsonl.gz"
+    "sha256": "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679",
+    "bytes": 97692250,
+    "lines": 47475,
+    "gzip_bytes": 16368116,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679.jsonl.gz"
   },
   "subagents": [
     {
@@ -26869,6 +26869,14 @@
       "summary": "Merge the single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup into the line",
       "body": "The single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup (session c73f9341-a938-4276-88e9-98d8a39f8abb) worked in the workspace proof-line-220aad43b5458b48b9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "pzwtokwqxspzptysxpkslpmwmlqkrxrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-220aad43b5458b48b9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679"
     }
   ],
   "logs": {
@@ -27608,6 +27616,12 @@
       "bytes": 96215951,
       "lines": 46677,
       "gzip_bytes": 16155913,
+      "url": null
+    },
+    "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679": {
+      "bytes": 97692250,
+      "lines": 47475,
+      "gzip_bytes": 16368116,
       "url": null
     },
     "30ce62d0aab5898ac97fcbcb34e852c89ca6eb67e02518f95628dbbf2db3dc99": {
