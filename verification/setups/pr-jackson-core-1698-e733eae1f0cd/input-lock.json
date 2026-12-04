@@ -1,0 +1,95 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "pr-jackson-core-1698-e733eae1f0cd",
+  "state": "pinned",
+  "request": {
+    "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json",
+    "inputs": "ace30b109a1cdc3010e109a209cbcb49bf70cf429c0011cd505744b1d8e2c5b1"
+  },
+  "pinnedAt": "2026-12-04T05:42:26+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261203-223850-pr-jackson-core-1698-pin-47c57711",
+      "status": "passed",
+      "sha256": "24374ae3ce36564b5726443f0899d0077c2652e1bd39cb4f10cbbc708335fb6e"
+    }
+  ],
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:jackson-core",
+      "kind": "git-mirror",
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-core@e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "cases": [
+        {
+          "case": "pr-1698",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "ecce2ed6fcd1ff006f7d84e4fce6b58229a62dc1",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:jackson-core@211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "cases": [
+        {
+          "case": "pr-1698",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "3d0dfd875ee98898f0ac9e7062f1f08c4b5515e5",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    }
+  ],
+  "problems": []
+}

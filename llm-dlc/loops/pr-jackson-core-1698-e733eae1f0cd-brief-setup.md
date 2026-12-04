@@ -26,6 +26,11 @@ No earlier receipt covers this pair; EW-1 is a caller-side source file and needs
 
 ## Progress
 
-- Pin job submitted (batch `pr-jackson-core-1698-e733eae1f0cd-pin`). Next: `lock`, then `tasks` and the resolutions.
+- Pin job `20261203-223850-pr-jackson-core-1698-pin-47c57711` passed; the input lock is `pinned` with no problems
+  (both revisions in the mirror by id, no signature to check; the JDK and Maven trees by their digests).
+- The operation's shared base is the empty `/usr/share/base-files` (no earlier campaign's cache), as the other
+  template setups use; the case was expanded again for it.
+- Task jobs submitted (batch `pr-jackson-core-1698-e733eae1f0cd`): `landed-tests` (operation `8d05196e18d3`, tests-run)
+  and `caller-runtime` (operation `c46c024ed5e0`, builds), each waiting for its resolution.
 - If the resolution is withheld because `jackson-base:2.18.11-SNAPSHOT` is no longer served (2.18.11 was released
   2026-09-20), the next step is a rebuild of it from the `jackson-bom` mirror (skill step 4), before any fallback.

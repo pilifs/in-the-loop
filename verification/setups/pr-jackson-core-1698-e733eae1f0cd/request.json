@@ -92,7 +92,7 @@
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json",
-              "sha256": "1c0cd3dfdaac884fd6d1d281fb616f44455e98c35579c8aa50ec699cf2fa1b9f"
+              "sha256": "00e8237fc9f6caee031fd5a8d51b5a1616a8b3eedc8e60e31d1ec3560eadb8d3"
             },
             "build": "maven on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -184,7 +184,7 @@
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json",
-              "sha256": "1c0cd3dfdaac884fd6d1d281fb616f44455e98c35579c8aa50ec699cf2fa1b9f"
+              "sha256": "00e8237fc9f6caee031fd5a8d51b5a1616a8b3eedc8e60e31d1ec3560eadb8d3"
             },
             "build": "maven on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -223,5 +223,18 @@
       "kind": "tree",
       "path": "~/.sdkman/candidates/maven/3.10.0"
     }
-  ]
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots for the jackson-base SNAPSHOT parent)."
+    },
+    "view": {
+      "env": "JC1698_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  }
 }
