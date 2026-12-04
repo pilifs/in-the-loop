@@ -1,0 +1,171 @@
+transplanted src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java
+case=pr-731 step=transplant revision=b76ec29cbf3b5659de244fe643b4875726a8fa49 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest,org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ commons-collections4 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ commons-collections4 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-collections4 ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-collections4 ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 20 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-collections4 ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-collections4 ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-collections4 ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ commons-collections4 ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/main/resources
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ commons-collections4 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 367 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/main/java/org/apache/commons/collections4/BagUtils.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/main/java/org/apache/commons/collections4/BagUtils.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/main/java/org/apache/commons/collections4/ClosureUtils.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/main/java/org/apache/commons/collections4/ClosureUtils.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:6.0.2:manifest (bundle-manifest) @ commons-collections4 ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ commons-collections4 ---
+[INFO] Copying 197 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ commons-collections4 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 311 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/test/java/org/apache/commons/collections4/BagUtilsTest.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/test/java/org/apache/commons/collections4/BagUtilsTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/test/java/org/apache/commons/collections4/ComparatorUtilsTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/src/test/java/org/apache/commons/collections4/ComparatorUtilsTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (prepare-agent) @ commons-collections4 ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ commons-collections4 ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/preload.log
+[INFO] Running org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest
+[INFO] Running org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest
+[INFO] Running org.apache.commons.collections4.map.AbstractMapTest$MapEntrySetTest
+[ERROR] Tests run: 143, Failures: 0, Errors: 2, Skipped: 4, Time elapsed: 0.230 s <<< FAILURE! -- in org.apache.commons.collections4.map.AbstractMapTest$MapEntrySetTest
+[ERROR] org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableAppliesTransformValueOverride -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.NullPointerException: transformer
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.commons.collections4.IterableUtils.transformedIterable(IterableUtils.java:1000)
+	at org.apache.commons.collections4.FluentIterable.transform(FluentIterable.java:453)
+	at org.apache.commons.collections4.multimap.TransformedMultiValuedMap.putAll(TransformedMultiValuedMap.java:136)
+	at org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableAppliesTransformValueOverride(TransformedMultiValuedMapTest.java:155)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableWithNullTransformers -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: transformer
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.commons.collections4.IterableUtils.transformedIterable(IterableUtils.java:1000)
+	at org.apache.commons.collections4.FluentIterable.transform(FluentIterable.java:453)
+	at org.apache.commons.collections4.multimap.TransformedMultiValuedMap.putAll(TransformedMultiValuedMap.java:136)
+	at org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableWithNullTransformers(TransformedMultiValuedMapTest.java:139)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.apache.commons.collections4.map.AbstractMapTest$MapKeySetTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.926 s -- in org.apache.commons.collections4.map.AbstractMapTest$MapKeySetTest
+[INFO] Running org.apache.commons.collections4.map.AbstractMapTest$MapValuesTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in org.apache.commons.collections4.map.AbstractMapTest$MapValuesTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.741 s -- in org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest
+[INFO] Running org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapEntriesTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.293 s -- in org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapEntriesTest
+[INFO] Running org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapKeysTest
+[INFO] Running org.apache.commons.collections4.multiset.AbstractMultiSetTest$MultiSetUniqueSetTest
+[INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in org.apache.commons.collections4.multiset.AbstractMultiSetTest$MultiSetUniqueSetTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapKeysTest
+[INFO] Running org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapKeySetTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapKeySetTest
+[INFO] Running org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapValuesTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.440 s -- in org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapValuesTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.093 s -- in org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   TransformedMultiValuedMapTest.testPutAllIterableAppliesTransformValueOverride:155 » NullPointer transformer
+[ERROR]   TransformedMultiValuedMapTest.testPutAllIterableWithNullTransformers:139 » NullPointer transformer
+[INFO] 
+[ERROR] Tests run: 360, Failures: 0, Errors: 2, Skipped: 3
+[INFO] 
+[ERROR] 
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ commons-collections4 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (default) @ commons-collections4 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/commons-collections4-4.6.1-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/moditect --add-modules org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/moditect/org.apache.commons.collections4/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247/001-769183/work/verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/.build-pr-731-transplant-f5_a11d1/tree/target/moditect/generated-sources/org.apache.commons.collections4/module-info.java
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  50.874 s
+[INFO] Finished at: 2026-12-04T10:15:10Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-731", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 2, "failing": ["org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableAppliesTransformValueOverride", "org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.testPutAllIterableWithNullTransformers"], "failures": 0, "landedClasses": ["org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest"], "reports": 1, "revision": "b76ec29cbf3b5659de244fe643b4875726a8fa49", "skipped": 3, "step": "transplant", "tests": 147, "verdict": "fails"}

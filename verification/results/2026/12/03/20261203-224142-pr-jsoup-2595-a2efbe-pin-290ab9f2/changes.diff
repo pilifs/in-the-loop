@@ -1,0 +1,88 @@
+--- /dev/null
++++ b/verification/setups/pr-jsoup-2595-a2efbe9387fa/pins.json
+@@ -0,0 +1,85 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-jsoup-2595-a2efbe9387fa",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T10:15:08+00:00",
++  "job": "20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2",
++  "inputs": "e66435a34cc6a0f706abb7a095dd5a0e67d8563b434c5e2414bf58757822e946",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:jsoup",
++      "kind": "git-mirror",
++      "name": "jsoup",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
++      "url": "https://github.com/jhy/jsoup.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:jsoup@e333f6b60e216f31869aaad99e7146ee41dbae7b",
++      "kind": "revision",
++      "source": "jsoup",
++      "commit": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
++      "cases": [
++        {
++          "case": "pr-2595",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "fb4fce9815d16ce65bbd0be83cebcb584026c1c0",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:jsoup@444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "kind": "revision",
++      "source": "jsoup",
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "cases": [
++        {
++          "case": "pr-2595",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "6203e842eeba600dc226ab32e0e99ed4a503e8fc",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": []
++}
