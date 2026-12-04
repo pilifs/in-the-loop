@@ -14,18 +14,75 @@
     "asset": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/public",
     "module": ".",
     "setupTask": "landed-tests",
-    "provider": "org.jsoup.Jsoup"
+    "provider": "org.jsoup.Jsoup",
+    "runtimeSha256": "4dfaff58fd867abf716376d2b2ddac199738e0366ea839e548619f67507dd4c0",
+    "qualification": "application change plan over the twelve registered public histories",
+    "formalAttempt": {
+      "claim": "eof-depth",
+      "entry": "PublicCaller#completesAtEof(int)",
+      "assume": "depth >= 1 && depth <= 16",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "1"
+          ],
+          [
+            "8"
+          ],
+          [
+            "16"
+          ]
+        ]
+      }
+    }
   },
   "environments": {
     "compile": {
       "task": "landed-tests",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+        },
+        "fix": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+        }
+      }
     },
     "observation": {
       "task": "landed-tests",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+        },
+        "fix": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+        },
+        "fix": {
+          "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+        }
+      }
     }
   },
   "claims": [
@@ -328,7 +385,28 @@
           "return": "table(form#o),input#c o=[c]"
         }
       }
+    },
+    {
+      "id": "eof-depth",
+      "role": "Formal obligation",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "strict bounded bytecode with original-JVM controls",
+      "statement": "At each depth from 1 through 16 the landed parser preserves every template/div pair, ends the head with an empty body after it, and reports one error per pair. The registered depth-16 parent tree refutes that property on the parent.",
+      "domain": "A fresh Parser.htmlParser().setTrackErrors(100) parses depth repetitions of <template><div> to EOF with an empty base URI. The predicate inspects the exact chain and empty innermost div, the ordered head and empty body, and the error count. The strict target takes one integer depth from 1 through 16, with unwind 32 and array bound 96. Direct JVM checks use depths 1, 8 and 16.",
+      "basis": "Each start-tag pair adds a sole template and div. With no end tags each template requires one recovery diagnostic before the document is finished. The explicitly closed template/table in q9 supplies the zero-error control.",
+      "control": "q9",
+      "falsifier": "A depth in the registered range that loses a pair, retains a child in the last div, omits the empty body, or returns a different diagnostic count.",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ]
     }
   ],
-  "questions": []
+  "questions": [],
+  "controlCrossChecks": {
+    "q3": "q10",
+    "q9": "q3",
+    "q10": "q3"
+  }
 }
