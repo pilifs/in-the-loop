@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-109: an allow-list proposal made inside a Proof Workflow phase cannot land, and the phase holds its slot
+
+- **Status**: open, for the advisor or the user: it touches what a model phase may land in redaction files.
+- **Raised**: 2026-12-04 by the brief queue's watcher: `brief_queue.py next --finish pr-commons-collect-731-1393bc51f5f3-generate …` was refused with "cannot land llm-dlc/allowlist.json directly; keep the source patch and base in verification/projects/apache/commons-collections/731/…/proposals/".
+- **Found**: the generate run (Codex, session `28782bf6`) wrote a complete brief (`vmlswonz`, one PR, seven claims) and then proposed a finding in its own log for the allow list, as `CLAUDE.md` asks of any agent: `sync.py allow propose 268019a9` ("long-token", `pr7…st`, 42 characters: the basename of the cached parent test source for PR 731), which commits `llm-dlc/allowlist.json` itself (`ytowlnqu`). `assembly_records.phase_outputs` admits no path outside the case, its setup, its brief files, traces and decisions, so the land is refused as a whole. The phase stays open in the assembly ledger (`pr-commons-collect-731-1393bc51f5f3-generate`, reserved 1200 cents), holding one of the line's session slots while seven entries wait for capacity. The proposal itself decides nothing: it is a `warn` until a person approves it.
+- **Needs**: a decision on one of: a phase may land an `allowlist.json` change that only adds `proposed` entries (every `approved` entry unchanged, as the merge exception of 2026-11-14 in `CLAUDE.md` allows), checked by the landing; or a phase's proposals go through the case's `proposals/` and the watcher re-proposes them on the line with their reasons; or the generate prompt says to leave allow-list proposals to the watcher. Meanwhile Commons Collections #731 is blocked at its generate landing, which is its first attempt's row in `java-pr-proof-transfer-20`.
+- **Closes when**: the brief lands and the proposal reaches the line in whichever form is chosen.
+
 ### VF-108: a setup may serve the plan's named task under another name, and the proof stage then refuses it
 
 - **Status**: open, and left as it is until the first-attempt ledger of `java-pr-proof-transfer-20` closes: Spring #37234 is position 1 of that brief, whose steps 1 and 6 run the cohort's first attempts before any shared tool is repaired and freeze every position's outcome, a blocked one included. Its blocker is its first attempt's row; the fix belongs to that brief's repair step or a fast follow (the advisor, 2026-12-04, for the user to overrule).
