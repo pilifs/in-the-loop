@@ -30404,42 +30404,50 @@
     },
     {
       "change_id": "wtmzrytkptywvoxxtnzmzpkrumqlvptp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3857e3909fdae8a3c8f13522ae239a6b7a83e09f",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "6a87bfaae340b6ac01ac4ba52728844a5d9f312fb949f01567577ffd189de0f2"
     },
     {
       "change_id": "txxwrxxrkzmlwxkpllozstltrwtqltzn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f774b9d9745899f0acd027bbecb549a4156ef060",
+      "immutable": true,
       "summary": "Record the watcher's answers to the operations brief's run",
       "body": "Two answers to in-the-loop-proof-workflow-operations: D001 continue at a compaction with no commit (forks reported their parts built and tested, ~13k lines uncommitted), D002 stop with the outcome reached in commit ptlkxsrz.",
       "log_sha256": "f25d21545c8cefb0408ec33ec007b7daa309255e883e83cc30989fd781e9c330"
     },
     {
       "change_id": "ptlkxsrznzonwwtlyyozwmpyskqumxxv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "63f72936dbd6ddd7479db0fd17443e2b733f278f",
+      "immutable": true,
       "summary": "Let a Proof Workflow wave run unattended",
       "body": "The brief in-the-loop-proof-workflow-operations, from the first live parallel wave of 2026-12-04, in which a person or the watcher stepped in again and again. Its results page (llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md) says what was built item by item, each replay with its counts, what would have gone differently for the twelve first attempts of java-pr-proof-transfer-20 (none of which was reopened, rerun, replanned or relanded), and what is the user's. The finding that records it is written under a provisional id, VF-NEW-proof-workflow-operations, which the line numbers at the landing.\n\nThe queue: an entry with a named blocker leaves for a dead-letter list (dead_letter.py) and is asked again after each landing the queue makes; hold, release, reopen, reassess, blocked and unblocked act on it, and batch ad6115c7 is held there by a committed file. A refused landing frees its slot and awaits its decision. The queue's lock is held for its own read and write alone, a next holds a lock of its own, and what two commands changed is brought together (queue_lock.py, queue_merge.py). The dispatcher lands a phase that ended by itself, treats a phase waiting on its jobs as no work in progress and continues it when they are back, caps the cases in flight, and holds its limits against a wave, a batch or a period, with unlimited allowed (proof_line.py). Settings come by kind of brief (brief-kinds.json), and several agents of a kind are built and switched off (session_record.py).\n\nAround it: sync.py commit --only makes its commit beside the working copy and never commits a merge in progress; a landing merges with other sessions' uncommitted files in place and records where its time went (landing_timing.py); a phase's outputs are declared once; a plan's tasks and a setup's are held to one rule, with a recorded mapping or a plan revision as the ways through (setup.py map, project_plan.py; VF-108), and the worker finds staged archives through the setup's record (VF-110); finding numbers are given on the line (finding_numbers.py); an expired login stops the loop with status 4 for a person; test selection tells a case's helper from a shared module; a review job reuses an earlier attempt's observations under one key (project_reuse.py); a job records when it was written, announced, seen and admitted (jobs/job_times.py), and a turn's time is split into tests, waits on jobs and the rest.\n\nVerified by 218 tests in 15 new test files and more in five existing ones, each of which fails on the code before; by the replays the brief asks for, on stand-ins or read-only on records (verification/experiments/proof-workflow-operations/, results beside it); and by test_costs.py run --changed over the whole change (every selected test file passes). Before the commit, two rounds of independent review by readers who had seen none of the work reported 83 defects, most shown by a probe on a throwaway repository: the ones that would have bitten in a live wave are fixed with tests, the rest are in the finding's Left open, and the fixes of the second round were tested but not reviewed again. Nothing here has run in a live wave. No job was queued; nothing was pushed.",
       "log_sha256": "155e9cb423c6606ec52a0eddedbcef134a614333cb3419fd2112e27bf8bf053b"
     },
     {
       "change_id": "kplxxoorslyqzupntwrrwvysmxqntytw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c8d83a2c9e1058b56e1f4894be55e15614f76b6f",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-proof-workflow-operations into the line",
       "body": "The single-agent run in-the-loop-proof-workflow-operations (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "155e9cb423c6606ec52a0eddedbcef134a614333cb3419fd2112e27bf8bf053b"
     },
     {
       "change_id": "nzytnpqwmwwwvnmnmuvznwyztlouykso",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1683518993f57476ceaf87c5d5445bbbdc7e3125",
+      "immutable": true,
       "summary": "Set the blocked entry pr-junit-framework-6307-9d98b7524908-brief aside",
       "body": "pr-junit-framework-6307-9d98b7524908-brief is blocked at setup-start: Identify this file's consumer from the pinned packaging or a built artifact.. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "155e9cb423c6606ec52a0eddedbcef134a614333cb3419fd2112e27bf8bf053b"
+    },
+    {
+      "change_id": "vplkpvlmrqttxyqpklymmuzswtxqwzmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "155e9cb423c6606ec52a0eddedbcef134a614333cb3419fd2112e27bf8bf053b"
     }
   ],
