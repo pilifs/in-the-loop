@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2404c-9930-7cf2-aceb-958652eff52f",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T09:04:51.514Z",
+  "ended": "2026-12-04T09:05:52.931Z",
+  "duration_seconds": 61,
+  "stats": {
+    "turns": 0,
+    "api_calls": 10,
+    "tool_calls": 29,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 65557,
+    "usage": {
+      "input_tokens": 27640,
+      "output_tokens": 1462,
+      "cache_read_input_tokens": 494464,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 19,
+    "exec": 7,
+    "send_message": 2,
+    "spawn_agent": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T09:04:51.514Z",
+      "ended": "2026-12-04T09:05:52.931Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 27640,
+        "output_tokens": 1462,
+        "cache_read_input_tokens": 494464,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 65557
+    }
+  ],
+  "log": {
+    "sha256": "d808cbaa1119aebd40dbfd3d78500ced4a0ecf8bf1555e0b3d3a0d96d9c0667e",
+    "bytes": 541746,
+    "lines": 91,
+    "gzip_bytes": 120637,
+    "path": "llm-dlc/traces/01a2404c-9930-7cf2-aceb-958652eff52f/logs/d808cbaa1119aebd40dbfd3d78500ced4a0ecf8bf1555e0b3d3a0d96d9c0667e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qpllptturvlxznxnqzqxzqmmoxvovkqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Resilience4j bulkhead configuration copy brief",
+      "body": "Freeze seven public-call predictions for PR #2507. They cover base and sibling isolation, propagator order and identity, recovery after an invalid override, and a possible duplicate registration when a builder is reused. Record the source-only test scope and the outstanding Java 21 setup inputs.\n\nThe pinned comparison contains one landed commit and two modified files. Both source and test blobs matched the frozen routing on each side. The proof-line reader accepted the plan, the brief matched its claim rows, and the changed-test selector found no applicable tests.",
+      "log_sha256": "d808cbaa1119aebd40dbfd3d78500ced4a0ecf8bf1555e0b3d3a0d96d9c0667e"
+    }
+  ],
+  "logs": {
+    "d808cbaa1119aebd40dbfd3d78500ced4a0ecf8bf1555e0b3d3a0d96d9c0667e": {
+      "bytes": 541746,
+      "lines": 91,
+      "gzip_bytes": 120637,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-54f33aacb82cd8b95d"
+}

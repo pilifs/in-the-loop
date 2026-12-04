@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2404c-6508-7062-8304-3dbebad03c82",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/pr-resi",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T09:04:38.754Z",
+  "ended": "2026-12-04T09:11:43.573Z",
+  "duration_seconds": 425,
+  "stats": {
+    "turns": 1,
+    "api_calls": 32,
+    "tool_calls": 91,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 91556,
+    "usage": {
+      "input_tokens": 68632,
+      "output_tokens": 13017,
+      "cache_read_input_tokens": 2054400,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 58,
+    "exec": 28,
+    "apply_patch": 3,
+    "spawn_agent": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief-generation.md",
+    "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief.md",
+    "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T09:04:38.754Z",
+      "ended": "2026-12-04T09:11:43.573Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 68632,
+        "output_tokens": 13017,
+        "cache_read_input_tokens": 2054400,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 91556
+    }
+  ],
+  "log": {
+    "sha256": "903a3741ef4909704793bc38652fb83b84a1ede0efaf6794119220a12d59fef4",
+    "bytes": 825527,
+    "lines": 253,
+    "gzip_bytes": 175479,
+    "path": "llm-dlc/traces/01a2404c-6508-7062-8304-3dbebad03c82/logs/903a3741ef4909704793bc38652fb83b84a1ede0efaf6794119220a12d59fef4.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qpllptturvlxznxnqzqxzqmmoxvovkqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Resilience4j bulkhead configuration copy brief",
+      "body": "Freeze seven public-call predictions for PR #2507. They cover base and sibling isolation, propagator order and identity, recovery after an invalid override, and a possible duplicate registration when a builder is reused. Record the source-only test scope and the outstanding Java 21 setup inputs.\n\nThe pinned comparison contains one landed commit and two modified files. Both source and test blobs matched the frozen routing on each side. The proof-line reader accepted the plan, the brief matched its claim rows, and the changed-test selector found no applicable tests.",
+      "log_sha256": "903a3741ef4909704793bc38652fb83b84a1ede0efaf6794119220a12d59fef4"
+    }
+  ],
+  "logs": {
+    "903a3741ef4909704793bc38652fb83b84a1ede0efaf6794119220a12d59fef4": {
+      "bytes": 825527,
+      "lines": 253,
+      "gzip_bytes": 175479,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-54f33aacb82cd8b95d"
+}
