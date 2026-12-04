@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-223929-pr-jackson-core-1693-pin-c2d79dab",
+  "title": "Pin the inputs of the setup pr-jackson-core-1693-3242c3e4a84d",
+  "description": "The pin job of the setup request verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1693-3242c3e4a84d"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46"
+    ],
+    "proof-generation": [
+      "00749600fb09033605dafd8b6218707214a32a65224fb8ae4dc6587a6a4971f8"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1693-3242c3e4a84d-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1693-3242c3e4a84d"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-jackson-core-1693-3242c3e4a84d-pin",
+    "row": "pin",
+    "work": "c2d79dab3d1843a8caa145a4c10479b43640836a7d815a9aed5240fac4491b6a"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:39:29.198509+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json --run --out verification/setups/pr-jackson-core-1693-3242c3e4a84d/pins.json --inputs 881ecc33eb439ba7511d02c0282a61d6a2fd60c4dd773fe81dfccdcb9b0aaf8f"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1693-3242c3e4a84d/pins.json"
+  ]
+}

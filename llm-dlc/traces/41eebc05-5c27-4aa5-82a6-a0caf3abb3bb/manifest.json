@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "41eebc05-5c27-4aa5-82a6-a0caf3abb3bb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/pr-jackson-core-1693-3242c3e4a84d-brief",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.335"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T06:38:45.135Z",
+  "ended": "2026-12-04T06:41:58.511Z",
+  "duration_seconds": 193,
+  "stats": {
+    "turns": 1,
+    "api_calls": 24,
+    "tool_calls": 25,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 107311,
+    "usage": {
+      "input_tokens": 48,
+      "output_tokens": 14081,
+      "cache_read_input_tokens": 1927154,
+      "cache_creation_input_tokens": 93547
+    }
+  },
+  "tools": {
+    "Bash": 24,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T06:38:45.135Z",
+      "ended": "2026-12-04T06:41:58.511Z",
+      "turns": 1,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 14081,
+        "cache_read_input_tokens": 1927154,
+        "cache_creation_input_tokens": 93547
+      },
+      "peak_context_tokens": 107311
+    }
+  ],
+  "log": {
+    "sha256": "3270d555a8705e29cb42caf7a9aff4d7410dc6533274c11d1cbd097febe4ef46",
+    "bytes": 915798,
+    "lines": 228,
+    "gzip_bytes": 191189,
+    "path": "llm-dlc/traces/41eebc05-5c27-4aa5-82a6-a0caf3abb3bb/logs/3270d555a8705e29cb42caf7a9aff4d7410dc6533274c11d1cbd097febe4ef46.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zykvkwlzywxnzokkpololwmyqrlpukuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Jackson Core #1693: request completed, pin job queued (verification pending)",
+      "body": "The setup phase of the brief pr-jackson-core-1693-3242c3e4a84d completes the Proof Workflow's existing request for the pair 0bbc66d7..67f2d5fe: the source now points at this machine's jackson-core mirror (which holds both pins), the case uses the landed-tests task template with its runtime closure (Maven 3.10.0, JDK 21.0.13+9, the Jackson build profile), a caller-runtime task gives the registered plan's observation task its name, and the gone jackson-base 3.1.7-SNAPSHOT parent is rebuilt from jackson-bom's 3.1 branch from the start, since an earlier setup already saw that coordinate answer 404 at every repository. The routing index is recorded by digest; six judgment calls are on record.\n\nPin job: 20261203-223929-pr-jackson-core-1693-pin-c2d79dab (batch pr-jackson-core-1693-3242c3e4a84d-pin). setup.py check accepted the request; nothing was fetched or built inline.",
+      "log_sha256": "3270d555a8705e29cb42caf7a9aff4d7410dc6533274c11d1cbd097febe4ef46"
+    }
+  ],
+  "logs": {
+    "3270d555a8705e29cb42caf7a9aff4d7410dc6533274c11d1cbd097febe4ef46": {
+      "bytes": 915798,
+      "lines": 228,
+      "gzip_bytes": 191189,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-7c6d2b4f57ae99255c"
+}
