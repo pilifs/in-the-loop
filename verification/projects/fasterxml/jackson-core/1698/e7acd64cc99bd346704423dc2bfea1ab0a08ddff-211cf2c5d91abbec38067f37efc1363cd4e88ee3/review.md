@@ -4,8 +4,6 @@ Check short-token spelling, error-report configuration use and blocking and nonb
 
 **Primary intent — covered.** The paired checks cover the registered caller histories. The strict spelling question ranges over three distinct lowercase ASCII letters. The configured-prefix regression covers its five blocking modes at limit 256. Other limits, token alphabets and feed schedules remain open.
 
-The landed `errorTokenLengthBoundedInAllModes` test passed in five blocking parser modes. It checked the first 256 source characters in order followed by three literal periods. [Named Surefire results](upstream-tests.json) · [Caller results and proof limits](evidence-notes.md)
-
 | Subject | Registered method |
 |---|---|
 | unresolved | unknown |
@@ -16,7 +14,7 @@ The landed `errorTokenLengthBoundedInAllModes` test passed in five blocking pars
 
 **Setup conditions**
 
-- `landed-tests`: an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3 (receipt 6092cf345d1c). [Setup receipt](../../../../../readiness/receipts/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328.json)
+- `landed-tests`: an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3 (receipt 6092cf345d1c). [Setup receipt](verification/readiness/receipts/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328.json)
 
 **Parent `e7acd64cc99b`.** The original JVM observation was `{"return": "START_ARRAY,JsonParseException(ooak)"}`.
 
