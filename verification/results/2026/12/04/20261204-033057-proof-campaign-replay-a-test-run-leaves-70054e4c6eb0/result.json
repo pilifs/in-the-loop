@@ -1,0 +1,301 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0",
+  "title": "Proof-campaign replay: a test run leaves nothing for the next commit to sync, on a runner that reads the test runner's lines",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 3m17s, peak 276.2 MiB (estimated 5m00s, 4.0 GiB)",
+  "attention": [
+    "step 1 (The session tools' tests leave no trace file, transcript or cache changed) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0.json",
+    "sha256": "79ada2f6d23b4319425efef2ce8dc9e3bce3bdc12f3899da4ff2ff61af54bcf0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0",
+      "title": "Proof-campaign replay: a test run leaves nothing for the next commit to sync, on a runner that reads the test runner's lines",
+      "description": "The slow-commits replay of the brief in-the-loop-proof-campaign-fast-follow. On 2026-12-03 a test of sync.py's own sync ran on the checkout's traces and rewrote the manifests of two sessions that were open there, so the next commit synced them again. This job looks at what a commit looks at (the checkout's llm-dlc/traces, llm-dlc/index.json, the transcripts sync reads as this checkout's sessions, and the checkout's sync cache), runs the Python tests of llm-dlc/tools through the test runner as any run does (so with the runner's environment for tests: ITL_UNDER_TEST, a state folder and a Codex home of its own, stand-in clients first on PATH), looks again, and exits 0 only when no file differs and no session would be synced. The tests' own result is printed and does not decide the step; at least 700 tests must have run. Asked a third time, as a job of format level 4: in jobs 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 and 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 the step ran 880 tests in 47 files, printed that the run left nothing for the next commit to sync and exited 0, and the runner at work, of the line before, recorded a failure: its reader of the promise knew no summary line of this repository's own test runner. The promise is read by the runner's code, so the job states the level whose runner reads those lines, and a runner of an earlier line leaves it for that one.",
+      "purpose": "test",
+      "labels": {
+        "finding": [
+          "VF-104"
+        ],
+        "brief": [
+          "in-the-loop-proof-campaign-fast-follow"
+        ],
+        "capability": [
+          "tests:leave-nothing"
+        ]
+      },
+      "expected": "the test run left nothing for the next commit to sync",
+      "submitted": {
+        "at": "2026-12-04T03:30:57+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-proof-campaign-fast-follow"
+      },
+      "resources": {
+        "cpus": 4.0,
+        "memory": "4G",
+        "duration": "5m",
+        "timeout": "40m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "The session tools' tests leave no trace file, transcript or cache changed",
+          "run": "python3 lib/tools/tests_leave_nothing.py",
+          "cwd": ".",
+          "promises": {
+            "tests": {
+              "min": 700
+            }
+          }
+        }
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "aba2af6fe1392c4f67090614bcbc572cd4dd6c25",
+  "startedAt": "2026-12-04T05:25:11+00:00",
+  "finishedAt": "2026-12-04T05:28:41+00:00",
+  "wallSeconds": 210.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 497816,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "c3b7b463de319ac4c547e3ea3011ecc20e2c8c41",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 289632256,
+    "wallSeconds": 197.2,
+    "cpuSeconds": 209.1,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.66
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "The session tools' tests leave no trace file, transcript or cache changed",
+      "run": "python3 lib/tools/tests_leave_nothing.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 197.161,
+      "cpuSeconds": 209.105,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 289632256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-the-session-tools-tests-leave.log",
+        "lines": 53,
+        "bytes": 3711,
+        "sha256": "39f80ac1538c7dcb179eb9b91711f5c37a031b1a56be4af90e264359b5f47461",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok   llm-dlc/tools/test_agent_client.py: Ran 28 tests in 3.538s, OK",
+        "ok   llm-dlc/tools/test_ask_codex.py: Ran 7 tests in 3.044s, OK",
+        "ok   llm-dlc/tools/test_conductor.py: Ran 20 tests in 2.215s, OK",
+        "ok   llm-dlc/tools/test_queue_keeping.py: Ran 12 tests in 3.581s, OK",
+        "ok   llm-dlc/tools/test_changes.py: Ran 22 tests in 1.550s, OK",
+        "ok   llm-dlc/tools/test_transfers.py: Ran 16 tests in 1.703s, OK",
+        "ok   llm-dlc/tools/test_commit_only.py: Ran 7 tests in 2.108s, OK",
+        "ok   llm-dlc/tools/test_earlier_work.py: Ran 19 tests in 0.963s, OK",
+        "ok   llm-dlc/tools/test_unstale.py: Ran 5 tests in 2.282s, OK",
+        "ok   llm-dlc/tools/test_review.py: Ran 37 tests in 0.603s, OK",
+        "ok   llm-dlc/tools/test_preflight.py: Ran 9 tests in 0.662s, OK",
+        "ok   llm-dlc/tools/test_retired.py: Ran 12 tests in 0.548s, OK",
+        "ok   llm-dlc/tools/test_project_pr.py: Ran 13 tests in 0.400s, OK",
+        "ok   llm-dlc/tools/test_delegation.py: Ran 9 tests in 0.836s, OK",
+        "ok   llm-dlc/tools/test_decisions.py: Ran 15 tests in 0.132s, OK",
+        "ok   llm-dlc/tools/test_project_routing.py: Ran 13 tests in 0.405s, OK",
+        "ok   llm-dlc/tools/test_run_common.py: Ran 8 tests in 0.594s, OK",
+        "ok   llm-dlc/tools/test_runs.py: Ran 13 tests in 0.185s, OK",
+        "ok   llm-dlc/tools/test_codex.py: Ran 12 tests in 0.081s, OK",
+        "ok   llm-dlc/tools/test_loop_stats.py: Ran 24 tests in 0.044s, OK",
+        "ok   llm-dlc/tools/test_detections.py: Ran 13 tests in 0.751s, OK",
+        "ok   llm-dlc/tools/test_architecture.py: Ran 4 tests in 0.040s, OK",
+        "ok   llm-dlc/tools/test_proof_line.py: Ran 13 tests in 0.656s, OK",
+        "ok   llm-dlc/tools/test_doctor.py: Ran 11 tests in 0.002s, OK",
+        "ok   llm-dlc/tools/test_exhausted_unwinding.py: Ran 9 tests in 0.004s, OK",
+        "ok   llm-dlc/tools/test_kept_from_tests.py: Ran 6 tests in 0.007s, OK",
+        "ok   llm-dlc/tools/test_literals_note.py: Ran 5 tests in 0.010s, OK",
+        "ok   llm-dlc/tools/test_project_classpath.py: Ran 2 tests in 0.006s, OK",
+        "ok   llm-dlc/tools/test_project_protocol.py: Ran 2 tests in 0.014s, OK",
+        "ok   llm-dlc/tools/test_session_costs.py: Ran 15 tests in 0.015s, OK",
+        "ok   llm-dlc/tools/test_session_status.py: Ran 5 tests in 0.013s, OK",
+        "ok   llm-dlc/tools/test_setup_conditions.py: Ran 3 tests in 0.000s, OK",
+        "ok   llm-dlc/tools/test_tool_time.py: Ran 13 tests in 0.043s, OK",
+        "ok   llm-dlc/tools/test_metrics.py: Ran 25 tests in 0.007s, OK",
+        "ok   llm-dlc/tools/test_vm_inventory.py: Ran 4 tests in 0.195s, OK",
+        "default tier: 47 of 47 passed",
+        "the tests passed",
+        "changed: /home/filip/.codex/sessions/2026/12/04/rollout-2026-12-04T05-16-03-01a23f7b-1faf-7bb3-8429-1a3bc10bdd94.jsonl",
+        "changed: /home/filip/.codex/sessions/2026/12/04/rollout-2026-12-04T05-16-03-01a23f7b-1fcb-7c81-b292-8fb9a75b8a8c.jsonl",
+        "the test run left 2 file(s) changed where a commit looks: the next commit would sync 2 session(s) again (01a23f7b-1faf-7bb3-8429-1a3bc10bdd94, 01a23f7b-1fcb-7c81-b292-8fb9a75b8a8c)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-04T05:29:58+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "53f1cdbd2d0a59ab3d83e7a19a024f7fb1f26d1061d9755be629adcdfdfe54c1",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 40960
+    }
+  },
+  "attempt": {
+    "id": "20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0.001.b3c56e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0/001-b3c56e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.3,
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "The session tools' tests leave no trace file, transcript or cache changed",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6854.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 210.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 197.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 209.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 197.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T052841Z-541852391c23f8e6",
+      "workdir": "20261204T052850Z-021265df501566d9"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0/001-b3c56e/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 750523109376,
+    "peakBytes": 2733735936,
+    "endBytes": 2733735936,
+    "retainedBytes": 2733735936,
+    "samples": 16,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
