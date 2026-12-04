@@ -27173,6 +27173,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-224538-pr-commons-imaging-5-review-56f79a12: failed: 1 failed step(s) in 1m58s, peak 1.2 GiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "db22d1161968fc49c08c59b7b6ee844f95ccc7e0436b25b667d460a53fdbca19"
+    },
+    {
+      "change_id": "wvpxkvskuzplorznosowqonqnlztlukl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Commons Imaging #551 and #558 to VF-110",
+      "body": "The shared project worker looked for Commons Imaging #558's rebuilt JAR at jars/fix/<jar> and stopped with FileNotFoundError (review job 20261203-224538-pr-commons-imaging-5-review-56f79a12, failed in step 1), as it did for Commons Collections #742; Commons Imaging #551's domain run had already worked round it with a case adapter. The failure is not out of time or memory and is not resubmitted; the domain run, still under way, reads the result itself. Verified from the job's step log.",
+      "log_sha256": "db22d1161968fc49c08c59b7b6ee844f95ccc7e0436b25b667d460a53fdbca19"
     }
   ],
   "logs": {

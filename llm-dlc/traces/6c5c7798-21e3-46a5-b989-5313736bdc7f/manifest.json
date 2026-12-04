@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T15:27:49.351Z",
-  "duration_seconds": 1634423,
+  "ended": "2026-12-04T15:33:20.450Z",
+  "duration_seconds": 1634754,
   "stats": {
-    "turns": 2871,
-    "api_calls": 12022,
-    "tool_calls": 10476,
+    "turns": 2872,
+    "api_calls": 12026,
+    "tool_calls": 10483,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30044,
-      "output_tokens": 4754742,
-      "cache_read_input_tokens": 3963733084,
-      "cache_creation_input_tokens": 16194883
+      "input_tokens": 30054,
+      "output_tokens": 4757236,
+      "cache_read_input_tokens": 3964759700,
+      "cache_creation_input_tokens": 16199304
     }
   },
   "tools": {
-    "Bash": 10027,
+    "Bash": 10033,
     "SendMessage": 208,
-    "Edit": 76,
+    "Edit": 77,
     "ToolSearch": 38,
     "Read": 31,
     "Write": 29,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T15:27:49.351Z",
-      "turns": 29,
-      "api_calls": 180,
+      "ended": "2026-12-04T15:33:20.450Z",
+      "turns": 30,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 430,
-        "output_tokens": 65762,
-        "cache_read_input_tokens": 28969283,
-        "cache_creation_input_tokens": 226259
+        "input_tokens": 440,
+        "output_tokens": 68256,
+        "cache_read_input_tokens": 29995899,
+        "cache_creation_input_tokens": 230680
       },
-      "peak_context_tokens": 255074
+      "peak_context_tokens": 259495
     }
   ],
   "log": {
-    "sha256": "32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b",
-    "bytes": 183023543,
-    "lines": 108059,
-    "gzip_bytes": 28395125,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b.jsonl.gz"
+    "sha256": "04e530b8ef2879c5df6bc5fe42d6cf723ca9c7ea571aff6c32b7354e6c4a0984",
+    "bytes": 183079913,
+    "lines": 108098,
+    "gzip_bytes": 28401970,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/04e530b8ef2879c5df6bc5fe42d6cf723ca9c7ea571aff6c32b7354e6c4a0984.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30249,6 +30249,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-224538-pr-commons-imaging-5-review-56f79a12: failed: 1 failed step(s) in 1m58s, peak 1.2 GiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b"
+    },
+    {
+      "change_id": "wvpxkvskuzplorznosowqonqnlztlukl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Commons Imaging #551 and #558 to VF-110",
+      "body": "The shared project worker looked for Commons Imaging #558's rebuilt JAR at jars/fix/<jar> and stopped with FileNotFoundError (review job 20261203-224538-pr-commons-imaging-5-review-56f79a12, failed in step 1), as it did for Commons Collections #742; Commons Imaging #551's domain run had already worked round it with a case adapter. The failure is not out of time or memory and is not resubmitted; the domain run, still under way, reads the result itself. Verified from the job's step log.",
+      "log_sha256": "04e530b8ef2879c5df6bc5fe42d6cf723ca9c7ea571aff6c32b7354e6c4a0984"
     }
   ],
   "logs": {
@@ -30502,6 +30510,12 @@
       "bytes": 164035574,
       "lines": 97304,
       "gzip_bytes": 25279876,
+      "url": null
+    },
+    "04e530b8ef2879c5df6bc5fe42d6cf723ca9c7ea571aff6c32b7354e6c4a0984": {
+      "bytes": 183079913,
+      "lines": 108098,
+      "gzip_bytes": 28401970,
       "url": null
     },
     "04fd2afa117aeb6d60ac0d3582da6e5dbd6e078b90111869a096efc8e07ac840": {
