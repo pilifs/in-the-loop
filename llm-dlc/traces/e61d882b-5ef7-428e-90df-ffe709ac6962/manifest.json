@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T13:10:44.434Z",
-  "duration_seconds": 1470781,
+  "ended": "2026-12-04T13:15:42.855Z",
+  "duration_seconds": 1471079,
   "stats": {
-    "turns": 515,
-    "api_calls": 5598,
-    "tool_calls": 4895,
+    "turns": 518,
+    "api_calls": 5611,
+    "tool_calls": 4906,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112875,
-      "output_tokens": 3532809,
-      "cache_read_input_tokens": 1932732529,
-      "cache_creation_input_tokens": 11070684
+      "input_tokens": 112905,
+      "output_tokens": 3542536,
+      "cache_read_input_tokens": 1936297818,
+      "cache_creation_input_tokens": 11081205
     }
   },
   "tools": {
-    "Bash": 4359,
+    "Bash": 4370,
     "SendMessage": 183,
     "Edit": 109,
     "Read": 74,
@@ -395,24 +395,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T13:10:44.434Z",
-      "turns": 10,
-      "api_calls": 75,
+      "ended": "2026-12-04T13:15:42.855Z",
+      "turns": 13,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 68184,
-        "cache_read_input_tokens": 16003316,
-        "cache_creation_input_tokens": 240103
+        "input_tokens": 212,
+        "output_tokens": 77911,
+        "cache_read_input_tokens": 19568605,
+        "cache_creation_input_tokens": 250624
       },
-      "peak_context_tokens": 268876
+      "peak_context_tokens": 279397
     }
   ],
   "log": {
-    "sha256": "4f68b4f36318595044dc7cd00fb799f52d0dc5e7fbb20e0cdf1b3ee139f410ce",
-    "bytes": 96569195,
-    "lines": 46879,
-    "gzip_bytes": 16204687,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4f68b4f36318595044dc7cd00fb799f52d0dc5e7fbb20e0cdf1b3ee139f410ce.jsonl.gz"
+    "sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820",
+    "bytes": 96731158,
+    "lines": 46984,
+    "gzip_bytes": 16225301,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820.jsonl.gz"
   },
   "subagents": [
     {
@@ -26581,6 +26581,46 @@
       "summary": "Note jsoup #2595's withdrawal in VF-108",
       "body": "At the user's word the advisor withdrew pr-jsoup-2595-a2efbe9387fa-brief as it did Spring #37234's (rkvnmwso), so a blocked started entry no longer holds the queue before the briefs behind the wave.",
       "log_sha256": "4f68b4f36318595044dc7cd00fb799f52d0dc5e7fbb20e0cdf1b3ee139f410ce"
+    },
+    {
+      "change_id": "ynnlkporntzrtpqsozrqzkvrnlpmvstt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of resilience4j #2507 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-resilience4j-2507-4668470137f7 (ThreadPoolBulkheadConfig.from(base) isolating overrides) now asks for one landed-tests task from the task template with the runtime closure, at tests-run, for routing subject subject-af0190bfc1b8, resolved behind a Gradle door from the S-batch mirror, Maven Central and the Gradle plugin portal. Its mirror path was corrected to the bare mirror this machine holds, which lacks both pins, so the pin job fetches them. Judgments J1-J3 record these calls.\n\nPin job 20261203-224308-pr-resilience4j-2507-pin-a0234bcf (batch pr-resilience4j-2507-4668470137f7-pin) is queued; expand, lock and the task job follow once it has run.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
+    },
+    {
+      "change_id": "uwulxroznzuntpuqlzqkuqvzvkvklsmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Expand the resilience4j #2507 setup on JDK 21 and pin it again (verification pending)",
+      "body": "The first pin job (20261203-224308-pr-resilience4j-2507-pin-a0234bcf, passed; its result is on another line) fetched both pins into the local mirror, so setup.py expand could read the build: Gradle 9.4.1 from the parent's wrapper, no toolchain, source and target 21. The template's default build JDK for Gradle is 25; judgment J4 sets the case template's jdk to 21, the version the brief's plan names for compile and observation, and expand wrote the landed-tests task (tests-run, runtime closure kept) and cases/pr-2507.json with Temurin 21.0.13+9. Because the tools changed, the pins are taken again: job 20261203-224308-pr-resilience4j-2507-pin-014037c3 in batch pr-resilience4j-2507-4668470137f7-pin. Checked with setup.py expand and pin; nothing was built or run inline.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
+    },
+    {
+      "change_id": "qzlummwrwymrkpzmuqsylsoprpuovprp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the resilience4j #2507 inputs and submit its landed-tests task (verification pending)",
+      "body": "The second pin job (20261203-224308-pr-resilience4j-2507-pin-014037c3) passed, with its result on another line (commit 305d66340a6c). setup.py lock composed the input lock from it: pinned, 5 entries (the resilience4j git mirror, both revisions 158b64c2 and cec580d0 in it, Temurin JDK 21.0.13+9 and the Gradle 9.4.1 distribution by sha256), no problems. Both revisions are signed with OpenPGP key B5690EEEBB952194, which is not among the batch's keys, so each is pinned by its commit id alone.\n\nsetup.py tasks wrote one readiness operation (key 426c29e0...) for the landed-tests task of case pr-2507 at level tests-run, and job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 in batch pr-resilience4j-2507-4668470137f7. The setup record on the brief's setup page now lists the lock and the task as not resolved yet; it is written again when the receipt comes back.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
+    },
+    {
+      "change_id": "kxnprrqtrwzkwrypvotkwtkvtnspwssz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the resilience4j #2507 setup as ready at tests-run",
+      "body": "The landed-tests task of case pr-2507 is ready at tests-run by readiness receipt 426c29e0afc4. Its job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 passed. The result is in commit ba8a571f1c on the default line, and setup.py read it from there. Both pins built offline on JDK 21.0.13+9. ThreadPoolBulkheadConfigTest ran with 26 tests and none failed. Each pin's resilience4j-bulkhead jar keeps resilience4j-core and slf4j-api 1.7.30 as its runtime closure. The transplant step ran the landed test class on the parent, and fromShouldNotMutateBaseConfig failed there, as the brief predicts.\n\nJudgment J5 records that this receipt is enough for the brief's seven in-process claims, so no further task is asked for. The setup record and the brief's setup page were rewritten with setup.py record. Nothing was withheld. The job's rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, and the record lists that difference under what may not be relied on. Both revisions are pinned by id alone, because their signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
+    },
+    {
+      "change_id": "vktysukuvknxmmowymspspxsysnxtklu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2507-4668470137f7-brief-setup into the line",
+      "body": "The single-agent run pr-resilience4j-2507-4668470137f7-brief-setup (session b69e6abb-9837-441d-961b-156282024041) worked in the workspace proof-line-54f33aacb82cd8b95d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
     }
   ],
   "logs": {
@@ -29439,6 +29479,12 @@
       "lines": 31773,
       "gzip_bytes": 10745292,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b3568955fd45669fa3d9deecba87cd4f9a9d30573f35244fe18bd5643f0673e8.jsonl.gz"
+    },
+    "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820": {
+      "bytes": 96731158,
+      "lines": 46984,
+      "gzip_bytes": 16225301,
+      "url": null
     },
     "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250": {
       "bytes": 85129503,

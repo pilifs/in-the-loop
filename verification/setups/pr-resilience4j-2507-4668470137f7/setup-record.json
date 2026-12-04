@@ -1,0 +1,316 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-resilience4j-2507-4668470137f7",
+  "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+  "folder": "verification/setups/pr-resilience4j-2507-4668470137f7",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-resilience4j-2507-4668470137f7/input-lock.json",
+    "state": "pinned",
+    "entries": 5
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "asked": [
+    {
+      "case": "pr-2507",
+      "source": "resilience4j",
+      "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2507",
+      "revisions": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "pr-2507",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+      "operation": "verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "job": {
+        "id": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 287,
+        "bytes": 232059610,
+        "seconds": 79.639,
+        "reused": 166,
+        "reusedBytes": 34910045,
+        "outside": {
+          "files": 121,
+          "bytes": 197149565
+        },
+        "doorAsked": {
+          "questions": 522,
+          "outside": 231
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.1/gradle-9.4.1-bin.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.1/gradle-9.4.1-bin.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/17b4d063-ae77-48da-adcc-9b466a267d6c?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/1dbf007f0ebf17f491de370389e3f9ef6e0363244f6d8be50bee6cbb5d0d7638/sonarqube-gradle-plugin-7.3.0.8198.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.module",
+            "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/de47d7ea4d7abc8d1100b3a6573d43cf281d8f84e78060565dc1a4ff9411a12f/sonarqube-gradle-plugin-7.3.0.8198.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/db600fde81a7eb7807c67bac4eaeae011fd4c8f2f74cdb2201ea10cb6cef0d66/asciidoctor-gradle-jvm-4.0.5.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.module",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/f651cfe0abdcb9e23600e43bf8fb7bb12a954e6d220dd0a07e2c264234ddf582/asciidoctor-gradle-jvm-4.0.5.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/8661f3c3443ea178e7af1c3eabc5d3dca9a181f2abb93c790b3e104fb8679449/test-retry-gradle-plugin-1.6.4.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.module",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/6d06261f9df4f4973606c55c1c40ffad68256f9d7965d80ced08cd4842b080bf/test-retry-gradle-plugin-1.6.4.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/37047ac4cee400b60dc384aaa2d9c74ebfb4fd2d46ad6509995a08bd9b54eb7c/asciidoctor-gradle-base-4.0.5.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.module",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/c0b0cce58dad472d87815f567ef248aa4ab1e1221ffffe52e3fce8192d8c5492/asciidoctor-gradle-base-4.0.5.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/3e020e7f350cb6ff2658ff124ea63d42da3dacf6da3b71efe4c7670413369ce9/asciidoctor-gradle-jvm-4.0.5.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/03ecd06f3291c7fa47e6f4e9e6864b7cd15daf8bd0673b62a0f9000c409b7cbc/test-retry-gradle-plugin-1.6.4.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/cd00843dc609f5b08231388e1f7d83d13b42f01e1d9bbcf37510a6928f7cd278/sonarqube-gradle-plugin-7.3.0.8198.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/3b0a5c953c98977da3cec1bfd66c0f7438e3e07c06bda00abae8c53e4dd2185a/asciidoctor-gradle-base-4.0.5.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 26,
+      "lock": [
+        "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
+        "revision:resilience4j@cec580d01b3fc33dcb501043463f18ca881b9779",
+        "tool:gradle-9.4.1",
+        "tool:jdk-21.0.13-9-LTS"
+      ],
+      "bundle": "d988596fedecac3ec39771f5f991c7e0a666dbd053510d43aad2455b320ee772",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.15.11.jar",
+                "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "resilience4j-bulkhead": {
+              "entries": 2,
+              "siblings": [
+                "resilience4j-core-0.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 2,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "entry": "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 12
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.15.11.jar",
+                "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "resilience4j-bulkhead": {
+              "entries": 2,
+              "siblings": [
+                "resilience4j-core-0.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 2,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+            "entry": "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The request's mirror path corrected to the bare mirror this machine holds, ~/.cache/in-the-loop/git-mirrors/resilience4j.git; the pin job brings both pins into it from github.com/resilience4j (an allowed source)",
+      "why": "The generated path git-mirrors/resilience4j/resilience4j.git does not exist; the existing mirror (origin https://github.com/resilience4j/resilience4j.git) ends in 2023 and lacks both 158b64c2 and cec580d0, so the pin step's fetch is needed.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "One task from the template landed-tests with runtime: true, at tests-run, for the routing subject subject-af0190bfc1b8 (shipped-runtime); the scope row subject-c40c0dab7f39 (repository test, pinned source) gets no task",
+      "why": "The plan's compile and observation environments both name landed-tests on Java 21, and the brief asks for the original resilience4j-bulkhead and resilience4j-core outputs of each pin with their ordered runtime dependencies; runtime: true keeps the changed module's sibling jars (core) and its resolved runtime scope. The landed ThreadPoolBulkheadConfigTest exists at both pins, so the regressions are seen to run on the landed code and on the parent's.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Resolve from this machine's S-batch mirror first, then Maven Central and the Gradle plugin portal, behind a Gradle door",
+      "why": "A Gradle build (wrapper 9.4.1 per the brief) needs its plugins from the portal and its libraries from Central, both on the runner's list; no other repository is known to be needed yet. A withheld receipt naming another source will be judged then.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) instead of the template's Gradle default of 25.",
+      "why": "The build names no toolchain: build.gradle sets sourceCompatibility/targetCompatibility 21 at both pins and compiles on whatever JDK runs Gradle. The brief's plan names Java 21 for both the compile and the observation environment, and Gradle 9.4.1 runs on 21; building on 21 links the jars against the JDK 21 class library the observer uses. The machine holds 21.0.13+9 (Temurin).",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:30:19+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The landed-tests receipt 426c29e0afc4 at tests-run is enough setup for claims .1-.7: the domain agent's Java 21 observer takes each pin's class path from the receipt (python3 jobs/classpath.py write 426c29e0afc4 --module resilience4j-bulkhead), which holds the pin's own resilience4j-bulkhead jar, its sibling resilience4j-core jar and org.slf4j:slf4j-api:1.7.30, the closure the brief asks for; no further task is asked for, and setup stops here",
+      "why": "All seven claims are in-process observations through builders, getters and identity comparisons on ThreadPoolBulkheadConfig, which need only the original bulkhead and core outputs of each pin and their runtime scope on JDK 21; the receipt shows both pins built offline on jdk-21.0.13-9-LTS and ThreadPoolBulkheadConfigTest run (26 tests executed, 0 failed), and the job's transplant step ran the landed test class on the parent: 17 tests, fromShouldNotMutateBaseConfig failed, the rest passed, as the brief's evidence predicts. The job's own rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, with every class entry equal, so the class path from the receipt carries the same code; the record keeps that difference under what may not be relied on. The scope row (subject-c40c0dab7f39) reads the two pinned test blobs, which the lock's revisions already give.",
+      "case": "pr-2507",
+      "rely": "may",
+      "at": "2026-12-04T11:49:14+00:00",
+      "n": 5
+    }
+  ],
+  "rely": {
+    "may": [
+      "pr-2507 landed-tests: ready at `tests-run` by receipt `426c29e0afc4`: the task ran through with no network on the base and the bundle the receipt names, and 26 test(s) executed.",
+      "pr-2507 landed-tests: at the fix, the runtime closure was kept: resilience4j-bulkhead: 2 entries, with the sibling jar(s) resilience4j-core-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 426c29e0afc4 --module MODULE`), not by hand.",
+      "pr-2507 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-2507 landed-tests: at the parent, the runtime closure was kept: resilience4j-bulkhead: 2 entries, with the sibling jar(s) resilience4j-core-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 426c29e0afc4 --module MODULE`), not by hand.",
+      "pr-2507 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-2507: The landed-tests receipt 426c29e0afc4 at tests-run is enough setup for claims .1-.7: the domain agent's Java 21 observer takes each pin's class path from the receipt (python3 jobs/classpath.py write 426c29e0afc4 --module resilience4j-bulkhead), which holds the pin's own resilience4j-bulkhead jar, its sibling resilience4j-core jar and org.slf4j:slf4j-api:1.7.30, the closure the brief asks for; no further task is asked for, and setup stops here (setup agent (Claude Opus 5.5): All seven claims are in-process observations through builders, getters and identity comparisons on ThreadPoolBulkheadConfig, which need only the original bulkhead and core outputs of each pin and their runtime scope on JDK 21; the receipt shows both pins built offline on jdk-21.0.13-9-LTS and ThreadPoolBulkheadConfigTest run (26 tests executed, 0 failed), and the job's transplant step ran the landed test class on the parent: 17 tests, fromShouldNotMutateBaseConfig failed, the rest passed, as the brief's evidence predicts. The job's own rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, with every class entry equal, so the class path from the receipt carries the same code; the record keeps that difference under what may not be relied on. The scope row (subject-c40c0dab7f39) reads the two pinned test blobs, which the lock's revisions already give.)"
+    ],
+    "mayNot": [
+      "pr-2507 landed-tests: the job's build of the fix is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
+      "pr-2507 landed-tests: the job's build of the parent is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
+      "revision `158b64c235ecec44791923e4155d7e74e1217c30` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
+      "revision `cec580d01b3fc33dcb501043463f18ca881b9779` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`)."
+    ]
+  }
+}

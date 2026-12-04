@@ -1,0 +1,169 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "b69e6abb-9837-441d-961b-156282024041",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/pr-resilience4j-2507-4668470137f7-br",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:09:25.416Z",
+  "ended": "2026-12-04T11:50:28.667Z",
+  "duration_seconds": 6063,
+  "stats": {
+    "turns": 16,
+    "api_calls": 74,
+    "tool_calls": 77,
+    "tool_errors": 2,
+    "compactions": 3,
+    "peak_context_tokens": 99632,
+    "usage": {
+      "input_tokens": 156,
+      "output_tokens": 36674,
+      "cache_read_input_tokens": 5051447,
+      "cache_creation_input_tokens": 292713
+    }
+  },
+  "tools": {
+    "Bash": 74,
+    "TaskStop": 1,
+    "ToolSearch": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T10:09:25.416Z",
+      "ended": "2026-12-04T10:13:28.535Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 9754,
+        "cache_read_input_tokens": 1515882,
+        "cache_creation_input_tokens": 83559
+      },
+      "peak_context_tokens": 97323
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T10:14:16.141Z",
+      "ended": "2026-12-04T10:31:33.665Z",
+      "turns": 5,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 8856,
+        "cache_read_input_tokens": 932248,
+        "cache_creation_input_tokens": 66027
+      },
+      "peak_context_tokens": 79791
+    },
+    {
+      "index": 2,
+      "started": "2026-12-04T10:32:18.629Z",
+      "ended": "2026-12-04T11:18:13.800Z",
+      "turns": 5,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 6290,
+        "cache_read_input_tokens": 786731,
+        "cache_creation_input_tokens": 57259
+      },
+      "peak_context_tokens": 71023
+    },
+    {
+      "index": 3,
+      "started": "2026-12-04T11:18:55.284Z",
+      "ended": "2026-12-04T11:50:28.667Z",
+      "turns": 5,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 11774,
+        "cache_read_input_tokens": 1816586,
+        "cache_creation_input_tokens": 85868
+      },
+      "peak_context_tokens": 99632
+    }
+  ],
+  "log": {
+    "sha256": "7ef5ba24fc5b99da3113c22193eb67bcc654738b22b014bd30cb678a9148365e",
+    "bytes": 3129234,
+    "lines": 886,
+    "gzip_bytes": 704159,
+    "path": "llm-dlc/traces/b69e6abb-9837-441d-961b-156282024041/logs/7ef5ba24fc5b99da3113c22193eb67bcc654738b22b014bd30cb678a9148365e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ynnlkporntzrtpqsozrqzkvrnlpmvstt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of resilience4j #2507 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-resilience4j-2507-4668470137f7 (ThreadPoolBulkheadConfig.from(base) isolating overrides) now asks for one landed-tests task from the task template with the runtime closure, at tests-run, for routing subject subject-af0190bfc1b8, resolved behind a Gradle door from the S-batch mirror, Maven Central and the Gradle plugin portal. Its mirror path was corrected to the bare mirror this machine holds, which lacks both pins, so the pin job fetches them. Judgments J1-J3 record these calls.\n\nPin job 20261203-224308-pr-resilience4j-2507-pin-a0234bcf (batch pr-resilience4j-2507-4668470137f7-pin) is queued; expand, lock and the task job follow once it has run.",
+      "log_sha256": "c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80"
+    },
+    {
+      "change_id": "uwulxroznzuntpuqlzqkuqvzvkvklsmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Expand the resilience4j #2507 setup on JDK 21 and pin it again (verification pending)",
+      "body": "The first pin job (20261203-224308-pr-resilience4j-2507-pin-a0234bcf, passed; its result is on another line) fetched both pins into the local mirror, so setup.py expand could read the build: Gradle 9.4.1 from the parent's wrapper, no toolchain, source and target 21. The template's default build JDK for Gradle is 25; judgment J4 sets the case template's jdk to 21, the version the brief's plan names for compile and observation, and expand wrote the landed-tests task (tests-run, runtime closure kept) and cases/pr-2507.json with Temurin 21.0.13+9. Because the tools changed, the pins are taken again: job 20261203-224308-pr-resilience4j-2507-pin-014037c3 in batch pr-resilience4j-2507-4668470137f7-pin. Checked with setup.py expand and pin; nothing was built or run inline.",
+      "log_sha256": "b3fdd12de686d67f99e090e75d9802ac9be7ca1b16a2851c361c93cbcbc26910"
+    },
+    {
+      "change_id": "qzlummwrwymrkpzmuqsylsoprpuovprp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the resilience4j #2507 inputs and submit its landed-tests task (verification pending)",
+      "body": "The second pin job (20261203-224308-pr-resilience4j-2507-pin-014037c3) passed, with its result on another line (commit 305d66340a6c). setup.py lock composed the input lock from it: pinned, 5 entries (the resilience4j git mirror, both revisions 158b64c2 and cec580d0 in it, Temurin JDK 21.0.13+9 and the Gradle 9.4.1 distribution by sha256), no problems. Both revisions are signed with OpenPGP key B5690EEEBB952194, which is not among the batch's keys, so each is pinned by its commit id alone.\n\nsetup.py tasks wrote one readiness operation (key 426c29e0...) for the landed-tests task of case pr-2507 at level tests-run, and job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 in batch pr-resilience4j-2507-4668470137f7. The setup record on the brief's setup page now lists the lock and the task as not resolved yet; it is written again when the receipt comes back.",
+      "log_sha256": "2b1749068c12aaf7552a5a17fc5a273bc2f4d264a52c9d82641e51e23f70d058"
+    },
+    {
+      "change_id": "kxnprrqtrwzkwrypvotkwtkvtnspwssz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the resilience4j #2507 setup as ready at tests-run",
+      "body": "The landed-tests task of case pr-2507 is ready at tests-run by readiness receipt 426c29e0afc4. Its job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 passed. The result is in commit ba8a571f1c on the default line, and setup.py read it from there. Both pins built offline on JDK 21.0.13+9. ThreadPoolBulkheadConfigTest ran with 26 tests and none failed. Each pin's resilience4j-bulkhead jar keeps resilience4j-core and slf4j-api 1.7.30 as its runtime closure. The transplant step ran the landed test class on the parent, and fromShouldNotMutateBaseConfig failed there, as the brief predicts.\n\nJudgment J5 records that this receipt is enough for the brief's seven in-process claims, so no further task is asked for. The setup record and the brief's setup page were rewritten with setup.py record. Nothing was withheld. The job's rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, and the record lists that difference under what may not be relied on. Both revisions are pinned by id alone, because their signing key B5690EEEBB952194 is not among the batch's keys.",
+      "log_sha256": "7ef5ba24fc5b99da3113c22193eb67bcc654738b22b014bd30cb678a9148365e"
+    }
+  ],
+  "logs": {
+    "2b1749068c12aaf7552a5a17fc5a273bc2f4d264a52c9d82641e51e23f70d058": {
+      "bytes": 2168016,
+      "lines": 586,
+      "gzip_bytes": 501033,
+      "url": null
+    },
+    "7ef5ba24fc5b99da3113c22193eb67bcc654738b22b014bd30cb678a9148365e": {
+      "bytes": 3129234,
+      "lines": 886,
+      "gzip_bytes": 704159,
+      "url": null
+    },
+    "b3fdd12de686d67f99e090e75d9802ac9be7ca1b16a2851c361c93cbcbc26910": {
+      "bytes": 1508588,
+      "lines": 397,
+      "gzip_bytes": 342054,
+      "url": null
+    },
+    "c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80": {
+      "bytes": 789932,
+      "lines": 192,
+      "gzip_bytes": 171298,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-54f33aacb82cd8b95d"
+}

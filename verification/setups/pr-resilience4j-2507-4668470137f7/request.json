@@ -9,7 +9,7 @@
     {
       "name": "resilience4j",
       "url": "https://github.com/resilience4j/resilience4j.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j/resilience4j.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git"
     }
   ],
   "cases": [
@@ -22,7 +22,162 @@
         "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
         "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "gradle-9.4.1"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "pr-2507: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json",
+              "sha256": "fb5e688bd8c602904106c78c7c4fbffb9a97100244b2a2bf47604f33ee014bba"
+            },
+            "build": "gradle on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "resilience4j/resilience4j",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json fix verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json parent verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json transplant verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-fix.json",
+              "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-parent.json",
+              "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief.routing.json",
+    "sha256": "74ec67020c7d2d0c7adf9e1245c9f96194c6fffb65adb4f8975d39ca745ac7e5"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central and Gradle plugin portal), and the wrapper's Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "R4J2507_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "gradle-9.4.1",
+      "kind": "gradle-distribution",
+      "version": "9.4.1",
+      "wrapperOf": {
+        "source": "resilience4j",
+        "revision": "158b64c235ecec44791923e4155d7e74e1217c30"
+      },
+      "as": "downloads/gradle-9.4.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
     }
   ]
 }
