@@ -1,0 +1,1057 @@
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/execution.json
+@@ -0,0 +1,350 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/jhy/jsoup/pull/2615",
++  "revisions": {
++    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
++  },
++  "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8",
++  "planSha256": "42e1a9c3480a11297d50844afdb4a41333d451b13ce0b14d7d6acd1f22c988aa",
++  "handoffSha256": "b388b89138e8bd6c7a3ee6706f3c73de7757b9e83e7c037597e69231ebb67af4",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "form#a"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "form#b"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "form#a"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "<form><div>EF</div></form>"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "html(head(template(template))) errors=1"
++      }
++    },
++    {
++      "claim": "q7",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "html(head(template(table))) errors=0"
++      }
++    },
++    {
++      "claim": "q8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "pairs=16 html=[head] errors=1"
++      }
++    },
++    {
++      "claim": "q9",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "html(head(template(table)),body) errors=0"
++      }
++    },
++    {
++      "claim": "q10",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "table(form#o),input#c o=[c]"
++      }
++    },
++    {
++      "claim": "q11",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
++      }
++    },
++    {
++      "claim": "q12",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "table(form#o),input#c o=[c]"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "form#a(form#b)"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "form#b(form#a)"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "form#a"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "<form><div>E</div></form>F"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "html(head(template(template)),body) errors=2"
++      }
++    },
++    {
++      "claim": "q7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "html(head(template(table)),body) errors=1"
++      }
++    },
++    {
++      "claim": "q8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "pairs=16 html=[head,body] errors=16"
++      }
++    },
++    {
++      "claim": "q9",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "html(head(template(table)),body) errors=0"
++      }
++    },
++    {
++      "claim": "q10",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "table(form#o),input#c o=[c]"
++      }
++    },
++    {
++      "claim": "q11",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
++      }
++    },
++    {
++      "claim": "q12",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "table(form#o),input#c o=[c]"
++      }
++    },
++    {
++      "claim": "eof-depth",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/native-fix.json"
++    },
++    {
++      "claim": "eof-depth",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/native-parent.json"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "q1",
++      "q2",
++      "q3",
++      "q4",
++      "q5",
++      "q6",
++      "q7",
++      "q8",
++      "q9",
++      "q10",
++      "q11",
++      "q12",
++      "eof-depth"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++            },
++            "fix": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
++        "revisions": {
++          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++            },
++            "fix": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
++        "revisions": {
++          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++            },
++            "fix": {
++              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
++        "revisions": {
++          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++        },
++        {
++          "file": "dependencies/re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++        },
++        {
++          "file": "dependencies/re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/native-fix.json
+@@ -0,0 +1,226 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/93f4bb25fc4d94e504942d9f0045a140eb32f959/jvmcontract",
++    "prove",
++    "PublicCaller#completesAtEof(int)",
++    "--classes",
++    "/tmp/project-proof-9u2bg951/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-9u2bg951/classpath/fix/jsoup-1.24.1-SNAPSHOT.jar:/tmp/project-proof-9u2bg951/classpath/dependencies/re2j-1.8.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "depth >= 1 && depth <= 16",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#completesAtEof(int)",
++      "domain": "depth: int",
++      "assume": "depth >= 1 && depth <= 16",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "statement": "/tmp/jvmcontract-property-940-1796382747945242955-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++          "uri": null,
++          "line": 111
++        }
++      ],
++      "output": "✗ PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++      "work": "/tmp/jvmcontract-property-940-1796382747945242955-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.006605334,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 6,
++          "merges": 0,
++          "solver_calls": 5,
++          "solving_seconds": 6.853e-05,
++          "gates_evaluated": 125,
++          "evaluating_seconds": 4.487e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 191,
++          "clauses": 527,
++          "seconds": 0.005537684,
++          "loading_seconds": 0.001152337,
++          "decoding_seconds": 0.000115216,
++          "encoding_seconds": 9.3143e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13",
++            "kind": "jdk-constructor",
++            "call": "java.util.ArrayList.<init>(int)",
++            "sites": [
++              "org.jsoup.parser.ParseErrorList.<init>:16"
++            ],
++            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.006,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.004,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 191,
++              "clauses": 527
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.015,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.006,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.008
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "depth",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "depth: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "depth >= 1 && depth <= 16",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "1"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "8"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "16"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "e93be2b1a43ce86826d0054a7feaefcf4a2f3c6ae3a67d671b125adda6155a6f"
++  },
++  "classpath": [
++    {
++      "file": "fix/jsoup-1.24.1-SNAPSHOT.jar",
++      "sha256": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++    },
++    {
++      "file": "dependencies/re2j-1.8.jar",
++      "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#completesAtEof(int)\",\n    \"domain\": \"depth: int\",\n    \"assume\": \"depth >= 1 && depth <= 16\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n    \"statement\": \"/tmp/jvmcontract-property-940-1796382747945242955-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n        \"uri\": null,\n        \"line\": 111\n      }\n    ],\n    \"output\": \"✗ PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\\n\",\n    \"work\": \"/tmp/jvmcontract-property-940-1796382747945242955-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.006605334,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 6,\n        \"merges\": 0,\n        \"solver_calls\": 5,\n        \"solving_seconds\": 0.00006853,\n        \"gates_evaluated\": 125,\n        \"evaluating_seconds\": 4.487e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 191,\n        \"clauses\": 527,\n        \"seconds\": 0.005537684,\n        \"loading_seconds\": 0.001152337,\n        \"decoding_seconds\": 0.000115216,\n        \"encoding_seconds\": 0.000093143,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13\",\n          \"kind\": \"jdk-constructor\",\n          \"call\": \"java.util.ArrayList.<init>(int)\",\n          \"sites\": [\n            \"org.jsoup.parser.ParseErrorList.<init>:16\"\n          ],\n          \"approximation\": \"constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.006,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 191,\n            \"clauses\": 527\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.015,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.006,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.008\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"depth\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"depth: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"depth >= 1 && depth <= 16\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/native-parent.json
+@@ -0,0 +1,226 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/93f4bb25fc4d94e504942d9f0045a140eb32f959/jvmcontract",
++    "prove",
++    "PublicCaller#completesAtEof(int)",
++    "--classes",
++    "/tmp/project-proof-9u2bg951/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-9u2bg951/classpath/parent/jsoup-1.24.1-SNAPSHOT.jar:/tmp/project-proof-9u2bg951/classpath/dependencies/re2j-1.8.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "depth >= 1 && depth <= 16",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#completesAtEof(int)",
++      "domain": "depth: int",
++      "assume": "depth >= 1 && depth <= 16",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "statement": "/tmp/jvmcontract-property-995-1796382748303303378-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++          "uri": null,
++          "line": 111
++        }
++      ],
++      "output": "✗ PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++      "work": "/tmp/jvmcontract-property-995-1796382748303303378-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.008240427,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 6,
++          "merges": 0,
++          "solver_calls": 5,
++          "solving_seconds": 7.39e-05,
++          "gates_evaluated": 125,
++          "evaluating_seconds": 5.05e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 191,
++          "clauses": 527,
++          "seconds": 0.006999342,
++          "loading_seconds": 0.001156133,
++          "decoding_seconds": 0.000133441,
++          "encoding_seconds": 9.4456e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13",
++            "kind": "jdk-constructor",
++            "call": "java.util.ArrayList.<init>(int)",
++            "sites": [
++              "org.jsoup.parser.ParseErrorList.<init>:16"
++            ],
++            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.007,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.006,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 191,
++              "clauses": 527
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.019,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.007,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.01
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "depth",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "depth: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "depth >= 1 && depth <= 16",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "1"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "8"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "16"
++      ],
++      "value": false
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "e93be2b1a43ce86826d0054a7feaefcf4a2f3c6ae3a67d671b125adda6155a6f"
++  },
++  "classpath": [
++    {
++      "file": "parent/jsoup-1.24.1-SNAPSHOT.jar",
++      "sha256": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++    },
++    {
++      "file": "dependencies/re2j-1.8.jar",
++      "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#completesAtEof(int)\",\n    \"domain\": \"depth: int\",\n    \"assume\": \"depth >= 1 && depth <= 16\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n    \"statement\": \"/tmp/jvmcontract-property-995-1796382748303303378-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n        \"uri\": null,\n        \"line\": 111\n      }\n    ],\n    \"output\": \"✗ PublicCaller#completesAtEof(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\\n\",\n    \"work\": \"/tmp/jvmcontract-property-995-1796382748303303378-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.008240427,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 6,\n        \"merges\": 0,\n        \"solver_calls\": 5,\n        \"solving_seconds\": 0.0000739,\n        \"gates_evaluated\": 125,\n        \"evaluating_seconds\": 5.05e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 191,\n        \"clauses\": 527,\n        \"seconds\": 0.006999342,\n        \"loading_seconds\": 0.001156133,\n        \"decoding_seconds\": 0.000133441,\n        \"encoding_seconds\": 0.000094456,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13\",\n          \"kind\": \"jdk-constructor\",\n          \"call\": \"java.util.ArrayList.<init>(int)\",\n          \"sites\": [\n            \"org.jsoup.parser.ParseErrorList.<init>:16\"\n          ],\n          \"approximation\": \"constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.007,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.006,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 191,\n            \"clauses\": 527\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.019,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.007,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.01\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"depth\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"depth: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"depth >= 1 && depth <= 16\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/observations.json
+@@ -0,0 +1,211 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "5eea4b6ef513a72693a3e0224949f133f78eb6d813caa5180b312c16c9857b8e",
++  "runtimeSha256": "30fd9d1f1ece4aa9621d83fd3856297fab744ee2648bb99c28fa6b40d2e843c1",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "fc07517f0702685c2e385973c31e809249a04d8c0cbcb3f1cc6d97e5a8fad62d"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
++        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "form#a"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "form#b"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "form#a"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "<form><div>EF</div></form>"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q6",
++          "outcome": {
++            "return": "html(head(template(template))) errors=1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q7",
++          "outcome": {
++            "return": "html(head(template(table))) errors=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q8",
++          "outcome": {
++            "return": "pairs=16 html=[head] errors=1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q9",
++          "outcome": {
++            "return": "html(head(template(table)),body) errors=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q10",
++          "outcome": {
++            "return": "table(form#o),input#c o=[c]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q11",
++          "outcome": {
++            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q12",
++          "outcome": {
++            "return": "table(form#o),input#c o=[c]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "form#a(form#b)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "form#b(form#a)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "form#a"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "<form><div>E</div></form>F"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q6",
++          "outcome": {
++            "return": "html(head(template(template)),body) errors=2"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q7",
++          "outcome": {
++            "return": "html(head(template(table)),body) errors=1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q8",
++          "outcome": {
++            "return": "pairs=16 html=[head,body] errors=16"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q9",
++          "outcome": {
++            "return": "html(head(template(table)),body) errors=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q10",
++          "outcome": {
++            "return": "table(form#o),input#c o=[c]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q11",
++          "outcome": {
++            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q12",
++          "outcome": {
++            "return": "table(form#o),input#c o=[c]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/runtime.json
+@@ -0,0 +1,29 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "dependencies/re2j-1.8.jar": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++    "fix/jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437",
++    "parent/jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "dependencies/re2j-1.8.jar"
++        ],
++        "parent": [
++          "parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "dependencies/re2j-1.8.jar"
++        ]
++      },
++      "providers": {
++        "org.jsoup.parser.HtmlTreeBuilder": 0,
++        "org.jsoup.parser.Parser": 0
++      },
++      "parameterNames": true
++    }
++  }
++}
