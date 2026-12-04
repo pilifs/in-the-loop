@@ -1,0 +1,160 @@
+case=p13-lang-1875 step=fix revision=8fb5908762d48add7c2666dab9daffd1a63a6f97 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.lang3.StringUtilsAbbreviateTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.lang3.StringUtilsAbbreviateTest,org.apache.commons.lang3.StringUtilsAbbreviateTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-lang3 >------------------
+[INFO] Building Apache Commons Lang 3.22.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-lang3 ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (check-buildplan) @ commons-lang3 ---
+[INFO] No known issue in 21 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.2:parse-version (parse-version) @ commons-lang3 ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-lang3 ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ commons-lang3 ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/main/resources
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ commons-lang3 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 264 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/main/java/org/apache/commons/lang3/AppendableJoiner.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/main/java/org/apache/commons/lang3/AppendableJoiner.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:6.2.0:manifest (bundle-manifest) @ commons-lang3 ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ commons-lang3 ---
+[INFO] Copying 7 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ commons-lang3 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 373 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/test/java/org/apache/commons/lang3/CharSetTest.java:[394,55] non-varargs call of varargs method with inexact argument type for last parameter;
+  cast to java.lang.String for a varargs call
+  cast to java.lang.String[] for a non-varargs call and to suppress this warning
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/test/java/org/apache/commons/lang3/EnumUtilsTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/src/test/java/org/apache/commons/lang3/EnumUtilsTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ commons-lang3 ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ commons-lang3 ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/preload.log
+[INFO] Running org.apache.commons.lang3.StringUtilsAbbreviateTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.208 s -- in org.apache.commons.lang3.StringUtilsAbbreviateTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ commons-lang3 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/commons-lang3-3.22.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (default) @ commons-lang3 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/commons-lang3-3.22.1-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-lang3 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-lang3 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] >>> javadoc:3.11.2:javadoc (create-javadoc-jar) > generate-sources @ commons-lang3 >>>
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-lang3 ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (check-buildplan) @ commons-lang3 ---
+[INFO] No known issue in 21 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.2:parse-version (parse-version) @ commons-lang3 ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---
+[INFO] Executing tasks
+[INFO] Executed tasks
+[INFO] 
+[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<
+[INFO] 
+[INFO] 
+[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---
+[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal
+[INFO] 
+[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-lang3 ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/moditect --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/commons-lang3-3.22.1-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/moditect/org.apache.commons.lang3/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/moditect/generated-sources/org.apache.commons.lang3/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-lang3 ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6/001-663760/work/verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/.build-p13-lang-1875-fix-kxhb3yiy/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.951 s
+[INFO] Finished at: 2026-12-04T23:27:42Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "p13-lang-1875", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.lang3.StringUtilsAbbreviateTest"], "reports": 1, "revision": "8fb5908762d48add7c2666dab9daffd1a63a6f97", "skipped": 0, "step": "fix", "tests": 21}
+binding control on commons-lang3-3.22.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/lang3/StringUtils.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
