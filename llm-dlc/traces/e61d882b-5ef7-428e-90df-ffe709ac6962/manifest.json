@@ -27015,6 +27015,14 @@
       "summary": "Merge the single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief into the line",
       "body": "The single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief (session 7c9f5ca0-d41f-4100-8536-9c3aa38ddd99) worked in the workspace proof-line-4b314d8457d27e37d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342"
+    },
+    {
+      "change_id": "yynkrqouzvwxuuzpommuumrnotkkplup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public/adapter/review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342"
     }
   ],
   "logs": {

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-04T14:45:04.753Z",
-  "duration_seconds": 514755,
+  "ended": "2026-12-04T14:47:17.305Z",
+  "duration_seconds": 514887,
   "stats": {
     "turns": 47,
-    "api_calls": 1089,
-    "tool_calls": 2087,
+    "api_calls": 1094,
+    "tool_calls": 2094,
     "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 4082790,
-      "output_tokens": 424769,
-      "cache_read_input_tokens": 310077184,
+      "input_tokens": 4084720,
+      "output_tokens": 425616,
+      "cache_read_input_tokens": 312520320,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1020,
-    "exec": 967,
-    "wait": 71,
+    "Bash": 1023,
+    "exec": 970,
+    "wait": 72,
     "apply_patch": 25,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
@@ -91,24 +91,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-04T14:45:04.753Z",
+      "ended": "2026-12-04T14:47:17.305Z",
       "turns": 13,
-      "api_calls": 227,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 1459323,
-        "output_tokens": 88600,
-        "cache_read_input_tokens": 50217728,
+        "input_tokens": 1461253,
+        "output_tokens": 89447,
+        "cache_read_input_tokens": 52660864,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 488185
+      "peak_context_tokens": 489887
     }
   ],
   "log": {
-    "sha256": "96ab0c08b6886094dd8d30667118406d9a2c44a381d2e551b7c13264e501e924",
-    "bytes": 16755650,
-    "lines": 7782,
-    "gzip_bytes": 3172864,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/96ab0c08b6886094dd8d30667118406d9a2c44a381d2e551b7c13264e501e924.jsonl.gz"
+    "sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a",
+    "bytes": 16790419,
+    "lines": 7818,
+    "gzip_bytes": 3177141,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3295,6 +3295,14 @@
       "summary": "Merge the single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief into the line",
       "body": "The single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief (session 7c9f5ca0-d41f-4100-8536-9c3aa38ddd99) worked in the workspace proof-line-4b314d8457d27e37d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "96ab0c08b6886094dd8d30667118406d9a2c44a381d2e551b7c13264e501e924"
+    },
+    {
+      "change_id": "yynkrqouzvwxuuzpommuumrnotkkplup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public/adapter/review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
     }
   ],
   "logs": {
@@ -3320,6 +3328,12 @@
       "bytes": 13848711,
       "lines": 6933,
       "gzip_bytes": 2557548,
+      "url": null
+    },
+    "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
+      "bytes": 16790419,
+      "lines": 7818,
+      "gzip_bytes": 3177141,
       "url": null
     },
     "1e37e505b7d079305f504cf199d33b2684b5fe7704e2e486466fa31676fd7873": {
