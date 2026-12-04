@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-000632-resolve-49ab5418b7bd-jackson-dataformats",
+  "title": "Resolve readiness 49ab5418b7bd: jackson-dataformats-binary-905: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326"
+    ],
+    "paths": [
+      "verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-dataformats-binary-905",
+  "submitted": {
+    "at": "2026-12-04T00:06:32+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f567486a830d6b1c782d830fcfe9254feb914af4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json --receipt verification/readiness/receipts/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

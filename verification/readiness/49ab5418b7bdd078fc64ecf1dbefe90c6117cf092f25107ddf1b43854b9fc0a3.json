@@ -1,0 +1,166 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PCR_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "read": "/home/filip/.cache/in-the-loop/readiness/produced/6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+        "owns": true
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-dataformats-binary-905: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "jackson-dataformats-binary-905",
+  "describes": {
+    "batch": "proof-campaign-replays",
+    "case": "jackson-dataformats-binary-905",
+    "project": "https://github.com/FasterXML/jackson-dataformats-binary.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+    "revisions": {
+      "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "in-the-loop-proof-campaign-fast-follow",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json",
+      "sha256": "91fa4bbf877baeb55ff7f3bb4bb13d06f87e37f993f38d23d3fe57792b5cf731"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "fasterxml/jackson-dataformats-binary",
+      "settings": []
+    },
+    "rebuilt": {
+      "receipt": "50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554",
+      "tree": "6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+      "files": 12,
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "inputs": [
+        {
+          "source": "jackson-bom",
+          "commit": "5a9cbc103e9c044dedbc8b412f05e66f9f48e45a",
+          "version": "3.4.0-SNAPSHOT",
+          "commitTime": "2026-11-24T21:30:30+00:00"
+        },
+        {
+          "source": "jackson-parent",
+          "commit": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+          "version": "2.24-SNAPSHOT",
+          "commitTime": "2026-11-07T23:34:07+00:00"
+        },
+        {
+          "source": "jackson-annotations",
+          "commit": "8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+          "version": "2.24-SNAPSHOT",
+          "commitTime": "2026-11-24T04:06:02+00:00"
+        },
+        {
+          "source": "jackson-core",
+          "commit": "f4922d00649a4465b0029a195350d22fe21b5be4",
+          "version": "3.4.0-SNAPSHOT",
+          "commitTime": "2026-11-30T01:34:19+00:00"
+        },
+        {
+          "source": "jackson-databind",
+          "commit": "de3cb9eb66e912b75a1627711abc825bcae5e62b",
+          "version": "3.4.0-SNAPSHOT",
+          "commitTime": "2026-11-29T20:45:50+00:00"
+        }
+      ],
+      "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at the chosen revisions, not what their project published"
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/produced/6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+      "sha256": "6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-campaign-replays/input-lock.json",
+    "entries": [
+      "revision:jackson-dataformats-binary@bf62063ba958ab87da720d80b207988b9d054572",
+      "revision:jackson-dataformats-binary@fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
