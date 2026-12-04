@@ -1,0 +1,144 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+  "revisions": {
+    "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+    "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+  },
+  "routingSha256": "a1b921bfd2a0920e911938b6416337743e2a9221a31527d5b25669dd4b0f8043",
+  "brief": "llm-dlc/loops/pr-spring-framewo-37234-7a405fbcacf2-brief.md",
+  "summary": "Compare clearing and restoring a Spring JDK client read timeout at execute() and while reading the response body.",
+  "entry": "Use JdkClientHttpRequestFactory(HttpClient, Executor) with a caller-owned in-process client and Runnable::run. For each fresh GET to http://example.invalid/timeout, record one sendAsync, execute(), status, body bytes through EOF and close. A held future signals entry to its delegating get() and the fixture offers 200 with ASCII AB 500 ms later. A ready future supplies that same reply before sendAsync returns, with a stream that records close and throws IOException when read after close. An independent watchdog reports a fixture stall. Record monotonic event times and an independent 50 ms delayed completion in each 500 ms window. A missed calibration, visibly late callback or watchdog makes that timing trial inconclusive. Retain it and repeat under responsive scheduling.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/public",
+    "module": "spring-web",
+    "provider": "org.springframework.http.client.JdkClientHttpRequestFactory",
+    "setupTask": "caller-runtime"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "25"
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Set Duration.ofMillis(50), then integer 0. Create the request and execute it with a held reply.",
+      "statement": "The parent cancels the pending exchange and throws HttpTimeoutException from execute(). The fix accepts the delayed reply and returns status 200 and bytes 41 42 through EOF.",
+      "basis": "The integer setter documents zero as infinite. The transport offers one successful reply after the finite delay.",
+      "falsifier": "The parent delivers the delayed reply, or the fix cancels, fails or returns different bytes.",
+      "expected": {
+        "parent": {
+          "return": "send=1,cancelled,HttpTimeoutException@execute"
+        },
+        "fix": {
+          "return": "send=1,200,4142,EOF"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only Q1's setters. Set integer 0, then Duration.ofMillis(50). Keep the same GET, held future, release delay and reply.",
+      "statement": "The final 50 ms deadline cancels the pending send and execute() throws HttpTimeoutException on both revisions.",
+      "basis": "The setter replaces the previous read timeout and the reply is held for 500 ms.",
+      "falsifier": "Either pin returns the reply or reports a different failure.",
+      "expected": {
+        "parent": {
+          "return": "send=1,cancelled,HttpTimeoutException@execute"
+        },
+        "fix": {
+          "return": "send=1,cancelled,HttpTimeoutException@execute"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Execute two held GETs using fresh factories in order. Leave the first factory at its default and configure only Duration.ofMillis(50) on the second.",
+      "statement": "On both pins observe first a successful delayed 200 and AB through EOF, then cancellation with HttpTimeoutException at execute().",
+      "basis": "The fixture has no transport deadline. An omitted read timeout and a finite positive timeout exercise distinct unchanged paths.",
+      "falsifier": "The default loses the reply or its bytes, or the finite-only request survives the gate.",
+      "expected": {
+        "parent": {
+          "return": "send=1,200,4142,EOF / send=1,cancelled,HttpTimeoutException@execute"
+        },
+        "fix": {
+          "return": "send=1,200,4142,EOF / send=1,cancelled,HttpTimeoutException@execute"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Set Duration.ZERO and return an already successful future. Read status, wait 500 ms, sample the fixture stream's closed flag, read its body and close the response.",
+      "statement": "Both return 200. On the parent the sampled stream is closed and readAllBytes throws IOException. On the fix it is open, reads 41 42 through EOF and is first closed during caller cleanup.",
+      "basis": "The response-body contract still applies after the headers arrive. The client supplies both bytes and its read-after-close behavior is known independently. The timer callback can close before or after the parent status read.",
+      "falsifier": "The fix closes while the body is unread, loses a byte or fails to close during cleanup, or the parent delivers its full body at the delayed read.",
+      "expected": {
+        "parent": {
+          "return": "send=1,200,closed-at-read,IOException@read"
+        },
+        "fix": {
+          "return": "send=1,200,open-at-read,4142,EOF,caller-close"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "On two fresh factories use M = Duration.ofMillis(Long.MAX_VALUE), then M.plusMillis(1), with ready replies read immediately.",
+      "statement": "At M both pins return 200 and AB through EOF. One millisecond higher both setters and request creation succeed and one GET is submitted before execute() throws ArithmeticException.",
+      "basis": "Both positive durations are representable and the Spring setter declares no upper bound. The adjacent pair straddles the JDK long-millisecond conversion limit. The claim tests the interpretation that an already available response fits both deadlines.",
+      "falsifier": "A complete second response, a rejection before submission, a different failure or an unsuccessful first read refutes the prediction.",
+      "expected": {
+        "parent": {
+          "return": "send=1,200,4142,EOF / send=1,ArithmeticException@execute"
+        },
+        "fix": {
+          "return": "send=1,200,4142,EOF / send=1,ArithmeticException@execute"
+        }
+      }
+    }
+  ],
+  "questions": []
+}
