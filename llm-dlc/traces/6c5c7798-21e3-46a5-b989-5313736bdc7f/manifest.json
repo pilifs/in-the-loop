@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:20:11.927Z",
-  "duration_seconds": 1594365,
+  "ended": "2026-12-04T04:21:36.435Z",
+  "duration_seconds": 1594450,
   "stats": {
     "turns": 2697,
-    "api_calls": 11186,
-    "tool_calls": 9679,
+    "api_calls": 11193,
+    "tool_calls": 9686,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27998,
-      "output_tokens": 4388211,
-      "cache_read_input_tokens": 3693889834,
-      "cache_creation_input_tokens": 15222951
+      "input_tokens": 28012,
+      "output_tokens": 4391633,
+      "cache_read_input_tokens": 3695731855,
+      "cache_creation_input_tokens": 15230960
     }
   },
   "tools": {
-    "Bash": 9269,
-    "SendMessage": 187,
+    "Bash": 9275,
+    "SendMessage": 188,
     "Edit": 66,
     "ToolSearch": 34,
     "Read": 29,
@@ -446,24 +446,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:20:11.927Z",
+      "ended": "2026-12-04T04:21:36.435Z",
       "turns": 35,
-      "api_calls": 178,
+      "api_calls": 185,
       "usage": {
-        "input_tokens": 428,
-        "output_tokens": 72520,
-        "cache_read_input_tokens": 27924465,
-        "cache_creation_input_tokens": 386306
+        "input_tokens": 442,
+        "output_tokens": 75942,
+        "cache_read_input_tokens": 29766486,
+        "cache_creation_input_tokens": 394315
       },
-      "peak_context_tokens": 259600
+      "peak_context_tokens": 267609
     }
   ],
   "log": {
-    "sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b",
-    "bytes": 169373254,
-    "lines": 100084,
-    "gzip_bytes": 26206298,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b.jsonl.gz"
+    "sha256": "62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970",
+    "bytes": 169485437,
+    "lines": 100153,
+    "gzip_bytes": 26222942,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27460,20 +27460,28 @@
       "log_sha256": "f60f0d7336bb442ebe07f05505ec7a3ed22ff8199190c4227b8ab8255126d91b"
     },
     {
-      "change_id": "nmwyuyowzvttrsstvnuztrtyyzmqymln",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b"
-    },
-    {
       "change_id": "qxurlskmnyyxyyrnlmwrolnlsmntxlut",
       "commit_id": null,
       "immutable": false,
       "summary": "Apply the proof-campaign replays' last pin output, which the input lock was made from",
       "body": "verification/setups/proof-campaign-replays/input-lock.json names its source as pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c, pins sha256 39e1a1cef405..., but the landed pins.json was the first pin job's (7ce32fb5, 3374ac97ad8f): the run worked in a workspace with no pins.json, so collection in the default checkout held each later pin output under its result's outputs/ as changed since the job's commit. The watcher copied that job's held output into place, byte for byte (sha256 39e1a1cef405 checked), which is what collection would have applied; nothing was edited by hand and the lock and record are unchanged.",
       "log_sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b"
+    },
+    {
+      "change_id": "wnxmyvxzutxrworxzvzknpoopknyxzsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970"
+    },
+    {
+      "change_id": "wqlttssxmmusorvqnlnnqttqxqzqqkxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-032519-resolve-910f2716224c-gradle-39630-build: failed: 1 failed step(s) in 46m40s, peak 15.0 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-junit-framework-6307-9d98b7524908-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970"
     }
   ],
   "logs": {
@@ -31626,6 +31634,12 @@
       "lines": 85890,
       "gzip_bytes": 22207597,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/62eea3d182e244707e3588d5615bcfb0e2b45d2206867e734109af102a8fd4a9.jsonl.gz"
+    },
+    "62f946ba22dc1235fddca8fa7097f46a865cc6156b476aaa968a98886ae73970": {
+      "bytes": 169485437,
+      "lines": 100153,
+      "gzip_bytes": 26222942,
+      "url": null
     },
     "62ff39e6c00ef573fe6cdb854d8cd6bd0bdabb1fc1907fca2f17fba461d0d73f": {
       "bytes": 119240070,
