@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T12:45:08.690Z",
-  "duration_seconds": 1469245,
+  "ended": "2026-12-04T13:01:21.052Z",
+  "duration_seconds": 1470218,
   "stats": {
     "turns": 513,
-    "api_calls": 5587,
-    "tool_calls": 4885,
+    "api_calls": 5590,
+    "tool_calls": 4887,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112845,
-      "output_tokens": 3527593,
-      "cache_read_input_tokens": 1929829078,
-      "cache_creation_input_tokens": 11061167
+      "input_tokens": 112853,
+      "output_tokens": 3528773,
+      "cache_read_input_tokens": 1930610810,
+      "cache_creation_input_tokens": 11064296
     }
   },
   "tools": {
-    "Bash": 4350,
+    "Bash": 4352,
     "SendMessage": 183,
     "Edit": 108,
     "Read": 74,
@@ -395,24 +395,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T12:45:08.690Z",
+      "ended": "2026-12-04T13:01:21.052Z",
       "turns": 8,
-      "api_calls": 64,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 152,
-        "output_tokens": 62968,
-        "cache_read_input_tokens": 13099865,
-        "cache_creation_input_tokens": 230586
+        "input_tokens": 160,
+        "output_tokens": 64148,
+        "cache_read_input_tokens": 13881597,
+        "cache_creation_input_tokens": 233715
       },
-      "peak_context_tokens": 259359
+      "peak_context_tokens": 262488
     }
   ],
   "log": {
-    "sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992",
-    "bytes": 96375498,
-    "lines": 46776,
-    "gzip_bytes": 16177380,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992.jsonl.gz"
+    "sha256": "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b",
+    "bytes": 96408835,
+    "lines": 46800,
+    "gzip_bytes": 16181943,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b.jsonl.gz"
   },
   "subagents": [
     {
@@ -26477,6 +26477,38 @@
       "summary": "Fix jsoup #2595's package-compatibility step and ask for it again (verification pending)",
       "body": "Setup of pr-jsoup-2595-a2efbe9387fa. The landed-tests task is ready at tests-run by receipt 80c9f8d2 (offline run passed, no unlisted source; its task job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f passed), judged enough for the brief's runtime claims J1-J11 (J6). The package-compatibility receipt 98b6d46c was withheld by a fault of the setup's own step, not of the build: at both pins mvn package exited 0 and japicmp 0.26.1:cmp ran and wrote its reports, but the step's log filter never closed the build plan's japicmp entry (Maven ends the plan with a rule of '=') and read surefire's 'Tests are skipped.' as japicmp skipping. package_compatibility.py now closes the plan on either rule and reads a skip only inside japicmp's own execution; checked on the withheld run's two package logs (no surefire line kept, japicmp's own skip message still caught). The request's stepSha256 names the fixed step, so the task is a new operation, a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf, and job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062 supersedes ...-package-comp-6131039e (J7). Its level, builds, is judged enough for B1 and B2 once ready (J8). The setup record and its section in llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief-setup.md were written again by setup.py record: 2 asked, 1 ready, 1 waiting.",
       "log_sha256": "f97f3c1417f21b597ecf1c428162a09d6372cae06abf2d4108a6d68bd575b992"
+    },
+    {
+      "change_id": "kzvrntxuqksktypoxzrtozupmrukmorz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jsoup #2595's setup as complete: both tasks ready",
+      "body": "The package-compatibility task, asked for again after its step's log filter was fixed (operation a8fa991b), came back ready at builds: its offline run behind the closed door passed, nothing came from an unlisted source, and its task job 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062 passed. At each pin japicmp 0.26.1 cmp ran unskipped with five reports; its baseline was jsoup 1.23.2 at the fix and 1.23.1 at the parent, the org.jsoup.internal.* exclusion is in the fix's configuration only, and both candidate JARs (fix 1a31fd9c4679, parent 643b65216131) list Jsoup.class and internal/Normalizer.class. Judgment J9 records that this is enough setup for B1 and B2; landed-tests (receipt 80c9f8d2) was already judged enough for J1-J11 (J6). The setup record and its section in the setup page were rewritten by setup.py record: 2 asked, 2 ready, 0 withheld, 9 judgments. Both receipts and task results sit in commits on another line (37717f6c3514 and its ancestors); landing that line brings them in.",
+      "log_sha256": "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b"
+    },
+    {
+      "change_id": "wvkrllzqrrwuqntqrsxlyuntxwovvmyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 4 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b"
+    },
+    {
+      "change_id": "tozwxntmnwrppvuvyzqupplkkztnppvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jsoup-2595-a2efbe9387fa-brief-setup into the line",
+      "body": "The single-agent run pr-jsoup-2595-a2efbe9387fa-brief-setup (session 1b065f09-83de-4f78-b02a-80ffda01b33c) worked in the workspace proof-line-57f0fe91504bb205ae while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b"
+    },
+    {
+      "change_id": "wmuqlovuuvwzspwzmwvpwsqyvzvulwwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-57f0fe91504bb205ae left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b"
     }
   ],
   "logs": {
@@ -30185,6 +30217,12 @@
       "lines": 39586,
       "gzip_bytes": 13502265,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e60dad397d532c002dd2f60d737c4a426b161914a879a433f2674299b4d9232a.jsonl.gz"
+    },
+    "e63a199336871595f8295787a74ec4c9ee0eabd0b15495a4746c505a5a8e524b": {
+      "bytes": 96408835,
+      "lines": 46800,
+      "gzip_bytes": 16181943,
+      "url": null
     },
     "e63ff46011363bff7929f21f4c508776f1bae7672e3a5797098a8918d0925066": {
       "bytes": 50520376,
