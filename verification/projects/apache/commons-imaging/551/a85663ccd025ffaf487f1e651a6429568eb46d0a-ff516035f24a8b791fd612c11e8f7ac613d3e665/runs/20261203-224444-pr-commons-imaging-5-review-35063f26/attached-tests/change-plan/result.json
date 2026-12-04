@@ -1,0 +1,1158 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/commons-imaging/pull/551",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "sha256": "6d8a399709e11d5b8f227a63051070eb2406c83db6938a530a48acb23c8d0bb3",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "sha256": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "commons-lang3-3.20.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "introducedBy": {
+              "root": 4
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "6e780051101efa8505dffee7631d6c2201f9f49bfa3add7cd9449c070991c392",
+        "commit": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+        "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+              "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+            "sha256": "5b9835f26177d47e12d71f9e2cf3d3985aa0482802d92b68d78cf6a3442002b3",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "sha256": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "commons-lang3-3.20.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "introducedBy": {
+              "root": 4
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "9b01883bcb62ae57f696a5fb47ba1f760cd59b3d9e1757d1bdf6a9ba6a89fa7e",
+        "commit": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+        "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+              "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 7,
+      "artifacts": {
+        "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228": {
+          "classes": 1,
+          "physicalDefinitions": 1,
+          "skipped": []
+        },
+        "6d8a399709e11d5b8f227a63051070eb2406c83db6938a530a48acb23c8d0bb3": {
+          "classes": 238,
+          "physicalDefinitions": 238,
+          "skipped": []
+        },
+        "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a": {
+          "classes": 519,
+          "physicalDefinitions": 519,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758": {
+          "classes": 428,
+          "physicalDefinitions": 428,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4": {
+          "classes": 421,
+          "physicalDefinitions": 421,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "5b9835f26177d47e12d71f9e2cf3d3985aa0482802d92b68d78cf6a3442002b3": {
+          "classes": 239,
+          "physicalDefinitions": 239,
+          "skipped": []
+        },
+        "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f": {
+          "classes": 519,
+          "physicalDefinitions": 519,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "bd51870cb2ba360422f1fa629e25a4611fc2f6333b9abfd561a885a777938ab5": {
+      "schema": "java-entry-binding/v1",
+      "revision": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "side": "old",
+      "profile": "production",
+      "graph": "6e780051101efa8505dffee7631d6c2201f9f49bfa3add7cd9449c070991c392",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+      "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "entry": "PublicCaller.class",
+          "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "b57869c933ecaed458b197cd5fbd1be780d6969c6fa9cb79bf44782a8e7c096c": {
+      "schema": "java-entry-binding/v1",
+      "revision": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "side": "new",
+      "profile": "production",
+      "graph": "9b01883bcb62ae57f696a5fb47ba1f760cd59b3d9e1757d1bdf6a9ba6a89fa7e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+            "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+      "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "entry": "PublicCaller.class",
+          "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "bd51870cb2ba360422f1fa629e25a4611fc2f6333b9abfd561a885a777938ab5": [
+      {
+        "claim": "q9",
+        "receipt": {
+          "path": "receipts/6ad734bfaf005e8d25a25d3dabc7e5659baac973ebe74bc7b0ab40fe58fa34f7.json",
+          "sha256": "77cddb2272cea66d18aa72db06880c338fed3619ff9fecf16ef37429073c2eff"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q10",
+        "receipt": {
+          "path": "receipts/eed88cd8c12c4398d09cbccf3669c30635b2c8c1c672695632c54956bd28aa45.json",
+          "sha256": "ff16cb14549145d4f51792301d6ca020f5b8867d30fdd6d2ef770c3b2bb0ca72"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "b57869c933ecaed458b197cd5fbd1be780d6969c6fa9cb79bf44782a8e7c096c": [
+      {
+        "claim": "q9",
+        "receipt": {
+          "path": "receipts/6ad734bfaf005e8d25a25d3dabc7e5659baac973ebe74bc7b0ab40fe58fa34f7.json",
+          "sha256": "77cddb2272cea66d18aa72db06880c338fed3619ff9fecf16ef37429073c2eff"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q10",
+        "receipt": {
+          "path": "receipts/eed88cd8c12c4398d09cbccf3669c30635b2c8c1c672695632c54956bd28aa45.json",
+          "sha256": "ff16cb14549145d4f51792301d6ca020f5b8867d30fdd6d2ef770c3b2bb0ca72"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "6e780051101efa8505dffee7631d6c2201f9f49bfa3add7cd9449c070991c392": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "sha256": "6d8a399709e11d5b8f227a63051070eb2406c83db6938a530a48acb23c8d0bb3",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "commons-lang3-3.20.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "introducedBy": {
+            "root": 4
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+        "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "6e780051101efa8505dffee7631d6c2201f9f49bfa3add7cd9449c070991c392",
+      "commit": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "9b01883bcb62ae57f696a5fb47ba1f760cd59b3d9e1757d1bdf6a9ba6a89fa7e": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+          "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+          "sha256": "5b9835f26177d47e12d71f9e2cf3d3985aa0482802d92b68d78cf6a3442002b3",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "commons-lang3-3.20.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "introducedBy": {
+            "root": 4
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr551-ghyc8if7/plans/attached-tests/work/client.jar",
+        "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar",
+        "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "9b01883bcb62ae57f696a5fb47ba1f760cd59b3d9e1757d1bdf6a9ba6a89fa7e",
+      "commit": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q9",
+      "claimKey": "a3044a6c78eacfe3a2d4e47c4109815b4b30e58849f39296c75f1d0c9ea18a75",
+      "executionKey": "bba366e69b95f6d0e473442f434a6bf8c268a83de224edacdffc6f86c47c1eb3",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+      "domain": [
+        {
+          "args": [
+            "member",
+            "org/apache/commons/imaging/common/AllocatorTest.class"
+          ],
+          "expected": {
+            "return": "absent"
+          }
+        }
+      ],
+      "scope": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "present"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bd51870cb2ba360422f1fa629e25a4611fc2f6333b9abfd561a885a777938ab5",
+        "new": "b57869c933ecaed458b197cd5fbd1be780d6969c6fa9cb79bf44782a8e7c096c"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "member",
+            "org/apache/commons/imaging/common/AllocatorTest.class"
+          ],
+          "expected": {
+            "return": "absent"
+          },
+          "old": {
+            "return": "absent"
+          },
+          "new": {
+            "return": "present"
+          },
+          "intendedChange": {
+            "return": "present"
+          },
+          "status": "established",
+          "id": "171c3f7909ff40578d3eb91317ddcdf77112a4516d5749adefaeee8471db9dd5"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "171c3f7909ff40578d3eb91317ddcdf77112a4516d5749adefaeee8471db9dd5",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/6ad734bfaf005e8d25a25d3dabc7e5659baac973ebe74bc7b0ab40fe58fa34f7.json",
+        "sha256": "77cddb2272cea66d18aa72db06880c338fed3619ff9fecf16ef37429073c2eff"
+      },
+      "observerAndReplaySeconds": 3.19
+    },
+    {
+      "id": "q10",
+      "claimKey": "40ea89397f0f438df3880d95ee26be51c27a9482e27bee33526d65ac3d207ccd",
+      "executionKey": "700729dbb82fb8ed2adf5fa99d05fb47d95ac28a3c95477dd56d497c58d21174",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+      "domain": [
+        {
+          "args": [
+            "member",
+            "org/apache/commons/imaging/common/RationalNumberTest.class"
+          ],
+          "expected": {
+            "return": "present"
+          }
+        }
+      ],
+      "scope": "This independent test class already exists in the same package and is unchanged across the complete difference.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bd51870cb2ba360422f1fa629e25a4611fc2f6333b9abfd561a885a777938ab5",
+        "new": "b57869c933ecaed458b197cd5fbd1be780d6969c6fa9cb79bf44782a8e7c096c"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "member",
+            "org/apache/commons/imaging/common/RationalNumberTest.class"
+          ],
+          "expected": {
+            "return": "present"
+          },
+          "old": {
+            "return": "present"
+          },
+          "new": {
+            "return": "present"
+          },
+          "status": "established",
+          "id": "000866d775b3e62f99932b0e97a1567c882ce23fec657aedf58ce26a59cbb792"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "000866d775b3e62f99932b0e97a1567c882ce23fec657aedf58ce26a59cbb792",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/eed88cd8c12c4398d09cbccf3669c30635b2c8c1c672695632c54956bd28aa45.json",
+        "sha256": "ff16cb14549145d4f51792301d6ca020f5b8867d30fdd6d2ef770c3b2bb0ca72"
+      },
+      "observerAndReplaySeconds": 3.266
+    }
+  ],
+  "preparationSeconds": 1.3857,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 1
+    },
+    "additional": {},
+    "control": {
+      "established": 1
+    }
+  },
+  "wallSeconds": 8.1228,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/commons-imaging/pull/551",
+    "pair": "pair-33b40179e667faeefeb3c7ab",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-1133a946e31d3053d168898b",
+        "name": "q9",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "a3044a6c78eacfe3a2d4e47c4109815b4b30e58849f39296c75f1d0c9ea18a75"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-33b40179e667faeefeb3c7ab",
+        "claimKey": "a3044a6c78eacfe3a2d4e47c4109815b4b30e58849f39296c75f1d0c9ea18a75",
+        "executionKey": "bba366e69b95f6d0e473442f434a6bf8c268a83de224edacdffc6f86c47c1eb3",
+        "domain": [
+          {
+            "args": [
+              "member",
+              "org/apache/commons/imaging/common/AllocatorTest.class"
+            ],
+            "expected": {
+              "return": "absent"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name."
+        ],
+        "observation": "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "present"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/6ad734bfaf005e8d25a25d3dabc7e5659baac973ebe74bc7b0ab40fe58fa34f7.json",
+          "sha256": "77cddb2272cea66d18aa72db06880c338fed3619ff9fecf16ef37429073c2eff"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "member",
+              "org/apache/commons/imaging/common/AllocatorTest.class"
+            ],
+            "expected": {
+              "return": "absent"
+            },
+            "old": {
+              "return": "absent"
+            },
+            "new": {
+              "return": "present"
+            },
+            "intendedChange": {
+              "return": "present"
+            },
+            "status": "established",
+            "id": "171c3f7909ff40578d3eb91317ddcdf77112a4516d5749adefaeee8471db9dd5"
+          }
+        ]
+      },
+      {
+        "id": "claim-50fbb7a5a58aa1ce451ba20e",
+        "name": "q10",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "40ea89397f0f438df3880d95ee26be51c27a9482e27bee33526d65ac3d207ccd"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-33b40179e667faeefeb3c7ab",
+        "claimKey": "40ea89397f0f438df3880d95ee26be51c27a9482e27bee33526d65ac3d207ccd",
+        "executionKey": "700729dbb82fb8ed2adf5fa99d05fb47d95ac28a3c95477dd56d497c58d21174",
+        "domain": [
+          {
+            "args": [
+              "member",
+              "org/apache/commons/imaging/common/RationalNumberTest.class"
+            ],
+            "expected": {
+              "return": "present"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class."
+        ],
+        "observation": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/eed88cd8c12c4398d09cbccf3669c30635b2c8c1c672695632c54956bd28aa45.json",
+          "sha256": "ff16cb14549145d4f51792301d6ca020f5b8867d30fdd6d2ef770c3b2bb0ca72"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "member",
+              "org/apache/commons/imaging/common/RationalNumberTest.class"
+            ],
+            "expected": {
+              "return": "present"
+            },
+            "old": {
+              "return": "present"
+            },
+            "new": {
+              "return": "present"
+            },
+            "status": "established",
+            "id": "000866d775b3e62f99932b0e97a1567c882ce23fec657aedf58ce26a59cbb792"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-1133a946e31d3053d168898b",
+          "claim-50fbb7a5a58aa1ce451ba20e"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-6158d4baa71afa5794f45e3e"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-33b40179e667faeefeb3c7ab",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}
