@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T14:08:02.789Z",
-  "duration_seconds": 1629636,
+  "ended": "2026-12-04T14:09:20.726Z",
+  "duration_seconds": 1629714,
   "stats": {
     "turns": 2866,
-    "api_calls": 11953,
+    "api_calls": 11954,
     "tool_calls": 10403,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29886,
-      "output_tokens": 4720484,
-      "cache_read_input_tokens": 3948782001,
-      "cache_creation_input_tokens": 16111056
+      "input_tokens": 29888,
+      "output_tokens": 4720723,
+      "cache_read_input_tokens": 3948953246,
+      "cache_creation_input_tokens": 16112716
     }
   },
   "tools": {
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T14:08:02.789Z",
+      "ended": "2026-12-04T14:09:20.726Z",
       "turns": 24,
-      "api_calls": 111,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 31504,
-        "cache_read_input_tokens": 14018200,
-        "cache_creation_input_tokens": 142432
+        "input_tokens": 274,
+        "output_tokens": 31743,
+        "cache_read_input_tokens": 14189445,
+        "cache_creation_input_tokens": 144092
       },
-      "peak_context_tokens": 171247
+      "peak_context_tokens": 172907
     }
   ],
   "log": {
-    "sha256": "90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96",
-    "bytes": 181717341,
-    "lines": 107411,
-    "gzip_bytes": 28180528,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96.jsonl.gz"
+    "sha256": "5199adcc70eabd7900e77412b57559d28043b449dfb62e0978bf4666de2c6908",
+    "bytes": 181799024,
+    "lines": 107425,
+    "gzip_bytes": 28194352,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5199adcc70eabd7900e77412b57559d28043b449dfb62e0978bf4666de2c6908.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -29881,6 +29881,14 @@
       "summary": "Record VF-112: allowed parent test failures keep a task below tests-run",
       "body": "Resilience4j #2510's setup asked for its landed tests at the tests-run level with the parent's failures allowed, since the PR changes three config tests that fail on the parent by design. The readiness level check counts every test report, the parent's allowed failures included, so the task was withheld (16 failures) and the setup had to skip the three tests instead. Recorded for after the first-attempt wave, under the advisor's rule against shared-tool repairs prompted by a cohort position; verified by reading jobs/readiness.py's level check and the withheld receipt.",
       "log_sha256": "90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96"
+    },
+    {
+      "change_id": "uookxuqopzwouplkrlvlqtknrmmmwwlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224444-pr-commons-imaging-5-review-35063f26: passed: 1 passed step(s) in 1m55s, peak 1.1 GiB (estimated 6m00s, 6.0 GiB); 22 output file(s) changed Applied 22 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5199adcc70eabd7900e77412b57559d28043b449dfb62e0978bf4666de2c6908"
     }
   ],
   "logs": {
@@ -33547,6 +33555,12 @@
       "lines": 40013,
       "gzip_bytes": 11745078,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/517cf455d92655d6c8ba580ebb2178320971330d4e1a953ab3919a6e4c3b8e7b.jsonl.gz"
+    },
+    "5199adcc70eabd7900e77412b57559d28043b449dfb62e0978bf4666de2c6908": {
+      "bytes": 181799024,
+      "lines": 107425,
+      "gzip_bytes": 28194352,
+      "url": null
     },
     "51b585791d2cb7dce9dfa570aeff0e8e47c3ef3a9012aa5f0e50ae1cb157b20c": {
       "bytes": 85168719,

@@ -1,0 +1,187 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
+  "domainBasis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1\u2013551.7.",
+  "cases": [
+    {
+      "args": [
+        "documented"
+      ],
+      "expected": {
+        "return": "byte[33]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "callerClassSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "classpath": [
+        "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+        "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+      ],
+      "dependency": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "clientArtifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "e94e2d3daf80f1123d33877a4c4838032d2f9e2cc4dc9d682ee5cc59e2f00ba6",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "byte[33]"
+            },
+            {
+              "return": "byte[33]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.imaging.ImagingRuntimeException",
+        "org.apache.commons.imaging.common.AllocationRequestException",
+        "org.apache.commons.imaging.common.Allocator"
+      ]
+    },
+    "new": {
+      "commit": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "callerClassSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "classpath": [
+        "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+        "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+      ],
+      "dependency": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "clientArtifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "114997cc79281c1adfbeaee90d0c593734e1e9d3b223d14c8f0a4449afc4cb7c",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "byte[33]"
+            },
+            {
+              "return": "byte[33]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.imaging.ImagingRuntimeException",
+        "org.apache.commons.imaging.common.AllocationRequestException",
+        "org.apache.commons.imaging.common.Allocator"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.192
+}

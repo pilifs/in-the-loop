@@ -1,0 +1,2018 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/commons-imaging/pull/551",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "sha256": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-lang3-3.20.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "introducedBy": {
+              "root": 3
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "657b56a6402dca9ffcfec1d372f3ec9fa4f3f67f4ea887e3cdd27f58987088d8",
+        "commit": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+        "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+              "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+            "sha256": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-lang3-3.20.0.jar",
+            "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "introducedBy": {
+              "root": 3
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "692aad18644d342c124f16fec191991a50dd7cc7fbe1bf1675554d38332eb716",
+        "commit": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+        "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+              "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 5,
+      "artifacts": {
+        "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228": {
+          "classes": 1,
+          "physicalDefinitions": 1,
+          "skipped": []
+        },
+        "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a": {
+          "classes": 519,
+          "physicalDefinitions": 519,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758": {
+          "classes": 428,
+          "physicalDefinitions": 428,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4": {
+          "classes": 421,
+          "physicalDefinitions": 421,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f": {
+          "classes": 519,
+          "physicalDefinitions": 519,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc": {
+      "schema": "java-entry-binding/v1",
+      "revision": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "side": "old",
+      "profile": "production",
+      "graph": "657b56a6402dca9ffcfec1d372f3ec9fa4f3f67f4ea887e3cdd27f58987088d8",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+      "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "entry": "PublicCaller.class",
+          "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3": {
+      "schema": "java-entry-binding/v1",
+      "revision": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "side": "new",
+      "profile": "production",
+      "graph": "692aad18644d342c124f16fec191991a50dd7cc7fbe1bf1675554d38332eb716",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+            "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+      "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "artifactSha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "entry": "PublicCaller.class",
+          "classSha256": "53fb2e502107af2d49d6716f3c2913672baa73d58cfb3eacc49bc18cb0ad612a",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/b01b30a84f30bc36f08cbf7d900c4f086a748d3f9ff5f8fa8d0fbbe2fa711605.json",
+          "sha256": "363ab3207539640cfbdb7be9dd17123b4d4c6b5c862d7a122536bf84ec5217ee"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/e1a1e872c4147b215e839d98a3a0460acc3b0074c13cbe3f7456341c04eb7f49.json",
+          "sha256": "26eebb229db86edcaecd05cfd3aa74d2f674db14c35f5bccdd0cfb63b332906f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/bf610db416c9bf569348ef32b999a53c68f856f3c1e8a677de1b82a0a2e5b97b.json",
+          "sha256": "6330f5bbd288dd2e2b91ed276378cd5df252711310080212e8e279f64277b003"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/5733da2cec5a0d4ad314c33b432539870a6797c9164bde78ca25287416dd9ba6.json",
+          "sha256": "788fa11a7f7749b0a6242283c4a9bce81fa0bee47718534c91772a0b1283b236"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/0a45b25547a7c9e0b9a2a09b5930a4a654ff743169439077fe4a7bbc546e8aa6.json",
+          "sha256": "1d22797d9ad989755e592a6b627208292862d9b10a6bcee7b61a1012f2f92809"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q6",
+        "receipt": {
+          "path": "receipts/6e24dbdf61f77741c67d376a0d9e47fa576fc030853c26ed960fbd7bfb26997e.json",
+          "sha256": "15b92f9f54c7d6cafd9148e8bdf1e9206f597670b184ab6a522da80ed52e7df7"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/9c3a136aba96c0e386647a5a1ad8943a2937c765744a5cbd55ee0cd4a2dc258e.json",
+          "sha256": "a48ab40dc1f787e7622f0ef4fad705bf9d0596ad8f20b70a835c0f550defd5de"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/b01b30a84f30bc36f08cbf7d900c4f086a748d3f9ff5f8fa8d0fbbe2fa711605.json",
+          "sha256": "363ab3207539640cfbdb7be9dd17123b4d4c6b5c862d7a122536bf84ec5217ee"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/e1a1e872c4147b215e839d98a3a0460acc3b0074c13cbe3f7456341c04eb7f49.json",
+          "sha256": "26eebb229db86edcaecd05cfd3aa74d2f674db14c35f5bccdd0cfb63b332906f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/bf610db416c9bf569348ef32b999a53c68f856f3c1e8a677de1b82a0a2e5b97b.json",
+          "sha256": "6330f5bbd288dd2e2b91ed276378cd5df252711310080212e8e279f64277b003"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/5733da2cec5a0d4ad314c33b432539870a6797c9164bde78ca25287416dd9ba6.json",
+          "sha256": "788fa11a7f7749b0a6242283c4a9bce81fa0bee47718534c91772a0b1283b236"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/0a45b25547a7c9e0b9a2a09b5930a4a654ff743169439077fe4a7bbc546e8aa6.json",
+          "sha256": "1d22797d9ad989755e592a6b627208292862d9b10a6bcee7b61a1012f2f92809"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q6",
+        "receipt": {
+          "path": "receipts/6e24dbdf61f77741c67d376a0d9e47fa576fc030853c26ed960fbd7bfb26997e.json",
+          "sha256": "15b92f9f54c7d6cafd9148e8bdf1e9206f597670b184ab6a522da80ed52e7df7"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/9c3a136aba96c0e386647a5a1ad8943a2937c765744a5cbd55ee0cd4a2dc258e.json",
+          "sha256": "a48ab40dc1f787e7622f0ef4fad705bf9d0596ad8f20b70a835c0f550defd5de"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "657b56a6402dca9ffcfec1d372f3ec9fa4f3f67f4ea887e3cdd27f58987088d8": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-lang3-3.20.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "introducedBy": {
+            "root": 3
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "/tmp/pr551-ghyc8if7/classpath/parent/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "657b56a6402dca9ffcfec1d372f3ec9fa4f3f67f4ea887e3cdd27f58987088d8",
+      "commit": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "692aad18644d342c124f16fec191991a50dd7cc7fbe1bf1675554d38332eb716": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+          "sha256": "11ad4adca2640d1fdc825e78198165502244158871d660ee9c3b9579ffa2d228",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-lang3-3.20.0.jar",
+          "file": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "originalFile": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "deploymentPath": "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "introducedBy": {
+            "root": 3
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr551-ghyc8if7/plans/pins/work/client.jar",
+        "/tmp/pr551-ghyc8if7/classpath/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-io-2.22.0.jar",
+        "/tmp/pr551-ghyc8if7/classpath/dependencies/commons-lang3-3.20.0.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "692aad18644d342c124f16fec191991a50dd7cc7fbe1bf1675554d38332eb716",
+      "commit": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "sourceSha256": "b28431bd9d11ec88a9b4fd8d08e5293a2930df018cab7b331e9e9daf05e81fa5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "claimKey": "857e7a58feb67d4b5b80773f9a120104dc1d54e05b2512d558319c5b35be15a9",
+      "executionKey": "41ae711b12290e39b4903401e9337b2108371b73268192d13f91cbc38d34d4bc",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+      "domain": [
+        {
+          "args": [
+            "array-overflow"
+          ],
+          "expected": {
+            "return": "E(32,1705032704,none) calls=[]"
+          }
+        }
+      ],
+      "scope": "The exact product is 6,000,000,000. Subtracting 2\u00b3\u00b2 gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[]"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "array-overflow"
+          ],
+          "expected": {
+            "return": "E(32,1705032704,none) calls=[]"
+          },
+          "old": {
+            "return": "E(32,1705032704,none) calls=[]"
+          },
+          "new": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[]"
+          },
+          "intendedChange": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[]"
+          },
+          "status": "established",
+          "id": "3eb81f0875234fee35d1dbd72a68bc32b5d6140e1a1af85fe6537d075d70ff1e"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "3eb81f0875234fee35d1dbd72a68bc32b5d6140e1a1af85fe6537d075d70ff1e",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/b01b30a84f30bc36f08cbf7d900c4f086a748d3f9ff5f8fa8d0fbbe2fa711605.json",
+        "sha256": "363ab3207539640cfbdb7be9dd17123b4d4c6b5c862d7a122536bf84ec5217ee"
+      },
+      "observerAndReplaySeconds": 3.256
+    },
+    {
+      "id": "q2",
+      "claimKey": "4d13e825628ecf1d7d06c7a2b8c3b7c96be7c95ef0268523bea4de4de7fd12cd",
+      "executionKey": "38adcf6c2db8139dc877071f196839f67e36d43d50658e509044c94bad5c6217",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+      "domain": [
+        {
+          "args": [
+            "array-admitted"
+          ],
+          "expected": {
+            "return": "return=same length=3 calls=[3]"
+          }
+        }
+      ],
+      "scope": "Three slots at eight declared bytes cost 24, within the 32-byte limit.",
+      "cohort": "registered",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "array-admitted"
+          ],
+          "expected": {
+            "return": "return=same length=3 calls=[3]"
+          },
+          "old": {
+            "return": "return=same length=3 calls=[3]"
+          },
+          "new": {
+            "return": "return=same length=3 calls=[3]"
+          },
+          "status": "established",
+          "id": "82cb138731e265765a5a85572a91c06fe874559559c5ac04f885bb464f945046"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "82cb138731e265765a5a85572a91c06fe874559559c5ac04f885bb464f945046",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/e1a1e872c4147b215e839d98a3a0460acc3b0074c13cbe3f7456341c04eb7f49.json",
+        "sha256": "26eebb229db86edcaecd05cfd3aa74d2f674db14c35f5bccdd0cfb63b332906f"
+      },
+      "observerAndReplaySeconds": 3.254
+    },
+    {
+      "id": "q3",
+      "claimKey": "c1a04f199fa7e58e00b21437e2c6dd9d3c19eb792b34d26e4b47b71c0b25396c",
+      "executionKey": "54da5d6b548a508c5828aac4ec68c831d66ce1c2e68283789ddd165c06a4c8a3",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+      "domain": [
+        {
+          "args": [
+            "int-boundary"
+          ],
+          "expected": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          }
+        }
+      ],
+      "scope": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "int-boundary"
+          ],
+          "expected": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          },
+          "old": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          },
+          "new": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          },
+          "status": "established",
+          "id": "d559fc08530744001cbe5a2c9bb13d2cc82552236db0b81d3d162ca8df96dfb2"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "d559fc08530744001cbe5a2c9bb13d2cc82552236db0b81d3d162ca8df96dfb2",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/bf610db416c9bf569348ef32b999a53c68f856f3c1e8a677de1b82a0a2e5b97b.json",
+        "sha256": "6330f5bbd288dd2e2b91ed276378cd5df252711310080212e8e279f64277b003"
+      },
+      "observerAndReplaySeconds": 3.346
+    },
+    {
+      "id": "q4",
+      "claimKey": "2e633386c341302b97792bf71c941ff534b25c6d511c4f44561fc733c5f5a1d3",
+      "executionKey": "4b06e3a15d36311faa33490e1b5f119f01af8b82579101d9e456cc417bd16068",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+      "domain": [
+        {
+          "args": [
+            "regrouped"
+          ],
+          "expected": {
+            "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+          }
+        }
+      ],
+      "scope": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000)."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "regrouped"
+          ],
+          "expected": {
+            "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "old": {
+            "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "new": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "intendedChange": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "status": "established",
+          "id": "18553236062b2eb036b91160760d48d98ab87ea94b1e63572ac5b53c61da256a"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "18553236062b2eb036b91160760d48d98ab87ea94b1e63572ac5b53c61da256a",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/5733da2cec5a0d4ad314c33b432539870a6797c9164bde78ca25287416dd9ba6.json",
+        "sha256": "788fa11a7f7749b0a6242283c4a9bce81fa0bee47718534c91772a0b1283b236"
+      },
+      "observerAndReplaySeconds": 3.306
+    },
+    {
+      "id": "q5",
+      "claimKey": "94fc66d7f7b487f03b366da3a714c8bb8b1c54a2ac0e357f8416321452ebe403",
+      "executionKey": "ffd05deeb3b51abb82aea9803b2a47c21f17286ba19fd18acf5650249a6c3733",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+      "domain": [
+        {
+          "args": [
+            "list-three"
+          ],
+          "expected": {
+            "return": "E(32,36,none)"
+          }
+        }
+      ],
+      "scope": "The parent\u2019s estimate is 24 + 3 \u00d7 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "size=0 add=true get(0)=x size=1"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "list-three"
+          ],
+          "expected": {
+            "return": "E(32,36,none)"
+          },
+          "old": {
+            "return": "E(32,36,none)"
+          },
+          "new": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "intendedChange": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "status": "established",
+          "id": "30f48968642d6014359b4ff21f606adebdaca5633b35878c7153a64e5b855594"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "30f48968642d6014359b4ff21f606adebdaca5633b35878c7153a64e5b855594",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/0a45b25547a7c9e0b9a2a09b5930a4a654ff743169439077fe4a7bbc546e8aa6.json",
+        "sha256": "1d22797d9ad989755e592a6b627208292862d9b10a6bcee7b61a1012f2f92809"
+      },
+      "observerAndReplaySeconds": 3.265
+    },
+    {
+      "id": "q6",
+      "claimKey": "04c1f475b8a739fa852bb6bc2b062c6b9be3de97a2255928ec0e3afa93c07eef",
+      "executionKey": "3046ed9d18dca65164440203653186bb45b760b0afa4d60d74c7376866978c6d",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Repeat 551.5\u2019s list history with capacity 2.",
+      "domain": [
+        {
+          "args": [
+            "list-two"
+          ],
+          "expected": {
+            "return": "size=0 add=true get(0)=x size=1"
+          }
+        }
+      ],
+      "scope": "The parent\u2019s estimate is exactly 32 and the landing\u2019s is 8. Initial capacity contributes no elements to ArrayList.size().",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Repeat 551.5\u2019s list history with capacity 2."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "list-two"
+          ],
+          "expected": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "old": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "new": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "status": "established",
+          "id": "fd4b83188e14e04eb4b1e459ef41a8ebb05a70ceb71bd2c7946c42b2c7331dde"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "fd4b83188e14e04eb4b1e459ef41a8ebb05a70ceb71bd2c7946c42b2c7331dde",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/6e24dbdf61f77741c67d376a0d9e47fa576fc030853c26ed960fbd7bfb26997e.json",
+        "sha256": "15b92f9f54c7d6cafd9148e8bdf1e9206f597670b184ab6a522da80ed52e7df7"
+      },
+      "observerAndReplaySeconds": 3.344
+    },
+    {
+      "id": "q7",
+      "claimKey": "ce1eb2f003c53450d937d56443b843163875fa2d89e4c92cd61d4610857e7b66",
+      "executionKey": "09f54da6d44a9e1964d685c47589b03880657099a2bcb0fc3a92d8d0585f09cf",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1.",
+      "domain": [
+        {
+          "args": [
+            "array-over-limit"
+          ],
+          "expected": {
+            "return": "E(32,36,none) calls=[]"
+          }
+        }
+      ],
+      "scope": "Three slots cost 36 bytes. 551.1\u2019s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "E(32,3,none) calls=[]"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "d5a80feb27007f0f93f3355fdc9bd51ea09c5ed5870a532f5d2cc0175588eefc",
+        "new": "9a9ff0e0718bc76a47fa57da057d96a1e51448cec6cf7ada0e4512cb5c1a5fb3"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "array-over-limit"
+          ],
+          "expected": {
+            "return": "E(32,36,none) calls=[]"
+          },
+          "old": {
+            "return": "E(32,36,none) calls=[]"
+          },
+          "new": {
+            "return": "E(32,3,none) calls=[]"
+          },
+          "intendedChange": {
+            "return": "E(32,3,none) calls=[]"
+          },
+          "status": "established",
+          "id": "4602f0f1751ae666d5803e202843926aa2e0c8f9afd642cdbc8500603ba6a163"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "4602f0f1751ae666d5803e202843926aa2e0c8f9afd642cdbc8500603ba6a163",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/9c3a136aba96c0e386647a5a1ad8943a2937c765744a5cbd55ee0cd4a2dc258e.json",
+        "sha256": "a48ab40dc1f787e7622f0ef4fad705bf9d0596ad8f20b70a835c0f550defd5de"
+      },
+      "observerAndReplaySeconds": 3.362
+    }
+  ],
+  "preparationSeconds": 1.0196,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 5
+    },
+    "additional": {},
+    "control": {
+      "established": 2
+    }
+  },
+  "wallSeconds": 24.2381,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/commons-imaging/pull/551",
+    "pair": "pair-2e1536ca7224eadc4b2357c5",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-a86fda83de79bcea713e6d94",
+        "name": "q1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "857e7a58feb67d4b5b80773f9a120104dc1d54e05b2512d558319c5b35be15a9"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "857e7a58feb67d4b5b80773f9a120104dc1d54e05b2512d558319c5b35be15a9",
+        "executionKey": "41ae711b12290e39b4903401e9337b2108371b73268192d13f91cbc38d34d4bc",
+        "domain": [
+          {
+            "args": [
+              "array-overflow"
+            ],
+            "expected": {
+              "return": "E(32,1705032704,none) calls=[]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots."
+        ],
+        "observation": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "E(32,6000000000,ArithmeticException) calls=[]"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/b01b30a84f30bc36f08cbf7d900c4f086a748d3f9ff5f8fa8d0fbbe2fa711605.json",
+          "sha256": "363ab3207539640cfbdb7be9dd17123b4d4c6b5c862d7a122536bf84ec5217ee"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "array-overflow"
+            ],
+            "expected": {
+              "return": "E(32,1705032704,none) calls=[]"
+            },
+            "old": {
+              "return": "E(32,1705032704,none) calls=[]"
+            },
+            "new": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[]"
+            },
+            "intendedChange": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[]"
+            },
+            "status": "established",
+            "id": "3eb81f0875234fee35d1dbd72a68bc32b5d6140e1a1af85fe6537d075d70ff1e"
+          }
+        ]
+      },
+      {
+        "id": "claim-518a417e68ecc4fbcc7eddac",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "4d13e825628ecf1d7d06c7a2b8c3b7c96be7c95ef0268523bea4de4de7fd12cd"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "4d13e825628ecf1d7d06c7a2b8c3b7c96be7c95ef0268523bea4de4de7fd12cd",
+        "executionKey": "38adcf6c2db8139dc877071f196839f67e36d43d50658e509044c94bad5c6217",
+        "domain": [
+          {
+            "args": [
+              "array-admitted"
+            ],
+            "expected": {
+              "return": "return=same length=3 calls=[3]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed."
+        ],
+        "observation": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/e1a1e872c4147b215e839d98a3a0460acc3b0074c13cbe3f7456341c04eb7f49.json",
+          "sha256": "26eebb229db86edcaecd05cfd3aa74d2f674db14c35f5bccdd0cfb63b332906f"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "array-admitted"
+            ],
+            "expected": {
+              "return": "return=same length=3 calls=[3]"
+            },
+            "old": {
+              "return": "return=same length=3 calls=[3]"
+            },
+            "new": {
+              "return": "return=same length=3 calls=[3]"
+            },
+            "status": "established",
+            "id": "82cb138731e265765a5a85572a91c06fe874559559c5ac04f885bb464f945046"
+          }
+        ]
+      },
+      {
+        "id": "claim-f3c20579a4d5b305d37df7b1",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "c1a04f199fa7e58e00b21437e2c6dd9d3c19eb792b34d26e4b47b71c0b25396c"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "c1a04f199fa7e58e00b21437e2c6dd9d3c19eb792b34d26e4b47b71c0b25396c",
+        "executionKey": "54da5d6b548a508c5828aac4ec68c831d66ce1c2e68283789ddd165c06a4c8a3",
+        "domain": [
+          {
+            "args": [
+              "int-boundary"
+            ],
+            "expected": {
+              "return": "int[8] allZero=true / E(32,9,none)"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome."
+        ],
+        "observation": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/bf610db416c9bf569348ef32b999a53c68f856f3c1e8a677de1b82a0a2e5b97b.json",
+          "sha256": "6330f5bbd288dd2e2b91ed276378cd5df252711310080212e8e279f64277b003"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "int-boundary"
+            ],
+            "expected": {
+              "return": "int[8] allZero=true / E(32,9,none)"
+            },
+            "old": {
+              "return": "int[8] allZero=true / E(32,9,none)"
+            },
+            "new": {
+              "return": "int[8] allZero=true / E(32,9,none)"
+            },
+            "status": "established",
+            "id": "d559fc08530744001cbe5a2c9bb13d2cc82552236db0b81d3d162ca8df96dfb2"
+          }
+        ]
+      },
+      {
+        "id": "claim-47bdbd805cdaafef8fdc1435",
+        "name": "q4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "2e633386c341302b97792bf71c941ff534b25c6d511c4f44561fc733c5f5a1d3"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "2e633386c341302b97792bf71c941ff534b25c6d511c4f44561fc733c5f5a1d3",
+        "executionKey": "4b06e3a15d36311faa33490e1b5f119f01af8b82579101d9e456cc417bd16068",
+        "domain": [
+          {
+            "args": [
+              "regrouped"
+            ],
+            "expected": {
+              "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000)."
+        ],
+        "observation": "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/5733da2cec5a0d4ad314c33b432539870a6797c9164bde78ca25287416dd9ba6.json",
+          "sha256": "788fa11a7f7749b0a6242283c4a9bce81fa0bee47718534c91772a0b1283b236"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "regrouped"
+            ],
+            "expected": {
+              "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+            },
+            "old": {
+              "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+            },
+            "new": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+            },
+            "intendedChange": {
+              "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+            },
+            "status": "established",
+            "id": "18553236062b2eb036b91160760d48d98ab87ea94b1e63572ac5b53c61da256a"
+          }
+        ]
+      },
+      {
+        "id": "claim-47bd3cc03afb1126489638fa",
+        "name": "q5",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "94fc66d7f7b487f03b366da3a714c8bb8b1c54a2ac0e357f8416321452ebe403"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "94fc66d7f7b487f03b366da3a714c8bb8b1c54a2ac0e357f8416321452ebe403",
+        "executionKey": "ffd05deeb3b51abb82aea9803b2a47c21f17286ba19fd18acf5650249a6c3733",
+        "domain": [
+          {
+            "args": [
+              "list-three"
+            ],
+            "expected": {
+              "return": "E(32,36,none)"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size."
+        ],
+        "observation": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "size=0 add=true get(0)=x size=1"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/0a45b25547a7c9e0b9a2a09b5930a4a654ff743169439077fe4a7bbc546e8aa6.json",
+          "sha256": "1d22797d9ad989755e592a6b627208292862d9b10a6bcee7b61a1012f2f92809"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "list-three"
+            ],
+            "expected": {
+              "return": "E(32,36,none)"
+            },
+            "old": {
+              "return": "E(32,36,none)"
+            },
+            "new": {
+              "return": "size=0 add=true get(0)=x size=1"
+            },
+            "intendedChange": {
+              "return": "size=0 add=true get(0)=x size=1"
+            },
+            "status": "established",
+            "id": "30f48968642d6014359b4ff21f606adebdaca5633b35878c7153a64e5b855594"
+          }
+        ]
+      },
+      {
+        "id": "claim-87d754460b391b36dc8f9bac",
+        "name": "q6",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "04c1f475b8a739fa852bb6bc2b062c6b9be3de97a2255928ec0e3afa93c07eef"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "04c1f475b8a739fa852bb6bc2b062c6b9be3de97a2255928ec0e3afa93c07eef",
+        "executionKey": "3046ed9d18dca65164440203653186bb45b760b0afa4d60d74c7376866978c6d",
+        "domain": [
+          {
+            "args": [
+              "list-two"
+            ],
+            "expected": {
+              "return": "size=0 add=true get(0)=x size=1"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Repeat 551.5\u2019s list history with capacity 2."
+        ],
+        "observation": "Repeat 551.5\u2019s list history with capacity 2.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/6e24dbdf61f77741c67d376a0d9e47fa576fc030853c26ed960fbd7bfb26997e.json",
+          "sha256": "15b92f9f54c7d6cafd9148e8bdf1e9206f597670b184ab6a522da80ed52e7df7"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "list-two"
+            ],
+            "expected": {
+              "return": "size=0 add=true get(0)=x size=1"
+            },
+            "old": {
+              "return": "size=0 add=true get(0)=x size=1"
+            },
+            "new": {
+              "return": "size=0 add=true get(0)=x size=1"
+            },
+            "status": "established",
+            "id": "fd4b83188e14e04eb4b1e459ef41a8ebb05a70ceb71bd2c7946c42b2c7331dde"
+          }
+        ]
+      },
+      {
+        "id": "claim-177f30d0680b9ebdbb12b6d4",
+        "name": "q7",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "ce1eb2f003c53450d937d56443b843163875fa2d89e4c92cd61d4610857e7b66"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-2e1536ca7224eadc4b2357c5",
+        "claimKey": "ce1eb2f003c53450d937d56443b843163875fa2d89e4c92cd61d4610857e7b66",
+        "executionKey": "09f54da6d44a9e1964d685c47589b03880657099a2bcb0fc3a92d8d0585f09cf",
+        "domain": [
+          {
+            "args": [
+              "array-over-limit"
+            ],
+            "expected": {
+              "return": "E(32,36,none) calls=[]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1."
+        ],
+        "observation": "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "E(32,3,none) calls=[]"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/9c3a136aba96c0e386647a5a1ad8943a2937c765744a5cbd55ee0cd4a2dc258e.json",
+          "sha256": "a48ab40dc1f787e7622f0ef4fad705bf9d0596ad8f20b70a835c0f550defd5de"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "array-over-limit"
+            ],
+            "expected": {
+              "return": "E(32,36,none) calls=[]"
+            },
+            "old": {
+              "return": "E(32,36,none) calls=[]"
+            },
+            "new": {
+              "return": "E(32,3,none) calls=[]"
+            },
+            "intendedChange": {
+              "return": "E(32,3,none) calls=[]"
+            },
+            "status": "established",
+            "id": "4602f0f1751ae666d5803e202843926aa2e0c8f9afd642cdbc8500603ba6a163"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-a86fda83de79bcea713e6d94",
+          "claim-518a417e68ecc4fbcc7eddac",
+          "claim-f3c20579a4d5b305d37df7b1",
+          "claim-47bdbd805cdaafef8fdc1435",
+          "claim-47bd3cc03afb1126489638fa",
+          "claim-87d754460b391b36dc8f9bac",
+          "claim-177f30d0680b9ebdbb12b6d4"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-b43112366204e64cab85ba04"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-2e1536ca7224eadc4b2357c5",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}
