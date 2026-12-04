@@ -32,3 +32,11 @@ The setup phase of [`java-pr-proof-transfer-20-brief.md`](java-pr-proof-transfer
 - Agrona's repository has moved to `https://github.com/aeron-io/agrona`, which is not on the machine's source list.
   It is the project's own repository, so it is named anyway: the pin job's fetch from it is warned, and the source
   is proposed for a person to allow.
+- The first pin job (`20261204-230517-java-pr-proof-transf-pin-d22bd169`) passed and fetched the five merges. Their
+  first parents were read from the mirrors (four squash merges; H2's is a true merge, and its first parent is the
+  target branch), the five cases took the template, and the request was pinned again (J8).
+- H2 builds from the `h2/` folder of its tree (template option `base`, J5). Its landed test `TestMVStore` runs from
+  a main method under H2's own `TestBase`, not as a JUnit class, so its task may be withheld at `tests-not-shown`
+  (J6).
+- Reactor's two-actor jcstress fixture is not prepared by setup. The landed JUnit tests are; running the fixture is
+  case 18's own observation, to be asked for mid-proof (J7).
