@@ -33,3 +33,9 @@ No earlier receipt was reused: the earlier-work lookup found none for this pair.
 
 - Pin job submitted (batch `pr-commons-imaging-551-f04bd1e4ad54-pin`). After it: `expand` (the template needs the
   pins in the mirror), add `caller-runtime`, pin again, `lock`, `tasks`.
+- The pin job `20261203-224444-pr-commons-imaging-5-pin-1142da85` passed (its result is recorded on the watcher's
+  line). `lock` composed `input-lock.json`: pinned, 5 entries, no problems. `expand` wrote `cases/pr-551.json` and
+  the `landed-tests` task and added no tool, so no second pin was needed (J5); `caller-runtime` was then added.
+- `tasks` wrote three readiness operations and the manifest; the three jobs are submitted as batch
+  `pr-commons-imaging-551-f04bd1e4ad54` (`landed-tests` at `tests-run`, `caller-runtime` and `attached-test-jar`
+  at `builds`). After they run: read the receipts, then `setup.py record` writes the `## Setup record` below.
