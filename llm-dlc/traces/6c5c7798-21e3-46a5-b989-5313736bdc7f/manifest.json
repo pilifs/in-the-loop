@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T15:34:13.316Z",
-  "duration_seconds": 1634807,
+  "ended": "2026-12-04T15:46:28.242Z",
+  "duration_seconds": 1635542,
   "stats": {
-    "turns": 2872,
-    "api_calls": 12029,
-    "tool_calls": 10485,
+    "turns": 2875,
+    "api_calls": 12043,
+    "tool_calls": 10498,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30060,
-      "output_tokens": 4757918,
-      "cache_read_input_tokens": 3965541452,
-      "cache_creation_input_tokens": 16201768
+      "input_tokens": 30098,
+      "output_tokens": 4762215,
+      "cache_read_input_tokens": 3969277919,
+      "cache_creation_input_tokens": 16211142
     }
   },
   "tools": {
-    "Bash": 10035,
-    "SendMessage": 208,
+    "Bash": 10046,
+    "SendMessage": 210,
     "Edit": 77,
     "ToolSearch": 38,
     "Read": 31,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T15:34:13.316Z",
-      "turns": 30,
-      "api_calls": 187,
+      "ended": "2026-12-04T15:46:28.242Z",
+      "turns": 33,
+      "api_calls": 201,
       "usage": {
-        "input_tokens": 446,
-        "output_tokens": 68938,
-        "cache_read_input_tokens": 30777651,
-        "cache_creation_input_tokens": 233144
+        "input_tokens": 484,
+        "output_tokens": 73235,
+        "cache_read_input_tokens": 34514118,
+        "cache_creation_input_tokens": 242518
       },
-      "peak_context_tokens": 261959
+      "peak_context_tokens": 271451
     }
   ],
   "log": {
-    "sha256": "e7b9bef9ce4d49b2a17be93906299b1066b1b30ede9e815c54d535ef7b129806",
-    "bytes": 183117276,
-    "lines": 108123,
-    "gzip_bytes": 28406378,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e7b9bef9ce4d49b2a17be93906299b1066b1b30ede9e815c54d535ef7b129806.jsonl.gz"
+    "sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5",
+    "bytes": 183278740,
+    "lines": 108245,
+    "gzip_bytes": 28428997,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30265,6 +30265,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-review-b62a3b63: passed: 1 passed step(s) in 2m18s, peak 1.2 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "e7b9bef9ce4d49b2a17be93906299b1066b1b30ede9e815c54d535ef7b129806"
+    },
+    {
+      "change_id": "txpmtwztxnlkqoozkpuzwrmvoowmstlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate setup's artifacts through its record, in the operations brief",
+      "body": "At the user's word, the queued operations brief gains VF-110 beside VF-108: the shared worker looks for a rebuilt JAR at a fixed place under jars/fix/ while setups stage it elsewhere (jars/fix/main/ for Commons Imaging #558), so Commons Collections #742's review job and #558's first review job stopped before any claim and #551 needed a case adapter reading the setup receipt. Setup records where it put each artifact the plan needs; the worker, adapters and gates find artifacts through that record; a setup lacking one can't land complete. The acceptance gains a stand-in replay. The VF-108 count is brought to three of twelve with Resilience4j #2510. The user's source copy is updated to the same text.",
+      "log_sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5"
+    },
+    {
+      "change_id": "xzmqrwvnwtqlzkqlsxlqluxqqxkwxtvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-review-7ef17716: passed: 1 passed step(s) in 2m17s, peak 1.3 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5"
     }
   ],
   "logs": {
@@ -32483,6 +32499,12 @@
       "lines": 85446,
       "gzip_bytes": 22077541,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2fccb7ae338b37b585b6ddb59c6339c558e5881f63d97d141d506d202f163084.jsonl.gz"
+    },
+    "2fd329e2f309edeb35d7922a27cf72496355169b4336902c0bf06c90539df9f5": {
+      "bytes": 183278740,
+      "lines": 108245,
+      "gzip_bytes": 28428997,
+      "url": null
     },
     "2fe3828ed3834e1b43220ef1a4c68b7082a1e9400f9975acae431dea690fb77a": {
       "bytes": 126975108,

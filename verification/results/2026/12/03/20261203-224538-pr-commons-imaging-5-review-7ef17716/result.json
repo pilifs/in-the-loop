@@ -1,0 +1,535 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
+  "title": "Identify Commons Lang in the downstream Maven runtime for Imaging #558",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m17s, peak 1.3 GiB (estimated 5m00s, 6.0 GiB); 15 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224538-pr-commons-imaging-5-review-7ef17716.json",
+    "sha256": "c0cfd0d2a3007bd26ee00f7c65d73fc52aed8ccee0c12f17379cd4ad57ace7ff",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
+      "title": "Identify Commons Lang in the downstream Maven runtime for Imaging #558",
+      "description": "Run both application change plans with the original Imaging main JAR as the upgraded artifact. The IO control exercises delivery through Imaging without loading Lang. Keep the earlier Lang-operand stop and repeat all five original caller histories on identical Maven graphs, JARs and caller bytes.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "build:artifact-check",
+          "public:jvm",
+          "target:change-plan"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2"
+        ],
+        "proof-generation": [
+          "18c2ea3400a3a2e3138805f53e59638ef51c5814b4359e72c76bfdfe818a246d"
+        ],
+        "proof-producer": [
+          "pr-commons-imaging-558-db574b819c7c-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-imaging-558-db574b819c7c"
+        ]
+      },
+      "expected": "Ten side-specific JVM readbacks, their Maven and class-provider evidence, and a qualified change-plan receipt or a first failed operation for each deployment.",
+      "case": "pr-commons-imaging-558-db574b819c7c",
+      "batch": {
+        "id": "pr-commons-imaging-558-db574b819c7c-proof",
+        "row": "review",
+        "work": "7ef17716342d0e3d47ba4c9bbdbb91017aba429de7b8278eae443f8bccf76fe3"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:45:38.545466+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "5m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Replay both downstream Maven profiles and qualify their change plans",
+          "phase": "proof",
+          "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public/adapter/consumer_review.py caa586d67e8c7cb40333c8b9232a0dc861c14e21b59fd612bf6f3709b6e8e156"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs"
+      ],
+      "supersedes": "20261203-224538-pr-commons-imaging-5-review-b62a3b63"
+    }
+  },
+  "sourceCommit": "9755f105470ee9190d74ff5defd3424e768f19b8",
+  "startedAt": "2026-12-04T15:41:55+00:00",
+  "finishedAt": "2026-12-04T15:44:25+00:00",
+  "wallSeconds": 150.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 733891,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "24edfe488a5b67de1dbea01f05e76dcd8bd741e4",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1386958848,
+    "wallSeconds": 137.3,
+    "cpuSeconds": 186.8,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.46
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Replay both downstream Maven profiles and qualify their change plans",
+      "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public/adapter/consumer_review.py caa586d67e8c7cb40333c8b9232a0dc861c14e21b59fd612bf6f3709b6e8e156",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 137.3,
+      "cpuSeconds": 186.75,
+      "cpuThrottledSeconds": 3.247,
+      "peakMemoryBytes": 1386958848,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-replay-both-downstream-maven-p.log",
+        "lines": 464,
+        "bytes": 35724,
+        "sha256": "0a8e44a7c123de368e7cf4b21eecdd68bb57b580dc35e572cd4c0b97cb33990a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.590 s",
+        "[INFO] Finished at: 2026-12-04T15:44:00Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== managed-tree: exit 0",
+        "== managed-build-classpath: mvn -B -e --no-transfer-progress -Dmaven.repo.local=/tmp/imaging-558-nceo5c2v/build/.consumer-parent-fr2ngmag/m2-parent -nsu -Pmanage-lang org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=runtime -Dmdep.outputFile=/tmp/imaging-558-nceo",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] -------------< invalid.itl.consumer:imaging-558-consumer >--------------",
+        "[INFO] Building imaging-558-consumer 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ imaging-558-consumer ---",
+        "[INFO] Wrote classpath file '/tmp/imaging-558-nceo5c2v/build/.consumer-parent-fr2ngmag/consumer-managed/classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.581 s",
+        "[INFO] Finished at: 2026-12-04T15:44:01Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== managed-build-classpath: exit 0",
+        "main JAR: [('commons-imaging-1.0.0-alpha7-SNAPSHOT.jar', '1e33ef7b8a0f')]; installed matches: True/True",
+        "baseline runtime class path: [('org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT', '1e33ef7b8a0f'), ('commons-io:commons-io:2.22.0', '2b9a7b1f726f'), ('org.apache.commons:commons-lang3:3.20.0', '69e5c9fa35da')]",
+        "managed runtime class path: [('org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT', '1e33ef7b8a0f'), ('commons-io:commons-io:2.22.0', '2b9a7b1f726f'), ('org.apache.commons:commons-lang3:3.20.0', '69e5c9fa35da')]",
+        "baseline parent 558.1 {'return': 'resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0'}",
+        "baseline parent 558.3 {'return': 'resolved=commons-io:commons-io:2.22.0,providers=[commons-io:commons-io:2.22.0],loaded=commons-io:commons-io:2.22.0'}",
+        "baseline parent 558.4 {'return': 'true'}",
+        "baseline parent 558.5 {'return': 'true'}",
+        "baseline fix 558.1 {'return': 'resolved=org.apache.commons:commons-lang3:3.21.0,providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0'}",
+        "baseline fix 558.3 {'return': 'resolved=commons-io:commons-io:2.22.0,providers=[commons-io:commons-io:2.22.0],loaded=commons-io:commons-io:2.22.0'}",
+        "baseline fix 558.4 {'return': 'true'}",
+        "baseline fix 558.5 {'return': 'true'}",
+        "managed parent 558.2 {'return': 'resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0'}",
+        "managed fix 558.2 {'return': 'resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0'}",
+        "change-plan [('558.1', 'established'), ('558.3', 'established'), ('558.4', 'established'), ('558.5', 'established')]",
+        "change-plan [('558.2', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/0b91748df0a5d266701e67776771cce23a18f9ef561ea5522b5080d26cbad365.json",
+      "change": "added",
+      "bytes": 22744,
+      "sha256": "c945f4aa06487611ceff3e949ab17b80870d5d53db321fb9b535685afbbddbc8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/60ac9d691603c6c79ec1f06553066508a1af7fd3188c73b7e3d94ad76796f247.json",
+      "change": "added",
+      "bytes": 9411,
+      "sha256": "02fe66edd780fe9a79a9b5a61d89cf4d40478cd023bcf140a5e6a3e8d94f2790",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/aaaec8cc6ef0178f83c728443bdab52410a9065ba3d09a94abfa4c90e89be9b0.json",
+      "change": "added",
+      "bytes": 9157,
+      "sha256": "5274fcccf88bb12f1a0a56aa14e36a71a2f30e7c5d4dea061d6c77f177e756c3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/e3450a5dd514db3e23420b3e1d09824feb16e2f52ecafe1bde5d394c0439ac07.json",
+      "change": "added",
+      "bytes": 22778,
+      "sha256": "38bb0a328a778c5c6a21c429771814c11b544346ed4e67e629279fd558e8efe3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/result.json",
+      "change": "added",
+      "bytes": 78101,
+      "sha256": "2192240788981fa7ed2fcf3c785a41f5a81efe134413452a0b0960c9abe85b00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 9890,
+      "sha256": "ba601bab6aef94a58bc495ee88cdb489f81fc6cc61f20ada41088d63c57d9968",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/change-plans.json",
+      "change": "added",
+      "bytes": 2105,
+      "sha256": "1a03fda1f1806201d426243b8f17691561f7bbec5d699dbc4afa344789c4dafc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/execution.json",
+      "change": "added",
+      "bytes": 8748,
+      "sha256": "37a4efe7b81432375f7f749f8899017f5f3fdef3b7134f2eb5a429cc4fc7c19e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/receipts/b127dfe2d574f64a2a08906d7779b3b4f8f2f0c028a607bd52cb856cc44f66bf.json",
+      "change": "added",
+      "bytes": 9440,
+      "sha256": "4be7566b502c634142aaf5d98ec0dd139be4cb75ebda5958a329af49da89145e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/result.json",
+      "change": "added",
+      "bytes": 41662,
+      "sha256": "000abe345c792061627422b70779e9058f1eb044a8c9b4ce0638910728aa1e44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 3266,
+      "sha256": "ee537759ffd1000d345cef76261548580d6f4195c5bee85927c5da4a0beeb44a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/maven-inputs.json",
+      "change": "added",
+      "bytes": 13312,
+      "sha256": "9a13f10d319ac534d22e9bdb8cd2860782242b83128a62152df7fe76a65e8343",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/observations.json",
+      "change": "added",
+      "bytes": 3745,
+      "sha256": "2041197f11ab0ef909cbddf005f38ef999ab0ae8335ed427a727ec9174b915a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/provider-readbacks.json",
+      "change": "added",
+      "bytes": 20467,
+      "sha256": "d9a8a2bcb5eb9fc69c0a6930ea9b58d07a1a6b93e42edb25fe42194b3c357c47",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/runtime.json",
+      "change": "added",
+      "bytes": 2738,
+      "sha256": "e247e5448b88f0d534be217e4e419a9806f6ed52e8301d1f1d68d285e0cc28e3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T15:46:52+00:00",
+    "applied": [
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/0b91748df0a5d266701e67776771cce23a18f9ef561ea5522b5080d26cbad365.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/60ac9d691603c6c79ec1f06553066508a1af7fd3188c73b7e3d94ad76796f247.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/aaaec8cc6ef0178f83c728443bdab52410a9065ba3d09a94abfa4c90e89be9b0.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/receipts/e3450a5dd514db3e23420b3e1d09824feb16e2f52ecafe1bde5d394c0439ac07.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/result.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/baseline/change-plan/result.preservation.md",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/change-plans.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/execution.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/receipts/b127dfe2d574f64a2a08906d7779b3b4f8f2f0c028a607bd52cb856cc44f66bf.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/result.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/managed/change-plan/result.preservation.md",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/maven-inputs.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/observations.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/provider-readbacks.json",
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "7c9105de200f3726649444b46567c3598c1a7d40207e91649b8863c44ea5ffeb",
+    "disk": {
+      "resultBytes": 344064,
+      "retainedBytes": 31350784
+    }
+  },
+  "attempt": {
+    "id": "20261203-224538-pr-commons-imaging-5-review-7ef17716.001.0a829f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-7ef17716/001-0a829f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-7ef17716/001-0a829f/readiness/49276f01a3b0cf2c",
+      "env": "PR558_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-7ef17716/001-0a829f/readiness/49276f01a3b0cf2c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-7ef17716/001-0a829f/readiness/49276f01a3b0cf2c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224538-pr-commons-imaging-5-review-7ef17716/001-0a829f/readiness/49276f01a3b0cf2c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "98d0a6a1ddbb2988b8f111f5efb3c7dcd67f9a812637df173c5eccdce6c33e21",
+      "receiptAt": "2026-12-04T14:08:36+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "f77728713c077498458d61decac4e147cc8e6dde",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/f77728713c077498458d61decac4e147cc8e6dde/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261203-224538-pr-commons-imaging-5-review-7ef17716.001.0a829f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 60976.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 150.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 137.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 186.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 137.3
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T154425Z-739234c2cd0f148e",
+      "outputs": "20261204T154425Z-7674841f4ccde6e9",
+      "diff": "20261204T154425Z-792705ebb4582bf1"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 708481241088,
+    "peakBytes": 3382341632,
+    "endBytes": 2877423616,
+    "retainedBytes": 31326208,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
