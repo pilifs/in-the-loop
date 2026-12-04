@@ -42,6 +42,205 @@
   "ready": [
     {
       "case": "pr-2510",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+      "operation": "verification/readiness/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
+      "job": {
+        "id": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 336,
+        "bytes": 238206367,
+        "seconds": 5.264,
+        "reused": 328,
+        "reusedBytes": 238195930,
+        "outside": {
+          "files": 8,
+          "bytes": 10437
+        },
+        "doorAsked": {
+          "questions": 605,
+          "outside": 271
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 6,
+      "lock": [
+        "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
+        "revision:resilience4j@a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+        "tool:gradle-9.4.1",
+        "tool:jdk-21.0.13-9-LTS"
+      ],
+      "bundle": "2050820e00ce1cff4886212eedff7d39fdfb310450ac22e4257e56eba6084031",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.15.11.jar",
+                "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "resilience4j-micrometer": {
+              "entries": 13,
+              "siblings": [
+                "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
+                "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
+                "resilience4j-retry-0.1.0-SNAPSHOT.jar",
+                "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 7,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
+            "entry": "io/github/resilience4j/micrometer/internal/TimerImpl$ContextImpl.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "resilience4j-micrometer": {
+              "entries": 13,
+              "siblings": [
+                "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
+                "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
+                "resilience4j-retry-0.1.0-SNAPSHOT.jar",
+                "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 7,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              },
+              {
+                "name": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
+            "entry": "io/github/resilience4j/micrometer/internal/TimerImpl$ContextImpl.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "pr-2510",
       "task": "micrometer-configurations",
       "level": "builds",
       "key": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
@@ -83,23 +282,7 @@
       "bundle": "42b788a2a105e7bdee8f9213a1ac0021ad6afb1ff587d5c3fb665f0a1e034daf"
     }
   ],
-  "withheld": [
-    {
-      "case": "pr-2510",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
-      "operation": "verification/readiness/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
-      "job": {
-        "id": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent (Opus 5.5), pr-resilience4j-2510-508c5babb80c setup",
@@ -134,14 +317,30 @@
       "supersedes": 3,
       "at": "2026-12-04T13:18:29+00:00",
       "n": 4
+    },
+    {
+      "by": "setup agent (Opus 5.5), pr-resilience4j-2510-508c5babb80c setup",
+      "what": "The two ready receipts are enough for the brief's seven rows: landed-tests (765c7612, tests-run) for rows 1-5, micrometer-configurations (e8fb55f9, builds) for rows 6-7; no further task is asked. The repository-test subject is a pinned-source read and needs no task.",
+      "why": "Receipt 765c7612 ran both pins offline (both steps exit 0) and holds each pin's resilience4j-micrometer jar with its runtime closure (sibling jars at the same pin, micrometer-core and micrometer-observation 1.16.0 by coordinate and digest); at the fix TimerPrometheusTest ran 6 tests, 0 failed, so the Prometheus 1.16.0 exporter resolves and runs on JDK 21 behind the door. Rows 1-5 need each pin's jar and closure plus that same exporter, whose closure receipt e8fb55f9 resolves apart at both pins. Rows 6-7 read the unaugmented testRuntimeClasspath, runtimeClasspath and main jar, which e8fb55f9 lists by coordinate, bytes and SHA-256. The domain agent still writes its own observation harness; that is not setup's. The three skipped config tests (J4) carry no row.",
+      "case": "pr-2510",
+      "rely": "may",
+      "at": "2026-12-04T13:47:41+00:00",
+      "n": 5
     }
   ],
   "rely": {
     "may": [
-      "pr-2510 micrometer-configurations: ready at `builds` by receipt `e8fb55f917c5`: the task ran through with no network on the base and the bundle the receipt names."
+      "pr-2510 landed-tests: ready at `tests-run` by receipt `765c7612fc31`: the task ran through with no network on the base and the bundle the receipt names, and 6 test(s) executed.",
+      "pr-2510 landed-tests: at the fix, the runtime closure was kept: resilience4j-micrometer: 13 entries, with the sibling jar(s) resilience4j-bulkhead-0.1.0-SNAPSHOT.jar, resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar, resilience4j-core-0.1.0-SNAPSHOT.jar, resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar, resilience4j-retry-0.1.0-SNAPSHOT.jar, resilience4j-timelimiter-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 765c7612fc31 --module MODULE`), not by hand.",
+      "pr-2510 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-2510 landed-tests: at the parent, the runtime closure was kept: resilience4j-micrometer: 13 entries, with the sibling jar(s) resilience4j-bulkhead-0.1.0-SNAPSHOT.jar, resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar, resilience4j-core-0.1.0-SNAPSHOT.jar, resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar, resilience4j-retry-0.1.0-SNAPSHOT.jar, resilience4j-timelimiter-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 765c7612fc31 --module MODULE`), not by hand.",
+      "pr-2510 micrometer-configurations: ready at `builds` by receipt `e8fb55f917c5`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-2510: The two ready receipts are enough for the brief's seven rows: landed-tests (765c7612, tests-run) for rows 1-5, micrometer-configurations (e8fb55f9, builds) for rows 6-7; no further task is asked. The repository-test subject is a pinned-source read and needs no task. (setup agent (Opus 5.5), pr-resilience4j-2510-508c5babb80c setup: Receipt 765c7612 ran both pins offline (both steps exit 0) and holds each pin's resilience4j-micrometer jar with its runtime closure (sibling jars at the same pin, micrometer-core and micrometer-observation 1.16.0 by coordinate and digest); at the fix TimerPrometheusTest ran 6 tests, 0 failed, so the Prometheus 1.16.0 exporter resolves and runs on JDK 21 behind the door. Rows 1-5 need each pin's jar and closure plus that same exporter, whose closure receipt e8fb55f9 resolves apart at both pins. Rows 6-7 read the unaugmented testRuntimeClasspath, runtimeClasspath and main jar, which e8fb55f9 lists by coordinate, bytes and SHA-256. The domain agent still writes its own observation harness; that is not setup's. The three skipped config tests (J4) carry no row.)"
     ],
     "mayNot": [
-      "pr-2510 landed-tests: no readiness yet (not resolved yet).",
+      "pr-2510 landed-tests: the job's build of the fix is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-micrometer-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
+      "pr-2510 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "pr-2510 landed-tests: the job's build of the parent is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-micrometer-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
       "revision `a8a33164256ddb6e4bbc168f5c47ac34a348ee7f` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
       "revision `158b64c235ecec44791923e4155d7e74e1217c30` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`)."
     ]
