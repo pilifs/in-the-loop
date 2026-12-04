@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+  "title": "pr-2507: landed-tests on the prepared inputs",
+  "description": "A task of the setup pr-resilience4j-2507-4668470137f7 (request verification/setups/pr-resilience4j-2507-4668470137f7/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "pr-resilience4j-2507-4668470137f7"
+    ],
+    "proof-line": [
+      "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779"
+    ],
+    "proof-generation": [
+      "137f8b16c0a4b447429e0cc3ad5367f6b37454621a251e23b012d079a491296e"
+    ],
+    "proof-producer": [
+      "pr-resilience4j-2507-4668470137f7-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-resilience4j-2507-4668470137f7"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "pr-2507",
+  "batch": {
+    "id": "pr-resilience4j-2507-4668470137f7",
+    "row": "pr-2507-landed-tests",
+    "work": "35530c455d632a0825f6ef37360fe115e82ab90f7eddab6b474309b6c08ef3c3"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:43:08.616571+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json fix verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json parent verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-resilience4j-2507-4668470137f7/cases/pr-2507.json transplant verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-fix.json",
+    "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-fix.json",
+    "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-parent.json",
+    "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-parent.json",
+    "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/tests-transplant.json"
+  ]
+}

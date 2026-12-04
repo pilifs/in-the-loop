@@ -1,0 +1,90 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-resilience4j-2507-4668470137f7",
+  "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+  "folder": "verification/setups/pr-resilience4j-2507-4668470137f7",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-resilience4j-2507-4668470137f7/input-lock.json",
+    "state": "pinned",
+    "entries": 5
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "asked": [
+    {
+      "case": "pr-2507",
+      "source": "resilience4j",
+      "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2507",
+      "revisions": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "pr-2507",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+      "operation": "verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "job": {
+        "id": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+        "state": "uncommitted",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "not resolved yet"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The request's mirror path corrected to the bare mirror this machine holds, ~/.cache/in-the-loop/git-mirrors/resilience4j.git; the pin job brings both pins into it from github.com/resilience4j (an allowed source)",
+      "why": "The generated path git-mirrors/resilience4j/resilience4j.git does not exist; the existing mirror (origin https://github.com/resilience4j/resilience4j.git) ends in 2023 and lacks both 158b64c2 and cec580d0, so the pin step's fetch is needed.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "One task from the template landed-tests with runtime: true, at tests-run, for the routing subject subject-af0190bfc1b8 (shipped-runtime); the scope row subject-c40c0dab7f39 (repository test, pinned source) gets no task",
+      "why": "The plan's compile and observation environments both name landed-tests on Java 21, and the brief asks for the original resilience4j-bulkhead and resilience4j-core outputs of each pin with their ordered runtime dependencies; runtime: true keeps the changed module's sibling jars (core) and its resolved runtime scope. The landed ThreadPoolBulkheadConfigTest exists at both pins, so the regressions are seen to run on the landed code and on the parent's.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Resolve from this machine's S-batch mirror first, then Maven Central and the Gradle plugin portal, behind a Gradle door",
+      "why": "A Gradle build (wrapper 9.4.1 per the brief) needs its plugins from the portal and its libraries from Central, both on the runner's list; no other repository is known to be needed yet. A withheld receipt naming another source will be judged then.",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:11:54+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) instead of the template's Gradle default of 25.",
+      "why": "The build names no toolchain: build.gradle sets sourceCompatibility/targetCompatibility 21 at both pins and compiles on whatever JDK runs Gradle. The brief's plan names Java 21 for both the compile and the observation environment, and Gradle 9.4.1 runs on 21; building on 21 links the jars against the JDK 21 class library the observer uses. The machine holds 21.0.13+9 (Temurin).",
+      "case": "pr-2507",
+      "at": "2026-12-04T10:30:19+00:00",
+      "n": 4
+    }
+  ],
+  "rely": {
+    "may": [],
+    "mayNot": [
+      "pr-2507 landed-tests: no readiness yet (not resolved yet).",
+      "revision `158b64c235ecec44791923e4155d7e74e1217c30` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
+      "revision `cec580d01b3fc33dcb501043463f18ca881b9779` of resilience4j is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`)."
+    ]
+  }
+}
