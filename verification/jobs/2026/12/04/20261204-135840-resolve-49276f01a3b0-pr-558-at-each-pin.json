@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin",
+  "title": "Resolve readiness 49276f01a3b0: pr-558: at each pin, package the root module and install it into a local repository of that pin's own; then resolve the fixed downstream consumer (only dependency commo",
+  "description": "Makes the operation in verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2"
+    ],
+    "proof-generation": [
+      "18c2ea3400a3a2e3138805f53e59638ef51c5814b4359e72c76bfdfe818a246d"
+    ],
+    "proof-producer": [
+      "pr-commons-imaging-558-db574b819c7c-brief-setup"
+    ],
+    "proof-operation": [
+      "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c"
+    ],
+    "paths": [
+      "verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-558",
+  "submitted": {
+    "at": "2026-12-04T13:58:40+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-resilience4j-2507-4668470137f7-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3841a287dd5662ad80489d1c72ee364003f79354"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json --receipt verification/readiness/receipts/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
