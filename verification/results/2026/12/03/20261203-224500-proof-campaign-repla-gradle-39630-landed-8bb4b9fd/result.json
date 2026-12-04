@@ -1,0 +1,685 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd",
+  "title": "gradle-39630: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 32m26s, peak 15.0 GiB (estimated 1h30m, 10.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 29m53s by its 4-CPU quota in 11m05s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 28m20s by its 4-CPU quota in 10m31s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 29m34s by its 4-CPU quota in 10m49s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.json",
+    "sha256": "4ac5d95f6cfbe0a8492e4cd906690ffbbaaccf7677a7d1b71c25e771500ef4d4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd",
+      "title": "gradle-39630: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "gradle-39630",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "gradle-39630-landed-tests",
+        "work": "8bb4b9fd50e7f375e9a81461ed1c061ee5854639b54269beddfd0f57a20458b9"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-03T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "10G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json transplant verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+        "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+        "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261204-033040-gradle-39630-landed-tests-on-the-prepare",
+      "format": 4
+    }
+  },
+  "sourceCommit": "89ade27b2caf91681cad2850146678067182189f",
+  "startedAt": "2026-12-04T05:18:38+00:00",
+  "finishedAt": "2026-12-04T05:51:29+00:00",
+  "wallSeconds": 1971.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 497816,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "c3b7b463de319ac4c547e3ea3011ecc20e2c8c41",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 16106127360,
+    "wallSeconds": 1946.9,
+    "cpuSeconds": 6755.0,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.36
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 665.966,
+      "cpuSeconds": 2313.698,
+      "cpuThrottledSeconds": 1793.905,
+      "peakMemoryBytes": 15108435968,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 1890,
+        "bytes": 92060,
+        "sha256": "e4d277fe5a6e815124a00a5a5fdb5e3deb7b8074c1fc0823a7fb0b03b187813e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :ide-native:compileGroovy NO-SOURCE",
+        "> Task :ide-native:classes",
+        "> Task :ide-native:jar",
+        "> Task :ide-plugins:compileJava",
+        "> Task :ide-plugins:compileGroovy NO-SOURCE",
+        "> Task :ide-plugins:classes",
+        "> Task :ide-plugins:jar",
+        "",
+        "> Task :plugins-model-native:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :plugins-model-native:compileGroovy NO-SOURCE",
+        "> Task :plugins-model-native:classes",
+        "> Task :plugins-model-native:jar",
+        "> Task :distributions-full:mergeInstrumentedSuperTypes",
+        "> Task :distributions-full:gradleApiKotlinExtensions",
+        "> Task :distributions-full:compileGradleApiKotlinExtensions",
+        "> Task :distributions-full:generateRelocatedPackageList",
+        "> Task :distributions-full:gradleApiKotlinExtensionsJar",
+        "> Task :distributions-full:mergeUpgradedProperties",
+        "> Task :distributions-full:pluginsManifest",
+        "> Task :distributions-full:runtimeApiInfoJar",
+        "> Task :architecture-test:extractGradleApiInfo",
+        "> Task :architecture-test:checkBinaryCompatibility",
+        "> Task :architecture-test:checkSinceForNonPublicApi",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/work/verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/.build-gradle-39630-fix-n7vpwlz4/t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.0-milestone-2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 10m 54s",
+        "1050 actionable tasks: 1050 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gradle-39630\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's ow",
+        "0 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 631.476,
+      "cpuSeconds": 2177.346,
+      "cpuThrottledSeconds": 1700.322,
+      "peakMemoryBytes": 16106127360,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 656,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 1890,
+        "bytes": 92184,
+        "sha256": "97f75d11d4d14ea74a56444c7bd8e813ca3022b16a5c1b1235ded4807962136b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :ide-native:compileGroovy NO-SOURCE",
+        "> Task :ide-native:classes",
+        "> Task :ide-native:jar",
+        "> Task :ide-plugins:compileJava",
+        "> Task :ide-plugins:compileGroovy NO-SOURCE",
+        "> Task :ide-plugins:classes",
+        "> Task :ide-plugins:jar",
+        "",
+        "> Task :plugins-model-native:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :plugins-model-native:compileGroovy NO-SOURCE",
+        "> Task :plugins-model-native:classes",
+        "> Task :plugins-model-native:jar",
+        "> Task :distributions-full:mergeInstrumentedSuperTypes",
+        "> Task :distributions-full:gradleApiKotlinExtensions",
+        "> Task :distributions-full:compileGradleApiKotlinExtensions",
+        "> Task :distributions-full:generateRelocatedPackageList",
+        "> Task :distributions-full:gradleApiKotlinExtensionsJar",
+        "> Task :distributions-full:mergeUpgradedProperties",
+        "> Task :distributions-full:pluginsManifest",
+        "> Task :distributions-full:runtimeApiInfoJar",
+        "> Task :architecture-test:extractGradleApiInfo",
+        "> Task :architecture-test:checkBinaryCompatibility",
+        "> Task :architecture-test:checkSinceForNonPublicApi",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/work/verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/.build-gradle-39630-parent-yesuyag",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.0-milestone-2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 10m 20s",
+        "1050 actionable tasks: 1050 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gradle-39630\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's ow",
+        "0 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json transplant verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 649.458,
+      "cpuSeconds": 2263.924,
+      "cpuThrottledSeconds": 1774.265,
+      "peakMemoryBytes": 15007739904,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 1888,
+        "bytes": 92104,
+        "sha256": "d9acc0fd53c2b5d10d9741582a391d8c925521f3301011ec7254111ff408a6fe",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :ide-native:compileJava",
+        "> Task :ide-native:compileGroovy NO-SOURCE",
+        "> Task :ide-native:classes",
+        "> Task :ide-native:jar",
+        "> Task :ide-plugins:compileJava",
+        "> Task :ide-plugins:compileGroovy NO-SOURCE",
+        "> Task :ide-plugins:classes",
+        "> Task :ide-plugins:jar",
+        "",
+        "> Task :plugins-model-native:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :plugins-model-native:compileGroovy NO-SOURCE",
+        "> Task :plugins-model-native:classes",
+        "> Task :plugins-model-native:jar",
+        "> Task :distributions-full:mergeInstrumentedSuperTypes",
+        "> Task :distributions-full:gradleApiKotlinExtensions",
+        "> Task :distributions-full:compileGradleApiKotlinExtensions",
+        "> Task :distributions-full:generateRelocatedPackageList",
+        "> Task :distributions-full:gradleApiKotlinExtensionsJar",
+        "> Task :distributions-full:mergeUpgradedProperties",
+        "> Task :distributions-full:pluginsManifest",
+        "> Task :distributions-full:runtimeApiInfoJar",
+        "> Task :architecture-test:extractGradleApiInfo",
+        "> Task :architecture-test:checkBinaryCompatibility",
+        "> Task :architecture-test:checkSinceForNonPublicApi",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/work/verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/.build-gradle-39630-transplant-ua2",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.0-milestone-2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 10m 37s",
+        "1050 actionable tasks: 1050 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gradle-39630\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's ow"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 898,
+      "sha256": "3d99d7eb871e09a2604c07c8e4db86a2688a04ede93f096bb49f978c272a6911",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 171,
+      "sha256": "80efd3a67fe7ca87aadce7dad0e128eea0dda926a3fe08833cc54c389a82abe2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1001,
+      "sha256": "3fa5a9fee703483fe444aa6c9e2d5f2f8facbd6650d3666f6460e46de0504895",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 174,
+      "sha256": "8d6484862b9b068b60ac942c8db63dd2f985a794b7e227b7a30057aaa76c0173",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 934,
+      "sha256": "0f5a77644e81d7deadb73c029f4ce262b8d95f67637cd0505d102dbbdab3e3b4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T05:52:15+00:00",
+    "applied": [
+      "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+      "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+      "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9cefa7b2dfa27841c5a83acca78da9f33835a6b606b193c4687f6a760cf833b1",
+    "disk": {
+      "resultBytes": 323584,
+      "retainedBytes": 53022720
+    }
+  },
+  "attempt": {
+    "id": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/readiness/2f1731b20a445d7f",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/readiness/2f1731b20a445d7f/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/readiness/2f1731b20a445d7f/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd/001-955f30/readiness/2f1731b20a445d7f/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "3f3651e3747ee2f7f4594a1c4c211e1af128d96a168e534f01a3f6d00900d687",
+      "receiptAt": "2026-12-04T04:39:02+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/gradle.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-035202-resolve-2f1731b20a44-gradle-39630-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.0,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd.001.955f30"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 23618.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1971.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1946.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 6755.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 1947.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T055129Z-204992f304d8a0bc",
+      "outputs": "20261204T055129Z-230807e9b13d1a26",
+      "diff": "20261204T055129Z-24670786c32ad830"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 757040627712,
+    "peakBytes": 6817554432,
+    "endBytes": 2777358336,
+    "retainedBytes": 52994048,
+    "samples": 113,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
