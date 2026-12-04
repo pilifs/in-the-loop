@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T09:37:32.238Z",
-  "duration_seconds": 1613406,
+  "ended": "2026-12-04T09:43:36.610Z",
+  "duration_seconds": 1613770,
   "stats": {
-    "turns": 2781,
-    "api_calls": 11573,
-    "tool_calls": 10048,
+    "turns": 2784,
+    "api_calls": 11582,
+    "tool_calls": 10056,
     "tool_errors": 109,
     "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28952,
-      "output_tokens": 4560630,
-      "cache_read_input_tokens": 3842167504,
-      "cache_creation_input_tokens": 15722238
+      "input_tokens": 28976,
+      "output_tokens": 4564492,
+      "cache_read_input_tokens": 3844170026,
+      "cache_creation_input_tokens": 15728588
     }
   },
   "tools": {
-    "Bash": 9617,
+    "Bash": 9625,
     "SendMessage": 197,
     "Edit": 73,
     "ToolSearch": 36,
@@ -462,24 +462,24 @@
     {
       "index": 26,
       "started": "2026-12-04T08:37:54.165Z",
-      "ended": "2026-12-04T09:37:32.238Z",
-      "turns": 13,
-      "api_calls": 72,
+      "ended": "2026-12-04T09:43:36.610Z",
+      "turns": 16,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 32652,
-        "cache_read_input_tokens": 13523649,
-        "cache_creation_input_tokens": 191529
+        "input_tokens": 200,
+        "output_tokens": 36514,
+        "cache_read_input_tokens": 15526171,
+        "cache_creation_input_tokens": 197879
       },
-      "peak_context_tokens": 220496
+      "peak_context_tokens": 226846
     }
   ],
   "log": {
-    "sha256": "13f225efa59883b4368a9b47483068a531cda2ccb6e366d881584bc1436d60b1",
-    "bytes": 175932502,
-    "lines": 103965,
-    "gzip_bytes": 27248829,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/13f225efa59883b4368a9b47483068a531cda2ccb6e366d881584bc1436d60b1.jsonl.gz"
+    "sha256": "60b8f4a5bcb79fce329c9dd183050b3feaf2233c743f35d82001442369bbf786",
+    "bytes": 176026506,
+    "lines": 104040,
+    "gzip_bytes": 27259535,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/60b8f4a5bcb79fce329c9dd183050b3feaf2233c743f35d82001442369bbf786.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28730,6 +28730,14 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "13f225efa59883b4368a9b47483068a531cda2ccb6e366d881584bc1436d60b1"
+    },
+    {
+      "change_id": "mqxptyulpmrqlvmxkmlxyzwkuuxtzply",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-110: the shared project worker misses a JAR staged in a subfolder",
+      "body": "Commons Collections #742's first review job stopped in project_worker.rebuilt, which read jars/fix/<artifact>.jar while the setup had staged it under jars/fix/main/; the domain run got round it with a case adapter and its follow-up job passed. The shared worker keeps the assumption, so the finding records it for repair after the first-attempt wave, by the advisor's rule against shared-tool repairs prompted by cohort positions.",
+      "log_sha256": "60b8f4a5bcb79fce329c9dd183050b3feaf2233c743f35d82001442369bbf786"
     }
   ],
   "logs": {
@@ -32978,6 +32986,12 @@
       "lines": 87103,
       "gzip_bytes": 22414792,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/609b6246de08cda652001d70f9b07fded2b7567864dd3aa861ea607915c67f50.jsonl.gz"
+    },
+    "60b8f4a5bcb79fce329c9dd183050b3feaf2233c743f35d82001442369bbf786": {
+      "bytes": 176026506,
+      "lines": 104040,
+      "gzip_bytes": 27259535,
+      "url": null
     },
     "60f7ec24e841d957327511852bd913174ca7a27b45330597272330680d8d681d": {
       "bytes": 141530280,

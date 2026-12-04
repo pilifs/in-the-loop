@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-110: the shared project worker looks for a rebuilt JAR where a setup may not have staged it
+
+- **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes: a shared-tool repair prompted by a cohort position waits until then (the advisor's rule for the wave).
+- **Raised**: 2026-12-04 by the brief queue's watcher, from Commons Collections #742's review job `20261203-224057-pr-commons-collect-7-review-57e1b001` (failed, step 1 "Check registered project claims").
+- **Found**: `llm-dlc/tools/project_worker.py` `rebuilt` read `jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar` and stopped with `FileNotFoundError` at its first digest check, before any caller ran; the setup had staged the landed JAR under `jars/fix/main/`. The domain run got round it inside its case with a case adapter for the setup's staged layout, and its follow-up job `…-review-7e003de0` passed and established all four claims (review reported, `covered`). Another case whose setup stages its JARs in a subfolder meets the same stop.
+- **Needs**: the worker to find the rebuilt JAR where the setup record says it is staged (or the setup's layout to be the one the worker reads), with a unit test of a staged subfolder.
+- **Closes when**: a case with a staged subfolder passes the shared worker without a case adapter.
+
 ### VF-109: an allow-list proposal made inside a Proof Workflow phase cannot land, and the phase holds its slot
 
 - **Status**: closed 2026-12-04: decided by the user (option a, relayed to the brief queue's watcher by the advisor session `in-the-loop-0b`) and done. A landing accepts an `llm-dlc/allowlist.json` change that only adds `proposed` entries, every existing entry and the document's other fields unchanged; approving stays the user's. The advisor's change `wlqwysll` (`assembly_records.only_proposals_added`, with a test of one accepted addition and nine refusals) landed at 09:20Z; the next `brief_queue.py next --finish` landed both refused generates as they were (Commons Collections #731's `ytowlnqu`, jsoup #2595's `rnxxpwrx`) and freed their phases. The user approved the 108 open proposals at their terminal (`xxxunlxl`), these 106 among them.
