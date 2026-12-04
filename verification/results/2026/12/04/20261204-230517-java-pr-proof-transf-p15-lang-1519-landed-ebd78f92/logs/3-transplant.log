@@ -1,0 +1,444 @@
+transplanted src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java
+case=p15-lang-1519 step=transplant revision=d4cb5926ad85e592c22834f219710d31415e9f87 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.lang3.ArrayUtilsConcatTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.lang3.ArrayUtilsConcatTest,org.apache.commons.lang3.ArrayUtilsConcatTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-lang3 >------------------
+[INFO] Building Apache Commons Lang 3.21.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-maven-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java-version) @ commons-lang3 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.17:check (rat-check) @ commons-lang3 ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-lang3 ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 21 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-lang3 ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-lang3 ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ commons-lang3 ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/main/resources
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ commons-lang3 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 259 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/main/java/org/apache/commons/lang3/AppendableJoiner.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/main/java/org/apache/commons/lang3/AppendableJoiner.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:6.0.0:manifest (bundle-manifest) @ commons-lang3 ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ commons-lang3 ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ commons-lang3 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 274 source files with javac [debug release 8] to target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/EnumUtilsTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/EnumUtilsTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/CharSetTest.java:[393,55] non-varargs call of varargs method with inexact argument type for last parameter;
+  cast to java.lang.String for a varargs call
+  cast to java.lang.String[] for a non-varargs call and to suppress this warning
+[INFO] 4 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[22,26] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[22,1] static import only from classes and interfaces
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[23,26] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[23,1] static import only from classes and interfaces
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[26,19] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[35,66] cannot find symbol
+  symbol:   method concat(boolean[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[36,55] cannot find symbol
+  symbol:   method concat(boolean[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[37,74] cannot find symbol
+  symbol:   method concat(boolean[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[38,75] cannot find symbol
+  symbol:   method concat(<nulltype>,boolean[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[40,27] cannot find symbol
+  symbol:   method concat(boolean[],boolean[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[45,66] cannot find symbol
+  symbol:   method concat(byte[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[46,52] cannot find symbol
+  symbol:   method concat(byte[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[47,61] cannot find symbol
+  symbol:   method concat(byte[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[48,62] cannot find symbol
+  symbol:   method concat(<nulltype>,byte[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[49,69] cannot find symbol
+  symbol:   method concat(byte[],byte[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[54,66] cannot find symbol
+  symbol:   method concat(char[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[55,52] cannot find symbol
+  symbol:   method concat(char[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[56,67] cannot find symbol
+  symbol:   method concat(char[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[57,67] cannot find symbol
+  symbol:   method concat(<nulltype>,char[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[58,77] cannot find symbol
+  symbol:   method concat(char[],char[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[63,66] cannot find symbol
+  symbol:   method concat(double[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[64,54] cannot find symbol
+  symbol:   method concat(double[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[65,81] cannot find symbol
+  symbol:   method concat(double[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[66,81] cannot find symbol
+  symbol:   method concat(<nulltype>,double[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[68,27] cannot find symbol
+  symbol:   method concat(double[],double[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,14] cannot find symbol
+  symbol:   class MockedStatic
+  location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,37] cannot find symbol
+  symbol:   class MathBridge
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,86] cannot find symbol
+  symbol:   class MathBridge
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,47] cannot find symbol
+  symbol:   variable MathBridge
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,68] cannot find symbol
+  symbol:   method anyInt()
+  location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,78] cannot find symbol
+  symbol:   method anyInt()
+  location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[75,74] cannot find symbol
+  symbol:   method concat(int[],int[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[81,66] cannot find symbol
+  symbol:   method concat(float[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[82,53] cannot find symbol
+  symbol:   method concat(float[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[83,68] cannot find symbol
+  symbol:   method concat(float[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[84,68] cannot find symbol
+  symbol:   method concat(<nulltype>,float[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[85,84] cannot find symbol
+  symbol:   method concat(float[],float[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[90,66] cannot find symbol
+  symbol:   method concat(int[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[91,51] cannot find symbol
+  symbol:   method concat(int[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[92,81] cannot find symbol
+  symbol:   method concat(int[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[93,82] cannot find symbol
+  symbol:   method concat(<nulltype>,int[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[95,27] cannot find symbol
+  symbol:   method concat(int[],int[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[100,66] cannot find symbol
+  symbol:   method concat(long[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[101,52] cannot find symbol
+  symbol:   method concat(long[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[103,27] cannot find symbol
+  symbol:   method concat(long[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[105,27] cannot find symbol
+  symbol:   method concat(<nulltype>,long[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[107,27] cannot find symbol
+  symbol:   method concat(long[],long[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[112,66] cannot find symbol
+  symbol:   method concat(short[][])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[113,53] cannot find symbol
+  symbol:   method concat(short[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[114,71] cannot find symbol
+  symbol:   method concat(short[],<nulltype>)
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[115,72] cannot find symbol
+  symbol:   method concat(<nulltype>,short[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[116,84] cannot find symbol
+  symbol:   method concat(short[],short[])
+  location: class org.apache.commons.lang3.ArrayUtils
+[INFO] 52 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.008 s
+[INFO] Finished at: 2026-12-04T23:44:57Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project commons-lang3: Compilation failure: Compilation failure: 
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[22,26] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[22,1] static import only from classes and interfaces
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[23,26] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[23,1] static import only from classes and interfaces
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[26,19] package org.mockito does not exist
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[35,66] cannot find symbol
+[ERROR]   symbol:   method concat(boolean[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[36,55] cannot find symbol
+[ERROR]   symbol:   method concat(boolean[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[37,74] cannot find symbol
+[ERROR]   symbol:   method concat(boolean[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[38,75] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,boolean[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[40,27] cannot find symbol
+[ERROR]   symbol:   method concat(boolean[],boolean[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[45,66] cannot find symbol
+[ERROR]   symbol:   method concat(byte[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[46,52] cannot find symbol
+[ERROR]   symbol:   method concat(byte[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[47,61] cannot find symbol
+[ERROR]   symbol:   method concat(byte[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[48,62] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,byte[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[49,69] cannot find symbol
+[ERROR]   symbol:   method concat(byte[],byte[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[54,66] cannot find symbol
+[ERROR]   symbol:   method concat(char[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[55,52] cannot find symbol
+[ERROR]   symbol:   method concat(char[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[56,67] cannot find symbol
+[ERROR]   symbol:   method concat(char[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[57,67] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,char[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[58,77] cannot find symbol
+[ERROR]   symbol:   method concat(char[],char[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[63,66] cannot find symbol
+[ERROR]   symbol:   method concat(double[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[64,54] cannot find symbol
+[ERROR]   symbol:   method concat(double[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[65,81] cannot find symbol
+[ERROR]   symbol:   method concat(double[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[66,81] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,double[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[68,27] cannot find symbol
+[ERROR]   symbol:   method concat(double[],double[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,14] cannot find symbol
+[ERROR]   symbol:   class MockedStatic
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,37] cannot find symbol
+[ERROR]   symbol:   class MathBridge
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[73,86] cannot find symbol
+[ERROR]   symbol:   class MathBridge
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,47] cannot find symbol
+[ERROR]   symbol:   variable MathBridge
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,68] cannot find symbol
+[ERROR]   symbol:   method anyInt()
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[74,78] cannot find symbol
+[ERROR]   symbol:   method anyInt()
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtilsConcatTest
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[75,74] cannot find symbol
+[ERROR]   symbol:   method concat(int[],int[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[81,66] cannot find symbol
+[ERROR]   symbol:   method concat(float[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[82,53] cannot find symbol
+[ERROR]   symbol:   method concat(float[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[83,68] cannot find symbol
+[ERROR]   symbol:   method concat(float[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[84,68] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,float[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[85,84] cannot find symbol
+[ERROR]   symbol:   method concat(float[],float[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[90,66] cannot find symbol
+[ERROR]   symbol:   method concat(int[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[91,51] cannot find symbol
+[ERROR]   symbol:   method concat(int[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[92,81] cannot find symbol
+[ERROR]   symbol:   method concat(int[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[93,82] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,int[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[95,27] cannot find symbol
+[ERROR]   symbol:   method concat(int[],int[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[100,66] cannot find symbol
+[ERROR]   symbol:   method concat(long[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[101,52] cannot find symbol
+[ERROR]   symbol:   method concat(long[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[103,27] cannot find symbol
+[ERROR]   symbol:   method concat(long[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[105,27] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,long[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[107,27] cannot find symbol
+[ERROR]   symbol:   method concat(long[],long[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[112,66] cannot find symbol
+[ERROR]   symbol:   method concat(short[][])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[113,53] cannot find symbol
+[ERROR]   symbol:   method concat(short[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[114,71] cannot find symbol
+[ERROR]   symbol:   method concat(short[],<nulltype>)
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[115,72] cannot find symbol
+[ERROR]   symbol:   method concat(<nulltype>,short[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-transplant-gnj7wpq3/tree/src/test/java/org/apache/commons/lang3/ArrayUtilsConcatTest.java:[116,84] cannot find symbol
+[ERROR]   symbol:   method concat(short[],short[])
+[ERROR]   location: class org.apache.commons.lang3.ArrayUtils
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project commons-lang3: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1318)
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+build-exit=1
+{"buildExit": 1, "case": "p15-lang-1519", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.lang3.ArrayUtilsConcatTest"], "reports": 0, "revision": "d4cb5926ad85e592c22834f219710d31415e9f87", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

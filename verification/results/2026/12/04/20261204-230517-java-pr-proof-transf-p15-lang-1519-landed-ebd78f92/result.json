@@ -1,0 +1,738 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92",
+  "title": "p15-lang-1519: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m05s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.json",
+    "sha256": "4c370e68a0d064adc05d06bb4112eb8cdd2102fa519f142eda6042a8e1034538",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92",
+      "title": "p15-lang-1519: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p15-lang-1519",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p15-lang-1519-landed-tests",
+        "work": "ebd78f926a58c4ce2efd83c1647d0871f9518473b76b3c140ec4b1d6b85ed61a"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json fix verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json parent verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json transplant verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "3cab21b278257baf058bd30f2fbb0093c3fde69d",
+  "startedAt": "2026-12-04T23:42:34+00:00",
+  "finishedAt": "2026-12-04T23:44:57+00:00",
+  "wallSeconds": 143.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 272166,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7b182b2fe0fd860fb1f70371c1ca56f90738d80a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1309155328,
+    "wallSeconds": 125.4,
+    "cpuSeconds": 132.7,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json fix verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.597,
+      "cpuSeconds": 49.879,
+      "cpuThrottledSeconds": 5.558,
+      "peakMemoryBytes": 1309155328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 160,
+        "bytes": 17925,
+        "sha256": "a65b0c1278a3e7c01d42ae2b52c71dd2ff29ec5b24a15d517da811679af6b71a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-fix-w7gxb1j6/tree",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-fix-w7gxb1j6/tree/target/moditect/org.apache.commo",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-fix-w7gxb1j6/tree/target/",
+        "[INFO] ",
+        "[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ commons-lang3 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-fix-w7gxb1j6/tree/target/itl-run",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  45.441 s",
+        "[INFO] Finished at: 2026-12-04T23:43:39Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p15-lang-1519\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on commons-lang3-3.21.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/lang3/ArrayUtils$MathBridge.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.lang3.ArrayUtilsConcatTest"
+          ],
+          "executed": 9,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json parent verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 46.511,
+      "cpuSeconds": 47.319,
+      "cpuThrottledSeconds": 5.824,
+      "peakMemoryBytes": 1016934400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 146,
+        "bytes": 15265,
+        "sha256": "20c797c3766e2539f0b387311c31784d5e5bdbc784b3f64c3b207468202de1f0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-parent-0opwyyxn/t",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-parent-0opwyyxn/tree/target/moditect/org.apache.co",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-parent-0opwyyxn/tree/targ",
+        "[INFO] ",
+        "[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ commons-lang3 ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/work/verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/.build-p15-lang-1519-parent-0opwyyxn/tree/target/itl-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  44.888 s",
+        "[INFO] Finished at: 2026-12-04T23:44:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p15-lang-1519\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LT",
+        "binding control on commons-lang3-3.21.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/lang3/ArrayUtils.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p15-lang-1519.json transplant verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 31.28,
+      "cpuSeconds": 35.51,
+      "cpuThrottledSeconds": 4.103,
+      "peakMemoryBytes": 993116160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 444,
+        "bytes": 64646,
+        "sha256": "9b6882f8eb816de5b5845bd843cc9b85a68ef23ac371052a6eac1aaaf7d8c1d5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1318)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"p15-lang-1519\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 789,
+      "sha256": "3ff46266b4d6940cf9d9edfb6105f37b6ce1831304780c2311a3ec790857a01b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 62180,
+      "sha256": "c44c17bc415f0757af703ef49385ff77ccbbe65c3776e347800bf81f3b09cdfa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 811,
+      "sha256": "307b295b0483221110b00c965d3a7d390462df9f3413ecb670b63f50385b89e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 60833,
+      "sha256": "6270cdfeec1ede67596a43443b49932bd739afafc34f22c5f1a54eae2dfc77ee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 658,
+      "sha256": "31491c12d1935caaac4d4ea88747609e4f01fe7525829920167b8b32418766fb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:46:20+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "dd775b8dcdd6dcbe7631882225248fba884657fbf1932dd8e4f68daec6e84125",
+    "disk": {
+      "resultBytes": 270336,
+      "retainedBytes": 33726464
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/readiness/d075f0f87669cc23",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/readiness/d075f0f87669cc23/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/readiness/d075f0f87669cc23/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92/001-122c5a/readiness/d075f0f87669cc23/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cb300b607b8f36e4b857652799775b04ec16b4f81221a7a6aa85273941d83261",
+      "receiptAt": "2026-12-04T23:40:35+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-232122-resolve-d075f0f87669-p15-lang-1519-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.8,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p15-lang-1519/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92.001.122c5a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2237.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 143.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 125.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 132.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 125.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:20:31+00:00",
+      "announcedAt": "2026-12-04T23:20:58+00:00",
+      "seenAt": "2026-12-04T23:23:28+00:00",
+      "admittedAt": "2026-12-04T23:42:34+00:00",
+      "startedAt": "2026-12-04T23:42:34+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 150.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1146.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1323.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261204-232122-resolve-d075f0f87669-p15-lang-1519-build for readiness d075f0f87669 has not finished",
+          "at": "2026-12-04T23:23:28+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T234457Z-913224adf0930ff1",
+      "outputs": "20261204T234457Z-9427117ea674ec12",
+      "diff": "20261204T234457Z-9660054bc215a88b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 690486726656,
+    "peakBytes": 3016474624,
+    "endBytes": 2882916352,
+    "retainedBytes": 33693696,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
