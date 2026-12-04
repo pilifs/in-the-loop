@@ -1,0 +1,118 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal for the root build's plugins, and the Spring snapshot repository that resilience4j-micrometer/build.gradle names at both pins), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "R4J2510_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-2510: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "pr-2510",
+  "describes": {
+    "batch": "pr-resilience4j-2510-508c5babb80c",
+    "case": "pr-2510",
+    "project": "https://github.com/resilience4j/resilience4j.git",
+    "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "revisions": {
+      "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+      "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json",
+      "sha256": "fd6a76d909df659dd1ae51033f86f659746a56ab262e58448c72e00b5fad74e7"
+    },
+    "build": "gradle on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of resilience4j-micrometer is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "resilience4j/resilience4j",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.4.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+      "sha256": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-resilience4j-2510-508c5babb80c/input-lock.json",
+    "entries": [
+      "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
+      "revision:resilience4j@a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+      "tool:gradle-9.4.1",
+      "tool:jdk-21.0.13-9-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-resilience4j-2510-508c5babb80c/cases/pr-2510.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

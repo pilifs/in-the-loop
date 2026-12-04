@@ -1,0 +1,102 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-551: at each pin, package the root module with its own test tree and inventory the original commons-imaging main JAR and -tests JAR (members, SHA-256) and the ordered test class path, on one Maven and JDK 21 (the plan's compile task)",
+  "consumer": "pr-551",
+  "describes": {
+    "batch": "pr-commons-imaging-551-f04bd1e4ad54",
+    "case": "pr-551",
+    "project": "https://github.com/apache/commons-imaging.git",
+    "pullRequest": "https://github.com/apache/commons-imaging/pull/551",
+    "revisions": {
+      "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+    },
+    "task": "attached-test-jar",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "step": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py",
+    "stepSha256": "02665266652f3c4cd9a696ac6b5092224e8663e08c4fbcedac204514a157c157",
+    "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own Java 8 source and target",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out; each side packages its own test tree, nothing overlaid",
+    "package": "mvn -DskipTests package at the root: main and test sources compiled, the POM's test-jar binding attaches the tests classifier; no test runs (the landed tests are the task landed-tests)",
+    "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom",
+    "classpath": "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test, transitive dependencies left on; each entry recorded in emitted order with its coordinates, bytes and SHA-256",
+    "role": "the registered plan's setupTask `attached-test-jar` for its environment compile (JDK 21), routing subject subject-3ff066a3b9a9 (focused / artifact-check): artifacts-SIDE.json is each pin's original main JAR and tests JAR with their members, which 551.9-551.10 look AllocatorTest.class and RationalNumberTest.class up in"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/input-lock.json",
+    "entries": [
+      "revision:commons-imaging@a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "revision:commons-imaging@ff516035f24a8b791fd612c11e8f7ac613d3e665",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "PR551_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR551_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR551_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "PR551_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR551_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR551_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "effective-pom-fix.xml"
+    },
+    {
+      "path": "classpath-fix-test.txt"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "effective-pom-parent.xml"
+    },
+    {
+      "path": "classpath-parent-test.txt"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}

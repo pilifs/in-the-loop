@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-125527-resolve-fedcce64f214-pr-2510-build-the-j",
+  "title": "Resolve readiness fedcce64f214: pr-2510: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591"
+    ],
+    "proof-line": [
+      "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30"
+    ],
+    "proof-generation": [
+      "3f3b620ab1d9dcb1695e63a50e47d83ec2d16565477e6b10932b182ec3b921cd"
+    ],
+    "proof-producer": [
+      "pr-resilience4j-2510-508c5babb80c-brief-setup"
+    ],
+    "proof-operation": [
+      "fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023"
+    ],
+    "paths": [
+      "verification/readiness/fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-2510",
+  "submitted": {
+    "at": "2026-12-04T12:55:27+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jsoup-2595-a2efbe9387fa-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "52a458dfb59ba71f71f9b7bec9415f4df53de135"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591.json --receipt verification/readiness/receipts/fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/fedcce64f2146d21b1c770752a3b4dea3ff57cf2893bbe7b8398e9e164c48591.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
