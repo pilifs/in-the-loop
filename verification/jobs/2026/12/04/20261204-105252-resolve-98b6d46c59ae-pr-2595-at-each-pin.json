@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-105252-resolve-98b6d46c59ae-pr-2595-at-each-pin",
+  "title": "Resolve readiness 98b6d46c59ae: pr-2595: at each pin, run the root Maven package with japicmp-maven-plugin 0.26.1:cmp left on, and keep the effective model, the mojo's configuration, its reports, and ",
+  "description": "Makes the operation in verification/readiness/98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a"
+    ],
+    "proof-line": [
+      "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297"
+    ],
+    "proof-generation": [
+      "f4b7b5e3445718c919481505ce8b69480436ddbe0f1cde97dc8665699587423d"
+    ],
+    "proof-producer": [
+      "pr-jsoup-2595-a2efbe9387fa-brief-setup"
+    ],
+    "proof-operation": [
+      "98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-6131039e"
+    ],
+    "paths": [
+      "verification/readiness/98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-2595",
+  "submitted": {
+    "at": "2026-12-04T10:52:52+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-resilience4j-2507-4668470137f7-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "397d275edfbf40eab0056c0a2b6be06aaa700943"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a.json --receipt verification/readiness/receipts/98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/98b6d46c59ae728d7678cf1de6b9b2442dabe5aacbdbbc203d1c16b52ad7814a.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
