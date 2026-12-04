@@ -1,0 +1,201 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "routingSha256": "cff6a7dcbb6fe704a032c007c4f6259f919e1d6360f0f33dd1fca6f5353b62ab",
+  "brief": "llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md",
+  "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+  "entry": "Use a fresh JsonFactoryBuilder with maxErrorTokenLength(256) and default JSON features. For a DataInput observation, pass a DataInputStream over the literal UTF-8 bytes as a DataInput to JsonFactory.createParser. For each error record the ordered nextToken results, the throwing call, the exception class and the complete quoted token from getOriginalMessage(). Q3 reuses example 365's ByteArrayFeeder on [true], drains [tr through NOT_AVAILABLE, feeds ue], signals endOfInput(), then drains through null. Q7 uses a single byte-array feed with endOfInput() and a separate StringReader. See the brief for the input, fixed controls and output normalization of each row.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/public",
+    "module": "jackson-core",
+    "provider": "com.fasterxml.jackson.core.JsonFactory",
+    "setupTask": "caller-runtime"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [oak] via DataInput as above.",
+      "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+      "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling.",
+      "falsifier": "Either pin returns a value, throws at another call, or quotes a different token.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak)"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+      "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
+      "basis": "Reversing the same three source letters changes which one comes first.",
+      "falsifier": "Either result still refers to oak, loses a letter, or differs from the specified trace.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(kkao)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(kao)"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+      "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+      "basis": "The array contains one JSON literal. The first async feed ends partway through that literal.",
+      "falsifier": "Wrong token order, a premature value or EOF, or an extra event.",
+      "expected": {
+        "parent": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        },
+        "fix": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Keep Q1’s document and configuration. Read it first via createParser(new StringReader(doc)), then via createParser(new ByteArrayInputStream(utf8)).",
+      "statement": "Each call sequence gives START_ARRAY, then JsonParseException quoting oak, on both pins. The fix agrees with Q1 on the three input types.",
+      "basis": "For these ASCII bytes UTF-8 decoding gives exactly the three Java characters the Reader sees.",
+      "falsifier": "A backend reports a different spelling or accepts the label.",
+      "expected": {
+        "parent": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        },
+        "fix": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1 with a caller-owned ErrorReportConfiguration subclass constructed with super(256, 500). Its getter increments a counter then returns super.getMaxErrorTokenLength(). Take the counter delta around the second nextToken() only.",
+      "statement": "Preserve Q1’s spelling on each pin. Getter reads in that call change from 0 to 1.",
+      "basis": "The caller supplies the same policy values and can independently observe a read of its own configuration. The count is a prediction about these revisions.",
+      "falsifier": "The landed call misses the supplied configuration, the per-pin count differs, or observing the getter changes the diagnostic.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read the valid root literal true through DataInput, ending immediately after e. Compare a fresh DataInput over the same bytes plus one ASCII space.",
+      "statement": "Predict EOFException from the first nextToken() on the four-byte input on both pins. With the space, both return VALUE_TRUE, then null.",
+      "basis": "RFC 8259 permits zero trailing whitespace. An ordinary end of input should deliver the completed value.",
+      "falsifier": "The first call returns or throws anything other than EOFException on the four-byte source, or the space control differs.",
+      "expected": {
+        "parent": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        },
+        "fix": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Use EW-1’s nonblocking byte-array parser with UTF-8 [trué] (U+00E9). Feed the whole array once and call endOfInput(). Compare a fresh StringReader over the same text.",
+      "statement": "On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes trué. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.",
+      "basis": "Decoding the same UTF-8 text yields one U+00E9. The public exception exposes the resulting Java characters independently of how a terminal renders them.",
+      "falsifier": "Async quotes trué, emits a different sequence, or either parser produces a different event trace.",
+      "expected": {
+        "parent": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        },
+        "fix": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        }
+      }
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "Read the landed test oracle for configured token-prefix length and the three-period suffix. Credit a pass only when a test result names that test on the landed revision. The five tested modes exclude the async feeder."
+    },
+    {
+      "subjectId": "subject-54c12695335f",
+      "method": "unknown",
+      "scope": "The release note records the reported behavior for readers. The brief proposes a source documentation disposition against the frozen routing digest. Artifact inclusion is unknown."
+    }
+  ]
+}
