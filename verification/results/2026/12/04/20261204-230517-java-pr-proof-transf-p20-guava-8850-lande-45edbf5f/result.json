@@ -1,0 +1,766 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f",
+  "title": "p20-guava-8850: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m23s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.json",
+    "sha256": "3532f3e8325193cf919171779816ee8a6950917a46d6605b4f216a1c36758dae",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f",
+      "title": "p20-guava-8850: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p20-guava-8850",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p20-guava-8850-landed-tests",
+        "work": "45edbf5f5e96a8cecce3a66787330ec64a74e5c23331e64450889ec57b93038d"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json transplant verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "3cab21b278257baf058bd30f2fbb0093c3fde69d",
+  "startedAt": "2026-12-04T23:37:08+00:00",
+  "finishedAt": "2026-12-04T23:40:48+00:00",
+  "wallSeconds": 220.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 272166,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7b182b2fe0fd860fb1f70371c1ca56f90738d80a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2795425792,
+    "wallSeconds": 203.2,
+    "cpuSeconds": 451.1,
+    "memoryOfEstimate": 0.43,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 70.141,
+      "cpuSeconds": 154.945,
+      "cpuThrottledSeconds": 0.258,
+      "peakMemoryBytes": 2596499456,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 291,
+        "bytes": 32705,
+        "sha256": "9b5aab8c2140e6b103876a5be771f6c418d4a0caae978002390a265387ffbad3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 411, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-tests ---",
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-g",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-fix-dh9aidcp/tree/guava-tests/target/g",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-g",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-fix-dh9aidcp/tree/guava-tests/target/g",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ guava-tests ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-fix-dh9aidcp/tree/guava-tests/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Guava Maven Parent ................................. SUCCESS [  2.839 s]",
+        "[INFO] Guava: Google Core Libraries for Java .............. SUCCESS [ 20.754 s]",
+        "[INFO] Guava Testing Library .............................. SUCCESS [ 12.993 s]",
+        "[INFO] Guava Unit Tests ................................... SUCCESS [ 23.546 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:06 min",
+        "[INFO] Finished at: 2026-12-04T23:38:32Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p20-guava-8850\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on guava-999.0.0-HEAD-jre-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/google/common/primitives/Booleans$BooleanArrayAsList.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 30"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 8,
+          "suites": [
+            "com.google.common.primitives.BooleansTest",
+            "com.google.common.primitives.BytesTest",
+            "com.google.common.primitives.CharsTest",
+            "com.google.common.primitives.DoublesTest",
+            "com.google.common.primitives.FloatsTest",
+            "com.google.common.primitives.IntsTest",
+            "com.google.common.primitives.LongsTest",
+            "com.google.common.primitives.ShortsTest"
+          ],
+          "executed": 411,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 71.398,
+      "cpuSeconds": 156.819,
+      "cpuThrottledSeconds": 0.331,
+      "peakMemoryBytes": 2795425792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 291,
+        "bytes": 32894,
+        "sha256": "b0847572ec5a24027713846352b2ea7bafd28d1b7c254835b1832b18d7044cc6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 403, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-tests ---",
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-g",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-parent-4gb1yb6t/tree/guava-tests/targe",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-g",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-parent-4gb1yb6t/tree/guava-tests/targe",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ guava-tests ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/work/verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/.build-p20-guava-8850-parent-4gb1yb6t/tree/guava-tes",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Guava Maven Parent ................................. SUCCESS [  2.908 s]",
+        "[INFO] Guava: Google Core Libraries for Java .............. SUCCESS [ 22.509 s]",
+        "[INFO] Guava Testing Library .............................. SUCCESS [ 14.231 s]",
+        "[INFO] Guava Unit Tests ................................... SUCCESS [ 21.501 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:07 min",
+        "[INFO] Finished at: 2026-12-04T23:39:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p20-guava-8850\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on guava-999.0.0-HEAD-jre-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/google/common/primitives/Booleans$BooleanArrayAsList.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 30"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json transplant verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 61.616,
+      "cpuSeconds": 139.375,
+      "cpuThrottledSeconds": 0.011,
+      "peakMemoryBytes": 2466287616,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 512,
+        "bytes": 113216,
+        "sha256": "36de699d21b1fcd1b75d3fbade5b27114a50f4cb4870590cfa2a73a778e37de0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1373)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:734)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:215)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:104)",
+        "    at java.lang.reflect.Method.invoke (Method.java:565)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :guava-tests",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"p20-guava-8850\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\": "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1470,
+      "sha256": "7ff31ea8f374f8d6e75c9a116901d9f6a7ef1a98cfd4cc109ed703f593fda8d2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 273010,
+      "sha256": "3aec10e13cb415c369df355b6dfa852ee72b2f8b031e718ba5fb2fd06df61ad9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1518,
+      "sha256": "74741d8967554f0b82bbc72a2103f71ea3bb9cf5e464a0f956662df4ff9e66fb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 273013,
+      "sha256": "f896510c9cd3fe28a2e0e7f937aa637a5481e58b266dcea5b08f26c46c9b4cc1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1333,
+      "sha256": "79b0aba1340ab8c77b67fc3ee05011807bd60cd00d5a3ab3d6215d8a23e04676",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:43:21+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fb70e3f27c306321bafcc6888644e90645b0d8ccaa3a5e0dc81a2303de185fea",
+    "disk": {
+      "resultBytes": 786432,
+      "retainedBytes": 22994944
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/readiness/cfe8f2b5fe3c1bb3",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/readiness/cfe8f2b5fe3c1bb3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/readiness/cfe8f2b5fe3c1bb3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f/001-52c102/readiness/cfe8f2b5fe3c1bb3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "bc011532bcd699b37fd31a8fa014f8ef6f5896dc4950ba86bdd132c6bc49de79",
+      "receiptAt": "2026-12-04T23:36:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.3,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.001.52c102"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1911.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 220.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 203.2,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 451.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 203.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:20:31+00:00",
+      "announcedAt": "2026-12-04T23:20:58+00:00",
+      "seenAt": "2026-12-04T23:23:28+00:00",
+      "admittedAt": "2026-12-04T23:37:08+00:00",
+      "startedAt": "2026-12-04T23:37:08+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 150.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 820.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 997.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil for readiness cfe8f2b5fe3c has not finished",
+          "at": "2026-12-04T23:23:28+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T234048Z-8959414e62a6bcf9",
+      "outputs": "20261204T234048Z-9626161d60effc49",
+      "diff": "20261204T234049Z-00558335dfe9f589"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 697474060288,
+    "peakBytes": 3415257088,
+    "endBytes": 2873012224,
+    "retainedBytes": 22958080,
+    "samples": 13,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,738 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34",
+  "title": "p17-maven-12237: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m12s, peak 779.0 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.json",
+    "sha256": "4130f9f21cd67bc95085d45d716ac7cc50fd7ba8fd328e5afb9ae1e64aa69feb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34",
+      "title": "p17-maven-12237: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p17-maven-12237",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p17-maven-12237-landed-tests",
+        "work": "e71a0a34b9b46804e94ae67345ed3698f5b48364894b2f2760d3e8e7b041de0e"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json transplant verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "3cab21b278257baf058bd30f2fbb0093c3fde69d",
+  "startedAt": "2026-12-04T23:39:35+00:00",
+  "finishedAt": "2026-12-04T23:41:13+00:00",
+  "wallSeconds": 98.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 272166,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7b182b2fe0fd860fb1f70371c1ca56f90738d80a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 816885760,
+    "wallSeconds": 72.9,
+    "cpuSeconds": 79.7,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 26.557,
+      "cpuSeconds": 30.043,
+      "cpuThrottledSeconds": 3.421,
+      "peakMemoryBytes": 816885760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 338,
+        "bytes": 25033,
+        "sha256": "f7af7ccbd867b98554d8bef32d22181867df9d41d874190cbc3f6e4ac8f083d5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.5.5:test (default-test) @ maven-xml ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-fix-ga09evxg/tree/impl/",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-fix-ga09evxg",
+        "[INFO] Running org.apache.maven.internal.xml.XmlServiceLoadingTest",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in org.apache.maven.internal.xml.XmlServiceLoadingTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ maven-xml ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-fix-ga09evxg/tree/impl/maven-xml/tar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ maven-xml ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-fix-ga09evxg/tree/impl/maven",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Maven 4.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Maven ....................................... SUCCESS [ 11.855 s]",
+        "[INFO] Maven 4 API ........................................ SUCCESS [  0.053 s]",
+        "[INFO] Maven 4 API :: Meta annotations .................... SUCCESS [  3.566 s]",
+        "[INFO] Maven 4 API :: XML ................................. SUCCESS [  0.563 s]",
+        "[INFO] Maven 4 Implementation Modules ..................... SUCCESS [  0.017 s]",
+        "[INFO] Maven 4 XML Implementation ......................... SUCCESS [  4.551 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  22.130 s",
+        "[INFO] Finished at: 2026-12-04T23:40:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p17-maven-12237\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-L",
+        "binding control on maven-api-xml-4.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/maven/api/xml/XmlService$Holder.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.maven.internal.xml.XmlServiceLoadingTest"
+          ],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 20.491,
+      "cpuSeconds": 21.085,
+      "cpuThrottledSeconds": 1.465,
+      "peakMemoryBytes": 514637824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 223,
+        "bytes": 16058,
+        "sha256": "53b068d2ef5e685b8ad006f7b3bca90403fa84e51172a958b945c14a1531dfd7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- apache-rat:0.16.1:check (rat-check) @ maven-api-xml ---",
+        "[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.",
+        "[INFO] ",
+        "[INFO] --- compiler:3.15.0:compile (default-compile) @ maven-api-xml ---",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 4 source files with javac [debug deprecation release 17] to target/classes",
+        "[INFO] ",
+        "[INFO] --- resources:3.5.0:testResources (default-testResources) @ maven-api-xml ---",
+        "[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-parent-nu4hd3b",
+        "[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maven-api-xml ---",
+        "[INFO] No sources to compile",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.5:test (default-test) @ maven-api-xml ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ maven-api-xml ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-parent-nu4hd3b0/tree/api/maven-api-x",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ maven-api-xml ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-parent-nu4hd3b0/tree/api/mav",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Maven 4.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Maven ....................................... SUCCESS [ 11.640 s]",
+        "[INFO] Maven 4 API ........................................ SUCCESS [  0.028 s]",
+        "[INFO] Maven 4 API :: Meta annotations .................... SUCCESS [  3.566 s]",
+        "[INFO] Maven 4 API :: XML ................................. SUCCESS [  0.547 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  17.324 s",
+        "[INFO] Finished at: 2026-12-04T23:40:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p17-maven-12237\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-",
+        "binding control on maven-api-xml-4.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/maven/api/xml/XmlService$Holder.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json transplant verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 25.857,
+      "cpuSeconds": 28.547,
+      "cpuThrottledSeconds": 3.379,
+      "peakMemoryBytes": 770764800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 334,
+        "bytes": 23825,
+        "sha256": "b18065fefb5d1bcb124c2f16f0abd2e32b8f7a527399f0ac93e154812d40676e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\tat org.apache.maven.api.xml.XmlService.read(XmlService.java:136)",
+        "\tat org.apache.maven.internal.xml.XmlServiceLoadingTest.testServiceLoaderFallbackWhenContextClassLoaderCannotSeeProvider(XmlServiceLoadingTest.java:38)",
+        "Caused by: java.lang.IllegalStateException: No XmlService implementation found",
+        "\tat org.apache.maven.api.xml.XmlService$Holder.lambda$static$0(XmlService.java:244)",
+        "\tat java.base/java.util.Optional.orElseThrow(Optional.java:403)",
+        "\tat org.apache.maven.api.xml.XmlService$Holder.<clinit>(XmlService.java:244)",
+        "\t... 4 more",
+        "",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Errors: ",
+        "[ERROR]   XmlServiceLoadingTest.testServiceLoaderFallbackWhenContextClassLoaderCannotSeeProvider:38 » ExceptionInInitializer",
+        "[INFO] ",
+        "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] ",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-transplant-835pgfzf/tree/impl/maven-xml/target/surefi",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ maven-xml ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/work/verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/.build-p17-maven-12237-transplant-835pgfzf/tree/impl/maven-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Maven 4.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Maven ....................................... SUCCESS [ 11.983 s]",
+        "[INFO] Maven 4 API ........................................ SUCCESS [  0.019 s]",
+        "[INFO] Maven 4 API :: Meta annotations .................... SUCCESS [  3.545 s]",
+        "[INFO] Maven 4 API :: XML ................................. SUCCESS [  0.516 s]",
+        "[INFO] Maven 4 Implementation Modules ..................... SUCCESS [  0.015 s]",
+        "[INFO] Maven 4 XML Implementation ......................... SUCCESS [  4.523 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  21.553 s",
+        "[INFO] Finished at: 2026-12-04T23:41:10Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p17-maven-12237\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-L"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 738,
+      "sha256": "ca5d6b0ce5c4c4d286407e0e391e8b7d5374e096383ce2c7d8e62aa75286f91d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 8942,
+      "sha256": "bfc73a1e07a8cea073869ac53f51217a1ff334e900b7c098ee5fae205179bd22",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 877,
+      "sha256": "161ec45cce7a455c14cdca62d80eb9567c78e6a97f995065b698c3cb4f42323c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 8945,
+      "sha256": "0a63aa83007f10179245b28a704efd53fdf27276cf17dad69d190d09cda5da18",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 775,
+      "sha256": "9bd9492ef87dd7539df64360b548bbc14dd26152f26c28ede81cb1545531c58c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:43:21+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e43c5d87afe03aba8f0855e29370cdb2db96fd8cbd62964060aff2a0d408ad86",
+    "disk": {
+      "resultBytes": 135168,
+      "retainedBytes": 16482304
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/readiness/f19dceb11fab6ef9",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/readiness/f19dceb11fab6ef9/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/readiness/f19dceb11fab6ef9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34/001-ec1dc5/readiness/f19dceb11fab6ef9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "3bfa98fffb433015617e3573a460eb4bdfac5d34d15bf12d9964c716ef5c0113",
+      "receiptAt": "2026-12-04T23:39:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/maven.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-232122-resolve-f19dceb11fab-p17-maven-12237-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.6,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34.001.ec1dc5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2058.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 98.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 72.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 79.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 73.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:20:31+00:00",
+      "announcedAt": "2026-12-04T23:20:58+00:00",
+      "seenAt": "2026-12-04T23:23:28+00:00",
+      "admittedAt": "2026-12-04T23:39:35+00:00",
+      "startedAt": "2026-12-04T23:39:35+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 150.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 967.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1144.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261204-232122-resolve-f19dceb11fab-p17-maven-12237-bui for readiness f19dceb11fab has not finished",
+          "at": "2026-12-04T23:23:28+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T234113Z-23986956e8e320fc",
+      "outputs": "20261204T234113Z-28517243a93ace7a",
+      "diff": "20261204T234113Z-312644df8dfa8ac8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 689651011584,
+    "peakBytes": 3062935552,
+    "endBytes": 2865614848,
+    "retainedBytes": 16449536,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
