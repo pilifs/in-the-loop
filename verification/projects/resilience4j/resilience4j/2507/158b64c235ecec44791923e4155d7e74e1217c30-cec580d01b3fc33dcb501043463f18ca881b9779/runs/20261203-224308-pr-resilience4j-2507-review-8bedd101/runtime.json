@@ -1,0 +1,34 @@
+{
+  "cache": "prepared",
+  "jdk": "21.0.13.0+9-tem",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "sha256": {
+    "dependencies/slf4j-api-1.7.30.jar": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+    "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "e8929272aaa42f91533fc69a96f45f32626b9129e3247859107ebbbd386893dc",
+    "fix/resilience4j-core-0.1.0-SNAPSHOT.jar": "6cb7bb03599a19ca42235f54a603c17e5ed41de7ac90681c742f721bde4f41b2",
+    "parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "a0b17f41e22c3e0dc4a7d3b70266e3964ceb6a84a8b2552d90e2eaa2978e9879",
+    "parent/resilience4j-core-0.1.0-SNAPSHOT.jar": "ccbd05040d349c2d35234dfaa6aa2bcab3966f9565a3793e06828487ee05e4df"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "fix": [
+          "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "dependencies/slf4j-api-1.7.30.jar"
+        ],
+        "parent": [
+          "parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "dependencies/slf4j-api-1.7.30.jar"
+        ]
+      },
+      "providers": {
+        "io.github.resilience4j.bulkhead.ThreadPoolBulkheadConfig": 0,
+        "io.github.resilience4j.bulkhead.ThreadPoolBulkheadConfig$Builder": 0,
+        "io.github.resilience4j.core.ContextPropagator": 1
+      },
+      "parameterNames": true
+    }
+  }
+}

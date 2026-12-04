@@ -1,5 +1,17 @@
 # Bulkhead configuration ownership
 
+## What callers observed
+
+On the parent, requesting queue 50 immediately changed the retained base from 10 to 50. Building the child appended B and C to the base and returned that same config. On the landing the base stayed at 10 with only A, and the distinct child had queue 50 with A, B and C in order. Reversing the two arguments reversed only those last two registrations. The independent `custom()` control produced the separate base and child on both pins. [Fourteen JVM readbacks](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · [Seven paired checks](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/change-plan/result.json)
+
+The landed sibling derived from the same base had queue 10 and registrations A and D. The first child kept queue 50 and A, B, C. Both pins rejected core 5 with max 4 at `build()`. A subsequent caller could build the original valid base only on the landing. The independent invalid builder rejected the same pair on both revisions while its separate base stayed valid. Every snapshot also checked the duration, stack flag and caller-owned rejection handler. [Caller and controls](public/caller/PublicCaller.java) · [Execution](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/execution.json)
+
+Calling `build()` twice on the same derived builder returned the same child on both pins. Its first snapshot contained A and B. After the second build that first child contained A, B and the same B again. The landed base still contained only A. Whether this behavior violates the API contract depends on whether a caller may reuse a builder. The Javadoc describes a build without specifying reuse. [JVM readbacks](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · [Landed build contract](https://github.com/resilience4j/resilience4j/blob/cec580d01b3fc33dcb501043463f18ca881b9779/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java#L258-L279)
+
+## The remaining proof obligation
+
+The strict predicate applies q1 to every nonnegative Java `int` capacity. The parent violated it at 0, 10, 50 and 2147483647. The landing satisfied it at all four inputs. On both original deployments the first unimplemented operation was `java.time.Duration.ofSeconds(long)` in `PublicCaller.<clinit>`, where the fixture constructs the required 30-second duration. The strict checker stopped before it could establish the landed predicate over the full domain. [Parent first attempt and witnesses](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-parent.json) · [Landed first attempt and witnesses](runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/native-fix.json)
+
 ## Fixture and earlier evidence
 
 All seven histories use the public caller written for this comparison. Each starts with a fresh base, four distinct propagators and a caller-owned rejection handler. Each list observation records the registrations by index and object identity before the caller takes its next action. The JVM checks that the config and its builder load from the pinned bulkhead JAR and that the propagator interface loads from the same revision’s core JAR. [Caller](public/caller/PublicCaller.java) · [Registered histories](public/comparison.json) · [Classpaths](original-deployment.json)

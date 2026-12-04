@@ -1,0 +1,134 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "049be3c42d48fff07aabaf47f539f8b44d1a4ad3acdd9c8af641c02b5c5c8bcf",
+  "runtimeSha256": "e9d23c109e082a747d1230d4975ecbd56f5b2ba17369ab5893d8a09aa2e83bc7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "985e5e3bc0287f5085ee29592034f47f2688e160382d07ebdd8ffdeb12e7b1f1"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Built.class": "a8006269d6e612b3a08115b4d803ae1a14c5c66337aa24a0af704caf88e6b2f9",
+        "PublicCaller$Propagator.class": "ed61802e70aad9629036efcd98fa958811dd70b205b59edf203f22006dd46488",
+        "PublicCaller$Snapshot.class": "c49db63720e8d901579e5a737de0d00b2deff3227adb2807f80724feaf00d696",
+        "PublicCaller.class": "8ebd8e3d5e9d538882354cd8e2a1621d2043b765fb7e217cbadcb30ef9ad91d2",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
