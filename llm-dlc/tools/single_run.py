@@ -75,7 +75,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         start a brief's generation phase as the run NAME: a brief author (Codex Astra 6.2 at ultra effort, its
         thread compacting at 600k tokens, unless --client, --model, --effort or --compact-at say otherwise) that
         writes one verification brief from a list of pull requests, as GENERATE_HANDOFF says, into --output (a path
-        in the checkout, committed in the folder it works in). Its two texts are GENERATE_TEMPLATE's. The record
+        in the checkout, committed in the folder it works in). Its two texts are GENERATE_TEMPLATE's. With --kind
+        product-planning the input is any other handoff, and a planner writes the brief a run will carry out, with
+        PLANNING_TEMPLATE's texts and PLANNING_HANDOFF's instructions. The record
         (--record; by default llm-dlc/loops/OUTPUT-generation.md) says which pull requests are written and what is
         open. Run again on a generation run that has stopped, it continues it, as `start` does. The brief it
         writes then goes through a setup phase and a domain run like any other (brief_queue.py does all three).
@@ -143,6 +145,15 @@ SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrot
 GENERATE_TEMPLATE = "llm-dlc/loops/brief-generation-template.md"
 GENERATE_HANDOFF = "llm-dlc/loops/brief-generation-handoff.md"
 GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "gpt-6.2-astra", "ultra", "600k"
+# What a generation phase is given to work from (`generate --kind`): each kind is a pair of texts and the instructions
+# they name. `pull-requests`, the first, writes a verification brief from a list of pull requests. `product-planning`
+# (the user, 2026-12-04) turns any other handoff (research notes, a product question, a review of opportunities) into a
+# brief a run can carry out, with texts forked from the first and kept high-level, on the same model. brief_queue.py
+# keeps each kind's sessions apart, so a planner never continues the pull-request author's thread.
+PLANNING_TEMPLATE = "llm-dlc/loops/product-planning-template.md"
+PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
+GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
+                  "product-planning": (PLANNING_TEMPLATE, PLANNING_HANDOFF)}
 
 
 class Problem(Exception):
@@ -1372,26 +1383,30 @@ def cmd_generate(run: Run, a: argparse.Namespace) -> int:
             raise Problem(f"the generation run {run.name} has its texts, its input and its brief: `generate` only continues it")
         return cmd_start(run, a)
     if not a.input or not a.output:
-        raise Problem("a generation phase writes a brief from a list of pull requests: --input FILE --output FILE")
+        raise Problem("a generation phase writes a brief from its input (a list of pull requests, or with --kind "
+                      "product-planning any other handoff): --input FILE --output FILE")
+    kind = getattr(a, "kind", None) or "pull-requests"
+    template_name, handoff = GENERATE_KINDS[kind]
     if texts:
-        raise Problem(f"a generation run's texts are {GENERATE_TEMPLATE}'s: change the template, or `start` a run with "
+        raise Problem(f"a generation run's texts are {template_name}'s: change the template, or `start` a run with "
                       f"texts of your own")
     try:
-        template = (run.root / GENERATE_TEMPLATE).read_text()
+        template = (run.root / template_name).read_text()
     except OSError:
-        raise Problem(f"no {GENERATE_TEMPLATE} in {run.root}: this checkout is on a line from before generation phases")
-    if not (run.root / GENERATE_HANDOFF).is_file():
-        raise Problem(f"no {GENERATE_HANDOFF} in {run.root}: the brief author's instructions")
+        raise Problem(f"no {template_name} in {run.root}: this checkout is on a line from before generation phases of kind {kind}")
+    if not (run.root / handoff).is_file():
+        raise Problem(f"no {handoff} in {run.root}: the brief author's instructions")
     source = brief_named(run, a.input, a.workspace)
     output = output_named(run, a.output)
     record = a.record or generation_record(output)
     a.prompt, cont = template_texts(template, {"input": f"`{source}`", "output": f"`{output}`", "record": f"`{record}`",
-                                               "handoff": f"`{GENERATE_HANDOFF}`"}, GENERATE_TEMPLATE)
+                                               "handoff": f"`{handoff}`"}, template_name)
     setattr(a, "continue", cont)
     a.brief = None  # the brief does not exist yet: the agent's instructions are the handoff, named in its texts
     a.client, a.model = a.client or GENERATE_CLIENT, a.model or GENERATE_MODEL
     a.effort, a.compact_at = a.effort or GENERATE_EFFORT, a.compact_at or GENERATE_COMPACT
-    return cmd_start(run, a, extra={"generate": {"input": source, "output": output, "record": record},
+    return cmd_start(run, a, extra={"generate": {"input": source, "output": output, "record": record,
+                                                 **({"kind": kind} if kind != "pull-requests" else {})},
                                     "afterGenerate": f"land the run if it has a workspace; the brief {output} then has a "
                                                      f"setup phase (`single_run.py setup`) and a domain run, as any brief"})
 
@@ -1465,10 +1480,12 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     s.add_argument("--change-plan", help="application change plan in the run workspace for live and final summaries")
     u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
-    g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests")
+    g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests, or a planner from another handoff")
     g.add_argument("--input", help="the list of pull requests (a file of URLs)")
     g.add_argument("--output", help="the brief to write, in the checkout (llm-dlc/loops/NAME.md)")
     g.add_argument("--record", help="the generation's record (default llm-dlc/loops/OUTPUT-generation.md)")
+    g.add_argument("--kind", choices=tuple(GENERATE_KINDS), default="pull-requests",
+                   help="what the input is: a list of pull requests (the default), or any other handoff to plan from")
     for p in (s, u, g):  # setup and generate take start's options; their texts are refused there
         p.add_argument("--prompt")
         p.add_argument("--prompt-file")

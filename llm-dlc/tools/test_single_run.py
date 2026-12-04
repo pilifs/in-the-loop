@@ -844,6 +844,34 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn("Codex's alone", err, "a Claude Code brief author is given an effort of its own")
 
     @cost("tool")
+    def test_a_planning_generation_gives_the_planner_its_own_texts_on_the_same_model(self):
+        # The user, 2026-12-04: a handoff that is not a list of pull requests is planned from, with texts forked from
+        # the pull-request author's and the same model.
+        (self.root / "llm-dlc/loops").mkdir(parents=True)
+        for name in ("product-planning-template.md", "product-planning-handoff.md"):
+            shutil.copy(TOOLS.parent / "loops" / name, self.root / "llm-dlc/loops" / name)
+        (self.root / "notes/handoff.md").write_text("# Where proofs stopped\n\nResearch notes that name no pull request.\n")
+        with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
+            started = json.loads(self.tool("generate", "plan", "--input", "notes/handoff.md", "--output", "llm-dlc/loops/handoff-brief.md",
+                                           "--kind", "product-planning", "--memory", "none", "--no-verification", "--verdict-wait", 30)[1])
+            self.assertEqual((started["client"], started["model"], started["effort"], started["compactAt"]),
+                             ("codex", "gpt-6.2-astra", "ultra", "600k"))
+            self.assertEqual(started["generate"], {"input": "notes/handoff.md", "output": "llm-dlc/loops/handoff-brief.md",
+                                                   "record": "llm-dlc/loops/handoff-brief-generation.md", "kind": "product-planning"})
+            self.wait("plan")
+            self.tool("answer", "plan", "stop", "--reason", "The brief is complete.")
+            self.wait("plan", kind="ended")
+        work = [json.loads(line)["argv"] for line in self.codex_log.read_text().splitlines()]
+        first = [argv for argv in work if argv[0] == "exec"][0][-1]
+        self.assertTrue(first.startswith("You are the PLANNER for the handoff in `notes/handoff.md`."), first[:90])
+        for named in ("`llm-dlc/loops/product-planning-handoff.md`", "`llm-dlc/loops/handoff-brief.md`",
+                      "`llm-dlc/loops/handoff-brief-generation.md`", "The brief is complete"):
+            self.assertIn(named, first)
+        self.assertNotIn("{", first)
+        self.assertNotIn("pull request", first.lower(), "nothing of the pull-request author's texts")
+        self.assertTrue((self.run_dir("plan") / "continue.md").read_text().startswith("Continue planning the brief `llm-dlc/loops/handoff-brief.md`"))
+
+    @cost("tool")
     def test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes(self):
         # A session of this checkout that an earlier run left near its compaction point (a made-up transcript).
         log = single_run.run_common.transcript(self.root, PARENT)
