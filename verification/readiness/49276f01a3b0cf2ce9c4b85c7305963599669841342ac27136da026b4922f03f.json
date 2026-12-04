@@ -1,0 +1,161 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+  },
+  "view": {
+    "env": "PR558_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-558: at each pin, package the root module and install it into a local repository of that pin's own; then resolve the fixed downstream consumer (only dependency commons-imaging:1.0.0-alpha7-SNAPSHOT) with the profile manage-lang off and on, capturing its dependency tree and the ordered runtime class path of maven-dependency-plugin 3.8.1:build-classpath, on one Maven and one JDK 21 (the plan's setupTask)",
+  "consumer": "pr-558",
+  "describes": {
+    "batch": "pr-commons-imaging-558-db574b819c7c",
+    "case": "pr-558",
+    "project": "https://github.com/apache/commons-imaging.git",
+    "pullRequest": "https://github.com/apache/commons-imaging/pull/558",
+    "revisions": {
+      "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+      "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+    },
+    "task": "consumer-runtime",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, a fresh local repository for each side, the S batch's mirror first",
+    "step": "verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py",
+    "stepSha256": "22f5d80aec171777b0df6a921c4be9c319cc370818b3f54d589e7208eab2d0a2",
+    "consumer": "verification/setups/pr-commons-imaging-558-db574b819c7c/consumer/pom.xml",
+    "consumerSha256": "cd327a0bd0afbb82d51a9cd8b42e555a3eda69ea8da4008b2d9f6ec8513da93c",
+    "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own Java 8 source and target",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "package": "mvn -DskipTests package install:install at the root, into a fresh local repository of that side's own (test sources compiled, no test run: the landing changed no test and the brief claims no test outcome); the installed JAR and POM checked to be the packaged JAR and the pin's pom.xml",
+    "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom and :active-profiles, for the module and for the consumer in each setting",
+    "consumerRuntime": "for each setting, baseline (no profile) and managed (-Pmanage-lang), fresh Maven runs on the side's own repository with -nsu: maven-dependency-plugin:3.8.1:tree and :build-classpath -DincludeScope=runtime; each class path entry recorded in emitted order with its coordinates, bytes and SHA-256",
+    "role": "the registered plan's setupTask `consumer-runtime` for its environments compile and observation (JDK 21): artifacts-SIDE.json is each pin's original main JAR inventory, consumer-SIDE-SETTING.json the consumer's ordered runtime class path and tree"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-commons-imaging-558-db574b819c7c/input-lock.json",
+    "entries": [
+      "revision:commons-imaging@cb880244831a5a1dc11144b5002993050aad01f2",
+      "revision:commons-imaging@ebe0572d828c9129869ec9d8b12e326cf4701681",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "PR558_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR558_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR558_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "PR558_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR558_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR558_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "imaging-fix.json"
+    },
+    {
+      "path": "effective-pom-fix.xml"
+    },
+    {
+      "path": "active-profiles-fix.txt"
+    },
+    {
+      "path": "consumer-fix-baseline.json"
+    },
+    {
+      "path": "tree-fix-baseline.txt"
+    },
+    {
+      "path": "classpath-fix-baseline.txt"
+    },
+    {
+      "path": "consumer-profiles-fix-baseline.txt"
+    },
+    {
+      "path": "consumer-fix-managed.json"
+    },
+    {
+      "path": "tree-fix-managed.txt"
+    },
+    {
+      "path": "classpath-fix-managed.txt"
+    },
+    {
+      "path": "consumer-profiles-fix-managed.txt"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "imaging-parent.json"
+    },
+    {
+      "path": "effective-pom-parent.xml"
+    },
+    {
+      "path": "active-profiles-parent.txt"
+    },
+    {
+      "path": "consumer-parent-baseline.json"
+    },
+    {
+      "path": "tree-parent-baseline.txt"
+    },
+    {
+      "path": "classpath-parent-baseline.txt"
+    },
+    {
+      "path": "consumer-profiles-parent-baseline.txt"
+    },
+    {
+      "path": "consumer-parent-managed.json"
+    },
+    {
+      "path": "tree-parent-managed.txt"
+    },
+    {
+      "path": "classpath-parent-managed.txt"
+    },
+    {
+      "path": "consumer-profiles-parent-managed.txt"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "30m"
+  }
+}

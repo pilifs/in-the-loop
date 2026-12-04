@@ -6,8 +6,8 @@
   "askedBy": "Proof Workflow",
   "lock": {
     "path": "verification/setups/pr-commons-imaging-558-db574b819c7c/input-lock.json",
-    "state": null,
-    "entries": 0
+    "state": "pinned",
+    "entries": 5
   },
   "resolveFrom": [
     "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
@@ -29,8 +29,19 @@
   "ready": [],
   "withheld": [
     {
-      "what": "the pin",
-      "why": "no input lock has been composed: the pin job has not finished"
+      "case": "pr-558",
+      "task": "consumer-runtime",
+      "level": "builds",
+      "key": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f",
+      "operation": "verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json",
+      "job": {
+        "id": "20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c",
+        "state": "uncommitted",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "not resolved yet"
     }
   ],
   "judgments": [
@@ -70,7 +81,9 @@
   "rely": {
     "may": [],
     "mayNot": [
-      "Nothing of this setup: its inputs are not pinned."
+      "pr-558 consumer-runtime: no readiness yet (not resolved yet).",
+      "revision `ebe0572d828c9129869ec9d8b12e326cf4701681` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
+      "revision `cb880244831a5a1dc11144b5002993050aad01f2` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`)."
     ]
   }
 }

@@ -34,3 +34,40 @@ J1 to J4 in the record below: the existing mirror path in place of the one the g
 hand-written task rather than the template, since the claims are about a downstream consumer and not the module's
 own scope; the level `builds`, since no claim rests on a test; one Maven and JDK, a fresh local repository per side,
 `-nsu` on the consumer runs, plugins by full version.
+
+## Setup record
+
+Written by `jobs/setup.py record` from `verification/setups/pr-commons-imaging-558-db574b819c7c/request.json`, its input lock and its receipts: write it again rather than edit it.
+
+### What was asked
+
+- pr-558: consumer-runtime at `builds` (parent `ebe0572d828c9129869ec9d8b12e326cf4701681`, fix `cb880244831a5a1dc11144b5002993050aad01f2`), https://github.com/apache/commons-imaging/pull/558
+- Resolved from, in order: `file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/`, `https://repo.maven.apache.org/maven2/`.
+- The request is `verification/setups/pr-commons-imaging-558-db574b819c7c/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-commons-imaging-558-db574b819c7c/input-lock.json` (pinned, 5 entries).
+
+### What is ready, at which level, by which receipt
+
+Nothing.
+
+### What was withheld, and why
+
+- pr-558: consumer-runtime at `builds`: not resolved yet
+
+### The judgment calls, and by whom
+
+- J1. pr-558: Keep the request's immutable pair (parent ebe0572d828c, fix cb880244831a) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-imaging.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-imaging.git. By setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5): The path the generated request named does not exist on this machine; the existing mirror is the one an earlier commons-imaging setup used (refs/pins from 2023). Neither pin is in it yet, so the pin job fetches both commits by id from https://github.com/apache/commons-imaging.git into it; the revisions themselves are unchanged.
+- J2. pr-558: Write one task, consumer-runtime (the registered plan's setupTask for both environments), with its own step consumer_runtime.py and a fixed consumer POM (consumer/pom.xml), rather than the task template landed-tests. By setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5): The landing changes pom.xml alone and no test class, so the template would give a task at the level builds that records only the module's own runtime scope. The brief's claims 558.1-558.3 are about a downstream Maven consumer: they need, at both pins on one Maven and JDK, the original main JAR and installed POM in a local repository of that pin's own (both pins install the same SNAPSHOT coordinate), and the consumer's resolved tree and ordered runtime class path (maven-dependency-plugin 3.8.1:build-classpath, includeScope=runtime) with the profile manage-lang off and on. The consumer POM is the brief's public scenario as written: one direct dependency, one inactive profile that only manages commons-lang3 at 3.20.0, no parent, BOM or exclusion. The step follows the #742 setup's checkout, door handling and inventory form (artifacts-SIDE.json), and it decides no claim: the class-loader lookup and the Imaging calls of 558.1-558.5 are the domain agent's.
+- J3. pr-558: Ask for consumer-runtime at the level builds, not tests-run. By setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5): No claim of the brief rests on a test's outcome: the PR changes no test and reports none, and the brief says a passing filename check alone cannot tell the two Lang versions apart. 558.1-558.3 read the consumer's resolved graph and class path; 558.4-558.5 are in-process calls on that class path, with no image files, which the domain agent makes.
+- J4. pr-558: Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13, the same for both pins and both profile settings, with nothing but -B -e --no-transfer-progress, the side's own -Dmaven.repo.local, and -DskipTests on the package run; install by the project's own managed install:install right after package (no verify-phase checks run, none turned off); -nsu on the consumer runs; maven-help-plugin 3.5.1 and maven-dependency-plugin 3.8.1 by full version. Resolve through a Maven door from this machine's S-batch mirror first, then Maven Central. By setup agent of llm-dlc/loops/pr-commons-imaging-558-db574b819c7c-brief.md (Claude Opus 5.5): The plan selects JDK 21 with the POM's Java 8 source and target and asks for one locked Maven and JDK across pins. A fresh local repository per side keeps the two installations of the same SNAPSHOT coordinate apart, as the brief requires. -nsu keeps the consumer from asking any repository for a newer Imaging SNAPSHOT, so it resolves the one its own side installed. Pinned plugin versions keep the queries off a version index that can move. The S-batch mirror holds commons-lang3 3.20.0 and 3.21.0 and commons-io 2.22.0; Central is the project's own repository for every release it names.
+
+### What a domain agent may and may not rely on
+
+**May rely on:**
+
+Nothing.
+
+**May not rely on:**
+
+- pr-558 consumer-runtime: no readiness yet (not resolved yet).
+- revision `ebe0572d828c9129869ec9d8b12e326cf4701681` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).
+- revision `cb880244831a5a1dc11144b5002993050aad01f2` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).

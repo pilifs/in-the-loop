@@ -8,7 +8,7 @@ Written by `jobs/setup.py record` from `verification/setups/pr-commons-imaging-5
 
 - pr-558: consumer-runtime at `builds` (parent `ebe0572d828c9129869ec9d8b12e326cf4701681`, fix `cb880244831a5a1dc11144b5002993050aad01f2`), https://github.com/apache/commons-imaging/pull/558
 - Resolved from, in order: `file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/`, `https://repo.maven.apache.org/maven2/`.
-- The request is `verification/setups/pr-commons-imaging-558-db574b819c7c/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-commons-imaging-558-db574b819c7c/input-lock.json` (not composed, 0 entries).
+- The request is `verification/setups/pr-commons-imaging-558-db574b819c7c/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-commons-imaging-558-db574b819c7c/input-lock.json` (pinned, 5 entries).
 
 ### What is ready, at which level, by which receipt
 
@@ -16,7 +16,7 @@ Nothing.
 
 ### What was withheld, and why
 
-- the pin: no input lock has been composed: the pin job has not finished
+- pr-558: consumer-runtime at `builds`: not resolved yet
 
 ### The judgment calls, and by whom
 
@@ -33,4 +33,6 @@ Nothing.
 
 **May not rely on:**
 
-- Nothing of this setup: its inputs are not pinned.
+- pr-558 consumer-runtime: no readiness yet (not resolved yet).
+- revision `ebe0572d828c9129869ec9d8b12e326cf4701681` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).
+- revision `cb880244831a5a1dc11144b5002993050aad01f2` of commons-imaging is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).
