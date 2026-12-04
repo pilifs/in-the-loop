@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T14:29:27.007Z",
-  "duration_seconds": 1475504,
+  "ended": "2026-12-04T14:35:59.761Z",
+  "duration_seconds": 1475896,
   "stats": {
-    "turns": 528,
-    "api_calls": 5701,
-    "tool_calls": 4988,
+    "turns": 529,
+    "api_calls": 5708,
+    "tool_calls": 4994,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113119,
-      "output_tokens": 3624011,
-      "cache_read_input_tokens": 1967594587,
-      "cache_creation_input_tokens": 11222060
+      "input_tokens": 113137,
+      "output_tokens": 3627477,
+      "cache_read_input_tokens": 1970559945,
+      "cache_creation_input_tokens": 11227138
     }
   },
   "tools": {
-    "Bash": 4447,
-    "SendMessage": 186,
+    "Bash": 4452,
+    "SendMessage": 187,
     "Edit": 109,
     "Read": 74,
     "Write": 65,
@@ -397,24 +397,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T14:29:27.007Z",
-      "turns": 23,
-      "api_calls": 178,
+      "ended": "2026-12-04T14:35:59.761Z",
+      "turns": 24,
+      "api_calls": 185,
       "usage": {
-        "input_tokens": 426,
-        "output_tokens": 159386,
-        "cache_read_input_tokens": 50865374,
-        "cache_creation_input_tokens": 391479
+        "input_tokens": 444,
+        "output_tokens": 162852,
+        "cache_read_input_tokens": 53830732,
+        "cache_creation_input_tokens": 396557
       },
-      "peak_context_tokens": 421069
+      "peak_context_tokens": 426147
     }
   ],
   "log": {
-    "sha256": "165d4cc01e828950bf78fd9266c8ae87302aa03830ce5e35e64142ac25ce8fca",
-    "bytes": 98113245,
-    "lines": 47710,
-    "gzip_bytes": 16421429,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/165d4cc01e828950bf78fd9266c8ae87302aa03830ce5e35e64142ac25ce8fca.jsonl.gz"
+    "sha256": "61a36d9941f0b372240ff3ca127d2640ac05f179cf64d0a59c0aac58364d986d",
+    "bytes": 98192070,
+    "lines": 47765,
+    "gzip_bytes": 16432764,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/61a36d9941f0b372240ff3ca127d2640ac05f179cf64d0a59c0aac58364d986d.jsonl.gz"
   },
   "subagents": [
     {
@@ -26650,291 +26650,283 @@
     },
     {
       "change_id": "yrsquntoywukywruxyulmupuqlqvkpmn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "af6700fb261f35ba98b040a6ba371e82df04bee9",
+      "immutable": true,
       "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
       "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
       "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
     },
     {
-      "change_id": "prowwrpurkzznvnvsmrluuxoruwqxppm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up Commons Imaging #551: input lock, caller-runtime and three task jobs (verification pending)",
-      "body": "The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 passed. setup.py lock composed input-lock.json for case pr-551: pinned, 5 entries, no problems. setup.py expand wrote cases/pr-551.json and the landed-tests task, and added no tool, so the pin stands. A caller-runtime task was added: the template step at the level builds, under the registered plan's observation setupTask name, for routing subject subject-6228bf3b8855. Judgment J5 records this.\n\nsetup.py tasks wrote three readiness operations. Their jobs are submitted as batch pr-commons-imaging-551-f04bd1e4ad54: pr-551-landed-tests at tests-run (20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682), pr-551-caller-runtime at builds (20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e) and pr-551-attached-test-jar at builds (20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f). Each resolves behind a Maven door, from the local S-batch mirror and then Maven Central. Nothing was built or run in the session; the setup record is written once the receipts are back.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "xtzlowomxkklkkxyxskxxyyvosxxkpls",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up Commons Imaging #551: setup record, all three tasks ready",
-      "body": "The batch pr-commons-imaging-551-f04bd1e4ad54 and its three resolution jobs ran (results recorded on the watcher's line, commit cc1264efe807). setup.py record read the receipts: landed-tests is ready at tests-run (receipt 94c364fd27ae, 2 tests executed at the fix, parent build-only by the template), caller-runtime at builds (f7e3abd51368, each pin's original main JAR and kept runtime closure for 551.1-551.8) and attached-test-jar at builds (2cac701336aa, each pin's main and -tests JAR with members and SHA-256 for 551.9-551.10). Nothing was withheld and no unlisted source was used.\n\nJudgment J6 records that these levels suffice for the brief's claims. setup.py record wrote setup-record.json/.md and the ## Setup record section of the setup page; nothing was built or run in the session.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "kxnlrrxlsyozslxpqytzsqsxwkzxzsxv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca: passed: 1 passed step(s) in 4.6s, peak 214.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
-    },
-    {
-      "change_id": "mzxmmnzzstxuxqvqqknnulsyovxnylwk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Cover VF-108 at every step in the operations brief",
-      "body": "At the user's word, the queued operations brief's VF-108 item now names both blocked first attempts (Spring #37234, jsoup #2595) and the passing opposite call (Jackson Core #1698) and fixes the task-name gap at each step: setup.py expand names every task the plan names and /run-setup states the rule; a setup cannot land complete while a planned task is neither ready nor mapped; the gate accepts a recorded mapping only when the mapped receipt meets the level and runtime the plan's role needs; and a reopened entry needs only a short setup cycle. Its acceptance replays the three recorded setups read-only. VF-108's duplicated note on jsoup's withdrawal becomes one line on the two cases and the fix.",
-      "log_sha256": "ff1635d8e03bf9a4f877f35d2b2d70982b09f6cc3b286724321e78656d4219f8"
-    },
-    {
-      "change_id": "qtkpmlluqsnuplluymktuolozkzwnorr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
-      "body": "",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "vqnllopunqmuwzuwqqxzswlpoovrkmll",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261204-132834-resolve-765c7612fc31-pr-2510-build-the-j: passed: 1 passed step(s) in 2m15s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "noryzkrmvmztqwkytsnxyotyqrznxumo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief-setup into the line",
-      "body": "The single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief-setup (session dda503a8-56c1-48a2-8d77-39a906ef9525) worked in the workspace proof-line-4b314d8457d27e37d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "qlwpqyvmktlkzmnoyrkrwkopqupxouuo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bring the script inventory up to the landed scripts",
-      "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "kppwxytmkswqyzsqqrvusyzstqyxnsxl",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the completed project phase",
-      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief-setup finished its pinned setup phase.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "ntlkxmsmukulvrqrwwpypnvukltqkwyv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56: passed: 3 passed step(s) in 1m24s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief run, which keeps the queue while the run is under way.",
-      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
-    },
-    {
-      "change_id": "kromwtnssqqmozntusqpolskrmvwzkzv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Put the setup record of pr-commons-imaging-551-f04bd1e4ad54-brief into its brief",
-      "body": "The setup run pr-commons-imaging-551-f04bd1e4ad54-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-brief.md, for the domain agent.",
-      "log_sha256": "8d623af80c6fc6516c9edc0908e5ef6ec8924eefb2c5fc203f5c516998f4c2df"
-    },
-    {
-      "change_id": "ysylvozkxlpwzzvlnlxtyqmvypoqkunk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the admitted project phase",
-      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief owns the domain phase of its pinned comparison.",
-      "log_sha256": "f0609a73232dc75c7fbef1f240935b4734b3171caf4d377ced0ef236d3d6e704"
-    },
-    {
-      "change_id": "kvuwmursknlxyvqwtlukrkynwnqoxmnt",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Let a later phase revise a Proof Workflow plan, in the operations brief",
-      "body": "At the user's word: setup and domain agents may and are encouraged to improve on the generated plan rather than follow it for its own sake. The queued operations brief now asks for plan revisions as recorded successors (what changed, why, which phase), with the frozen plan kept, gates and the published review following the latest revision, changes to predictions, controls or the question made before their evidence or labelled, and first attempts graded against their frozen plan. For VF-108, setup may revise the plan to name the task it prepared, under the same level check; the setup landing check and reopening follow the latest revision. The acceptance gains a revision that passes and a late prediction change that is labelled.",
-      "log_sha256": "436a12413229c4e79d78d3aa06a006442f5f47b79a95fe6344d395e54de66060"
-    },
-    {
-      "change_id": "uyxnququmovqkmmnzxntvuuzqxzknrzx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Support plan revisions without asking the setup agent to seek them",
-      "body": "At the user's word: the operations brief's plan-revision item now asks the tooling to accept a revision from any later phase rather than block it, and says plainly that the setup agent is not asked to look for revisions. Its job stays preparing what the plan asks, and seeking changes would make that job worse. When it does see a reason, it may revise and the tooling accepts the revision. For VF-108, setup's default stays preparing the task under the plan's name, with a revision as a second way through. The aim is flexibility later briefs can build on.",
-      "log_sha256": "a99a048e07f5ab13e1bf06874918ac744b7c6b23934d86f479b114975ba9c23c"
-    },
-    {
-      "change_id": "svyxnwlrxwprqxzvrlknkuxmwzpprosy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224308-pr-resilience4j-2507-review-8bedd101: passed: 1 passed step(s) in 1m36s, peak 1.4 GiB (estimated 10m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "9c60f74b71300abff97700af750a2d1bbc06e70801ab48e8113326feeb4885c1"
-    },
-    {
-      "change_id": "rxwtttlrmymtvwoqzovosnmqmrnulvuy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
-      "body": "",
-      "log_sha256": "9c60f74b71300abff97700af750a2d1bbc06e70801ab48e8113326feeb4885c1"
-    },
-    {
-      "change_id": "lqzlnuznrrlnurzuvooznvnnvzykpxyr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record VF-112: allowed parent test failures keep a task below tests-run",
-      "body": "Resilience4j #2510's setup asked for its landed tests at the tests-run level with the parent's failures allowed, since the PR changes three config tests that fail on the parent by design. The readiness level check counts every test report, the parent's allowed failures included, so the task was withheld (16 failures) and the setup had to skip the three tests instead. Recorded for after the first-attempt wave, under the advisor's rule against shared-tool repairs prompted by a cohort position; verified by reading jobs/readiness.py's level check and the withheld receipt.",
-      "log_sha256": "b3d6c9fb9142eaaaa283e954a897ae8d11b1d4b18a6b8b0cbc5c3173bf918d25"
-    },
-    {
-      "change_id": "uookxuqopzwouplkrlvlqtknrmmmwwlp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224444-pr-commons-imaging-5-review-35063f26: passed: 1 passed step(s) in 1m55s, peak 1.1 GiB (estimated 6m00s, 6.0 GiB); 22 output file(s) changed Applied 22 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "b3d6c9fb9142eaaaa283e954a897ae8d11b1d4b18a6b8b0cbc5c3173bf918d25"
-    },
-    {
-      "change_id": "nonmqrvwmoouspoqtqvopxtrntpoxnoz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin: passed: 1 passed step(s) in 4m35s, peak 1.8 GiB (estimated 30m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-imaging-551-f04bd1e4ad54-brief run, which keeps the queue while the run is under way.",
-      "log_sha256": "993d863a8474cf12f23221139639a6d978ba6776775e2570c9bc366b8b6a8d58"
-    },
-    {
-      "change_id": "pmuyrwvmpxzvwxvystkzoypwyztpmxkp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c: passed: 2 passed step(s) in 2m08s, peak 1.2 GiB (estimated 30m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief run, which keeps the queue while the run is under way.",
-      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
-    },
-    {
       "change_id": "uzsunvwznytxvttnrqwxrskquywlytmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e108691c84cbf05b2800d0a8a1d7bae8d2e0830b",
+      "immutable": true,
       "summary": "Set up Resilience4j #2510: request, template case and pin job (verification pending)",
       "body": "The setup phase of the #2510 brief uses the project's existing setup request (case pr-2510, parent a8a33164, fix 158b64c2). It now records the brief's routing index, resolves mirror-first, and corrects the mirror path to the folder that exists. The case uses the landed-tests template, with the runtime closure of resilience4j-micrometer, on JDK 21 (J1). A hand-written task, micrometer-configurations (J2), records each pin's unaugmented testRuntimeClasspath and runtimeClasspath, and the Micrometer 1.16.0 Prometheus exporter's closure resolved apart from them.\n\nPin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (batch pr-resilience4j-2510-508c5babb80c-pin) is submitted. Checked with setup.py check and expand; nothing was built or fetched inline.",
       "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
     },
     {
       "change_id": "vzpkuxrzpvwvzqntpytozyxooovmzrwo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3381daefeeeea69359735c2e1052dde7eeb366e2",
+      "immutable": true,
       "summary": "Lock the inputs of the Resilience4j #2510 setup",
       "body": "setup.py lock composed the input lock of pr-resilience4j-2510-508c5babb80c from the passed pin job 20261203-224356-pr-resilience4j-2510-pin-7425c97d (its result is in rousrxvkkzlp, recorded on the watcher's line): the bare mirror, both revisions (parent a8a33164, fix 158b64c2), the Gradle 9.4.1 distribution by its publisher's SHA-256 and Temurin 21.0.13+9. State pinned, no problems.",
       "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
     },
     {
       "change_id": "tuotzsmzntyrnlzutmrpwmrnzmxwnmvn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f2a43ede53cdcafae42ca503b7afdc45797dc81f",
+      "immutable": true,
       "summary": "Queue the readiness tasks of the Resilience4j #2510 setup (verification pending)",
       "body": "setup.py tasks wrote one readiness operation for each task of pr-resilience4j-2510-508c5babb80c, and they were submitted as batch pr-resilience4j-2510-508c5babb80c. Task pr-2510-landed-tests (tests-run, operation 1d2c9054…, job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-54dfa372) builds both pins offline on prepared inputs, runs the landed test classes at the fix, and keeps each pin's main JAR and runtime classpath. Task pr-2510-micrometer-configurations (builds, operation e8fb55f9…, job 20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8) records each pin's unaugmented testRuntimeClasspath and runtimeClasspath and the Micrometer 1.16.0 Prometheus exporter's closure.\n\nThe setup page records the progress. Nothing was built or fetched inline.",
       "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
     },
     {
-      "change_id": "yryykxlovyyuyqrtvozwzswloyorqrqs",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Rerun the Resilience4j #2510 landed-tests task with the parent's stale config tests allowed to fail (verification pending)",
-      "body": "Both readiness tasks of the #2510 setup came back. micrometer-configurations is ready at the level builds (receipt e8fb55f9…): offline, behind the closed door, it recorded both pins' testRuntimeClasspath and runtimeClasspath of resilience4j-micrometer and the Micrometer 1.16.0 Prometheus exporter closure. landed-tests was withheld (receipt 1d2c9054…, consumer stage, undiagnosed): the fix step passed, but at the parent the parent's own copies of the three changed config tests fail (16 toString assertion failures in 80 tests), which are the expectations this landing corrects; the parent's JAR and runtime closure were built all the same.\n\nJudgment J3 gives the case the template option parentFailures: allowed, so the parent's failures are recorded rather than fatal while the fix must still pass. expand and tasks wrote the new operation fedcce64…, submitted as job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023 in batch pr-resilience4j-2510-508c5babb80c; the configurations job is unchanged. The setup record (setup.py record --into the setup page) shows one task ready, one not resolved yet. No code changed, so no tests were run.",
-      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
-    },
-    {
-      "change_id": "wpqqwowmvnnnkqytrppyvknrnqqyomly",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Rerun the Resilience4j #2510 landed-tests task with the three changed config tests skipped (verification pending)",
-      "body": "Readiness fedcce64f214 (parentFailures: allowed) ran both steps through offline but was withheld at the level stage: the template's tests-run check counts the parent's reports too, so its 16 expected toString failures (tests whose expectations the PR corrects) still failed the level. Judgment J4 replaces J3: the case skips CircuitBreakerConfigTest, HedgeConfigTest and TimeLimiterConfigTest, on which no row of the brief rests, so the parent is build-only (it holds no TimerPrometheusTest) and the fix runs TimerPrometheusTest. expand and tasks wrote operation 765c7612; the micrometer-configurations task stays ready at builds (receipt e8fb55f9). The setup record was written again by setup.py record --into.\n\nJob: 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56 (batch pr-resilience4j-2510-508c5babb80c), waiting for the watcher to admit a resolution job for operation 765c7612.",
-      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
-    },
-    {
-      "change_id": "powpqzkquyrlmmkupspzqtrkzoyppnxz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Finish the Resilience4j #2510 setup: both tasks ready",
-      "body": "Readiness 765c7612 (landed-tests, with the three changed config tests skipped by J4) came back ready at tests-run: one round, both pins offline behind the closed door with exit 0, no unlisted source; at the fix TimerPrometheusTest ran 6 tests, 0 failed; each pin kept the 13-entry runtime closure of resilience4j-micrometer. With micrometer-configurations already ready at builds (receipt e8fb55f9), the setup record (written by setup.py record) now shows 2 asked, 2 ready, 0 withheld. J5 records that the two receipts cover the brief's rows 1-7. Both jobs' results are on the watcher's line (svyxnwlrxwpr).",
-      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
-    },
-    {
-      "change_id": "mrxtlpuqvtpukvnnwukzpvzyvstxnxsv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup into the line",
-      "body": "The single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup (session c73f9341-a938-4276-88e9-98d8a39f8abb) worked in the workspace proof-line-220aad43b5458b48b9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
-    },
-    {
-      "change_id": "pzwtokwqxspzptysxpkslpmwmlqkrxrn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bring the script inventory up to the landed scripts",
-      "body": "The landing of the workspace proof-line-220aad43b5458b48b9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
-      "log_sha256": "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679"
-    },
-    {
-      "change_id": "tpywzpprnoqzqqumnqowwmvnpkxxmtsx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the completed project phase",
-      "body": "pr-resilience4j-2510-508c5babb80c-brief-setup finished its pinned setup phase.",
-      "log_sha256": "adef6bcea85669f4b62c9d51e708ea21c6e4b18d109ae507ac75c60fd20c67b5"
-    },
-    {
-      "change_id": "qnvxzxqzyqolxrwlmynrovtoqnswklup",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Put the setup record of pr-resilience4j-2510-508c5babb80c-brief into its brief",
-      "body": "The setup run pr-resilience4j-2510-508c5babb80c-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resilience4j-2510-508c5babb80c-brief.md and ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resilience4j-2510-508c5babb80c-brief.md, for the domain agent.",
-      "log_sha256": "22b7633a2a560daca7dc0a3d3ce05b7e87421a8a0a0d4d504fe5a4870667ee96"
-    },
-    {
-      "change_id": "ttstuptkvlytvoynkwrksrytrmvzlyty",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Add Resilience4j #2510 to VF-108 as its third case",
-      "body": "Resilience4j #2510's domain stage was refused at its gate (compile: no passed readiness receipt) after its setup landed complete: the plan names the task micrometer-timer for its compile and observation roles, and the setup prepared landed-tests and micrometer-configurations instead. It is the third first attempt of java-pr-proof-transfer-20 to stop this way, after Spring #37234 and jsoup #2595. Verified by reading the case's plan.json and the setup record; the entry is not withdrawn, and the choice is put to the user.",
-      "log_sha256": "421d77c20dcb3cd7725572523c0499197c096f6ee01a0ced9c0b6d20381378db"
-    },
-    {
       "change_id": "mktyustzuxpqwlqrxylwqrtnpslkkoqs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62abcc1ab49e44688ae3d9c822123f5da64ca72f",
+      "immutable": true,
       "summary": "Register bulkhead derivation checks (verification pending)",
       "body": "Keep the seven Resilience4j #2507 questions and independent controls on their frozen parent and landing. Job 20261203-224308-pr-resilience4j-2507-review-8bedd101 uses a fresh config caller, propagator and handler identities, the setup-bound Java 21 classpaths and a paired change plan. A separate strict predicate asks about every nonnegative int queue capacity.\n\nVerified the routed domains and launch order and compiled the case caller against each revision. The changed-test selection passed 98 of 100 files initially. The trace suite then passed all 122 tests with isolated session state, and all eight script-inventory tests passed against the projection generated for landing.",
       "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
     },
     {
       "change_id": "rqonryrrvrpyynnomszzqvtvkkyyonoy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fcf64d7d7770430fa8774955f1b3cf32d95a3664",
+      "immutable": true,
       "summary": "Publish the Resilience4j bulkhead ownership review",
       "body": "The application change plan established all seven preregistered histories, including both independent controls, on the parent and landed revisions of #2507. The landed builder protects the base and sibling from overrides, including an invalid build. Reusing the same builder still duplicates a propagator in its first returned child.\n\nKeep the first strict attempts on every nonnegative queue capacity. Both stopped at Duration.ofSeconds during fixture initialization. The original JVMs refuted the parent predicate and matched it on the landing at four capacities. Verified all 15 collected output digests, the report lookup, its local links, and all 89 selected test files.",
       "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
     },
     {
+      "change_id": "yryykxlovyyuyqrtvozwzswloyorqrqs",
+      "commit_id": "19689c893ae82aa34c9c5d5167faf91a9f04d679",
+      "immutable": true,
+      "summary": "Rerun the Resilience4j #2510 landed-tests task with the parent's stale config tests allowed to fail (verification pending)",
+      "body": "Both readiness tasks of the #2510 setup came back. micrometer-configurations is ready at the level builds (receipt e8fb55f9…): offline, behind the closed door, it recorded both pins' testRuntimeClasspath and runtimeClasspath of resilience4j-micrometer and the Micrometer 1.16.0 Prometheus exporter closure. landed-tests was withheld (receipt 1d2c9054…, consumer stage, undiagnosed): the fix step passed, but at the parent the parent's own copies of the three changed config tests fail (16 toString assertion failures in 80 tests), which are the expectations this landing corrects; the parent's JAR and runtime closure were built all the same.\n\nJudgment J3 gives the case the template option parentFailures: allowed, so the parent's failures are recorded rather than fatal while the fix must still pass. expand and tasks wrote the new operation fedcce64…, submitted as job 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-f260b023 in batch pr-resilience4j-2510-508c5babb80c; the configurations job is unchanged. The setup record (setup.py record --into the setup page) shows one task ready, one not resolved yet. No code changed, so no tests were run.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "wpqqwowmvnnnkqytrppyvknrnqqyomly",
+      "commit_id": "740804fd3726a10b462dbd5c81964f5f6a9915fc",
+      "immutable": true,
+      "summary": "Rerun the Resilience4j #2510 landed-tests task with the three changed config tests skipped (verification pending)",
+      "body": "Readiness fedcce64f214 (parentFailures: allowed) ran both steps through offline but was withheld at the level stage: the template's tests-run check counts the parent's reports too, so its 16 expected toString failures (tests whose expectations the PR corrects) still failed the level. Judgment J4 replaces J3: the case skips CircuitBreakerConfigTest, HedgeConfigTest and TimeLimiterConfigTest, on which no row of the brief rests, so the parent is build-only (it holds no TimerPrometheusTest) and the fix runs TimerPrometheusTest. expand and tasks wrote operation 765c7612; the micrometer-configurations task stays ready at builds (receipt e8fb55f9). The setup record was written again by setup.py record --into.\n\nJob: 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56 (batch pr-resilience4j-2510-508c5babb80c), waiting for the watcher to admit a resolution job for operation 765c7612.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "powpqzkquyrlmmkupspzqtrkzoyppnxz",
+      "commit_id": "9b7b93162258ab9016b0ac621f3d5d9156373dee",
+      "immutable": true,
+      "summary": "Finish the Resilience4j #2510 setup: both tasks ready",
+      "body": "Readiness 765c7612 (landed-tests, with the three changed config tests skipped by J4) came back ready at tests-run: one round, both pins offline behind the closed door with exit 0, no unlisted source; at the fix TimerPrometheusTest ran 6 tests, 0 failed; each pin kept the 13-entry runtime closure of resilience4j-micrometer. With micrometer-configurations already ready at builds (receipt e8fb55f9), the setup record (written by setup.py record) now shows 2 asked, 2 ready, 0 withheld. J5 records that the two receipts cover the brief's rows 1-7. Both jobs' results are on the watcher's line (svyxnwlrxwpr).",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "kxnlrrxlsyozslxpqytzsqsxwkzxzsxv",
+      "commit_id": "fb130329ed243a6f94d6e439a29db34e117f2037",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-pin-8e3eb4ca: passed: 1 passed step(s) in 4.6s, peak 214.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b40543a62e80ef5c4c5169d8a8ecbf000f87e6778ca897362aa26d30d6938820"
+    },
+    {
+      "change_id": "mzxmmnzzstxuxqvqqknnulsyovxnylwk",
+      "commit_id": "2e3c39a0c4eb9ff4e3d79ac95553d3339ba77b8d",
+      "immutable": true,
+      "summary": "Cover VF-108 at every step in the operations brief",
+      "body": "At the user's word, the queued operations brief's VF-108 item now names both blocked first attempts (Spring #37234, jsoup #2595) and the passing opposite call (Jackson Core #1698) and fixes the task-name gap at each step: setup.py expand names every task the plan names and /run-setup states the rule; a setup cannot land complete while a planned task is neither ready nor mapped; the gate accepts a recorded mapping only when the mapped receipt meets the level and runtime the plan's role needs; and a reopened entry needs only a short setup cycle. Its acceptance replays the three recorded setups read-only. VF-108's duplicated note on jsoup's withdrawal becomes one line on the two cases and the fix.",
+      "log_sha256": "ff1635d8e03bf9a4f877f35d2b2d70982b09f6cc3b286724321e78656d4219f8"
+    },
+    {
+      "change_id": "qtkpmlluqsnuplluymktuolozkzwnorr",
+      "commit_id": "b3e234857fd3ddeaddc73a7ee0c0968d38820650",
+      "immutable": true,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "vqnllopunqmuwzuwqqxzswlpoovrkmll",
+      "commit_id": "03fa0e0049c50b17702f5f92f28744395534c28f",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261204-132834-resolve-765c7612fc31-pr-2510-build-the-j: passed: 1 passed step(s) in 2m15s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2510-508c5babb80c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "prowwrpurkzznvnvsmrluuxoruwqxppm",
+      "commit_id": "1494058b40c422ce7c97dff1e15d93dec51b8b9c",
+      "immutable": true,
+      "summary": "Set up Commons Imaging #551: input lock, caller-runtime and three task jobs (verification pending)",
+      "body": "The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 passed. setup.py lock composed input-lock.json for case pr-551: pinned, 5 entries, no problems. setup.py expand wrote cases/pr-551.json and the landed-tests task, and added no tool, so the pin stands. A caller-runtime task was added: the template step at the level builds, under the registered plan's observation setupTask name, for routing subject subject-6228bf3b8855. Judgment J5 records this.\n\nsetup.py tasks wrote three readiness operations. Their jobs are submitted as batch pr-commons-imaging-551-f04bd1e4ad54: pr-551-landed-tests at tests-run (20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682), pr-551-caller-runtime at builds (20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e) and pr-551-attached-test-jar at builds (20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f). Each resolves behind a Maven door, from the local S-batch mirror and then Maven Central. Nothing was built or run in the session; the setup record is written once the receipts are back.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "xtzlowomxkklkkxyxskxxyyvosxxkpls",
+      "commit_id": "fd1e2766120d56af280a5ce0163d005438c777f0",
+      "immutable": true,
+      "summary": "Set up Commons Imaging #551: setup record, all three tasks ready",
+      "body": "The batch pr-commons-imaging-551-f04bd1e4ad54 and its three resolution jobs ran (results recorded on the watcher's line, commit cc1264efe807). setup.py record read the receipts: landed-tests is ready at tests-run (receipt 94c364fd27ae, 2 tests executed at the fix, parent build-only by the template), caller-runtime at builds (f7e3abd51368, each pin's original main JAR and kept runtime closure for 551.1-551.8) and attached-test-jar at builds (2cac701336aa, each pin's main and -tests JAR with members and SHA-256 for 551.9-551.10). Nothing was withheld and no unlisted source was used.\n\nJudgment J6 records that these levels suffice for the brief's claims. setup.py record wrote setup-record.json/.md and the ## Setup record section of the setup page; nothing was built or run in the session.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "noryzkrmvmztqwkytsnxyotyqrznxumo",
+      "commit_id": "98af4ed6ff54f77b5b1434d0b5ffc06ffce665c3",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief-setup into the line",
+      "body": "The single-agent run pr-commons-imaging-551-f04bd1e4ad54-brief-setup (session dda503a8-56c1-48a2-8d77-39a906ef9525) worked in the workspace proof-line-4b314d8457d27e37d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "qlwpqyvmktlkzmnoyrkrwkopqupxouuo",
+      "commit_id": "15e48e3d21416cc0ef347d747971e5eb536895d7",
+      "immutable": true,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "kppwxytmkswqyzsqqrvusyzstqyxnsxl",
+      "commit_id": "113a1553bd4c17343ffd5532a12a405f04974636",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief-setup finished its pinned setup phase.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "ntlkxmsmukulvrqrwwpypnvukltqkwyv",
+      "commit_id": "9dd5b87c67ad0b518621476971b6e131d3338e7b",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56: passed: 3 passed step(s) in 1m24s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33"
+    },
+    {
+      "change_id": "kromwtnssqqmozntusqpolskrmvwzkzv",
+      "commit_id": "3b3e0de4aa991b53ef5891cbcf09f7bbd2bc97f5",
+      "immutable": true,
+      "summary": "Put the setup record of pr-commons-imaging-551-f04bd1e4ad54-brief into its brief",
+      "body": "The setup run pr-commons-imaging-551-f04bd1e4ad54-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-brief.md, for the domain agent.",
+      "log_sha256": "8d623af80c6fc6516c9edc0908e5ef6ec8924eefb2c5fc203f5c516998f4c2df"
+    },
+    {
+      "change_id": "ysylvozkxlpwzzvlnlxtyqmvypoqkunk",
+      "commit_id": "9ed3ffde43e652e670b38fe6164ebd30adb1d075",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "f0609a73232dc75c7fbef1f240935b4734b3171caf4d377ced0ef236d3d6e704"
+    },
+    {
+      "change_id": "kvuwmursknlxyvqwtlukrkynwnqoxmnt",
+      "commit_id": "081eb8cef829ea2ab004b5c4abba0904e3a35aa2",
+      "immutable": true,
+      "summary": "Let a later phase revise a Proof Workflow plan, in the operations brief",
+      "body": "At the user's word: setup and domain agents may and are encouraged to improve on the generated plan rather than follow it for its own sake. The queued operations brief now asks for plan revisions as recorded successors (what changed, why, which phase), with the frozen plan kept, gates and the published review following the latest revision, changes to predictions, controls or the question made before their evidence or labelled, and first attempts graded against their frozen plan. For VF-108, setup may revise the plan to name the task it prepared, under the same level check; the setup landing check and reopening follow the latest revision. The acceptance gains a revision that passes and a late prediction change that is labelled.",
+      "log_sha256": "436a12413229c4e79d78d3aa06a006442f5f47b79a95fe6344d395e54de66060"
+    },
+    {
+      "change_id": "uyxnququmovqkmmnzxntvuuzqxzknrzx",
+      "commit_id": "32cc98195d412a343c3522ea791dba59607e9ed8",
+      "immutable": true,
+      "summary": "Support plan revisions without asking the setup agent to seek them",
+      "body": "At the user's word: the operations brief's plan-revision item now asks the tooling to accept a revision from any later phase rather than block it, and says plainly that the setup agent is not asked to look for revisions. Its job stays preparing what the plan asks, and seeking changes would make that job worse. When it does see a reason, it may revise and the tooling accepts the revision. For VF-108, setup's default stays preparing the task under the plan's name, with a revision as a second way through. The aim is flexibility later briefs can build on.",
+      "log_sha256": "a99a048e07f5ab13e1bf06874918ac744b7c6b23934d86f479b114975ba9c23c"
+    },
+    {
+      "change_id": "svyxnwlrxwprqxzvrlknkuxmwzpprosy",
+      "commit_id": "70b849bdde3d0ac1424b8f107a03c91f02ba2df1",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224308-pr-resilience4j-2507-review-8bedd101: passed: 1 passed step(s) in 1m36s, peak 1.4 GiB (estimated 10m00s, 6.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "9c60f74b71300abff97700af750a2d1bbc06e70801ab48e8113326feeb4885c1"
+    },
+    {
+      "change_id": "rxwtttlrmymtvwoqzovosnmqmrnulvuy",
+      "commit_id": "32402e1035500ffca6c97212053fb80b52404baa",
+      "immutable": true,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "9c60f74b71300abff97700af750a2d1bbc06e70801ab48e8113326feeb4885c1"
+    },
+    {
+      "change_id": "lqzlnuznrrlnurzuvooznvnnvzykpxyr",
+      "commit_id": "24eb7cbec0d436ccb89440599b11628cfb5edb53",
+      "immutable": true,
+      "summary": "Record VF-112: allowed parent test failures keep a task below tests-run",
+      "body": "Resilience4j #2510's setup asked for its landed tests at the tests-run level with the parent's failures allowed, since the PR changes three config tests that fail on the parent by design. The readiness level check counts every test report, the parent's allowed failures included, so the task was withheld (16 failures) and the setup had to skip the three tests instead. Recorded for after the first-attempt wave, under the advisor's rule against shared-tool repairs prompted by a cohort position; verified by reading jobs/readiness.py's level check and the withheld receipt.",
+      "log_sha256": "b3d6c9fb9142eaaaa283e954a897ae8d11b1d4b18a6b8b0cbc5c3173bf918d25"
+    },
+    {
+      "change_id": "uookxuqopzwouplkrlvlqtknrmmmwwlp",
+      "commit_id": "7a8d613ef580f6223fcb3984cb61a92593ba7b18",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224444-pr-commons-imaging-5-review-35063f26: passed: 1 passed step(s) in 1m55s, peak 1.1 GiB (estimated 6m00s, 6.0 GiB); 22 output file(s) changed Applied 22 output(s). Collected by the watcher of the pr-commons-imaging-558-db574b819c7c-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b3d6c9fb9142eaaaa283e954a897ae8d11b1d4b18a6b8b0cbc5c3173bf918d25"
+    },
+    {
+      "change_id": "nonmqrvwmoouspoqtqvopxtrntpoxnoz",
+      "commit_id": "19ff56d7df28afdda575e79504e8ba6009b92140",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261204-135840-resolve-49276f01a3b0-pr-558-at-each-pin: passed: 1 passed step(s) in 4m35s, peak 1.8 GiB (estimated 30m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-imaging-551-f04bd1e4ad54-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "993d863a8474cf12f23221139639a6d978ba6776775e2570c9bc366b8b6a8d58"
+    },
+    {
+      "change_id": "pmuyrwvmpxzvwxvystkzoypwyztpmxkp",
+      "commit_id": "2b1b3ddd63ff9898ea2d2b0bf782978f0af3bb9e",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c: passed: 2 passed step(s) in 2m08s, peak 1.2 GiB (estimated 30m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "mrxtlpuqvtpukvnnwukzpvzyvstxnxsv",
+      "commit_id": "89a4ad15a70aae1e0e02d8910d0cbc9f396965e3",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup into the line",
+      "body": "The single-agent run pr-resilience4j-2510-508c5babb80c-brief-setup (session c73f9341-a938-4276-88e9-98d8a39f8abb) worked in the workspace proof-line-220aad43b5458b48b9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e41d6101160487e84a6506f3e53bc617e324ab428943bd898e88ff8a4ff87510"
+    },
+    {
+      "change_id": "pzwtokwqxspzptysxpkslpmwmlqkrxrn",
+      "commit_id": "9541dd17a86532a597c9fb85b1a473eeb1a3e588",
+      "immutable": true,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-220aad43b5458b48b9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-resilience4j-2510-508c5babb80c/configurations.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679"
+    },
+    {
+      "change_id": "tpywzpprnoqzqqumnqowwmvnpkxxmtsx",
+      "commit_id": "2b3543a74d3bf710904aae5180c4a8d5c43552fb",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-resilience4j-2510-508c5babb80c-brief-setup finished its pinned setup phase.",
+      "log_sha256": "adef6bcea85669f4b62c9d51e708ea21c6e4b18d109ae507ac75c60fd20c67b5"
+    },
+    {
+      "change_id": "qnvxzxqzyqolxrwlmynrovtoqnswklup",
+      "commit_id": "03cf5865b346c37953af41869898f023a0d5db67",
+      "immutable": true,
+      "summary": "Put the setup record of pr-resilience4j-2510-508c5babb80c-brief into its brief",
+      "body": "The setup run pr-resilience4j-2510-508c5babb80c-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resilience4j-2510-508c5babb80c-brief.md and ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resilience4j-2510-508c5babb80c-brief.md, for the domain agent.",
+      "log_sha256": "22b7633a2a560daca7dc0a3d3ce05b7e87421a8a0a0d4d504fe5a4870667ee96"
+    },
+    {
+      "change_id": "ttstuptkvlytvoynkwrksrytrmvzlyty",
+      "commit_id": "fe3a444856c9b902362034a44470c5346126f82e",
+      "immutable": true,
+      "summary": "Add Resilience4j #2510 to VF-108 as its third case",
+      "body": "Resilience4j #2510's domain stage was refused at its gate (compile: no passed readiness receipt) after its setup landed complete: the plan names the task micrometer-timer for its compile and observation roles, and the setup prepared landed-tests and micrometer-configurations instead. It is the third first attempt of java-pr-proof-transfer-20 to stop this way, after Spring #37234 and jsoup #2595. Verified by reading the case's plan.json and the setup record; the entry is not withdrawn, and the choice is put to the user.",
+      "log_sha256": "421d77c20dcb3cd7725572523c0499197c096f6ee01a0ced9c0b6d20381378db"
+    },
+    {
       "change_id": "oyolroxrmyrksxxomtrnsulzprqmrrnl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a19d15c7e3d42689000bfba2bea03f1518f0f825",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-resilience4j-2507-4668470137f7-brief into the line",
       "body": "The single-agent run pr-resilience4j-2507-4668470137f7-brief (session f4908613-2f41-469d-8a47-408acc3f9cb9) worked in the workspace proof-line-54f33aacb82cd8b95d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
-    },
-    {
-      "change_id": "qtttqsksquyxolotxxsrmnotppkmvvpu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bring the script inventory up to the landed scripts",
-      "body": "The landing of the workspace proof-line-54f33aacb82cd8b95d left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
-      "log_sha256": "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e"
     },
     {
       "change_id": "nouxtvnuokvllorkvloymmtqxpzwnqol",
@@ -26943,6 +26935,46 @@
       "summary": "Add a product-planning kind of generation phase",
       "body": "At the user's word: a handoff that is not a list of pull requests (research notes, a product question) can go through the generation phase as generateKind=product-planning. A planner on the same model (Codex Astra 6.2, ultra, compacting at 600k) gets texts of its own, forked from the pull-request author's and kept high-level (llm-dlc/loops/product-planning-template.md and product-planning-handoff.md). It needs no pull request in its input and freezes no routing. Its brief is queued as product work, and generateSession=previous continues only the last session of the same kind (lastGenerateSessions), so a planner never continues the pull-request author's thread nor the reverse. single_run.py generate takes --kind. The pull-request kind is unchanged. ARCHITECTURE.md names the variant. Verified: two new unit tests (settings, entry, generated settings, sessions by kind) and a tool test of the planner's texts on the Codex stand-in; test_costs.py run --changed passed 97 of 97 files; estimate, tag and lint agree.",
       "log_sha256": "165d4cc01e828950bf78fd9266c8ae87302aa03830ce5e35e64142ac25ce8fca"
+    },
+    {
+      "change_id": "qtttqsksquyxolotxxsrmnotppkmvvpu",
+      "commit_id": "e36dc88fca200299892f94593ddede10153d078a",
+      "immutable": true,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-54f33aacb82cd8b95d left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e"
+    },
+    {
+      "change_id": "uppzkxoxmoztwxkywwntsxmsnqnzzysk",
+      "commit_id": "7965cc6247a18097274250a00d5eb6b1bf588b51",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-resilience4j-2507-4668470137f7-brief finished its pinned domain phase.",
+      "log_sha256": "165d4cc01e828950bf78fd9266c8ae87302aa03830ce5e35e64142ac25ce8fca"
+    },
+    {
+      "change_id": "npylkormntkxsvroqwsuywmzpssvxkqx",
+      "commit_id": "5777f68e1f87aaa4ee0c545dbc145d7b0054235b",
+      "immutable": true,
+      "summary": "Publish the Proof Workflow review for https://github.com/resilience4j/resilience4j/pull/2507",
+      "body": "The project review is rendered from the registered claims, setup handoff and collected evidence.",
+      "log_sha256": "b143ee4c9d545b6181777845fa06942e87c00f039bc61e86e006555dde3afe53"
+    },
+    {
+      "change_id": "qxrsywyxpsxvyytlvqzwmlrommxxvtvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withdraw one project generation",
+      "body": "pr-resilience4j-2510-508c5babb80c-brief",
+      "log_sha256": "b143ee4c9d545b6181777845fa06942e87c00f039bc61e86e006555dde3afe53"
+    },
+    {
+      "change_id": "kqyrlkqyszqsvzwvumxnrststnvpvtmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record Resilience4j #2510's withdrawal in VF-108",
+      "body": "At the user's word, the third blocked first attempt, pr-resilience4j-2510-508c5babb80c-brief (its plan names micrometer-timer; setup prepared landed-tests and micrometer-configurations), was withdrawn the same way as Spring #37234 and jsoup #2595 (526f9104191c). VF-108's count line now names all three of twelve and the operations brief's fix, including the recorded plan revision the tooling is to accept.",
+      "log_sha256": "61a36d9941f0b372240ff3ca127d2640ac05f179cf64d0a59c0aac58364d986d"
     }
   ],
   "logs": {
@@ -28614,6 +28646,12 @@
       "gzip_bytes": 10154929,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/617e82a8f57c9277a182ccc463b2c1e1a13da31a32035fc10d92b0d073e61428.jsonl.gz"
     },
+    "61a36d9941f0b372240ff3ca127d2640ac05f179cf64d0a59c0aac58364d986d": {
+      "bytes": 98192070,
+      "lines": 47765,
+      "gzip_bytes": 16432764,
+      "url": null
+    },
     "62120b04d6e2e80bd3447ba341ca2491d4456401d72e013dee7d3f194126e984": {
       "bytes": 74289359,
       "lines": 36463,
@@ -29838,6 +29876,12 @@
       "gzip_bytes": 7952016,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b127683a5f383dfa8b11aebf87bdabe684a85a41b79a8820bb702e31954efc08.jsonl.gz"
     },
+    "b143ee4c9d545b6181777845fa06942e87c00f039bc61e86e006555dde3afe53": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "b14d76e5a73b3bf12372b1dd3d5c6f086a54cacedc6bfa9f567a102a1497eddb": {
       "bytes": 54558427,
       "lines": 25987,
@@ -30195,9 +30239,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c7e3dc0fa46b95576595b1a0be24a7a4b1b9ad186d14eca56f4564b7114bc9ab.jsonl.gz"
     },
     "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 98097655,
+      "lines": 47697,
+      "gzip_bytes": 16419271,
       "url": null
     },
     "c82cb25b69d5dc8e5bf043bd46d8912e783a773214091f63bb23386f6cb15fe8": {
