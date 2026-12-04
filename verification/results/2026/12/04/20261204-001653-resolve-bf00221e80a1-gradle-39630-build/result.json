@@ -1,0 +1,577 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-001653-resolve-bf00221e80a1-gradle-39630-build",
+  "title": "Resolve readiness bf00221e80a1: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1h00m, peak 6.1 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "this resolution fetched from https://dl.google.com/dl/ (442 request(s), first https://dl.google.com/dl/android/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://releases.usethesource.io/maven/ (442 request(s), first https://releases.usethesource.io/maven/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://repo.gradle.org/gradle/ (884 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-001653-resolve-bf00221e80a1-gradle-39630-build.json",
+    "sha256": "c26fd94a693fa19804076a1321f98d8fb1b096bee1476216786bd0c280a2bbc0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-001653-resolve-bf00221e80a1-gradle-39630-build",
+      "title": "Resolve readiness bf00221e80a1: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-gradle-39630-landed-34e098f4.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-224500-proof-campaign-repla-gradle-39630-landed-34e098f4"
+        ],
+        "paths": [
+          "verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "gradle-39630",
+      "submitted": {
+        "at": "2026-12-04T00:16:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "51ae8555e45a4946d9e23ec712c87fcf54513884"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "10G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json --receipt verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "51ae8555e45a4946d9e23ec712c87fcf54513884",
+  "startedAt": "2026-12-04T00:17:36+00:00",
+  "finishedAt": "2026-12-04T01:18:16+00:00",
+  "wallSeconds": 3640.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1698474,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "ccf878b58c461df033411c200b8192a5d7b2844c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6519066624,
+    "wallSeconds": 3629.2,
+    "cpuSeconds": 7699.3,
+    "memoryOfEstimate": 0.61,
+    "durationOfEstimate": 0.67
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json --receipt verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 3629.227,
+      "cpuSeconds": 7699.313,
+      "cpuThrottledSeconds": 828.314,
+      "peakMemoryBytes": 6519066624,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 399,
+        "sha256": "c122f8d456a11eba45414f2a8d4b4a88537b3f76d07070b7df71bf973d3d0c4f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bf00221e80a1: failed after 2 fetch run(s) and 51 round(s), 614 file(s) fetched; the ceiling of 50 round(s) (the resolver's backstop) was reached while rounds still asked for something new; withheld at the rounds stage (round-limit): 50 round(s) were not enough (the resolver's backstop), an"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json",
+      "change": "added",
+      "bytes": 1281739,
+      "sha256": "6442368cd00d27378a0036708cdb0234ebad3d290c7f771bc44f69d83f601a44",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T03:16:28+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "20538a20f666d5625e48894b8e1d6bc79291cbe2f35b261a6e3760223327de3b",
+    "disk": {
+      "resultBytes": 1347584,
+      "retainedBytes": 1363968
+    }
+  },
+  "attempt": {
+    "id": "20261204-001653-resolve-bf00221e80a1-gradle-39630-build.001.1b6acd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-001653-resolve-bf00221e80a1-gradle-39630-build/001-1b6acd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-001653-resolve-bf00221e80a1-gradle-39630-build.001.1b6acd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 43.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 3640.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3629.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7699.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 3629.2
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://dl.google.com/dl/ (442 request(s), first https://dl.google.com/dl/android/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://releases.usethesource.io/maven/ (442 request(s), first https://releases.usethesource.io/maven/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://repo.gradle.org/gradle/ (884 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "bf00221e80a15884a93f89aaa07f4ffcdeacd771ccbd2c952389f91a53be1047",
+        "verdict": "withheld",
+        "stage": "rounds",
+        "outcome": "round-limit",
+        "why": "50 round(s) were not enough (the resolver's backstop), and the last one still brought something new; the door was last asked for 49 path(s) it did not have",
+        "level": "builds",
+        "rounds": 51,
+        "fetch": {
+          "files": 614,
+          "bytes": 276981612,
+          "seconds": 8.666,
+          "reused": 603,
+          "reusedBytes": 276721780,
+          "outside": {
+            "files": 11,
+            "bytes": 259832
+          },
+          "doorAsked": {
+            "questions": 4674,
+            "outside": 3586
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://dl.google.com/dl/",
+              "first": "https://dl.google.com/dl/android/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar",
+              "requests": 442
+            },
+            {
+              "folder": "https://releases.usethesource.io/maven/",
+              "first": "https://releases.usethesource.io/maven/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar",
+              "requests": 442
+            },
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar",
+              "requests": 884
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.6.1/develocity-gradle-plugin-4.6.1.pom.asc",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.6.1/143cdb7798d26b9fd1fa59c9676a31803bb4c78ec1f75d909b1d5efa771557f5/develocity-gradle-plugin-4.6.1.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.asc",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/34e2ffc61c0077d8d03bdda65cc1a0bce9241019abb8d0dd54c9c85a61c2b81a/foojay-resolver-1.0.0.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/gradle/gradle-org-conventions-plugin/0.15.0/gradle-org-conventions-plugin-0.15.0.pom.asc",
+              "to": "https://plugins-artifacts.gradle.org/io.github.gradle/gradle-org-conventions-plugin/0.15.0/9833f4b38ae3624f873a2ab6c9843af66fa4d3f7b929816fae930306b229e9a9/gradle-org-conventions-plugin-0.15.0.pom.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-stdlib-common/2.4.20/kotlin-stdlib-common-2.4.20.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-common/2.4.20/kotlin-stdlib-common-2.4.20.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.module.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-errorprone-plugin/5.1.0/gradle-errorprone-plugin-5.1.0.jar.asc",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "to": "https://repo.maven.apache.org/maven2/net/ltgt/gradle/gradle-nullaway-plugin/2.2.0/gradle-nullaway-plugin-2.2.0.jar.asc",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": [
+          "this resolution fetched from https://dl.google.com/dl/ (442 request(s), first https://dl.google.com/dl/android/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://releases.usethesource.io/maven/ (442 request(s), first https://releases.usethesource.io/maven/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://repo.gradle.org/gradle/ (884 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T011816Z-6426402c3383c4b2",
+      "outputs": "20261204T011816Z-6776233652b2ee65",
+      "diff": "20261204T011816Z-6978024d2ee91db9",
+      "workdir": "20261204T011830Z-23157865d7d9caa3"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-001653-resolve-bf00221e80a1-gradle-39630-build/001-1b6acd/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 772190064640,
+    "peakBytes": 6041264128,
+    "endBytes": 5323882496,
+    "retainedBytes": 2726772736,
+    "samples": 228,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}

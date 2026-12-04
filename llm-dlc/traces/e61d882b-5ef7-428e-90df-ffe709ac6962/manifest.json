@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,33 +12,33 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T00:01:33.617Z",
-  "duration_seconds": 1423430,
+  "ended": "2026-12-04T03:16:39.482Z",
+  "duration_seconds": 1435136,
   "stats": {
     "turns": 480,
-    "api_calls": 5326,
-    "tool_calls": 4663,
+    "api_calls": 5340,
+    "tool_calls": 4671,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112201,
-      "output_tokens": 3317486,
-      "cache_read_input_tokens": 1830572900,
-      "cache_creation_input_tokens": 10294127
+      "input_tokens": 112221,
+      "output_tokens": 3324440,
+      "cache_read_input_tokens": 1833020017,
+      "cache_creation_input_tokens": 10621022
     }
   },
   "tools": {
-    "Bash": 4162,
-    "SendMessage": 176,
+    "Bash": 4168,
+    "SendMessage": 177,
     "Edit": 93,
     "Read": 71,
     "Write": 59,
     "ToolSearch": 33,
     "CronCreate": 13,
     "CronDelete": 11,
+    "ListAgents": 11,
     "AskUserQuestion": 10,
-    "ListAgents": 10,
     "Agent": 7,
     "TaskStop": 6,
     "CronList": 4,
@@ -377,24 +377,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T00:01:33.617Z",
+      "ended": "2026-12-04T03:16:39.482Z",
       "turns": 4,
-      "api_calls": 164,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 376,
-        "output_tokens": 103525,
-        "cache_read_input_tokens": 40366142,
-        "cache_creation_input_tokens": 308419
+        "input_tokens": 396,
+        "output_tokens": 110479,
+        "cache_read_input_tokens": 42813259,
+        "cache_creation_input_tokens": 635314
       },
-      "peak_context_tokens": 337200
+      "peak_context_tokens": 353766
     }
   ],
   "log": {
-    "sha256": "57e6fb6e33f04dd337f594f94440f48150dc891e68d2f41dc68c306c8de31241",
-    "bytes": 90854110,
-    "lines": 44353,
-    "gzip_bytes": 15177372,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/57e6fb6e33f04dd337f594f94440f48150dc891e68d2f41dc68c306c8de31241.jsonl.gz"
+    "sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967",
+    "bytes": 91027806,
+    "lines": 44468,
+    "gzip_bytes": 15198765,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967.jsonl.gz"
   },
   "subagents": [
     {
@@ -24291,6 +24291,30 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326: error: ; not fulfilled: required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json is not there (never-reached) (and 4 more) 20261204-000632-resolve-49ab5418b7bd-jackson-dataformats: passed: 1 passed step(s) in 1m39s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
       "log_sha256": "57e6fb6e33f04dd337f594f94440f48150dc891e68d2f41dc68c306c8de31241"
+    },
+    {
+      "change_id": "nswtozoululnqnynwpssxwzmwwntyytv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-105: a run's new door form fails its own task jobs until it lands",
+      "body": "The brief queue's watcher found why Jackson #905's landed-tests task (job 20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326) ended in error with KeyError: 'path' although its resolution passed: the operation uses a held door entry of a new form ({layout, read, owns}) that in-the-loop-proof-campaign-fast-follow added on its own line, the resolution step ran that line's code, and the runner, running the default line's jobs/door.py, reads held['path']. No traceback was kept anywhere. The finding asks for the traceback in the result and for a way to use or refuse such a form before landing; meanwhile the job is resubmitted after the run lands.",
+      "log_sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967"
+    },
+    {
+      "change_id": "qzykstmwzyrxylmpxsyuknuonzplutyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967"
+    },
+    {
+      "change_id": "zykplyysqykmxklztxzvzxpsqtporutw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 0 of the 3 job(s); 1 declared or produced none; 2 kept under outputs/, not applied (the job didn't pass). 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0: failed: 1 failed step(s) in 2m27s, peak 273.6 MiB (estimated 5m00s, 4.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 700 (the log has no test summary of cargo, unittest, pytest, Maven or Gradle) 20261203-235407-resolve-6ed324f44bc3-gradle-39630-build: failed: 1 failed step(s) in 22m17s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed 20261204-001653-resolve-bf00221e80a1-gradle-39630-build: failed: 1 failed step(s) in 1h00m, peak 6.1 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
+      "log_sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967"
     }
   ],
   "logs": {
@@ -24917,6 +24941,12 @@
       "lines": 26569,
       "gzip_bytes": 9386334,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/2dbf4d2c10259393dfe485c7b9a9da651808eabe231a7b2efb7c98ecda6d99e5.jsonl.gz"
+    },
+    "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967": {
+      "bytes": 91027806,
+      "lines": 44468,
+      "gzip_bytes": 15198765,
+      "url": null
     },
     "307b4d511a86b6f2a31713964402ad079bab9d254f6c2122d3f67fd34b4688a4": {
       "bytes": 10049038,
