@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T12:34:27.524Z",
-  "duration_seconds": 1468604,
+  "ended": "2026-12-04T12:35:30.529Z",
+  "duration_seconds": 1468667,
   "stats": {
     "turns": 512,
-    "api_calls": 5565,
-    "tool_calls": 4863,
+    "api_calls": 5570,
+    "tool_calls": 4869,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112793,
-      "output_tokens": 3509736,
-      "cache_read_input_tokens": 1924430237,
-      "cache_creation_input_tokens": 11030293
+      "input_tokens": 112803,
+      "output_tokens": 3516538,
+      "cache_read_input_tokens": 1925603894,
+      "cache_creation_input_tokens": 11041695
     }
   },
   "tools": {
-    "Bash": 4332,
+    "Bash": 4337,
     "SendMessage": 182,
     "Edit": 107,
     "Read": 74,
@@ -39,8 +39,8 @@
     "CronDelete": 11,
     "ListAgents": 11,
     "AskUserQuestion": 10,
+    "TaskStop": 8,
     "Agent": 7,
-    "TaskStop": 7,
     "CronList": 4,
     "Monitor": 4,
     "PushNotification": 1,
@@ -395,24 +395,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T12:34:27.524Z",
+      "ended": "2026-12-04T12:35:30.529Z",
       "turns": 7,
-      "api_calls": 42,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 45111,
-        "cache_read_input_tokens": 7701024,
-        "cache_creation_input_tokens": 199712
+        "input_tokens": 110,
+        "output_tokens": 51913,
+        "cache_read_input_tokens": 8874681,
+        "cache_creation_input_tokens": 211114
       },
-      "peak_context_tokens": 228273
+      "peak_context_tokens": 239675
     }
   ],
   "log": {
-    "sha256": "74e9fec14e79873ef2d6a3be212fe3c64bca924877021e0020d93c6c07baf316",
-    "bytes": 96064283,
-    "lines": 46590,
-    "gzip_bytes": 16130781,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/74e9fec14e79873ef2d6a3be212fe3c64bca924877021e0020d93c6c07baf316.jsonl.gz"
+    "sha256": "ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85",
+    "bytes": 96128713,
+    "lines": 46630,
+    "gzip_bytes": 16138912,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85.jsonl.gz"
   },
   "subagents": [
     {
@@ -26349,6 +26349,14 @@
       "summary": "Merge the single-agent run pr-jsoup-2615-cc9e90192da1-brief into the line",
       "body": "The single-agent run pr-jsoup-2615-cc9e90192da1-brief (session c3b2af03-8fa7-43cc-9da5-4e487baf8dd9) worked in the workspace proof-line-125aaf6bf55b55cf31 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "74e9fec14e79873ef2d6a3be212fe3c64bca924877021e0020d93c6c07baf316"
+    },
+    {
+      "change_id": "llvrpwtukwnqztpkmsvmpnkosywwzwqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Support started blocked entries and add jsoup #2615's avoidable work to the operations brief",
+      "body": "At the user's word, two additions to the queued operations brief. Spring #37234 could not be moved because it had started, so it is withdrawn: the dead-letter list takes a started entry with no phase running, move can take one behind a brief, and a withdrawn generation can be reopened with its records and landed setup (a person's call; the acceptance shows Spring's reopening only as a dry run). From an expert's cost analysis of jsoup #2615 ($54.79, domain 3.2x the batch median), checked against the line: the test selector still maps files by module-name stem (unchanged since 0cff5fa0ec9e), so a case-local qualify.py selected 92 of 93 test files; an adapter-only repair reran all 24 JVM readbacks with byte-identical results; job submission-to-start and per-turn time are not measured. The new section asks for case-local selection with a shared-consumer control, path loading of case helpers, observation reuse under verified digests, and the timings, tested on stand-ins and read-only on the case's records; its formal leads stay research for a new assessment after java-pr-proof-transfer-20 seals.",
+      "log_sha256": "ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85"
     }
   ],
   "logs": {
@@ -30153,6 +30161,12 @@
       "lines": 12828,
       "gzip_bytes": 5545384,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/eb46806113b7a7e9839951392762eb1981040b89360466473fe0ec41a7c1e9ea.jsonl.gz"
+    },
+    "ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85": {
+      "bytes": 96128713,
+      "lines": 46630,
+      "gzip_bytes": 16138912,
+      "url": null
     },
     "ed6e269f17c857fa4d855f80a37cb06039e1ed21a61f2a57d38e86815cb4814b": {
       "bytes": 78701791,
