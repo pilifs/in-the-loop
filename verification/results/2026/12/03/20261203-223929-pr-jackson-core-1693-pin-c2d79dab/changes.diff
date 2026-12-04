@@ -1,0 +1,123 @@
+--- /dev/null
++++ b/verification/setups/pr-jackson-core-1693-3242c3e4a84d/pins.json
+@@ -0,0 +1,120 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-jackson-core-1693-3242c3e4a84d",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T06:53:36+00:00",
++  "job": "20261203-223929-pr-jackson-core-1693-pin-c2d79dab",
++  "inputs": "881ecc33eb439ba7511d02c0282a61d6a2fd60c4dd773fe81dfccdcb9b0aaf8f",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:jackson-core",
++      "kind": "git-mirror",
++      "name": "jackson-core",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
++      "url": "https://github.com/FasterXML/jackson-core.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:jackson-core@0bbc66d7d41a0f92f59316b4367fce3b94dca398",
++      "kind": "revision",
++      "source": "jackson-core",
++      "commit": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
++      "cases": [
++        {
++          "case": "pr-1693",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "1e2d724a50e0c0affe041c626accb14daaf6c4c5",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:jackson-core@67f2d5fea86c02ef951f1513e29c1c579419de46",
++      "kind": "revision",
++      "source": "jackson-core",
++      "commit": "67f2d5fea86c02ef951f1513e29c1c579419de46",
++      "cases": [
++        {
++          "case": "pr-1693",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "7646d1c7a09ac2cef515a17b8a14d4b1cf226d2e",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:jackson-bom",
++      "kind": "git-mirror",
++      "name": "jackson-bom",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
++      "url": "https://github.com/FasterXML/jackson-bom.git",
++      "how": "held"
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    },
++    {
++      "id": "revision:jackson-bom@113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d",
++      "kind": "revision",
++      "source": "jackson-bom",
++      "commit": "113f6a1c10d68bc7d5c68e3f32e460fb9ed3059d",
++      "cases": [
++        {
++          "case": "pr-1693",
++          "as": "rebuild:jackson-bom"
++        }
++      ],
++      "inMirror": true,
++      "tree": "867887c4ffc620a6e75459bfe81103f7a579c239",
++      "signature": {
++        "state": "missing"
++      },
++      "chosen": [
++        {
++          "for": "pr-1693",
++          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++          "branch": "3.1",
++          "branchHead": "aa2d2dca7e4d38c003fab0adc292b1d6d5364a6e",
++          "version": "3.1.7-SNAPSHOT",
++          "at": "2026-09-12T03:53:22+00:00",
++          "atCommit": "67f2d5fea86c02ef951f1513e29c1c579419de46",
++          "commitTime": "2026-08-14T19:50:39+00:00",
++          "walked": 20
++        }
++      ]
++    }
++  ],
++  "problems": []
++}
