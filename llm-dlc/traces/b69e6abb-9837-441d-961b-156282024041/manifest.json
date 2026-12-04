@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "b69e6abb-9837-441d-961b-156282024041",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/pr-resilience4j-2507-4668470137f7-br",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:09:25.416Z",
+  "ended": "2026-12-04T10:12:09.248Z",
+  "duration_seconds": 164,
+  "stats": {
+    "turns": 1,
+    "api_calls": 19,
+    "tool_calls": 20,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 95322,
+    "usage": {
+      "input_tokens": 38,
+      "output_tokens": 8585,
+      "cache_read_input_tokens": 1420562,
+      "cache_creation_input_tokens": 81558
+    }
+  },
+  "tools": {
+    "Bash": 19,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T10:09:25.416Z",
+      "ended": "2026-12-04T10:12:09.248Z",
+      "turns": 1,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 8585,
+        "cache_read_input_tokens": 1420562,
+        "cache_creation_input_tokens": 81558
+      },
+      "peak_context_tokens": 95322
+    }
+  ],
+  "log": {
+    "sha256": "c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80",
+    "bytes": 789932,
+    "lines": 192,
+    "gzip_bytes": 171298,
+    "path": "llm-dlc/traces/b69e6abb-9837-441d-961b-156282024041/logs/c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ynnlkporntzrtpqsozrqzkvrnlpmvstt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of resilience4j #2507 and pin its inputs (verification pending)",
+      "body": "The setup request for the brief pr-resilience4j-2507-4668470137f7 (ThreadPoolBulkheadConfig.from(base) isolating overrides) now asks for one landed-tests task from the task template with the runtime closure, at tests-run, for routing subject subject-af0190bfc1b8, resolved behind a Gradle door from the S-batch mirror, Maven Central and the Gradle plugin portal. Its mirror path was corrected to the bare mirror this machine holds, which lacks both pins, so the pin job fetches them. Judgments J1-J3 record these calls.\n\nPin job 20261203-224308-pr-resilience4j-2507-pin-a0234bcf (batch pr-resilience4j-2507-4668470137f7-pin) is queued; expand, lock and the task job follow once it has run.",
+      "log_sha256": "c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80"
+    }
+  ],
+  "logs": {
+    "c269c5c12ce6767416d2a0d32e12f07b37272ec048d5e04015b1e39b94221e80": {
+      "bytes": 789932,
+      "lines": 192,
+      "gzip_bytes": 171298,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-54f33aacb82cd8b95d"
+}

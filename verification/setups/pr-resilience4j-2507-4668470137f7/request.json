@@ -9,7 +9,7 @@
     {
       "name": "resilience4j",
       "url": "https://github.com/resilience4j/resilience4j.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j/resilience4j.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git"
     }
   ],
   "cases": [
@@ -22,7 +22,45 @@
         "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
         "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
     }
-  ]
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-resilience4j-2507-4668470137f7-brief.routing.json",
+    "sha256": "74ec67020c7d2d0c7adf9e1245c9f96194c6fffb65adb4f8975d39ca745ac7e5"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central and Gradle plugin portal), and the wrapper's Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "R4J2507_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": []
 }
