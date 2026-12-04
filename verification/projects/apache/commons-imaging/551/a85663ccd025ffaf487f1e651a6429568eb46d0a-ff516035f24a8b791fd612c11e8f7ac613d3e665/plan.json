@@ -1,0 +1,285 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "routingSha256": "572c3abf0786a6e51a284eeb845828ea6abdf841c4d0c8d7403f4d02344d4770",
+  "brief": "llm-dlc/loops/pr-commons-imaging-551-f04bd1e4ad54-brief.md",
+  "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+  "entry": "Use the original Allocator class on each side. Set org.apache.commons.imaging.common.Allocator=32 before first initialization for 551.1–551.7. For 551.8 use a fresh initialization with only org.apache.commons.imaging.common.mylzw.AllocationChecker=32. For each array call supply a recording IntFunction<Object[]> that appends its argument and returns a pre-created array of the fixture count. Compare the result by reference identity and length. List readback takes initial size, add(\"x\"), get(0), then size.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public",
+    "setupTask": "caller-runtime",
+    "module": ".",
+    "provider": "org.apache.commons.imaging.common.Allocator"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    },
+    "compile": {
+      "task": "attached-test-jar",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "prerequisites": {
+    "observation": "Both original commons-imaging main JARs, their ordered runtime dependency paths and a pinned Java 21 observation JVM. Keep the property state isolated between the normal and documented-key fixtures.",
+    "compile": "Both revisions' own commons-imaging:tests archives, their identities and member inventories from the root POM's test-jar execution. Use these as additional inputs to the in-process archive consumer."
+  },
+  "artifactConsumer": "Use JarFile.getJarEntry with the exact member name. Return absent for a null entry and present for a file. A directory is a mismatch. An unavailable, unreadable or misidentified archive leaves that side open. Confirm the packaged artifact identity even for a negative lookup.",
+  "readback": "E(limit,request,cause) is the public AllocationRequestException only. Encode its limit as decimal int, its request as ungrouped decimal BigInteger, and null cause as none or the actual exception class (ArithmeticException means java.lang.ArithmeticException). calls=[...] is the complete ordered list of callback arguments. A slash separates outcomes in call order. For the list read the inserted string at index 0 and the resulting size. For 551.8 byte[33] requires a normal return of a byte array of length 33.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "551.1",
+      "role": "Intent",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+      "statement": "Both reject before the factory. Parent E(32,1705032704,none) → landing E(32,6000000000,ArithmeticException).",
+      "basis": "The exact product is 6,000,000,000. Subtracting 2³² gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons.",
+      "falsifier": "Either factory runs, the call returns, or the exception type, limit, request or cause differs.",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "551.2",
+      "role": "Variation",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+      "statement": "Both call the factory once with 3 and return its identical three-slot array.",
+      "basis": "Three slots at eight declared bytes cost 24, within the 32-byte limit.",
+      "falsifier": "Either pin rejects, passes another count, invokes the factory twice or returns a different array.",
+      "expected": {
+        "parent": {
+          "return": "return=same length=3 calls=[3]"
+        },
+        "fix": {
+          "return": "return=same length=3 calls=[3]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "551.3",
+      "role": "Control",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+      "statement": "Both return eight zeroes, then raise E(32,9,none).",
+      "basis": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection.",
+      "falsifier": "Different length or contents, rejection at equality, acceptance above it, or different exception fields.",
+      "expected": {
+        "parent": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        },
+        "fix": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "551.4",
+      "role": "Challenge",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Regroup 551.1’s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+      "statement": "Parent gives 551.1’s parent exception, then 551.1’s landed exception. Landing gives the latter twice. Both factory histories are empty.",
+      "basis": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one.",
+      "falsifier": "A callback, either guard returning normally, or a request, cause or limit that differs from the ordered pair.",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "551.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q6",
+      "domain": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+      "statement": "Parent E(32,36,none) → landing returns an empty list, add returns true, get(0) is \"x\" and size is 1.",
+      "basis": "The parent’s estimate is 24 + 3 × 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size.",
+      "falsifier": "A landed refusal at this boundary refutes the predicted admission. A different parent outcome or list readback also fails the witness.",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none)"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "551.6",
+      "role": "Control",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q6",
+      "domain": "Repeat 551.5’s list history with capacity 2.",
+      "statement": "Both return an initially empty, mutable list, with the same true append, \"x\" at index 0 and final size 1.",
+      "basis": "The parent’s estimate is exactly 32 and the landing’s is 8. Initial capacity contributes no elements to ArrayList.size().",
+      "falsifier": "Either pin rejects, starts with elements, or fails the append and readback.",
+      "expected": {
+        "parent": {
+          "return": "size=0 add=true get(0)=x size=1"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "551.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call array(3, factory, 12). Read the exception’s request and limit in the same units as 551.1.",
+      "statement": "Both reject without a callback. Parent E(32,36,none) → landing E(32,3,none). The landed diagnostic reports a request numerically below the limit it exceeded.",
+      "basis": "Three slots cost 36 bytes. 551.1’s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection.",
+      "falsifier": "A landed request of 36 would refute the predicted unit discrepancy. Any different exception tuple or callback changes the observation.",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,3,none) calls=[]"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "551.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "documented-property",
+      "control": "q3",
+      "domain": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
+      "statement": "Both return a byte array of length 33. The documented override predicts a rejection.",
+      "basis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1–551.7.",
+      "falsifier": "Rejection with getLimit()==32 on the landing would refute the predicted documentation mismatch.",
+      "expected": {
+        "parent": {
+          "return": "byte[33]"
+        },
+        "fix": {
+          "return": "byte[33]"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "briefId": "551.9",
+      "role": "Intent",
+      "subjectId": "subject-3ff066a3b9a9",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "control": "q10",
+      "domain": "Open each pin’s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+      "statement": "Absent on the parent → present as a file on the landing.",
+      "basis": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives.",
+      "falsifier": "The parent contains the member or the landed archive lacks the member as a file.",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "present"
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "briefId": "551.10",
+      "role": "Control",
+      "subjectId": "subject-3ff066a3b9a9",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "control": "q10",
+      "domain": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+      "statement": "Present as a file on both pins.",
+      "basis": "This independent test class already exists in the same package and is unchanged across the complete difference.",
+      "falsifier": "Either identified test JAR lacks the control member as a file.",
+      "expected": {
+        "parent": {
+          "return": "present"
+        },
+        "fix": {
+          "return": "present"
+        }
+      }
+    }
+  ],
+  "questions": [
+    "Does the intended list budget retain the parent's fixed 24-byte allowance? The tiny boundary is observable even while the policy is unresolved.",
+    "The setup request lists no tasks yet. Exact JDK build, artifact digests, ordered dependencies and both classified archives await readiness."
+  ]
+}

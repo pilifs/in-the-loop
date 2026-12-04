@@ -1,0 +1,141 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-imaging",
+   "cases": [
+    {
+     "case": "apache/commons-imaging#551",
+     "repository": "apache/commons-imaging",
+     "number": 551,
+     "url": "https://github.com/apache/commons-imaging/pull/551",
+     "before": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+     "after": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+     "pinsFrom": "given",
+     "mirror": null,
+     "changed": null,
+     "notCompared": "the mirror commons-imaging.git lacks a85663ccd025 (before) and ff516035f24a (after)"
+    }
+   ],
+   "examples": [
+    {
+     "example": "433",
+     "folder": "examples/433-imaging-edge-pixels",
+     "title": "Commons Imaging reads the rectangular corner of a JPEG-compressed TIFF",
+     "symbol": "Imaging.getBufferedImage",
+     "url": "https://github.com/apache/commons-imaging/pull/335",
+     "revisions": {
+      "parent": "4881f0b503d39e210b4fed29e25b26cbbefd5cd8",
+      "fix": "cbdb978098a042cb5fd2a768f6d8575835c28278"
+     },
+     "tags": [
+      "buffer-bounds",
+      "deserialization",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-imaging#551",
+     "number": 551,
+     "folder": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665",
+     "title": "Fix int overflow in Allocator.array/arrayList size checks",
+     "before": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+     "after": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json",
+      "case": "pr-551",
+      "record": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    },
+    {
+     "pullRequest": "apache/commons-imaging#558",
+     "number": 558,
+     "folder": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2",
+     "title": "Bump org.apache.commons:commons-lang3 from 3.20.0 to 3.21.0",
+     "before": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+     "after": "cb880244831a5a1dc11144b5002993050aad01f2",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-imaging-558-db574b819c7c/request.json",
+      "case": "pr-558",
+      "record": "verification/setups/pr-commons-imaging-558-db574b819c7c/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "pr-commons-imaging-551-f04bd1e4ad54",
+     "request": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json",
+     "record": null,
+     "title": "Fix int overflow in Allocator.array/arrayList size checks",
+     "cases": [
+      {
+       "case": "pr-551",
+       "pullRequest": "apache/commons-imaging#551",
+       "inInput": true,
+       "revisions": {
+        "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+        "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-commons-imaging-558-db574b819c7c",
+     "request": "verification/setups/pr-commons-imaging-558-db574b819c7c/request.json",
+     "record": null,
+     "title": "Bump org.apache.commons:commons-lang3 from 3.20.0 to 3.21.0",
+     "cases": [
+      {
+       "case": "pr-558",
+       "pullRequest": "apache/commons-imaging#558",
+       "inInput": false,
+       "revisions": {
+        "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+        "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
