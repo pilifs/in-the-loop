@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T21:01:28.580Z",
-  "duration_seconds": 1499025,
+  "ended": "2026-12-04T22:25:34.235Z",
+  "duration_seconds": 1504071,
   "stats": {
     "turns": 542,
-    "api_calls": 5873,
-    "tool_calls": 5137,
+    "api_calls": 5888,
+    "tool_calls": 5148,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113543,
-      "output_tokens": 3734893,
-      "cache_read_input_tokens": 2014366881,
-      "cache_creation_input_tokens": 11513653
+      "input_tokens": 113581,
+      "output_tokens": 3740766,
+      "cache_read_input_tokens": 2018586671,
+      "cache_creation_input_tokens": 11525410
     }
   },
   "tools": {
-    "Bash": 4583,
-    "SendMessage": 197,
+    "Bash": 4593,
+    "SendMessage": 198,
     "Edit": 109,
     "Read": 74,
     "Write": 66,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-04T21:01:28.580Z",
+      "ended": "2026-12-04T22:25:34.235Z",
       "turns": 8,
-      "api_calls": 122,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 80246,
-        "cache_read_input_tokens": 24697861,
-        "cache_creation_input_tokens": 246054
+        "input_tokens": 338,
+        "output_tokens": 86119,
+        "cache_read_input_tokens": 28917651,
+        "cache_creation_input_tokens": 257811
       },
-      "peak_context_tokens": 274970
+      "peak_context_tokens": 286727
     }
   ],
   "log": {
-    "sha256": "e385b8d23f35d8ca533a4c74bb6f889470c274fa6b5cbaf7b47df04c6ff4bdc8",
-    "bytes": 101616709,
-    "lines": 49280,
-    "gzip_bytes": 17079837,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e385b8d23f35d8ca533a4c74bb6f889470c274fa6b5cbaf7b47df04c6ff4bdc8.jsonl.gz"
+    "sha256": "7561d79bd3e2eb55f3a1799c87dc52da3fcfa222b248e228108a5d8db05d311a",
+    "bytes": 101773247,
+    "lines": 49395,
+    "gzip_bytes": 17099905,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7561d79bd3e2eb55f3a1799c87dc52da3fcfa222b248e228108a5d8db05d311a.jsonl.gz"
   },
   "subagents": [
     {
@@ -27326,6 +27326,22 @@
       "summary": "Let a Proof Workflow wave run unattended",
       "body": "The brief in-the-loop-proof-workflow-operations, from the first live parallel wave of 2026-12-04, in which a person or the watcher stepped in again and again. Its results page (llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md) says what was built item by item, each replay with its counts, what would have gone differently for the twelve first attempts of java-pr-proof-transfer-20 (none of which was reopened, rerun, replanned or relanded), and what is the user's. The finding that records it is written under a provisional id, VF-NEW-proof-workflow-operations, which the line numbers at the landing.\n\nThe queue: an entry with a named blocker leaves for a dead-letter list (dead_letter.py) and is asked again after each landing the queue makes; hold, release, reopen, reassess, blocked and unblocked act on it, and batch ad6115c7 is held there by a committed file. A refused landing frees its slot and awaits its decision. The queue's lock is held for its own read and write alone, a next holds a lock of its own, and what two commands changed is brought together (queue_lock.py, queue_merge.py). The dispatcher lands a phase that ended by itself, treats a phase waiting on its jobs as no work in progress and continues it when they are back, caps the cases in flight, and holds its limits against a wave, a batch or a period, with unlimited allowed (proof_line.py). Settings come by kind of brief (brief-kinds.json), and several agents of a kind are built and switched off (session_record.py).\n\nAround it: sync.py commit --only makes its commit beside the working copy and never commits a merge in progress; a landing merges with other sessions' uncommitted files in place and records where its time went (landing_timing.py); a phase's outputs are declared once; a plan's tasks and a setup's are held to one rule, with a recorded mapping or a plan revision as the ways through (setup.py map, project_plan.py; VF-108), and the worker finds staged archives through the setup's record (VF-110); finding numbers are given on the line (finding_numbers.py); an expired login stops the loop with status 4 for a person; test selection tells a case's helper from a shared module; a review job reuses an earlier attempt's observations under one key (project_reuse.py); a job records when it was written, announced, seen and admitted (jobs/job_times.py), and a turn's time is split into tests, waits on jobs and the rest.\n\nVerified by 218 tests in 15 new test files and more in five existing ones, each of which fails on the code before; by the replays the brief asks for, on stand-ins or read-only on records (verification/experiments/proof-workflow-operations/, results beside it); and by test_costs.py run --changed over the whole change (every selected test file passes). Before the commit, two rounds of independent review by readers who had seen none of the work reported 83 defects, most shown by a probe on a throwaway repository: the ones that would have bitten in a live wave are fixed with tests, the rest are in the finding's Left open, and the fixes of the second round were tested but not reviewed again. Nothing here has run in a live wave. No job was queued; nothing was pushed.",
       "log_sha256": "e385b8d23f35d8ca533a4c74bb6f889470c274fa6b5cbaf7b47df04c6ff4bdc8"
+    },
+    {
+      "change_id": "vplkpvlmrqttxyqpklymmuzswtxqwzmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "7561d79bd3e2eb55f3a1799c87dc52da3fcfa222b248e228108a5d8db05d311a"
+    },
+    {
+      "change_id": "pqkwkkxwwvzpvsqqqzwwrzmlulxpvtxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-proof-workflow-operations is VF-116. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "7561d79bd3e2eb55f3a1799c87dc52da3fcfa222b248e228108a5d8db05d311a"
     }
   ],
   "logs": {
@@ -29308,6 +29324,12 @@
       "lines": 9010,
       "gzip_bytes": 4163018,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7556d7b9b47cae327c803bf0e9edee67dcc0c32be5a7d5763f9078ac3f883636.jsonl.gz"
+    },
+    "7561d79bd3e2eb55f3a1799c87dc52da3fcfa222b248e228108a5d8db05d311a": {
+      "bytes": 101773247,
+      "lines": 49395,
+      "gzip_bytes": 17099905,
+      "url": null
     },
     "756c8728968487285876f725aec08f62de5be3aebcf6f3f8d5c8b2a9f4b9f50c": {
       "bytes": 32024115,
