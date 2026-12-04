@@ -29435,6 +29435,14 @@
       "summary": "Support started blocked entries and add jsoup #2615's avoidable work to the operations brief",
       "body": "At the user's word, two additions to the queued operations brief. Spring #37234 could not be moved because it had started, so it is withdrawn: the dead-letter list takes a started entry with no phase running, move can take one behind a brief, and a withdrawn generation can be reopened with its records and landed setup (a person's call; the acceptance shows Spring's reopening only as a dry run). From an expert's cost analysis of jsoup #2615 ($54.79, domain 3.2x the batch median), checked against the line: the test selector still maps files by module-name stem (unchanged since 0cff5fa0ec9e), so a case-local qualify.py selected 92 of 93 test files; an adapter-only repair reran all 24 JVM readbacks with byte-identical results; job submission-to-start and per-turn time are not measured. The new section asks for case-local selection with a shared-consumer control, path loading of case helpers, observation reuse under verified digests, and the timings, tested on stand-ins and read-only on the case's records; its formal leads stay research for a new assessment after java-pr-proof-transfer-20 seals.",
       "log_sha256": "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298"
+    },
+    {
+      "change_id": "ztykwlsyvkuvtwlsmpwqwxlrlmqwqpzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-125aaf6bf55b55cf31 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/public/adapters/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "c4582b88a0a1b42aeb3bc5257474158a7fe6339b2e8cbaec0a84f3cb34494298"
     }
   ],
   "logs": {

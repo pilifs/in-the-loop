@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T12:35:30.529Z",
-  "duration_seconds": 1468667,
+  "ended": "2026-12-04T12:37:04.692Z",
+  "duration_seconds": 1468761,
   "stats": {
     "turns": 512,
-    "api_calls": 5570,
-    "tool_calls": 4869,
+    "api_calls": 5576,
+    "tool_calls": 4873,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112803,
-      "output_tokens": 3516538,
-      "cache_read_input_tokens": 1925603894,
-      "cache_creation_input_tokens": 11041695
+      "input_tokens": 112817,
+      "output_tokens": 3520685,
+      "cache_read_input_tokens": 1927060350,
+      "cache_creation_input_tokens": 11048593
     }
   },
   "tools": {
-    "Bash": 4337,
+    "Bash": 4341,
     "SendMessage": 182,
     "Edit": 107,
     "Read": 74,
@@ -395,24 +395,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T12:35:30.529Z",
+      "ended": "2026-12-04T12:37:04.692Z",
       "turns": 7,
-      "api_calls": 47,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 51913,
-        "cache_read_input_tokens": 8874681,
-        "cache_creation_input_tokens": 211114
+        "input_tokens": 124,
+        "output_tokens": 56060,
+        "cache_read_input_tokens": 10331137,
+        "cache_creation_input_tokens": 218012
       },
-      "peak_context_tokens": 239675
+      "peak_context_tokens": 246573
     }
   ],
   "log": {
-    "sha256": "ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85",
-    "bytes": 96128713,
-    "lines": 46630,
-    "gzip_bytes": 16138912,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85.jsonl.gz"
+    "sha256": "308440a943f320025a230451347d34785d0458e380f9f246b271dba8a7dfa02a",
+    "bytes": 96215951,
+    "lines": 46677,
+    "gzip_bytes": 16155913,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/308440a943f320025a230451347d34785d0458e380f9f246b271dba8a7dfa02a.jsonl.gz"
   },
   "subagents": [
     {
@@ -26357,6 +26357,22 @@
       "summary": "Support started blocked entries and add jsoup #2615's avoidable work to the operations brief",
       "body": "At the user's word, two additions to the queued operations brief. Spring #37234 could not be moved because it had started, so it is withdrawn: the dead-letter list takes a started entry with no phase running, move can take one behind a brief, and a withdrawn generation can be reopened with its records and landed setup (a person's call; the acceptance shows Spring's reopening only as a dry run). From an expert's cost analysis of jsoup #2615 ($54.79, domain 3.2x the batch median), checked against the line: the test selector still maps files by module-name stem (unchanged since 0cff5fa0ec9e), so a case-local qualify.py selected 92 of 93 test files; an adapter-only repair reran all 24 JVM readbacks with byte-identical results; job submission-to-start and per-turn time are not measured. The new section asks for case-local selection with a shared-consumer control, path loading of case helpers, observation reuse under verified digests, and the timings, tested on stand-ins and read-only on the case's records; its formal leads stay research for a new assessment after java-pr-proof-transfer-20 seals.",
       "log_sha256": "ed6242c029f1d9a35bb0ffb2a24b3fc39ce7da149ad9a20b579efcee2598ca85"
+    },
+    {
+      "change_id": "oqorwrkrkmtorwmkpskpqrzxptnruyus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "308440a943f320025a230451347d34785d0458e380f9f246b271dba8a7dfa02a"
+    },
+    {
+      "change_id": "ztykwlsyvkuvtwlsmpwqwxlrlmqwqpzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-125aaf6bf55b55cf31 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/public/adapters/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "308440a943f320025a230451347d34785d0458e380f9f246b271dba8a7dfa02a"
     }
   ],
   "logs": {
@@ -27085,6 +27101,12 @@
       "lines": 3718,
       "gzip_bytes": 1772228,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/307b4d511a86b6f2a31713964402ad079bab9d254f6c2122d3f67fd34b4688a4.jsonl.gz"
+    },
+    "308440a943f320025a230451347d34785d0458e380f9f246b271dba8a7dfa02a": {
+      "bytes": 96215951,
+      "lines": 46677,
+      "gzip_bytes": 16155913,
+      "url": null
     },
     "30ce62d0aab5898ac97fcbcb34e852c89ca6eb67e02518f95628dbbf2db3dc99": {
       "bytes": 25502112,
