@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23fd2-832a-7033-a7a8-bc904f3ca199",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-comm",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T06:51:30.956Z",
+  "ended": "2026-12-04T07:01:09.882Z",
+  "duration_seconds": 579,
+  "stats": {
+    "turns": 1,
+    "api_calls": 37,
+    "tool_calls": 119,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 133238,
+    "usage": {
+      "input_tokens": 105175,
+      "output_tokens": 17755,
+      "cache_read_input_tokens": 3316096,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 81,
+    "exec": 33,
+    "apply_patch": 2,
+    "spawn_agent": 2,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-generation.md",
+    "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T06:51:30.956Z",
+      "ended": "2026-12-04T07:01:09.882Z",
+      "turns": 1,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 105175,
+        "output_tokens": 17755,
+        "cache_read_input_tokens": 3316096,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 133238
+    }
+  ],
+  "log": {
+    "sha256": "3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8",
+    "bytes": 1244801,
+    "lines": 319,
+    "gzip_bytes": 278872,
+    "path": "llm-dlc/traces/01a23fd2-832a-7033-a7a8-bc904f3ca199/logs/3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vmlswonzqrsorruwpymukmslpxlzxsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Collections #731 verification brief",
+      "body": "Pin the full two-file landing and register five public map histories and two checks of the attached test JAR. The ordered readbacks distinguish null conversion, subclass dispatch and a predicted bypass when two transforming decorators are nested.\n\nMatched the PR patches to the landed comparison and verified all four source blob IDs. The handoff reader recovered all seven claims with their controls, both routing records agree, and the changed-test selector found no applicable tests. Product and archive outcomes remain for verification.",
+      "log_sha256": "3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8"
+    }
+  ],
+  "logs": {
+    "3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8": {
+      "bytes": 1244801,
+      "lines": 319,
+      "gzip_bytes": 278872,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-6748a1e86e5247cc90"
+}
