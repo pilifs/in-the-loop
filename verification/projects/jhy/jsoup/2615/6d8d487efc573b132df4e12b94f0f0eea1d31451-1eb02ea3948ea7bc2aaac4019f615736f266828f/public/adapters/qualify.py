@@ -1,16 +1,15 @@
 """Run the application change plan on a second build of the exact classpaths the public caller used."""
 import os
 from pathlib import Path
+import runpy
 import sys
 import tempfile
 
 ROOT = Path.cwd()
 CASE = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "jobs"),
-                str(ROOT / "verification/experiments/java-pr-fast-follow")]
+sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "jobs")]
 
 import classpath
-from measure import trace
 from project_evidence import load, write
 from project_worker import rebuilt
 
@@ -36,6 +35,8 @@ def main():
                 if actual != execution["classpath"]["pins"][side]:
                     raise ValueError(f"The {side} classpath differs from the public observation")
             operation = "Qualify the twelve registered predictions through the application change plan"
+            os.environ.update(JAVA_HOME=str(jdk), PATH=str(jdk / "bin") + os.pathsep + os.environ["PATH"])
+            trace = runpy.run_path(str(ROOT / "verification/experiments/java-pr-fast-follow/measure.py"))["trace"]
             trace(CASE, cache, runtime, jdk, out, work)
         except Exception as exc:
             write(out / "change-plan/first-stop.json", {"operation": operation, "diagnostic": str(exc)})
