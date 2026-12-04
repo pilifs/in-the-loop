@@ -2,9 +2,9 @@
   "schema": "itl-input-pins/v1",
   "batch": "proof-campaign-replays",
   "state": "pinned",
-  "pinnedAt": "2026-12-03T23:06:32+00:00",
-  "job": "20261203-224500-proof-campaign-repla-pin-7ce32fb5",
-  "inputs": "99dfb22a984cd53bf0beec1b1fcf0147771fc093def5b3d7535598667a44663e",
+  "pinnedAt": "2026-12-04T03:46:09+00:00",
+  "job": "20261203-224500-proof-campaign-repla-pin-ae55ec7c",
+  "inputs": "02e122ac99b8214ea80d9f9bfbc8d5fd00dea50d9e12f864c89ae58832311d09",
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
   "entries": [
     {
@@ -203,6 +203,22 @@
       "how": "held"
     },
     {
+      "id": "source:jackson-annotations",
+      "kind": "git-mirror",
+      "name": "jackson-annotations",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+      "url": "https://github.com/FasterXML/jackson-annotations.git",
+      "how": "held"
+    },
+    {
+      "id": "source:jackson-parent",
+      "kind": "git-mirror",
+      "name": "jackson-parent",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "how": "held"
+    },
+    {
       "id": "tool:jdk-17.0.21-9",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
@@ -292,6 +308,20 @@
       }
     },
     {
+      "id": "tool:jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "tree": {
+        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+        "files": 407,
+        "bytes": 205694412
+      },
+      "release": {
+        "JAVA_VERSION": "1.8.0_512",
+        "IMPLEMENTOR": "Eclipse Adoptium"
+      }
+    },
+    {
       "id": "revision:jackson-bom@5a9cbc103e9c044dedbc8b412f05e66f9f48e45a",
       "kind": "revision",
       "source": "jackson-bom",
@@ -317,6 +347,71 @@
           "at": "2026-11-30T02:01:10+00:00",
           "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
           "commitTime": "2026-11-24T21:30:30+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-parent@d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+      "kind": "revision",
+      "source": "jackson-parent",
+      "commit": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+      "cases": [
+        {
+          "case": "jackson-dataformats-binary-905",
+          "as": "rebuild:jackson-parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0622e701e10b4cf22e321cc13edacdd7e0def6e3",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "jackson-dataformats-binary-905",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "d2eda1b8c7b6f3ab34e3e4c0fe778d8ba04314bc",
+          "version": "2.24-SNAPSHOT",
+          "at": "2026-11-30T02:01:10+00:00",
+          "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+          "commitTime": "2026-11-07T23:34:07+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-annotations@8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+      "kind": "revision",
+      "source": "jackson-annotations",
+      "commit": "8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+      "cases": [
+        {
+          "case": "jackson-dataformats-binary-905",
+          "as": "rebuild:jackson-annotations"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e69b2644f635c7508bad2efcbb8245fd4e242e1c",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      },
+      "chosen": [
+        {
+          "for": "jackson-dataformats-binary-905",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "49a97e38beb06a70c233c815cfac53b2d449b0ed",
+          "version": "2.24-SNAPSHOT",
+          "at": "2026-11-30T02:01:10+00:00",
+          "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+          "commitTime": "2026-11-24T04:06:02+00:00",
           "walked": 0
         }
       ]

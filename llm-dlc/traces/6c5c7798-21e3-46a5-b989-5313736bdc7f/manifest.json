@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:07:11.875Z",
-  "duration_seconds": 1593585,
+  "ended": "2026-12-04T04:20:11.927Z",
+  "duration_seconds": 1594365,
   "stats": {
     "turns": 2697,
-    "api_calls": 11178,
-    "tool_calls": 9671,
+    "api_calls": 11186,
+    "tool_calls": 9679,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27982,
-      "output_tokens": 4381854,
-      "cache_read_input_tokens": 3691926266,
-      "cache_creation_input_tokens": 15197814
+      "input_tokens": 27998,
+      "output_tokens": 4388211,
+      "cache_read_input_tokens": 3693889834,
+      "cache_creation_input_tokens": 15222951
     }
   },
   "tools": {
-    "Bash": 9261,
+    "Bash": 9269,
     "SendMessage": 187,
     "Edit": 66,
     "ToolSearch": 34,
@@ -446,24 +446,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:07:11.875Z",
+      "ended": "2026-12-04T04:20:11.927Z",
       "turns": 35,
-      "api_calls": 170,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 412,
-        "output_tokens": 66163,
-        "cache_read_input_tokens": 25960897,
-        "cache_creation_input_tokens": 361169
+        "input_tokens": 428,
+        "output_tokens": 72520,
+        "cache_read_input_tokens": 27924465,
+        "cache_creation_input_tokens": 386306
       },
-      "peak_context_tokens": 234463
+      "peak_context_tokens": 259600
     }
   ],
   "log": {
-    "sha256": "f60f0d7336bb442ebe07f05505ec7a3ed22ff8199190c4227b8ab8255126d91b",
-    "bytes": 169186764,
-    "lines": 99988,
-    "gzip_bytes": 26185111,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f60f0d7336bb442ebe07f05505ec7a3ed22ff8199190c4227b8ab8255126d91b.jsonl.gz"
+    "sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b",
+    "bytes": 169373254,
+    "lines": 100084,
+    "gzip_bytes": 26206298,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27458,6 +27458,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6307-9d98b7524908-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "f60f0d7336bb442ebe07f05505ec7a3ed22ff8199190c4227b8ab8255126d91b"
+    },
+    {
+      "change_id": "nmwyuyowzvttrsstvnuztrtyyzmqymln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b"
+    },
+    {
+      "change_id": "qxurlskmnyyxyyrnlmwrolnlsmntxlut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Apply the proof-campaign replays' last pin output, which the input lock was made from",
+      "body": "verification/setups/proof-campaign-replays/input-lock.json names its source as pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c, pins sha256 39e1a1cef405..., but the landed pins.json was the first pin job's (7ce32fb5, 3374ac97ad8f): the run worked in a workspace with no pins.json, so collection in the default checkout held each later pin output under its result's outputs/ as changed since the job's commit. The watcher copied that job's held output into place, byte for byte (sha256 39e1a1cef405 checked), which is what collection would have applied; nothing was edited by hand and the lock and record are unchanged.",
+      "log_sha256": "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b"
     }
   ],
   "logs": {
@@ -33386,6 +33402,12 @@
       "lines": 36635,
       "gzip_bytes": 10911130,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8f314ae505954a9768b41875feaf25f1a7456be593a8b8c274fa41472e9d4ee0.jsonl.gz"
+    },
+    "8f575659ec908a92ac48218368a9b0117affa9f659356af32889e464e41c245b": {
+      "bytes": 169373254,
+      "lines": 100084,
+      "gzip_bytes": 26206298,
+      "url": null
     },
     "8fa439ea37dcae3f0d4bb073d083ad78a9bbb26b3441ef09df33ccb212cce78e": {
       "bytes": 160219064,
