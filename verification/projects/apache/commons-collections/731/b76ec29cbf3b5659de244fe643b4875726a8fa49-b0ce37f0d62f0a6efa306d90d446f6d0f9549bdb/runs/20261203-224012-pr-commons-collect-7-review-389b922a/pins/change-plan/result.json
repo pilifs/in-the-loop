@@ -1,0 +1,1676 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/commons-collections/pull/731",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "sha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+            "file": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1.jar",
+            "file": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "introducedBy": {
+              "root": 2
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "aa420f2beb1ea7822b44aba20f25cf9ba2cc1658c474a72db28dac42f27e5a22",
+        "commit": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+        "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+              "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "sha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+            "file": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1.jar",
+            "file": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "originalFile": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "introducedBy": {
+              "root": 2
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "d3a236a2c61de678c1c3ecab8d1154ae92a92308045598a17b2422edf0f51320",
+        "commit": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+              "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "selected_by": "rule",
+          "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 4,
+      "artifacts": {
+        "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60": {
+          "classes": 3,
+          "physicalDefinitions": 3,
+          "skipped": []
+        },
+        "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6": {
+          "classes": 635,
+          "physicalDefinitions": 635,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f": {
+          "classes": 150,
+          "physicalDefinitions": 150,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a": {
+          "classes": 635,
+          "physicalDefinitions": 635,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da": {
+      "schema": "java-entry-binding/v1",
+      "revision": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "side": "old",
+      "profile": "production",
+      "graph": "aa420f2beb1ea7822b44aba20f25cf9ba2cc1658c474a72db28dac42f27e5a22",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+      "artifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "artifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+          "entry": "PublicCaller.class",
+          "classSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda": {
+      "schema": "java-entry-binding/v1",
+      "revision": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+      "side": "new",
+      "profile": "production",
+      "graph": "d3a236a2c61de678c1c3ecab8d1154ae92a92308045598a17b2422edf0f51320",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+            "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "selected_by": "rule",
+        "sha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+      "artifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "artifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+          "entry": "PublicCaller.class",
+          "classSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/87e3a371730f6941c3468a080e811ece555b90bd0104a6e60fd24733b9118baf.json",
+          "sha256": "aba2a1dd599bbcc260ddc8c0971cc6a016531a610bcfa7caf7dd874da265dc49"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/0b96f924bfdd94cda12ece95b8994d3bc068283b6362f515bb2f76fa00c8685e.json",
+          "sha256": "d504229dfda5c843a6a44ba1d0926db91423194a17ff5208f242c50f7b23dee1"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/1c1b7bd344d4f7a0a06f8578fb4868754e4ce50d9bc147ee9a27fc998cfaaab1.json",
+          "sha256": "17365e4993bd2278cdf3dac6936ef3361845ff21bf977b15f8789ac549de2ced"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/7aa0a42da45e9b30d1a05b99ae2cd315438be42b0cfcba9c45604a636da4e572.json",
+          "sha256": "eb3c95a1fa5a99111cff1944109f4d2088f230cb29fb832498f8ebd5d57684c6"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/d99339757f3eb5eedcf37f015a04f54d74a3ac1febd92508262437f26471c11f.json",
+          "sha256": "72e8abf50756389196a1180f77fef2f677a763642d139969873642757ae443d6"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/87e3a371730f6941c3468a080e811ece555b90bd0104a6e60fd24733b9118baf.json",
+          "sha256": "aba2a1dd599bbcc260ddc8c0971cc6a016531a610bcfa7caf7dd874da265dc49"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/0b96f924bfdd94cda12ece95b8994d3bc068283b6362f515bb2f76fa00c8685e.json",
+          "sha256": "d504229dfda5c843a6a44ba1d0926db91423194a17ff5208f242c50f7b23dee1"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/1c1b7bd344d4f7a0a06f8578fb4868754e4ce50d9bc147ee9a27fc998cfaaab1.json",
+          "sha256": "17365e4993bd2278cdf3dac6936ef3361845ff21bf977b15f8789ac549de2ced"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/7aa0a42da45e9b30d1a05b99ae2cd315438be42b0cfcba9c45604a636da4e572.json",
+          "sha256": "eb3c95a1fa5a99111cff1944109f4d2088f230cb29fb832498f8ebd5d57684c6"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/d99339757f3eb5eedcf37f015a04f54d74a3ac1febd92508262437f26471c11f.json",
+          "sha256": "72e8abf50756389196a1180f77fef2f677a763642d139969873642757ae443d6"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "aa420f2beb1ea7822b44aba20f25cf9ba2cc1658c474a72db28dac42f27e5a22": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "sha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "file": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1.jar",
+          "file": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "introducedBy": {
+            "root": 2
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "/tmp/pr731-mmhx8gai/classpath/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+        "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "aa420f2beb1ea7822b44aba20f25cf9ba2cc1658c474a72db28dac42f27e5a22",
+      "commit": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "d3a236a2c61de678c1c3ecab8d1154ae92a92308045598a17b2422edf0f51320": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+          "sha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "file": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1.jar",
+          "file": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "originalFile": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "deploymentPath": "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "introducedBy": {
+            "root": 2
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/pr731-mmhx8gai/plans/pins/work/client.jar",
+        "/tmp/pr731-mmhx8gai/classpath/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+        "/tmp/pr731-mmhx8gai/classpath/dependencies/commons-codec-1.22.1.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "d3a236a2c61de678c1c3ecab8d1154ae92a92308045598a17b2422edf0f51320",
+      "commit": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+      "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "claimKey": "18fc662cceb48c0297b30c48af700e9ddc9e70c94ab07998803fa8e2e45db8bf",
+      "executionKey": "6748edb431afdcd64d7e2f463eeb33fb47bb1c9d673863637f18daec5c465481",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Bulk insert [a,a,b] with both transformers null.",
+      "domain": [
+        {
+          "args": [
+            "bulk",
+            "a",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          }
+        }
+      ],
+      "scope": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Bulk insert [a,a,b] with both transformers null."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+        "new": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "bulk",
+            "a",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "old": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "new": {
+            "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "intendedChange": {
+            "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "status": "established",
+          "id": "94490b157ecdc6530750af86b8635707ed45119300fc152036fdd4babaa55ea0"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "94490b157ecdc6530750af86b8635707ed45119300fc152036fdd4babaa55ea0",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/87e3a371730f6941c3468a080e811ece555b90bd0104a6e60fd24733b9118baf.json",
+        "sha256": "aba2a1dd599bbcc260ddc8c0971cc6a016531a610bcfa7caf7dd874da265dc49"
+      },
+      "observerAndReplaySeconds": 3.169
+    },
+    {
+      "id": "q2",
+      "claimKey": "ddf70593782b387536a5a0eaf6656b6f4ff3d3789cc8a61010d89315449c7920",
+      "executionKey": "288c8fd751941971b25539a107327317d483dc87f086e4594fc0816a047f7082",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+      "domain": [
+        {
+          "args": [
+            "bulk",
+            "b",
+            "a",
+            "a"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          }
+        }
+      ],
+      "scope": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+        "new": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "bulk",
+            "b",
+            "a",
+            "a"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "old": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "new": {
+            "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+          },
+          "intendedChange": {
+            "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+          },
+          "status": "established",
+          "id": "160157757fc68a298f191a4f5445dbe263f74a49f3259b329999a744bf704f2f"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "160157757fc68a298f191a4f5445dbe263f74a49f3259b329999a744bf704f2f",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/0b96f924bfdd94cda12ece95b8994d3bc068283b6362f515bb2f76fa00c8685e.json",
+        "sha256": "d504229dfda5c843a6a44ba1d0926db91423194a17ff5208f242c50f7b23dee1"
+      },
+      "observerAndReplaySeconds": 3.201
+    },
+    {
+      "id": "q3",
+      "claimKey": "197337f9f11c886bf951593303e90308b1872dfec865d0ea6bf64ce90cf725f1",
+      "executionKey": "06827abbb28ff908d1f8b4a13890e80f9244b53c868bf81b454ad4a30534e31b",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+      "domain": [
+        {
+          "args": [
+            "scalar",
+            "a",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          }
+        }
+      ],
+      "scope": "Each insertion increases the backing list size by one, even when the key and value repeat.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b]."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+        "new": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "scalar",
+            "a",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "old": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "new": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "status": "established",
+          "id": "9dc2ba03fc720b7974e5b72d52c7a5d79bcf5245eed628efb374094bafda7f74"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "9dc2ba03fc720b7974e5b72d52c7a5d79bcf5245eed628efb374094bafda7f74",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/1c1b7bd344d4f7a0a06f8578fb4868754e4ce50d9bc147ee9a27fc998cfaaab1.json",
+        "sha256": "17365e4993bd2278cdf3dac6936ef3361845ff21bf977b15f8789ac549de2ced"
+      },
+      "observerAndReplaySeconds": 3.078
+    },
+    {
+      "id": "q4",
+      "claimKey": "b6099a125001408e9601747f4dce47404bde945f1b8973239a69460367bf7205",
+      "executionKey": "09c89b0aa9478909601d33ce30dada48217999e0ce9b91b4141c2313d58543a9",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+      "domain": [
+        {
+          "args": [
+            "hook",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          }
+        }
+      ],
+      "scope": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+        "new": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "hook",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "old": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "new": {
+            "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "intendedChange": {
+            "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "status": "established",
+          "id": "944c7b9fc952c0d0fcc3723498d99fd5850b4d13d2d34b30724791f6a1549bc2"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "944c7b9fc952c0d0fcc3723498d99fd5850b4d13d2d34b30724791f6a1549bc2",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/7aa0a42da45e9b30d1a05b99ae2cd315438be42b0cfcba9c45604a636da4e572.json",
+        "sha256": "eb3c95a1fa5a99111cff1944109f4d2088f230cb29fb832498f8ebd5d57684c6"
+      },
+      "observerAndReplaySeconds": 3.084
+    },
+    {
+      "id": "q5",
+      "claimKey": "af28d25841218f9408f6fbf0f4ef25155a5957f7a8019dd8b03b7c386a4581b7",
+      "executionKey": "df6d20234ef8537173c1722ada167e4b510c1a0120d59436ec4a337dce85297e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+      "domain": [
+        {
+          "args": [
+            "nested",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          }
+        }
+      ],
+      "scope": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map\u2019s get view, which can bypass its insertion method.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+        "new": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "nested",
+            "a",
+            "b"
+          ],
+          "expected": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "old": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "new": {
+            "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "intendedChange": {
+            "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "status": "established",
+          "id": "c9c5a2f73370713c674d341ed1c8ccfa61acd6802271a8423ad51ab51f2cbce5"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "c9c5a2f73370713c674d341ed1c8ccfa61acd6802271a8423ad51ab51f2cbce5",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/d99339757f3eb5eedcf37f015a04f54d74a3ac1febd92508262437f26471c11f.json",
+        "sha256": "72e8abf50756389196a1180f77fef2f677a763642d139969873642757ae443d6"
+      },
+      "observerAndReplaySeconds": 3.176
+    }
+  ],
+  "preparationSeconds": 1.0063,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 4
+    },
+    "additional": {},
+    "control": {
+      "established": 1
+    }
+  },
+  "wallSeconds": 16.7634,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/commons-collections/pull/731",
+    "pair": "pair-e10391614ab5e29ec2e5aa06",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-9030d238d53ef4e8271ab4e4",
+        "name": "q1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "18fc662cceb48c0297b30c48af700e9ddc9e70c94ab07998803fa8e2e45db8bf"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e10391614ab5e29ec2e5aa06",
+        "claimKey": "18fc662cceb48c0297b30c48af700e9ddc9e70c94ab07998803fa8e2e45db8bf",
+        "executionKey": "6748edb431afdcd64d7e2f463eeb33fb47bb1c9d673863637f18daec5c465481",
+        "domain": [
+          {
+            "args": [
+              "bulk",
+              "a",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Bulk insert [a,a,b] with both transformers null."
+        ],
+        "observation": "Bulk insert [a,a,b] with both transformers null.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/87e3a371730f6941c3468a080e811ece555b90bd0104a6e60fd24733b9118baf.json",
+          "sha256": "aba2a1dd599bbcc260ddc8c0971cc6a016531a610bcfa7caf7dd874da265dc49"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "bulk",
+              "a",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            },
+            "old": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            },
+            "new": {
+              "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+            },
+            "intendedChange": {
+              "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+            },
+            "status": "established",
+            "id": "94490b157ecdc6530750af86b8635707ed45119300fc152036fdd4babaa55ea0"
+          }
+        ]
+      },
+      {
+        "id": "claim-033593fadc028ffa84ffc87d",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "ddf70593782b387536a5a0eaf6656b6f4ff3d3789cc8a61010d89315449c7920"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e10391614ab5e29ec2e5aa06",
+        "claimKey": "ddf70593782b387536a5a0eaf6656b6f4ff3d3789cc8a61010d89315449c7920",
+        "executionKey": "288c8fd751941971b25539a107327317d483dc87f086e4594fc0816a047f7082",
+        "domain": [
+          {
+            "args": [
+              "bulk",
+              "b",
+              "a",
+              "a"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed."
+        ],
+        "observation": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/0b96f924bfdd94cda12ece95b8994d3bc068283b6362f515bb2f76fa00c8685e.json",
+          "sha256": "d504229dfda5c843a6a44ba1d0926db91423194a17ff5208f242c50f7b23dee1"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "bulk",
+              "b",
+              "a",
+              "a"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            },
+            "old": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+            },
+            "new": {
+              "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+            },
+            "intendedChange": {
+              "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+            },
+            "status": "established",
+            "id": "160157757fc68a298f191a4f5445dbe263f74a49f3259b329999a744bf704f2f"
+          }
+        ]
+      },
+      {
+        "id": "claim-91ebc01ded608dc97ebff674",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "197337f9f11c886bf951593303e90308b1872dfec865d0ea6bf64ce90cf725f1"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e10391614ab5e29ec2e5aa06",
+        "claimKey": "197337f9f11c886bf951593303e90308b1872dfec865d0ea6bf64ce90cf725f1",
+        "executionKey": "06827abbb28ff908d1f8b4a13890e80f9244b53c868bf81b454ad4a30534e31b",
+        "domain": [
+          {
+            "args": [
+              "scalar",
+              "a",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b]."
+        ],
+        "observation": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/1c1b7bd344d4f7a0a06f8578fb4868754e4ce50d9bc147ee9a27fc998cfaaab1.json",
+          "sha256": "17365e4993bd2278cdf3dac6936ef3361845ff21bf977b15f8789ac549de2ced"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "scalar",
+              "a",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+            },
+            "old": {
+              "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+            },
+            "new": {
+              "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+            },
+            "status": "established",
+            "id": "9dc2ba03fc720b7974e5b72d52c7a5d79bcf5245eed628efb374094bafda7f74"
+          }
+        ]
+      },
+      {
+        "id": "claim-298a8706f86b093f4a3b641b",
+        "name": "q4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "b6099a125001408e9601747f4dce47404bde945f1b8973239a69460367bf7205"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e10391614ab5e29ec2e5aa06",
+        "claimKey": "b6099a125001408e9601747f4dce47404bde945f1b8973239a69460367bf7205",
+        "executionKey": "09c89b0aa9478909601d33ce30dada48217999e0ce9b91b4141c2313d58543a9",
+        "domain": [
+          {
+            "args": [
+              "hook",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each."
+        ],
+        "observation": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/7aa0a42da45e9b30d1a05b99ae2cd315438be42b0cfcba9c45604a636da4e572.json",
+          "sha256": "eb3c95a1fa5a99111cff1944109f4d2088f230cb29fb832498f8ebd5d57684c6"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "hook",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            "old": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            "new": {
+              "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            "intendedChange": {
+              "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            "status": "established",
+            "id": "944c7b9fc952c0d0fcc3723498d99fd5850b4d13d2d34b30724791f6a1549bc2"
+          }
+        ]
+      },
+      {
+        "id": "claim-c108f7b4d311f283b5413a0d",
+        "name": "q5",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "af28d25841218f9408f6fbf0f4ef25155a5957f7a8019dd8b03b7c386a4581b7"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-e10391614ab5e29ec2e5aa06",
+        "claimKey": "af28d25841218f9408f6fbf0f4ef25155a5957f7a8019dd8b03b7c386a4581b7",
+        "executionKey": "df6d20234ef8537173c1722ada167e4b510c1a0120d59436ec4a337dce85297e",
+        "domain": [
+          {
+            "args": [
+              "nested",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack."
+        ],
+        "observation": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/d99339757f3eb5eedcf37f015a04f54d74a3ac1febd92508262437f26471c11f.json",
+          "sha256": "72e8abf50756389196a1180f77fef2f677a763642d139969873642757ae443d6"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "nested",
+              "a",
+              "b"
+            ],
+            "expected": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            },
+            "old": {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            },
+            "new": {
+              "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            },
+            "intendedChange": {
+              "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+            },
+            "status": "established",
+            "id": "c9c5a2f73370713c674d341ed1c8ccfa61acd6802271a8423ad51ab51f2cbce5"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-9030d238d53ef4e8271ab4e4",
+          "claim-033593fadc028ffa84ffc87d",
+          "claim-91ebc01ded608dc97ebff674",
+          "claim-298a8706f86b093f4a3b641b",
+          "claim-c108f7b4d311f283b5413a0d"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-587d278e7cc8514d5a96e11e"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-e10391614ab5e29ec2e5aa06",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}

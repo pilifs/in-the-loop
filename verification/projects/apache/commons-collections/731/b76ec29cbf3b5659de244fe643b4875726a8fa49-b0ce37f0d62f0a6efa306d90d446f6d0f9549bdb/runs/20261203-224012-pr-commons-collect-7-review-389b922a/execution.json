@@ -1,0 +1,554 @@
+{
+  "schema": "project-execution/v1",
+  "job": "20261203-224012-pr-commons-collect-7-review-389b922a",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "planSha256": "797e8e10457206a84d4f6f7db2abeeca9ebc5c5316f3af668d79f3f9785b0dac",
+  "handoffSha256": "994957eee616e95d41c83f7cf67b443386ba8b705182c963ec4f64a8b86d8c52",
+  "rows": [
+    {
+      "claim": "q1",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+      }
+    },
+    {
+      "claim": "q2",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+      }
+    },
+    {
+      "claim": "q3",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+      }
+    },
+    {
+      "claim": "q4",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+      }
+    },
+    {
+      "claim": "q5",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+      }
+    },
+    {
+      "claim": "q1",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+      }
+    },
+    {
+      "claim": "q2",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+      }
+    },
+    {
+      "claim": "q3",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+      }
+    },
+    {
+      "claim": "q4",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+      }
+    },
+    {
+      "claim": "q5",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+      }
+    },
+    {
+      "claim": "q6",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "[absent,absent]"
+      }
+    },
+    {
+      "claim": "q7",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "test"
+      }
+    },
+    {
+      "claim": "q6",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "[test,test]"
+      }
+    },
+    {
+      "claim": "q7",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "test"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+        "jobReceiptSha256": "8668b9486b81970fb16e353d5373f5f4abda9bb8b333a0d08705d353f2258e9f",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+              "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "f759738ddf11640266e2c1c3bf9dbcf6c6d9241b35cdd90867d6cea0316b40c6"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+              "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "6fb457f2016c127b336e3f098668f6ed0d354644b13512282e92b123029f29d4"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4",
+        "jobReceiptSha256": "ad09c0dfa36237d4d17e8615e8ba9d8c407d708139e70bc74c438fb44e5520c4",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+        "jobReceiptSha256": "8668b9486b81970fb16e353d5373f5f4abda9bb8b333a0d08705d353f2258e9f",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+        "jobReceiptSha256": "b2a8f394fdd3c414a1528226f8248656775ca12c3f176796464dbf207b47c91e",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+        }
+      ]
+    },
+    "attached-tests": {
+      "fix": [
+        {
+          "file": "fix/commons-collections4-4.6.1-SNAPSHOT-tests.jar",
+          "sha256": "f759738ddf11640266e2c1c3bf9dbcf6c6d9241b35cdd90867d6cea0316b40c6"
+        },
+        {
+          "file": "fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+        },
+        {
+          "file": "dependencies/junit-jupiter-engine-5.14.4.jar",
+          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11"
+        },
+        {
+          "file": "dependencies/junit-platform-engine-1.14.4.jar",
+          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "dependencies/junit-platform-commons-1.14.4.jar",
+          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1"
+        },
+        {
+          "file": "dependencies/junit-jupiter-api-5.14.4.jar",
+          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f"
+        },
+        {
+          "file": "dependencies/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+        },
+        {
+          "file": "dependencies/junit-jupiter-params-5.14.4.jar",
+          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870"
+        },
+        {
+          "file": "dependencies/junit-pioneer-1.9.1.jar",
+          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230"
+        },
+        {
+          "file": "dependencies/junit-platform-launcher-1.14.4.jar",
+          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228"
+        },
+        {
+          "file": "dependencies/mockito-junit-jupiter-4.11.0.jar",
+          "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537"
+        },
+        {
+          "file": "dependencies/easymock-5.6.0.jar",
+          "sha256": "63efc00da99774fb0253330ef9b5788b261022ba73f36bf76889ce7edf3d2b31"
+        },
+        {
+          "file": "dependencies/byte-buddy-1.17.5.jar",
+          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
+        },
+        {
+          "file": "dependencies/asm-9.8.jar",
+          "sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051"
+        },
+        {
+          "file": "dependencies/objenesis-3.4.jar",
+          "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+        },
+        {
+          "file": "dependencies/guava-testlib-33.6.0-jre.jar",
+          "sha256": "61796b530b22fc45e94f808ac954bd437e605335995a3bfeaf8452dbfc9e26df"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.47.0.jar",
+          "sha256": "5364bc6f22e72e98195e406a58d3ba1c09ffa11dea0729592cb870dc2de4056d"
+        },
+        {
+          "file": "dependencies/j2objc-annotations-3.1.jar",
+          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+        },
+        {
+          "file": "dependencies/guava-33.6.0-jre.jar",
+          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+        },
+        {
+          "file": "dependencies/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+        },
+        {
+          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+        },
+        {
+          "file": "dependencies/junit-4.13.2.jar",
+          "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+        },
+        {
+          "file": "dependencies/hamcrest-core-1.3.jar",
+          "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+        },
+        {
+          "file": "dependencies/jmh-core-1.37.jar",
+          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3"
+        },
+        {
+          "file": "dependencies/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
+        },
+        {
+          "file": "dependencies/commons-math3-3.6.1.jar",
+          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
+        },
+        {
+          "file": "dependencies/mockito-core-4.11.0.jar",
+          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5"
+        },
+        {
+          "file": "dependencies/byte-buddy-agent-1.12.19.jar",
+          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/commons-collections4-4.6.1-SNAPSHOT-tests.jar",
+          "sha256": "6fb457f2016c127b336e3f098668f6ed0d354644b13512282e92b123029f29d4"
+        },
+        {
+          "file": "parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+        },
+        {
+          "file": "dependencies/junit-jupiter-engine-5.14.4.jar",
+          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11"
+        },
+        {
+          "file": "dependencies/junit-platform-engine-1.14.4.jar",
+          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "dependencies/junit-platform-commons-1.14.4.jar",
+          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1"
+        },
+        {
+          "file": "dependencies/junit-jupiter-api-5.14.4.jar",
+          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f"
+        },
+        {
+          "file": "dependencies/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+        },
+        {
+          "file": "dependencies/junit-jupiter-params-5.14.4.jar",
+          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870"
+        },
+        {
+          "file": "dependencies/junit-pioneer-1.9.1.jar",
+          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230"
+        },
+        {
+          "file": "dependencies/junit-platform-launcher-1.14.4.jar",
+          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228"
+        },
+        {
+          "file": "dependencies/mockito-junit-jupiter-4.11.0.jar",
+          "sha256": "f4b3694f60fccc7b520d8aea9b6c827d8e9949b652cad09fce10b546bf3ac537"
+        },
+        {
+          "file": "dependencies/easymock-5.6.0.jar",
+          "sha256": "63efc00da99774fb0253330ef9b5788b261022ba73f36bf76889ce7edf3d2b31"
+        },
+        {
+          "file": "dependencies/byte-buddy-1.17.5.jar",
+          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
+        },
+        {
+          "file": "dependencies/asm-9.8.jar",
+          "sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051"
+        },
+        {
+          "file": "dependencies/objenesis-3.4.jar",
+          "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+        },
+        {
+          "file": "dependencies/guava-testlib-33.6.0-jre.jar",
+          "sha256": "61796b530b22fc45e94f808ac954bd437e605335995a3bfeaf8452dbfc9e26df"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.47.0.jar",
+          "sha256": "5364bc6f22e72e98195e406a58d3ba1c09ffa11dea0729592cb870dc2de4056d"
+        },
+        {
+          "file": "dependencies/j2objc-annotations-3.1.jar",
+          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+        },
+        {
+          "file": "dependencies/guava-33.6.0-jre.jar",
+          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+        },
+        {
+          "file": "dependencies/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+        },
+        {
+          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+        },
+        {
+          "file": "dependencies/junit-4.13.2.jar",
+          "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+        },
+        {
+          "file": "dependencies/hamcrest-core-1.3.jar",
+          "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+        },
+        {
+          "file": "dependencies/jmh-core-1.37.jar",
+          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3"
+        },
+        {
+          "file": "dependencies/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
+        },
+        {
+          "file": "dependencies/commons-math3-3.6.1.jar",
+          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
+        },
+        {
+          "file": "dependencies/mockito-core-4.11.0.jar",
+          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5"
+        },
+        {
+          "file": "dependencies/byte-buddy-agent-1.12.19.jar",
+          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": {
+    "version": "21.0.13+9-LTS",
+    "vendor": "Eclipse Adoptium",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  }
+}

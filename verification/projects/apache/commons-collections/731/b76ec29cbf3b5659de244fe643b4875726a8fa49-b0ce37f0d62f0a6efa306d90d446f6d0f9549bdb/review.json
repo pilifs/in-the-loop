@@ -1,0 +1,992 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "kind": "landed",
+  "summary": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/b76ec29cbf3b5659de244fe643b4875726a8fa49...b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+  "submittedHead": "e8c9cbbd615479ac4a658d4da8ec1fbdfcaff912",
+  "targetTip": "0cefc82901018ed6c3b0b4276c41a2f5cc49ab5e",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Bulk insert [a,a,b] with both transformers null.",
+      "statement": "NPE, [seed] → true, [seed,a,a,b].",
+      "basis": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries.",
+      "falsifier": "A parent write or normal return, a landed exception or false return, or either readback with different contents or size.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+      "statement": "NPE, [seed] → true, [seed,b,a,a].",
+      "basis": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position.",
+      "falsifier": "Parent mutation, a different outcome on either side, or the landing returning Q1’s order after reversal.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+      "statement": "Both revisions return [true,true,true] and leave [seed,a,a,b].",
+      "basis": "Each insertion increases the backing list size by one, even when the key and value repeat.",
+      "falsifier": "An exception, any false return, a missing duplicate or a mismatch in the retained list, decorator readback or total size.",
+      "expected": {
+        "parent": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        },
+        "fix": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+      "statement": "Parent bulk gives NPE and [seed] with null, then true and [seed,field/a,field/b] with the configured field. Landed bulk gives true and [seed,hook/a,hook/b] in both cases. Both scalar puts return true and store [seed,hook/a,hook/b] in each comparison on both pins.",
+      "basis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+      "falsifier": "A field prefix, raw value or exception on the landing, either scalar comparison losing the hook, or a different parent result.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Remaining defect",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+      "statement": "Parent bulk gives NPE and [seed]. Landed bulk is predicted to return true and store [seed,a,b]. The two scalar puts both return true and store [seed,inner/a,inner/b] on both pins.",
+      "basis": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map’s get view, which can bypass its insertion method.",
+      "falsifier": "If landed bulk stores both prefixed values like the scalar calls, the predicted defect is refuted. A different return, exception, list or scalar baseline also contradicts the stated witness.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Intent",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "control": "q7",
+      "deployment": "attached-tests",
+      "domain": "In the attached test JAR, look up testPutAllIterableWithNullTransformers and then testPutAllIterableAppliesTransformValueOverride on TransformedMultiValuedMapTest.",
+      "statement": "Parent [absent,absent] → landing [test,test].",
+      "basis": "The two zero-argument Jupiter regressions were added in the landing. The unchanged POM binds test-jar. A consumer inspects the class that was actually packaged.",
+      "falsifier": "A method already present on the parent, or a missing or unannotated method on the landing.",
+      "expected": {
+        "parent": {
+          "return": "[absent,absent]"
+        },
+        "fix": {
+          "return": "[test,test]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[absent,absent]"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "attached-tests"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[test,test]"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "attached-tests"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Control",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "control": "q7",
+      "deployment": "attached-tests",
+      "domain": "In each attached JAR independently look up testKeyTransformedMap on that same class.",
+      "statement": "test on both revisions.",
+      "basis": "Both source blobs declare this pre-existing zero-argument Jupiter test. It checks the consumer’s ability to read the correct class and annotation.",
+      "falsifier": "A verified original JAR lacks the class entry, or its class lacks the control method or annotation.",
+      "expected": {
+        "parent": {
+          "return": "test"
+        },
+        "fix": {
+          "return": "test"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "test"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "attached-tests"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "test"
+          },
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "deployment": "attached-tests"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-224012-pr-commons-collect-7-review-389b922a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "43cbb2e6f3d2752fbc03d30ca94aba94b04e71c1",
+      "finishedAt": "2026-12-04T11:01:58+00:00",
+      "receiptSha256": "089d19bb32fb5d6f9d75cbd5961a3ad0e187ba6b5dbc83baddfc989e995c17c4",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224012-pr-commons-collect-7-review-389b922a.json",
+      "wallSeconds": 103.8,
+      "firstStopReceipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/first-stop.json",
+      "evidence": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "attached-test-jar",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q7"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 44505.764371,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The caller reuses the retained-collection readback from Example 539 and the reversed input order from Commons Collections #696. The provenance, revisions and reusable change-plan code are listed in the [evidence notes](evidence-notes.md).",
+  "planSha256": "797e8e10457206a84d4f6f7db2abeeca9ebc5c5316f3af668d79f3f9785b0dac",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "a12514e0c43b9aee4caffd0747c3330ce7278026968b65ae1a5273c7b15fd665"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-collections/pull/731",
+    "revisions": {
+      "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    },
+    "trees": {
+      "parent": "b8445f43ba1850946f0595e7caf3f5b987eed06c",
+      "fix": "29631eebd587fdffa3846146693ef6898ef682b5"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-723e8c871630",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+            "blob": "fc37a632aa2e149e346a6b7c908fdd21955be5c3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+            "blob": "f23558692184a60ab3cb5b8c7b621a7487e78d80",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-76beb519ebb5",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+            "blob": "d83b47108a2232cecbaaf5a07c5a280c8ed791e1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+            "blob": "1935f6afc710f9b96fdb5375b48e561c35edcf54",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+    "inventorySource": "GitHub Git trees"
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Bulk insert [a,a,b] with both transformers null.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "NPE, [seed] → true, [seed,a,a,b].",
+      "basis": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries.",
+      "falsifier": "A parent write or normal return, a landed exception or false return, or either readback with different contents or size.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "NPE, [seed] → true, [seed,b,a,a].",
+      "basis": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position.",
+      "falsifier": "Parent mutation, a different outcome on either side, or the landing returning Q1’s order after reversal.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions return [true,true,true] and leave [seed,a,a,b].",
+      "basis": "Each insertion increases the backing list size by one, even when the key and value repeat.",
+      "falsifier": "An exception, any false return, a missing duplicate or a mismatch in the retained list, decorator readback or total size.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        },
+        "fix": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent bulk gives NPE and [seed] with null, then true and [seed,field/a,field/b] with the configured field. Landed bulk gives true and [seed,hook/a,hook/b] in both cases. Both scalar puts return true and store [seed,hook/a,hook/b] in each comparison on both pins.",
+      "basis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+      "falsifier": "A field prefix, raw value or exception on the landing, either scalar comparison losing the hook, or a different parent result.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent bulk gives NPE and [seed]. Landed bulk is predicted to return true and store [seed,a,b]. The two scalar puts both return true and store [seed,inner/a,inner/b] on both pins.",
+      "basis": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map’s get view, which can bypass its insertion method.",
+      "falsifier": "If landed bulk stores both prefixed values like the scalar calls, the predicted defect is refuted. A different return, exception, list or scalar baseline also contradicts the stated witness.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "In the attached test JAR, look up testPutAllIterableWithNullTransformers and then testPutAllIterableAppliesTransformValueOverride on TransformedMultiValuedMapTest.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent [absent,absent] → landing [test,test].",
+      "basis": "The two zero-argument Jupiter regressions were added in the landing. The unchanged POM binds test-jar. A consumer inspects the class that was actually packaged.",
+      "falsifier": "A method already present on the parent, or a missing or unannotated method on the landing.",
+      "control": "q7",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[absent,absent]"
+        },
+        "fix": {
+          "return": "[test,test]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "[absent,absent]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "[test,test]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "In each attached JAR independently look up testKeyTransformedMap on that same class.",
+      "role": "Control",
+      "population": "new",
+      "statement": "test on both revisions.",
+      "basis": "Both source blobs declare this pre-existing zero-argument Jupiter test. It checks the consumer’s ability to read the correct class and annotation.",
+      "falsifier": "A verified original JAR lacks the class entry, or its class lacks the control method or annotation.",
+      "control": "q7",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "test"
+        },
+        "fix": {
+          "return": "test"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "test"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224012-pr-commons-collect-7-review-389b922a/observations.json",
+          "observed": {
+            "return": "test"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5,
+    "published test oracle": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+        "jobReceiptSha256": "8668b9486b81970fb16e353d5373f5f4abda9bb8b333a0d08705d353f2258e9f",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+              "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "f759738ddf11640266e2c1c3bf9dbcf6c6d9241b35cdd90867d6cea0316b40c6"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+              "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "6fb457f2016c127b336e3f098668f6ed0d354644b13512282e92b123029f29d4"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4",
+        "jobReceiptSha256": "ad09c0dfa36237d4d17e8615e8ba9d8c407d708139e70bc74c438fb44e5520c4",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+        "jobReceiptSha256": "8668b9486b81970fb16e353d5373f5f4abda9bb8b333a0d08705d353f2258e9f",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+        "jobReceiptSha256": "b2a8f394fdd3c414a1528226f8248656775ca12c3f176796464dbf207b47c91e",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The caller histories cover one seeded list-backed map, the registered input orders, the two field settings and one decorator stack. General behavior for other maps, iterables and transformers remains open. The archive checks cover the three named zero-argument methods."
+}
