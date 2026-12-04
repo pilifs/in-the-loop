@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-04T09:58:24.305Z",
-  "duration_seconds": 497554,
+  "ended": "2026-12-04T10:48:37.719Z",
+  "duration_seconds": 500568,
   "stats": {
-    "turns": 43,
-    "api_calls": 999,
-    "tool_calls": 1885,
+    "turns": 44,
+    "api_calls": 1005,
+    "tool_calls": 1906,
     "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 3476938,
-      "output_tokens": 367059,
-      "cache_read_input_tokens": 275013632,
+      "input_tokens": 3514064,
+      "output_tokens": 370463,
+      "cache_read_input_tokens": 276625152,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 906,
-    "exec": 881,
+    "Bash": 921,
+    "exec": 887,
     "wait": 70,
     "apply_patch": 24,
     "send_message_to_user_async": 3,
@@ -90,24 +90,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-04T09:58:24.305Z",
-      "turns": 9,
-      "api_calls": 137,
+      "ended": "2026-12-04T10:48:37.719Z",
+      "turns": 10,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 853471,
-        "output_tokens": 30890,
-        "cache_read_input_tokens": 15154176,
+        "input_tokens": 890597,
+        "output_tokens": 34294,
+        "cache_read_input_tokens": 16765696,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 254274
+      "peak_context_tokens": 293812
     }
   ],
   "log": {
-    "sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935",
-    "bytes": 14422283,
-    "lines": 7072,
-    "gzip_bytes": 2679580,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935.jsonl.gz"
+    "sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0",
+    "bytes": 14893367,
+    "lines": 7133,
+    "gzip_bytes": 2804252,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -2582,6 +2582,158 @@
       "summary": "Set up pr-commons-collect-731: input lock composed and three task jobs submitted (verification pending)",
       "body": "The pin job 20261203-224012-pr-commons-collect-7-pin-2b7ed7c2 passed. setup.py lock composed verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json from it: state pinned, 5 entries (the commons-collections mirror, both revisions, Temurin JDK 21.0.13 and Maven 3.10.0), and no problems. Both revisions are signed with keys that are not among the batch's keys, so their signatures are not checked and each revision is pinned by its commit id alone, which does not block the lock.\n\nsetup.py tasks wrote one readiness operation per task, and the manifest was submitted as batch pr-commons-collect-731-1393bc51f5f3. The jobs: landed-tests at tests-run, 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247; caller-runtime at builds, 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098; attached-test-jar at builds, 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262. The setup page's progress section is updated. The setup record follows the receipts.",
       "log_sha256": "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935"
+    },
+    {
+      "change_id": "zozzxwmnlvnssypzmqnnkzrkrzvqvwql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-commons-collect-731: three tasks ready, setup record written",
+      "body": "Read the receipts of batch pr-commons-collect-731-1393bc51f5f3, which another line recorded in commit 815e5714aad9. All three tasks are ready and none was withheld: landed-tests at tests-run (receipt e03e03dc5a52; 147 tests on the fix and 145 on the parent, with no failures; the landed TransformedMultiValuedMapTest transplanted onto the parent fails exactly the two new tests with NullPointerException), caller-runtime at builds (083778389cdb) for Q1-Q5, and attached-test-jar at builds (245177b3fa44) for Q6-Q7. The last gives each pin's own -tests.jar, its main JAR and the ordered test class path, and both tests JARs hold TransformedMultiValuedMapTest.class. Each resolution ran through in one offline round and fetched nothing from outside the allowed sources.\n\nRecorded judgment J5 (each receipt's level is enough for the claims it serves; no fallback) and wrote the setup record with jobs/setup.py record into llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-setup.md, which reports 3 asked, 3 ready, 0 withheld and 5 judgments. Both revisions stay pinned by commit id alone, because their signature keys are not among the batch's keys.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "mzroxxkpmtvqtqwlxzqunmqrkqysklnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jsoup-2595-a2efbe9387fa-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "pvomyylkmxwvprtzmzmpttoqqtwttswu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2507-4668470137f7-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "mssyvtmqzwtksxzpywzqoquzkzqxqukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count only phases at work against a stage's running limit, with a second limit for all open phases",
+      "body": "At the user's word, the queued operations brief gains an item: a setup or domain phase waiting on its jobs no longer takes a running slot, a session reservation or a place in the backpressure's ahead count; each stage has one limit for phases with an agent at work and one for all open phases, so the host stays safe when many waits end at once. Seen at 10:00Z on 2026-12-04, when two waiting setups held generation paused while the domain slots and most of the runner were idle; long proof jobs would hold domain slots the same way. The acceptance gains the replay for it.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "vwsvtqqwkxtzzullzmyokusuvoxvonxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-100103-resolve-083778389cdb-pr-731-each-pin-s-o: passed: 1 passed step(s) in 2m37s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-100103-resolve-245177b3fa44-pr-731-at-each-pin: passed: 1 passed step(s) in 2m41s, peak 1.5 GiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jsoup-2615-cc9e90192da1-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "lvnorwovslpvtklrwnqmmywwkozurvyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262: passed: 2 passed step(s) in 1m52s, peak 913.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098: passed: 2 passed step(s) in 1m51s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261204-100103-resolve-e03e03dc5a52-pr-731-build-the-ja: passed: 1 passed step(s) in 2m47s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jsoup-2595-a2efbe9387fa-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "myxxprkkrqkzpnqtpywmkoslklqlmqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound the cases in flight with one cap instead of an open limit per stage",
+      "body": "At the user's word, the queued operations brief keeps a running limit per stage (only phases with an agent at work count against sessions and in ahead) and replaces the per-stage open limits with one cap on cases in flight across all stages, waiting phases included. Without it a waiting phase frees its running slot and the dispatcher could keep opening cases, each holding a workspace, its jobs' disk and committed spend. The acceptance's replay checks that nothing new is admitted at the cap even with running slots free.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "rlmowxowunwlopnmknktnpzyqrzpulwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224308-pr-resilience4j-2507-pin-a0234bcf: passed: 1 passed step(s) in 1.2s, peak 65.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-resilience4j-2507-4668470137f7-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "xxzsuznpwlpvuvsnmmlworyrrrwwzsvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247: passed: 3 passed step(s) in 2m42s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2: passed: 1 passed step(s) in 0.6s, peak 54.0 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-collect-731-1393bc51f5f3-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "omuumqmtnutzppnrrqkssownxmzylpxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move JUnit #6307's blocked brief entry to the end of the queue",
+      "body": "At the user's word: pr-junit-framework-6307-9d98b7524908-brief is blocked by its frozen routing and was never started, so it moves behind pr-consumer-evidence, where it no longer sits in the Proof Workflow prefix that would hold the briefs behind it once the wave's other entries finish (P57). Spring #37234's blocked entry could not move: brief_queue.py move takes only an entry still waiting, and it has started (setup). move records no commit of its own (P45); this commits its log line.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "kzvqqvkxtqtwzrktlrprwwxtvlrmtnly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add settings by kind of brief to the operations brief",
+      "body": "At the user's word: the first and continue texts are chosen by a brief's kind, but its model settings are not. Every product brief of 2026-12-02 to 12-04 was queued with its client, model, effort and session typed by hand, and the Proof Workflow's generate and setup models are constants. The queued operations brief gains a section: each kind (pull-requests, product, and the Proof Workflow's phases) keeps its client, model, effort, session policy, handover, setup model and template beside its texts; settings resolve entry, then kind, then queue defaults; the run record names what was used; and session=previous follows the same kind and client.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "uvrwlvuuoloyyztyuzvkzozvzlwuqklq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-collect-731-1393bc51f5f3-brief-setup into the line",
+      "body": "The single-agent run pr-commons-collect-731-1393bc51f5f3-brief-setup (session f4953ac6-2321-4b4f-a099-ef4f0b8c9f28) worked in the workspace proof-line-6748a1e86e5247cc90 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "rlqosttxqstokuvxsmxmlwtyupwkkmot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the foundation for several agents of one kind to the operations brief",
+      "body": "At the user's word, built but not switched on: a count of agents per kind (default 1, which behaves as today); each extra agent forked from the kind's current session, in a workspace of its own, and refused for a client that cannot fork; several sessions recorded per kind and client with their parentage and the entry each works; landing one at a time in finishing order. The acceptance replays a count of 2 on a stand-in kind only.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "qxunvnuwkzzpptownrmvyzvpzyqlylnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-6748a1e86e5247cc90 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/pr-commons-collect-731-1393bc51f5f3/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "yknwnzlqkrqkkutxsnkvvkzqtyrsumpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track which session worked on which brief, in the operations brief",
+      "body": "At the user's word: section 6 gains one record that answers, for a session, every brief and phase it worked (runs, cycles, time spans, what it was forked from) and, for a brief, every session that worked it in order, shown by brief_queue.py report. Today the start event names only the first session; restarts, compactions at handover and the Proof Workflow's new sessions are scattered. It is the base for later work across sessions such as shared memory, which the brief leaves out. The acceptance checks it on the real queue: the proof-campaign fast follow's sessions including its restart, and session 2dca147d's briefs since 2026-12-02.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "uqwylpqrzttvryqyrpnxkpmryqmrnqso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-collect-731-1393bc51f5f3-brief-setup finished its pinned setup phase.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "tlpolkxnqplktqylukxuxwmrrnmlmlmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-commons-collect-731-1393bc51f5f3-brief into its brief",
+      "body": "The setup run pr-commons-collect-731-1393bc51f5f3-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-brief.md, for the domain agent.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "twwsummxlqvqrtvqylvtppyqquuvmozk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-collect-731-1393bc51f5f3-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
+    },
+    {
+      "change_id": "zpsnumqoyysuzktntkktwxnmpvnvxsqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2510-508c5babb80c-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0"
     }
   ],
   "logs": {
@@ -2692,6 +2844,12 @@
       "lines": 3466,
       "gzip_bytes": 1363278,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67.jsonl.gz"
+    },
+    "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0": {
+      "bytes": 14893367,
+      "lines": 7133,
+      "gzip_bytes": 2804252,
+      "url": null
     },
     "5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127": {
       "bytes": 10555831,
