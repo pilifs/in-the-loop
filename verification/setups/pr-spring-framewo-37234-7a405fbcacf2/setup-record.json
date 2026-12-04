@@ -1,0 +1,109 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-spring-framewo-37234-7a405fbcacf2",
+  "request": "verification/setups/pr-spring-framewo-37234-7a405fbcacf2/request.json",
+  "folder": "verification/setups/pr-spring-framewo-37234-7a405fbcacf2",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-spring-framewo-37234-7a405fbcacf2/input-lock.json",
+    "state": "pinned",
+    "entries": 7
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "pr-37234",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37234",
+      "revisions": {
+        "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+        "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "pr-37234",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+      "operation": "verification/readiness/01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49.json",
+      "job": {
+        "id": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b",
+        "state": "uncommitted",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "not resolved yet"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "The plan's observation task caller-runtime is served by the template task landed-tests with the spring-web runtime closure (template option runtime: [spring-web]); no separate hand-written caller-runtime task was added.",
+      "why": "The brief asks for each pin's original spring-web JAR, its ordered runtime closure and the JVM identity; run-setup step 1a gives a merged PR's two pins the landed-tests template, whose runtime option keeps exactly those jars and their resolved runtime scope in the receipt, from which python3 jobs/classpath.py write RECEIPT --module spring-web takes the caller's class path. A handoff or domain tool that looks the task up by the plan's name caller-runtime must map it to landed-tests (the #37445 capture recipe is reused through the template, not its hand-written case_task.sh).",
+      "case": "pr-37234",
+      "rely": "may",
+      "at": "2026-12-04T05:49:29+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "No earlier receipt or fixture is reused; the #37445 caller-runtime receipt 1107e11c covers b29f36d1/ab937eeb, not these pins.",
+      "why": "A receipt is valid only for the revisions it pinned; the brief asks to reuse the capture recipe at the present pins, which the template's runtime option does.",
+      "case": "pr-37234",
+      "rely": "may",
+      "at": "2026-12-04T05:49:29+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "resolveFrom: this machine's s-full-mirror first, then Maven Central, the Gradle plugin portal, repo.spring.io milestone and snapshot.",
+      "why": "A local mirror needs no permission and comes first; the outside repositories are the ones the Spring build profile and earlier Spring setups used, all on the runner's allowed list, so nothing waits on a person for a source.",
+      "rely": "may",
+      "at": "2026-12-04T05:49:29+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "The observation JDK is this machine's Temurin 25.0.5+8-LTS (jdk-25.0.5-8-LTS), the JDK the template chose for the build's Java 25 toolchain.",
+      "why": "The plan selects JDK feature 25 for both observations and the brief leaves the exact build to setup; the machine holds 25.0.5, so no JDK is fetched; the pin job records its identity.",
+      "case": "pr-37234",
+      "rely": "may",
+      "at": "2026-12-04T05:49:30+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The request's shared operation lays the task over /usr/share/base-files with empty dependency caches (view PR37234_VIEW), as the Spring #37445 setup (java-pr-project-depth) did: no earlier campaign's cache is laid in; each pin comes from the bare mirror by id, every dependency through the template's Gradle door from resolveFrom, Gradle 9.7.1 as a pinned input. No rounds limit, Gradle home or verification setting is set by hand.",
+      "why": "setup.py tasks needs a base; an empty one keeps the receipt's inputs to what the door fetched and verified, so the runtime closure the caller observation reads is exactly the build's resolution at each pin.",
+      "rely": "may",
+      "at": "2026-12-04T05:59:46+00:00",
+      "n": 5
+    }
+  ],
+  "rely": {
+    "may": [
+      "pr-37234: The plan's observation task caller-runtime is served by the template task landed-tests with the spring-web runtime closure (template option runtime: [spring-web]); no separate hand-written caller-runtime task was added. (setup agent (Opus 5.5): The brief asks for each pin's original spring-web JAR, its ordered runtime closure and the JVM identity; run-setup step 1a gives a merged PR's two pins the landed-tests template, whose runtime option keeps exactly those jars and their resolved runtime scope in the receipt, from which python3 jobs/classpath.py write RECEIPT --module spring-web takes the caller's class path. A handoff or domain tool that looks the task up by the plan's name caller-runtime must map it to landed-tests (the #37445 capture recipe is reused through the template, not its hand-written case_task.sh).)",
+      "pr-37234: No earlier receipt or fixture is reused; the #37445 caller-runtime receipt 1107e11c covers b29f36d1/ab937eeb, not these pins. (setup agent (Opus 5.5): A receipt is valid only for the revisions it pinned; the brief asks to reuse the capture recipe at the present pins, which the template's runtime option does.)",
+      "resolveFrom: this machine's s-full-mirror first, then Maven Central, the Gradle plugin portal, repo.spring.io milestone and snapshot. (setup agent (Opus 5.5): A local mirror needs no permission and comes first; the outside repositories are the ones the Spring build profile and earlier Spring setups used, all on the runner's allowed list, so nothing waits on a person for a source.)",
+      "pr-37234: The observation JDK is this machine's Temurin 25.0.5+8-LTS (jdk-25.0.5-8-LTS), the JDK the template chose for the build's Java 25 toolchain. (setup agent (Opus 5.5): The plan selects JDK feature 25 for both observations and the brief leaves the exact build to setup; the machine holds 25.0.5, so no JDK is fetched; the pin job records its identity.)",
+      "The request's shared operation lays the task over /usr/share/base-files with empty dependency caches (view PR37234_VIEW), as the Spring #37445 setup (java-pr-project-depth) did: no earlier campaign's cache is laid in; each pin comes from the bare mirror by id, every dependency through the template's Gradle door from resolveFrom, Gradle 9.7.1 as a pinned input. No rounds limit, Gradle home or verification setting is set by hand. (setup agent (Claude Opus 5.5): setup.py tasks needs a base; an empty one keeps the receipt's inputs to what the door fetched and verified, so the runtime closure the caller observation reads is exactly the build's resolution at each pin.)"
+    ],
+    "mayNot": [
+      "pr-37234 landed-tests: no readiness yet (not resolved yet).",
+      "revision `2d478f7d9b7afa47e625a19a4f27a3b63b6f434f` of spring-framework is pinned by its id alone: its signature is missing.",
+      "revision `85c8bb674cd7dbef46f172da8b7fc048f45f53be` of spring-framework is pinned by its id alone: its signature is missing."
+    ]
+  }
+}

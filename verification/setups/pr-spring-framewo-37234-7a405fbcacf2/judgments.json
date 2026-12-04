@@ -29,5 +29,12 @@
     "case": "pr-37234",
     "rely": "may",
     "at": "2026-12-04T05:49:30+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The request's shared operation lays the task over /usr/share/base-files with empty dependency caches (view PR37234_VIEW), as the Spring #37445 setup (java-pr-project-depth) did: no earlier campaign's cache is laid in; each pin comes from the bare mirror by id, every dependency through the template's Gradle door from resolveFrom, Gradle 9.7.1 as a pinned input. No rounds limit, Gradle home or verification setting is set by hand.",
+    "why": "setup.py tasks needs a base; an empty one keeps the receipt's inputs to what the door fetched and verified, so the runtime closure the caller observation reads is exactly the build's resolution at each pin.",
+    "rely": "may",
+    "at": "2026-12-04T05:59:46+00:00"
   }
 ]

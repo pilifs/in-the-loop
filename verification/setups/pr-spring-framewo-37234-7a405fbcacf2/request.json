@@ -161,6 +161,19 @@
     "https://repo.spring.io/milestone/",
     "https://repo.spring.io/snapshot/"
   ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in the Spring #37445 setup (java-pr-project-depth): each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle 9.7.1 distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "PR37234_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
   "tools": [
     {
       "id": "jdk-17.0.21-9",
