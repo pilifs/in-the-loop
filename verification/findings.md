@@ -18,6 +18,13 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-111: a review's publication fails to format a queued job that has no status reason
+
+- **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes (the advisor's rule against shared-tool repairs prompted by a cohort position).
+- **Raised**: 2026-12-04 by the brief queue's watcher, from jsoup #2615's domain run (`pr-jsoup-2615-cc9e90192da1-brief`), whose summary says the first publication attempt "exposed a formatter error when a queued job had no status reason" and that publication succeeded once the job was collected. The attempt is kept in the case's `publication-attempts/queued.json`.
+- **Needs**: `brief_queue.py project-publish` (or what renders its job lines) to render a job that is still queued and carries no reason, with a unit test of that row.
+- **Closes when**: publishing a case with a queued, reasonless job renders the job as queued instead of failing.
+
 ### VF-110: the shared project worker looks for a rebuilt JAR where a setup may not have staged it
 
 - **Status**: open, for after the first-attempt ledger of `java-pr-proof-transfer-20` closes: a shared-tool repair prompted by a cohort position waits until then (the advisor's rule for the wave).
