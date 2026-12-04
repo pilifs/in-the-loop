@@ -2,9 +2,9 @@
   "schema": "itl-input-pins/v1",
   "batch": "pr-resilience4j-2507-4668470137f7",
   "state": "pinned",
-  "pinnedAt": "2026-12-04T10:13:49+00:00",
-  "job": "20261203-224308-pr-resilience4j-2507-pin-a0234bcf",
-  "inputs": "6351619f2526c0b728d14a5c7c4a4ea38187242e06dc71a5c09a8b2e957f2ada",
+  "pinnedAt": "2026-12-04T10:58:45+00:00",
+  "job": "20261203-224308-pr-resilience4j-2507-pin-014037c3",
+  "inputs": "45c0217bb089f5f6aca14b7376383564d0f2e1c5339c18bb8f88acb50ae50081",
   "keys": null,
   "entries": [
     {
@@ -13,7 +13,7 @@
       "name": "resilience4j",
       "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
       "url": "https://github.com/resilience4j/resilience4j.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
@@ -31,7 +31,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.4.1"
       },
       "signature": {
         "state": "not-checked",
@@ -56,7 +56,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.4.1"
       },
       "signature": {
         "state": "not-checked",
@@ -64,6 +64,38 @@
         "key": "B5690EEEBB952194",
         "why": "its key is not among the batch's keys, and no key is looked up outside"
       }
+    },
+    {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:gradle-9.4.1",
+      "kind": "gradle-distribution",
+      "version": "9.4.1",
+      "wrapperOf": {
+        "source": "resilience4j",
+        "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+      "sha256": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.4.1-bin.zip"
     }
   ],
   "problems": []
