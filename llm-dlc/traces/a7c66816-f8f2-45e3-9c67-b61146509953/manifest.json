@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a7c66816-f8f2-45e3-9c67-b61146509953",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/java-pr-proof-transfer-20-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T23:02:28.293Z",
+  "ended": "2026-12-04T23:06:02.750Z",
+  "duration_seconds": 214,
+  "stats": {
+    "turns": 1,
+    "api_calls": 26,
+    "tool_calls": 28,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 122431,
+    "usage": {
+      "input_tokens": 52,
+      "output_tokens": 16118,
+      "cache_read_input_tokens": 2307612,
+      "cache_creation_input_tokens": 110708
+    }
+  },
+  "tools": {
+    "Bash": 26,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/java-pr-proof-transfer-20-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T23:02:28.293Z",
+      "ended": "2026-12-04T23:06:02.750Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 16118,
+        "cache_read_input_tokens": 2307612,
+        "cache_creation_input_tokens": 110708
+      },
+      "peak_context_tokens": 122431
+    }
+  ],
+  "log": {
+    "sha256": "0109485561fbd402227405bd89e968df55c1553af19de7acc1e23ac5320d7f22",
+    "bytes": 1014285,
+    "lines": 244,
+    "gzip_bytes": 231176,
+    "path": "llm-dlc/traces/a7c66816-f8f2-45e3-9c67-b61146509953/logs/0109485561fbd402227405bd89e968df55c1553af19de7acc1e23ac5320d7f22.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xsnmuwywxmlvyoqkvttzsuvqokmsxwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
+      "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
+      "log_sha256": "0109485561fbd402227405bd89e968df55c1553af19de7acc1e23ac5320d7f22"
+    }
+  ],
+  "logs": {
+    "0109485561fbd402227405bd89e968df55c1553af19de7acc1e23ac5320d7f22": {
+      "bytes": 1014285,
+      "lines": 244,
+      "gzip_bytes": 231176,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

@@ -1,0 +1,703 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "java-pr-proof-transfer-20",
+  "created": "2026-12-04T23:05:17+00:00",
+  "title": "Java PR proof transfer (20): pinned pairs and landed tests for position 2 and the guided cases 13-20",
+  "askedBy": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+  "pinNetwork": "fetch",
+  "sources": [
+    {
+      "name": "spring-framework",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git"
+    },
+    {
+      "name": "commons-lang",
+      "url": "https://github.com/apache/commons-lang.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git"
+    },
+    {
+      "name": "commons-collections",
+      "url": "https://github.com/apache/commons-collections.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git"
+    },
+    {
+      "name": "agrona",
+      "url": "https://github.com/aeron-io/agrona.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/agrona.git"
+    },
+    {
+      "name": "maven",
+      "url": "https://github.com/apache/maven.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/maven.git"
+    },
+    {
+      "name": "reactor-core",
+      "url": "https://github.com/reactor/reactor-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/reactor-core.git"
+    },
+    {
+      "name": "h2database",
+      "url": "https://github.com/h2database/h2database.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/h2database.git"
+    },
+    {
+      "name": "guava",
+      "url": "https://github.com/google/guava.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and each build tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "PT20_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "p02-spring-37003",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37003",
+      "revisions": {
+        "parent": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
+        "fix": "0de56c41df6c1ac3c179457004e1c6dc6165963d"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.7.1"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "p02-spring-37003: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json",
+              "sha256": "131db6d5b86b0d37645dbdd4567e4918d7e67b851000d5654281b76b62785125"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-framework",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json fix verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json parent verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p02-spring-37003.json transplant verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p02-spring-37003/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "p13-lang-1875",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1875",
+      "revisions": {
+        "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+      },
+      "tasks": [],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      }
+    },
+    {
+      "case": "p14-collections-716",
+      "source": "commons-collections",
+      "pullRequest": "https://github.com/apache/commons-collections/pull/716",
+      "revisions": {
+        "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+        "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "p14-collections-716: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json",
+              "sha256": "e14dd497fafce428523ce9ef2a3ec4add8817e56fe32e0a63baeb06a6001f0fb"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-collections",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json fix verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json parent verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json transplant verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "p15-lang-1519",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1519",
+      "revisions": {
+        "fix": "eefe5c88bc54a164380652f8c48c375c0ed2fa31"
+      },
+      "tasks": [],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      }
+    },
+    {
+      "case": "p16-agrona-385",
+      "source": "agrona",
+      "pullRequest": "https://github.com/aeron-io/agrona/pull/385",
+      "revisions": {
+        "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+      },
+      "tasks": [],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      }
+    },
+    {
+      "case": "p17-maven-12237",
+      "source": "maven",
+      "pullRequest": "https://github.com/apache/maven/pull/12237",
+      "revisions": {
+        "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+        "fix": "123b43ad1a52783a6a8f825ee62ced6ed31486f5"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "p17-maven-12237: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json",
+              "sha256": "b66d4a18e63c984c359db7f1dc664f77775c17c7c037f039c1d8a83c0e3ff35a"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/maven",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237.json transplant verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "p18-reactor-4440",
+      "source": "reactor-core",
+      "pullRequest": "https://github.com/reactor/reactor-core/pull/4440",
+      "revisions": {
+        "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+      },
+      "tasks": [],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      }
+    },
+    {
+      "case": "p19-h2-4572",
+      "source": "h2database",
+      "pullRequest": "https://github.com/h2database/h2database/pull/4572",
+      "revisions": {
+        "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+      },
+      "tasks": [],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      }
+    },
+    {
+      "case": "p20-guava-8850",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8850",
+      "revisions": {
+        "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+        "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "jdk-temurin-27",
+        "maven-3.10.0"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "p20-guava-8850: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json",
+              "sha256": "ec5014ff8d927d3bd78631ea356f91fe0870b5b350be143ebe21fb10fbd13032"
+            },
+            "build": "maven on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "google/guava",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json transplant verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.7.1",
+      "kind": "gradle-distribution",
+      "version": "9.7.1",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "29602e95b6e5ee6b948e65141c036ed1d2613dda"
+      },
+      "as": "downloads/gradle-9.7.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-temurin-27",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 27,
+      "as": "downloads/jdk-temurin-27.tar.gz"
+    }
+  ]
+}
