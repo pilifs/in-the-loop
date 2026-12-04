@@ -1,0 +1,109 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7c6faac06ed6157041d70070033a8ee3e61c366664219288ff951e2c3969ef8e",
+  "runtimeSha256": "e247e5448b88f0d534be217e4e419a9806f6ed52e8301d1f1d68d285e0cc28e3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "60b3a7abf1612c5e7914f1843012fbd589fd23f2ccc49e54aaaa8a50f21d00a5"
+  },
+  "deployments": {
+    "baseline": {
+      "callerClasses": {
+        "PublicCaller$Lookup.class": "f6b21cfe64b205484b0cf298bca5ba27ed88f77bf24bb0b4c576ce5453c7be8f",
+        "PublicCaller.class": "044ef8bfd95d0f0bdffa81c7e24977bd15332ef4554d65fd10ab55c1ed3222cd",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "558.1",
+          "outcome": {
+            "return": "resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "558.3",
+          "outcome": {
+            "return": "resolved=commons-io:commons-io:2.22.0,providers=[commons-io:commons-io:2.22.0],loaded=commons-io:commons-io:2.22.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "558.4",
+          "outcome": {
+            "return": "true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "558.5",
+          "outcome": {
+            "return": "true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "558.1",
+          "outcome": {
+            "return": "resolved=org.apache.commons:commons-lang3:3.21.0,providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "558.3",
+          "outcome": {
+            "return": "resolved=commons-io:commons-io:2.22.0,providers=[commons-io:commons-io:2.22.0],loaded=commons-io:commons-io:2.22.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "558.4",
+          "outcome": {
+            "return": "true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "558.5",
+          "outcome": {
+            "return": "true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "managed": {
+      "callerClasses": {
+        "PublicCaller$Lookup.class": "f6b21cfe64b205484b0cf298bca5ba27ed88f77bf24bb0b4c576ce5453c7be8f",
+        "PublicCaller.class": "044ef8bfd95d0f0bdffa81c7e24977bd15332ef4554d65fd10ab55c1ed3222cd",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "558.2",
+          "outcome": {
+            "return": "resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "558.2",
+          "outcome": {
+            "return": "resolved=org.apache.commons:commons-lang3:3.20.0,providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
