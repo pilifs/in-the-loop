@@ -67,7 +67,8 @@ class LiteralsNote(unittest.TestCase):
                 mock.patch.object(sync, "_cmd", return_value=""), mock.patch.object(sync, "_hostnames", return_value=set()):  # no process is asked
             pairs, _ = sync.personal_literals()
         secrets = [p[0] for p in pairs if p[3] == "local-secret"]
-        self.assertEqual(sorted(secrets), sorted([token(1), token(1001)]), "as before they were named apart")
+        # with them, the key of the review kinds' finding ids: a secret of this machine like any other
+        self.assertEqual(sorted(secrets), sorted([token(1), token(1001), sync.finding_key().hex()]), "as before they were named apart")
         self.config.unlink()
         self.assertEqual(sync.rotating_literals(), [], "no wrangler login: none")
 

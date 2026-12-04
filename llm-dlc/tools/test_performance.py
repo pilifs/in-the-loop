@@ -64,6 +64,11 @@ def setUpModule():
     mock.patch.object(sync, "CHECK_CACHE", state / "check-cache.json").start()
     mock.patch.object(sync, "SYNC_CACHE", state / "sync-cache.json").start()
     mock.patch.object(sync, "UPLOADS", state / "uploads.json").start()
+    # The record of the values a redactor marked (sync.remember_marked) is bound to the state folder at import: with
+    # the folder alone patched, a test that seals a log again wrote this machine's own record when the file was run
+    # directly (an independent review, 2026-12-04).
+    mock.patch.object(sync, "FINDINGS_CACHE", state / sync.FINDINGS_CACHE.name).start()
+    sync._FINDING_KEYS.clear()
     # No slot of this host's budget, and nothing sealed into this machine's private archive, however the file is run
     # (the test runner sets both; `python3 test_performance.py` does not).
     mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(state / "transfers"), "ITL_ORIGINALS_OFF": "1"}).start()
@@ -489,15 +494,16 @@ class Stamp(unittest.TestCase):
         return {sync.finding_id(kind, value): {"level": level, "kind": kind, "masked": sync._mask(value), "value": value,
                                                "count": 1, "where": {"s"}}}
 
-    def test_an_open_warning_is_proposed_and_the_stamp_goes_ahead(self):
-        with mock.patch.object(sync, "open_findings", return_value=self.finding("warn", "public-ip", self.IP)):
+    def test_an_open_value_of_a_review_kind_holds_no_stamp_up_and_nothing_is_proposed_for_it(self):
+        # Until policy 10 the stamp carried it onto the allow list as a proposal, which `check` then warned of until a
+        # person decided. It is redacted now, or will be before an upload, and waits for no one.
+        out = io.StringIO()
+        with mock.patch.object(sync, "open_findings", return_value=self.finding("warn", "public-ip", self.IP)), mock.patch("sys.stdout", out):
             self.assertEqual(sync.cmd_stamp([]), 0)
         redaction_rules.write_stamp.assert_called_once_with()
-        (entry,) = sync.load_allowlist().values()
-        self.assertEqual(entry["status"], "proposed")
-        self.assertNotIn(self.IP, sync.ALLOWLIST.read_text())
-        self.assertEqual(sync.allowlist_problems(sync.Redactor())[0], [])
-        self.assertEqual(len(sync.allowlist_problems(sync.Redactor())[1]), 1)  # check warns about it
+        self.assertEqual(sync.load_allowlist(), {})
+        self.assertIn("note  1 value(s) of review kinds are redacted, or will be before an upload", out.getvalue())
+        self.assertFalse(any(row.startswith("warn") for row in out.getvalue().splitlines()), out.getvalue())
 
     def test_an_open_error_refuses_it(self):
         found = self.finding("ERROR", "email", "someone" + "@" + "corp.test")
@@ -545,6 +551,19 @@ class MadeUpRedactor(sync.Redactor):
 
     def __init__(self, reviewed=None):
         redactor.Redactor.__init__(self, (PAIRS, USER), reviewed or {})
+
+
+class KeyedRedactor(MadeUpRedactor):
+    """MadeUpRedactor as sync's Redactor is on a machine since policy 10: with a key for the ids of the review kinds
+    (a made-up one), under which a value of such a kind is marked where a log is made, and the values a person
+    approved (`approved`, which a test sets), which stay as found."""
+    approved: list = []
+
+    def __init__(self, reviewed=None):
+        key = hashlib.sha256(b"a made-up key for these tests").digest()
+        redactor.Redactor.__init__(self, (PAIRS, USER), reviewed or {}, (key.hex(), [list(pair) for pair in type(self).approved], []))
+        self.reviewed = {**self.reviewed, **{self.id_of(kind, value): {} for kind, value in type(self).approved}}
+        self.kept = set()
 
 
 def made_up_transcript(rng: random.Random, lines: int) -> bytes:
@@ -659,6 +678,29 @@ class Caches(unittest.TestCase):
         with mock.patch.object(sync, "metrics_problems", return_value=([], [])):
             return sync.check_sessions({"s1": m}, self.r, remote=False, scans=scans)
 
+    def test_check_says_a_redaction_nobody_reviewed_in_a_note_and_an_approval_since_in_another(self):
+        ip, home = "203.0." + "113.5", "/ho" + "me/" + "bravo"
+        text = "".join(json.dumps({"n": n, "text": t}) + "\n" for n, t in enumerate((f"section {ip}", f"under {home} and {ip}")))
+        full = KeyedRedactor()(text)
+        shas = [sync.store_log("s1", data)["sha256"] for data in (full, full[:full.index(b"\n") + 1])]
+        m = {"schema": sync.SCHEMA, "log": {"sha256": shas[0]}, "subagents": [], "stats": {"usage": {}},
+             "commits": [{"change_id": "c1", "log_sha256": shas[1]}], "logs": {sha: {} for sha in shas}}
+        self.r = KeyedRedactor()
+        scans = sync.ScanCache(self.r, path=None)
+        errors, warnings, notes, _ = self.check(m, scans)
+        self.assertEqual(warnings, [])  # until policy 10: a warning for each log, for a person to judge before a push
+        self.assertEqual([e for e in errors if "summary.md" not in e], [])
+        self.assertEqual([n for n in notes if "review kinds" in n],
+                         ["s1: 2 value(s) of review kinds (other-home-dir ×1, public-ip ×1) are redacted in 2 log(s) not uploaded yet, "
+                          "and nobody has reviewed them: `sync.py review` lists them, and an approval puts a value back"])
+        self.assertEqual(scans.decided, {("s1", sha): "eligible" for sha in shas})  # nothing waits for a person
+        with mock.patch.object(KeyedRedactor, "approved", [("public-ip", ip)]):
+            self.r = KeyedRedactor()
+            notes = self.check(m, sync.ScanCache(self.r, path=None))[2]
+        self.assertIn("s1: 1 value(s) a person approved since stand redacted in 2 log(s) not uploaded yet: each log is sealed again "
+                      "with them before its upload", notes)
+        self.assertEqual(len([n for n in notes if "nobody has reviewed them" in n and "other-home-dir ×1)" in n]), 1)
+
     def test_check_scans_a_log_once_by_its_content(self):
         texts = ['{"ip":"203.0.' + '113.%d"}\n' % n for n in range(1, 4)]
         current = "".join(texts).encode()
@@ -670,8 +712,12 @@ class Caches(unittest.TestCase):
         scans = sync.ScanCache(self.r, path)
         first = self.check(m, scans)
         scans.save()
-        self.assertEqual(len([w for w in first[1] if "public-ip" in w]), 3)
-        self.assertEqual(scans.decided, {("s1", sha): "needs-a-person" for sha in shas})  # each not public yet, and nobody decided
+        # Three values of a review kind stand as found in logs not public yet. Until policy 10 that was a warning a log
+        # and a state of its own; it is one note for the session now, and nothing waits for a person.
+        self.assertEqual([w for w in first[1] if "public-ip" in w], [])
+        (note,) = [n for n in first[2] if "public-ip" in n]
+        self.assertIn("s1: 3 value(s) of review kinds (public-ip ×3) stand as found in 3 log(s) made before redaction policy 10", note)
+        self.assertEqual(scans.decided, {("s1", sha): "eligible" for sha in shas})
         self.assertEqual(first, self.check(m, None))  # what scanning everything says
         scans = sync.ScanCache(self.r, path)
         self.assertEqual(set(scans.entries), set(shas))
@@ -689,8 +735,9 @@ class Caches(unittest.TestCase):
         sync.log_path("s1", shas[2]).write_bytes(gzip.compress(b'{"ip":"198.51.' + b'100.4"}\n'))
         third = self.check(m, sync.ScanCache(self.r, path))
         self.assertIn(f"s1: log {shas[2][:12]} content does not match its name", third[0])
-        self.assertEqual([w for w in third[1] if shas[2][:12] in w], 
-                         [f"s1: log {shas[2][:12]}: public-ip ×1: " + sync._mask("198.51." + "100.4")])
+        # (what it holds: a fourth value of a review kind, said in the session's one note, as the others are)
+        self.assertEqual(third[1], [])
+        self.assertTrue(any("s1: 4 value(s) of review kinds (public-ip ×4) stand as found in 3 log(s)" in n for n in third[2]), third[2])
 
 
 class Previews(unittest.TestCase):
@@ -802,16 +849,18 @@ class Previews(unittest.TestCase):
             self.assertEqual(scan(), full)
         self.assertEqual(scan("s1"), full)
 
-    def test_stamp_proposes_from_the_caches(self):
+    def test_stamp_reads_from_the_caches_and_proposes_nothing(self):
+        out = io.StringIO()
         with mock.patch.object(sync, "Redactor", MadeUpRedactor), mock.patch.object(sync, "ALLOWLIST", Path(self.tmp.name) / "a.json"), \
-                mock.patch.object(redaction_rules, "write_stamp") as write, mock.patch("sys.stdout", io.StringIO()), \
+                mock.patch.object(redaction_rules, "write_stamp") as write, mock.patch("sys.stdout", out), \
                 mock.patch("sys.stderr", io.StringIO()):
             sync.summary_path("s1").unlink()  # its email is an error, which refuses a stamp
             self.assertEqual(sync.cmd_stamp([]), 0)
             write.assert_called_once_with()
-            proposed = sync.load_allowlist()
-        self.assertEqual({e["masked"] for e in proposed.values()}, {sync._mask(ip) for ip in self.IPS[:4]})
-        self.assertFalse(any(ip in json.dumps(proposed) for ip in self.IPS))
+            self.assertEqual(sync.load_allowlist(), {})  # until policy 10: one proposal for each open warning
+        self.assertEqual({row.split()[4] for row in out.getvalue().splitlines() if " warn " in row}, {sync._mask(ip).split()[0] for ip in self.IPS[:4]})
+        self.assertIn("note  4 value(s) of review kinds", out.getvalue())
+        self.assertFalse(any(ip in out.getvalue() for ip in self.IPS))
 
 
 class Checks(unittest.TestCase):
@@ -1076,6 +1125,33 @@ class ReviewShow(unittest.TestCase):
         self.assertEqual(opened, ["in the finding's session"])
         self.assertIn("×1", out.getvalue().splitlines()[1])
         self.assertNotIn(value, out.getvalue())
+
+    def test_a_redacted_value_is_shown_by_the_words_around_its_marker_and_never_by_its_value(self):
+        value, other = "203.0." + "113.77", "203.0." + "113.78"
+        fid = "ab" * 16
+        marker = redaction_rules.marker("public-ip", fid)
+        found = {fid: {"level": "redacted", "kind": "public-ip", "count": 2, "masked": sync._mask(value), "where": {"aaaaaaaa"}, "value": value}}
+        text = f"section {marker} of the standard, beside {other}\nsection {marker} of the standard, beside {other}\n".encode()
+        out = io.StringIO()
+        with mock.patch.object(sync, "Redactor", MadeUpRedactor), mock.patch.object(sync, "open_findings", return_value=found), \
+                mock.patch.object(sync, "preview_caches", return_value=(None, None, None)), \
+                mock.patch.object(sync, "scan_targets", return_value=iter([("aaaaaaaa-1111", "aaaaaaaa-1111", "sha1", text, len(text))])), \
+                mock.patch.object(sync, "person_at_terminal", return_value=False), contextlib.redirect_stdout(out):
+            self.assertEqual(sync.show_finding(fid[:16]), 0)
+        self.assertIn(f"×2  section {marker} of the standard, beside {sync._mask(other)}", out.getvalue())
+        self.assertNotIn(value, out.getvalue())
+        self.assertNotIn(other, out.getvalue())  # another value on the line is masked, as ever
+        # An agent's session is a log: no part of a value the logs hold a marker for is printed into one, its mask included.
+        self.assertIn(sync.NOT_SHOWN, out.getvalue())
+        self.assertNotIn(sync._mask(value), out.getvalue())
+        row = found[fid]
+        with mock.patch.object(sync, "person_at_terminal", return_value=True):
+            self.assertEqual(sync.shown_mask(row), sync._mask(value))  # a person's terminal shows it masked
+        with mock.patch.object(sync, "person_at_terminal", return_value=False):
+            self.assertEqual(sync.shown_mask({**row, "level": "warn"}), sync._mask(value))  # a value that stands in a log is masked, as ever
+            self.assertEqual(sync.shown_mask({**row, "masked": sync.NOT_HELD}), sync.NOT_HELD)
+        with mock.patch.object(sync, "in_agent_session", return_value=False), mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(sync.shown_mask(row), sync.NOT_SHOWN)  # no agent's mark, and no terminal either: a pipe gets none
 
 
 class Fingerprints(unittest.TestCase):
@@ -2110,6 +2186,133 @@ class Uploads(unittest.TestCase):
             self.fresh_machine()
             self.assertEqual(self.outcome(sync.cmd_upload, LLM_TRACES_UPLOAD_JOBS=jobs, LLM_TRACES_PUT_JOBS=puts),
                              expected, (jobs, puts))
+
+    def sealed(self, text, redact=None):
+        """A session with one commit whose log is `text` as `redact` seals it: (log, its content)."""
+        data = (redact or KeyedRedactor())(text)
+        sha = sync.store_log("s1", data)["sha256"]
+        sync.save_manifest("s1", {"schema": sync.SCHEMA, "commits": [{"change_id": "c1", "log_sha256": sha}], "subagents": [], "logs": {sha: {}}})
+        return sha, data
+
+    def test_an_approval_puts_a_value_back_in_a_log_not_uploaded_yet_and_a_published_log_keeps_its_bytes(self):
+        ip, other = "203.0." + "113.7", "203.0." + "113.8"
+        text = json.dumps({"type": "user", "text": f"section {ip} and {other}"}) + "\n" + json.dumps({"n": 2, "text": "plain"}) + "\n"
+        with mock.patch.object(sync, "Redactor", KeyedRedactor):
+            named, data = self.sealed(text)
+            self.assertNotIn(ip.encode(), data)
+            # The same log was published before the approval, for another commit: on the CDN, with its URL on record.
+            published = sync.store_log("s1", data + b'{"later":1}\n')["sha256"]
+            self.cdn[sync.log_url("s1", published)] = sync.log_path("s1", published).read_bytes()
+            m = sync.all_manifests()["s1"]
+            m["commits"].append({"change_id": "c0", "log_sha256": published})
+            m["logs"][published] = {"url": sync.log_url("s1", published)}
+            sync.save_manifest("s1", m)
+            before = dict(self.cdn)
+            with mock.patch.object(KeyedRedactor, "approved", [("public-ip", ip)]):  # a person approves, on a list no test shares
+                code, out, err = self.run_upload(sync.cmd_upload)
+                again = sync.sha256(KeyedRedactor()(text))  # the log as sealing under the approval gives it
+                self.assertEqual((code, err), (0, []))
+                self.assertEqual(self.put_log, [sync.log_url("s1", again)])
+                self.assertEqual(gzip.decompress(self.cdn[sync.log_url("s1", again)]), KeyedRedactor()(text))
+                self.assertIn(ip.encode(), gzip.decompress(self.cdn[sync.log_url("s1", again)]))
+                self.assertNotIn(other.encode(), gzip.decompress(self.cdn[sync.log_url("s1", again)]))  # nobody approved that one
+                self.assertEqual({url: data for url, data in self.cdn.items() if url in before}, before)  # what was public is as it was
+                self.assertNotIn(sync.log_url("s1", named), self.cdn)  # the log as the commit names it never goes out
+                self.assertTrue(any(f"s1/{named[:12]}: sealed again as {again[:12]} before its upload: 1 marker(s) put back" in line for line in out), out)
+                logs = sync.all_manifests()["s1"]["logs"]
+                self.assertEqual((logs[named]["resealed"], logs[named].get("url"), logs[again]["url"]), (again, None, sync.log_url("s1", again)))
+                self.assertEqual((logs[again]["bytes"], logs[again]["lines"]), (len(KeyedRedactor()(text)), 2))
+                facts = promotion.publications(sync)
+                self.assertEqual((facts["s1", "sha256:" + named]["disposition"], facts["s1", "sha256:" + named]["as"], facts["s1", "sha256:" + named]["restored"]),
+                                 ("resealed", "sha256:" + again, 1))
+                self.assertEqual(facts["s1", "sha256:" + again]["disposition"], "public")
+                self.assertEqual(promotion.resealed(sync), {("s1", named): again})
+                # A manifest that does not say so yet (another workspace's) learns it from the facts, as it learns a URL.
+                bare = sync.with_publications("s1", {"logs": {named: {}}})["logs"]
+                self.assertEqual((bare[named]["resealed"], bare[again]["url"]), (again, sync.log_url("s1", again)))
+                # Nothing is left to upload, `check` has no error and says what happened, and a push finds the commit's log published.
+                self.assertEqual((self.run_upload(sync.cmd_upload)[0], self.put_log), (0, [sync.log_url("s1", again)]))
+                m = {**sync.all_manifests()["s1"], "log": {"sha256": named}, "stats": {"usage": {}}}
+                with mock.patch.object(sync, "metrics_problems", return_value=([], [])), mock.patch.object(sync, "remote_matches", return_value=True):
+                    errors, warnings, notes, _ = sync.check_sessions({"s1": m}, KeyedRedactor(), remote=False)
+                self.assertEqual((errors[:-1], warnings), ([], []), errors)  # (the made-up session has no summary.md: its one error)
+                self.assertIn(f"s1: log {named[:12]} was sealed again before its upload and is published as {again[:12]}", notes)
+                self.assertEqual(sync.published_as(m["logs"], named), (again, sync.log_url("s1", again)))
+
+    def test_a_log_made_before_policy_10_is_marked_before_its_upload(self):
+        ip = "203.0." + "113.7"
+        text = json.dumps({"type": "user", "text": f"at {ip}"}) + "\n"
+        with mock.patch.object(sync, "Redactor", KeyedRedactor):
+            named, data = self.sealed(text, MadeUpRedactor())  # as every log was sealed until then: the value as found
+            self.assertIn(ip.encode(), data)
+            code, out, err = self.run_upload(sync.cmd_upload)
+            again = sync.sha256(KeyedRedactor()(text))
+        self.assertEqual((code, err, list(self.cdn)), (0, [], [sync.log_url("s1", again)]))
+        self.assertNotIn(ip.encode(), gzip.decompress(self.cdn[sync.log_url("s1", again)]))
+        self.assertTrue(any("0 marker(s) put back to a value a person approved, 1 value(s) of review kinds redacted" in line for line in out), out)
+        self.assertFalse(any(line.startswith("warn") for line in out), out)  # until then: published as found, with a warning
+
+    def test_a_value_put_back_into_what_the_rules_remove_leaves_the_log_as_it_was_sealed(self):
+        ip = "203.0." + "113.7"
+        text = json.dumps({"type": "user", "text": f"at {ip}"}) + "\n"
+        with mock.patch.object(sync, "Redactor", KeyedRedactor), mock.patch.object(KeyedRedactor, "approved", [("public-ip", ip)]):
+            named, data = self.sealed(text, KeyedRedactor.__mro__[1]() if False else redactor.Redactor(
+                (PAIRS, USER), {}, (hashlib.sha256(b"a made-up key for these tests").digest().hex(), [], [])))
+            with mock.patch.object(KeyedRedactor, "resealed", lambda self, log, restore=True: (
+                    log + ("key " + SECRET + "\n").encode(), 1, 0) if restore else (log, 0, 0)):
+                code, out, err = self.run_upload(sync.cmd_upload)
+        self.assertEqual((code, err, list(self.cdn)), (0, [], [sync.log_url("s1", named)]))
+        self.assertTrue(any("no value is put back in it" in line and "unredacted ['local-secret']" in line for line in out), out)
+        self.assertNotIn("resealed", sync.all_manifests()["s1"]["logs"][named])
+
+    def test_a_log_whose_restore_the_rules_refuse_is_still_sealed_again_for_what_nobody_approved(self):
+        """A log of before policy 10 holds an address nobody approved, and the marker of an approved one where putting
+        the value back makes a credential of it. Nothing is put back, and the address does not go out as found: until
+        2026-12-04 the refusal dropped the marking too."""
+        ip, other = "203.0." + "113.7", "203.0." + "113.8"
+        key = hashlib.sha256(b"a made-up key for these tests").digest()
+        quoted = redaction_rules.marker("public-ip", redaction_rules.finding_id("public-ip", ip, key))
+        data = (json.dumps({"type": "user", "text": f"host {other}"}) + "\n" + json.dumps({"text": "pass" + f"word: {quoted}"}) + "\n").encode()
+        sha = sync.store_log("s1", data)["sha256"]
+        sync.save_manifest("s1", {"schema": sync.SCHEMA, "commits": [{"change_id": "c1", "log_sha256": sha}], "subagents": [], "logs": {sha: {}}})
+        with mock.patch.object(sync, "Redactor", KeyedRedactor), mock.patch.object(KeyedRedactor, "approved", [("public-ip", ip)]):
+            self.assertNotEqual(KeyedRedactor().leaks(KeyedRedactor().resealed(data)[0].decode()), [])  # put back, it is a credential
+            code, out, err = self.run_upload(sync.cmd_upload)
+        self.assertEqual((code, err, len(self.cdn)), (0, [], 1), out)
+        sent = gzip.decompress(next(iter(self.cdn.values())))
+        self.assertNotIn(other.encode(), sent)
+        self.assertNotIn(ip.encode(), sent)
+        self.assertIn(quoted.encode(), sent)  # the approved value's marker stays where it was
+        self.assertTrue(any("no value is put back in it" in line for line in out), out)
+        self.assertTrue(any("0 marker(s) put back to a value a person approved, 1 value(s) of review kinds redacted" in line for line in out), out)
+        self.assertEqual(sync.all_manifests()["s1"]["logs"][sha]["resealed"], sync.sha256(sent))
+
+    def test_a_withdrawal_of_the_log_a_log_was_sealed_again_as_stands_for_the_log_itself(self):
+        """Sealed again, the log a commit names is the log that was withdrawn: no later upload publishes it a second time."""
+        ip = "203.0." + "113.7"
+        text = json.dumps({"type": "user", "text": f"section {ip}"}) + "\n"
+        with mock.patch.object(sync, "Redactor", KeyedRedactor):
+            named, _ = self.sealed(text)
+            with mock.patch.object(KeyedRedactor, "approved", [("public-ip", ip)]):
+                self.assertEqual(self.run_upload(sync.cmd_upload)[0], 0)
+                again = sync.all_manifests()["s1"]["logs"][named]["resealed"]
+                url = sync.log_url("s1", again)
+                self.assertIn(url, self.cdn)
+                # A person takes it down, with a reason: off the CDN, withdrawn in the manifest and on record (cmd_unpublish).
+                del self.cdn[url]
+                m = sync.all_manifests()["s1"]
+                m["logs"][again] = {k: v for k, v in m["logs"][again].items() if k != "url"} | {"withdrawn": "it names a customer"}
+                sync.save_manifest("s1", m)
+                promotion.record_publication(sync, "s1", again, "withdrawn", reason="it names a customer", occurrence="made-up")
+                self.put_log.clear()
+                code, out, err = self.run_upload(sync.cmd_upload)
+                self.assertEqual((code, self.put_log, url in self.cdn), (0, [], False), (out, err))
+                self.assertTrue(any("on record as withdrawn on this machine and are not uploaded" in line and named[:12] in line for line in out), out)
+                # A workspace whose manifest knows nothing of it is refused by the uploader, which finds the same log again.
+                sync.save_manifest("s1", {"schema": sync.SCHEMA, "commits": [{"change_id": "c1", "log_sha256": named}], "subagents": [], "logs": {named: {}}})
+                code, out, err = self.run_upload(sync.cmd_upload)
+                self.assertEqual((code, self.put_log, url in self.cdn), (1, [], False), (out, err))
+                self.assertTrue(any("The withdrawal stands for this log too" in line for line in err), err)
 
     def test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says(self):
         logs = self.fixture()

@@ -23,7 +23,7 @@ llm-dlc/
   performance.md                    where sync.py's time goes, measured, and why it stays in Python for now
   index.json                        every session and the commits it made (generated)
   pricing.json                      list prices per model, written by hand, used for the metrics
-  allowlist.json                    false positives by value: proposed by an agent, approved by a person
+  allowlist.json                    values a person approved to stay in logs as found; proposals name one by a keyed id
   reviewed-findings.json            false positives a person reviewed, by hash, which `check` no longer raises
   summary-template.md               the template for each summary.md
   traces-readme-template.md         the template for traces/README.md
@@ -237,7 +237,7 @@ A session's last words cannot be in the log that a push from inside it publishes
 - run `jj describe` on a pushed commit, or remove `LLM-Trace` lines from any message
 - put secrets in prompts, files or command output; they would end up in a published log
 - print a raw transcript, `~/.claude.json`, or a real identifier while working on the redactor; test it with made-up values
-- mark a finding as a false positive yourself. Propose it instead with `sync.py allow propose ID --reason "why"`, tell the user what it is, and they run `sync.py allow approve` in their own terminal. A finding of a kind the redactor removes (an `ERROR`) can't go on the allow list: they run `sync.py review accept` for it
+- approve a value yourself, or propose every value the redactor marked. An address, another user's home directory, a header or a long token is a marker in the log by default (`[REDACTED:kind#id]`) and waits for no one: `check` says so in a note. When a log reads worse without one and you know what it is, you may propose it with `sync.py allow propose ID --reason "why"` (the id is the one in the marker), tell the user what it is, and they run `sync.py allow approve` in their own terminal. A finding of a kind the redactor removes (an `ERROR`) can't go on the allow list: they run `sync.py review accept` for it
 
 ## Unattended loops
 
@@ -466,7 +466,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   Codex has no bar that works for them (probed 2026-11-19, CLI 0.170): a file marked `read` in a permission
   profile is patched all the same, once the automatic reviewer lets the request through, and one marked `deny`
   cannot be read by `sync.py` either. So the bar is in the tool, for every client: the commands a person runs
-  (`allow approve`, `allow add`, `review accept`) leave a record of each decision on the machine, and `check`
+  (`allow approve`, `allow add`, `allow rekey`, `review accept`) leave a record of each decision on the machine, and `check`
   reports as an error a decision in either file that is neither in a published commit nor in that record
   ([specification](specification.md)). Such a decision waives nothing meanwhile (its finding stays raised),
   `single_run.py land` asks the same of a workspace's line before it merges it (`sync.py

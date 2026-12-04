@@ -35,6 +35,7 @@ The module is given sync.py's own module object (`s`), since sync.py runs as __m
 from __future__ import annotations
 
 import fcntl
+import gzip
 import hashlib
 import json
 import os
@@ -168,8 +169,10 @@ def record_publication(s, session: str, sha: str, disposition: str, **detail) ->
     """One log's publication decision as it happened: `public` when its upload was verified from the served URL
     (`url`, `verified_how`), `withdrawn` with its reason and the restricted occurrence that holds the original
     (a log withheld before it was ever public included), `unpublished` when it was taken off the CDN with no
-    withdrawal recorded. The latest for a log stands, so one taken down is not read as public from the fact of
-    its upload."""
+    withdrawal recorded, `resealed` when the log a commit names was sealed again before its upload and went out
+    under another name (`as`: that log's digest, which has a `public` record of its own; `restored` and `marked`
+    count what changed, sync.Uploader.sealed_again). The latest for a log stands, so one taken down is not read as
+    public from the fact of its upload."""
     row = {"schema": PUBLICATION_SCHEMA, "session": session, "digest": qualified(sha), "disposition": disposition,
            "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.REDACTION_POLICY}, **detail}
     _append(s, "publications.jsonl", [row])
@@ -533,6 +536,14 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                                                                               else "its session's manifest does not list it")}
         # A withdrawal on record anywhere stands over a publication: this machine may hold the fact of an upload
         # that another machine's withdrawal, landed in the tree, came after.
+        # A log sealed again before its upload is public under the name it was given then: the fact of it, a release
+        # tag's receipt or the tree's manifest says which, and that log's own publication is the evidence.
+        again = (fact.get("as") if fact and fact["disposition"] == "resealed" else None) or (tagged.get((sid, sha)) or {}).get("as") \
+            or (qualified(info["resealed"]) if info and isinstance(info.get("resealed"), str) else None)
+        again = again if isinstance(again, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", again) else None
+        other = published.get((sid, again)) if again else None
+        other_info = logs.get(again.split(":", 1)[1]) if again and isinstance(logs, dict) else None
+        other_info = other_info if isinstance(other_info, dict) else None
         if fact and fact["disposition"] == "withdrawn":
             row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": fact.get("basis", "recorded"), "kind": "publication", "at": fact["at"],
                                                                          "reason": fact.get("reason"), "occurrence": fact.get("occurrence")})
@@ -544,6 +555,30 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
         elif fact and fact["disposition"] == "public":
             row.update(disposition="public", bytes=VERIFIED, url=fact.get("url"),
                        evidence={"basis": "recorded", "kind": "publication", "at": fact["at"], "how": fact.get("verified_how")})
+        elif again and ((other and other["disposition"] == "withdrawn") or (other_info and other_info.get("withdrawn"))
+                        or (tagged.get((sid, again.split(":", 1)[1])) or {}).get("disposition") == "withdrawn"):
+            # The log this one was sealed again as was withdrawn: sealed again, this one would be that log, so the
+            # withdrawal stands for it and nothing publishes it a second time (an independent review, 2026-12-04).
+            row.update(disposition="withdrawn", bytes=ABSENT,
+                       evidence={"basis": "recorded" if other and other["disposition"] == "withdrawn" else "inferred",
+                                 "of": f"the log this one was sealed again as before its upload ({again}), which was withdrawn",
+                                 "reason": (other or {}).get("reason") or (other_info or {}).get("withdrawn"),
+                                 "occurrence": (other or {}).get("occurrence") or (other_info or {}).get("withheldOccurrence")})
+        elif other and other["disposition"] == "public":
+            row.update(disposition="public", bytes=VERIFIED, url=other.get("url"), resealed=again,
+                       evidence={"basis": "recorded", "kind": "publication", "at": other["at"], "how": other.get("verified_how"),
+                                 "of": "the log this one was sealed again as before its upload; this one is in the private archive"})
+        elif again and not other and (tagged.get((sid, again.split(":", 1)[1])) or {}).get("disposition") == "public":
+            row.update(disposition="public", bytes=CLAIMED, url=s.log_url(sid, again.split(":", 1)[1]), resealed=again,
+                       evidence={"basis": "recorded", "kind": "release tag", "tag": tagged[sid, again.split(":", 1)[1]]["tag"],
+                                 "of": "the log this one was sealed again as before its upload"})
+        elif again and not other and other_info and other_info.get("url"):
+            row.update(disposition="public", bytes=CLAIMED, url=other_info["url"], resealed=again,
+                       evidence={"basis": "inferred", "from": "the session's manifest in the tree, which names the log this one was "
+                                                               "sealed again as and that log's URL"})
+        elif fact and fact["disposition"] == "resealed":  # sealed again, and that log is not public (any more): to publish again
+            row.update(disposition="pending", bytes=OPEN, evidence={"basis": "recorded", "kind": "publication", "at": fact["at"], "state": "resealed"})
+            open_items.append(f"trace {sid}/{sha}: sealed again before an upload as {again or 'another log'}, which is not on record as public")
         elif fact:  # taken off the CDN since, with no withdrawal: whatever a manifest still claims, it is to publish again or to withdraw
             row.update(disposition="pending", bytes=OPEN, evidence={"basis": "recorded", "kind": "publication", "at": fact["at"],
                                                                      "state": fact["disposition"]})
@@ -561,7 +596,8 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                                                          if row["kind"] == "session-log"
                                                          else "named by a commit and published nowhere on record" if info is not None
                                                          else f"the binding is missing ({row['binding']})"))
-        row["url_in_tree"] = bool(info and info.get("url"))  # a clone reads this log's address from the manifest: the receipt need not list it
+        # a clone reads this log's address from the manifest: the receipt need not list it
+        row["url_in_tree"] = bool(info and info.get("url")) or bool(row.get("resealed") and info and info.get("resealed") and other_info and other_info.get("url"))
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
     orig = promote.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
@@ -765,7 +801,14 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
     scans, checks = (s.ScanCache(redact, s.STATE / s.SCAN_CACHE.name, trusted=not full),
                      s.CheckCache(redact, s.STATE / s.CHECK_CACHE.name, trusted=not full))
     jobs, puts = s.upload_jobs()
-    uploader = s.Uploader(redact, scans, checks, s.UploadRecord(s.STATE / s.UPLOADS.name), puts, where=lambda sid, sha: paths[sid, sha])
+    def place(sid: str, data: bytes) -> Path:
+        """Where a log sealed again before its upload is kept: beside what the release took from the archive, in no workspace."""
+        dest = folder / "logs" / sid / f"{hashlib.sha256(data).hexdigest()}.jsonl.gz"
+        if not dest.exists():
+            s.atomic_write(dest, gzip.compress(data, compresslevel=s.GZIP_LEVEL, mtime=0))
+        return dest
+
+    uploader = s.Uploader(redact, scans, checks, s.UploadRecord(s.STATE / s.UPLOADS.name), puts, where=lambda sid, sha: paths[sid, sha], place=place)
     before, facts, failed = s.perf.counters.get("scan texts", 0), [], []
     from concurrent.futures import ThreadPoolExecutor, as_completed
     with ThreadPoolExecutor(max_workers=jobs) as pool:
@@ -782,6 +825,11 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
                 failed.append(f"trace {sid}/{sha}: it was withdrawn while it was being uploaded, and is on the CDN at {url}. "
                               f"`sync.py unpublish {sid} {sha} --reason ...` takes it down")
                 continue
+            if again := uploader.resealed.get((sid, sha)):  # what went out is the log this one was sealed again as
+                facts.append(record_publication(s, sid, sha, "resealed", **{"as": qualified(again["sha256"])}, restored=again["restored"],
+                                                marked=again["marked"], by=f"release {state['id']}"))
+                work["resealed"] = work.get("resealed", 0) + 1
+                sha = again["sha256"]
             facts.append(record_publication(s, sid, sha, "public", url=url, verified_how="read back through the CDN and hashed",
                                             by=f"release {state['id']}"))
     s.save_previewed(scans, checks)
@@ -867,6 +915,9 @@ def public_receipt(s, state: dict, doc: dict, gate_doc: dict, occurrence: str) -
         "expected": doc["expected"],
         "held": {"trace_logs": doc["held"]["traces"], "originals": doc["held"]["originals"], "job_gaps": doc["held"]["job_gaps"]},
         "withdrawn": sorted(f"{t['session']}/{t['digest']}" for t in traces if t["disposition"] == "withdrawn"),
+        # A log sealed again before its upload is public under another name than the one its line gives: listed one by
+        # one, `SESSION/sha256:NAMED=sha256:PUBLISHED`, since a clone knows it from nowhere else.
+        "resealed": sorted(f"{t['session']}/{t['digest']}={t['resealed']}" for t in traces if t["disposition"] == "public" and t.get("resealed")),
         # No trace line names a subagent's log or a session's current log: a clone knows from here which of them this
         # promotion accounts for as public, where the manifest in the tree does not give the address itself.
         "subagent_logs": sorted(f"{t['session']}/{t['digest']}" for t in traces
@@ -879,7 +930,8 @@ def public_receipt(s, state: dict, doc: dict, gate_doc: dict, occurrence: str) -
         "test": {"passed": run is not None, "covering_run": {k: run.get(k) for k in ("tree", "when", "tally")} if run else None,
                  "ran_here": gate_doc.get("ran_here", False), "skipped": gate_doc.get("skipped")},
         "policy": {"checkpoint": checkpoint.POLICY, "redaction": s.REDACTION_POLICY},
-        "lookup": {"trace_log": s.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn"},
+        "lookup": {"trace_log": s.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn; "
+                                                                        "one listed as resealed is at the address of the log named after `=`"},
         "decided": {"at": utc(), "asked_by": "a person at a terminal" if s.person_at_terminal() else "a command without a terminal"},
     }
 
@@ -896,7 +948,9 @@ def tag_message(receipt: dict) -> str:
         f"and this message say so until the trial ends. `{REMOTE}/{MAIN}` moved from {receipt['base'][:12]} to this commit,",
         f"{receipt['expected']['commits']} commit(s) of `{DEVELOP}`. Nothing was committed on top of it and nothing was merged back.", "",
         f"Logs of the range's sessions (the snapshots its trace lines name, and the subagents' and current logs their manifests list): "
-        f"{logs.get('public', 0)} public, {logs.get('withdrawn', 0)} withdrawn. Originals in the private archive: "
+        f"{logs.get('public', 0)} public"
+        + (f" ({len(receipt['resealed'])} of them sealed again before the upload, under the name the receipt gives)" if receipt.get("resealed") else "")
+        + f", {logs.get('withdrawn', 0)} withdrawn. Originals in the private archive: "
         + (", ".join(f"{n} {state}" for state, n in sorted(held["originals"].items())) or "none recorded")
         + f"; {held['job_gaps']} job(s) disclosed as gaps. The tree is {ran}.", "",
         TAG_MARK, json.dumps(receipt, indent=1, sort_keys=True), ""])
@@ -920,7 +974,7 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     problems = []
     # The withdrawn logs are listed one by one, since a clone knows them from nowhere else, and a range with many of
     # them must still be promotable: the bound on a small public record is on everything else the message says.
-    fixed = len(tag_message({**receipt, "withdrawn": [], "subagent_logs": [], "session_logs": []}).encode())  # the listed logs likewise: one by one
+    fixed = len(tag_message({**receipt, "withdrawn": [], "resealed": [], "subagent_logs": [], "session_logs": []}).encode())  # the listed logs likewise: one by one
     if fixed > RECEIPT_MAX:
         problems.append(f"the tag's message is {fixed:,} bytes apart from its withdrawn logs, over the {RECEIPT_MAX:,} a public receipt may be")
     if len(message.encode()) > TAG_MAX:
@@ -1168,8 +1222,9 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
         extra.append(f"{unread_yet} log(s) to publish were not read under the rules in use here yet: the promotion reads each when it "
                      "publishes, and what the rules would still change blocks then.")
     if undecided:
-        extra.append(f"{len(undecided)} log(s) to publish hold a finding nobody has decided on, as last read (`sync.py review` lists the "
-                     "findings): each is published with a warning, as it always was. Decide them first if one should not go out: "
+        extra.append(f"{len(undecided)} log(s) to publish hold a value of a review kind nobody has decided on, as last read under "
+                     "rules of before redaction policy 10 (`sync.py review` lists the findings): each is sealed again with a marker in "
+                     "place of the value before it is published, and the log as its commit names it stays in the private archive: "
                      + ", ".join(undecided[:20]) + (f", and {len(undecided) - 20} more" if len(undecided) > 20 else "") + ".")
     if refused:
         extra.append(f"BLOCKS: {len(refused)} log(s) to publish hold what the rules in use would still change, as last read: "
@@ -1576,6 +1631,13 @@ def released(s) -> dict[tuple[str, str], dict]:
         for item in withdrawn:
             sid, digest = item.split("/", 1)
             out[sid, digest.split(":", 1)[1]] = {"tag": row["tag"], "disposition": "withdrawn"}
+        # A log the receipt lists as sealed again before its upload: the name its line gives is not public, the other is.
+        for item in row["receipt"].get("resealed") or []:
+            if isinstance(item, str) and (m := re.fullmatch(r"([^/]+)/sha256:([0-9a-f]{64})=(sha256:[0-9a-f]{64})", item)):
+                sid, named, again = m.groups()
+                if out.get((sid, named), {}).get("disposition") != "withdrawn":
+                    out[sid, named] = {"tag": row["tag"], "disposition": "resealed", "as": again}
+                    out.setdefault((sid, again.split(":", 1)[1]), {"tag": row["tag"], "disposition": "public"})
     if changed:
         try:
             save(s, path, index)
@@ -1605,14 +1667,26 @@ def published_urls(s) -> dict[tuple[str, str], str]:
         return kept[1]
     tagged = kept[2] if kept else released(s)
     out = {pair: s.log_url(*pair) for pair, row in tagged.items() if row["disposition"] == "public"}
+    again = {pair: row["as"].split(":", 1)[1] for pair, row in tagged.items() if row["disposition"] == "resealed"}
     for (sid, digest), fact in publications(s).items():
         pair = (sid, digest.split(":", 1)[1])
+        again.pop(pair, None)
         if fact["disposition"] == "public" and fact.get("url"):
             out[pair] = fact["url"]
-        else:  # withdrawn, or taken off the CDN: the latest fact stands, over a tag too
+        else:  # withdrawn, sealed again under another name, or taken off the CDN: the latest fact stands, over a tag too
             out.pop(pair, None)
-    _PUBLISHED[key] = (stamp, out, tagged)
+            if fact["disposition"] == "resealed" and re.fullmatch(r"sha256:[0-9a-f]{64}", str(fact.get("as"))):
+                again[pair] = fact["as"].split(":", 1)[1]
+    _PUBLISHED[key] = (stamp, out, tagged, again)
     return out
+
+
+def resealed(s) -> dict[tuple[str, str], str]:
+    """(session, log) -> the log it was sealed again as before its upload, for every log on record as such: a
+    publication fact of this machine or a release tag's receipt. The log a commit names is then public under that
+    other name alone (published_urls gives its URL), and is itself in the private archive."""
+    published_urls(s)
+    return _PUBLISHED[str(s.STATE), str(s.REPO)][3]
 
 
 def latest(s, rev: str | None = None) -> dict | None:
@@ -1659,6 +1733,10 @@ def cmd_show(s, args: list[str]) -> int:
               f"tree {doc['tree'][:12]}")
         print(f"  trace logs: {doc['held']['trace_logs']}; originals: {doc['held']['originals']}; job gaps: {doc['held']['job_gaps']}; "
               f"withdrawn: {len(doc['withdrawn'])}")
+        for line in doc.get("resealed") or []:  # SESSION/sha256:AS-NAMED=sha256:AS-PUBLISHED
+            name, _, public = line.partition("=")
+            print(f"  sealed again before its upload: {name.split('/')[0][:8]}/{name.split(':')[-1][:12]} is published as {public.split(':')[-1][:12]} "
+                  "(approved values put back, values of review kinds nobody approved redacted)")
         print("  default run: " + (f"tree {test['covering_run']['tree'][:12]}, {test['covering_run']['when']} ({test['covering_run']['tally']})"
                                    if test["covering_run"] else f"skipped: {test['skipped']}"))
         print(f"  inventory: {doc['inventory']['digest']} (occurrence {doc['inventory']['occurrence']})")

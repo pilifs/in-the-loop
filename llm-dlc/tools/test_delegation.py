@@ -34,6 +34,10 @@ class Case(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         tmp = self.dir = Path(self.tmp.name)
+        # The ids of review kinds are made under the key in the state folder: the tests' folder, from here on.
+        early = mock.patch.object(sync, "STATE", tmp / "state")
+        early.start()
+        self.addCleanup(early.stop)
         self.ids = {v: sync.finding_id(k, v) for k, v in (("public-ip", IP), ("long-token", LONG))}
         self.cache = {self.ids[IP]: {"level": "warn", "kind": "public-ip", "value": IP, "count": 1, "where": [SESSION[:8]]},
                       self.ids[LONG]: {"level": "warn", "kind": "long-token", "value": LONG, "count": 1, "where": [SESSION[:8]]}}

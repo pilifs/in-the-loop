@@ -375,6 +375,77 @@ class Writer(Promotion):
     # ----- the promotion itself
 
     @cost("tool")
+    def test_a_log_whose_marker_a_person_approved_is_sealed_again_and_the_receipt_names_what_was_published(self):
+        base = self.remote_ref("main")
+        value = "203.0." + "113.61"
+        fid = sync.finding_id("public-ip", value)
+        as_made = lambda text: (json.dumps({"text": f"section {text} of the standard"}, separators=(",", ":")) + "\n").encode()
+        sealed, restored = as_made(sync.redaction_rules.marker("public-ip", fid)), as_made(value)
+        named, again = hashlib.sha256(sealed).hexdigest(), hashlib.sha256(restored).hexdigest()
+        log = sync.log_path(SESSION, named)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_bytes(gzip.compress(sealed, mtime=0))
+        archive = artifacts.Archive()  # sealed when its commit named it, as a real session's log is
+        try:
+            archive.seal_log(log, named, f"llm-dlc/traces/{SESSION}/logs/{named}.jsonl.gz", session=SESSION)
+        finally:
+            archive.close()
+        # A person approved the value since, at their terminal, and the approval is in the commit to promote.
+        entry = {"kind": "public-ip", "status": "approved", "reason": "a section number of a standard", "proposed_by": "agent",
+                 "proposed_on": "2026-12-04", "value": value, "authorized_by": "A Person", "approved_on": "2026-12-04"}
+        sync.record_decisions(sync.ALLOWLIST.name, {fid: entry})
+        manifest = {"schema": sync.SCHEMA, "session_id": SESSION, "logs": {named: {"bytes": len(sealed), "url": None}}}
+        self.commit(f"A slice\n\nLLM-Trace: {SESSION} sha256:{named}",
+                    {"lib/b.txt": "two\n", f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest),
+                     "llm-dlc/allowlist.json": json.dumps({"schema": sync.ALLOWLIST_SCHEMA, "entries": {fid: entry}})})
+        self.covered = PASSED
+        head = self.checkpointed()
+        committed = sync.manifest_path(SESSION).read_bytes()
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        # What went out is the log with the value put back, under its own name; the log the commit names went nowhere.
+        self.assertEqual(self.puts, [f"raw-traces/{SESSION}/{again}.jsonl.gz"])
+        self.assertEqual(gzip.decompress((self.cdn / self.puts[0]).read_bytes()), restored)
+        self.assertEqual(sync.manifest_path(SESSION).read_bytes(), committed)  # no workspace's manifest was rewritten
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["resealed"], receipt["held"]["trace_logs"], receipt["withdrawn"]),
+                         ([f"{SESSION}/sha256:{named}=sha256:{again}"], {"public": 1}, []))
+        self.assertIn("1 of them sealed again before the upload", self.remote_tag(head)[1])
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            self.assertEqual(promotion.cmd_show(sync, [head]), 0)
+        self.assertIn(f"sealed again before its upload: {SESSION[:8]}/{named[:12]} is published as {again[:12]}", shown.getvalue())
+        facts = promotion.publications(sync)
+        self.assertEqual((facts[SESSION, Q(named)]["disposition"], facts[SESSION, Q(named)]["as"], facts[SESSION, Q(again)]["disposition"]),
+                         ("resealed", Q(again), "public"))
+        trace, = promotion.inventory(sync, base, head)["members"]["traces"]
+        self.assertEqual((trace["digest"], trace["disposition"], trace["resealed"], trace["url"]), (Q(named), "public", Q(again), sync.log_url(SESSION, again)))
+        # Both are in the private archive: the log as the commit named it, and the one it was sealed again as.
+        archive = artifacts.Archive()
+        try:
+            held = {row[0] for row in archive.db.execute("SELECT digest FROM objects WHERE access='ordinary' AND encoding='gzip'")}
+        finally:
+            archive.close()
+        self.assertLessEqual({named, again}, held)
+        # A reader of a manifest sees one answer, and so does a clone with nothing but Git: the tag's receipt says it.
+        logs = sync.load_manifest(SESSION)["logs"]
+        self.assertEqual((logs[named]["resealed"], logs[named].get("url"), logs[again]["url"]), (again, None, sync.log_url(SESSION, again)))
+        shutil.rmtree(promotion.facts_dir(sync))
+        promotion._PUBLISHED.clear()
+        self.assertEqual((promotion.published_urls(sync), promotion.resealed(sync)),
+                         ({(SESSION, again): sync.log_url(SESSION, again)}, {(SESSION, named): again}))
+        trace, = promotion.inventory(sync, base, head)["members"]["traces"]
+        self.assertEqual((trace["disposition"], trace["resealed"], trace["evidence"]["kind"]), ("public", Q(again), "release tag"))
+        # The same command again has nothing to publish.
+        self.assertEqual((self.run_release("--rev", head)[0], len(self.puts)), (0, 1))
+        # A withdrawal of the log it was sealed again as stands for the log the commit names: it is not to publish again.
+        promotion.record_publication(sync, SESSION, again, "withdrawn", reason="it names a customer", occurrence="made-up")
+        promotion._PUBLISHED.clear()
+        trace, = promotion.inventory(sync, base, head)["members"]["traces"]
+        self.assertEqual((trace["disposition"], trace["evidence"]["reason"]), ("withdrawn", "it names a customer"))
+        self.assertIn(Q(again), trace["evidence"]["of"])
+
+    @cost("tool")
     def test_main_becomes_the_commit_itself_and_an_alpha_tag_on_it_carries_the_record(self):
         base = self.remote_ref("main")
         head = self.ready("Second slice")
@@ -396,7 +467,8 @@ class Writer(Promotion):
         in_use = scans.store.scanner[:16] if scans.store else scans.fingerprint[:16]
         promotion.record_decisions(sync, {(SESSION, LOG): "needs-a-person"}, in_use)
         out = self.run_release("--rev", "@-", "--dry-run")[1]
-        self.assertIn(f"1 log(s) to publish hold a finding nobody has decided on, as last read", out)
+        self.assertIn("1 log(s) to publish hold a value of a review kind nobody has decided on, as last read", out)
+        self.assertIn("sealed again with a marker in place of the value before it is published", out)
         self.assertIn("0 thing(s) above would block", out)
         promotion.record_decisions(sync, {(SESSION, LOG): "refused"}, in_use)
         out = self.run_release("--rev", "@-", "--dry-run")[1]

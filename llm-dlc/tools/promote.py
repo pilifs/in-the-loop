@@ -368,7 +368,7 @@ def review(s, state: dict, commits: list[dict], plan: dict, orig: dict, develop:
         proposals = 0
     lines += ["", "## Decisions", "",
               f"{len(decisions)} redaction decision(s) nobody is recorded as having taken" + (": " + "; ".join(decisions[:5]) if decisions else "")
-              + f". {proposals} allow-list proposal(s) open in this checkout (a warning, not a blocker).",
+              + f". {proposals} allow-list proposal(s) open in this checkout: each asks for a redacted value back, and nothing waits for one.",
               "", "## Evidence", "",
               f"Trace logs the frozen commits point at: {len(plan['public'])} public, {len(plan['withdrawn'])} withdrawn, "
               f"{len(plan['upload'])} to upload, {len(plan['missing'])} missing."]

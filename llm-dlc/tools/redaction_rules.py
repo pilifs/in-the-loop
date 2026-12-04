@@ -8,7 +8,9 @@ so editing anything above the stamp voids the date until `sync.py stamp` has res
 """
 from __future__ import annotations
 
+import bisect
 import hashlib
+import hmac
 import json
 import re
 import string
@@ -18,8 +20,9 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 # Bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted
-# reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters).
-REDACTION_POLICY = 9
+# reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters;
+# 10: a value of a review kind becomes a marker that names it by a keyed id, unless a person approved it).
+REDACTION_POLICY = 10
 REDACT_KEYS = {"organizationUuid", "accountUuid", "userID",  # account identifiers Claude Code records,
                "creator_user_id", "creator_account_id", "chatgpt_user_id", "chatgpt_account_id"}  # and Codex
 # Account usage Codex records with its token counts (plan, credit balance, how much of each limit is used):
@@ -83,7 +86,7 @@ SECRET_PATTERNS = [
     # have redacted the whole value. A marker is complete only at the same delimiters that end a raw value.
     ("signed-url", r"((?i:(?:[?&]|&amp;|\\u0026|%26|%3F)(?:X-Amz-(?:Credential|Signature|Security-Token)|X-Goog-(?:Credential|Signature)"
                    r"|GoogleAccessId|AWSAccessKeyId|Signature|sig|Key-Pair-Id|Policy)(?:=|%3D)))"
-                   r"(?!\[REDACTED:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\](?:[&\s\"'\\#<>]|\Z))([^&\s\"'\\#<>]{8,})",
+                   r"(?!\[REDACTED:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:#[0-9a-f]{16})?\](?:[&\s\"'\\#<>]|\Z))([^&\s\"'\\#<>]{8,})",
      r"\1[REDACTED:signed-url]"),
     # Account identifiers inside strings (a transcript or ~/.claude.json echoed by a tool),
     # where the structural rule in _scrub cannot see the key.
@@ -225,6 +228,53 @@ REVIEW_PATTERNS = [
 ]
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
+# A value of one of these kinds is not removed as a secret is: it may identify someone or something, and nobody has
+# looked at it. Since policy 10 it is replaced, where a log is made, by a marker that names it, `[REDACTED:kind#id]`,
+# unless a person approved exactly that value (the allow list). The id is the first MARKER_ID digits of the value's
+# finding id, which for these kinds is keyed (finding_id): the same value gives the same marker in every log made on
+# a machine, so a reader can follow it, and a marker says nothing of its value to anyone without the key. A plain
+# hash would: every IPv4 address can be hashed in minutes, a MAC address with a known vendor prefix in less, a home
+# directory's name from a short list. `#` and not `:` before the id: `long-token:0123...` is a key and a value to the
+# env-secret rule, which would redact the marker's own id.
+REVIEW_KINDS = frozenset(kind for kind, _, _ in REVIEW_PATTERNS)
+MARKER_ID = 16
+MARKER_RE = re.compile(r"\[REDACTED:(" + "|".join(sorted(REVIEW_KINDS)) + r")#([0-9a-f]{%d})\]" % MARKER_ID)
+MARKER_BYTES_RE = re.compile(MARKER_RE.pattern.encode())
+# What stood beside a marked value and went with it (Rules._reach): the rest of a header's value, the dotted tail of
+# a token, what was left of a second value that overlapped the first. It names no value and is never put back.
+REST = "[REDACTED:rest]"
+_TOKEN_MORE = re.compile(r"(?:\.[A-Za-z0-9+/_=\-]+)+")
+_QUOTED_VALUE = re.compile(r"[:=]\s*([\"'])")
+
+
+def unkeyed_id(kind: str, value: str) -> str:
+    """A finding's id as it was for every kind until policy 10, and still is for the kinds the redactor removes: a
+    plain hash of the kind and the value. The reviewed findings are named by it."""
+    return hashlib.sha256(f"{kind}\0{value}".encode()).hexdigest()[:32]
+
+
+def finding_id(kind: str, value: str, key: bytes | None = None) -> str:
+    """Names a finding without repeating it. For a review kind, under a key: HMAC-SHA256 of the kind and the value,
+    so that the id (in a marker, in the allow list, in a commit message) cannot be matched to a value by trying
+    values. Without a key, or for a kind the redactor removes, the plain hash."""
+    if key and kind in REVIEW_KINDS:
+        return hmac.new(key, f"{kind}\0{value}".encode(), hashlib.sha256).hexdigest()[:32]
+    return unkeyed_id(kind, value)
+
+
+def marker(kind: str, fid: str) -> str:
+    """What stands in a log for a value of a review kind nobody approved: its kind and the start of its keyed id."""
+    return f"[REDACTED:{kind}#{fid[:MARKER_ID]}]"
+
+
+def markers_in(data: bytes) -> dict[str, Counter]:
+    """The markers of review kinds in a log's bytes, kind -> marker id -> how often. A marker is plain ASCII with
+    nothing JSON escapes, so the bytes are read as they are."""
+    found: dict[str, Counter] = {}
+    for kind, fid in MARKER_BYTES_RE.findall(data):
+        found.setdefault(kind.decode(), Counter())[fid.decode()] += 1
+    return found
+
 
 def _is_version(m: re.Match) -> bool:
     """Whether an address-shaped match is a version number, judged by the text around it."""
@@ -324,13 +374,22 @@ class _Plan(NamedTuple):
     leaks: list[tuple[int, int, Callable[[str, list], None]]]
     review: list[tuple[int, int, Callable[[str, list], None]]]
     steps: list[tuple[int, int, Callable[[str], str]]]
+    marking: list[tuple[int, int, str, re.Pattern, Callable[[str], bool]]] = []  # the review rules, as _mark applies them
 
 
 class Rules:
     """The rules, with the literals of one machine. Hits come back with no judgement applied:
     what a person has reviewed is the caller's business."""
 
-    def __init__(self, pairs: list[tuple[str, str, int, str]], user: str) -> None:
+    def __init__(self, pairs: list[tuple[str, str, int, str]], user: str, marking: tuple | None = None) -> None:
+        """marking: (the key as hex, [[kind, value]] a person approved, the ids of findings a person reviewed), or
+        None for rules that leave the review kinds in a log as found, as all did until policy 10."""
+        self.key = bytes.fromhex(marking[0]) if marking else None
+        self.approved = frozenset((kind, value) for kind, value in marking[1]) if marking else frozenset()
+        self.approved_values = frozenset(value for _, value in self.approved)
+        self.waived = frozenset(marking[2]) if marking and len(marking) > 2 else frozenset()
+        self.marked: dict[str, tuple[str, str]] = {}  # finding id -> (kind, value) of what these rules marked: never stored here
+        self.marks = 0  # how many values they marked, each occurrence counted
         self.literals = [(kind, re.compile(rf"(?<![A-Za-z0-9]){re.escape(lit)}(?![A-Za-z0-9])" if kind == "hostname"
                                            else re.escape(lit), flags), rep)
                          for lit, rep, flags, kind in pairs]
@@ -443,7 +502,8 @@ class Rules:
                 [("username", m.group(0)) for m in rx.finditer(s)] if self._user_may_match(s) else ())))
             steps.append((gate(rx), _min_width(rx), lambda t: rx.sub("user", t) if self._user_may_match(t) else t))
         review = [(gate(rx), _min_width(rx), reviewed(kind, rx, keep)) for kind, rx, keep in self.review_res]
-        self._plan_key, self._plan_value = key, _Plan(tests, leaks, review, steps)
+        marking = [(gate(rx), _min_width(rx), kind, rx, keep) for kind, rx, keep in self.review_res]
+        self._plan_key, self._plan_value = key, _Plan(tests, leaks, review, steps, marking)
         return self._plan_value
 
     @staticmethod
@@ -476,7 +536,172 @@ class Rules:
                 if g < 0 or passed is None or passed[g]]
 
     def string(self, text: str) -> str:
-        return self._redacted(text, self._steps_of(None))
+        text = self._redacted(text, self._steps_of(None))
+        return self._mark(text, self._markers_of(None)) if self.key is not None else text
+
+    def _markers_of(self, strings: list[str] | None) -> list:
+        """(shortest match, kind, pattern, keep) of the review rules whose gate a line's strings pass, tested as the
+        scan tests them: on the strings without colour codes. Every rule for strings=None."""
+        plan = self._plan()
+        if strings is None:
+            return [rule[1:] for rule in plan.marking]
+        joined = "\x00".join(strings)
+        if "\x1b" in joined:
+            joined = ANSI_RE.sub("", joined)
+        lowered, passed, rules = joined.lower() if joined.isascii() else None, {}, []
+        for rule in plan.marking:  # these rules' gates alone: the redacting rules' were tested before they ran
+            if (g := rule[0]) >= 0 and g not in passed:
+                passed[g] = plan.tests[g](joined, lowered)
+            if g < 0 or passed[g]:
+                rules.append(rule[1:])
+        return rules
+
+    def _approved(self, kind: str, value: str) -> bool:
+        """Whether a person decided that this value stays in a log as found: an approved entry of the allow list
+        names it, or a reviewed finding does, by its id of either form. An approval is of a value: the same text
+        found as another review kind (six pairs of hex digits are a MAC address and an IPv6 address to the rules) is
+        the value a person looked at, and stays too."""
+        if value in self.approved_values:
+            return True
+        return bool(self.waived) and (unkeyed_id(kind, value) in self.waived or finding_id(kind, value, self.key) in self.waived)
+
+    @staticmethod
+    def _reach(plain: str, kind: str, start: int, end: int) -> int:
+        """Where the text that goes with a marked value ends. The rules name the least that makes a finding, and a
+        person who reviewed one saw the words around it. Nobody sees them now, so what the value is only the start
+        of goes with it: a header to the end of its value (the closing quote when it stands in quotes, else the end
+        of the line: `Cookie: a=...; b=...` is found up to the first blank), a token over the dotted parts that
+        follow it (a signed token's other fields, the digits of an address it ran into)."""
+        reach = end
+        if kind == "auth-header":
+            quote = plain[start - 1] if start and plain[start - 1] in "\"'" else None
+            if quote is None and (m := _QUOTED_VALUE.search(plain, start, end)):
+                quote = m.group(1)
+            stops = [i for i in (plain.find("\n", end), plain.find("\r", end), plain.find(quote, end) if quote else -1) if i >= 0]
+            reach = min(stops) if stops else len(plain)
+            while reach > end and plain[reach - 1].isspace():
+                reach -= 1
+        elif kind == "long-token" and (m := _TOKEN_MORE.match(plain, end)):
+            reach = m.end()
+        return reach
+
+    def _mark_once(self, text: str, rules: list) -> str:
+        """text with each value of a review kind that nobody approved replaced by its marker. The rules read the
+        string as the scan does, without colour codes, so a value is found wherever the scan would find it; a code
+        inside a value goes with it. Where two rules match overlapping text, the one that starts first stands, the
+        longer of two that start together, and of two that match the very same text the later rule (a MAC address
+        is one, and not the IPv6 address its six groups also are). What is left of the one that does not stand, and
+        what goes with a value (_reach), is replaced by REST: half a token or the rest of a cookie is no finding to
+        any rule, and would otherwise go out with nobody having seen it."""
+        plain, codes = text, []
+        if "\x1b" in text:
+            codes = [m.span() for m in ANSI_RE.finditer(text)]
+            plain = ANSI_RE.sub("", text) if codes else text
+        found = []
+        for order, (minimum, kind, rx, keep) in enumerate(rules):
+            if len(plain) >= minimum:
+                found += [(m.start(), -m.end(), -order, kind, m.group(0)) for m in rx.finditer(plain)
+                          if keep(m.group(0)) and not (kind == "public-ip" and _is_version(m)) and not self._approved(kind, m.group(0))]
+        if not found:
+            return text
+        spans, last = [], 0  # [start, end of the value, its marker, end of what goes with it]
+        for start, end, _order, kind, value in sorted(found):  # of two rules that match the same text, the later one names it
+            end = -end
+            if start >= last:
+                fid = finding_id(kind, value, self.key)
+                self.marked[fid] = (kind, value)
+                last = self._reach(plain, kind, start, end)
+                spans.append([start, end, marker(kind, fid), last])
+            elif (reach := self._reach(plain, kind, start, end)) > last:
+                spans[-1][3] = last = reach
+        self.marks += len(spans)
+        if codes:  # the same places in the string as it is: from a value's first character to its last
+            removed, wheres, totals = 0, [], []  # where in `plain` a code stood, how many characters were removed up to and with it
+            for a, b in codes:
+                wheres.append(a - removed)
+                totals.append(removed := removed + b - a)
+
+            def place(i: int) -> int:
+                """Where the character at i of `plain` is in `text`: after every code that stood at or before it."""
+                n = bisect.bisect_right(wheres, i)
+                return i + (totals[n - 1] if n else 0)
+
+            spans = [[place(start), place(end - 1) + 1, rep, place(reach - 1) + 1] for start, end, rep, reach in spans]
+        out, last = [], 0
+        for start, end, rep, reach in spans:
+            out += [text[last:start], rep, REST if reach > end else ""]
+            last = reach
+        return "".join(out) + text[last:]
+
+    def _mark(self, text: str, rules: list) -> str:
+        """_mark_once, and then the rules that redact once more over what it made, and so on until nothing changes: a
+        marker can stand where a rule reads its surroundings (the password of a URL, the value of a signed
+        parameter), a value can be one only once the value before it is a marker (`/home/a/home/b`: the second is
+        no path while a letter stands before it), and the log must be one the rules would leave as it is. Every
+        round that changes the text takes a value or a secret out of it, so it ends; the bound is never reached."""
+        marked = self._mark_once(text, rules)
+        if marked is text or marked == text:
+            return text
+        steps, every = self._steps_of(None), self._markers_of(None)
+        for _ in range(len(text) + 1):
+            again = self._mark_once(self._redacted(marked, steps), every)
+            if again == marked:
+                break
+            marked = again
+        return marked
+
+    def restored(self, text: str, values: dict[tuple[str, str], str]) -> str:
+        """text with each marker put back to its value where `values` has one for (kind, marker id): the approved
+        values, by the markers these rules give them."""
+        if "[REDACTED:" not in text:
+            return text
+        return MARKER_RE.sub(lambda m: values.get((m.group(1), m.group(2)), m.group(0)), text)
+
+    def markers_of_approved(self) -> dict[tuple[str, str], str]:
+        """(kind, marker id) -> value for every approved value: what `restored` reads."""
+        # Under every review kind: an approval is of a value (_approved), and the marker a log holds for it names it by
+        # the kind of the rule that found it there, which may be another than the entry's (a MAC address as `ipv6`).
+        return {(kind, finding_id(kind, value, self.key)[:MARKER_ID]): value
+                for _kind, value in self.approved for kind in REVIEW_KINDS} if self.key else {}
+
+    def resealed(self, log: bytes, restore: bool = True) -> tuple[bytes, int, int]:
+        """A finished log brought to the decisions in force, line by line: a marker whose value a person has approved
+        since is put back to the value, and a value of a review kind that nobody approved (a log made before policy
+        10 holds them) becomes its marker. A line that neither touches keeps its bytes. Returns the log, how many
+        markers were put back and how many values were marked. restore=False puts nothing back and only marks: for
+        a log in which a value put back would complete something the rules remove."""
+        if self.key is None:
+            return log, 0, 0
+        values, out, restored, marked = self.markers_of_approved() if restore else {}, [], 0, 0
+        for raw in log.split(b"\n"):
+            line = raw.decode(errors="replace")
+            try:
+                obj = json.loads(line) if line else None
+            except ValueError:
+                obj = None
+            strings = [line] if obj is None else list(_strings(obj))
+            back = sum(1 for s in strings for m in MARKER_RE.finditer(s) if (m.group(1), m.group(2)) in values) if values else 0
+            rules = self._markers_of([self.restored(s, values) for s in strings] if back else strings)
+            if not back and not rules:
+                out.append(raw)
+                continue
+            count = [0]
+
+            def bring(s: str) -> str:
+                new = self._mark(self.restored(s, values), rules) if rules else self.restored(s, values)
+                if new != s:
+                    count[0] += 1
+                return new
+
+            before = self.marks
+            new = bring(line) if obj is None else _walk(obj, bring)
+            if not count[0]:
+                out.append(raw)
+                continue
+            restored += back
+            marked += self.marks - before
+            out.append((new if obj is None else json.dumps(new, ensure_ascii=False, separators=(",", ":"))).encode())
+        return b"\n".join(out), restored, marked
 
     def __call__(self, jsonl: str) -> bytes:
         """Redact every string (keys included) of every JSON line. Working on decoded
@@ -487,11 +712,15 @@ class Rules:
             try:
                 obj = json.loads(line)
             except ValueError:
-                out.append(self._redacted(line, self._steps_of([line])))
+                line = self._redacted(line, self._steps_of([line]))
+                out.append(self._mark(line, self._markers_of([line])) if self.key is not None else line)
                 continue
             obj = _scrub(obj)
             steps = self._steps_of(list(_strings(obj)))
-            out.append(json.dumps(_walk(obj, lambda s: self._redacted(s, steps)), ensure_ascii=False, separators=(",", ":")))
+            obj = _walk(obj, lambda s: self._redacted(s, steps))
+            if self.key is not None and (rules := self._markers_of(list(_strings(obj)))):
+                obj = _walk(obj, lambda s: self._mark(s, rules))
+            out.append(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
         return ("\n".join(out) + "\n" if out else "").encode()
 
     def hits_of_line(self, line: str) -> tuple[list, list]:
@@ -574,6 +803,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "55ae3d28d9314a0a954868d515897dd61ba4e4a7852272f1fefb57ae7520c199"
-RULES_GENERATED = "2026-12-02T09:33:54+00:00"
+RULES_HASH = "3db172584ceed9512b25512e280988133f880d5a9506e17d5c553c8d9708fec0"
+RULES_GENERATED = "2026-12-04T18:00:32+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"

@@ -26,7 +26,7 @@ from typing import Callable
 
 import redaction_rules  # llm-dlc/tools/redaction_rules.py
 from measure import perf  # llm-dlc/tools/measure.py
-from redaction_rules import NEVER_REVIEWED
+from redaction_rules import MARKER_ID, NEVER_REVIEWED, REVIEW_KINDS, finding_id, markers_in, unkeyed_id  # noqa: F401 (callers read them here)
 
 FINGERPRINTED = (Path(redaction_rules.__file__), Path(__file__))
 
@@ -36,11 +36,6 @@ def _mask(s: str) -> str:
     is kept in the caches and the published review lists. A value of four characters or fewer shows none of itself:
     until 2026-12-03 it was its own mask, so those files held the value."""
     return f"… ({len(s)} chars)" if len(s) <= 4 else s[:3] + "…" + s[-2:] + f" ({len(s)} chars)" if len(s) > 12 else s[:2] + "…" + s[-1]
-
-
-def finding_id(kind: str, value: str) -> str:
-    """Names a finding without repeating it: the review list is published."""
-    return hashlib.sha256(f"{kind}\0{value}".encode()).hexdigest()[:32]
 
 
 def atomic_write(path: Path, data: str | bytes, private: bool = False) -> None:
@@ -60,7 +55,7 @@ def atomic_write(path: Path, data: str | bytes, private: bool = False) -> None:
         raise
 
 
-CACHE_VERSION = 1              # bump when what an entry means changes
+CACHE_VERSION = 3              # bump when what an entry means changes (2: a scan also counts the markers of review kinds)
 
 
 def sha256(data) -> str:
@@ -150,11 +145,11 @@ def _chunks(lines: list[str], processes: int) -> list[list[str]]:
 _worker: redaction_rules.Rules | None = None  # in a pool's worker: the rules it applies
 
 
-def _worker_init(inputs: tuple, fingerprint: str) -> None:
+def _worker_init(inputs: tuple, fingerprint: str, marking: tuple | None = None) -> None:
     """Build the rules the parent uses, unless they are not those: the rules or this file edited
     after the parent read them. Then every task fails, and the parent does the work itself."""
     global _worker
-    _worker = redaction_rules.Rules(*inputs) if Redactor(inputs, {}).fingerprint() == fingerprint else None
+    _worker = redaction_rules.Rules(*inputs, marking) if Redactor(inputs, {}).fingerprint() == fingerprint else None
 
 
 def _rules() -> redaction_rules.Rules:
@@ -169,12 +164,14 @@ def _worker_scan(lines: list[str]) -> tuple[list, float]:
     return [rules.hits_of_line(line) for line in lines], time.process_time() - start
 
 
-def _worker_redact(lines: list[str]) -> tuple[bytes, float]:
+def _worker_redact(lines: list[str]) -> tuple[tuple[bytes, dict, int], float]:
     """Rules.__call__ of the lines joined: line by line, each followed by a newline. A line without
     line breaks is redacted to one line; an empty one gives an empty line, which Rules.__call__
-    of it alone would drop."""
+    of it alone would drop. With it, what the rules marked in these lines (Rules.marked, Rules.marks)."""
     start, rules = time.process_time(), _rules()
-    return b"".join(rules(line) if line else b"\n" for line in lines), time.process_time() - start
+    rules.marked, rules.marks = {}, 0
+    data = b"".join(rules(line) if line else b"\n" for line in lines)
+    return (data, rules.marked, rules.marks), time.process_time() - start
 
 
 def _line_key(line: str) -> bytes:
@@ -185,12 +182,18 @@ def _line_key(line: str) -> bytes:
 class Redactor(redaction_rules.Rules):
     """The rules with this machine's literals, less the false positives a person has reviewed."""
 
-    def __init__(self, inputs: tuple, reviewed: dict[str, dict]) -> None:
+    def __init__(self, inputs: tuple, reviewed: dict[str, dict], marking: tuple | None = None) -> None:
         """inputs: Rules' arguments, this machine's literals and user name; reviewed: the ids of
-        findings a person reviewed or allowed, left out of what is reported."""
-        self.inputs = inputs
-        super().__init__(*self.inputs)
+        findings a person reviewed or allowed, left out of what is reported; marking: Rules' third
+        argument (the key of the review kinds' ids, the approved values, the reviewed ids), with
+        which a value of a review kind is marked where a log is made. The approved values are no
+        part of the fingerprint: they decide what a log made from now on holds, never what scanning
+        some bytes finds, and a log already made is kept as it was made (redacted_incrementally)."""
+        self.inputs, self.marking = inputs, marking
+        super().__init__(*self.inputs, marking)
         self.reviewed = reviewed
+        self._approved_markers: frozenset | None = None
+        self._approved_ids: frozenset | None = None
         self.skipped: Counter = Counter()  # kinds of finding left out because a person reviewed them
         self._latest: tuple[str, tuple] | None = None  # callers ask about one text twice
         self._pool: ProcessPoolExecutor | None = None  # started on the first cold text (POOL_MIN_CHARS)
@@ -210,7 +213,7 @@ class Redactor(redaction_rules.Rules):
                 # spawn, not fork: push scans from threads, and a forked child can inherit a lock
                 # another thread held. Shut down when this redactor goes, or at exit.
                 self._pool = ProcessPoolExecutor(processes, mp_context=multiprocessing.get_context("spawn"),
-                                                 initializer=_worker_init, initargs=(self.inputs, self._loaded))
+                                                 initializer=_worker_init, initargs=(self.inputs, self._loaded, self.marking))
                 weakref.finalize(self, self._pool.shutdown, cancel_futures=True)
                 perf.count("pool processes started", processes)
             return self._pool
@@ -255,8 +258,17 @@ class Redactor(redaction_rules.Rules):
         if done is not None:
             self._seen.update(zip(todo, (hits for chunk in done for hits in chunk)))
 
+    def id_of(self, kind: str, value: str) -> str:
+        """The finding's id as these rules give it: keyed for a review kind (redaction_rules.finding_id)."""
+        return finding_id(kind, value, self.key)
+
     def _unreviewed(self, kind: str, value: str) -> bool:
-        return kind in NEVER_REVIEWED or finding_id(kind, value) not in self.reviewed
+        if kind in NEVER_REVIEWED:
+            return True
+        if kind in REVIEW_KINDS and value in self.approved_values:
+            return False  # an approval is of the value, whichever rule finds it (Rules._approved)
+        # A reviewed finding of a review kind is named as it was when a person accepted it: by the plain hash.
+        return self.id_of(kind, value) not in self.reviewed and (self.key is None or unkeyed_id(kind, value) not in self.reviewed)
 
     def _without_reviewed(self, hits: dict[str, Counter]) -> dict[str, Counter]:
         kept: dict[str, Counter] = {}
@@ -293,12 +305,23 @@ class Redactor(redaction_rules.Rules):
             self._latest = (text, self.raw_hits(text))
         return self._latest[1]
 
-    def _counted_without_reviewed(self, found: dict[str, dict[str, list]]) -> dict[str, list]:
+    def decided(self, kind: str, fid: str, plain: dict | None = None) -> bool:
+        """Whether a decision covers a finding that a scan kept by its id (ScanCache), as _unreviewed says it of a
+        value: the id is among the reviewed and approved ones, or, for a review kind, the plain hash the same value
+        had before policy 10 is (`plain`, which the scan kept beside the keyed id: a finding a person accepted then
+        is named by it). Sealing decides by the value itself (Rules._approved); this is the same answer for a
+        reader that has only ids, so that a log is not sealed again, or said to hold an open value, for a value
+        sealing leaves as it is."""
+        if kind in NEVER_REVIEWED:
+            return False
+        return fid in self.reviewed or fid in self.approved_ids() or bool(plain) and plain.get(fid) in self.reviewed
+
+    def _counted_without_reviewed(self, found: dict[str, dict[str, list]], plain: dict | None = None) -> dict[str, list]:
         """_without_reviewed for findings kept by finding id (ScanCache): kind -> [[masked, count]]."""
         kept: dict[str, list] = {}
         for kind, rows in found.items():
             for fid, (masked, n) in rows.items():
-                if kind in NEVER_REVIEWED or fid not in self.reviewed:
+                if not self.decided(kind, fid, plain):
                     kept.setdefault(kind, []).append([masked, n])
                 else:
                     self.skipped[kind] += n
@@ -310,14 +333,51 @@ class Redactor(redaction_rules.Rules):
 
     def cached_review(self, entry: dict) -> list[str]:
         """review() of the text a ScanCache entry was made from."""
-        return [_review_line(kind, rows) for kind, rows in sorted(self._counted_without_reviewed(entry["review"]).items())]
+        return [_review_line(kind, rows) for kind, rows in sorted(self._counted_without_reviewed(entry["review"], entry.get("plain")).items())]
 
     def __call__(self, jsonl: str) -> bytes:
         with perf.phase("redact"):
             perf.count("redact chars", len(jsonl))
             if self._pooled(len(jsonl)) and (done := self._in_pool(_worker_redact, jsonl.splitlines())) is not None:
-                return b"".join(done)
+                for _data, marked, marks in done:  # what the workers marked is this redactor's to remember
+                    self.marked.update(marked)
+                    self.marks += marks
+                return b"".join(data for data, _marked, _marks in done)
             return super().__call__(jsonl)
+
+    def approved_ids(self) -> frozenset:
+        """The id of every approved value under every review kind: an approval is of the value, and the rule that
+        finds it in a text may be another than the one its entry names (a MAC address is found as `ipv6` too)."""
+        if self._approved_ids is None:
+            self._approved_ids = frozenset(self.id_of(kind, value) for _kind, value in self.approved for kind in REVIEW_KINDS) if self.key else frozenset()
+        return self._approved_ids
+
+    def approved_markers(self) -> frozenset:
+        """(kind, marker id) of every approved value, as these rules would have marked it."""
+        if self._approved_markers is None:
+            # Under every review kind, as Rules.markers_of_approved: an approval is of the value, whichever rule finds it.
+            self._approved_markers = frozenset((kind, self.id_of(kind, value)[:MARKER_ID])
+                                               for _kind, value in self.approved for kind in REVIEW_KINDS) if self.key else frozenset()
+        return self._approved_markers
+
+    def marked_ids(self, entry: dict) -> tuple[set, set]:
+        """The markers a ScanCache entry counts, as (kind, marker id): (those of a value nobody approved, those of a
+        value a person has approved since the log was made, which sealing the log again puts back)."""
+        approved = self.approved_markers()
+        found = {(kind, mid) for kind, rows in (entry.get("marked") or {}).items() for mid in rows}
+        return found - approved, found & approved
+
+    def open_review_ids(self, entry: dict) -> set:
+        """The values of review kinds a ScanCache entry found standing in the text as they were, that no decision
+        covers, as (kind, finding id): a log made before policy 10 holds them, and sealing it again marks them.
+        Nothing is counted as left out: cached_review does that, for whoever reports the findings."""
+        plain = entry.get("plain")
+        return {(kind, fid) for kind, rows in (entry.get("review") or {}).items() for fid in rows if not self.decided(kind, fid, plain)}
+
+    def reseals(self, entry: dict) -> bool:
+        """Whether sealing the log of a ScanCache entry again would change it: it holds a marker of a value approved
+        since, or a value of a review kind that nobody approved."""
+        return bool(self.key and (self.marked_ids(entry)[1] or self.open_review_ids(entry)))
 
     def leak_hits(self, text: str) -> dict[str, Counter]:
         """What the redactor would still change in this text, by kind, without reviewed false
@@ -402,10 +462,10 @@ def redacted_incrementally(raw: bytes, key: str, redact: Redactor, cache: LocalC
     return data
 
 
-def _counted(hits: dict[str, Counter]) -> dict[str, dict[str, list]]:
+def _counted(hits: dict[str, Counter], key: bytes | None = None) -> dict[str, dict[str, list]]:
     """Findings without their values: kind -> finding id -> [masked value, count], in the order
-    they were first found."""
-    return {kind: {finding_id(kind, value): [_mask(value), n] for value, n in values.items()}
+    they were first found. key: of the redactor that scanned, for the ids of the review kinds."""
+    return {kind: {finding_id(kind, value, key): [_mask(value), n] for value, n in values.items()}
             for kind, values in hits.items()}
 
 
@@ -414,6 +474,22 @@ def _add_counted(into: dict, more: dict) -> None:
         rows = into.setdefault(kind, {})
         for fid, (masked, n) in found.items():
             rows.setdefault(fid, [masked, 0])[1] += n
+
+
+def _plain_ids(hits: dict[str, Counter], key: bytes | None) -> dict[str, str]:
+    """keyed finding id -> the plain hash of the same kind and value, for what a scan found of the review kinds: a
+    finding a person accepted before policy 10 is named by the plain hash, and a reader of a ScanCache entry has no
+    value to compute it from (Redactor.decided). It stays on this machine, as the masked values do."""
+    if not key:
+        return {}
+    return {finding_id(kind, value, key): unkeyed_id(kind, value) for kind, values in hits.items() if kind in REVIEW_KINDS for value in values}
+
+
+def _add_marked(into: dict, more: dict) -> None:
+    for kind, found in more.items():
+        rows = into.setdefault(kind, {})
+        for fid, n in found.items():
+            rows[fid] = rows.get(fid, 0) + n
 
 
 class ScanCache(LocalCache):
@@ -444,17 +520,22 @@ class ScanCache(LocalCache):
         with perf.phase("prefixes"):
             digests = prefix_digests(data, set(earlier))
         start = max((n for n, s in earlier.items() if digests.get(n) == s and data[n - 1] == 10), default=0)
-        entry = {"session": sid, "bytes": len(data), "leaks": {}, "review": {}}
+        entry = {"session": sid, "bytes": len(data), "leaks": {}, "review": {}, "marked": {}, "plain": {}}
         if start:
             self.used.add(earlier[start])
             for part in ("leaks", "review"):
                 _add_counted(entry[part], self.entries[earlier[start]][part])
+            _add_marked(entry["marked"], self.entries[earlier[start]].get("marked") or {})
+            entry["plain"].update(self.entries[earlier[start]].get("plain") or {})
             perf.count("scan bytes not scanned again (cached prefix)", start)
+        key = getattr(self.redact, "key", None)
         leaks, review = self.redact.raw_hits(data[start:].decode(errors="replace"))
         for hits in (leaks, review):  # in memory only; remember_findings keeps them, never this cache
-            self.values |= {finding_id(kind, value): (kind, value) for kind, values in hits.items() for value in values}
-        _add_counted(entry["leaks"], _counted(leaks))
-        _add_counted(entry["review"], _counted(review))
+            self.values |= {finding_id(kind, value, key): (kind, value) for kind, values in hits.items() for value in values}
+        _add_counted(entry["leaks"], _counted(leaks, key))
+        _add_counted(entry["review"], _counted(review, key))
+        entry["plain"].update(_plain_ids(review, key))
+        _add_marked(entry["marked"], markers_in(data[start:]))  # the markers of review kinds: kind -> marker id -> count
         self.entries[sha] = entry
         return entry
 

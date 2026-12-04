@@ -213,7 +213,7 @@ class Store(unittest.TestCase):
 
     def test_a_decision_is_read_when_it_is_asked_for_and_a_change_of_rules_or_literals_finds_nothing_stale(self):
         log = LINE.encode()
-        sha, fid = sync.sha256(log), sync.finding_id("public-ip", IP)
+        sha, fid = sync.sha256(log), MadeUp().id_of("public-ip", IP)  # as the redactor that scans names it
         self.scans().hits("s1", sha, log)
         # Approved since: the same kept result, no scan, and nothing to warn of.
         approved = MadeUp({fid: {}})

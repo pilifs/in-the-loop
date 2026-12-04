@@ -449,11 +449,16 @@ def approve(s, who: dict, args: list[str]) -> int:
     redact, cache = s.Redactor(), s.load_findings_cache()
     if any(fid not in cache for fid in done.values()):
         cache |= {fid: {**f, "where": sorted(f["where"])} for fid, f in s.open_findings(redact, values=True).items()}
-    chosen, today = {}, time.strftime("%Y-%m-%d")
+    chosen, renamed, today = {}, {}, time.strftime("%Y-%m-%d")
+    if not s.finding_key_kept():
+        raise Refused("this machine's key of the finding ids could not be read or made: an entry named under a key that ends "
+                      "with this command would be named wrongly")
+    # A proposal made before policy 10 is named by the plain hash of its kind and value (as in `allow approve`).
+    by_plain = {s.unkeyed_id(f["kind"], f["value"]): f for f in cache.values() if isinstance(f.get("value"), str) and f.get("kind")}
     for fid in done.values():
-        e, f = proposed[fid], cache.get(fid)
+        e, f = proposed[fid], cache.get(fid) or by_plain.get(fid)
         try:
-            if f is None or s.finding_id(e["kind"], f["value"]) != fid:
+            if f is None or fid not in (s.finding_id(e["kind"], f["value"]), s.unkeyed_id(e["kind"], f["value"])):
                 raise Refused("its value is not known from a scan here")
             if problem := s._value_problem(e["kind"], f["value"], redact):
                 raise Refused(problem)
@@ -461,16 +466,22 @@ def approve(s, who: dict, args: list[str]) -> int:
         except Refused as r:
             print(f"refused {fid[:8]} ({e['kind']}, {e.get('masked', '')}): {r}", file=sys.stderr)
             return 1
-        chosen[fid] = {**e, "value": f["value"], "status": "approved", "reason": options["--reason"], "actor": "watcher",
-                       "authorized_by": f"the watcher of {who['run']}", "approved_on": today, "evidence": evidence}
+        keyed = s.finding_id(e["kind"], f["value"])  # the approved entry is named under this machine's key
+        renamed[keyed] = fid
+        chosen[keyed] = {**{k: v for k, v in e.items() if k != "masked"}, "value": f["value"], "status": "approved",
+                         "reason": options["--reason"], "actor": "watcher",
+                         "authorized_by": f"the watcher of {who['run']}", "approved_on": today, "evidence": evidence}
     for fid, e in chosen.items():  # the record first: an entry with no line is the error, a line with no entry is nothing
         append(s, who, file=s.ALLOWLIST.name, finding=fid, entry=s._decision_digest(e), action="allow", kind=e["kind"],
                destination="git and the published logs", scope="this value, wherever the rules find it as this kind",
                policy=s.REDACTION_POLICY, rationale=options["--reason"], evidence=e["evidence"])
+    for keyed, fid in renamed.items():
+        if keyed != fid:
+            entries.pop(fid, None)
     entries.update(chosen)
     s.save_allowlist(entries)
     for fid, e in chosen.items():
-        print(f"allowed {fid[:8]}  {e['kind']}  {e.get('masked', '')}  ({e['evidence']['kind']}"
+        print(f"allowed {fid[:8]}  {e['kind']}  ({e['evidence']['kind']}"
               f"{'' if e['evidence']['verified'] else ', not checked here'})")
     print(f"the watcher of {who['run']} allowed {len(chosen)} value(s) in {s.ALLOWLIST.relative_to(s.REPO)}, each in the record")
     if no_commit or not s.has_jj():
