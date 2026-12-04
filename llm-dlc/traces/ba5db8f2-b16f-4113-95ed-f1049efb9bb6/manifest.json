@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-04T07:49:09.570Z",
-  "ended": "2026-12-04T08:07:43.034Z",
-  "duration_seconds": 1113,
+  "ended": "2026-12-04T08:23:55.147Z",
+  "duration_seconds": 2086,
   "stats": {
-    "turns": 6,
-    "api_calls": 47,
-    "tool_calls": 52,
+    "turns": 11,
+    "api_calls": 66,
+    "tool_calls": 72,
     "tool_errors": 1,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 155358,
     "usage": {
-      "input_tokens": 96,
-      "output_tokens": 39330,
-      "cache_read_input_tokens": 4463889,
-      "cache_creation_input_tokens": 209191
+      "input_tokens": 136,
+      "output_tokens": 49414,
+      "cache_read_input_tokens": 5701370,
+      "cache_creation_input_tokens": 280745
     }
   },
   "tools": {
-    "Bash": 48,
-    "Edit": 2,
+    "Bash": 67,
+    "Edit": 3,
     "Write": 2
   },
   "files_touched": [
@@ -55,24 +55,38 @@
     {
       "index": 1,
       "started": "2026-12-04T07:56:20.796Z",
-      "ended": "2026-12-04T08:07:43.034Z",
+      "ended": "2026-12-04T08:08:39.466Z",
       "turns": 5,
-      "api_calls": 11,
+      "api_calls": 12,
       "usage": {
-        "input_tokens": 24,
-        "output_tokens": 6685,
-        "cache_read_input_tokens": 708991,
-        "cache_creation_input_tokens": 67597
+        "input_tokens": 26,
+        "output_tokens": 7616,
+        "cache_read_input_tokens": 790350,
+        "cache_creation_input_tokens": 69346
       },
-      "peak_context_tokens": 81361
+      "peak_context_tokens": 83110
+    },
+    {
+      "index": 2,
+      "started": "2026-12-04T08:09:21.554Z",
+      "ended": "2026-12-04T08:23:55.147Z",
+      "turns": 5,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 9153,
+        "cache_read_input_tokens": 1156122,
+        "cache_creation_input_tokens": 69805
+      },
+      "peak_context_tokens": 83569
     }
   ],
   "log": {
-    "sha256": "3ebb842b3d2f4579b4fd2331493abf9509057af73de0267a5ca5df7085f735d2",
-    "bytes": 1911043,
-    "lines": 525,
-    "gzip_bytes": 402675,
-    "path": "llm-dlc/traces/ba5db8f2-b16f-4113-95ed-f1049efb9bb6/logs/3ebb842b3d2f4579b4fd2331493abf9509057af73de0267a5ca5df7085f735d2.jsonl.gz"
+    "sha256": "cd9b657437ffc9cb8ff621e8fccb48f7281e08670d9cb9a4117bf47eaa89955f",
+    "bytes": 2697054,
+    "lines": 769,
+    "gzip_bytes": 574490,
+    "path": "llm-dlc/traces/ba5db8f2-b16f-4113-95ed-f1049efb9bb6/logs/cd9b657437ffc9cb8ff621e8fccb48f7281e08670d9cb9a4117bf47eaa89955f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -91,6 +105,14 @@
       "summary": "Set up Commons Collections #742: lock both pins and request the scope-and-package readiness (verification pending)",
       "body": "The pin job 20261203-224057-pr-commons-collect-7-pin-8d0c9cff passed. setup.py lock composed verification/setups/pr-commons-collect-742-22b415755218/input-lock.json: it is pinned, with five entries and no problems. Both revisions (a350e2c73bf6, 237cc935eb76) are in the commons-collections mirror. Their signatures are not checked, because the keys are not among the batch's keys and none was looked up, so each pin is bound by its commit id and tree. JDK 21.0.13 and Maven 3.10.0 are pinned by their trees. setup.py tasks wrote readiness operation af5ac8d9b0f4 for pr-742-scope-and-package (level builds), and the manifest was submitted.",
       "log_sha256": "3ebb842b3d2f4579b4fd2331493abf9509057af73de0267a5ca5df7085f735d2"
+    },
+    {
+      "change_id": "utotwyumvvsuxpspovuttkokmpnxmxvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Collections #742: record the ready scope-and-package task",
+      "body": "The readiness receipt af5ac8d9b0f4 for pr-742's scope-and-package task is ready at the level builds. Resolution job 20261204-080925-resolve-af5ac8d9b0f4-pr-742-at-each-pin took one fetch run and one offline round that asked for nothing new, with no warnings and no unlisted source. Task job 20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98 passed both steps and wrote all four declared outputs. Those results are recorded in commit 96d0503bf4f7 on another head, and the pin's in ad6f44ac6f48: both are to be merged into this line. Judgment J5 takes the receipt as enough for claims CC742.1-4 and ends setup there. jobs/setup.py record wrote setup-record.json, setup-record.md and the Setup record section of the setup page (1 asked, 1 ready, 0 withheld, 5 judgments). Both revisions are pinned by commit id and tree alone: their signing keys are not among the batch's keys, so neither signature was checked.",
+      "log_sha256": "cd9b657437ffc9cb8ff621e8fccb48f7281e08670d9cb9a4117bf47eaa89955f"
     }
   ],
   "logs": {
@@ -104,6 +126,12 @@
       "bytes": 1198555,
       "lines": 342,
       "gzip_bytes": 228474,
+      "url": null
+    },
+    "cd9b657437ffc9cb8ff621e8fccb48f7281e08670d9cb9a4117bf47eaa89955f": {
+      "bytes": 2697054,
+      "lines": 769,
+      "gzip_bytes": 574490,
       "url": null
     }
   },
