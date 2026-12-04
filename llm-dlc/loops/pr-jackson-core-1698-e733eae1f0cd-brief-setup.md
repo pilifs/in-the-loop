@@ -40,3 +40,7 @@ No earlier receipt covers this pair; EW-1 is a caller-side source file and needs
   a new pin job (`20261203-223850-pr-jackson-core-1698-pin-678f6e81`) brings the mirror's `2.18` branch up to date
   and chooses the revision. Then: lock, `tasks` (the rebuild alone), and `tasks` again for `landed-tests` and
   `caller-runtime` on the kept tree. The parent is then a reconstruction, and every record says so.
+- The pin job `…-pin-678f6e81` passed; the lock is `pinned`, 7 entries, no problems. By the rule it chose jackson-bom
+  `51eb4657b141f598bb285763ac42492bd23a1da3` ("Post-release dep version bump", 2026-08-16; branch `2.18` at
+  `7ef2959ba676`), unsigned and pinned by its id. The rebuild task `rebuilt-inputs` (operation `6092cf345d1c`) is
+  submitted alone; `landed-tests` and `caller-runtime` wait for its receipt, then `tasks` runs again.

@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json",
-    "inputs": "ace30b109a1cdc3010e109a209cbcb49bf70cf429c0011cd505744b1d8e2c5b1"
+    "inputs": "d2ad13cb215131e758092578dcc0d9106632cadb6ca0cb77fff17fe7e4c355b6"
   },
-  "pinnedAt": "2026-12-04T05:42:26+00:00",
+  "pinnedAt": "2026-12-04T06:04:42+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261203-223850-pr-jackson-core-1698-pin-47c57711",
+      "job": "20261203-223850-pr-jackson-core-1698-pin-678f6e81",
       "status": "passed",
-      "sha256": "24374ae3ce36564b5726443f0899d0077c2652e1bd39cb4f10cbbc708335fb6e"
+      "sha256": "95d86cde1b571515fc0127de9a523047dfda3aa83fdc6270dc84404eee5f07c4"
     }
   ],
   "keys": null,
@@ -66,6 +66,14 @@
       }
     },
     {
+      "id": "source:jackson-bom",
+      "kind": "git-mirror",
+      "name": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "how": "held"
+    },
+    {
       "id": "tool:jdk-21.0.13-9-LTS",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
@@ -89,6 +97,36 @@
         "files": 113,
         "bytes": 11784219
       }
+    },
+    {
+      "id": "revision:jackson-bom@51eb4657b141f598bb285763ac42492bd23a1da3",
+      "kind": "revision",
+      "source": "jackson-bom",
+      "commit": "51eb4657b141f598bb285763ac42492bd23a1da3",
+      "cases": [
+        {
+          "case": "pr-1698",
+          "as": "rebuild:jackson-bom"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6210b284a52200b0d8331faef82d5e998e67e264",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "pr-1698",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.18",
+          "branchHead": "7ef2959ba676418829949c9a9cee30d96f4ae9fb",
+          "version": "2.18.11-SNAPSHOT",
+          "at": "2026-09-11T17:19:46+00:00",
+          "atCommit": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+          "commitTime": "2026-08-16T03:10:00+00:00",
+          "walked": 0
+        }
+      ]
     }
   ],
   "problems": []
