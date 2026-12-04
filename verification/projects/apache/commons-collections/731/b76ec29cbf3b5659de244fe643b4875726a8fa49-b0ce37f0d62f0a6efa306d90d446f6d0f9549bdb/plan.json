@@ -1,0 +1,206 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "routingSha256": "5fae046eb1b83524218c521ece7e19f0833233c36a9c46bf0d6a4712116a197d",
+  "brief": "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md",
+  "summary": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+  "entry": "Seed a fresh ArrayListValuedHashMap<String,String> with k -> seed and retain base.get(\"k\"). Use TransformedMultiValuedMap.transformingMap(base,null,null), except where a subclass or nested decorator is specified. Insert through the public MultiValuedMap interface. A scalar comparison uses a fresh identically configured receiver. After success or a caught exception read the retained list, then map.get(\"k\"), then base.size().",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/public",
+    "setupTask": "caller-runtime",
+    "module": ".",
+    "provider": "org.apache.commons.collections4.multimap.TransformedMultiValuedMap"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    },
+    "compile": {
+      "task": "attached-test-jar",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "artifactConsumer": "For the attached-tests deployment use each pin’s own tests classifier, member inventory, original main JAR and ordered test dependencies. Verify the class entry and code source of org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest. Read each zero-argument method by name with getDeclaredMethod and check the Jupiter Test annotation. An absent class entry in an identified archive fails the packaging control. A missing archive, unresolved dependency or incorrect code source leaves the method lookup open.",
+  "readback": "Q1–Q5 encode the call outcome, retained ordered list, decorator ordered list and total size, separated by \" / \". Q4 groups null-field bulk, configured-field bulk, null-field scalar and configured-field scalar in that order. Q5 groups bulk and scalar. Separate groups with \" || \". Q6 returns the two method statuses in lookup order. Q7 returns the single status.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Bulk insert [a,a,b] with both transformers null.",
+      "statement": "NPE, [seed] → true, [seed,a,a,b].",
+      "basis": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries.",
+      "falsifier": "A parent write or normal return, a landed exception or false return, or either readback with different contents or size.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+      "statement": "NPE, [seed] → true, [seed,b,a,a].",
+      "basis": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position.",
+      "falsifier": "Parent mutation, a different outcome on either side, or the landing returning Q1’s order after reversal.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+      "statement": "Both revisions return [true,true,true] and leave [seed,a,a,b].",
+      "basis": "Each insertion increases the backing list size by one, even when the key and value repeat.",
+      "falsifier": "An exception, any false return, a missing duplicate or a mismatch in the retained list, decorator readback or total size.",
+      "expected": {
+        "parent": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        },
+        "fix": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+      "statement": "Parent bulk gives NPE and [seed] with null, then true and [seed,field/a,field/b] with the configured field. Landed bulk gives true and [seed,hook/a,hook/b] in both cases. Both scalar puts return true and store [seed,hook/a,hook/b] in each comparison on both pins.",
+      "basis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+      "falsifier": "A field prefix, raw value or exception on the landing, either scalar comparison losing the hook, or a different parent result.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Remaining defect",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "control": "q3",
+      "deployment": "pins",
+      "domain": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+      "statement": "Parent bulk gives NPE and [seed]. Landed bulk is predicted to return true and store [seed,a,b]. The two scalar puts both return true and store [seed,inner/a,inner/b] on both pins.",
+      "basis": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map’s get view, which can bypass its insertion method.",
+      "falsifier": "If landed bulk stores both prefixed values like the scalar calls, the predicted defect is refuted. A different return, exception, list or scalar baseline also contradicts the stated witness.",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Intent",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "control": "q7",
+      "deployment": "attached-tests",
+      "domain": "In the attached test JAR, look up testPutAllIterableWithNullTransformers and then testPutAllIterableAppliesTransformValueOverride on TransformedMultiValuedMapTest.",
+      "statement": "Parent [absent,absent] → landing [test,test].",
+      "basis": "The two zero-argument Jupiter regressions were added in the landing. The unchanged POM binds test-jar. A consumer inspects the class that was actually packaged.",
+      "falsifier": "A method already present on the parent, or a missing or unannotated method on the landing.",
+      "expected": {
+        "parent": {
+          "return": "[absent,absent]"
+        },
+        "fix": {
+          "return": "[test,test]"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Control",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "control": "q7",
+      "deployment": "attached-tests",
+      "domain": "In each attached JAR independently look up testKeyTransformedMap on that same class.",
+      "statement": "test on both revisions.",
+      "basis": "Both source blobs declare this pre-existing zero-argument Jupiter test. It checks the consumer’s ability to read the correct class and annotation.",
+      "falsifier": "A verified original JAR lacks the class entry, or its class lacks the control method or annotation.",
+      "expected": {
+        "parent": {
+          "return": "test"
+        },
+        "fix": {
+          "return": "test"
+        }
+      }
+    }
+  ],
+  "questions": []
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23fd2-832a-7033-a7a8-bc904f3ca199",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-comm",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T06:51:30.956Z",
+  "ended": "2026-12-04T07:03:19.842Z",
+  "duration_seconds": 709,
+  "stats": {
+    "turns": 1,
+    "api_calls": 75,
+    "tool_calls": 170,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 146759,
+    "usage": {
+      "input_tokens": 117386,
+      "output_tokens": 21501,
+      "cache_read_input_tokens": 8671232,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 94,
+    "exec": 64,
+    "wait": 7,
+    "apply_patch": 2,
+    "spawn_agent": 2,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief-generation.md",
+    "llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T06:51:30.956Z",
+      "ended": "2026-12-04T07:03:19.842Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 117386,
+        "output_tokens": 21501,
+        "cache_read_input_tokens": 8671232,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146759
+    }
+  ],
+  "log": {
+    "sha256": "b23560f4b0d3fcd7edbc66bcd4922e6758c77e00baf2e5b2bb0c04aed3ac3adb",
+    "bytes": 1441971,
+    "lines": 554,
+    "gzip_bytes": 302181,
+    "path": "llm-dlc/traces/01a23fd2-832a-7033-a7a8-bc904f3ca199/logs/b23560f4b0d3fcd7edbc66bcd4922e6758c77e00baf2e5b2bb0c04aed3ac3adb.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vmlswonzqrsorruwpymukmslpxlzxsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Collections #731 verification brief",
+      "body": "Pin the full two-file landing and register five public map histories and two checks of the attached test JAR. The ordered readbacks distinguish null conversion, subclass dispatch and a predicted bypass when two transforming decorators are nested.\n\nMatched the PR patches to the landed comparison and verified all four source blob IDs. The handoff reader recovered all seven claims with their controls, both routing records agree, and the changed-test selector found no applicable tests. Product and archive outcomes remain for verification.",
+      "log_sha256": "3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8"
+    },
+    {
+      "change_id": "ytowlnqukotrqyokrxrwtoksqkrnryvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed 268019a9",
+      "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n268019a9  long-token  pr7…st (42 chars): The finding ID matches the basename of the cached parent test source for Commons Collections PR 731. The filename combines the PR number, the parent side and the public Java test class name.",
+      "log_sha256": "b23560f4b0d3fcd7edbc66bcd4922e6758c77e00baf2e5b2bb0c04aed3ac3adb"
+    }
+  ],
+  "logs": {
+    "3dc196fda01fcb00904aab9586b4771d9a0a5626d469918c7f6824bc310eb6a8": {
+      "bytes": 1244801,
+      "lines": 319,
+      "gzip_bytes": 278872,
+      "url": null
+    },
+    "b23560f4b0d3fcd7edbc66bcd4922e6758c77e00baf2e5b2bb0c04aed3ac3adb": {
+      "bytes": 1441971,
+      "lines": 554,
+      "gzip_bytes": 302181,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-6748a1e86e5247cc90"
+}
