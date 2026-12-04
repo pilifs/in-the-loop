@@ -1,0 +1,163 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PCR_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ],
+    "pins": [
+      {
+        "url": "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+        "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+      }
+    ],
+    "ivy": [
+      "https://services.gradle.org/",
+      "https://ajax.googleapis.com/ajax/libs/"
+    ],
+    "content": [
+      {
+        "repository": "https://dl.google.com/dl/android/maven2/",
+        "groups": [
+          "com.android.databinding",
+          "com.android.tools"
+        ]
+      },
+      {
+        "repository": "https://repo.gradle.org/gradle/public/",
+        "groups": [
+          "net.rubygrapefruit",
+          "org.gradle.fileevents",
+          "flot:flot",
+          "org.gradle:gradle-tooling-api",
+          "org.gradle.buildtool.internal"
+        ]
+      },
+      {
+        "repository": "https://releases.usethesource.io/maven/",
+        "groups": [
+          "io.usethesource"
+        ],
+        "absent": [
+          403
+        ]
+      }
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/",
+    "https://dl.google.com/dl/android/maven2/",
+    "https://repo.gradle.org/gradle/public/",
+    "https://releases.usethesource.io/maven/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "gradle-39630: build the jars, at the fix and at the parent (the task template)",
+  "consumer": "gradle-39630",
+  "describes": {
+    "batch": "proof-campaign-replays",
+    "case": "gradle-39630",
+    "project": "https://github.com/gradle/gradle.git",
+    "pullRequest": "https://github.com/gradle/gradle/pull/39630",
+    "revisions": {
+      "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+      "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "in-the-loop-proof-campaign-fast-follow",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/proof-campaign-replays/cases/gradle-39630.json",
+      "sha256": "b38d8cd015fc39da57040517a2e2205bc9efa43bb032601fe2e1480829250f06"
+    },
+    "build": "gradle on JDK 25",
+    "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "profile": {
+      "repository": "gradle/gradle",
+      "settings": [
+        "isolated-projects-off",
+        "this-case"
+      ]
+    }
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/gradle.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.0-milestone-2-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.0-milestone-2-bin.zip",
+      "sha256": "6d8120ea1012280478bed6c3656a1050c3da745a605bc3a846df561f50313c8f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-campaign-replays/input-lock.json",
+    "entries": [
+      "revision:gradle@bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+      "revision:gradle@edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+      "tool:gradle-9.9.0-milestone-2",
+      "tool:jdk-17.0.21-9",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "90m"
+  }
+}
