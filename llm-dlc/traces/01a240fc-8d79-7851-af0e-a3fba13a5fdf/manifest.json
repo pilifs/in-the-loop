@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a240fc-8d79-7851-af0e-a3fba13a5fdf",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T12:17:02.848Z",
+  "ended": "2026-12-04T12:17:20.843Z",
+  "duration_seconds": 18,
+  "stats": {
+    "turns": 0,
+    "api_calls": 4,
+    "tool_calls": 10,
+    "tool_errors": 1,
+    "compactions": 1,
+    "peak_context_tokens": 50510,
+    "usage": {
+      "input_tokens": 1850,
+      "output_tokens": 304,
+      "cache_read_input_tokens": 148480,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 5,
+    "Bash": 3,
+    "send_message": 1,
+    "spawn_agent": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T12:17:02.848Z",
+      "ended": "2026-12-04T12:17:02.848Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T12:17:02.848Z",
+      "ended": "2026-12-04T12:17:20.843Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 1850,
+        "output_tokens": 304,
+        "cache_read_input_tokens": 148480,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 50510
+    }
+  ],
+  "log": {
+    "sha256": "459430586d6d3e7b6afb1bce17d65fa8961e9c49379b30cd62e2de26128b98d4",
+    "bytes": 342390,
+    "lines": 52,
+    "gzip_bytes": 86587,
+    "path": "llm-dlc/traces/01a240fc-8d79-7851-af0e-a3fba13a5fdf/logs/459430586d6d3e7b6afb1bce17d65fa8961e9c49379b30cd62e2de26128b98d4.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [],
+  "logs": {
+    "459430586d6d3e7b6afb1bce17d65fa8961e9c49379b30cd62e2de26128b98d4": {
+      "bytes": 342390,
+      "lines": 52,
+      "gzip_bytes": 86587,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-80dd33dc9e59a8b173"
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The downstream consumer of pr-commons-imaging-558-db574b819c7c (apache/commons-imaging#558), the same file at both
+  pins: its one direct dependency is the Imaging SNAPSHOT that each pin installs into a local repository of its own.
+  The profile manage-lang is inactive unless asked for (-Pmanage-lang), and its only effect is to manage the
+  transitive commons-lang3 at 3.20.0: it adds no dependency edge. No parent, BOM, exclusion or other provider.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>invalid.itl.consumer</groupId>
+  <artifactId>imaging-558-consumer</artifactId>
+  <version>1</version>
+  <packaging>jar</packaging>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-imaging</artifactId>
+      <version>1.0.0-alpha7-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+  <profiles>
+    <profile>
+      <id>manage-lang</id>
+      <dependencyManagement>
+        <dependencies>
+          <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.20.0</version>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+  </profiles>
+</project>

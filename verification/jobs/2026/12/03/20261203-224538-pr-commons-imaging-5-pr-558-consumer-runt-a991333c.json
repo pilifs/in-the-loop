@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c",
+  "title": "pr-558: consumer-runtime on the prepared inputs",
+  "description": "A task of the setup pr-commons-imaging-558-db574b819c7c (request verification/setups/pr-commons-imaging-558-db574b819c7c/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-imaging-558-db574b819c7c"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2"
+    ],
+    "proof-generation": [
+      "18c2ea3400a3a2e3138805f53e59638ef51c5814b4359e72c76bfdfe818a246d"
+    ],
+    "proof-producer": [
+      "pr-commons-imaging-558-db574b819c7c-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-imaging-558-db574b819c7c"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-558",
+  "batch": {
+    "id": "pr-commons-imaging-558-db574b819c7c",
+    "row": "pr-558-consumer-runtime",
+    "work": "a991333cdd75b16b57c0c8b22b258563b834c00094f602943ce1163a68a0ca82"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:45:38.545466+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR558_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR558_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR558_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py fix verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR558_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR558_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR558_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py parent verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime",
+      "phase": "build"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/artifacts-fix.json",
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/consumer-fix-baseline.json",
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/consumer-fix-managed.json",
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/artifacts-parent.json",
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/consumer-parent-baseline.json",
+    "verification/setups/pr-commons-imaging-558-db574b819c7c/out/pr-558/consumer-runtime/consumer-parent-managed.json"
+  ]
+}
