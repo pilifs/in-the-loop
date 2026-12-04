@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T14:22:41.366Z",
-  "duration_seconds": 1475098,
+  "ended": "2026-12-04T14:25:28.674Z",
+  "duration_seconds": 1475265,
   "stats": {
     "turns": 526,
-    "api_calls": 5690,
-    "tool_calls": 4980,
+    "api_calls": 5695,
+    "tool_calls": 4983,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113089,
-      "output_tokens": 3617917,
-      "cache_read_input_tokens": 1963014224,
-      "cache_creation_input_tokens": 11213466
+      "input_tokens": 113103,
+      "output_tokens": 3620277,
+      "cache_read_input_tokens": 1965083462,
+      "cache_creation_input_tokens": 11217567
     }
   },
   "tools": {
-    "Bash": 4439,
+    "Bash": 4442,
     "SendMessage": 186,
     "Edit": 109,
     "Read": 74,
@@ -397,24 +397,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T14:22:41.366Z",
+      "ended": "2026-12-04T14:25:28.674Z",
       "turns": 21,
-      "api_calls": 167,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 396,
-        "output_tokens": 153292,
-        "cache_read_input_tokens": 46285011,
-        "cache_creation_input_tokens": 382885
+        "input_tokens": 410,
+        "output_tokens": 155652,
+        "cache_read_input_tokens": 48354249,
+        "cache_creation_input_tokens": 386986
       },
-      "peak_context_tokens": 412232
+      "peak_context_tokens": 416333
     }
   ],
   "log": {
-    "sha256": "421d77c20dcb3cd7725572523c0499197c096f6ee01a0ced9c0b6d20381378db",
-    "bytes": 97967586,
-    "lines": 47621,
-    "gzip_bytes": 16402254,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/421d77c20dcb3cd7725572523c0499197c096f6ee01a0ced9c0b6d20381378db.jsonl.gz"
+    "sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06",
+    "bytes": 98017520,
+    "lines": 47663,
+    "gzip_bytes": 16409733,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06.jsonl.gz"
   },
   "subagents": [
     {
@@ -26903,6 +26903,30 @@
       "summary": "Add Resilience4j #2510 to VF-108 as its third case",
       "body": "Resilience4j #2510's domain stage was refused at its gate (compile: no passed readiness receipt) after its setup landed complete: the plan names the task micrometer-timer for its compile and observation roles, and the setup prepared landed-tests and micrometer-configurations instead. It is the third first attempt of java-pr-proof-transfer-20 to stop this way, after Spring #37234 and jsoup #2595. Verified by reading the case's plan.json and the setup record; the entry is not withdrawn, and the choice is put to the user.",
       "log_sha256": "421d77c20dcb3cd7725572523c0499197c096f6ee01a0ced9c0b6d20381378db"
+    },
+    {
+      "change_id": "mktyustzuxpqwlqrxylwqrtnpslkkoqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register bulkhead derivation checks (verification pending)",
+      "body": "Keep the seven Resilience4j #2507 questions and independent controls on their frozen parent and landing. Job 20261203-224308-pr-resilience4j-2507-review-8bedd101 uses a fresh config caller, propagator and handler identities, the setup-bound Java 21 classpaths and a paired change plan. A separate strict predicate asks about every nonnegative int queue capacity.\n\nVerified the routed domains and launch order and compiled the case caller against each revision. The changed-test selection passed 98 of 100 files initially. The trace suite then passed all 122 tests with isolated session state, and all eight script-inventory tests passed against the projection generated for landing.",
+      "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
+    },
+    {
+      "change_id": "rqonryrrvrpyynnomszzqvtvkkyyonoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Resilience4j bulkhead ownership review",
+      "body": "The application change plan established all seven preregistered histories, including both independent controls, on the parent and landed revisions of #2507. The landed builder protects the base and sibling from overrides, including an invalid build. Reusing the same builder still duplicates a propagator in its first returned child.\n\nKeep the first strict attempts on every nonnegative queue capacity. Both stopped at Duration.ofSeconds during fixture initialization. The original JVMs refuted the parent predicate and matched it on the landing at four capacities. Verified all 15 collected output digests, the report lookup, its local links, and all 89 selected test files.",
+      "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
+    },
+    {
+      "change_id": "oyolroxrmyrksxxomtrnsulzprqmrrnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2507-4668470137f7-brief into the line",
+      "body": "The single-agent run pr-resilience4j-2507-4668470137f7-brief (session f4908613-2f41-469d-8a47-408acc3f9cb9) worked in the workspace proof-line-54f33aacb82cd8b95d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
     }
   ],
   "logs": {
@@ -27901,6 +27925,12 @@
       "lines": 39221,
       "gzip_bytes": 13397401,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3c44824753b4903c436f7ca8fe20fbfd8b667567a8c1e4c8b46bdb2e42273e88.jsonl.gz"
+    },
+    "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06": {
+      "bytes": 98017520,
+      "lines": 47663,
+      "gzip_bytes": 16409733,
+      "url": null
     },
     "3d61a69a78965c610e5a4d31e07d4b2f90ff01403bbaed2acfde3910c8af58ca": {
       "bytes": 91654270,

@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/resilience4j/resilience4j/pull/2507",
+  "revisions": {
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+  },
+  "entry": "Give each history a fresh base made with ThreadPoolBulkheadConfig.custom().maxThreadPoolSize(4).coreThreadPoolSize(2).queueCapacity(10).keepAliveDuration(Duration.ofSeconds(30)).writableStackTraceEnabled(false).rejectedExecutionHandler(H).contextPropagator(A).build(). H is one caller-owned ThreadPoolExecutor.DiscardPolicy. A, B, C and D are four distinct caller-owned no-op ContextPropagator<Object> instances. Use the instance varargs overload throughout. Retain H and the four references across all calls within the history. 10[ABC] means getQueueCapacity() == 10 and getContextPropagator() contains exactly the objects A, B, C in that index order, compared by ==. Take value snapshots at each read. For every readable config also require getMaxThreadPoolSize() == 4, getCoreThreadPoolSize() == 2 (except for the explicitly recorded invalid state), getKeepAliveDuration().equals(Duration.ofSeconds(30)), !isWritableStackTraceEnabled(), and getRejectedExecutionHandler() == H. same compares base and child with ==. distinct compares the second result to the base in the failed-derivation history. IAE means java.lang.IllegalArgumentException at build().",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "q1"
+      ],
+      "history": "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child.",
+      "prediction": "Parent should give pre=50[A] base=50[ABC] child=50[ABC] same=true. Landed should give pre=10[A] base=10[A] child=50[ABC] same=false.",
+      "basis": "One child requests 50 and two extra registrations. The base was configured for 10 with A alone. The reporter observed the analogous scalar write-through, and the regression requires a distinct result.",
+      "refutation": "A different pre-build value, an altered base on the fix, shared config identity on the fix, or a lost, duplicated or reordered registration.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pre=50[A] base=50[ABC] child=50[ABC] same=true"
+        },
+        "fix": {
+          "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "deployment": "pins",
+      "args": [
+        "q2"
+      ],
+      "history": "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B).",
+      "prediction": "Parent should give pre=50[A] base=50[ACB] child=50[ACB] same=true. Landed should give pre=10[A] base=10[A] child=50[ACB] same=false.",
+      "basis": "A predates the overrides. The two supplied instances have reversed positions in the input array. Reading list elements by index distinguishes the histories.",
+      "refutation": "A moves from the first slot, B still precedes C, or any queue or identity result differs from row 1.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pre=50[A] base=50[ACB] child=50[ACB] same=true"
+        },
+        "fix": {
+          "return": "pre=10[A] base=10[A] child=50[ACB] same=false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "q3"
+      ],
+      "history": "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child.",
+      "prediction": "Both revisions should give pre=10[A] base=10[A] child=50[ABC] same=false.",
+      "basis": "The caller creates two builders from scratch and explicitly assigns every field. This establishes the observer’s queue, reference and sequence readings independently of the copy constructor.",
+      "refutation": "Either pin changes the retained base, aliases the two configs, or returns different settings or element identities.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+        },
+        "fix": {
+          "return": "pre=10[A] base=10[A] child=50[ABC] same=false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "deployment": "pins",
+      "args": [
+        "q4"
+      ],
+      "history": "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order.",
+      "prediction": "Parent should give base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true. Landed should give base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true.",
+      "basis": "The two consumers supplied disjoint overrides to a common template. Only the first requested 50, B and C. Only the sibling requested D. Re-reading the first child detects a shared mutable list even if the config objects are distinct.",
+      "refutation": "On the fix the sibling inherits 50, B or C, D reaches the base or first child, or any two configs alias. A different parent record also refutes the paired prediction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true"
+        },
+        "fix": {
+          "return": "base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Challenge",
+      "deployment": "pins",
+      "args": [
+        "q5"
+      ],
+      "history": "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds.",
+      "prediction": "Parent should give first=IAE baseMaxCore=4/5 base=10[A] retry=IAE. Landed should give first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct.",
+      "basis": "Core 5 exceeds max 4, so the first build must fail on both sides. The later caller requested the original valid template. Its success tests whether a rejected override escaped.",
+      "refutation": "Failure at the setter, a different exception, or a fix that leaves core 5 or rejects the second caller. Unexpected parent recovery refutes the parent prediction.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "first=IAE baseMaxCore=4/5 base=10[A] retry=IAE"
+        },
+        "fix": {
+          "return": "first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "q6"
+      ],
+      "history": "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state.",
+      "prediction": "Both revisions should give setters=ok build=IAE baseMaxCore=4/2 base=10[A].",
+      "basis": "The independent builder has an invalid core/max pair. The unchanged upstream validation test checks this relation. The separately built base still has a valid pair.",
+      "refutation": "A setter rejects 5, the invalid build returns or throws a different exception, or the unrelated base changes.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+        },
+        "fix": {
+          "return": "setters=ok build=IAE baseMaxCore=4/2 base=10[A]"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Remaining defect",
+      "deployment": "pins",
+      "args": [
+        "q7"
+      ],
+      "history": "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second.",
+      "prediction": "Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.",
+      "basis": "The caller registered B once. A single registration predicts one slot if the builder may be reused. Both pinned build methods append pending instances on every call and return their stored config.",
+      "refutation": "On the fix, a second build that preserves the first result as [AB], returns just [AB] itself, or rejects reuse refutes the predicted duplicate. A different identity or sequence refutes the exact record.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true"
+        },
+        "fix": {
+          "return": "once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true"
+        }
+      }
+    }
+  ]
+}

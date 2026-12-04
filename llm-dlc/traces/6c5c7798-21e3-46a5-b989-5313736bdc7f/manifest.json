@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T14:22:46.109Z",
-  "duration_seconds": 1630519,
+  "ended": "2026-12-04T14:24:13.663Z",
+  "duration_seconds": 1630607,
   "stats": {
     "turns": 2868,
-    "api_calls": 11963,
-    "tool_calls": 10414,
+    "api_calls": 11970,
+    "tool_calls": 10423,
     "tool_errors": 110,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 29910,
-      "output_tokens": 4726519,
-      "cache_read_input_tokens": 3950545146,
-      "cache_creation_input_tokens": 16124365
+      "input_tokens": 29924,
+      "output_tokens": 4730196,
+      "cache_read_input_tokens": 3951893976,
+      "cache_creation_input_tokens": 16139505
     }
   },
   "tools": {
-    "Bash": 9972,
-    "SendMessage": 201,
+    "Bash": 9980,
+    "SendMessage": 202,
     "Edit": 76,
     "ToolSearch": 38,
     "Read": 31,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T14:22:46.109Z",
+      "ended": "2026-12-04T14:24:13.663Z",
       "turns": 26,
-      "api_calls": 121,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 296,
-        "output_tokens": 37539,
-        "cache_read_input_tokens": 15781345,
-        "cache_creation_input_tokens": 155741
+        "input_tokens": 310,
+        "output_tokens": 41216,
+        "cache_read_input_tokens": 17130175,
+        "cache_creation_input_tokens": 170881
       },
-      "peak_context_tokens": 184556
+      "peak_context_tokens": 199696
     }
   ],
   "log": {
-    "sha256": "e9203535f2a1d7ef5e93a3958222df04a50838cbb0a89589c36882693082474f",
-    "bytes": 181962378,
-    "lines": 107512,
-    "gzip_bytes": 28215648,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e9203535f2a1d7ef5e93a3958222df04a50838cbb0a89589c36882693082474f.jsonl.gz"
+    "sha256": "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b",
+    "bytes": 182107004,
+    "lines": 107585,
+    "gzip_bytes": 28236235,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -29993,6 +29993,30 @@
       "summary": "Add Resilience4j #2510 to VF-108 as its third case",
       "body": "Resilience4j #2510's domain stage was refused at its gate (compile: no passed readiness receipt) after its setup landed complete: the plan names the task micrometer-timer for its compile and observation roles, and the setup prepared landed-tests and micrometer-configurations instead. It is the third first attempt of java-pr-proof-transfer-20 to stop this way, after Spring #37234 and jsoup #2595. Verified by reading the case's plan.json and the setup record; the entry is not withdrawn, and the choice is put to the user.",
       "log_sha256": "e9203535f2a1d7ef5e93a3958222df04a50838cbb0a89589c36882693082474f"
+    },
+    {
+      "change_id": "mktyustzuxpqwlqrxylwqrtnpslkkoqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register bulkhead derivation checks (verification pending)",
+      "body": "Keep the seven Resilience4j #2507 questions and independent controls on their frozen parent and landing. Job 20261203-224308-pr-resilience4j-2507-review-8bedd101 uses a fresh config caller, propagator and handler identities, the setup-bound Java 21 classpaths and a paired change plan. A separate strict predicate asks about every nonnegative int queue capacity.\n\nVerified the routed domains and launch order and compiled the case caller against each revision. The changed-test selection passed 98 of 100 files initially. The trace suite then passed all 122 tests with isolated session state, and all eight script-inventory tests passed against the projection generated for landing.",
+      "log_sha256": "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b"
+    },
+    {
+      "change_id": "rqonryrrvrpyynnomszzqvtvkkyyonoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Resilience4j bulkhead ownership review",
+      "body": "The application change plan established all seven preregistered histories, including both independent controls, on the parent and landed revisions of #2507. The landed builder protects the base and sibling from overrides, including an invalid build. Reusing the same builder still duplicates a propagator in its first returned child.\n\nKeep the first strict attempts on every nonnegative queue capacity. Both stopped at Duration.ofSeconds during fixture initialization. The original JVMs refuted the parent predicate and matched it on the landing at four capacities. Verified all 15 collected output digests, the report lookup, its local links, and all 89 selected test files.",
+      "log_sha256": "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b"
+    },
+    {
+      "change_id": "oyolroxrmyrksxxomtrnsulzprqmrrnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2507-4668470137f7-brief into the line",
+      "body": "The single-agent run pr-resilience4j-2507-4668470137f7-brief (session f4908613-2f41-469d-8a47-408acc3f9cb9) worked in the workspace proof-line-54f33aacb82cd8b95d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b"
     }
   ],
   "logs": {
@@ -33591,6 +33615,12 @@
       "lines": 5008,
       "gzip_bytes": 2041088,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4fddef184963a7fb70ecd513aaef90d81fc2e2c7855a8e72dbc5f1f776f0e02a.jsonl.gz"
+    },
+    "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b": {
+      "bytes": 182107004,
+      "lines": 107585,
+      "gzip_bytes": 28236235,
+      "url": null
     },
     "502bfd68b10c51fe93cb1e79c503cb1222765013cd2be3556cb8d775e4e577cf": {
       "bytes": 95220791,
