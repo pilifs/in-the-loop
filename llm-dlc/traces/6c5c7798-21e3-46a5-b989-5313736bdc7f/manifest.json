@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T03:16:13.219Z",
-  "duration_seconds": 1590527,
+  "ended": "2026-12-04T03:18:33.472Z",
+  "duration_seconds": 1590667,
   "stats": {
-    "turns": 2689,
-    "api_calls": 11134,
-    "tool_calls": 9629,
+    "turns": 2690,
+    "api_calls": 11139,
+    "tool_calls": 9637,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27878,
-      "output_tokens": 4359448,
-      "cache_read_input_tokens": 3682717259,
-      "cache_creation_input_tokens": 15151621
+      "input_tokens": 27890,
+      "output_tokens": 4362534,
+      "cache_read_input_tokens": 3683671253,
+      "cache_creation_input_tokens": 15157413
     }
   },
   "tools": {
-    "Bash": 9221,
+    "Bash": 9227,
     "SendMessage": 187,
-    "Edit": 64,
+    "Edit": 66,
     "ToolSearch": 34,
     "Read": 29,
     "Write": 29,
@@ -446,24 +446,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T03:16:13.219Z",
-      "turns": 27,
-      "api_calls": 126,
+      "ended": "2026-12-04T03:18:33.472Z",
+      "turns": 28,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 308,
-        "output_tokens": 43757,
-        "cache_read_input_tokens": 16751890,
-        "cache_creation_input_tokens": 314976
+        "input_tokens": 320,
+        "output_tokens": 46843,
+        "cache_read_input_tokens": 17705884,
+        "cache_creation_input_tokens": 320768
       },
-      "peak_context_tokens": 188043
+      "peak_context_tokens": 193835
     }
   ],
   "log": {
-    "sha256": "f0aa6d485c241d3f92ed3848fa54baf2f2d1dd6968143e83f3a20694142d9a00",
-    "bytes": 168323439,
-    "lines": 99561,
-    "gzip_bytes": 26034681,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f0aa6d485c241d3f92ed3848fa54baf2f2d1dd6968143e83f3a20694142d9a00.jsonl.gz"
+    "sha256": "294873b0c7c8347b02bd643e0ae9b135c58c5f96c14f6b1d00cc0dda3d8d7ef9",
+    "bytes": 168407014,
+    "lines": 99619,
+    "gzip_bytes": 26043989,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/294873b0c7c8347b02bd643e0ae9b135c58c5f96c14f6b1d00cc0dda3d8d7ef9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27250,6 +27250,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 0 of the 3 job(s); 1 declared or produced none; 2 kept under outputs/, not applied (the job didn't pass). 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0: failed: 1 failed step(s) in 2m27s, peak 273.6 MiB (estimated 5m00s, 4.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 700 (the log has no test summary of cargo, unittest, pytest, Maven or Gradle) 20261203-235407-resolve-6ed324f44bc3-gradle-39630-build: failed: 1 failed step(s) in 22m17s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed 20261204-001653-resolve-bf00221e80a1-gradle-39630-build: failed: 1 failed step(s) in 1h00m, peak 6.1 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
       "log_sha256": "f0aa6d485c241d3f92ed3848fa54baf2f2d1dd6968143e83f3a20694142d9a00"
+    },
+    {
+      "change_id": "wykuonmuspntszkqpmxvpoqxlzvqxlwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add a second case to VF-105: the run's test-count fix is not the runner's until it lands",
+      "body": "Job 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 ran at oroqwspo (0757e1b09a33), which teaches jobs/evidence.py to read the repository's own test runner's lines, and still failed with 0 tests counted although its log shows 47 of 47 test files passed: the runner judges a job with the default line's code. The watcher resubmits it, with the Jackson task job, after the run lands.",
+      "log_sha256": "294873b0c7c8347b02bd643e0ae9b135c58c5f96c14f6b1d00cc0dda3d8d7ef9"
     }
   ],
   "logs": {
@@ -29021,6 +29029,12 @@
       "bytes": 157882278,
       "lines": 93492,
       "gzip_bytes": 24289183,
+      "url": null
+    },
+    "294873b0c7c8347b02bd643e0ae9b135c58c5f96c14f6b1d00cc0dda3d8d7ef9": {
+      "bytes": 168407014,
+      "lines": 99619,
+      "gzip_bytes": 26043989,
       "url": null
     },
     "296416e494fb2b85d0e5698eb308a2f53924bd1a0a33ea96f869238091ca66d7": {

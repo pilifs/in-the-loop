@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T03:16:39.482Z",
-  "duration_seconds": 1435136,
+  "ended": "2026-12-04T03:18:45.329Z",
+  "duration_seconds": 1435262,
   "stats": {
-    "turns": 480,
-    "api_calls": 5340,
-    "tool_calls": 4671,
+    "turns": 481,
+    "api_calls": 5341,
+    "tool_calls": 4673,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112221,
-      "output_tokens": 3324440,
-      "cache_read_input_tokens": 1833020017,
-      "cache_creation_input_tokens": 10621022
+      "input_tokens": 112225,
+      "output_tokens": 3324985,
+      "cache_read_input_tokens": 1833373781,
+      "cache_creation_input_tokens": 10621664
     }
   },
   "tools": {
-    "Bash": 4168,
+    "Bash": 4170,
     "SendMessage": 177,
     "Edit": 93,
     "Read": 71,
@@ -377,24 +377,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T03:16:39.482Z",
-      "turns": 4,
-      "api_calls": 178,
+      "ended": "2026-12-04T03:18:45.329Z",
+      "turns": 5,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 396,
-        "output_tokens": 110479,
-        "cache_read_input_tokens": 42813259,
-        "cache_creation_input_tokens": 635314
+        "input_tokens": 400,
+        "output_tokens": 111024,
+        "cache_read_input_tokens": 43167023,
+        "cache_creation_input_tokens": 635956
       },
-      "peak_context_tokens": 353766
+      "peak_context_tokens": 354410
     }
   ],
   "log": {
-    "sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967",
-    "bytes": 91027806,
-    "lines": 44468,
-    "gzip_bytes": 15198765,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967.jsonl.gz"
+    "sha256": "ccde4b58df258b12c69c38e89000adeceb4b9c3c2522b2464ed1e55817514775",
+    "bytes": 91070966,
+    "lines": 44484,
+    "gzip_bytes": 15205401,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ccde4b58df258b12c69c38e89000adeceb4b9c3c2522b2464ed1e55817514775.jsonl.gz"
   },
   "subagents": [
     {
@@ -24315,6 +24315,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 0 of the 3 job(s); 1 declared or produced none; 2 kept under outputs/, not applied (the job didn't pass). 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0: failed: 1 failed step(s) in 2m27s, peak 273.6 MiB (estimated 5m00s, 4.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 700 (the log has no test summary of cargo, unittest, pytest, Maven or Gradle) 20261203-235407-resolve-6ed324f44bc3-gradle-39630-build: failed: 1 failed step(s) in 22m17s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed 20261204-001653-resolve-bf00221e80a1-gradle-39630-build: failed: 1 failed step(s) in 1h00m, peak 6.1 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
       "log_sha256": "2f671fa8fb60b072088c5bd52eb61ed3dc2ddf15a9f976bd01a370fb5416b967"
+    },
+    {
+      "change_id": "wykuonmuspntszkqpmxvpoqxlzvqxlwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add a second case to VF-105: the run's test-count fix is not the runner's until it lands",
+      "body": "Job 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 ran at oroqwspo (0757e1b09a33), which teaches jobs/evidence.py to read the repository's own test runner's lines, and still failed with 0 tests counted although its log shows 47 of 47 test files passed: the runner judges a job with the default line's code. The watcher resubmits it, with the Jackson task job, after the run lands.",
+      "log_sha256": "ccde4b58df258b12c69c38e89000adeceb4b9c3c2522b2464ed1e55817514775"
     }
   ],
   "logs": {
@@ -27241,6 +27249,12 @@
       "lines": 22869,
       "gzip_bytes": 8284389,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ccc5316fd866cc906b63b9fb3a887d792a771b287496add507aa348362a03816.jsonl.gz"
+    },
+    "ccde4b58df258b12c69c38e89000adeceb4b9c3c2522b2464ed1e55817514775": {
+      "bytes": 91070966,
+      "lines": 44484,
+      "gzip_bytes": 15205401,
+      "url": null
     },
     "cd06ad94e3421fe766bef18b9ffa5a92bcb6b6b6e7f023fe9b7bbf0f998685c1": {
       "bytes": 62693627,
