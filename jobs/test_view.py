@@ -433,7 +433,7 @@ class HeldWork(View):
         self.assertIn(f"it needs job format level 2 (resources.disk), and the runner at work in {root} (pid {runner.pid}), which records no code version", jobs[newer]["why"])
         self.assertIn("the runner at work does not hand over", jobs[newer]["why"])       # a line of before the handover: someone restarts it
         self.assertIn("`resubmit ID --drop FIELD`", jobs[newer]["why"])
-        self.assertEqual((view["runner"]["reads"]["level"], view["runner"]["reads"]["recorded"], view["runner"]["thisCheckout"]["formatLevel"]), (1, False, 3))
+        self.assertEqual((view["runner"]["reads"]["level"], view["runner"]["reads"]["recorded"], view["runner"]["thisCheckout"]["formatLevel"]), (1, False, json.loads((HERE / "schema/job-format.json").read_text())["level"]))
         self.assertEqual(jobs[kept]["state"], "blocked")
         # A held job keeps no queue busy: nothing here can start, and the view says the queue is idle.
         self.assertIs(view["idle"], True)
@@ -550,6 +550,51 @@ class HeldWork(View):
         self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", check=False).returncode, 0)
 
 
+class TheReasonUnderItsName(View):
+    """A reader of the view asked a blocked job's row for its `reason` and got None, while `status` named the
+    withheld readiness on the job's line (the campaigns of 2026-12-03): the row said it under `why` alone, and for a
+    job that is running here, or finished and not collected, it said nothing where `status` did. Every row carries
+    its reason as `reason`, the words `status` prints, from the one place that decides the state."""
+
+    batch, withheld = HeldWork.batch, HeldWork.withheld       # the fixtures, without that class's tests
+
+    def test_a_blocked_job_s_reason_is_in_the_view_in_the_words_status_prints(self):
+        repo = self.repo()
+        self.withheld(repo)
+        rows = self.batch(repo, [{"row": "withheld", "override": {"needs": [{"readiness": KEY}], "environment": {"network": "none"}}}])
+        blocked = rows["withheld"]["current"]
+        runs = repo.submit2("Runs and is not collected", "build", "--run", "true")
+        behind = repo.submit2("Waits for the blocked one", "build", "--needs", blocked, "--run", "true")
+        repo.commit("jobs")
+        repo.pipeline("run", "--rev", "HEAD")
+        view, _ = self.view(repo)
+        jobs = {job["id"]: job for job in view["jobs"]}
+        said = "readiness 0d0d0d0d0d0d was withheld at the fetch stage (absent): g:parent:1.0-SNAPSHOT: no such file"
+        self.assertEqual((jobs[blocked]["state"], jobs[blocked]["reason"]), ("blocked", said))
+        self.assertEqual(jobs[behind]["state"], "blocked")
+        self.assertIn(said, jobs[behind]["reason"])                       # the first cause, through the job it waits for
+        # (A receipt in the checkout that no commit should take is named by `status` with the command that settles it: VF-103.)
+        heavy = repo.dir / "verification/readiness/receipts" / f"{'9a' * 32}.json"
+        heavy.parent.mkdir(parents=True, exist_ok=True)
+        with open(heavy, "wb") as large:
+            large.truncate((16 << 20) + 1)
+        status = repo.pipeline("status", "--rev", "HEAD").stdout
+        self.assertIn("1 readiness receipt(s) here are over 16 MiB, which no commit should take", status)
+        self.assertIn("9a9a9a9a9a9a (16,777,217 bytes). `python3 jobs/readiness.py slim` says what it would do", status)
+        for job_id in (blocked, behind):
+            line = next(row for row in status.splitlines() if job_id in row)
+            self.assertTrue(line.endswith("; cannot run here: blocked: " + jobs[job_id]["reason"]), line)
+        # Finished here and not collected: `status` lists it under that heading, and the row says so too.
+        self.assertEqual(jobs[runs]["state"], "finished")
+        self.assertIn("not collected", jobs[runs]["reason"])
+        # Every row has the key, and the two names never disagree; only a collected result needs no reason.
+        for job in view["jobs"]:
+            self.assertEqual(job["reason"], job.get("why"), job["id"])
+            self.assertEqual(job["reason"] is None, job["state"] == "collected", job["id"])
+        batch = json.loads(repo.pipeline("batch", "replays", "--json").stdout)
+        self.assertEqual([row["reason"] for row in batch["rows"]], [said])
+
+
 class ARunnersCode(View):
     """VF-097 items 17 and 20: the runner at work ran the line before the run's, said nothing of which, and went on
     running it after the run landed."""
@@ -599,12 +644,12 @@ class ARunnersCode(View):
         repo.commit("the run's line lands")
         result = wait_for("the job to run on the landed code", lambda: (state / "results" / job_id / "result.json").is_file() and
                           json.loads((state / "results" / job_id / "result.json").read_text()))
-        self.assertEqual((result["status"], result["runner"]["code"]["formatLevel"]), ("passed", 3))
+        self.assertEqual((result["status"], result["runner"]["code"]["formatLevel"]), ("passed", json.loads((HERE / "schema/job-format.json").read_text())["level"]))
         log = lambda: [json.loads(line) for line in (state / "runner-handovers.jsonl").read_text().splitlines()]
         handed = log()
-        self.assertEqual([(h["from"]["formatLevel"], h["to"]["formatLevel"], h["from"]["digest"] == first["code"]["digest"]) for h in handed], [(1, 3, True)])
+        self.assertEqual([(h["from"]["formatLevel"], h["to"]["formatLevel"], h["from"]["digest"] == first["code"]["digest"]) for h in handed], [(1, json.loads((HERE / "schema/job-format.json").read_text())["level"], True)])
         after = record()
-        self.assertEqual((after["pid"], after["code"]["formatLevel"], after["code"]["digest"]), (runner.pid, 3, handed[0]["to"]["digest"]))      # the same process, another image
+        self.assertEqual((after["pid"], after["code"]["formatLevel"], after["code"]["digest"]), (runner.pid, handed[0]["to"]["formatLevel"], handed[0]["to"]["digest"]))      # the same process, another image
         # An edit under way in the working copy is no landing: the runner is not handed over to code nobody committed.
         broken = repo.dir / "jobs/scheduling.py"
         kept = broken.read_text()
@@ -646,7 +691,26 @@ class ARunnersCode(View):
             self.assertEqual(later, sorted(k for k in table["introduced"] if "." not in k), f"{path.name}: a top-level word with no level in jobs/schema/job-format.json")
             more = sorted(f"resources.{k}" for k in set(schema["properties"]["resources"]["properties"]) - set(known["resources"]))
             self.assertEqual(more, sorted(k for k in table["introduced"] if k.startswith("resources.")), f"{path.name}: a word of resources with no level")
-        self.assertEqual(table["level"], max(table["introduced"].values()))
+        self.assertEqual(table["level"], max([*table["introduced"].values(), *table["operation"].values()]))
+        # A job on a readiness is of the level its operation's words need: the runner makes the view and the door its
+        # steps run behind (gRPC #13083's and Jackson Dataformats Binary #905's task jobs failed on a runner of the
+        # line before, which knew neither a pin nor a tree beside the base).
+        plain = {"door": {"tools": ["gradle"], "held": [{"layout": "maven", "path": "m2"}]}}
+        self.assertEqual([pipeline.operation_level(o) for o in (plain, {"door": {"tools": [], "pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}},
+                                                              {"door": {"ivy": ["https://dist.example.org/"]}}, {"door": {"ivy": []}}, {},
+                                                              {"door": {"held": [{"layout": "maven", "path": "m2"}, {"layout": "maven", "read": "/srv/tree", "owns": True}]}},
+                                                              {"door": {"content": [{"repository": "https://r.example.org/", "groups": ["g"]}]}})],
+                         [1, 4, 4, 1, 1, 4, 4])
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / pipeline.readiness.FOLDER
+            folder.mkdir(parents=True)
+            (folder / "aa.json").write_text(json.dumps(plain))
+            (folder / "bb.json").write_text(json.dumps({"door": {"pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}}))
+            self.assertEqual([pipeline.readiness_level({"needs": needs}, d) for needs in ([], [{"job": "x"}], [{"readiness": "aa"}], [{"readiness": "aa"}, {"readiness": "bb"}],
+                                                                                         [{"readiness": "not-there"}])], [1, 1, 1, 4, 1])
+            from unittest import mock
+            with mock.patch.object(pipeline, "ROOT", Path(d)):
+                self.assertEqual((pipeline.stamp_format({"needs": [{"readiness": "bb"}]}).get("format"), pipeline.stamp_format({"needs": [{"readiness": "aa"}]}).get("format")), (4, None))
         self.assertEqual(sorted(table["levels"]), [str(n) for n in range(1, table["level"] + 1)])
         # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
         self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),

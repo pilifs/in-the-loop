@@ -70,6 +70,7 @@ call = {"args": args, "cwd": os.getcwd()}
 log = Path(os.environ["STANDIN_LOG"])
 work = prompt != "/compact" and not prompt.startswith(("The feature loop is ending", "This conversation goes on"))
 turns = sum(1 for line in log.read_text().splitlines() if json.loads(line).get("work")) if log.exists() else 0
+invocation = len(log.read_text().splitlines()) if log.exists() else 0
 modes = os.environ.get("STANDIN_MODES", "commit").split(",")
 mode = modes[min(turns, len(modes) - 1)]
 session = value("--session-id") or value("--resume")
@@ -104,8 +105,11 @@ call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEA
                      or k == "LOOP_CONDUCTOR")
 with open(log, "a") as f:
     f.write(json.dumps(call) + "\n")
+# As Claude Code reports it: the session's running total. STANDIN_TOTALS gives one for each invocation, in order.
+given = [float(x) for x in os.environ.get("STANDIN_TOTALS", "").split(",") if x]
+total = given[min(invocation, len(given) - 1)] if given else 0.5 * (invocation + 1)  # every turn costs $0.50
 emit({"type": "result", "subtype": "success", "result": "the stand-in's report of turn %d (%s)" % (turns + 1, mode),
-      "num_turns": 1, "duration_ms": 1, "total_cost_usd": 0.5 * (turns + 1), "session_id": session})
+      "num_turns": 1, "duration_ms": 1, "total_cost_usd": total, "session_id": session, "uuid": "standin-%d" % invocation})
 '''
 
 
@@ -118,7 +122,7 @@ class SingleRunTest(unittest.TestCase):
         self.root = self.tmp / "checkout"
         tools = self.root / "llm-dlc/tools"
         tools.mkdir(parents=True)
-        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py"):
+        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
         # the checkout's instructions, which a Codex run is checked to be given whole before it starts
@@ -216,7 +220,8 @@ class SingleRunTest(unittest.TestCase):
         self.tool("answer", "thing", "continue", "--reason", "The thing does not work yet.")
         second = self.wait()
         self.assertEqual((second["event"]["type"], second["cycle"]["cycle"]), ("run", 2))
-        self.assertEqual(second["cycle"]["cost"], 0.5, "the session's running total, less what it was at the question before")
+        self.assertEqual(second["cycle"]["cost"], 0.5, "the cycle's own turn: the session's running total, less what it was "
+                         "before that turn (the compaction between the two cycles is a turn of its own, and not the cycle's)")
         self.tool("answer", "thing", "stop", "--reason", "The thing works.")
         ended = self.wait(kind="ended")
         self.assertEqual((ended["event"]["status"], ended["state"]["running"]), (0, False))
@@ -610,6 +615,66 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
 
     @cost("tool")
+    def test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures(self):
+        """Claude Code ends a turn with the session's running total (session 2dca147d read $408.83 at the end of one
+        run and $494.04, $500.46 and $514.33 in the next, whose own share was about $105). A run that continues a
+        session is charged the rise, from its first turn on, and loop.log and the run's record say so turn by turn."""
+        given = [380.03, 400.0, 408.83, 494.04, 496.0, 500.46, 510.0, 514.33]  # one for each turn the session takes, in order
+        totals = ",".join(str(x) for x in given)
+        earlier = self.start("--prompt", PROMPT, "--cycles", 1, name="earlier", STANDIN_TOTALS=totals)
+        self.assertEqual(self.wait("earlier", kind="ended")["event"]["status"], 0)
+        took = len(self.calls())  # the cycle, its compaction and the summary
+        before, cycle = given[took - 1], given[took]
+        self.assertEqual(json.loads(self.tool("status", "earlier")[1])["spent"], before)
+        self.start("--prompt", PROMPT, "--continue", CONTINUE, "--session", earlier["session"], name="later", STANDIN_TOTALS=totals)
+        first = self.wait("later")
+        self.assertEqual((first["event"]["type"], first["cycle"]["cycle"]), ("run", 1))
+        self.assertEqual(first["cycle"]["cost"], round(cycle - before, 4), "the rise, and not the session's total or nothing")
+        log = (self.run_dir("later") / "loop.log").read_text()
+        self.assertIn(f"${cycle - before:.2f} this turn, session ${cycle:.2f}", log)
+        self.tool("answer", "later", "continue", "--reason", "The thing does not work yet.")
+        self.wait("later", kind="question")
+        self.tool("answer", "later", "stop", "--reason", "The thing works.")
+        self.wait("later", kind="ended")
+        state = json.loads(self.tool("status", "later")[1])
+        last = given[min(len(self.calls()), len(given)) - 1]
+        self.assertEqual(state["spent"], round(last - before, 2), "every turn of the run, each once: what the run itself cost")
+        self.assertEqual((state["turnCosts"]["turns"], state["turnCosts"]["unknownTurns"]), (len(self.calls()) - took, 0))
+        self.assertEqual(state["turnCosts"]["sessions"], {earlier["session"]: last})
+        rows = single_run.session_costs.rows_of(single_run.session_costs.journal_path(self.run_dir("later")))
+        self.assertEqual({r["kind"] for r in rows}, {"cycle", "compact", "summary"})
+        self.assertEqual(sorted(r["cycle"] for r in rows if r["kind"] == "cycle"), ["1", "2"])
+        said = single_run.summary(single_run.state(single_run.Run(self.root, "later")))
+        self.assertIn(f"- spend: ${last - before:.2f} for this run's own {len(rows)} turn(s) (session {earlier['session'][:8]} stands at ${last:.2f}", said)
+
+    @cost("tool")
+    def test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures(self):
+        """The Codex binding prices each turn by itself. Read as a running total, as Claude Code's figure is, the
+        second cycle of verification-intake-fast-follow-10 came out at nought (its turns read $75.81, $0.61, $17.66)."""
+        # The binding prices a turn from the thread's log, with the checkout's own price list and readers.
+        for name in ("codex_rollout.py", "metrics.py"):
+            shutil.copy(TOOLS / name, self.root / "llm-dlc/tools" / name)
+        (self.root / "llm-dlc/pricing.json").write_text(json.dumps({"models": {"gpt-6.2-sol": {
+            "input": 2, "output": 10, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 5}}}))
+        codex = self.codex(CODEX_STANDIN_MODES="commit", CODEX_HOME=str(self.tmp / "codex-home"),
+                           CODEX_STANDIN_USAGE="200000,10000")  # at $2 and $10 a million tokens, $0.50 a turn
+        self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-5", **codex)
+        first = self.wait()
+        self.assertEqual(first["cycle"]["cost"], 0.5)
+        self.tool("answer", "thing", "continue", "--reason", "The thing does not work yet.")
+        second = self.wait(kind="question")
+        self.assertEqual(second["cycle"]["cost"], 0.5, "the turn's own cost, and not what is left of it after the turn before")
+        self.tool("answer", "thing", "stop", "--reason", "The thing works.")
+        self.wait(kind="ended")
+        log = (self.run_dir() / "loop.log").read_text()
+        self.assertIn("$0.50 this turn, session $0.50", log)
+        self.assertIn("$0.50 this turn, session $1.00", log)
+        state = json.loads(self.tool("status", "thing")[1])
+        priced = [r for r in single_run.session_costs.rows_of(single_run.session_costs.journal_path(self.run_dir())) if r["turnUsd"] is not None]
+        self.assertEqual(([r["basis"] for r in priced], state["spent"]), (["client-turn"] * len(priced), 0.5 * len(priced)))
+        self.assertGreaterEqual(len(priced), 3, "two cycles and the summary")
+
+    @cost("tool")
     def test_a_run_given_to_codex_takes_the_same_texts_keeps_its_own_thread_and_compacts_between_cycles(self):
         codex_log = self.tmp / "codex.jsonl"
         codex = {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
@@ -742,7 +807,10 @@ class SingleRunTest(unittest.TestCase):
                            "texts are llm-dlc/loops/brief-generation-template.md's"),
                           (("generate", "gen", "--input", "notes/prs.md", "--output", "b.md", "--compact-at", "lots"),
                            "--compact-at: not a count of tokens")):
-            status, _, err = self.tool(*args, ok=False)
+            # The stand-in from the first refusal on: the last one is only reached past the check that Codex would be
+            # given the checkout's instructions, which asks the client (until 2026-12-04 this machine's own Codex).
+            with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
+                status, _, err = self.tool(*args, ok=False)
             self.assertEqual(status, 1, args)
             self.assertIn(why, err, args)
         with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):

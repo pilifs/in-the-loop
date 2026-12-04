@@ -7,7 +7,8 @@ second format) is therefore held to evidence of them, read here:
 
   - from JUnit XML reports, when the step says where they are (`reports`, as globs): what Gradle, Maven's
     surefire and most other runners write, with every test's name and how it ended;
-  - else from the step's log: the summary lines of cargo, unittest, pytest, Maven and Gradle.
+  - else from the step's log: the summary lines of this repository's own test runner, cargo, unittest, pytest,
+    Maven and Gradle.
 
 `tests(...)` gives the record a result keeps: the source read, the suites, how many tests executed, failed by
 assertion, ended in an error and were skipped, and the names of the ones that did not pass. `kept(...)` says
@@ -25,7 +26,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 # A step's log, when no report says more: (source, pattern); each match is one suite or one run.
+RUNNER = "this repository's test runner"
 LOG_SUMMARIES = [
+    # `lib/tools/test_costs.py run` gives each Python test file one line with unittest's own two (`ok   FILE: Ran 22
+    # tests in 1.2s, OK`), and prints a file's whole output only when it failed. It is read first, so that a failed
+    # file's own summary below its line is not counted a second time; the Rust binaries of the same run are then not
+    # added, which counts too few and never too many. Until 2026-12-04 no pattern read these lines, and a step that
+    # ran 880 tests through the runner was held to have run none (VF-104).
+    (RUNNER, re.compile(r"^(?P<mark>ok  |FAIL|FLAKY) \S+: Ran (?P<run>\d+) tests? in [\d.]+s(?:, (?:OK|FAILED)(?: \((?P<detail>[^)]*)\))?)?", re.M)),
     ("cargo test", re.compile(r"^test result: (?:ok|FAILED)\. (?P<passed>\d+) passed; (?P<failed>\d+) failed; (?P<skipped>\d+) ignored", re.M)),
     ("unittest", re.compile(r"^Ran (?P<run>\d+) tests? in [\d.]+s\s*\n\s*\n(?:OK|FAILED)(?: \((?P<detail>[^)]*)\))?", re.M)),
     ("pytest", re.compile(r"^=+ (?P<pytest>[^=\n]*\b(?:passed|failed|errors?)\b[^=\n]*) in [\d.]+s[^=\n]*=+\s*$", re.M)),
@@ -95,8 +103,10 @@ def from_log(log: Path) -> dict | None:
             elif source == "cargo test":
                 failed, errors, skipped = int(g["failed"]), 0, int(g["skipped"])
                 executed = int(g["passed"]) + failed
-            elif source == "unittest":
-                detail = g.get("detail") or ""
+            elif source in ("unittest", RUNNER):
+                # A file that failed and then passed on its second run is marked FLAKY with its first run's line: its
+                # tests executed, and what failed the first time is not a failure of the step.
+                detail = "" if g.get("mark") == "FLAKY" else g.get("detail") or ""
                 failed, errors = 0, 0
                 for part in detail.split(","):
                     key, _, value = part.strip().partition("=")
@@ -125,7 +135,7 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
         record = from_log(log)
     if record is None:
         looked = (f"no file matches {', '.join(promise['reports'])}, and " if promise.get("reports") else "") + \
-            "the log has no test summary of cargo, unittest, pytest, Maven or Gradle"
+            "the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle"
         record = {"source": "none", "why": looked, "suites": [], "executed": 0, "failed": 0, "errors": 0, "skipped": 0,
                   "failing": [], "erroring": [], "unreadable": []}
     record["type"] = "tests"

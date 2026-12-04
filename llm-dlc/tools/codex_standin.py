@@ -19,6 +19,9 @@ what Codex CLI 0.169 spoke on 2026-11-18 (`exec --json` events, `exec resume`, `
                           compacts  the thread compacts itself in the middle of the turn (with CODEX_HOME: a line in its log)
     CODEX_STANDIN_COMPACT `fail` makes the app server refuse a compaction
     CODEX_HOME            with it, a thread's log is started there as Codex names one (sessions/Y/M/D/rollout-*-THREAD.jsonl)
+    CODEX_STANDIN_USAGE   "IN,OUT": with CODEX_HOME, each turn that ends well writes one model call of that many tokens
+                          into the thread's log, under the model the turn was given, as Codex records a call's usage:
+                          the turn then has a price (agent_client.priced_turn)
     CODEX_STANDIN_PROMPT  a file whose text `debug prompt-input` renders (the folder's CLAUDE.md without one)
 """
 import json
@@ -146,6 +149,14 @@ def run_exec(argv):
         say({"type": "error", "message": "Selected model is at capacity. Please try a different model."})
         say({"type": "turn.failed", "error": {"message": "Selected model is at capacity. Please try a different model."}})
         return 1
+    if os.environ.get("CODEX_STANDIN_USAGE") and os.environ.get("CODEX_HOME"):
+        # One model call of this turn, as the thread's log records it: the model, then the call's own usage.
+        read, written = (int(x) for x in os.environ["CODEX_STANDIN_USAGE"].split(","))
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
+        with open(rollout, "a") as f:
+            f.write(json.dumps({"timestamp": stamp, "type": "turn_context", "payload": {"model": (options.get("-m") or ["stand-in"])[-1]}}) + "\n")
+            f.write(json.dumps({"timestamp": stamp, "type": "token_usage_record", "payload": {
+                "response_id": f"standin-{thread}-{n}", "usage": {"input_tokens": read, "output_tokens": written}}}) + "\n")
     say({"type": "turn.completed", "usage": {"input_tokens": 1000 * n, "cached_input_tokens": 600 * n, "cache_write_input_tokens": 0,
                                               "output_tokens": 40 * n, "reasoning_output_tokens": 7 * n}})  # the thread's totals, as Codex gives
     return 0

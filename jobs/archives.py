@@ -29,19 +29,44 @@ that has neither is read from its file where `--first-files`/`--second-files` sa
 otherwise bound by its archive digest or not at all: nothing is assumed about entries nobody recorded.
 
 The entries digest is the one `runtime-binding.json` of Kafka #24440 recorded by hand (`memberListSha256`), so that
-record can be checked with this file. Standard library only.
+record can be checked with this file.
+
+A long list of entries is a record of its own. An archive of more than `INLINE_ENTRIES` entries (a shaded bundle, a
+jar with its dependencies) is recorded with `membersRecord` in place of `members`:
+
+    {"sha256": ..., "entries": {"count": 582962, "sha256": E}, "membersRecord": {"sha256": E, "count": 582962, "bytes": N}}
+
+The record is the list the entries digest is made of, `[[name, SHA-256 of the entry's bytes], ...]` by name, so its
+address is the entries digest the row already carries: whoever has the list can check it against the row, wherever
+it came from. It is kept gzipped as `E.json.gz` in a folder of such records (`keep_list`; the readiness store's
+`entries/`), and `listed` reads a row's entries the same way whichever form it has. A list that is not on this
+machine is `Unavailable`, which says so and from where it can be taken back: it is never read as an empty list.
+XTable #906's bundled jar has 582,962 entries, which made its receipt 196 MB (VF-103, 2026-12-03).
+
+Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
+import os
+import secrets
 import sys
 import zipfile
 from pathlib import Path
 
 LEVELS = ("archive", "entries")
 SUFFIXES = (".jar", ".war", ".ear", ".aar", ".zip")       # what a receipt records entries for
+# An archive of more entries than this has its list kept as a record of its own, named by the entries digest
+# (`membersRecord`). A module's own jar has hundreds (the most in a receipt before 2026-12-04 was 1,373, apart from
+# two jars of Tika's tests with their dependencies, 7,630); a bundle has hundreds of thousands, 150 bytes each.
+INLINE_ENTRIES = 2000
+
+
+class Unavailable(ValueError):
+    """A list of entries a record names by its digest, and that is in none of the folders asked."""
 
 
 def is_archive(path: Path | str) -> bool:
@@ -65,10 +90,107 @@ def members(path: Path) -> dict[str, str]:
     return found
 
 
+def list_bytes(listed: dict[str, str]) -> bytes:
+    """A list of entries as the bytes its digest is made of: `[[name, digest], ...]` by name, with no space."""
+    return json.dumps(sorted(listed.items()), separators=(",", ":")).encode()
+
+
 def entries_of(listed: dict[str, str]) -> dict:
     """The entries digest of a list of entries: how many, and the SHA-256 of the list by name."""
-    rows = sorted(listed.items())
-    return {"count": len(rows), "sha256": hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()}
+    return {"count": len(listed), "sha256": hashlib.sha256(list_bytes(listed)).hexdigest()}
+
+
+def list_path(folder: Path, digest: str) -> Path:
+    return Path(folder) / f"{digest}.json.gz"
+
+
+def _read_list(path: Path, digest: str) -> dict[str, str]:
+    """The list a record file holds, held to its name: a file that is not the list its name says is refused."""
+    try:
+        data = gzip.decompress(path.read_bytes())
+    except (OSError, EOFError, ValueError) as e:
+        raise ValueError(f"{path} cannot be read as a list of entries: {e}") from None
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"{path} is not the list of entries its name says: its bytes give another digest")
+    return {name: value for name, value in json.loads(data)}
+
+
+def keep_list(folder: Path, listed: dict[str, str]) -> dict:
+    """Keep a list of entries as a record in FOLDER, by its digest, and say what was kept: {"sha256", "count",
+    "bytes"}. A record that is there already and is the list its name says is left as it is; anything else at that
+    path is written again. The record is read back before this returns, so what is named is what is on disk."""
+    data = list_bytes(listed)
+    digest = hashlib.sha256(data).hexdigest()
+    path = list_path(folder, digest)
+    try:
+        if path.is_file():
+            _read_list(path, digest)
+            return {"sha256": digest, "count": len(listed), "bytes": len(data)}
+    except ValueError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
+    tmp.write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
+    os.replace(tmp, path)
+    _read_list(path, digest)
+    return {"sha256": digest, "count": len(listed), "bytes": len(data)}
+
+
+def read_list(folders, digest: str, count: int | None = None, of: str = "an archive") -> dict[str, str]:
+    """The list of entries with this digest, from the first of FOLDERS that holds its record. Raises `Unavailable`
+    when none does: a list that is not here is not an empty list."""
+    for folder in folders or []:
+        path = list_path(Path(folder), digest)
+        if path.is_file():
+            found = _read_list(path, digest)
+            if count is not None and len(found) != count:
+                raise ValueError(f"{path} lists {len(found)} entries, and the record that names it says {count}")
+            return found
+    where = ", ".join(str(f) for f in folders or []) or "no folder was asked"
+    raise Unavailable(f"the list of {of}'s {f'{count:,} ' if count is not None else ''}entries ({digest[:12]}) is not on this machine "
+                      f"({where}): the record names it by its digest and keeps it out of its own file. "
+                      "`python3 jobs/readiness.py entries RECEIPT --from FILE` takes it back from any file that lists the archive "
+                      "(the lists its resolution job wrote out beside the receipt, the receipt itself where it was written before "
+                      "2026-12-04, or the inventory of a task that built the same revision: all are job outputs in the private "
+                      "archive, `python3 llm-dlc/tools/artifacts.py list --job ID`)")
+
+
+def listed(row: dict, folders=None) -> dict[str, str] | None:
+    """Every entry a record names, by name with its digest: the ones it lists (`members`), or the list it names by
+    digest (`membersRecord`), read from FOLDERS and held to that digest. None for a record that never listed its
+    entries; `Unavailable` for a list that is named and not here."""
+    if isinstance(row.get("members"), dict):
+        return row["members"]
+    named = row.get("membersRecord")
+    if isinstance(named, dict) and named.get("sha256"):
+        return read_list(folders, named["sha256"], named.get("count"), of=str(row.get("name") or "an archive"))
+    return None
+
+
+def by_reference(row: dict, folder: Path | None, most: int = INLINE_ENTRIES) -> tuple[dict, dict | None]:
+    """An archive's record with a long list of entries named by its digest in place of the list: the record, and
+    what was moved ({"sha256", "count", "bytes"}), or the record as it is and None when its list is short, or it has
+    none. With a FOLDER the list is kept there first (`keep_list`); with None nothing is written, and the record
+    is what it would be. The row keeps the entries digest it had, and the record names the list by the list's own
+    digest: the two are the same wherever the row was right about its entries, and a row that was not shows it."""
+    members = row.get("members")
+    if not isinstance(members, dict) or len(members) <= most:
+        return row, None
+    data = list_bytes(members)
+    moved = {"sha256": hashlib.sha256(data).hexdigest(), "count": len(members), "bytes": len(data)}
+    said = row.get("entries") if isinstance(row.get("entries"), dict) else None
+    if folder is not None:
+        kept = keep_list(folder, members)
+        assert kept == moved, (kept, moved)
+    out = {}
+    for key, value in row.items():
+        if key == "members":
+            if not said:
+                out["entries"] = {"count": moved["count"], "sha256": moved["sha256"]}
+            out["membersRecord"] = moved
+        else:
+            out[key] = value
+    return out, moved
 
 
 def entries(path: Path) -> dict | None:
@@ -180,8 +302,9 @@ def completed(rows: dict[str, dict], folder: Path | None) -> dict[str, dict]:
     return out
 
 
-def bind(first: dict[str, dict], second: dict[str, dict]) -> dict:
-    """Two inventories, archive by archive: the level each pair is bound at, and what is not bound and why."""
+def bind(first: dict[str, dict], second: dict[str, dict], records=None) -> dict:
+    """Two inventories, archive by archive: the level each pair is bound at, and what is not bound and why.
+    `records`: the folders a list named by its digest is read from (`listed`), to name the entries that differ."""
     rows, unbound = [], []
     for name in sorted(set(first) | set(second)):
         a, b = first.get(name), second.get(name)
@@ -196,12 +319,21 @@ def bind(first: dict[str, dict], second: dict[str, dict]) -> dict:
                 row["why"] = problem
             elif entries_in(a) is None or entries_in(b) is None:
                 row["why"] = "the archives' bytes differ, and an inventory records no entries for it: nothing says its contents are the same"
-            elif isinstance(a.get("members"), dict) and isinstance(b.get("members"), dict):
-                row["differences"] = differences(a["members"], b["members"])
-                row["why"] = "its entries differ: " + said(row["differences"])
             else:
-                row["why"] = (f"its entries differ ({entries_in(a)['count']} against {entries_in(b)['count']} entries, digests "
-                              f"{entries_in(a)['sha256'][:12]} and {entries_in(b)['sha256'][:12]})")
+                lists, lacking = [], []
+                for one in (a, b):
+                    try:
+                        lists.append(listed(one, records))
+                    except ValueError as e:      # a list named by its digest that is not here, or is not that list
+                        lists.append(None)
+                        lacking.append(str(e))
+                if lists[0] is not None and lists[1] is not None:
+                    row["differences"] = differences(lists[0], lists[1])
+                    row["why"] = "its entries differ: " + said(row["differences"])
+                else:
+                    row["why"] = (f"its entries differ ({entries_in(a)['count']} against {entries_in(b)['count']} entries, digests "
+                                  f"{entries_in(a)['sha256'][:12]} and {entries_in(b)['sha256'][:12]})"
+                                  + (f"; which ones cannot be named here: {lacking[0]}" if lacking else ""))
             unbound.append(row)
         rows.append(row)
     levels = {level: sum(1 for r in rows if r["level"] == level) for level in LEVELS}

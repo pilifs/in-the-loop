@@ -418,9 +418,14 @@ class Sync(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for name in ("a", "b", "c"):
                 (Path(d) / f"{name}.jsonl").write_text("")
+            (Path(d) / "repo" / "traces").mkdir(parents=True)
             fake = lambda p, *a, **k: {"session_id": p.stem, "stats": {"turns": 0, "tool_calls": 0},
                                        "log": {"sha256": "0" * 64, "bytes": 0}, "commits": []}
+            # A repository and traces of the test's own: until 2026-12-04 it ran on this checkout's, and what cmd_sync
+            # does to sessions that are not among its three (end_idle_elsewhere) it did to real ones' manifests.
             with mock.patch.object(sync, "claude_project_dir", return_value=Path(d)), \
+                    mock.patch.object(sync, "REPO", Path(d) / "repo"), mock.patch.object(sync, "TRACES", Path(d) / "repo" / "traces"), \
+                    mock.patch.object(sync, "running_session", return_value=None), \
                     mock.patch.object(sync, "LOOP_SUMMARIES", Path(d) / "loop-summaries"), \
                     mock.patch.object(sync, "process", side_effect=fake), \
                     mock.patch.object(sync, "write_index") as index, \

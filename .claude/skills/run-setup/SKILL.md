@@ -26,7 +26,13 @@ setup made, and each is now a default that is recorded where a domain agent read
 - Byte Buddy's agent in a test JVM, a parent side with no test to run, the flags a project's offline build needs,
   and the JDK a build's toolchain names: the task template decides them (step 1a);
 - a JDK offered to a build as another version: only with a judgment call on record (`--rely may-not`) that the
-  case names. Without one, the JDK is asked for by its release and fetched by its publisher's checksum.
+  case names. Without one, the JDK is asked for by its release and fetched by its publisher's checksum;
+- a project's own verification, and its build files: you don't turn the first off or edit the second to get past
+  a door (2026-12-03). A signature (`.asc`) and a file with a `.sha256` or `.sha512` beside it are staged; a file
+  its repository serves with no checksum at all is pinned in the profile by the digest the withheld receipt
+  states (`unvouched`), with your judgment; an Ivy repository the build names goes in the profile's `ivy`. If a
+  setting does turn verification off or change a file of the pin, the step records it and the review that uses
+  the setup says so.
 
 1. **Write the request.** One file, committed beside the batch (`verification/setups/BATCH/request.json` unless
    its `folder` says otherwise), in the form the top of `jobs/setup.py` describes:
@@ -79,7 +85,10 @@ setup made, and each is now a default that is recorded where a domain agent read
      write RECEIPT --module MODULE`), never listed by hand; a jar beside that scope is a declared exception
      with its reason. A sibling the module takes as `provided` or `compileOnly` is no entry of its scope: name it
      as a module too (`--module` again), which the same receipt holds when the landing changed it or the case
-     lists it under `runtime`;
+     lists it under `runtime`. A kept bundle (a shaded jar, a jar with its dependencies) no longer makes the
+     receipt too large to commit: a list of more than 2,000 entries is a record of its own in the readiness
+     store, named in the receipt by its digest, and `python3 jobs/readiness.py entries RECEIPT` reads and checks
+     every list (exit 1 and the way to take it back, when one is not on this machine);
    - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
      (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
      publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case
@@ -130,7 +139,19 @@ setup made, and each is now a default that is recorded where a domain agent read
    - A readiness that is **withheld** names its stage and outcome (`absent`, `digest-mismatch`, `undiagnosed`,
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
 
-4. **Where a pin's build cannot be configured,** the ladder comes first for a template case whose task was
+4. **Where a pin takes an input from its project's own unreleased builds** (a parent POM or a sibling
+   repository's jar at a `-SNAPSHOT` version that no repository serves any more), rebuild it before any other
+   fallback. Name the input's repository as a source of the request, and give the case
+   `"rebuild": [{"source", "branch", "version", "provides": ["group:artifact"], "why"}]`, in the order they
+   build. Then `expand` (it writes the task `rebuilt-inputs`), pin (the pin job brings the branch up to date,
+   chooses each revision by the one rule and records it: the last commit on the branch at or before the case's
+   fix that states the version), `lock`, and `tasks`, which asks for the rebuild alone and says which tasks
+   `wait` for it. When its receipt is ready, run `tasks` again: it writes the case's other tasks, which read the
+   kept tree at their door. You choose no revision and copy no jar by hand. The record, the handoff and the
+   review say the input is a reconstruction; say so in your report too. A nightly or timestamped snapshot its
+   publisher still serves needs none of this: it is fetched and pinned like any file.
+
+   **Where a pin's build cannot be configured** otherwise, the ladder comes next for a template case whose task was
    withheld because a SNAPSHOT its build needs has gone (`fetch`, `absent`): write the record (step 5), then
    `python3 jobs/setup.py fallback REQUEST`. Its first call adds the task `exact-sources`, which builds the
    changed module from its exact pinned sources, resources and version template with javac alone; run step 3

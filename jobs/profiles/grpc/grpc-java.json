@@ -1,7 +1,7 @@
 {
   "schema": "itl-build-profile/v1",
   "repository": "grpc/grpc-java",
-  "note": "gRPC Java's wrapper names Gradle 8.14.5 (no daemon JVM criteria), which runs on Java up to 24, hence a JDK 21. settings.gradle's pluginManagement buildscript puts com.android.tools:r8:8.1.44 on the settings class path unconditionally, for AGP 7.4's D8/R8 (seen at both pins of gRPC #13083). It is not in Maven Central (readiness afaf376f17a0, absent), and its one repository, https://storage.googleapis.com/r8-releases/raw/, has no .sha1 beside it (readiness 36f0613541f7, unverifiable: nothing vouches for the file). The setting drop-r8-settings-classpath takes that one line out instead, so nothing unverified is fetched; the r8 repository the earlier profile named (guided-java-pr-calibration-10 J9) is no longer asked. The JDK and the first two settings are that setup's J3, moved here from the case.",
+  "note": "gRPC Java's wrapper names Gradle 8.14.5 (no daemon JVM criteria), which runs on Java up to 24, hence a JDK 21. settings.gradle's pluginManagement buildscript puts com.android.tools:r8:8.1.44 on the settings class path unconditionally, for AGP 7.4's D8/R8 (seen at both pins of gRPC #13083). It is not in Maven Central (readiness afaf376f17a0, absent), and its one repository, https://storage.googleapis.com/r8-releases/raw/, which the settings file names itself, serves it with no checksum beside it (readiness 36f0613541f7, unverifiable). Until 2026-12-03 this profile deleted that line of settings.gradle before the build (guided-java-pr-calibration-10 J13). It now names the repository and pins the files it serves by their digests (`pins`), so the door takes them and settings.gradle is built as the pin has it. The JDK and the first two settings are that setup's J3, moved here from the case.",
   "tool": "gradle",
   "jdk": 21,
   "settings": [
@@ -31,30 +31,31 @@
         "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
       ],
       "judgment": "guided-java-pr-calibration-10 J3"
-    },
+    }
+  ],
+  "repositories": [
+    "https://storage.googleapis.com/r8-releases/raw/"
+  ],
+  "pins": [
     {
-      "id": "drop-r8-settings-classpath",
-      "set": {
-        "prepare": [
-          [
-            "sed",
-            "-i",
-            "/classpath(\"com.android.tools:r8:/d",
-            "settings.gradle"
-          ]
-        ]
-      },
-      "when": {
-        "pathExists": [
-          "settings.gradle"
-        ]
-      },
-      "reason": "settings.gradle's pluginManagement buildscript asks for com.android.tools:r8:8.1.44, which only https://storage.googleapis.com/r8-releases/raw/ serves, with no checksum beside it, so a door withholds it as unverifiable. It only replaces AGP's D8/R8 for the Android projects, which -PskipAndroid=true leaves out, so the step deletes that one classpath line before the build. The settings file then differs from the pin by that line: a claim about the Android modules, D8/R8 or the settings class path cannot rest on a build with it.",
+      "path": "com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+      "sha256": "6410aa87dda13f21231a3f73bd3f5cba86818194680f5b1b09f592fd8895013a",
+      "reason": "settings.gradle's pluginManagement buildscript puts com.android.tools:r8:8.1.44 on the settings class path from https://storage.googleapis.com/r8-releases/raw/, which serves the file with no .sha1, .sha256 or .sha512 beside it. The digest is the file's as this machine first received it from that address over https (readiness 47858fbcef1b, withheld as unverifiable on 2026-12-03, 3,563 bytes): nothing else stands behind it, and gRPC's own build checks no more than that.",
       "seenAt": [
         "b73115867acdc501984e037440702a01498cffaa",
         "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
       ],
-      "judgment": "guided-java-pr-calibration-10 J13"
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03): pinned on first receipt from the repository the project's own settings name, in place of guided-java-pr-calibration-10 J13"
+    },
+    {
+      "path": "com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+      "sha256": "88e704c9e80cf71da984a329a0e4e0c63bd3aab5065b967aa2ce27a406352143",
+      "reason": "The JAR beside that POM, from the same repository and with no checksum beside it either. The digest is the file's as this machine first received it over https (readiness 07dbce55df52, withheld as unverifiable on 2026-12-03 with this file alone under `unvouched`, 40,718,409 bytes).",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03): pinned on first receipt from the repository the project's own settings name, in place of guided-java-pr-calibration-10 J13"
     }
   ]
 }

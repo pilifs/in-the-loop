@@ -1,0 +1,175 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f",
+  "title": "Proof-campaign replays on stand-ins: landing, costs, the door, rebuilt inputs, receipts, the queue's handover, view",
+  "description": "The stand-in replays of the brief in-the-loop-proof-campaign-fast-follow, one step an acceptance line. Landing: on throwaway jj repositories, a prove from a run's workspace commits its placeholder review in the default checkout, the run publishes the full review at the same path, and the landing takes the run's side because the default side is exactly what the submission wrote; a path changed by anything else is still refused. Cost: stand-in Claude and Codex clients report costs as the real ones do (a session's running total, a turn's own), and loop.log, the session's ledger and the queue's records carry each turn's own cost with the session's total beside it; a stand-in wave of the assembly line stops admitting when the real costs reach its cap. Door: a made-up repository on loopback serves a detached signature, .sha256 and .sha512 sidecars, a file nothing vouches for whose digest the operation pins, and an Ivy layout. Unreleased inputs: made-up repositories and a stand-in mvn; the pin chooses the revision by the stated rule, the rebuilt tree is kept by its digest and answers alone at the consumer's door. Receipts: inventories of more than 2,000 entries become content-addressed records; the committed receipt of XTable #906 (3.9 MB, from 196 MB) is read back and must give the 14 archives, 1,166,908 entries and the digest the original gave (the records are in this machine's readiness store). The rest: a next that lands queue code re-executes; view carries a blocked job's reason; the exhausted unwinding reaches the review. Nothing here promotes, pushes or uploads.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "finding": [
+      "VF-104",
+      "VF-103"
+    ],
+    "brief": [
+      "in-the-loop-proof-campaign-fast-follow"
+    ]
+  },
+  "links": {
+    "paths": [
+      "llm-dlc/tools/landing.py",
+      "llm-dlc/tools/project_pr.py",
+      "llm-dlc/tools/session_costs.py",
+      "llm-dlc/tools/proof_line.py",
+      "llm-dlc/tools/brief_queue.py",
+      "jobs/door.py",
+      "jobs/readiness.py",
+      "jobs/rebuild.py",
+      "jobs/setup.py",
+      "jobs/archives.py",
+      "jobs/pipeline.py",
+      "llm-dlc/tools/project_review.py",
+      "llm-dlc/tools/project_worker.py"
+    ]
+  },
+  "expected": "Every test step ends with unittest's OK (8, 17, 4, 13, 9, 3, 13, 9, 1 and 9 tests or more), and the XTable step prints the digests it read.",
+  "case": "proof-campaign-stand-ins",
+  "submitted": {
+    "at": "2026-12-03T23:40:07+00:00",
+    "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+    "run": "single-in-the-loop-proof-campaign-fast-follow"
+  },
+  "requires": [
+    "git",
+    "jj",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "15m",
+    "timeout": "45m",
+    "notes": "each step took between 1 s and about 90 s inline on this machine; the jj repositories of the landing and queue replays are the slow part"
+  },
+  "steps": [
+    {
+      "name": "Landing: a submission from a run's workspace, then its publication, lands with no conflict; a real disagreement on the same path is refused",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_landing.ASubmissionsOwnReviews test_landing.WhatASubmissionWrote test_brief_queue.AProveFromInsideARun",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 8
+        }
+      }
+    },
+    {
+      "name": "Cost: loop.log and the queue's records give each turn's own cost for a continued Claude session and a Codex session",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_session_costs test_single_run.SingleRunTest.test_a_run_that_continues_a_session_is_charged_its_own_turns_and_the_log_gives_both_figures test_single_run.SingleRunTest.test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 17
+        }
+      }
+    },
+    {
+      "name": "Cost: a stand-in parallel wave whose phases cost more than their reservation stops at its spend cap",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_proof_line.Admission.test_a_stand_in_wave_whose_phases_cost_more_than_their_reservation_stops_at_the_cap test_proof_line.Admission.test_admission_stops_as_soon_as_a_running_phases_turns_report_more_than_the_cap_allows test_proof_line.Admission.test_a_phase_is_charged_its_reservation_until_it_has_ended_and_then_what_its_turns_reported test_brief_queue.WhatAPhaseCost",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "Door: signatures and digest sidecars are staged, a pinned file is taken, an Ivy repository is served, on a made-up repository",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_door_vouching.py",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 13
+        }
+      }
+    },
+    {
+      "name": "Unreleased inputs: the revision is chosen by the stated rule, the rebuilt tree is kept by digest and read at the door, with a stand-in mvn",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_rebuild.py",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 9
+        }
+      }
+    },
+    {
+      "name": "A setup that turned verification off, edited the build or rebuilt an input says so in the review that uses it",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_setup_conditions",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    },
+    {
+      "name": "Receipts: large inventories are records of their own, read the same way",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_entry_lists.py",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 13
+        }
+      }
+    },
+    {
+      "name": "Receipts: XTable #906's committed receipt reads the digests the 196 MB one did",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 jobs/readiness.py entries verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --json > \"$TMPDIR/entries.json\" && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); want=json.loads(sys.argv[2]); assert d[\"missing\"]==[] and d[\"wrong\"]==[] and d[\"read\"]==want, d; print(\"read\", d[\"read\"])' \"$TMPDIR/entries.json\" '{\"archives\":14,\"entries\":1166908,\"sha256\":\"1cc85664bdbfa9cb570dbffedf438aa0a73e8fd39acf4f20e7761f6fb4fac4c6\"}'",
+      "cwd": ".",
+      "phase": "test"
+    },
+    {
+      "name": "A stand-in next that lands the queue's own code hands over and settles at once",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_brief_queue.ANextThatLandsTheQueuesOwnCode test_brief_queue.TheHandoverToTheLandedCode test_proof_line.Admission.test_controller_handoffs_overlap_and_duplicate_finish_does_not_start_another_run",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 9
+        }
+      }
+    },
+    {
+      "name": "view names a blocked job's reason",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v jobs/test_view.py -k TheReasonUnderItsName",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "An exhausted unwinding is named as the first stop, with the bound that covers it, from the worker to the review (stand-in checker)",
+      "run": "export ITL_ORIGINALS_OFF=1 ITL_UNDER_TEST=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/proof-campaign/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\" XDG_STATE_HOME=\"$TMPDIR/state\"; python3 -m unittest -v test_exhausted_unwinding",
+      "cwd": "llm-dlc/tools",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 9
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false
+}

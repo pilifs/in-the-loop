@@ -1,0 +1,719 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-campaign-replays",
+  "title": "Replays of in-the-loop-proof-campaign-fast-follow: Gradle #39630 with its own verification on and its nightly baseline from an Ivy repository, gRPC #13083 from r8's repository with settings.gradle untouched, and Jackson Dataformats Binary #905 on its unreleased inputs rebuilt",
+  "created": "2026-12-03T22:45:00+00:00",
+  "askedBy": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+  "sources": [
+    {
+      "name": "gradle",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/gradle.git",
+      "url": "https://github.com/gradle/gradle.git"
+    },
+    {
+      "name": "grpc-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+      "url": "https://github.com/grpc/grpc-java.git"
+    },
+    {
+      "name": "jackson-dataformats-binary",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+      "url": "https://github.com/FasterXML/jackson-dataformats-binary.git"
+    },
+    {
+      "name": "jackson-bom",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+    },
+    {
+      "name": "jackson-core",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+    },
+    {
+      "name": "jackson-databind",
+      "url": "https://github.com/FasterXML/jackson-databind.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git"
+    },
+    {
+      "name": "jackson-annotations",
+      "url": "https://github.com/FasterXML/jackson-annotations.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git"
+    },
+    {
+      "name": "jackson-parent",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "PCR_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "in-the-loop-proof-campaign-fast-follow"
+    }
+  },
+  "cases": [
+    {
+      "case": "gradle-39630",
+      "source": "gradle",
+      "pullRequest": "https://github.com/gradle/gradle/pull/39630",
+      "revisions": {
+        "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      },
+      "template": {
+        "task": "landed-tests",
+        "set": {
+          "gradleFlags": [
+            ":architecture-test:checkBinaryCompatibility",
+            ":architecture-test:checkSinceForNonPublicApi"
+          ]
+        },
+        "why": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name (the build's own settings are in jobs/profiles/gradle/gradle.json)"
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-1.8.0_512",
+        "jdk-17.0.21-9",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.0-milestone-2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "pins": [
+            {
+              "url": "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+              "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+            }
+          ],
+          "ivy": [
+            "https://services.gradle.org/",
+            "https://ajax.googleapis.com/ajax/libs/"
+          ],
+          "content": [
+            {
+              "repository": "https://dl.google.com/dl/android/maven2/",
+              "groups": [
+                "com.android.databinding",
+                "com.android.tools"
+              ]
+            },
+            {
+              "repository": "https://repo.gradle.org/gradle/public/",
+              "groups": [
+                "net.rubygrapefruit",
+                "org.gradle.fileevents",
+                "flot:flot",
+                "org.gradle:gradle-tooling-api",
+                "org.gradle.buildtool.internal"
+              ]
+            },
+            {
+              "repository": "https://releases.usethesource.io/maven/",
+              "groups": [
+                "io.usethesource"
+              ],
+              "absent": [
+                403
+              ]
+            }
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/",
+          "https://repo.gradle.org/gradle/libs-releases/",
+          "https://dl.google.com/dl/android/maven2/",
+          "https://repo.gradle.org/gradle/public/",
+          "https://releases.usethesource.io/maven/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "title": "gradle-39630: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "10G",
+            "duration": "90m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/proof-campaign-replays/cases/gradle-39630.json",
+              "sha256": "5519214c016551f05356696d3102d5b0d6d23586acc5e0976a6d2818125180e5"
+            },
+            "build": "gradle on JDK 25",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "profile": {
+              "repository": "gradle/gradle",
+              "settings": [
+                "isolated-projects-off",
+                "this-case"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json transplant verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+              "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+              "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "grpc-java-13083",
+      "source": "grpc-java",
+      "pullRequest": "https://github.com/grpc/grpc-java/pull/13083",
+      "revisions": {
+        "fix": "b73115867acdc501984e037440702a01498cffaa",
+        "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "gradle-8.14.5"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "pins": [
+            {
+              "path": "com/android/tools/r8/8.1.44/r8-8.1.44.pom",
+              "sha256": "6410aa87dda13f21231a3f73bd3f5cba86818194680f5b1b09f592fd8895013a"
+            },
+            {
+              "path": "com/android/tools/r8/8.1.44/r8-8.1.44.jar",
+              "sha256": "88e704c9e80cf71da984a329a0e4e0c63bd3aab5065b967aa2ce27a406352143"
+            }
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/",
+          "https://repo.gradle.org/gradle/libs-releases/",
+          "https://storage.googleapis.com/r8-releases/raw/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/proof-campaign-replays/cases/grpc-java-13083.json",
+              "sha256": "ed09c2a8a5aef83c2d0502016349ad444ce0d388aee13d6b881469fc742b9f5f"
+            },
+            "build": "gradle on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "grpc/grpc-java",
+              "settings": [
+                "project-names-grpc-folder",
+                "skip-codegen-and-android"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+              "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+              "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jackson-dataformats-binary-905",
+      "source": "jackson-dataformats-binary",
+      "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+      "revisions": {
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "3.x",
+          "version": "3.4.0-SNAPSHOT",
+          "provides": [
+            "tools.jackson:jackson-bom",
+            "tools.jackson:jackson-base"
+          ],
+          "why": "The parent POM tools.jackson:jackson-base (and the BOM it comes from) at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+        },
+        {
+          "source": "jackson-parent",
+          "branch": "2.x",
+          "version": "2.24-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-parent"
+          ],
+          "why": "com.fasterxml.jackson:jackson-parent at 2.24-SNAPSHOT is the parent POM jackson-annotations 2.24-SNAPSHOT names (one of the few Jackson modules whose parent is jackson-parent and not jackson-bom): the second rebuild (readiness 24c022caf3cd) was withheld as absent for it at every repository the request names"
+        },
+        {
+          "source": "jackson-annotations",
+          "branch": "2.x",
+          "version": "2.24-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson.core:jackson-annotations"
+          ],
+          "why": "com.fasterxml.jackson.core:jackson-annotations at 2.24-SNAPSHOT is the version jackson-bom 3.4.0-SNAPSHOT names (jackson.version.annotations): the first rebuild (readiness 35900996701d) built jackson-bom and jackson-core and was then withheld as absent for it at every repository the request names"
+        },
+        {
+          "source": "jackson-core",
+          "branch": "3.x",
+          "version": "3.4.0-SNAPSHOT",
+          "provides": [
+            "tools.jackson.core:jackson-core"
+          ],
+          "why": "tools.jackson.core:jackson-core at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+        },
+        {
+          "source": "jackson-databind",
+          "branch": "3.x",
+          "version": "3.4.0-SNAPSHOT",
+          "provides": [
+            "tools.jackson.core:jackson-databind"
+          ],
+          "why": "tools.jackson.core:jackson-databind at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+        }
+      ],
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-dataformats-binary-905: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json",
+              "sha256": "91fa4bbf877baeb55ff7f3bb4bb13d06f87e37f993f38d23d3fe57792b5cf731"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-dataformats-binary",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json transplant verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-parent, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json",
+              "sha256": "385098272566ed3dff4391e2191950985f305fed291f664822b27312f3b2536e"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "3.x",
+                "version": "3.4.0-SNAPSHOT",
+                "provides": [
+                  "tools.jackson:jackson-bom",
+                  "tools.jackson:jackson-base"
+                ],
+                "why": "The parent POM tools.jackson:jackson-base (and the BOM it comes from) at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+              },
+              {
+                "source": "jackson-parent",
+                "branch": "2.x",
+                "version": "2.24-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-parent"
+                ],
+                "why": "com.fasterxml.jackson:jackson-parent at 2.24-SNAPSHOT is the parent POM jackson-annotations 2.24-SNAPSHOT names (one of the few Jackson modules whose parent is jackson-parent and not jackson-bom): the second rebuild (readiness 24c022caf3cd) was withheld as absent for it at every repository the request names"
+              },
+              {
+                "source": "jackson-annotations",
+                "branch": "2.x",
+                "version": "2.24-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson.core:jackson-annotations"
+                ],
+                "why": "com.fasterxml.jackson.core:jackson-annotations at 2.24-SNAPSHOT is the version jackson-bom 3.4.0-SNAPSHOT names (jackson.version.annotations): the first rebuild (readiness 35900996701d) built jackson-bom and jackson-core and was then withheld as absent for it at every repository the request names"
+              },
+              {
+                "source": "jackson-core",
+                "branch": "3.x",
+                "version": "3.4.0-SNAPSHOT",
+                "provides": [
+                  "tools.jackson.core:jackson-core"
+                ],
+                "why": "tools.jackson.core:jackson-core at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+              },
+              {
+                "source": "jackson-databind",
+                "branch": "3.x",
+                "version": "3.4.0-SNAPSHOT",
+                "provides": [
+                  "tools.jackson.core:jackson-databind"
+                ],
+                "why": "tools.jackson.core:jackson-databind at 3.4.0-SNAPSHOT is an input the pinned revision takes from its project's own unreleased line: guided-java-pr-calibration-10 found it gone from every repository its request named (J8, J12, J15), and no 3.4 release exists to stand in for it"
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.9.0-milestone-2",
+      "kind": "gradle-distribution",
+      "version": "9.9.0-milestone-2",
+      "wrapperOf": {
+        "source": "gradle",
+        "revision": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
+      },
+      "as": "downloads/gradle-9.9.0-milestone-2-bin.zip"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "gradle-8.14.5",
+      "kind": "gradle-distribution",
+      "version": "8.14.5",
+      "wrapperOf": {
+        "source": "grpc-java",
+        "revision": "b73115867acdc501984e037440702a01498cffaa"
+      },
+      "as": "downloads/gradle-8.14.5-bin.zip"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    }
+  ]
+}

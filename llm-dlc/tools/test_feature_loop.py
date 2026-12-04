@@ -70,7 +70,7 @@ class TheLoop(unittest.TestCase):
         self.root = self.tmp / "checkout"
         tools = self.root / "llm-dlc/tools"
         tools.mkdir(parents=True)
-        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py"):
+        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
         bin = self.tmp / "bin"

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9",
+  "title": "jackson-dataformats-binary-905: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "proof-campaign-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-dataformats-binary-905",
+  "batch": {
+    "id": "proof-campaign-replays",
+    "row": "jackson-dataformats-binary-905-rebuilt-inputs",
+    "work": "5abc9eb938f42c6dcf73a32529c58e4d1262c73d110b2f203ffd52cdd62ba21c"
+  },
+  "submitted": {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+    "at": "2026-12-03T22:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.rebuild.json verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/rebuilt-inputs/rebuilt.json"
+  ],
+  "supersedes": "20261203-224500-proof-campaign-repla-jackson-dataformats-bde50a52"
+}

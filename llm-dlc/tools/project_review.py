@@ -479,7 +479,7 @@ def collect(root, pair, view):
             **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
                if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
-                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus")} for t in handoff["tasks"]]},
+                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus", "conditions") if k in t} for t in handoff["tasks"]]},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
                 "unexpectedDifferences": [c["id"] for c in claims if any(s["conclusion"] == "unexpected difference" for s in c["sides"].values())],
                 "contradictedProperties": [c["id"] for c in claims if any(s["conclusion"] == "refuted by original JVM" for s in c["sides"].values())],
@@ -491,6 +491,26 @@ def collect(root, pair, view):
                                                (c["role"] == "Formal obligation" and s["kind"] == "open")
                                                for c in claims for s in c["sides"].values())},
             "questions": plan.get("questions", []), "priorWork": plan.get("priorWork")}
+
+
+def setup_conditions(review):
+    """The lines a review says of the setup it rests on, in the review itself: where the setup turned the project's own
+    verification off, edited its build files, or built against an input that is a reconstruction. Until 2026-12-03
+    only the setup record said them (guided-java-pr-calibration-10 J11, J13), and a reader of the review saw none."""
+    rows = [(task, condition) for task in (review.get("setup") or {}).get("tasks") or [] for condition in task.get("conditions") or []]
+    if not rows:
+        return []
+    lines, seen = ["**Setup conditions**", ""], set()
+    for task, condition in rows:
+        key = (condition.get("kind"), condition.get("what"))
+        sides = sorted({c.get("side") for t, c in rows if (c.get("kind"), c.get("what")) == key and c.get("side")})
+        if key in seen:
+            continue
+        seen.add(key)
+        where = "" if sides in ([], ["both"]) else f" at the {' and the '.join(sides)}"
+        by = f" ({', '.join(condition['by'])})" if condition.get("by") else ""
+        lines.append(f"- `{task['task']}`{where}: {condition['what']}{by}. [Setup receipt](" + str(task.get("receipt")) + ")")
+    return [*lines, ""]
 
 
 def render(review):
@@ -528,6 +548,7 @@ def render(review):
                     path = next((s["admissionReceipt"] for s in claim["sides"].values() if s.get("admissionReceipt")), "handoff.json")
                     lines.append(f"- `{claim['id']}` · {blocked[claim['id']]}. [Admission decision]({path})")
             lines.append("")
+    lines += setup_conditions(review)
     if review.get("questions"):
         lines += ["## Maintainer input", ""]
         for question in review["questions"]:
@@ -550,7 +571,9 @@ def render(review):
                 conclusion = f"The registered finite prediction was {finite_verdict}. " if finite_verdict else ""
                 lines.append(f"**{label}.** {conclusion}The original JVM observation was `{json.dumps(row['observation'], ensure_ascii=False)}`.")
             else:
-                lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
+                offer = (f" A retry at unwind {row['offeredBounds']['unwind']} covers the exhausted unwinding."
+                         if row.get("offeredBounds") else "")
+                lines.append(f"**{label}.** Open. {row.get('blocker', '')}{offer}")
             lines.append("")
     if extra := review.get("runtimeSetup"):
         lines += [f"The additional runtime on both original revisions passed its offline setup operation "
@@ -595,6 +618,10 @@ def render(review):
                         message += f" First unresolved operation — {proof['firstOperation']}."
                 else:
                     message += f" The strict checker remains open at `{row['checkerBlocker']}`."
+                    if offer := row.get("offeredBounds"):
+                        # The first stop was an exhausted unwinding with a constant trip count (project_worker.offered_retry).
+                        message += (f" Its first stop is an exhausted unwinding that unwind {offer['unwind']} covers: a "
+                                    "`project-caller-target/v2` registration can take that bound.")
             if row.get("receipt"):
                 message += f" [Evidence]({row['receipt']})"
             if row.get("admissionReceipt"):

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,31 +12,32 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T17:00:57.508Z",
-  "duration_seconds": 104126,
+  "ended": "2026-12-04T03:52:20.007Z",
+  "duration_seconds": 143209,
   "stats": {
-    "turns": 83,
-    "api_calls": 1891,
-    "tool_calls": 1996,
-    "tool_errors": 27,
-    "compactions": 14,
+    "turns": 100,
+    "api_calls": 2246,
+    "tool_calls": 2355,
+    "tool_errors": 31,
+    "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3866,
-      "output_tokens": 2665168,
-      "cache_read_input_tokens": 595429602,
-      "cache_creation_input_tokens": 6554506
+      "input_tokens": 255601,
+      "output_tokens": 3046500,
+      "cache_read_input_tokens": 699083968,
+      "cache_creation_input_tokens": 8449150
     }
   },
   "tools": {
-    "Bash": 1711,
-    "Read": 154,
-    "Write": 73,
-    "Edit": 28,
-    "Agent": 19,
-    "ToolSearch": 6,
+    "Bash": 2037,
+    "Read": 174,
+    "Write": 77,
+    "Edit": 30,
+    "Agent": 23,
+    "ToolSearch": 7,
+    "SendMessage": 3,
     "TaskStop": 3,
-    "SendMessage": 2
+    "ListAgents": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -45,8 +46,10 @@
     "jobs/archives.py",
     "jobs/case_task.py",
     "jobs/classpath.py",
+    "jobs/rebuild.py",
     "jobs/template.py",
     "jobs/test_classpath.py",
+    "jobs/test_rebuild.py",
     "jobs/test_template.py",
     "jobs/test_view.py",
     "llm-dlc/README.md",
@@ -84,6 +87,8 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/proof-campaign/results-draft.md",
+    "~/.cache/in-the-loop/proof-campaign/vf104.md",
     "~/.cache/in-the-loop/run-lessons/commit-1.sh",
     "~/.cache/in-the-loop/run-lessons/commit-2.sh",
     "~/.cache/in-the-loop/run-lessons/commit-3.sh",
@@ -324,24 +329,38 @@
     {
       "index": 14,
       "started": "2026-12-03T16:59:19.341Z",
-      "ended": "2026-12-03T17:00:57.508Z",
-      "turns": 4,
-      "api_calls": 4,
+      "ended": "2026-12-03T23:29:33.637Z",
+      "turns": 16,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 6846,
-        "cache_read_input_tokens": 199624,
-        "cache_creation_input_tokens": 55906
+        "input_tokens": 352,
+        "output_tokens": 230167,
+        "cache_read_input_tokens": 62167229,
+        "cache_creation_input_tokens": 610541
       },
-      "peak_context_tokens": 67745
+      "peak_context_tokens": 566474
+    },
+    {
+      "index": 15,
+      "started": "2026-12-03T23:30:17.113Z",
+      "ended": "2026-12-04T03:52:20.007Z",
+      "turns": 5,
+      "api_calls": 195,
+      "usage": {
+        "input_tokens": 251391,
+        "output_tokens": 158011,
+        "cache_read_input_tokens": 41686761,
+        "cache_creation_input_tokens": 1340009
+      },
+      "peak_context_tokens": 376712
     }
   ],
   "log": {
-    "sha256": "1aede617b54bc214653e58a86f5cc6356372c9b3c36ebc2577cb10dcabdb9d94",
-    "bytes": 54925400,
-    "lines": 19762,
-    "gzip_bytes": 9722334,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/1aede617b54bc214653e58a86f5cc6356372c9b3c36ebc2577cb10dcabdb9d94.jsonl.gz"
+    "sha256": "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905",
+    "bytes": 62563249,
+    "lines": 23480,
+    "gzip_bytes": 10879616,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905.jsonl.gz"
   },
   "subagents": [
     {
@@ -450,6 +469,33 @@
         "lines": 286,
         "gzip_bytes": 353581,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/0c357350ca362f310fff1c98c856a85aaf4e47623ede62675000fd86e5e5c196.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a3a0f0c9225d6cd96",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 129,
+        "tool_calls": 127,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 362350,
+        "usage": {
+          "input_tokens": 268,
+          "output_tokens": 142364,
+          "cache_read_input_tokens": 33608532,
+          "cache_creation_input_tokens": 268921
+        }
+      },
+      "log": {
+        "sha256": "e0b95baae2795f00c1dd949d9c8c90a4cc88008e506fc7e87a1cbd8df5c22a24",
+        "bytes": 1345606,
+        "lines": 374,
+        "gzip_bytes": 209433,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e0b95baae2795f00c1dd949d9c8c90a4cc88008e506fc7e87a1cbd8df5c22a24.jsonl.gz"
       }
     },
     {
@@ -696,6 +742,60 @@
       }
     },
     {
+      "agent": "agent-ab4d04e47d3cac6a5",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 75,
+        "tool_calls": 76,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 310057,
+        "usage": {
+          "input_tokens": 152,
+          "output_tokens": 110950,
+          "cache_read_input_tokens": 16060431,
+          "cache_creation_input_tokens": 216630
+        }
+      },
+      "log": {
+        "sha256": "53d3127c7ce393583846ee1ebee4cc243fcb189e7ddabf4004c8772af1d1dc7f",
+        "bytes": 936322,
+        "lines": 217,
+        "gzip_bytes": 154036,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/53d3127c7ce393583846ee1ebee4cc243fcb189e7ddabf4004c8772af1d1dc7f.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-ac8395506c8bb9e69",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 106,
+        "tool_calls": 109,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 367798,
+        "usage": {
+          "input_tokens": 214,
+          "output_tokens": 154105,
+          "cache_read_input_tokens": 27814487,
+          "cache_creation_input_tokens": 274371
+        }
+      },
+      "log": {
+        "sha256": "cc4ef1ede715802b8eba1b69fc74f16e0f211915652661e8858f52f1499d6787",
+        "bytes": 1219605,
+        "lines": 303,
+        "gzip_bytes": 195495,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cc4ef1ede715802b8eba1b69fc74f16e0f211915652661e8858f52f1499d6787.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-aca628a3b3f11a245",
       "models": [
         "claude-fable-5-2"
@@ -855,6 +955,33 @@
         "lines": 460,
         "gzip_bytes": 524478,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2aa871fa5eab55b7ece911ae3471500c90880c2125d1aca87b1b836efa9d04cf.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-af6351011e58d7e93",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 198,
+        "tool_calls": 200,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 524635,
+        "usage": {
+          "input_tokens": 398,
+          "output_tokens": 244253,
+          "cache_read_input_tokens": 65464454,
+          "cache_creation_input_tokens": 922895
+        }
+      },
+      "log": {
+        "sha256": "7ff5a5d1853c2aa80f71d000a498e07d0fbca224b924a757c49dace437fcbc89",
+        "bytes": 2039779,
+        "lines": 584,
+        "gzip_bytes": 310116,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7ff5a5d1853c2aa80f71d000a498e07d0fbca224b924a757c49dace437fcbc89.jsonl.gz"
       }
     }
   ],
@@ -1282,9 +1409,143 @@
       "summary": "Ask for the guided Java PR calibration's setup: ten cases pinned (verification pending)",
       "body": "The setup request of llm-dlc/loops/guided-java-pr-calibration-10-brief.md: ten merged PRs from ten projects, both sides by full commit id. Commons CLI #453 is pinned only (the brief wants a documentation-only disposition with no build); the other nine use the landed-tests template, eight of them keeping their runtime closure for the JVM observations the brief names. None of the pins is in a mirror here, so the pin job fetches or clones each, three of them from GitHub organisations outside the machine's list (xerial, grpc, gradle), which are warned and proposed.\n\nPin job 20261203-170600-guided-java-pr-calib-pin-90085505 (batch guided-java-pr-calibration-10-pin). Checked with setup.py check; expand waits for the pins.",
       "log_sha256": "1aede617b54bc214653e58a86f5cc6356372c9b3c36ebc2577cb10dcabdb9d94"
+    },
+    {
+      "change_id": "tvxqnmnpnoozxuxqotqomumkkxqknpnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage signatures, serve Ivy, rebuild unreleased inputs, slim receipts",
+      "body": "The brief in-the-loop-proof-campaign-fast-follow, sections 3, 4 and 5 and one of its smaller items, as far as they live in jobs/. Each has tests that fail on the code before (run against an export of the commit before).\n\nSection 3, the door serves what builds verify. A door staged a file only when its repository served a .sha1 beside it, and answered in Maven's layout alone. guided-java-pr-calibration-10's setup therefore ran Gradle's own build with --dependency-verification=off (Maven Central serves each .asc with no .sha1), deleted a line of gRPC's settings.gradle (r8's repository serves no checksum), and stopped at Gradle's nightly baseline (an Ivy repository). Now something vouches for every staged file and the bundle says what: the repository's .sha1, else its .sha256 or .sha512, staged beside the file; a digest the operation pins (door.pins, from the profile's pins or a prepared file's digest); and nothing for a detached signature, which is the build's own check and is staged once it has a signature's shape. A withheld receipt lists every unvouched file with its digest (unvouched), so one resolution is enough to pin them. Gradle's init script points an Ivy repository at a folder of the door that names it (.itl-ivy/SCHEME/HOST/...), checked with a real Gradle 9.9.2 against a loopback server, and the door asks that repository alone when the operation names it (door.ivy); one nobody named withholds as unnamed-repository. Gradle's profile loses dependency-verification-off and names services.gradle.org as an Ivy repository; gRPC's loses the sed over settings.gradle and names r8's repository again (its pins follow from the replay's first receipt). The step records, as facts of the build that ran, the flags that turn a project's verification off and the files of the pin a preparation modified, and the setup record carries them as conditions on the task's row; the review side follows in the commit with the Proof Workflow's files.\n\nSection 4, inputs from a project's own unreleased builds. A case lists them (rebuild: source, branch, version). The pin job brings the branch up to date in the mirror, chooses the revision by one rule (the last commit on the branch at or before the commit time of the case's fix whose root POM states the version) and pins it as a revision of the case with how it was chosen. expand writes the task rebuilt-inputs, whose step (jobs/rebuild.py) builds each input with mvn install behind the door and leaves what the builds installed as one tree in Maven's layout with an inventory. A resolution that ends ready keeps the tree by its digest (Store.produce, an output declared as a tree); the case's other tasks wait for that receipt (setup.py tasks says which) and then read the tree as one of their reads, served at their door ahead of every repository and alone for the folders it has. The record says the input is a reconstruction. Not built: a Gradle project as the input, and two trees for a case whose sides name different versions.\n\nSection 5 and VF-103 (by a fork of this session): a receipt names an archive's list of more than 2,000 entries by its entries digest (membersRecord) and the list is a record of the runner's store, written out with the resolution job's outputs; readiness.py slim brings an old receipt to that form from its bytes alone and keeps the original whole first; readiness.py entries reads every list back. XTable #906's receipt is here in the new form, 3,904,203 bytes for 196,521,154: read from the original and from this file, the 14 archives and 1,166,908 entries give the same digest (1cc85664bdbf...), and classpath.py writes the same document from both. The watcher settles the untracked original in the default checkout with readiness.py slim --root CHECKOUT --apply before landing. And pipeline.py view carries each row's reason under the key reason, composed where status composes it.\n\nVerified: jobs/test_door_vouching.py (11), jobs/test_rebuild.py (9) and jobs/test_entry_lists.py (13) pass and fail on the code before; test_door 28, test_readiness 38, test_setup 26, test_template 22, test_case_task 21, test_classpath 7, test_delayed_setup 10, test_view 20, verification/test_pipeline.py 56 pass. The tests' cost inventory and ARCHITECTURE.md follow with the brief's other sections, whose files are shared.",
+      "log_sha256": "93c6c143719ae7639c575c7c3d1c7359783c953f7fad6f195a2695e5fa507771"
+    },
+    {
+      "change_id": "qvwrynuwmwxylsxvkktsmkvwkzlyooyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the proof-campaign replays' pins (verification pending)",
+      "body": "The acceptance replays of the brief in-the-loop-proof-campaign-fast-follow that need real builds start here: a setup, verification/setups/proof-campaign-replays, of three cases guided-java-pr-calibration-10 could only set up by turning something off, or not at all. Gradle #39630: the same two tasks, from a profile that no longer turns dependency verification off and names the Ivy repository of its nightly baseline. gRPC #13083: from a profile that no longer edits settings.gradle and names r8's repository. Jackson Dataformats Binary #905: with rebuild rows for jackson-bom, jackson-core and jackson-databind at 3.4.0-SNAPSHOT on their branch 3.x, the inputs that setup found gone from every repository.\n\nJob 20261203-224500-proof-campaign-repla-pin-7ce32fb5 (batch proof-campaign-replays-pin) pins the six revisions and the tools, fetches the three Jackson repositories' branch 3.x (github.com/FasterXML, a source this machine allows) and chooses each rebuild's revision by the rule. The lock and the tasks follow once it has run. Nothing was fetched, cloned or built inline; setup.py check and expand wrote the request and the specs.",
+      "log_sha256": "006cf92b73b5676a565cc849fe540d82d4f5cad6337113b1769f63932930eb15"
+    },
+    {
+      "change_id": "smnqmxkntlmtkmkwymyzxmwsvlywsnxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the replays' inputs and ask for their three tasks (verification pending)",
+      "body": "The pin job 20261203-224500-proof-campaign-repla-pin-7ce32fb5 passed, and the input lock of verification/setups/proof-campaign-replays is composed from what it wrote: 21 entries, pinned, no problem. For Jackson Dataformats Binary #905 it brought branch 3.x of jackson-bom, jackson-core and jackson-databind up to date in this machine's mirrors and chose each rebuild's revision by the one rule, at the commit time of the case's fix (2026-11-30T02:01:10Z), each stating 3.4.0-SNAPSHOT with no commit passed over: jackson-bom 5a9cbc103e9c (committed 2026-11-24T21:30:30Z), jackson-core f4922d00649a (2026-11-30T01:34:19Z), jackson-databind de3cb9eb66e9 (2026-11-29T20:45:50Z). None of the three commits is signed, which the lock records.\n\nThree tasks are asked for (batch proof-campaign-replays). gradle-39630 landed-tests at builds, operation 9abbf4cc3b3b: the two architecture-test tasks with Gradle's own dependency verification on, its baseline from the Ivy repository at services.gradle.org; job 20261203-224500-proof-campaign-repla-gradle-39630-landed-e0b3f60b. grpc-java-13083 landed-tests at tests-run, operation 47858fbcef1b: settings.gradle as the pin has it, r8's repository named and nothing pinned yet, so its first receipt is expected withheld as unverifiable with the digests to pin; job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-bbba41f5. jackson-dataformats-binary-905 rebuilt-inputs at builds, operation 35900996701d: the three inputs built in order and kept as one tree; job 20261203-224500-proof-campaign-repla-jackson-dataformats-bde50a52. The case's landed-tests task waits for that tree and is written by setup.py tasks once the receipt is ready.",
+      "log_sha256": "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87"
+    },
+    {
+      "change_id": "qxqvnnxzpuomqvnywxtslymrkpwxkvvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point Gradle's settings class path at the door (verification pending)",
+      "body": "gRPC #13083's first replay (readiness 47858fbcef1b, resolution job 20261203-231110-resolve-47858fbcef1b-grpc-java-13083-bui) was withheld as unverifiable for r8-8.1.44.pom, as expected, and its receipt showed two gaps beside the missing pin. Its door was asked for nothing: settings.gradle puts r8 on the settings script's own class path (a buildscript block inside pluginManagement), whose repositories Gradle's init script left as they were, so the build asked r8's repository past the door and failed for want of a network, and a round then fetched the module by the coordinates in its log. And that fetch by coordinates knew no pin. Now the init script points the settings script's buildscript repositories at the door as they are declared (shown with a real Gradle 9.9.2 against a loopback server: the request for r8's POM arrives at the door), and fetch_coordinate and fetch_named take a file by the operation's pin as the door's upstream does.\n\ngRPC's profile pins the POM by the digest that receipt states for it as it arrived (6410aa87dda1..., 3,563 bytes), with the judgment that nothing but its first receipt from the repository the project's own settings name stands behind it. The case is asked for again as operation 07dbce55df52, job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5, which supersedes the first. Its fetch run now goes through the door, so the JAR beside the POM is expected to be the next unvouched file, listed with its digest in the receipt.\n\nVerified: jobs/test_door_vouching.py, 13 tests, with a new one for the pin on the fetch by coordinates that fails on the commit before.",
+      "log_sha256": "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4"
+    },
+    {
+      "change_id": "urknsmuvtopxmpxkpqxvzxvktqwvqsss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the replays again, with jackson-annotations (verification pending)",
+      "body": "Jackson Dataformats Binary #905's first rebuild (readiness 35900996701d, resolution job 20261203-231110-resolve-35900996701d-jackson-dataformats) built and installed jackson-bom and jackson-base at 3.4.0-SNAPSHOT from the chosen revision, built jackson-core's jar, and was then withheld at the fetch stage as absent: com.fasterxml.jackson.core:jackson-annotations:2.24-SNAPSHOT, the version jackson-bom 3.4.0-SNAPSHOT names for the annotations, is in no repository the request names. That is a fourth input from an unreleased line, named by the receipt as the first blocker.\n\nThe case's rebuild gains jackson-annotations (branch 2.x, version 2.24-SNAPSHOT), after jackson-bom and before jackson-core, and its repository is a source of the request (github.com/FasterXML, a source this machine allows). What is rebuilt is part of what is pinned, so the pin job is asked for again: job 20261203-224500-proof-campaign-repla-pin-aab3164e, which supersedes the first. The lock and the rebuild's task follow once it has run. If the branch is not named 2.x, or the annotations' own parent is unreleased too, the pin or the next receipt says so.",
+      "log_sha256": "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b"
+    },
+    {
+      "change_id": "nyzxowsrsvslmzquqlspsqkvkxtvvxqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask again for gRPC's and Jackson's replays (verification pending)",
+      "body": "gRPC #13083's second replay (readiness 07dbce55df52) got as far as the brief asks: the settings script's class path now asks the door (996 requests where the first replay saw none), r8's POM was taken by its pin, and the one file withheld was r8-8.1.44.jar, which r8's repository serves with no checksum beside it. The receipt listed it as unvouched with its size and digest, so the profile now pins it too (a pin on first receipt: it says these are the bytes this machine saw, not that r8's project vouches for them). Job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e asks for the task again with both pins (readiness 82e04fb3505e), gRPC's settings.gradle untouched.\n\nJackson Dataformats Binary #905's first rebuild (readiness 35900996701d) built jackson-bom and stopped at jackson-core for want of com.fasterxml.jackson.core:jackson-annotations at 2.24-SNAPSHOT, a second unreleased input. The request gained a rebuild row for it (branch 2.x), the second pin job 20261203-224500-proof-campaign-repla-pin-aab3164e passed, and the lock (23 entries) records the revision chosen for each of the four inputs by the stated rule, each the branch head at the fix's commit time with nothing walked. Job 20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9 rebuilds the four (readiness 24c022caf3cd); the case's landed-tests task waits for that tree and is written by running setup.py tasks again.\n\nGradle #39630's task is unchanged and its resolution is still running. Verified here: setup.py lock composed the lock with no problem; the tasks' manifest wrote three rows, one already there.",
+      "log_sha256": "2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b"
+    },
+    {
+      "change_id": "pvkrvrxmvkurkxoprzqqqkwlwsqxqkyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land own reviews, count each turn's cost once (verification pending)",
+      "body": "The rest of the brief in-the-loop-proof-campaign-fast-follow, beside the door, rebuilt inputs and receipts already on this line. Each item has a test that fails on the code before.\n\nLanding (section 1). A prove from a run's workspace commits a placeholder review.md in the default checkout, and the run then publishes the full review at the same path, so three of three PR-campaign landings conflicted. A submission now records what it wrote (each path with its digest, on the entry's row in llm-dlc/loops/queue.jsonl), and a landing takes the run's side where the default side is exactly those bytes; any other disagreement is refused as before (landing.py, project_pr.py, brief_queue.py; test_landing.ASubmissionsOwnReviews, WhatASubmissionWrote, test_brief_queue.AProveFromInsideARun).\n\nCosts (section 2). A turn-done line in loop.log carried the session's running total for Claude and the turn's own cost for Codex. Every client's line now gives the turn's own cost, the session's total beside it and how the first was got (session_costs.py, with a ledger a session under llm-dlc/loop-summaries/agent-sessions/costs/). The assembly ledger charged 500 cents a phase against a cap of 50000 while real phases cost 600 to 7600: it now reserves what such a phase cost on 2026-12-03 while it runs (generate 1200, setup 1600, domain 7600), charges what its turns reported from then on, and stops admitting when the real total reaches the cap (proof_line.py, brief_queue.py). For the user: at about 80 dollars a case the default cap of 500 stops a wave after about six cases, and the ledger is never reset between waves.\n\nSetup conditions (section 3). A setup that turned a project's own verification off, edited its build, or built an input itself now says so in the review that uses it, under Setup conditions, not only in the setup record (project_evidence.py, project_review.py, project_assessment.py; test_setup_conditions.py).\n\nThe door's signature rule, from the first real replay. Gradle #39630 with its own dependency verification on fetched 2,144 files and stopped at a second Ivy repository of its build that the profile had not named (ajax.googleapis.com, for jquery). Its receipt also listed fourteen signatures the door had turned away: twelve armored as PGP MESSAGE with the signature inside a compressed-data packet, as Bouncy Castle writes one, and two with no armor. The rule now reads the packets: the first one, or the first inside one compressed-data packet, must be a signature packet (readiness.signature_shape, with each form in test_door_vouching.py; the fourteen real files all pass it). Gradle's profile names the repository and pins jquery by the digest Gradle's own verification-metadata.xml states.\n\nSmaller things (section 6). A next that lands the queue's own code hands over to the landed code and settles at once. sync.py under test refuses to write this repository's traces, the test runner puts stand-in clients first on PATH, and lib/tools/tests_leave_nothing.py checks that a test run left nothing for the next commit to sync; a commit says when a rotated literal is why it reads every session again (that, a wrangler token refresh at 15:46:15, was the main cause of the two commits of over 800 s on 2026-12-03, not the tests). The strict checker names an exhausted unwinding, with its loop and trip count, as the first stop and offers the bound that covers a constant trip count; the worker may retry once at an offered bound (lib/src/bmc/loops.rs, equivalence.rs, jbmc.rs; project_worker.py; test_exhausted_unwinding.py).\n\nJobs, all waiting for the pipeline: 20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f (the stand-in replays, eleven steps, one an acceptance line), 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 (a test run leaves nothing to sync), 20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183 (Codec #455's first stop, on readiness 588d6661a380), and the third pin job of verification/setups/proof-campaign-replays (batch proof-campaign-replays-pin), which adds jackson-parent at 2.24-SNAPSHOT to Jackson #905's rebuild: the second rebuild (readiness 24c022caf3cd) was withheld as absent for it.\n\nFindings: VF-104 is new, one item a section, with what is left for the user (the assembly cap, two sources, the first-receipt pins of r8, a cache that survives a token refresh); VF-103 says how its stray file is resolved (readiness.py slim --apply, by the watcher, before the landing). ARCHITECTURE.md, the specification, the operating notes, project-proof.md, lib/README.md and the queue page of /orchestrate-run are updated with each change.\n\nVerified here: test_costs.py run --changed passed, 110 of 110 files with 59 Rust test binaries, before the signature rule changed; after it, jobs/test_door.py, test_door_vouching.py, test_rebuild.py, test_template.py, test_setup.py and test_readiness.py pass (136 tests); the cost lint and retired.py check report nothing.",
+      "log_sha256": "b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3"
+    },
+    {
+      "change_id": "npvpnqrtozwoyvryxsywzmywzznypqzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask again for Gradle's and Jackson's replays (verification pending)",
+      "body": "gRPC #13083 is ready at the level tests-run (readiness 82e04fb3505e): it resolved from r8's own repository with settings.gradle untouched, both r8 files taken by the digests the operation pins, and its landed tests ran on the bundle with no network.\n\nGradle #39630: job 20261203-224500-proof-campaign-repla-gradle-39630-landed-99dab19e asks again (readiness 6ed324f44bc3), now with the build's second Ivy repository named (ajax.googleapis.com, for jquery, pinned by the digest Gradle's own verification-metadata.xml states) and with the door's signature rule reading the packets, so the fourteen signatures the first replay turned away are staged. That replay had the nightly distribution gradle-9.9.0-20261024023353+0000-bin.zip served through the Ivy door from Gradle's distributions-snapshots, where it is still published.\n\nJackson Dataformats Binary #905: the third pin job 20261203-224500-proof-campaign-repla-pin-bcce9f86 passed and the lock (25 entries) records jackson-parent at d2eda1b8c7b6, the head of its branch 2.x at the fix's commit time, stating 2.24-SNAPSHOT, with nothing walked. Job 20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f rebuilds the five inputs in order (readiness 50f09edc537b); the case's landed-tests task waits for that tree.\n\nVerified here: setup.py lock composed the lock with no problem, and the manifest wrote three rows, gRPC's already there.",
+      "log_sha256": "801fb17c0110305a9f1136848fcb23c5871b002c741978d148f0a7d9ab6257e8"
+    },
+    {
+      "change_id": "mmsrzoxtononzoysuvlpupryowsoqrxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for Jackson's tests on the rebuilt tree (verification pending)",
+      "body": "Jackson Dataformats Binary #905's unreleased inputs are rebuilt: the task rebuilt-inputs is ready (readiness 50f09edc537b). It built jackson-bom (with jackson-base), jackson-parent, jackson-annotations, jackson-core and jackson-databind, in that order, from their own repositories at the revisions the lock records, behind the door, and kept the twelve files they installed as one tree (digest 6766416eebf0, 2,857,081 bytes) with its inventory rebuilt.json. setup.py tasks, run again, now writes the case's landed-tests task: its operation reads that tree by its digest and its door answers from it alone for the folders it has (readiness 49ab5418b7bd, job 20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326).\n\nThe Codec #455 replay failed at once in job 20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183: its script used its list of checks before binding it. Fixed, and asked again as job 20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183. The stand-in replays passed, all eleven steps (job 20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f, recorded on the watcher's line).\n\nVerified here: setup.py tasks wrote four rows with nothing waiting; the script compiles.",
+      "log_sha256": "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525"
+    },
+    {
+      "change_id": "oroqwspoouyolutxoozwxstrpzonlnon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the test runner's own lines as tests run (verification pending)",
+      "body": "A step declared with --tests is held to evidence that tests ran, read from its reports or from its log's summary lines. The reader knew cargo, unittest, pytest, Maven and Gradle, and not this repository's own runner, which prints one line a Python test file (ok   FILE: Ran 22 tests in 1.2s, OK). So the replay of a test run that leaves nothing to sync (job 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0) ran 880 tests in 47 files, printed that the run left nothing for the next commit to sync, exited 0, and was recorded as failed: 0 tests executed against a promise of 700.\n\njobs/evidence.py now reads those lines, before unittest's own summary, so that the output the runner prints below a failed file's line is not counted a second time. A file that failed and passed on its second run (FLAKY) counts as executed and not as a failure. The Rust binaries of the same run are not added, which counts too few and never too many. The test in jobs/test_evidence.py fails on the code before.\n\nJob 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 asks for the replay again, unchanged. The profiles page also says where a pin's digest should come from: the project's own statement of it where there is one (Gradle's verification-metadata.xml), a first receipt otherwise.\n\nJackson Dataformats Binary #905 is ready at the level tests-run on its rebuilt inputs (readiness 49ab5418b7bd), recorded on the watcher's line.\n\nVerified here: test_costs.py run --changed passed, 100 of 100 files; the cost lint agrees.",
+      "log_sha256": "7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775"
+    },
+    {
+      "change_id": "ykuvlrsqunmvwwoxxmysvszuqknlvwsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name Gradle's own repositories and ask again (verification pending)",
+      "body": "Gradle #39630's third replay with its own dependency verification on (readiness 6ed324f44bc3) got past the door: 950 of the 993 signatures it asked for were staged, jquery was taken from the Ivy repository by its pin, the nightly distribution came from distributions-snapshots, and 269 tasks of build-logic ran. It stopped at ':wrapper-main:gr8Gr', com.android.tools:r8:8.5.35 not found: the build takes it from google(), a repository of its own that neither the request nor the profile named.\n\nThe profile now names the three Maven repositories gradlebuild.repositories declares beside Maven Central (google(), the Gradle public repository, CHAMP libs). None is on the machine's list of sources: each is the build's own, is fetched from on the setup agent's judgment, is warned about in the receipt and is proposed for the user's answer. Job 20261203-224500-proof-campaign-repla-gradle-39630-landed-34e098f4 asks again (readiness bf00221e80a1).\n\nVerified here: setup.py expand and tasks wrote the one changed row; the other three rows are as they were.",
+      "log_sha256": "6c0c43824f24f4915457ec88193fd8da53e6e628fa2b778d34e7148be6b8d40d"
+    },
+    {
+      "change_id": "ywosuznrxwwmpvwvnqruqwyosukvooyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a repository only for what it holds (verification pending)",
+      "body": "A build asks each of its repositories for what its content filter names. A door stands for all of them at one address, and asked every repository for every path. Gradle #39630's fourth replay (readiness bf00221e80a1) showed what that costs: with the build's own three Maven repositories named, the door asked CHAMP's repository (which the build asks for io.usethesource alone) for a plugin marker's jar that no repository has, it answered 403 where the others answer 404, the door read that as a repository that could not be asked and told Gradle 503, and Gradle disabled the door and ended the build after 47 seconds. The resolver then went fifty rounds to its backstop (round-limit).\n\nAn operation can now say what a repository holds (door.content, from a profile's content: the repository, its groups, each with the groups under it, or group:artifact for one module). The door's upstream and a fetch by coordinates ask it for those paths alone. The same entry lists the 4xx statuses the repository answers for a file it lacks (absent: [403], as a bucket that may not be listed does): those read as not here, with the status kept in the reason; any other refusal is still repository-unavailable. Gradle's profile states the content of its three repositories as gradlebuild.repositories declares it. Two tests in jobs/test_door_vouching.py, one against a loopback server that answers 403 for everything, fail on the code before.\n\nJob 20261203-224500-proof-campaign-repla-gradle-39630-landed-6d6db4cc asks for Gradle #39630 again (readiness 910f2716224c). jobs/README.md and the profiles page say the rule.\n\nVerified here: jobs/test_door_vouching.py (15), test_template.py, test_door.py, test_rebuild.py, test_setup.py, test_readiness.py, test_entry_lists.py and test_delayed_setup.py pass; the cost lint agrees.",
+      "log_sha256": "2020734995fd32242030748bcc385fcd7e4fa78c6bdc569e4d1cc5c6500b8403"
+    },
+    {
+      "change_id": "qowxysrsnkqvztxlnkxusxllqznpkyzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a job whose operation needs a newer runner (verification pending)",
+      "body": "gRPC #13083 and Jackson Dataformats Binary #905 are ready at the level tests-run: their resolutions run readiness.py of the commit that asks, so their receipts are this line's. Their task jobs, which run the same steps again on the ready bundle, then failed on the watcher's runner, whose code is the line before: gRPC's because that runner's Gradle init script does not send the settings script's class path to the door (Could not GET r8-8.1.44.pom from Maven Central, with no network), Jackson's with KeyError 'path' on the prepared tree beside the base. The replay of a test run that leaves nothing to sync failed twice the same way: its step succeeded and the runner's reader of the promise knew none of the test runner's lines. Each failure said nothing of its case.\n\nThe job format already holds a job a runner cannot read (level 3, 2026-12-03). It now has a level 4 for what an operation asks of the runner: jobs/schema/job-format.json lists the operation's words that need it (door.pins, door.ivy, door.content, a prepared tree beside the base), and a job that needs such a readiness is stamped with that level when it is submitted (pipeline.operation_level, readiness_level, in stamp_format). A runner of an earlier line then leaves the job for the runner of the landed code instead of failing it. jobs/test_view.py holds the table to both lists and shows the stamping; it fails on the code before.\n\nAsked again at level 4, each superseding its failed job: 20261204-033039-grpc-java-13083-landed-tests-on-the-prep, 20261204-033040-jackson-dataformats-binary-905-landed-te, 20261204-033040-gradle-39630-landed-tests-on-the-prepare (whose resolution, readiness 910f2716224c, is running), and 20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0. They start once this line has landed and the runner has handed over; until then view shows them held, with both levels.\n\nVerified here: jobs/test_view.py and jobs/test_batch.py pass (30 tests); the cost lint agrees. jobs/README.md and the operating notes say the rule.",
+      "log_sha256": "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d"
+    },
+    {
+      "change_id": "mspzxvmtlrnwspyukvsmxtmovxmkpxst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin a Java 8 toolchain for Gradle's replay (verification pending)",
+      "body": "Gradle #39630's fifth replay with its own dependency verification on (readiness 910f2716224c) is the first in which every repository of the build answered through the door: with each repository asked for what it holds, the fix side ran 1,039 tasks in 15 minutes, r8 8.5.35 from google() and the nightly distribution from distributions-snapshots among its inputs. It stopped at ':wrapper-main:gr8GrShadowedJar': the gr8 plugin asks for a Java 8 toolchain, and toolchain auto-provisioning is off. That is a blocker of the build's own tool chain, beyond the door's rule for what vouches for a file and beyond its layout.\n\nThe profile names 8 beside 17 under toolchains (this machine has Temurin 8u512), and the pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c pins it (batch proof-campaign-replays-pin). The task is asked for again once the lock holds it.\n\nVerified here: test_costs.py run --changed over the two commits before passed, 106 of 106 files; jobs/test_template.py passes with the profile.",
+      "log_sha256": "bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd"
+    },
+    {
+      "change_id": "tutwllyrxrnkqolqwqlrrpnspzqutsvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the proof-campaign run's results (verification pending)",
+      "body": "The results page of the brief in-the-loop-proof-campaign-fast-follow (llm-dlc/loops/in-the-loop-proof-campaign-fast-follow-brief-results.md, with its stopping point), the setup record of the real replays (verification/setups/proof-campaign-replays/setup-record.md) and VF-104 with what the replays found.\n\nWhere the replays stand. Passed as jobs: the stand-in replays (eleven steps) and Codec #455 (13 of 13 checks, verified at the offered bound 65). Ready at the level tests-run: gRPC #13083 from r8's own repository with settings.gradle untouched, and Jackson Dataformats Binary #905 on five inputs rebuilt from their own repositories, which the record and a review mark as a reconstruction. Gradle #39630 ran with its own dependency verification on in every request and stopped four times, each stop named and none the door's rule or layout; the last is a Java 8 toolchain its gr8 plugin asks for. The pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c pinned it, the lock has 26 entries, and job 20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd asks a sixth time (readiness 2f1731b20a44).\n\nFour jobs are held for a runner of this line and start once it has landed: the task jobs of the three cases and the third replay of a test run that leaves nothing to sync, whose step succeeded twice and was recorded failed twice by the older runner's reader.\n\nARCHITECTURE.md says which repository a door asks for a path, and that a job on a readiness is of the level its operation needs. For the user, in the results page: the watcher's readiness.py slim --apply before the landing, one more next after it, the assembly cap before the first parallel wave, six sources to answer, and the two first-receipt pins of r8.\n\nVerified here: setup.py lock, tasks and record ran with no problem; test_architecture.py passes; retired.py check reports nothing.",
+      "log_sha256": "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033"
+    },
+    {
+      "change_id": "zrouqtpvzrxyomopqywsvvtywnvryzmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note that a shell set up for tests must not commit",
+      "body": "The operating notes' section on tests of the trace tools gains one rule from this run: a commit made from a shell that still had ITL_UNDER_TEST exported (after running test files by hand) was refused by the guard part of the way through, with the change described and not yet closed. The same command from a clean shell finished it. Nothing else changes.",
+      "log_sha256": "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905"
     }
   ],
   "logs": {
+    "006cf92b73b5676a565cc849fe540d82d4f5cad6337113b1769f63932930eb15": {
+      "bytes": 58246749,
+      "lines": 21348,
+      "gzip_bytes": 10224988,
+      "url": null
+    },
     "018acab28005e871762a3a86f91888113869ef4f47932f899500e8d6e00383fc": {
       "bytes": 42365242,
       "lines": 15334,
@@ -1307,6 +1568,12 @@
       "bytes": 1669061,
       "lines": 360,
       "gzip_bytes": 395293,
+      "url": null
+    },
+    "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525": {
+      "bytes": 61061258,
+      "lines": 22639,
+      "gzip_bytes": 10693147,
       "url": null
     },
     "0c357350ca362f310fff1c98c856a85aaf4e47623ede62675000fd86e5e5c196": {
@@ -1337,6 +1604,12 @@
       "bytes": 42122667,
       "lines": 15178,
       "gzip_bytes": 7461433,
+      "url": null
+    },
+    "2020734995fd32242030748bcc385fcd7e4fa78c6bdc569e4d1cc5c6500b8403": {
+      "bytes": 61870649,
+      "lines": 23056,
+      "gzip_bytes": 10800783,
       "url": null
     },
     "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68": {
@@ -1375,6 +1648,12 @@
       "gzip_bytes": 300243,
       "url": null
     },
+    "2fb25e8cfe194668df9b27c5d015af47477cfec0bbaef2842f4b886dd9c4262b": {
+      "bytes": 59551345,
+      "lines": 21796,
+      "gzip_bytes": 10512899,
+      "url": null
+    },
     "2fb5b347a2f3cd9f60e457eb253abccd11151b00205bdb948c719ce132cc8486": {
       "bytes": 1083478,
       "lines": 224,
@@ -1411,10 +1690,22 @@
       "gzip_bytes": 440791,
       "url": null
     },
+    "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87": {
+      "bytes": 58352278,
+      "lines": 21448,
+      "gzip_bytes": 10237982,
+      "url": null
+    },
     "50dfb2b874e3e694c87b1b14e283ae50750255c9bde8dc03451b228976868f69": {
       "bytes": 50562943,
       "lines": 18040,
       "gzip_bytes": 8972375,
+      "url": null
+    },
+    "53d3127c7ce393583846ee1ebee4cc243fcb189e7ddabf4004c8772af1d1dc7f": {
+      "bytes": 936322,
+      "lines": 217,
+      "gzip_bytes": 154036,
       "url": null
     },
     "566faf9ab3bcd8ed9f3fab850eab0cb8785a54247b8857a482ae93e0e5297c47": {
@@ -1453,6 +1744,24 @@
       "gzip_bytes": 368682,
       "url": null
     },
+    "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d": {
+      "bytes": 62185381,
+      "lines": 23248,
+      "gzip_bytes": 10834062,
+      "url": null
+    },
+    "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4": {
+      "bytes": 58551999,
+      "lines": 21579,
+      "gzip_bytes": 10261945,
+      "url": null
+    },
+    "6c0c43824f24f4915457ec88193fd8da53e6e628fa2b778d34e7148be6b8d40d": {
+      "bytes": 61300854,
+      "lines": 22783,
+      "gzip_bytes": 10719952,
+      "url": null
+    },
     "711b98a70f72c2ef23ee2de7699f96c7e71102636c2ff4b791c392bf3ac95679": {
       "bytes": 42963558,
       "lines": 15599,
@@ -1475,6 +1784,24 @@
       "bytes": 52112225,
       "lines": 18822,
       "gzip_bytes": 9150365,
+      "url": null
+    },
+    "7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775": {
+      "bytes": 61164225,
+      "lines": 22710,
+      "gzip_bytes": 10704350,
+      "url": null
+    },
+    "7ff5a5d1853c2aa80f71d000a498e07d0fbca224b924a757c49dace437fcbc89": {
+      "bytes": 2039779,
+      "lines": 584,
+      "gzip_bytes": 310116,
+      "url": null
+    },
+    "801fb17c0110305a9f1136848fcb23c5871b002c741978d148f0a7d9ab6257e8": {
+      "bytes": 60729217,
+      "lines": 22446,
+      "gzip_bytes": 10656305,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
@@ -1525,10 +1852,22 @@
       "gzip_bytes": 782330,
       "url": null
     },
+    "93c6c143719ae7639c575c7c3d1c7359783c953f7fad6f195a2695e5fa507771": {
+      "bytes": 58143812,
+      "lines": 21275,
+      "gzip_bytes": 10211391,
+      "url": null
+    },
     "953913b8a2b691415e003faab467a66ca91591500d679f71252aa873894c67d5": {
       "bytes": 1629735,
       "lines": 413,
       "gzip_bytes": 356911,
+      "url": null
+    },
+    "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905": {
+      "bytes": 62563249,
+      "lines": 23480,
+      "gzip_bytes": 10879616,
       "url": null
     },
     "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa": {
@@ -1585,16 +1924,34 @@
       "gzip_bytes": 1875171,
       "url": null
     },
+    "b8cf33aa5851d96a7a50b7071ba25829a1189e923d70b8bf92f847ed2b1f1ea3": {
+      "bytes": 60474865,
+      "lines": 22296,
+      "gzip_bytes": 10624082,
+      "url": null
+    },
     "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1": {
       "bytes": 22090727,
       "lines": 8034,
       "gzip_bytes": 3839617,
       "url": null
     },
+    "bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd": {
+      "bytes": 62305893,
+      "lines": 23327,
+      "gzip_bytes": 10847187,
+      "url": null
+    },
     "bdf6b3ffe37c4d2be9463e9894eb0e12c81e0862c278a63308fd7888b6211078": {
       "bytes": 53679143,
       "lines": 19327,
       "gzip_bytes": 9453411,
+      "url": null
+    },
+    "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033": {
+      "bytes": 62516324,
+      "lines": 23448,
+      "gzip_bytes": 10874663,
       "url": null
     },
     "c57f31342955d7aeb3353e4f5fb5c42769f708372696f546c36fccd97618df0d": {
@@ -1607,6 +1964,12 @@
       "bytes": 14567465,
       "lines": 5353,
       "gzip_bytes": 2540539,
+      "url": null
+    },
+    "cc4ef1ede715802b8eba1b69fc74f16e0f211915652661e8858f52f1499d6787": {
+      "bytes": 1219605,
+      "lines": 303,
+      "gzip_bytes": 195495,
       "url": null
     },
     "cd6b1c6fddef71a0104f61f3e9293c292aa76ba973c61185a436d79c97d3435f": {
@@ -1645,6 +2008,12 @@
       "gzip_bytes": 7330239,
       "url": null
     },
+    "e0b95baae2795f00c1dd949d9c8c90a4cc88008e506fc7e87a1cbd8df5c22a24": {
+      "bytes": 1345606,
+      "lines": 374,
+      "gzip_bytes": 209433,
+      "url": null
+    },
     "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4": {
       "bytes": 40823730,
       "lines": 14382,
@@ -1655,6 +2024,12 @@
       "bytes": 52538026,
       "lines": 19014,
       "gzip_bytes": 9193431,
+      "url": null
+    },
+    "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b": {
+      "bytes": 58588664,
+      "lines": 21603,
+      "gzip_bytes": 10266587,
       "url": null
     },
     "ef334dbe5ef4dcd1250bbe7bd754cdadd37c409c8f4ba95c252dc24107eadcd1": {

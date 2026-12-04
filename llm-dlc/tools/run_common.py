@@ -2,7 +2,7 @@
 
 A run is one agent's loop with a watcher outside it. The tools the watcher runs each need the same few things, and
 none of them owns these: the clock as a summary prints it, a run's directory and the watcher's state in it, where a
-client keeps a session and what a turn of it cost, jj as these tools call it, the workspaces and the loops at work
+client keeps a session, jj as these tools call it, the workspaces and the loops at work
 in a folder, the verification queue as a count, the commits a run made, and the refusal to start a run from
 inside one (VF-045).
 
@@ -10,6 +10,7 @@ Until 2026-11-27 these lived in the two controllers that are being retired (llm-
 state and the refusal in the proof run's, jj and the processes in the streams'. They are here unchanged.
 
 Nothing in this file is a command. Standard library only, and agent_client.py for a Codex worker's readiness.
+What a turn cost is not here: session_costs.py records it, under one meaning for every client.
 """
 from __future__ import annotations
 
@@ -94,20 +95,6 @@ def transcript(root: Path, session: str) -> Path:
     """Where Claude Code keeps a session of this checkout (as feature-loop.sh's project_dir)."""
     projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     return projects / re.sub(r"[^A-Za-z0-9]", "-", str(root)) / f"{session}.jsonl"
-
-
-def turn_cost(run: Run, session: str | None, total: float | None, fresh: bool) -> float | None:
-    """What one turn cost. A result's total_cost_usd is the session's running total, so a resumed session's turn is
-    its total less the total last seen for that session: None for the first turn seen of a session that was resumed,
-    whose earlier total is not known here."""
-    if session is None or total is None:
-        return None
-    totals = run.read().get("sessionTotals") or {}
-    before = totals.get(session)
-    run.update(sessionTotals={**totals, session: total})
-    if before is not None:
-        return max(0.0, total - before)
-    return total if fresh else None
 
 
 def head_change(where: Path) -> str | None:

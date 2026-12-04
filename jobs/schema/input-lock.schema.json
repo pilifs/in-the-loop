@@ -49,7 +49,10 @@
           "commit": {"$ref": "#/$defs/commit"}, "tree": {"$ref": "#/$defs/commit"}, "inMirror": {"type": "boolean"}, "signature": {"$ref": "#/$defs/signature"},
           "wrapper": {"description": "The distribution the revision's own Gradle wrapper would download, whether the build pins it by a digest itself, and the tool entry of this lock that pins it (null when none does: a task that lets the wrapper run then takes what it is given, and the record says so).",
                       "type": "object", "required": ["distributionUrl", "buildPins", "pinnedAs"]},
-          "cases": {"type": "array", "items": {"type": "object", "required": ["case", "as"]}}}}},
+          "cases": {"description": "The cases that use the revision, each with what it is to the case: a side (`fix`, `parent`), or `rebuild:SOURCE`, an unreleased input of the case rebuilt from this revision of its own repository.",
+                    "type": "array", "items": {"type": "object", "required": ["case", "as"]}},
+          "chosen": {"description": "How the pin job chose the revision, where a rule chose it and no request named it (an input to rebuild): one row a case, with the rule in words, the branch and where it stood in the mirror, the version asked for, the time and the commit of the case's fix it was chosen at, the chosen commit's own time, and how many commits at or before that time were passed over because they state another version.",
+                     "type": "array", "items": {"type": "object", "required": ["for", "rule", "branch", "version", "at", "atCommit", "commitTime", "walked"]}}}}},
         {"if": {"properties": {"kind": {"const": "tag"}}}, "then": {"required": ["source", "tag", "inMirror"], "properties": {"signature": {"$ref": "#/$defs/signature"}}}},
         {"if": {"properties": {"kind": {"enum": ["jdk", "tree"]}}}, "then": {"required": ["path"], "properties": {
           "tree": {"description": "The digest of the folder as readiness.read_digest makes it: an operation's `reads` carries it, and the folder is read against it before each run.", "$ref": "#/$defs/tree"}}}},

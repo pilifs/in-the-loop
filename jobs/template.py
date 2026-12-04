@@ -38,7 +38,11 @@ HERE = Path(__file__).resolve().parent
 PROFILE = "itl-build-profile/v1"
 PROFILES = HERE / "profiles"
 SCRIPT = "jobs/case_task.py"
-TASK, SOURCES = "landed-tests", "exact-sources"
+TASK, SOURCES, REBUILD = "landed-tests", "exact-sources", "rebuilt-inputs"
+REBUILD_SCRIPT = "jobs/rebuild.py"
+# How the revision of an unreleased input is chosen (`setup.py pin`, `chosen_revision`), in the words every record of it repeats.
+REBUILD_RULE = ("the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, "
+                "whose root POM states the version the case asks for")
 # What a profile's setting may set, and what the step does with each (jobs/case_task.py).
 SETS = {"mavenFlags": list, "gradleFlags": list, "alsoModules": list, "prepare": list, "env": dict, "gradleTmp": str, "agentPreload": str,
         "sourceTemplate": dict, "sourceDependencies": list, "javacRelease": (str, int), "gradleProject": (str, dict)}
@@ -110,6 +114,36 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
         elif resources.get("memoryLimit") is not None or any(k in resources for k in SAID):
             # A cap of its own is a finding about the project (a resolution killed at the default): it says where it was seen.
             said("`resources`", resources)
+    digests = {"sha256": 64, "sha512": 128}
+    for row in profile.get("pins") or []:
+        # A file a repository of the build serves with nothing to vouch for it (no .sha1, .sha256 or .sha512 beside
+        # it): the profile vouches for it by its digest, with where the digest was seen and by whose judgment, and a
+        # door then takes the file by it (gRPC's settings class path names r8 from a repository that serves none).
+        fits = isinstance(row, dict) and len(set(row) & {"path", "url"}) == 1 and len(set(row) & set(digests)) == 1 and set(row) <= {"path", "url", *digests, *SAID} \
+            and all(isinstance(row[k], str) and re.fullmatch(rf"[0-9a-f]{{{n}}}", row[k]) for k, n in digests.items() if k in row) \
+            and isinstance(row.get("path", row.get("url")), str)
+        if not fits:
+            found.append("`pins` lists files a repository serves with no checksum beside them, each {\"path\": the repository's path of it (or \"url\": the "
+                         f"address, for an Ivy repository's file), \"sha256\" or \"sha512\", and who said so}}: {json.dumps(row)[:80]}")
+            continue
+        said(f"pin {row.get('path') or row.get('url')}", row)
+    for row in profile.get("ivy") or []:
+        if not (isinstance(row, dict) and isinstance(row.get("url"), str) and re.match(r"https://[^/?#]+(/[^?#]*)?$", row["url"]) and set(row) <= {"url", *SAID}):
+            found.append(f"`ivy` lists the Ivy repositories the build names and a door may ask, each {{\"url\": its https address, and who said so}}: {json.dumps(row)[:80]}")
+            continue
+        said(f"Ivy repository {row['url']}", row)
+    for row in profile.get("content") or []:
+        # What a repository of the build holds, as the build's own content filter says: the door asks it for those
+        # groups alone, and takes the statuses listed as its way of saying it lacks a file.
+        fits = isinstance(row, dict) and {"repository", "groups"} <= set(row) <= {"repository", "groups", "absent", *SAID} \
+            and row["repository"] in (profile.get("repositories") or []) and isinstance(row["groups"], list) and row["groups"] \
+            and all(isinstance(g, str) and re.fullmatch(r"[\w-]+(\.[\w-]+)*(:[\w.-]+)?", g) for g in row["groups"]) \
+            and isinstance(row.get("absent", []), list) and all(type(c) is int and 400 <= c < 500 for c in row.get("absent", []))
+        if not fits:
+            found.append("`content` says what one of the profile's `repositories` holds, each {\"repository\", \"groups\": the groups the build asks it "
+                         f"for, \"absent\": the 4xx statuses it answers for a file it lacks, and who said so}}: {json.dumps(row)[:80]}")
+            continue
+        said(f"content of {row['repository']}", row)
     prepared_ids = set()
     for row in profile.get("prepared") or []:
         name = row.get("id") if isinstance(row, dict) else None
@@ -503,9 +537,64 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     own.pop("door", None)
     repositories = [*(request.get("resolveFrom") or []), *[r for r in profile.get("repositories") or [] if r not in (request.get("resolveFrom") or [])]]
     beyond = [r for r in own.pop("repositories", None) or [] if r not in repositories]
-    return {"tools": tools, "spec": spec, "specPath": spec_path, "task": task,
+    # What the door takes by a digest of the profile's: its pins, and a prepared file where the build also asks a
+    # repository for it (the same file, vouched for once). And the Ivy repositories the build names.
+    pins = [{k: p[k] for k in ("path", "url", "sha256", "sha512") if k in p} for p in profile.get("pins") or []]
+    for entry in profile.get("prepared") or []:
+        for version, digest_ in sorted((entry.get("sha256") or {}).items()):
+            address = (entry.get("from") or entry["url"]).replace("{version}", version)
+            under = next((r for r in repositories + beyond if address.startswith(r.rstrip("/") + "/")), None)
+            if under and not any(p.get("path") == address[len(under.rstrip("/")) + 1:] for p in pins):
+                pins.append({"path": address[len(under.rstrip("/")) + 1:], "sha256": digest_})
+    held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
+    door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {}),
+            **({"content": held_by} if held_by else {})}
+    more, more_tools, more_specs = [], [], {}
+    if case.get("rebuild"):
+        rebuilt = rebuild_task(request, case, folder, spec["jdk"], spec["jdks"])
+        more, more_tools, more_specs = [rebuilt["task"]], rebuilt["tools"], {rebuilt["specPath"]: rebuilt["spec"]}
+        tools += [t for t in more_tools if t["id"] not in {x["id"] for x in tools}]
+    return {"tools": tools, "spec": spec, "specPath": spec_path, "task": task, "tasks": more, "specs": more_specs,
             "case": {"jdk": spec["jdk"], "tools": [t["id"] for t in tools],
-                     "operation": {**own, "door": {"tools": [tool]}, **({"repositories": repositories + beyond} if profile.get("repositories") or beyond else {})}}}
+                     "operation": {**own, "door": door, **({"repositories": repositories + beyond} if profile.get("repositories") or beyond else {})}}}
+
+
+def rebuild_task(request: dict, case: dict, folder: str, jdk: str, jdks: list[dict]) -> dict:
+    """The task that rebuilds a case's unreleased inputs from their own repositories (jobs/rebuild.py): each a
+    Maven project, built in the order the case lists them at the revision the pin job chose by `REBUILD_RULE`, and
+    what they install laid as one tree in Maven's layout, which a resolution keeps by its digest and the case's
+    other tasks read at the door. The pinned revision of an active project routinely takes inputs its project never
+    released (a SNAPSHOT parent, a sibling repository's SNAPSHOT), and no repository serves those for long: two of
+    guided-java-pr-calibration-10's ten cases were withheld for want of them."""
+    maven = maven_tree()
+    if maven is None:
+        raise Problem(f"case {case['case']}: this machine holds no Maven to rebuild its inputs with (a tree under ~/.sdkman/candidates/maven)")
+    spec_path = f"{folder}/cases/{case['case']}.rebuild.json"
+    by_name = {s["name"]: s for s in request["sources"]}
+    view_env = ((request.get("operation") or {}).get("view") or {}).get("env")
+    spec = {"schema": "itl-rebuild/v1", "case": case["case"], "lock": f"{folder}/input-lock.json", "jdk": jdk, "jdks": jdks, "maven": maven["path"],
+            "rule": REBUILD_RULE, **({"viewEnv": view_env} if view_env else {}),
+            "inputs": [{"source": row["source"], "mirror": by_name[row["source"]]["mirror"], "version": row["version"],
+                        **{k: row[k] for k in ("branch", "provides", "flags") if row.get(k)}} for row in case["rebuild"]]}
+    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+    out = f"{folder}/out/{case['case']}/{REBUILD}"
+    names = ", ".join(row["source"] for row in case["rebuild"])
+    task = {"name": REBUILD, "level": "builds", "timeout": 3600, "tools": [jdk, maven["id"]],
+            "title": f"{case['case']}: rebuild its unreleased inputs ({names}) from their own repositories",
+            "steps": [{"name": "rebuild", "run": f'python3 {REBUILD_SCRIPT} {spec_path} "$ITL_READINESS_OUT"'}],
+            # The tree is a folder the resolution keeps by its digest; the inventory beside it names every file of it.
+            "outputs": [{"path": "rebuilt.json"}, {"path": "rebuilt", "tree": True}],
+            "resources": {"cpus": 2, "memory": "4G", "duration": "30m"},
+            "operation": {"door": {"tools": ["maven"]}},
+            "describes": {"template": REBUILD_SCRIPT, "templateSha256": hashlib.sha256((HERE / "rebuild.py").read_bytes()).hexdigest(),
+                          "spec": {"path": spec_path, "sha256": digest}, "rule": REBUILD_RULE,
+                          "inputs": [{k: row[k] for k in ("source", "branch", "version", "provides", "why") if row.get(k)} for row in case["rebuild"]],
+                          "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"},
+            # The task's own job builds the inputs again on the bundle and writes the inventory alone: the tree it
+            # makes goes to its own /tmp, and the one the resolution kept is the one the case's tasks read.
+            "consumer": {"steps": [{"name": "rebuild", "run": f"REBUILT_TREE_TO=/tmp/rebuilt python3 {REBUILD_SCRIPT} {spec_path} {out}", "phase": "build"}],
+                         "outputs": [f"{out}/rebuilt.json"]}}
+    return {"task": task, "spec": spec, "specPath": spec_path, "tools": [maven]}
 
 
 # ------------------------------------------------------------------------------------------------- the ladder

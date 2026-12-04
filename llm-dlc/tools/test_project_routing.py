@@ -527,6 +527,14 @@ class Routes(unittest.TestCase):
         self.assertEqual((missing_dir / "first-publication-stop.json").read_bytes(), first)
         directory = root / project_pr.folder(ready)
         sealed = {p: (directory / p).read_bytes() for p in ("review.json", "review.md", "admission.json")}
+        # What `prove` itself rendered at a review's path is in the queue's log with its digest, so that the landing
+        # of a run that publishes there can tell the submission's own text from anybody's work (landing.py).
+        def wrote(folder):
+            return [e["files"] for e in map(json.loads, (root / brief_queue.LOG).read_text().splitlines())
+                    if e["action"] == "wrote" and e["project"] == str(folder)]
+        self.assertEqual(wrote(project_pr.folder(ready)), [project_pr.wrote(directory)], "once: the redelivery rewrote nothing")
+        self.assertEqual(wrote(project_pr.folder(open_pair))[-1], project_pr.wrote(missing_dir), "a first stop is its own too")
+        self.assertEqual(set(wrote(project_pr.folder(ready))[0]), {"review.json", "review.md"})
         self.assertFalse(project_review.record_publication_stop(root, ready, "older collector has no receipt"))
         self.assertEqual(sealed, {p: (directory / p).read_bytes() for p in sealed})
         self.assertFalse((directory / "first-publication-stop.json").exists())
@@ -541,6 +549,8 @@ class Routes(unittest.TestCase):
         self.assertEqual((stopped_dir / "first-publication-stop.json").read_bytes(), first)
         self.assertEqual(json.loads((stopped_dir / "review.json").read_bytes())["firstPublicationStop"]["reason"],
                          "source mirror unavailable")
+        self.assertEqual(len(wrote(project_pr.folder(no_handoff))), 2, "the stop, then the review that replaced it")
+        self.assertEqual(wrote(project_pr.folder(no_handoff))[-1], project_pr.wrote(stopped_dir))
         with patch.object(project_pr, "comparison", return_value={**PAIR, "url": missing}), \
                 patch.object(routing, "tree_packet", return_value={**packet(DOC), "url": missing}):
             brief_queue.submit_project(root, missing)

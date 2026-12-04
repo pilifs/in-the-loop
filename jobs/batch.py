@@ -403,6 +403,7 @@ def view(document: dict, jobs_by_id: dict, drained: str | None = None) -> dict:
         held = (job.get("why") or "held") if state == "held" else drained if state in ("queued", "deferred", "waiting") and drained else None
         row = {"row": name, "job": current, **({"mapNames": entry["current"]} if current != entry["current"] else {}), "state": state,
                "why": job.get("why") if job else "no such job in the queue's commits or in the working copy",
+               "reason": job.get("why") if job else "no such job in the queue's commits or in the working copy",   # the view's name for it
                **({"held": held} if held else {}),
                **({"awaitsCollect": result.get("root")} if state == "finished" and result.get("where") == STAGED_ELSEWHERE else {}),
                "status": result.get("status"), "fulfillment": (result.get("fulfillment") or {}).get("state"),

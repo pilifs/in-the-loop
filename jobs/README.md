@@ -18,7 +18,7 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
 | [`evidence.py`](evidence.py) | what a step did besides exiting: which tests executed, read from JUnit XML reports or the log's summary lines; [`test_evidence.py`](test_evidence.py) |
 | [`scheduling.py`](scheduling.py) | whether a committed job may start, and why not: its prerequisites and its state, one decision for the runner and for every view; [`test_scheduling.py`](test_scheduling.py) |
-| [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; [`test_archives.py`](test_archives.py) |
+| [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; and a long list of entries as a record of its own, named by its digest, with the receipt that names it ([`readiness.py`](readiness.py) `entries`, `slim`); [`test_archives.py`](test_archives.py), [`test_entry_lists.py`](test_entry_lists.py) |
 | [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
 | [`test_coexistence.py`](test_coexistence.py) | the pipeline of the pinned revision (read from git) and this one on one repository: a runner of before does not run a second-format job and says so, the two share the runner's locks and see each other at work, and a job in flight when the runners are swapped is run again by the other with the first attempt kept |
@@ -26,9 +26,10 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
-| [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools |
+| [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools, and [`test_door_vouching.py`](test_door_vouching.py) what vouches for a staged file, an Ivy repository's paths and a prepared tree that answers alone |
 | [`setup.py`](setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
 | [`template.py`](template.py), [`case_task.py`](case_task.py), [`profiles/`](profiles/README.md) | the task template of a merged pull request's two pins: what `setup.py expand` writes for a case from the mirror, the repository's build profile and this machine's JDKs, and the step that checks a pin out, builds it and runs the landed test classes, deciding the parent side, the agent preload and the profile's settings itself; the ladder for a SNAPSHOT parent that has gone. [`test_template.py`](test_template.py), [`test_case_task.py`](test_case_task.py) |
+| [`rebuild.py`](rebuild.py) | the step of the task `rebuilt-inputs`: an input a pin takes from its project's own unreleased builds, built from its own repository at the revision the pin job chose by one rule, and left as a tree in Maven's layout that the case's other tasks read at their door. [`test_rebuild.py`](test_rebuild.py) |
 | [`classpath.py`](classpath.py) | a caller's runtime class path taken from a readiness receipt's resolved runtime scope, with every jar beside that scope a declared exception, and each entry laid and held to the receipt; [`test_classpath.py`](test_classpath.py) |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
@@ -42,7 +43,7 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | The pipeline, for every job | A workload, for its kind of work |
 |---|---|
 | The job's and each attempt's identity, who submitted it and from which run, its case or batch, the source revision, its prerequisites, its resource estimate, its permitted environment, its declared steps and outputs | What a Gradle task, a Maven goal, a test selector or a checker's command means |
-| Claiming a job once, scheduling it when it is ready, saying why when it is blocked, deferred or cannot run here, enforcing its budget, capturing its outputs, retrying and superseding | Looking for the tools the work needs and building the ones it builds (`missing`, `prepare`), and what a step's environment needs (`step_env`) |
+| Claiming a job once, scheduling it when it is ready, saying why when it is blocked, deferred or cannot run here, enforcing its budget, capturing its outputs, retrying and superseding | Looking for the tools the work needs and building the ones it builds (`missing`, `prepare`), what a step's environment needs (`step_env`), and what the work may write beside its declared outputs (`also_wrote`: kept as an output when it is there, never missing when it is not; a resolution's long lists of entries) |
 | The lifecycle, the measured use, the outputs' digests and the links to the evidence | Reading what a log says (`scan`), and what that means for the question asked (`verdicts`, `conclusion`): "the named tests executed", "the claim is refuted" |
 
 A job of the first format (`verification-job/v1`) is the verification workload's, as every job was until
@@ -78,7 +79,7 @@ python3 jobs/pipeline.py submit --purpose test --title "Run the parser's tests" 
 | which adapter knows what its steps mean | `--workload NAME` | `generic` when it names none: commands, exit codes, outputs, and requirements looked for on PATH. A job whose adapter this checkout does not have is not started, and `status` says why |
 | the case it belongs to, and what must come first | `--case`, `--needs JOB` | The job starts once that job, or one that supersedes it, has passed. Until then it waits. If the prerequisite ended without passing, the job is blocked: nothing of it runs, no attempt is consumed, and resubmitting the prerequisite releases it with its own file unchanged |
 | what its steps may reach | `--network host\|none\|fetch` | `host` is the machine's network, as every job of the first format has it. `none` is enforced: the step runs in a network namespace with a loopback interface alone ([`sandbox.py`](sandbox.py)), and its record keeps what a probe saw there. A machine that cannot enforce it does not start the job. `fetch` is for a step of a `resolve` job alone |
-| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing. **A Gradle step needs `--test-reports`** (`**/build/test-results/**/*.xml`, say): Gradle prints its one summary line, `N tests completed, M failed`, only when a test failed, so a run in which every test passed leaves nothing in the log to count, and so does `pytest -q` without its last line. Only reports written since the step began count, so an earlier step's or a committed report keeps no promise |
+| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (this repository's own test runner, cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing. **A Gradle step needs `--test-reports`** (`**/build/test-results/**/*.xml`, say): Gradle prints its one summary line, `N tests completed, M failed`, only when a test failed, so a run in which every test passed leaves nothing in the log to count, and so does `pytest -q` without its last line. Only reports written since the step began count, so an earlier step's or a committed report keeps no promise |
 | which outputs it must leave | `--output PATH` (required), `--optional-output PATH` | A required output that is not there leaves the job unfulfilled, whatever its steps exited with |
 | what its steps' time counts as | `--phase resolve\|fetch\|prepare\|build\|test\|proof\|other` | `timing.byPhase` in the result |
 
@@ -301,7 +302,38 @@ that knows the bytes alone reads the second as another build (VF-097 item 14). A
 the archives a task built (`{"path": "artifacts-fix.json", "archives": true}`: a JSON document with the rows
 `archives.py` reads) has each of them in the receipt at both levels too (`archives`), with every entry's own digest
 where the inventory lists them (`members`), so a later build of the same revision is bound to this one without the
-files themselves, and one that is not bound is told apart by the entries that differ, by name. The receipt also says what the
+files themselves, and one that is not bound is told apart by the entries that differ, by name. **A long list is a
+record of its own.** An archive of more than 2,000 entries (a shaded bundle, a jar with its dependencies) has its
+list kept in the store's `entries/`, gzipped, under the entries digest the receipt already carries, and the receipt
+names it (`membersRecord`: that digest, the count, the list's size) in place of the list. XTable #906's bundled jar
+has 582,962 entries a side, and listing them made its receipt 196 MB, which no commit took (VF-103). A resolution
+job also writes the lists its receipt names out beside the receipts (`verification/readiness/entries/`, which no
+commit takes): they are among the job's outputs, so the private archive keeps them, and a collect applies them
+there. A reader gets a row's entries the same way in either form (`archives.listed`), looking beside the
+checkout's receipts and then in the store, and a list that is on neither is said to be missing, with where to take
+it back from, never read as an empty one. What such a receipt proves is what it
+proved: which archives, with which bytes and which entries by digest; the names behind a long list's digest are in
+the record, which whoever has it holds to that digest.
+
+```
+python3 jobs/readiness.py entries RECEIPT             # every archive it records, each list read and held to its digest (exit 1: one is missing or wrong)
+python3 jobs/readiness.py entries RECEIPT --from FILE # take a missing list back from any file that lists the archive, by its digest
+python3 jobs/readiness.py slim                        # this checkout's receipts over 16 MiB, and the form they would be brought to (exit 1: one waits)
+python3 jobs/readiness.py slim --apply                # do it: the lists and the original into the store, read back, then the file replaced
+```
+
+`slim` is for a receipt written before 2026-12-04, or by a runner still on such a line: one that lists every entry
+and is too large to commit. Its lists go to the store's `entries/`; the original is kept whole in the store's
+`originals/` under its digest, with the digest of the form it was brought to; only then is the file replaced. The
+form is a function of the original's bytes alone, so it is the same file in the run's workspace and in the
+watcher's checkout, and it names its original (`slimmedFrom`). `setup.py` holds a job's output to the digest the
+job's result recorded, and takes a slim receipt when this machine's store vouches that it is the form of exactly
+those bytes; edited since, or with no original known here, it is refused, and the refusal says where the original
+is (the job's outputs in the private archive: `slim FILE --apply` on the fetched file keeps it here again). Do it
+**before a line that holds the receipt lands**: landed over the large file, jj skips the update and its next
+snapshot records the large file as a change to the tracked receipt, since its limit is for new files (`status`
+names such a receipt until it is done; done afterwards, `slim --apply` brings the file to what the line holds, and
+the change is gone). The receipt also says what the
 resolution took on disk (`disk`: the most its work folder and its staging held at a sample, what they hold at the
 end, and the bundle). Otherwise readiness is withheld, with the stage and a named outcome, and nothing is published:
 
@@ -319,7 +351,8 @@ end, and the bundle). Otherwise readiness is withheld, with the stage and a name
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
-| `unverifiable` | fetch | a repository has the file with no checksum beside it: nothing vouches for it, and it is never staged |
+| `unverifiable` | fetch | a repository has the file with no checksum beside it (`.sha1`, `.sha256`, `.sha512`) and the operation pins no digest for it: nothing vouches for it, and it is never staged. The reason states its digest as it arrived, and `unvouched` lists every such file |
+| `unnamed-repository` | fetch | the build asks an Ivy repository the operation does not name (`door.ivy`): nothing was asked of it |
 | `door-unenforceable` | consumer | the task's door could not be shown to be the one thing that answers in its sandbox |
 
 **The handover.** A ready receipt wakes the job that asked. Before its steps, the runner reads the bundle in
@@ -352,9 +385,51 @@ tool asks. A dependency named by a range (`[2.2,3)`, `1.+`) is asked for the sam
 index of the module's versions (`maven-metadata.xml`), which the door verifies and stages like any file. Where
 no repository of the operation has that index, the build fails in both runs and the receipt says `undiagnosed`,
 with the end of the log: the resolver reads what a build lacks as group, artifact and version, and a range has
-no version to name (two S cases ended so against a folder with no index, on 2026-11-28). The door has adapters for Maven and Gradle and serves Maven's layout alone: an Ivy repository, a
-tool's own download of a distribution, and a repository that needs credentials are not served, and a build
-that needs one of them fails in both runs alike.
+no version to name (two S cases ended so against a folder with no index, on 2026-11-28). The door has adapters
+for Maven and Gradle. A tool's own download of a distribution and a repository that needs credentials are not
+served, and a build that needs one of them fails in both runs alike.
+
+**What vouches for a staged file.** A door stages a file only when something vouches for its bytes, and the
+bundle's manifest says what did (`verifiedBy`) beside the file's own digest:
+
+- **the repository's checksum beside it:** its `.sha1`, and where a repository serves none, its `.sha256` or
+  `.sha512` (a publisher's distributions carry a `.sha256` alone). The sidecar is staged with the file;
+- **a pin of the operation** (`door.pins`: `{"path", "sha256"}`, or `{"url", ...}` for an Ivy repository's
+  file): a file a repository serves with no checksum at all is taken by the digest the repository's build
+  profile states for it (`pins`, each with its reason, where it was seen and the judgment that pinned it), and
+  by no other bytes. A prepared file of the profile that the build also asks a repository for is pinned the same
+  way, by the digest it already has. A withheld receipt names every such file of its resolution with its size
+  and digest (`unvouched`), so one resolution is enough to pin them all. Such a pin says that the file is the
+  one this machine first saw at that address; nothing else stands behind it, and the judgment says so;
+- **nothing, for a detached signature** (`.asc`) that its repository serves with no checksum: it is the build's
+  own check of another file, made against the keys the build trusts, so it is staged as it arrived once it has a
+  signature's shape (small, and OpenPGP packets of which the first is a signature packet: armored or not, and
+  inside a compressed-data packet where its signer wrapped it so), and anything else under that name is
+  `unverifiable`.
+
+Until 2026-12-03 only a `.sha1` vouched. Gradle's own build verifies signatures, so it asks for each `.asc`,
+which Maven Central serves with no `.sha1`: a door staged none of them, and its setup ran Gradle with
+`--dependency-verification=off` (guided-java-pr-calibration-10 J11); gRPC's settings name a repository that
+serves no checksum, and its setup deleted that line of `settings.gradle` (J13). Neither is needed now, and a
+setup does not turn a project's own verification off or edit its build to get past a door: a file a door
+withholds is pinned, with the judgment, or reported.
+
+**An Ivy repository** lays its files by a pattern of its own, so its paths mean nothing in another repository.
+Gradle's init script points each Ivy repository of the build at a folder of the door that names it
+(`.itl-ivy/SCHEME/HOST/...`, its pattern unchanged), and the door asks that one repository for such a path, when
+the operation names it (`door.ivy`, from the profile's `ivy`). An Ivy repository the build asks and nobody
+named withholds the resolution as `unnamed-repository`, with the address. Gradle's own build takes its
+binary-compatibility baseline, a nightly distribution, from one (J14 had stopped there).
+
+**What a repository holds.** A build asks each of its repositories for what its content filter names (Gradle's
+`includeGroup`), and a door stands for all of them at one address, so by itself it asks every repository for every
+path. An operation can say what a repository holds (`door.content`, from the profile's `content`: the repository,
+its groups, each with the groups under it, or `group:artifact` for one module): the door, and a fetch by
+coordinates, then ask it for those paths alone. The same entry lists the statuses that repository answers for a
+file it lacks (`"absent": [403]`, as a bucket that may not be listed does), which are then read as *not here* with
+the status kept in the reason; any other refusal is still `repository-unavailable`. Gradle #39630 needed both: of
+its build's four repositories one answers 403 for anything it lacks, and the door's question to it about a plugin
+marker no repository has ended the build.
 
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which
@@ -704,6 +779,47 @@ does the next call add released inputs, the releases beside the pin's own versio
 decision of 2026-11-26. And a SNAPSHOT a resolution did fetch is kept by the runner (above, at *A file a
 repository may change*), so the next resolution on this machine still has it when its repository no longer does.
 
+**An input the pin takes from its project's own unreleased builds** has a route before that ladder, since an
+active project's main line routinely names one (a parent POM or a sibling repository's jar at a `-SNAPSHOT`
+version, a nightly distribution) and no repository serves it for long:
+
+- **rebuilt from its own repository.** The case lists what to rebuild, in order (`"rebuild": [{"source",
+  "branch", "version", "provides", "why"}]`, each a Maven project that is a source of the request). The pin job
+  brings the branch up to date in the mirror and chooses the revision by one rule, the same for every case: the
+  last commit on that branch at or before the commit time of the case's fix whose root POM states that version.
+  The lock records the choice as a revision of the case (`as`: `rebuild:SOURCE`, with `chosen`: the rule, the
+  branch and where it stood, the time, and how many commits that state another version were passed over), with
+  its tree and its signature like any pin. `expand` writes the task `rebuilt-inputs`
+  ([`rebuild.py`](rebuild.py)): each input built with `mvn install` behind the task's door, and what the builds
+  installed, and nothing they downloaded, left as one tree in Maven's layout with an inventory of it
+  (`rebuilt.json`). A resolution that ends ready keeps the tree by its digest in the runner's store
+  (`produced/DIGEST`, an output declared `{"path", "tree": true}`), and its receipt says where. `setup.py tasks`
+  then writes the case's other tasks, which wait until that receipt is there (`waiting` in its output, and
+  withheld with that reason in the record): each reads the tree as one of its `reads`, by its digest, and its
+  door serves it ahead of every repository and alone for the folders it has (`door.held` with `read` and `owns`;
+  a rebuilt snapshot has no index of builds, and a repository that still served some build of that version would
+  hand the tool another input). Both sides of the case are built against the one tree, chosen at the fix, so
+  what differs between them is the change;
+- **pinned from its publisher's snapshot repository,** where one still serves it under a name that does not
+  change (a timestamped snapshot, a nightly): the door fetches it like any file, by the publisher's checksum
+  beside it or by a pin of the profile, and the bundle records its digest. Gradle's nightly baseline is taken so,
+  from the Ivy repository its build names.
+
+Either way the input is a **reconstruction** or a pinned unreleased build, not a release, and it is said where
+the evidence is used: the operation's `describes.rebuilt`, the setup record's row (`conditions`, and under what
+may not be relied on), the handoff, and the review itself (below). What this route does not do yet: a Gradle
+project as the input (the step rebuilds Maven projects), and two trees for one case where the parent's side
+names another version than the fix's.
+
+**What a review says of its setup.** A setup that turned a project's own verification off, changed files of the
+pin before the build, or built against a reconstruction says so in the review that uses it, not in its record
+alone. The step records the facts where they happen (`decisions.verificationOff`: the flags of the applied
+settings that turn Gradle's dependency verification or Maven's checksum policy off; `decisions.preparation`: the
+files of the pin a profile's `prepare` modified, told from files it only created, by `git status` before and
+after); the record carries them on the task's row as `conditions`, each with its kind (`verification-off`,
+`build-edited`, `reconstructed-input`), its side and the setting or receipt behind it; the Proof Workflow's
+handoff repeats them, and the review lists them under *Setup conditions* with the receipt.
+
 **Released inputs** are for a pin whose build cannot be configured from any source the machine may use. A
 released-input job compares the git blob id of each changed main source file at the case's revision with the same
 file in each candidate release's sources artifact, at its own path in the artifact and never by its bare name. A
@@ -816,7 +932,10 @@ can find is `missing`, and counted as that. The audit joins every map with the s
 
 `python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1`, with every job the queue's commits
 hold, every job file not yet committed, and every result this machine has: each with **one state and the reason
-for it**, its prerequisites, its claim, its attempts and its result. A job's `submittedAt` stands beside its `id`:
+for it**, its prerequisites, its claim, its attempts and its result. The reason is the row's `reason` (and `why`,
+its earlier name: the two are always the same): the words `status` prints on the job's line, for a blocked job the
+withheld readiness or the prerequisite that cannot start, and for a job that is running here, or finished and not
+collected, where that is. Only a collected result has none. `batch NAME --json` carries it for each row too. A job's `submittedAt` stands beside its `id`:
 an id is stable, so a job made again from a request written earlier keeps the id that request gives it, and the
 time an id begins with is when the request was first written, not when the job was submitted. `status` adds
 `(submitted DATE TIME, under an id of DATE)` to the line of such a job, and `report` says when each job was
@@ -884,7 +1003,14 @@ said `queued` with no reason, and the runner went on running the old code after 
   the highest of its words'. `submit`, `submit --manifest` and `resubmit` write `format: N` into a job that needs
   level 3 or more; a job that needs less is known by its words alone and carries no `format`, so that a runner of
   the line that added `resources.disk` still reads it. A manifest or a job file may state a higher level than its
-  words explain (what it needs of the runner's own behaviour), and that stays. A new word in either job schema
+  words explain (what it needs of the runner's own behaviour), and that stays. A job on a readiness is also of
+  the level its operation's words need (`operation` in the same table; level 4: `door.pins`, `door.ivy`,
+  `door.content`, a prepared tree beside the base): the runner itself makes the view and the door a job's steps
+  run behind, so a runner of an earlier line would run such a job wrongly and record a failure that says nothing
+  of the case. It holds the job instead, and the runner of the landed code runs it. (On 2026-12-04 three task
+  jobs of this kind failed on a runner of the line before: gRPC #13083's for a settings class path its init
+  script did not send to the door, Jackson Dataformats Binary #905's on a tree beside the base it could not read,
+  and a test replay whose promise was read from lines its reader did not know.) A new word in either job schema
   without a level here fails a test. A checkout that states no levels (a line of before 2026-12-03) is read from
   its schema: level 2 when it knows `resources.disk`, else 1.
 - **The runner records its code.** `run` writes `STATE/runner.json` (`itl-job-runner/v1`: its pid, when it
@@ -945,6 +1071,14 @@ collect runs it again.
 The measured operating point is `brief_queue.py assembly --measured`. On the three-PR matched replay its two setup slots delivered the cohort in 96.29 seconds, compared with 215.94 seconds serial. The first qualified report arrived at 36.60 seconds. Both settings used the same six proofs, two replayed counterexamples, observed collection delays and report writer. The cold checker build and the real campaign's elapsed time are itemized separately. [Evidence and limits](../llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md#throughput-and-operating-point)
 
 The default workspace owns project admission. `brief_queue.py prove URL_OR_LIST` resolves that workspace from jj. Each resolved list records its input positions and immutable comparisons under `verification/project-submissions/`. A watcher enables the local assembly line with `python3 llm-dlc/tools/brief_queue.py assembly mode=pipeline generate=1 setup=1 domain=1`. The command without arguments shows its controls. The serial path handles product briefs. A product brief at the head of the queue forms a barrier.
+
+The spend cap (`maxSpendCents`) is held against what the phases' turns reported, each turn at its own cost ([`session_costs.py`](../llm-dlc/tools/session_costs.py)), as soon as a turn has ended. Before 2026-12-04 every phase was charged a flat `phaseCents` (500), while a setup really cost $6 to $16 and a domain cycle $30 to $76. A phase is now charged:
+
+- its **reservation** while it has reported nothing: `generateReserveCents` (1200), `setupReserveCents` (1600) or `domainReserveCents` (7600), the upper end of what a phase of each stage cost on 2026-12-03, or `phaseCents` for a stage whose own reservation is set to 0;
+- what its turns reported or its reservation, whichever is more, while it runs, and after it ended when one of its turns had no cost reported (the client gave none, or the turn was ended from outside);
+- exactly what its turns reported once it has ended with every turn's cost known. A parked run that is continued is the same run with the same record: it reserves again while it runs and is counted once.
+
+Admission stops when the charges reach the cap, or when the phase that is next by priority does not fit with its reservation; `next` then says `configured model spend budget exhausted` with both figures, and a person raises the cap (`assembly maxSpendCents=N`) or leaves the wave there. `brief_queue.py assembly` prints the cap as it stands under `spend` and each phase under `usage.phases`. A reservation under a phase's real cost lets the phases in flight pass the cap by what they cost; one over it only delays an admission until the phase has ended. `--measured` sets its two controls (`setup=2`, `cpus=12`) and leaves every other one as it is.
 
 `brief_queue.py next` admits independent ready phases up to capacity. The watcher also polls during `single_run.py wait`. Each start reports the run and generation to pass to `next --finish RUN GENERATION`. A stopped proof can release its reservation with `next --park RUN GENERATION READINESS_KEY`. After that bundle verifies, `next --resume-run RUN GENERATION READINESS_KEY` continues its session. `hold` suppresses starts. `assembly mode=drain` finishes active phases and proceeds one case at a time using the existing receipts.
 

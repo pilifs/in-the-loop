@@ -11,6 +11,10 @@ once the operation has run through with the network taken away. The consumer wai
     python3 jobs/readiness.py resolve OPERATION.json    resolve it here: rounds, a bundle, a receipt (exit 1: withheld)
     python3 jobs/readiness.py status KEY                what the store has for a key
     python3 jobs/readiness.py keep-snapshots            keep each snapshot file of the bundles here that is not kept yet
+    python3 jobs/readiness.py entries RECEIPT...        every archive a receipt records, each list of entries held to its
+                                                        digest (exit 1: one is not on this machine; --from FILE takes it back)
+    python3 jobs/readiness.py slim [RECEIPT...]         the receipts written before 2026-12-04 that no commit takes, and the
+                                                        form they would be brought to (--apply does it; exit 1: one waits)
 
 An operation (`itl-readiness-operation/v1`) binds what "ready" means: `describes` (project, revisions, module,
 task, profiles, wrapper, toolchain, platform, configuration: anything that makes it another operation), the
@@ -52,14 +56,31 @@ asks the repositories for. A closed door shows one layer of a graph a start, so 
 brought something, the door is opened once more before the next (`rounds[].fetchRun`). Between two rounds a Gradle
 user home the task keeps in its scratch folder is made to forget its failed lookups (`forget_misses`).
 
+A receipt records each archive the offline run built with its digest and its entries digest, and lists every entry
+of it. A long list (more than `archives.INLINE_ENTRIES` entries: a shaded bundle) is not in the receipt: it is a
+record of its own in the store's `entries/`, named by the entries digest the receipt carries (`membersRecord`,
+jobs/archives.py), and `archives.listed` reads a row's entries the same way whichever form it has. A resolution job
+writes the lists its receipt names out beside the receipt too (`verification/readiness/entries/`, in no commit):
+they are outputs of the job, which the private archive keeps and a collect applies (`list_folders`). So a receipt
+stays a file a commit takes whatever its task keeps (XTable #906's was 196 MB for two bundles of 582,962 entries:
+VF-103). The receipt proves what it proved: which archives, with which bytes and which entries by digest; the names
+behind a long list's digest are in the record, which whoever has it can hold to that digest. `slim` brings a
+receipt written before to this form: the lists go to the store, the original is kept there whole by its digest
+(`originals/`, with the digest of the form it was brought to), and only then is the file replaced. The form is a
+function of the original's bytes alone, so it is the same file wherever it is made, and it names the original
+(`slimmedFrom`), which is how a reader holds it to what its resolution job wrote (`held_to_original`).
+
 Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import bz2
 import contextlib
 import datetime as dt
 import fcntl
+import gzip
 import hashlib
 import http.client
 import json
@@ -73,6 +94,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import zlib
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
@@ -90,6 +112,10 @@ RECEIPT = "itl-readiness-receipt/v1"
 LEVELS = ("configures", "resolves", "builds", "tests-run", "readable")
 DOOR_TOOLS = ("maven", "gradle")                    # the tools jobs/readiness.py can point at a door (`door.tools`)
 FOLDER = "verification/readiness"                   # where a request's operation is committed, by key
+# A receipt in a checkout over this is one no commit should take, and `slim` brings it to the form that names its
+# long lists (with no path given: receipts under it stay as their jobs wrote them, whatever they list).
+RECEIPT_MAX_BYTES = 16 << 20
+SLIMMED = "itl-slimmed-receipt/v1"
 NOT_IDENTITY = ("title", "consumer", "requestedBy", "resources", "rounds")  # who asks and what it may cost to prepare, not what is asked
 # The most offline rounds a resolution runs, whatever asks. A resolution ends when a round asks for nothing new, and
 # this is only the backstop for one that would go on asking. Until 2026-12-03 an operation that named no `rounds` got
@@ -215,12 +241,45 @@ def problems(operation: dict) -> list[str]:
         found.append("`lock` names the input lock the operation's inputs were pinned in and the entries of it that it uses: {\"file\", \"entries\": [ids]}")
     spec = operation.get("door")
     held = spec.get("held") or [] if isinstance(spec, dict) else []
-    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port"} and isinstance(spec.get("tools", []), list)
+    pinned_reads = {r["path"] for r in reads if isinstance(r, dict) and r.get("sha256")} if isinstance(reads, list) else set()
+    in_base = lambda h: set(h) == {"layout", "path"}                                      # noqa: E731
+    # A prepared tree beside the base (an input rebuilt for the case): one of the operation's `reads`, with its digest.
+    beside = lambda h: {"layout", "read"} <= set(h) <= {"layout", "read", "owns"} and h["read"] in pinned_reads and h.get("owns", True) is True \
+        and h["layout"] == "maven"                                                         # noqa: E731
+    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port", "pins", "ivy", "content"} and isinstance(spec.get("tools", []), list)
                                  and set(spec.get("tools", [])) <= set(DOOR_TOOLS) and type(spec.get("port", door.PORT)) is int
-                                 and isinstance(held, list) and all(isinstance(h, dict) and set(h) == {"layout", "path"} and h["layout"] in door.LAYOUTS for h in held)):
+                                 and isinstance(held, list) and all(isinstance(h, dict) and h.get("layout") in door.LAYOUTS and (in_base(h) or beside(h)) for h in held)):
         found.append("`door` is {\"tools\": some of " + ", ".join(DOOR_TOOLS) + "; \"held\": what the base already holds for a repository's paths, each "
-                     "{\"layout\": " + " | ".join(door.LAYOUTS) + ", \"path\": a folder of the base}; \"port\": where it listens in the task's namespace}")
+                     "{\"layout\": " + " | ".join(door.LAYOUTS) + ", \"path\": a folder of the base}, or a prepared tree beside it, {\"layout\": \"maven\", "
+                     "\"read\": one of the operation's `reads` that has a digest, \"owns\": true}; \"port\": where it listens in the task's namespace; "
+                     "\"pins\", \"ivy\" and \"content\": see below}")
         held = []
+    if isinstance(spec, dict):
+        digests = {"sha256": 64, "sha512": 128}
+        for pin in spec.get("pins") or [] if isinstance(spec.get("pins") or [], list) else [None]:
+            # A file of a repository that the operation itself vouches for, by its digest: the path the door is asked
+            # for, or (for an Ivy repository's file) the address it stands for.
+            fits = isinstance(pin, dict) and len(set(pin) & {"path", "url"}) == 1 and len(set(pin) & set(digests)) == 1 and set(pin) <= {"path", "url", *digests} \
+                and all(isinstance(pin[k], str) and re.fullmatch(rf"[0-9a-f]{{{n}}}", pin[k]) for k, n in digests.items() if k in pin) \
+                and (door.clean(pin["path"]) == pin["path"] if "path" in pin else isinstance(pin["url"], str) and re.match(r"https?://[^/]+/.", pin["url"]))
+            if not fits:
+                found.append("`door.pins` lists files of a repository the operation vouches for by digest, each {\"path\": the repository's path, or "
+                             f"\"url\": the address, and \"sha256\" or \"sha512\"}}: {json.dumps(pin)[:120]}")
+        ivy = spec.get("ivy") or []
+        if not isinstance(ivy, list) or not all(isinstance(u, str) and re.match(r"https?://[^/?#]+(/[^?#]*)?$", u) for u in ivy):
+            found.append("`door.ivy` lists the addresses of the Ivy repositories the build names and the door may ask (https://host/folder/)")
+        content = spec.get("content") or []
+        for row in content if isinstance(content, list) else [None]:
+            # What one of the operation's repositories holds, as the build's own content filter says it: the door asks
+            # it for the paths of those groups and for no other, and reads the statuses listed as "not here".
+            fits = isinstance(row, dict) and {"repository", "groups"} <= set(row) <= {"repository", "groups", "absent"} \
+                and isinstance(row["repository"], str) and row["repository"] in (operation.get("repositories") or []) \
+                and isinstance(row["groups"], list) and row["groups"] and all(isinstance(g, str) and re.fullmatch(r"[\w-]+(\.[\w-]+)*(:[\w.-]+)?", g) for g in row["groups"]) \
+                and isinstance(row.get("absent", []), list) and all(type(c) is int and 400 <= c < 500 for c in row.get("absent", []))
+            if not fits:
+                found.append("`door.content` says what a repository of the operation holds, each {\"repository\": one of `repositories`, \"groups\": the "
+                             f"groups it is asked for (each with the groups under it; or group:artifact, for one module), \"absent\": the 4xx statuses it answers for a file it lacks}}: {json.dumps(row)[:120]}")
+        held = [h for h in held if "path" in h]
     named = [*(base.get("without") or []), *((as_of or {}).get("under") or [] if isinstance(as_of, dict) else []),
              *((operation.get("view") or {}).get("walk") or []), (operation.get("layout") or {}).get("maven", "m2"),
              *(pin.get("path") or "" for pin in operation.get("pinned") or []), *(h["path"] for h in held)]
@@ -304,6 +363,179 @@ def check_reads(operation: dict) -> list[dict]:
     return found
 
 
+def slimmed(receipt: dict, folder: Path | None) -> tuple[dict, list[dict]]:
+    """A receipt with each long list of an archive's entries named by its digest in place of the list (jobs/archives.py,
+    `by_reference`), and the lists that were moved: [{"output", "name", "sha256", "count", "bytes"}]. With a FOLDER each
+    list is kept there first; with None nothing is written. A receipt with no long list is returned as it is."""
+    outputs = (receipt.get("offline") or {}).get("outputs")
+    if not isinstance(outputs, list):
+        return receipt, []
+    moved, rows = [], []
+    for output in outputs:
+        listed = output.get("archives") if isinstance(output, dict) else None
+        if not isinstance(listed, list):
+            rows.append(output)
+            continue
+        short = []
+        for archive in listed:
+            row, record = archives.by_reference(archive, folder) if isinstance(archive, dict) else (archive, None)
+            short.append(row)
+            if record:
+                moved.append({"output": output.get("path"), "name": archive.get("name"), **record})
+        rows.append({**output, "archives": short})
+    if not moved:
+        return receipt, []
+    return {**receipt, "offline": {**receipt["offline"], "outputs": rows}}, moved
+
+
+def named_lists(receipt: dict) -> list[str]:
+    """The digests of the lists of entries a receipt names in place of the lists."""
+    return sorted({archive["membersRecord"]["sha256"] for output in (receipt.get("offline") or {}).get("outputs") or [] if isinstance(output, dict)
+                   for archive in output.get("archives") or [] if isinstance(archive, dict) and isinstance(archive.get("membersRecord"), dict)})
+
+
+def list_folders(store: "Store", root: Path | None = None) -> list[Path]:
+    """Where a list a receipt names is looked for: beside the checkout's receipts (where a collect applies the lists
+    a resolution job wrote out, and no commit takes them), then in the machine's store."""
+    return [Path(root or HERE.parent) / FOLDER / "entries", store.entries]
+
+
+def slim_bytes(raw: bytes, folder: Path | None) -> tuple[bytes | None, list[dict]]:
+    """The file `slim` makes of a receipt's file, and the lists it moves; (None, []) for a file that is no receipt, or
+    has no long list (one in the form already). The file is the receipt with its long lists named, and `slimmedFrom`,
+    the digest and size of the file it was made from: a function of those bytes alone."""
+    try:
+        receipt = json.loads(raw)
+    except ValueError:
+        return None, []
+    if not isinstance(receipt, dict) or receipt.get("schema") != RECEIPT:
+        return None, []
+    short, moved = slimmed(receipt, folder)
+    if not moved:
+        return None, []
+    short = {**short, "slimmedFrom": {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}}
+    return (json.dumps(short, indent=2) + "\n").encode(), moved
+
+
+def slim_file(path: Path, store: "Store", apply: bool) -> dict:
+    """Bring one receipt's file to the form that names its long lists, or say what that would do. Applied, in this
+    order: each list is kept in the store and read back; the original is kept there whole, by its digest, and read
+    back; then the file is replaced, in one rename. Nothing is replaced whose original is not kept."""
+    path = Path(path)
+    raw = path.read_bytes()
+    row = {"path": str(path), "bytes": len(raw)}
+    slim, moved = slim_bytes(raw, store.entries if apply else None)
+    if slim is None:
+        try:
+            document = json.loads(raw)
+        except ValueError:
+            document = None
+        is_receipt = isinstance(document, dict) and document.get("schema") == RECEIPT
+        return {**row, "state": "in the form" if is_receipt else "not a receipt", **({"key": document.get("key")} if is_receipt else {})}
+    key_ = json.loads(slim).get("key")
+    row.update(key=key_, slimBytes=len(slim), slimSha256=hashlib.sha256(slim).hexdigest(), lists=moved,
+               original={"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)})
+    if not apply:
+        return {**row, "state": "would be slimmed"}
+    store.keep_original(raw, slim, key_, moved)
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
+    tmp.write_bytes(slim)
+    os.replace(tmp, path)
+    return {**row, "state": "slimmed"}
+
+
+def held_to_original(data: bytes, recorded: str, store: "Store") -> bool | str | None:
+    """Whether DATA, which is not the bytes a job's result recorded (RECORDED, their digest), is the form `slim` gave
+    of exactly those bytes. None: it does not say so (no `slimmedFrom` naming them), and is another file. True: this
+    store brought that original to this very form, or holds the original and gives this form of it again. Otherwise
+    the reason it cannot be held to it, as a sentence: it was changed since, or nothing here knows the original."""
+    try:
+        document = json.loads(data)
+    except ValueError:
+        return None
+    named = document.get("slimmedFrom") if isinstance(document, dict) and document.get("schema") == RECEIPT else None
+    if not isinstance(named, dict) or named.get("sha256") != recorded:
+        return None
+    mine = hashlib.sha256(data).hexdigest()
+    made = store.slim_of(recorded)
+    if made is None:
+        original = store.original(recorded)
+        if original is not None:
+            again, _ = slim_bytes(original, None)
+            made = hashlib.sha256(again).hexdigest() if again else None
+    if made is None:
+        return (f"it names the file its job wrote ({recorded[:12]}, {named.get('bytes'):,} bytes) as its original, and that original is not "
+                f"on this machine ({store.root / 'originals'}), so nothing here can hold it to it. It is among the job's outputs in the private "
+                "archive (`python3 llm-dlc/tools/artifacts.py list --job ID`, `fetch`): `python3 jobs/readiness.py slim FILE --apply` on the "
+                "fetched file keeps it here")
+    if made != mine:
+        return f"it is not the form `readiness.py slim` gives of the file its job wrote ({recorded[:12]}): it was changed since"
+    return True
+
+
+def entry_lists(receipt: dict, folders) -> dict:
+    """Every archive a receipt records, each with its list of entries read (from the receipt, or from the record it
+    names) and held to the entries digest the receipt gives it. `read` is one digest over all a reader can read of
+    them (each output's digest and runtime scope, each archive's digest, its entries digest and every entry by name),
+    the same for a receipt in either form; it is None when a list could not be read, and `missing` and `wrong` say which."""
+    rows, missing, wrong, total = [], [], [], 0
+    over = hashlib.sha256()
+    for output in (receipt.get("offline") or {}).get("outputs") or []:
+        if not isinstance(output, dict) or not isinstance(output.get("archives"), list):
+            continue
+        over.update(json.dumps([output.get("path"), output.get("sha256"), output.get("runtime")], sort_keys=True).encode())
+        for archive in output["archives"]:
+            said = archives.entries_in(archive) or {}
+            row = {"output": output.get("path"), "name": archive.get("name"), "sha256": archive.get("sha256"), "entries": said or None,
+                   "list": "record" if isinstance(archive.get("membersRecord"), dict) else "receipt" if isinstance(archive.get("members"), dict) else None}
+            try:
+                listed = archives.listed(archive, folders)
+            except archives.Unavailable as e:
+                missing.append({**row, "record": archive["membersRecord"], "why": str(e)})
+                rows.append({**row, "state": "missing"})
+                continue
+            except ValueError as e:
+                wrong.append({**row, "why": str(e)})
+                rows.append({**row, "state": "wrong"})
+                continue
+            if listed is not None:
+                data = archives.list_bytes(listed)
+                found = {"count": len(listed), "sha256": hashlib.sha256(data).hexdigest()}
+                if isinstance(archive.get("entries"), dict) and (found["sha256"] != said.get("sha256") or found["count"] != said.get("count")):
+                    wrong.append({**row, "why": f"its list has {found['count']} entries with the digest {found['sha256'][:12]}, and the receipt says "
+                                                f"{said.get('count')} with {str(said.get('sha256'))[:12]}"})
+                    rows.append({**row, "state": "wrong"})
+                    continue
+                total += len(listed)
+                over.update(json.dumps([archive.get("name"), archive.get("sha256"), found]).encode() + data)
+            else:
+                over.update(json.dumps([archive.get("name"), archive.get("sha256"), said or None]).encode())
+            rows.append({**row, "state": "read" if listed is not None else "not listed"})
+    return {"key": receipt.get("key"), "archives": rows, "missing": missing, "wrong": wrong,
+            "read": None if missing or wrong else {"archives": len(rows), "entries": total, "sha256": over.hexdigest()}}
+
+
+def lists_in(document, wanted: set[str], folder: Path) -> int:
+    """Keep in FOLDER each list of entries that a document holds anywhere (a receipt as it was written, a task's
+    inventory) and whose digest is one of WANTED: how many were kept. A list is taken by its digest alone."""
+    kept = 0
+    stack = [document]
+    while stack and wanted:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            members = node.get("members")
+            if isinstance(members, dict) and members and all(isinstance(v, str) for v in members.values()):
+                digest_ = hashlib.sha256(archives.list_bytes(members)).hexdigest()
+                if digest_ in wanted:
+                    archives.keep_list(folder, members)
+                    wanted.discard(digest_)
+                    kept += 1
+            stack.extend(v for k, v in node.items() if k != "members" and isinstance(v, (dict, list)))
+    return kept
+
+
 class Store:
     """Bundles and receipts on a runner, by key. A bundle is published by one rename and never written again."""
 
@@ -323,12 +555,56 @@ class Store:
             return None
         return document if document.get("schema") == RECEIPT and document.get("key") == k else None
 
-    def write_receipt(self, receipt: dict) -> None:
+    @property
+    def entries(self) -> Path:
+        """Where the long lists of entries are, each a record by its digest (jobs/archives.py, `keep_list`)."""
+        return self.root / "entries"
+
+    def write_receipt(self, receipt: dict) -> dict:
+        """Write a key's receipt, and return it as written: with each long list of entries kept as a record of
+        its own first, and named by its digest in the receipt (`slimmed`)."""
+        receipt, _ = slimmed(receipt, self.entries)
         path = self.receipt_path(receipt["key"])
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
         tmp.write_text(json.dumps(receipt, indent=2) + "\n")
         os.replace(tmp, path)
+        return receipt
+
+    def original(self, digest: str) -> bytes | None:
+        """A receipt's file as it was before `slim` replaced it, by its digest, held to it; None when it is not kept here."""
+        try:
+            data = gzip.decompress((self.root / "originals" / f"{digest}.json.gz").read_bytes())
+        except (OSError, EOFError, ValueError):
+            return None
+        return data if hashlib.sha256(data).hexdigest() == digest else None
+
+    def slim_of(self, digest: str) -> str | None:
+        """The digest of the form `slim` brought an original to, as recorded when it did; None when it never did here."""
+        try:
+            said = json.loads((self.root / "originals" / f"{digest}.json").read_text())
+        except (OSError, ValueError):
+            return None
+        return said.get("slim", {}).get("sha256") if said.get("schema") == SLIMMED and said.get("original", {}).get("sha256") == digest else None
+
+    def keep_original(self, raw: bytes, slim: bytes, key: str | None, lists: list[dict]) -> dict:
+        """Keep a receipt's file whole, by its digest, with the digest of the form it is brought to: written, read
+        back and held to its digest before this returns, which is before anyone replaces the file."""
+        digest = hashlib.sha256(raw).hexdigest()
+        folder = self.root / "originals"
+        folder.mkdir(parents=True, exist_ok=True)
+        if self.original(digest) is None:
+            tmp = folder / f".{digest}.json.gz.{secrets.token_hex(4)}"
+            tmp.write_bytes(gzip.compress(raw, compresslevel=6, mtime=0))
+            os.replace(tmp, folder / f"{digest}.json.gz")
+            if self.original(digest) != raw:
+                raise OSError(f"the original {digest[:12]} could not be read back from {folder} as it was written")
+        said = {"schema": SLIMMED, "key": key, "original": {"sha256": digest, "bytes": len(raw)},
+                "slim": {"sha256": hashlib.sha256(slim).hexdigest(), "bytes": len(slim)}, "lists": lists}
+        tmp = folder / f".{digest}.json.{secrets.token_hex(4)}"
+        tmp.write_text(json.dumps(said, indent=2) + "\n")
+        os.replace(tmp, folder / f"{digest}.json")
+        return said["original"]
 
     def verify(self, k: str) -> list[str]:
         """What is wrong with a key's published bundle against its receipt, read in full: empty when the bytes
@@ -346,6 +622,30 @@ class Store:
             changed = sorted(p for p in set(was) | set(now_) if was.get(p) != now_.get(p))
             return [f"its bundle is not what the receipt names: {', '.join(changed[:5])} differ, are missing or were added"]
         return []
+
+    def produced(self, tree_sha: str) -> Path:
+        return self.root / "produced" / tree_sha
+
+    def produce(self, folder: Path, tree_sha: str) -> Path:
+        """Keep a folder a task made for another task to read, by its digest (`read_digest`), and say where: copied
+        whole, read against the digest, and put in place by one rename, its files read-only. One that is kept
+        already, and still has that digest, is left as it is."""
+        kept = self.produced(tree_sha)
+        if kept.is_dir() and read_digest(kept)[0] == tree_sha:
+            return kept
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        tmp = kept.with_name(f".{tree_sha[:16]}.{secrets.token_hex(4)}")
+        shutil.copytree(folder, tmp, symlinks=True)
+        if read_digest(tmp)[0] != tree_sha:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise Withheld("outputs", "output-mismatch", f"{folder.name} changed while it was kept: its copy is not the tree the task's run left")
+        for path in tmp.rglob("*"):
+            if path.is_file() and not path.is_symlink():
+                path.chmod(0o444)
+        if kept.exists():      # what is at its place is not that tree any more: set aside, never mixed with
+            kept.rename(kept.with_name(f".{tree_sha[:16]}-replaced-{secrets.token_hex(4)}"))
+        os.rename(tmp, kept)
+        return kept
 
     def pooled(self, url: str) -> tuple[Path, dict] | None:
         """A file this runner fetched from `url` before and verified, with what was recorded of it, when its bytes
@@ -597,6 +897,19 @@ class Withheld(Exception):
         self.stage, self.outcome, self.why = stage, outcome, why
         self.asked = shown(asked)  # for `unauthorized-source`: the URL that was asked for and may not be fetched
         self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
+        self.status = None        # for `repository-unavailable` made by an HTTP status: the status
+
+
+def under_source(url: str, source: str) -> bool:
+    """Whether an address is under a source: the same scheme, host and port, a path under the source's as a folder,
+    and no user part."""
+    asked, allowed = urlsplit(url), urlsplit(source)
+    folder = allowed.path if allowed.path.endswith("/") else allowed.path + "/"
+    try:
+        same = (asked.scheme, asked.hostname, asked.port) == (allowed.scheme, allowed.hostname, allowed.port)
+    except ValueError:
+        return False
+    return same and asked.username is None and asked.path.startswith(folder)
 
 
 def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | None = None, mode: str | None = None,
@@ -622,15 +935,7 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
     if local_ok and not outside(url, local):
         return "local"
 
-    def under(source: str) -> bool:
-        allowed = urlsplit(source)
-        folder = allowed.path if allowed.path.endswith("/") else allowed.path + "/"
-        try:
-            same = (asked.scheme, asked.hostname, asked.port) == (allowed.scheme, allowed.hostname, allowed.port)
-        except ValueError:
-            return False
-        return same and asked.username is None and asked.path.startswith(folder)
-    if any(under(source) for source in allow):
+    if any(under_source(url, source) for source in allow):
         return "listed"
     mode = mode or NOTICED.get("mode") or fetch_rule()["unlisted"]
     if mode != "warn" or asked.scheme != "https" or asked.username is not None or asked.password is not None:
@@ -671,6 +976,7 @@ def asks_of(operation: dict, replace: dict | None = None) -> list[dict]:
     without = [w.strip("/") for w in (operation.get("base") or {}).get("without") or []]
     out = [{"url": s["asked"], "for": "a repository" if s["asked"] == s["repository"] else f"the stand-in for the repository {s['repository']}"}
            for s in sources_of(operation, replace)]
+    out += [{"url": url, "for": "an Ivy repository"} for url in (door_of(operation) or {}).get("ivy") or []]
     for pin in operation.get("pinned") or []:
         rel = str(pin.get("path") or "").strip("/")
         if pin.get("url") and (not (base / rel).exists() or any(rel == w or rel.startswith(w + "/") for w in without)):
@@ -902,8 +1208,10 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
                 if e.code in (429, 503) and attempt == 1:
                     time.sleep(wait)
                     continue
-                raise Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
-                    ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else "")) from None
+                refused = Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
+                    ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else ""))
+                refused.status = e.code
+                raise refused from None
             except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, http.client.HTTPException, ValueError) as e:
                 # An answer cut short, a status line that is none, an address the client cannot write: each is a
                 # repository that could not be asked, with a name, and never an exception that ends the resolver.
@@ -922,25 +1230,115 @@ def incoming(staging: Path) -> Path:
     return staging.with_name(staging.name + ".incoming")
 
 
-def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False) -> dict:
-    """A repository's file into staging with the repository's own SHA-1 beside it, and the record of it. Taken from
-    the store's pool when this runner fetched it from that address before (its bytes checked against what was
-    recorded then), and kept there once verified. `changing`: a file its repository may answer differently
+VOUCHERS = ("sha1", "sha256", "sha512")      # the checksums a repository may serve beside a file, in the order they are asked for
+BY_SIGNATURE = "nothing: a detached signature, which the build checks against its own keys"
+SIGNATURE_LIMIT = 64 * 1024                  # bytes: a detached signature is a few hundred
+ARMORED = re.compile(rb"\A-----BEGIN PGP (SIGNATURE|MESSAGE)-----\n(.*?)\n-----END PGP \1-----\Z", re.S)
+SIGNATURE_PACKET, COMPRESSED_PACKET = 2, 8   # RFC 4880, 4.3: the tags of a signature packet and of compressed data
+
+
+def first_packet(packets: bytes) -> tuple[int | None, bytes]:
+    """The tag of the first OpenPGP packet in these bytes and the start of its body (RFC 4880, 4.2), or None when
+    they do not begin with a packet. Only the start of the body is wanted, so a body in several parts gives its first."""
+    if len(packets) < 2 or not packets[0] & 0x80:
+        return None, b""
+    first = packets[0]
+    if first & 0x40:                                    # the new format: the tag in the six low bits, then the length
+        n = packets[1]
+        skip = 2 if n < 192 or 224 <= n < 255 else 3 if n < 224 else 6
+        return first & 0x3F, packets[skip:]
+    return (first & 0x3C) >> 2, packets[1 + (1, 2, 4, 0)[first & 3]:]      # the old format: the tag in bits 5 to 2, the length's size in the last two
+
+
+def inflated(body: bytes, limit: int = 64) -> bytes | None:
+    """The first bytes of what a compressed-data packet holds (RFC 4880, 5.6), or None when they cannot be had."""
+    if not body:
+        return None
+    try:
+        how = {0: None, 1: lambda: zlib.decompressobj(-15), 2: zlib.decompressobj, 3: bz2.BZ2Decompressor}[body[0]]
+        return body[1:1 + limit] if how is None else how().decompress(body[1:], limit)
+    except (KeyError, OSError, ValueError, zlib.error):
+        return None
+
+
+def signature_shape(path: Path) -> str | None:
+    """Why a file a repository serves as a detached signature is not one, or None when it is: small, and OpenPGP
+    packets of which the first is a signature packet, as they are or in ASCII armor. Whether it is a good signature is
+    the build's to say, against the keys it trusts: this only keeps a door from staging something else under the name.
+
+    Three forms are served under `.asc` (Gradle #39630's replay, 2026-12-03: of the signatures Maven Central served
+    it, twelve were armored under the name `PGP MESSAGE` with the signature inside a compressed-data packet, as
+    Bouncy Castle writes one, and two were the packets themselves with no armor), so the rule reads the packets, not
+    the armor's first line, and looks inside one compressed-data packet."""
+    try:
+        size = path.stat().st_size
+        if size > SIGNATURE_LIMIT:
+            return f"it is {size} bytes, and a signature is at most {SIGNATURE_LIMIT}"
+        packets = path.read_bytes()
+    except OSError as e:
+        return f"it cannot be read ({e.strerror or e})"
+    armor = ARMORED.match(packets.replace(b"\r\n", b"\n").strip())
+    if armor:
+        # Armor (RFC 4880, 6.2): `Key: value` lines, an empty line, the packets in base64, and a checksum line (`=....`).
+        lines = armor.group(2).split(b"\n")
+        lines = lines[lines.index(b"") + 1:] if b"" in lines else lines
+        try:
+            packets = base64.b64decode(b"".join(line.strip() for line in lines if not line.startswith(b"=")), validate=True)
+        except ValueError:
+            return "it is not an OpenPGP signature: its armor does not hold base64"
+    tag, body = first_packet(packets)
+    inside = ""
+    if tag == COMPRESSED_PACKET:
+        held = inflated(body)
+        if held is None:
+            return "it is not an OpenPGP signature: its compressed-data packet cannot be read"
+        (tag, _), inside = first_packet(held), " inside its compressed data"
+    if tag != SIGNATURE_PACKET:
+        return "it is not an OpenPGP signature: " + (f"it does not begin with an OpenPGP packet{inside}" if tag is None else f"its first packet{inside} is not a signature packet (tag {tag})")
+    return None
+
+
+def vouched_beside(dest: Path, verified_by: str | None) -> None:
+    """Beside a staged file, the checksum its repository vouched for it with, of the bytes that are staged: what a
+    view lays beside the file and a build reads to check it itself."""
+    m = re.match(r"the repository's (sha1|sha256|sha512)", verified_by or "")
+    if m:
+        dest.with_name(f"{dest.name}.{m.group(1)}").write_text(digest(dest, m.group(1)) + "\n")
+
+
+def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False,
+               pin: dict | None = None) -> dict:
+    """A repository's file into staging, and the record of it. Something vouches for every staged file:
+
+    - the repository's own checksum beside it, staged with it: `.sha1`, and where a repository serves none, its
+      `.sha256` or `.sha512` (a publisher's distributions carry a `.sha256` alone);
+    - `pin`: the operation's own digest for this file ({"sha256"} or {"sha512"}, from `door.pins`: a profile's pin
+      of a file its repository serves with no checksum, or a prepared file's), which is then the one thing asked;
+    - nothing, for a detached signature (`.asc`) a repository serves with no checksum: it is the build's own check of
+      another file, made against the keys the build trusts, so it is staged as it arrived once it has a signature's
+      shape (`signature_shape`), and the bundle records its digest like every other file's. Until 2026-12-03 it was
+      withheld as unverifiable, and a build that verifies signatures could only be set up with its verification off.
+
+    Taken from the store's pool when this runner fetched it from that address before (its bytes checked against what
+    was recorded then), and kept there once verified. `changing`: a file its repository may answer differently
     tomorrow (an index of versions, a snapshot's file), which is asked for each time and never pooled. `aside`: where
-    a file with no checksum beside it is left, for a door to hand to the tool that asked; it is raised as
-    `unverifiable` all the same, with the place in the exception's `kept`, and is never in staging."""
+    a file nothing vouches for is left, for a door to hand to the tool that asked; it is raised as `unverifiable`
+    all the same, with the place in the exception's `kept` and its digest in the reason, and is never in staging."""
     authorise(url, allow)          # a question only: `download` notes the request if one is made
     started = time.monotonic()
     dest = staging / rel
+    pinned = next((k for k in ("sha512", "sha256") if (pin or {}).get(k)), None)
     kept = store.pooled(url) if store and not changing else None
+    if kept and pinned and digest(kept[0], pinned) != pin[pinned].lower():
+        kept = None                # what the pool has from that address is not what this operation pins: the source is asked
     arrived = incoming(staging) / rel
-    vouching = arrived.with_name(arrived.name + ".sha1")
+    vouching = {kind: arrived.with_name(f"{arrived.name}.{kind}") for kind in VOUCHERS}
     if kept:
         arrived.parent.mkdir(parents=True, exist_ok=True)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(kept[0], arrived)      # whole before it is in staging, as a fetched file is
-        dest.with_name(dest.name + ".sha1").write_text(kept[1]["sha1"] + "\n")
         os.replace(arrived, dest)
+        vouched_beside(dest, kept[1]["verifiedBy"])
         return {"path": rel, "source": url, "bytes": kept[1]["bytes"], "verifiedBy": kept[1]["verifiedBy"], "reused": True,
                 "seconds": round(time.monotonic() - started, 3)}
     try:
@@ -956,50 +1354,74 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
             arrived.parent.mkdir(parents=True, exist_ok=True)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(was[0], arrived)
-            dest.with_name(dest.name + ".sha1").write_text(was[1]["sha1"] + "\n")
             os.replace(arrived, dest)
+            vouched_beside(dest, was[1]["verifiedBy"])
             return {"path": rel, "source": url, "bytes": was[1]["bytes"], "verifiedBy": f"{was[1]['verifiedBy']}, when this runner fetched it",
                     "kept": {"at": was[1]["at"], "why": "its repository no longer has it"}, "reused": True, "seconds": round(time.monotonic() - started, 3)}
-        try:
-            download(url + ".sha1", vouching, allow)
-        except Withheld as e:
-            if e.outcome == "absent":      # the file is there and nothing vouches for it: said, not passed over as if it were not there
-                unvouched = Withheld("fetch", "unverifiable", f"{url} is in the repository with no .sha1 beside it: nothing vouches for it")
-                if aside is not None:
-                    (aside / rel).parent.mkdir(parents=True, exist_ok=True)
-                    os.replace(arrived, aside / rel)
-                    unvouched.kept = aside / rel
-                raise unvouched from None
-            raise
-        expected = (vouching.read_text(errors="replace").split() or [""])[0].lower()
-        if digest(arrived, "sha1") != expected:
-            raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .sha1 says")
+        by, beside = None, None
+        if pinned:
+            if digest(arrived, pinned) != pin[pinned].lower():
+                raise Withheld("fetch", "digest-mismatch", f"{url} is not the {pinned} the operation pins for it (`door.pins`)")
+            by = f"the operation's {pinned}"
+        else:
+            # A signature is asked for its `.sha1` alone (an older release has one): 590 of them in one fetch run of
+            # Gradle's own build, and each further question would be answered "not here".
+            for kind in VOUCHERS[:1] if door.signature(rel) else VOUCHERS:
+                try:
+                    download(f"{url}.{kind}", vouching[kind], allow)
+                except Withheld as e:
+                    if e.outcome == "absent":
+                        continue
+                    raise
+                expected = (vouching[kind].read_text(errors="replace").split() or [""])[0].lower()
+                if digest(arrived, kind) != expected:
+                    raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says")
+                by, beside = f"the repository's {kind}", kind
+                break
+        not_one = None
+        if by is None and door.signature(rel):
+            not_one = signature_shape(arrived)
+            by = BY_SIGNATURE if not_one is None else None
+        if by is None:      # the file is there and nothing vouches for it: said, not passed over as if it were not there
+            unvouched = Withheld("fetch", "unverifiable", f"{url} is in the repository with no .sha1 beside it, and no .sha256 or .sha512: nothing vouches "
+                                 f"for it" + (f" (served as a signature, and {not_one})" if not_one else "")
+                                 + f". As it arrived it is {size} bytes with the sha256 {digest(arrived)}: a file whose digest the operation pins "
+                                 "(`door.pins`, from its repository's profile) is taken by that digest")
+            if aside is not None:
+                (aside / rel).parent.mkdir(parents=True, exist_ok=True)
+                os.replace(arrived, aside / rel)
+                unvouched.kept = aside / rel
+            raise unvouched
         # Staging holds verified files and nothing else, at every moment: whatever is there when the task has run
         # through is published, and an open door serves from it meanwhile. The checksum first, then what it vouches for.
         dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(vouching, staging / (rel + ".sha1"))
+        if beside:
+            os.replace(vouching[beside], staging / f"{rel}.{beside}")
         os.replace(arrived, dest)
     finally:
         arrived.unlink(missing_ok=True)
-        vouching.unlink(missing_ok=True)
+        for path in vouching.values():
+            path.unlink(missing_ok=True)
     if store and not changing:
-        store.pool(url, dest, "the repository's sha1")
+        store.pool(url, dest, by)
     elif store and outside(url):
-        store.keep(url, dest, "the repository's sha1")      # a repository outside may drop it; a mirror on this machine is a keep already
-    return {"path": rel, "source": url, "bytes": size, "verifiedBy": "the repository's sha1", "seconds": round(time.monotonic() - started, 3)}
+        store.keep(url, dest, by)      # a repository outside may drop it; a mirror on this machine is a keep already
+    return {"path": rel, "source": url, "bytes": size, "verifiedBy": by, "seconds": round(time.monotonic() - started, 3)}
 
 
-def _from_first(coordinate: tuple, repositories: list[str], fetch) -> list[dict]:
+def _from_first(coordinate: tuple, repositories: list[str], fetch, content: dict | None = None) -> list[dict]:
     """What `fetch(repository address)` gets from the first repository that has it. `absent` only when every
     repository answered and none has it; a repository that could not be asked makes the answer
     `repository-unavailable`."""
     said = []
-    for repository in repositories:
+    for repository in holding(repositories, "/".join([coordinate[0].replace(".", "/"), *coordinate[1:]]) + "/", content):
         try:
             return fetch(repository.rstrip("/") + "/")
         except Withheld as e:
             if e.outcome not in ("absent", "repository-unavailable"):
                 raise
+            if lacks(e, repository.rstrip("/") + "/", content):
+                e.outcome = "absent"
             said.append(e)
     if not said:
         raise Withheld("fetch", "absent", f"{':'.join(coordinate)}: the operation names no repository to ask")
@@ -1007,7 +1429,8 @@ def _from_first(coordinate: tuple, repositories: list[str], fetch) -> list[dict]
     raise Withheld("fetch", worst.outcome, f"{':'.join(coordinate)}: " + "; ".join(e.why for e in said))
 
 
-def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None) -> list[dict]:
+def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
+                     pins: dict | None = None, content: dict | None = None) -> list[dict]:
     """A Maven module's POM, its Gradle module metadata when the POM says it was published with it (Gradle then
     refuses the POM alone), and its JAR when it is not a POM-only module, from the first repository that has it,
     each verified against the repository's own SHA-1."""
@@ -1020,7 +1443,7 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
             suffix = wanted.pop(0)
             rel = f"{under}/{stem}{suffix}"
             try:
-                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store))
+                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store, pin=(pins or {}).get(stem + suffix)))
             except Withheld as e:
                 if suffix != ".pom" and e.outcome == "absent":
                     (staging / rel).unlink(missing_ok=True)
@@ -1030,15 +1453,17 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
                 pom = (staging / rel).read_text(errors="replace")
                 wanted += [".module"] * ("published-with-gradle-metadata" in pom) + [".jar"] * ("<packaging>pom</packaging>" not in pom)
         return got
-    return _from_first(coordinate, repositories, fetch)
+    return _from_first(coordinate, repositories, fetch, content)
 
 
-def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None) -> list[dict]:
+def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
+                pins: dict | None = None, content: dict | None = None) -> list[dict]:
     """One file of a module that a tool named (a classifier's JAR, a variant's), from the first repository that
     has it, verified as every other."""
     group, artifact, version, name = named
     folder = f"{group.replace('.', '/')}/{artifact}/{version}/"
-    return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store)])
+    return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store,
+                                                                         pin=(pins or {}).get(folder + name))], content)
 
 
 def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None = None) -> dict:
@@ -1084,6 +1509,7 @@ GRADLE_INIT = '''// Laid in every readiness view by jobs/readiness.py.
 // A task with a door (ITL_READINESS_DOOR): gradle -I "$ITL_READINESS_GRADLE_INIT" ..., with no --offline. Every
 // repository of the build, of its settings and of its plugin management is the door, in the fetch run and in the
 // offline run alike, so that the offline run asks for what the fetch run asked and is answered from what was staged.
+// A Maven repository is the door itself; an Ivy repository is a folder of the door that names it.
 // A task without one: gradle --offline -I "$ITL_READINESS_GRADLE_INIT" ..., and what a resolution fetched is a file
 // repository ahead of the build's own.
 def door = System.getenv('ITL_READINESS_DOOR')
@@ -1126,6 +1552,15 @@ if (door) {
                 if (repository.metaClass.respondsTo(repository, 'setAllowInsecureProtocol')) {
                     repository.allowInsecureProtocol = true
                 }
+            } else if (repository instanceof org.gradle.api.artifacts.repositories.IvyArtifactRepository
+                    && repository.url != null && repository.url.scheme in ['https', 'http'] && !repository.url.toString().startsWith(door)) {
+                // An Ivy repository lays its files by a pattern of its own, so its paths are asked under a folder
+                // of the door that names the repository (jobs/door.py, IVY): the pattern stays the build's.
+                def at = repository.url
+                repository.url = new URI(door + '.itl-ivy/' + at.scheme + '/' + at.rawAuthority + (at.rawPath ?: ''))
+                if (repository.metaClass.respondsTo(repository, 'setAllowInsecureProtocol')) {
+                    repository.allowInsecureProtocol = true
+                }
             }
         }
     }
@@ -1145,6 +1580,10 @@ if (door) {
         // Ahead of the settings script: its own plugins are resolved while it is read, from these.
         atTheDoor(settings.pluginManagement.repositories)
         through(settings.pluginManagement.repositories)
+        // The settings script's own class path (a `buildscript` block in it, also where it is written inside
+        // `pluginManagement`): its repositories are declared as the script is read, and are the door from then on.
+        // gRPC's settings put r8 there from a repository of its own, which was asked past the door (2026-12-03).
+        through(settings.buildscript.repositories)
         try {
             through(settings.dependencyResolutionManagement.repositories)
         } catch (MissingPropertyException ignored) {
@@ -1216,7 +1655,30 @@ def door_of(operation: dict) -> dict | None:
     if not isinstance(spec, dict):
         return None
     port = int(spec.get("port") or door.PORT)
-    return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or [])}
+    return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or []),
+            "pins": list(spec.get("pins") or []), "ivy": [str(u).rstrip("/") + "/" for u in spec.get("ivy") or []],
+            "content": {str(row["repository"]).rstrip("/") + "/": {"under": [g.partition(":")[0].replace(".", "/") + "/" + (g.partition(":")[2] + "/" if ":" in g else "") for g in row["groups"]],
+                                                                "absent": list(row.get("absent") or [])}
+                        for row in spec.get("content") or []}}
+
+
+def holding(repositories: list[str], path: str, content: dict | None) -> list[str]:
+    """The repositories to ask for a repository path: every one, less those that say what they hold (`door.content`)
+    and do not hold this. A build says the same with a content filter (Gradle's `includeGroup`), and a door that
+    stands for all of a build's repositories at once would otherwise ask each of them for everything: a question the
+    build never sends, to a host that may answer it badly (Gradle #39630, 2026-12-04: CHAMP's repository, which the
+    build asks for `io.usethesource` alone, answers 403 for a file it lacks, and the door read that as a repository
+    that could not be asked, for every path no repository has)."""
+    if not content:
+        return repositories
+    return [r for r in repositories if (said := content.get(r.rstrip("/") + "/")) is None or any(path.startswith(under) for under in said["under"])]
+
+
+def lacks(e: "Withheld", url: str, content: dict | None) -> bool:
+    """Whether a repository's refusal is its way of saying it lacks the file: a status its `door.content` lists
+    (`absent`), from an address under it. S3 answers 403 for a key that is not there when listing is not allowed."""
+    return e.outcome == "repository-unavailable" and e.status is not None and any(
+        url.startswith(base) and e.status in said["absent"] for base, said in (content or {}).items())
 
 
 def repositories_for_path(path: str, repositories: list[str]) -> list[str]:
@@ -1244,8 +1706,15 @@ def furnish(home: Path, operation: dict) -> None:
 
 def door_config(view: Path, operation: dict, staged: Path, log: Path | None = None) -> dict:
     """What a closed door serves for an operation: what the view holds, and the verified files under `staged`."""
-    return {"staged": [str(staged)], "held": [{"layout": h["layout"], "path": str(view / h["path"].strip("/"))} for h in door_of(operation)["held"]],
-            "log": str(log) if log else None}
+    return {"staged": [str(staged)], "held": held_of(view, operation), "log": str(log) if log else None}
+
+
+def held_of(view: Path, operation: dict) -> list[dict]:
+    """What a door of an operation is told the prepared inputs hold, by the place each is at on this runner: a folder
+    of the view, or a prepared tree beside the base (one of the operation's `reads`, read against its digest before
+    every run), which answers alone for the folders it has (jobs/door.py, `owns`)."""
+    return [{"layout": h["layout"], "path": str(Path(h["read"]).expanduser()), "owns": True} if h.get("read") else
+            {"layout": h["layout"], "path": str(view / h["path"].strip("/"))} for h in door_of(operation)["held"]]
 
 
 def door_enter(port: int, *how: str) -> list[str]:
@@ -1433,6 +1902,18 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
         if isinstance(spec, str):
             spec = {"path": spec}
         path = out / spec["path"]
+        if spec.get("tree"):
+            # A folder the task made for another task to read (an input rebuilt for a case, in Maven's layout): the
+            # receipt records its digest as a `reads` entry names one, and a resolution that ends ready keeps the
+            # folder by that digest (`Store.produce`), where the operation that reads it finds it.
+            row = {"path": spec["path"], "sha256": None}
+            if path.is_dir() and any(p.is_file() for p in path.rglob("*")):
+                tree_sha, files, size = read_digest(path)
+                row["tree"] = {"sha256": tree_sha, "files": files, "bytes": size}
+            else:
+                wrong.append(f"{spec['path']} was not written (a folder with the files the task made)")
+            rows.append(row)
+            continue
         row = {"path": spec["path"], "sha256": digest(path) if path.is_file() else None}
         if path.is_file() and archives.is_archive(path):
             row["entries"] = archives.entries(path)      # beside its bytes' digest: what it holds, whatever its entries' times and order
@@ -1592,6 +2073,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     ceiling = {"rounds": CEILING, "from": "the resolver's backstop"}
     asked, brought, phase = [], [], ["the fetch run"]      # what a door's upstream was asked, what that brought, and for whom
     none_has = set()                                       # the paths every repository answered for and none has
+    pins = {p.get("path") or p["url"]: p for p in (spec or {}).get("pins") or []}      # the files the operation itself vouches for
+    ivy = (spec or {}).get("ivy") or []                                              # the Ivy repositories it names
+    content = (spec or {}).get("content") or {}                                      # what a repository says it holds
+    owned = [h for h in (held_of(Path("/nowhere"), operation) if spec else []) if h.get("owns")]
 
     def upstream(path: str) -> dict:
         """What the operation's repositories have for a path a door was asked for: from the first that has it,
@@ -1602,14 +2087,33 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             return {"status": "absent"}        # not a path of a repository (it leads out of one, or is written to): nobody is asked
         if path in none_has:
             return {"status": "absent"}
+        if any(door.owns(h, path) for h in owned):
+            return {"status": "absent"}        # a folder of a prepared tree that answers alone for it: no repository is asked
         rel, unavailable = f"{under}/{path}", None
         if (staging / rel).is_file():      # here already, verified: a round whose door says it lacks it is not a reason to ask again
             return {"status": "served", "file": str(staging / rel), "source": None}
-        for repository in repositories_for_path(path, repositories):
-            url = repository.rstrip("/") + "/" + quote(path, safe="/+")
+        if path.split("/", 1)[0] == door.IVY:
+            # An Ivy repository's path stands for one address, and is asked of that repository alone: when the
+            # operation names it. A build's Ivy repository nobody named is said, not asked and not passed over.
+            address = door.ivy_address(path)
+            if address is None:
+                return {"status": "absent"}
+            if not any(under_source(address, base) for base in ivy):
+                return {"status": "unnamed-repository", "asked": address,
+                        "why": f"the build asks an Ivy repository for {address}, and the operation names no Ivy repository that holds it (`door.ivy`: "
+                               f"{', '.join(ivy) or 'none'}): name it in the repository's build profile (`ivy`) or in the request"}
+            scheme, host, inside = path.split("/", 3)[1:]
+            addresses = [f"{scheme}://{host}/" + quote(inside, safe="/+")]
+        else:
+            addresses = [repository.rstrip("/") + "/" + quote(path, safe="/+")
+                         for repository in repositories_for_path(path, holding(repositories, path, content))]
+        for url in addresses:
             try:
-                got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path))
+                got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path),
+                                 pin=pins.get(path) or pins.get(url))
             except Withheld as e:
+                if lacks(e, url, content):
+                    e.outcome = "absent"       # this repository's way of saying it has no such file, as the operation states
                 asked.append({"url": url, "outcome": e.outcome})
                 if e.outcome == "absent":
                     continue
@@ -1637,14 +2141,15 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     def lay(view: Path) -> dict:
         """A view of the base with what is staged so far laid over it: the files by their path in it."""
         laid = {f["path"]: staging / f["path"] for f in staged}
-        laid.update({rel + ".sha1": staging / (rel + ".sha1") for rel in list(laid) if (staging / (rel + ".sha1")).exists()})   # beside what they vouch for
+        laid.update({f"{rel}.{kind}": staging / f"{rel}.{kind}" for rel in list(laid) for kind in VOUCHERS
+                     if (staging / f"{rel}.{kind}").exists()})   # beside what they vouch for
         overlay(base, without, laid, view, walk=(operation.get("view") or {}).get("walk") or [])
         return laid
 
     def module(coordinate: tuple) -> list[dict]:
         """A module, and the parents its POM names (a POM cannot be read without them), as far up as a
         repository has them. A parent no repository here has is left to the task to ask for: the base may hold it."""
-        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store)
+        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins, content)
         modules.add(coordinate)
         child = coordinate
         for _ in range(12):
@@ -1653,7 +2158,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if not parent or parent in modules:
                 break
             try:
-                more = fetch_coordinate(parent, repositories, staging, under, allow, store)
+                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins, content)
             except Withheld as e:
                 if e.outcome not in ("absent", "repository-unavailable", "unverifiable"):
                     raise
@@ -1720,10 +2225,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                       # Each path asked of each repository: counted, and listed where it left the machine.
                       "upstream": asks(since),
                       "fetched": [*pinned, *new]}
-            fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch")), None)
-            if fault:      # not something the task lacks: a source the machine may not ask, or a file that is not what its repository says
+            fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch", "unnamed-repository")), None)
+            if fault:      # not something the task lacks: a source the machine may not ask or the operation does not name, or a file that is not what its repository says
                 receipt.setdefault("fetchRun", record)
-                raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] == "unauthorized-source" else None)
+                raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] in ("unauthorized-source", "unnamed-repository") else None)
             return record
 
         again = None                # the record of a fetch run made between two rounds, for the round it came before
@@ -1751,7 +2256,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             for kind, item in need:
                 try:
                     got = [fetch_pinned(item, staging, allow, store)] if kind == "pinned" else module(item) if kind == "module" else \
-                        fetch_named(item, repositories, staging, under, allow, store)
+                        fetch_named(item, repositories, staging, under, allow, store, pins, content)
                 except Withheld as e:
                     if kind == "pinned" or e.outcome != "absent":
                         raise
@@ -1790,7 +2295,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 # Each step runs behind a closed door of its own, which decides a path once: a path two steps asked
                 # for is one path here, as it is in the fetch run, whose one door serves every step.
                 rows = list({row["path"]: row for row in rows}.values())
-                missed = [row["path"] for row in rows if row.get("status") == 404]
+                # (A path a prepared tree answers alone for, and lacks, is no question for a repository: `door.owns`.)
+                missed = [row["path"] for row in rows if row.get("status") == 404 and not any(door.owns(h, row["path"]) for h in owned)]
                 entry["door"] = {"paths": len(rows), "held": sum(r.get("from") == "held" for r in rows), "staged": sum(r.get("from") == "staged" for r in rows),
                                  "notFound": len(missed)}
                 # What this round asked for that no run of this resolution had asked a door for and not got: the measure
@@ -1821,8 +2327,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 try:
                     for path in missed:
                         said = upstream(path)
-                        if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable"):
-                            raise Withheld("fetch", said["status"], said["why"], asked=said.get("asked") if said["status"] == "unauthorized-source" else None)
+                        if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable", "unnamed-repository"):
+                            raise Withheld("fetch", said["status"], said["why"],
+                                           asked=said.get("asked") if said["status"] in ("unauthorized-source", "unnamed-repository") else None)
                 finally:
                     entry["upstream"] = asks(before)      # what this round's misses were asked of the repositories, as the fetch run's are counted
                 carried, taken = brought[taken:], len(brought)
@@ -1890,6 +2397,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         if store.bundle(k).exists():   # a bundle the receipt no longer vouches for: set aside, never mixed with
             store.bundle(k).rename(store.root / "staging" / f"{k[:16]}-replaced-{secrets.token_hex(4)}")
         os.rename(staging, store.bundle(k))
+        for row in receipt["offline"].get("outputs") or []:
+            if isinstance(row.get("tree"), dict):      # a folder the task made for another to read: kept by its digest, now that the task is ready
+                row["tree"]["kept"] = str(store.produce(out / row["path"], row["tree"]["sha256"]))
         receipt.update(state="ready", outcome="ready", bundle={"path": str(store.bundle(k)), "digest": manifest["digest"], "files": manifest["files"]})
     except Withheld as e:
         receipt.update(state="failed", stage=e.stage, outcome=e.outcome, why=e.why, **({"asked": e.asked} if e.asked else {}))
@@ -1898,6 +2408,14 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         os.rename(staging, failed)
     finally:
         shutil.rmtree(incoming(staging), ignore_errors=True)      # what arrived and was never vouched for
+    # Every file a repository served with nothing to vouch for it, as it arrived: its path, its size and its digest.
+    # A profile that is to vouch for such files pins each by that digest, and one withheld resolution then names
+    # them all (the POM of gRPC's r8 and its JAR), not the first alone.
+    aside = work / "unverified" / under
+    unvouched = [{"path": p.relative_to(aside).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(aside.rglob("*")) if p.is_file()] \
+        if aside.is_dir() else []
+    if unvouched:
+        receipt["unvouched"] = unvouched[:200]
     asked_upstream = list(asked)
     between = [r["fetchRun"] for r in receipt["rounds"] if r.get("fetchRun")]      # the door opened again between two rounds
     fetched = [*((receipt.get("fetchRun") or {}).get("fetched") or []), *(f for run in between for f in run["fetched"]),
@@ -1932,8 +2450,95 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     receipt["disk"] = {**peak.stop(), "of": "the resolution's work folder and what it staged",
                        "bundleBytes": disk.used(store.bundle(k)) if receipt["state"] == "ready" else 0}
     receipt["at"] = now()
-    store.write_receipt(receipt)
-    return receipt
+    return store.write_receipt(receipt)      # as written: a long list of entries is a record of its own, named by its digest
+
+
+def oversized(root: Path, over: int = RECEIPT_MAX_BYTES) -> list[Path]:
+    """A checkout's receipts over the size no commit should take: what `slim` takes when no file is named."""
+    folder = Path(root) / FOLDER / "receipts"
+    return [p for p in sorted(folder.glob("*.json")) if p.stat().st_size > over] if folder.is_dir() else []
+
+
+def cmd_slim(args) -> int:
+    store = Store(Path(args.store))
+    paths = [Path(p) for p in args.receipts] or oversized(Path(args.root), args.over)
+    rows = []
+    for path in paths:
+        if not path.is_file():
+            rows.append({"path": str(path), "state": "not there"})
+            continue
+        rows.append(slim_file(path, store, args.apply))
+    waiting = [r for r in rows if r["state"] in ("would be slimmed", "not there")]
+    if args.json:
+        print(json.dumps({"store": str(store.root), "applied": bool(args.apply), "receipts": rows}, indent=1))
+    else:
+        if not rows:
+            print(f"no receipt here is over {args.over:,} bytes: nothing to bring to the form")
+        for r in rows:
+            head = f"{Path(r['path']).name[:12]} ({r.get('bytes', 0):,} bytes): {r['state']}"
+            if r["state"] in ("would be slimmed", "slimmed"):
+                lists = "; ".join(f"{m['name']} at {m['output']}, {m['count']:,} entries ({m['sha256'][:12]})" for m in r["lists"])
+                head += (f", {r['slimBytes']:,} bytes ({r['slimSha256'][:12]}); {len(r['lists'])} list(s) " +
+                         ("kept in" if r["state"] == "slimmed" else "would go to") + f" {store.entries}: {lists}; the original ({r['original']['sha256'][:12]}) " +
+                         ("is kept whole in" if r["state"] == "slimmed" else "would first be kept whole in") + f" {store.root / 'originals'}")
+            print(head)
+        if waiting and not args.apply:
+            print("nothing was changed: --apply does it")
+    return 1 if waiting else 0
+
+
+def receipt_file(named: str, root: Path, store: "Store") -> Path | None:
+    """A receipt's file by its path, or by its key or the start of it: in the checkout, then in the store."""
+    if Path(named).is_file():
+        return Path(named)
+    for folder in (Path(root) / FOLDER / "receipts", store.root / "receipts"):
+        found = sorted(folder.glob(f"{named}*.json")) if folder.is_dir() else []
+        if len(found) == 1:
+            return found[0]
+    return None
+
+
+def cmd_entries(args) -> int:
+    store = Store(Path(args.store))
+    out, code = [], 0
+    for named in args.receipts:
+        path = receipt_file(named, Path(args.root), store)
+        if path is None:
+            out.append({"receipt": named, "problem": "no one receipt of that name is here or in the store"})
+            code = 1
+            continue
+        receipt = json.loads(path.read_bytes())
+        folders = list_folders(store, Path(args.root))
+        said = entry_lists(receipt, folders)
+        restored = 0
+        if said["missing"] and args.sources:
+            wanted = {m["record"]["sha256"] for m in said["missing"]}
+            for source in args.sources:
+                restored += lists_in(json.loads(Path(source).read_bytes()), wanted, store.entries)
+            said = entry_lists(receipt, folders)
+        out.append({"receipt": str(path), **said, "restored": restored})
+        code = code or (1 if said["missing"] or said["wrong"] else 0)
+    if args.json:
+        print(json.dumps(out[0] if len(out) == 1 else out, indent=1))
+        return code
+    for said in out:
+        if said.get("problem"):
+            print(f"{said['receipt']}: {said['problem']}")
+            continue
+        rows = said["archives"]
+        print(f"{str(said['key'])[:12]}: {len(rows)} archive(s) recorded; {sum(r['list'] == 'receipt' for r in rows)} list(s) of entries in the receipt, "
+              f"{sum(r['list'] == 'record' for r in rows)} named by digest" + (f"; {said['restored']} taken back into {store.entries}" if said["restored"] else ""))
+        for r in rows:
+            entries_ = r.get("entries") or {}
+            print(f"  {r['output']}: {r['name']}  {str(r['sha256'])[:12]}  " +
+                  (f"{entries_.get('count'):,} entries ({str(entries_.get('sha256'))[:12]})" if entries_ else "no entries recorded") +
+                  f"  [{r['list'] or 'no list'}: {r['state']}]")
+        for bad in said["missing"] + said["wrong"]:
+            print(f"  {bad['name']}: {bad['why']}")
+        if said["read"]:
+            print(f"  read in full: {said['read']['archives']} archive(s), {said['read']['entries']:,} entries, each list as its digest says; "
+                  f"digest of all of it {said['read']['sha256']}")
+    return code
 
 
 def main(argv=None) -> int:
@@ -1953,7 +2558,27 @@ def main(argv=None) -> int:
     p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
     p = sub.add_parser("keep-snapshots", help="keep, from the bundles published here, each snapshot file not kept yet (no request is made)")
     p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
+    p = sub.add_parser("entries", help="every archive a receipt records, each list of entries held to its digest (exit 1: one is missing or wrong)")
+    p.add_argument("receipts", nargs="+", help="a receipt's file, or its key or the start of it (this checkout's, then the store's)")
+    p.add_argument("--from", dest="sources", action="append", default=[], metavar="FILE",
+                   help="a file that lists the archives (a receipt as it was written, a task's inventory): a list that is not on this "
+                        "machine is taken from it, by its digest, and kept in the store")
+    p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
+    p.add_argument("--root", default=str(HERE.parent), help="the checkout whose receipts and applied lists are meant (default: this one)")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("slim", help="bring receipts that list every entry of a long archive to the form that names the list by its digest")
+    p.add_argument("receipts", nargs="*", help="the files (default: this checkout's receipts over the size no commit should take)")
+    p.add_argument("--apply", action="store_true", help="do it: keep the lists and the original in the store, then replace the file (default: say what would be done)")
+    p.add_argument("--over", type=int, default=RECEIPT_MAX_BYTES, help=f"with no file named: the receipts over this many bytes (default {RECEIPT_MAX_BYTES:,})")
+    p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
+    p.add_argument("--root", default=str(HERE.parent), help="the checkout whose receipts are meant when no file is named (default: this one; "
+                                                            "another checkout's, when that one's code is of a line before this command)")
+    p.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "slim":
+        return cmd_slim(args)
+    if args.command == "entries":
+        return cmd_entries(args)
     if args.command == "keep-snapshots":
         added = Store(Path(args.store)).keep_from_bundles()
         print(json.dumps({"kept": len(added), "bytes": sum(a["bytes"] or 0 for a in added), "files": added}, indent=1))
@@ -1978,8 +2603,17 @@ def main(argv=None) -> int:
     receipt = resolve(operation, store, Path.cwd(), work, allow, by={"job": os.environ.get("VERIFY_JOB_ID")})
     if args.receipt:
         Path(args.receipt).parent.mkdir(parents=True, exist_ok=True)
-        public = {k: v for k, v in receipt.items()}
+        # (A receipt found here ready, and written before 2026-12-04, still lists every entry: the job's output names
+        # its long lists as a new one does.)
+        public, _ = slimmed({k: v for k, v in receipt.items()}, store.entries)
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
+        # The lists it names go out with it, beside the receipts' folder (`entries/`, which no commit takes): the job's
+        # outputs then hold them, and so does the private archive that keeps a job's outputs whole.
+        for name in named_lists(public):
+            source, beside = archives.list_path(store.entries, name), archives.list_path(Path(args.receipt).parent.parent / "entries", name)
+            if source.is_file() and not beside.is_file():
+                beside.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, beside)
     rounds = receipt["rounds"]
     print(f"readiness {receipt['key'][:12]}: {receipt['state']}" + (" (reused: already certified here)" if receipt.get("reused") else "") +
           (f" after {receipt['starts']['fetchRun']} fetch run(s) and {len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched; "

@@ -273,6 +273,9 @@ def render(review):
         lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
     if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":
         lines += ["", "The complete source difference has zero executable method edits. [Pinned blobs](routing.json)"]
+    import project_review
+    if conditions := project_review.setup_conditions(review):      # what the setup this assessment rests on turned off, edited or rebuilt
+        lines += ["", *conditions[:-1]]
     if model := review.get("protocolModel"):
         lines += ["", f"**Bounded protocol model — {model['status']}.** {model['statement']}", "", model["domain"], "",
                   model["limitation"], "", f"[Model registration]({model['registration']})"]

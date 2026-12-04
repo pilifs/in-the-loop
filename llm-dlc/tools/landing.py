@@ -7,6 +7,9 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
     files are regenerated (sync.py regenerate) and which sync.py commit records;
   - a merge that conflicts in real work is taken back and reported, and so is a move that meets another session's
     uncommitted files;
+  - a review the line holds only as a submission's own record (the placeholder `prove` wrote, or the review it
+    rendered at submission) is no real work of the line's: where the workspace's line publishes at that path, its
+    side is taken, and the merge says so (`submission_sides`). Any other content there is a conflict as before;
   - trace output left uncommitted in the default working copy is nobody's work: it is dropped, and the next sync.py
     run writes it again;
   - a line that changes what only a person decides (the allow list, the reviewed findings) is not landed at all;
@@ -22,7 +25,7 @@ copy, and leaves nothing behind.
 Until 2026-11-27 this was part of the streams' controller, which is being retired (llm-dlc/retired.md). It is here
 unchanged but for the words of a merge made without a message of its own.
 
-Nothing in this file is a command. Standard library only.
+Nothing in this file is a command. Standard library only, and project_pr.py for what a submission wrote.
 """
 from __future__ import annotations
 
@@ -64,6 +67,45 @@ def conflicted(where: Path, revision=None) -> list[str]:
     if len(paths) != len(r.stdout.strip().splitlines()):
         raise Problem(f"unrecognized jj conflict listing: {r.stdout.strip()}")
     return paths
+
+
+def submission_sides(root: Path, ours: str, theirs: str, files: list[str]) -> dict[str, str]:
+    """Of the conflicted FILES of a merge of the line (OURS) and a workspace's line (THEIRS): those where the line's
+    side is exactly what a submission wrote there and the workspace's line has a file of its own, each with the
+    reason. The landing takes the workspace's side for these.
+
+    A `prove` from inside a run records the submission on the watcher's line while the run works in its own
+    workspace, and the run then publishes its review at the path the submission wrote a first text at. Neither line
+    has the other's commit, so the two meet as a conflict, though only one of them is anybody's work: had the run
+    begun after the submission, its review would have been a plain change to that text. Three of three campaign
+    landings on 2026-12-03 were taken back for this and resolved by hand, each time by taking the run's side.
+
+    The rule is exact, and project_pr.submission_wrote owns it: a review file in a comparison's folder whose bytes
+    on the line are the placeholder rendered again from the comparison beside it, or have the digest the queue's log
+    recorded when `prove` wrote them. One byte else, another file, or a line that deleted the file: a conflict."""
+    import project_pr
+
+    def at(revision):
+        def read(path):
+            shown = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", revision, "--", "root-file:" + json.dumps(path)],
+                                   cwd=root, capture_output=True)
+            return shown.stdout if shown.returncode == 0 else None
+        return read
+
+    line, cache = at(ours), {}
+
+    def cached(path):
+        if path not in cache:
+            cache[path] = line(path)
+        return cache[path]
+
+    theirs_has = at(theirs)
+    found = {}
+    for path in files:
+        why = project_pr.submission_wrote(cached, path)
+        if why and theirs_has(path) is not None:
+            found[path] = why
+    return found
 
 
 def commit_id(where: Path, rev: str) -> str:
@@ -395,6 +437,13 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         if jj(root, "log", "--no-graph", "-r", f"{before} & empty() & ~@", "-T", "change_id", snapshot=False).stdout.strip():
             jj(root, "abandon", before, snapshot=False)  # left empty, but described (sync.py's "Record session traces")
         merge = jj(root, "log", "--no-graph", "-r", "@", "-T", "change_id").stdout.strip()
+        # Before anything is regenerated: a review the line holds only as a submission's own record gives way to the
+        # review the workspace's line publishes there (submission_sides). What is left in conflict is real work.
+        taken = submission_sides(root, ours, theirs, conflicted(root))
+        if taken:
+            took = jj(root, "restore", "--from", theirs, "--", *(f"root-file:{json.dumps(path)}" for path in taken))
+            if took.returncode != 0:
+                taken = {}  # left in conflict, and the merge is taken back below as any other
     files, failed = conflicted(root), None
     sync = root / "llm-dlc" / "tools" / "sync.py"
     if sync.exists():  # the generated trace files, which every line's commits rewrite
@@ -416,7 +465,13 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
                           f"The work in the workspace {workspace} was committed while this line moved on, so its commits "
                           f"come in by a merge. Nothing but the generated trace files met; they were regenerated from "
                           f"the session files.")
-    r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1]],
+    said = []
+    if taken:
+        # The one thing a landing decides between two lines, so the merge's own words carry it, file by file.
+        said = ["-m", f"{len(taken)} review file(s) met that this line held only as a submission's own record, and the "
+                      f"workspace {workspace}'s line publishes each: its side is taken (landing.py, submission_sides). "
+                      + "; ".join(f"{path}: the line held {why}" for path, why in sorted(taken.items()))]
+    r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
                        cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         raise Problem(f"the merge is made but its commit reported: {(r.stderr or r.stdout).strip()[-600:]}")
@@ -425,12 +480,13 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
     # results, say): it goes back to being uncommitted, on top, the files on disk as they are, for that session's
     # own commit.
     with sync_lock(root):
-        foreign = [f for f in jj(root, "diff", "-r", "@-", "--name-only").stdout.splitlines() if not generated(f)]
+        foreign = [f for f in jj(root, "diff", "-r", "@-", "--name-only").stdout.splitlines() if not generated(f) and f not in taken]
         if foreign:
             moved = jj(root, "squash", "--from", "@-", "--into", "@", "--keep-emptied", "-u", "--", *foreign)
             if moved.returncode:
                 raise Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
+            **({"submissionReviews": sorted(taken)} if taken else {}),
             **({"leftUncommitted": foreign} if foreign else {}), **({"dropped": dropped} if dropped else {})}
 
 

@@ -249,6 +249,308 @@ class HeldQueue(unittest.TestCase):
         return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith("{") else out.getvalue()
 
 
+class WhatAPhaseCost(HeldQueue):
+    def test_the_queue_shows_what_each_phase_cost_by_its_own_turns_and_the_cap_as_it_stands(self):
+        """A run's turns are recorded once each at their own cost (session_costs.py). The queue's listing gives each
+        phase's sum, and `assembly` gives the spend cap against those sums, not against a flat charge a phase."""
+        costs = brief_queue.single_run.session_costs
+        claude = lambda total, n: {"type": "result", "session_id": "a-continued-session", "uuid": f"made-up-{n}", "total_cost_usd": total}
+        codex = lambda own, n: {"type": "result", "session_id": "a-codex-session", "client": "codex", "attempt": f"{n}.jsonl", "total_cost_usd": own}
+        run = lambda name: brief_queue.single_run.Run(self.root, name).dir
+        costs.account(self.root, claude(408.83, 0), fresh=True)  # what the session had spent before this run
+        for n, total in enumerate((494.04, 500.46, 514.33), 1):
+            costs.account(self.root, claude(total, n), run_dir=run("ended"), kind="cycle", cycle=n)
+        for n, own in enumerate((75.81, 0.61, 17.66), 1):
+            costs.account(self.root, codex(own, n), run_dir=run("ended-setup"), kind="cycle", cycle=n)
+        with brief_queue.locked(self.root) as data:
+            data["entries"][0]["runs"] = {"setup": "ended-setup", "domain": "ended"}
+            data["assemblyLedger"] = {"starts": 2, "admissions": {}, "charges": {}, "phases": {
+                "ended-setup": {"stage": "setup", "reservedCents": 1600, "admissions": 1, "open": False},
+                "ended": {"stage": "domain", "reservedCents": 7600, "admissions": 1, "open": True}}}
+        with mock.patch.object(brief_queue, "run_state", lambda root, name: "stopped"):
+            row = self.queue("list", "--json")["queue"][0]
+        self.assertEqual(row["costs"], {"setup": {"usd": 94.08, "turns": 3}, "domain": {"usd": 105.5, "turns": 3}})
+        budget = mock.Mock()
+        with mock.patch.object(brief_queue.proof_line, "HostBudget", lambda root: budget):
+            first = self.queue("assembly", "maxSpendCents=90000", "domainReserveCents=9000")
+            again = self.queue("assembly", "--measured")
+        self.assertEqual((first["policy"]["maxSpendCents"], first["policy"]["setup"]), (90000, 1))
+        self.assertEqual({k: again["policy"][k] for k in ("maxSpendCents", "domainReserveCents", "setup", "cpus", "setupReserveCents")},
+                         {"maxSpendCents": 90000, "domainReserveCents": 9000, "setup": 2, "cpus": 12, "setupReserveCents": 1600},
+                         "the measured operating point changes its two controls and leaves a cap a person set")
+        self.assertEqual({k: again["spend"][k] for k in ("chargedCents", "reportedCents", "capCents", "openPhases")},
+                         {"chargedCents": 9408 + 10550, "reportedCents": 9408 + 10550, "capCents": 90000, "openPhases": 1})
+        self.assertEqual(again["usage"]["phases"]["ended"]["turns"], 3)
+
+
+# The stand-in `next` of a made-up checkout that holds a copy of the queue's code: the command as it is, with its steps
+# recorded instead of taken (one line a step: which code took it, in which process). Its landing step brings the code
+# the run landed, as a commit of the checkout, which is all a landing is to the queue's own code.
+NEXT_STANDIN = """
+import json, os, shutil, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brief_queue
+
+ROOT, MADE = Path(__file__).resolve().parents[2], Path(os.environ["STANDIN_MADE"])
+
+
+def jj(*args):
+    return subprocess.run(["jj", "--quiet", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def step(root, data, entry, s, name, finished):
+    with open(MADE / "steps.log", "a") as log:
+        log.write(json.dumps({"step": f"{entry['name']}: {name}", "pid": os.getpid(),
+                              "code": getattr(brief_queue, "STANDIN_CODE", "the code the run landed")}) + "\\n")
+    if name == "domain-land":
+        shutil.copy(MADE / "landed-brief_queue.py", ROOT / "llm-dlc/tools/brief_queue.py")
+        if os.environ.get("STANDIN_LANDING") != "uncommitted":
+            jj("commit", "-m", "Land the run, which changed the queue's own code")
+    if name in brief_queue.START_STEPS:
+        entry["state"] = name.split("-")[0]
+        return {"started": entry["name"]}
+    return None
+
+
+def commit(root, paths, title, body):
+    paths = brief_queue.changed(root, paths)
+    if paths:
+        jj("commit", "-m", title, "--", *paths)
+
+
+brief_queue.step, brief_queue.commit, brief_queue.take_inbox = step, commit, lambda root: []
+brief_queue.AS_COMMAND = True  # this file is the command, as brief_queue.py is in a real checkout
+sys.exit(brief_queue.main(sys.argv[1:]))
+"""
+
+
+@cost("tool")
+class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
+    """`next` runs the code it loaded, and one of its steps lands a run that may have changed that code. On 2026-12-03
+    the `next` that landed in-the-loop-run-lessons-fast-follow at 17:03Z did not settle the fifteen entries that run's
+    rule had just made settleable; the next `next` did, at 20:11Z. Here a checkout holds a copy of the queue's code
+    with that rule taken out, the stand-in landing brings the code as it is, and one queued entry's review is landed
+    and reported: only the landed code settles it."""
+
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root, self.made = self.tmp / "checkout", self.tmp / "made"
+        self.made.mkdir()
+        for folder, pattern in (("llm-dlc/tools", "*.py"), ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py")):
+            (self.root / folder).mkdir(parents=True, exist_ok=True)
+            for path in (TOOLS.parents[1] / folder).glob(pattern):
+                if not path.name.startswith("test_"):
+                    shutil.copy(path, self.root / folder / path.name)
+        own = self.root / "llm-dlc/tools/brief_queue.py"
+        shutil.copy(own, self.made / "landed-brief_queue.py")
+        rule = "def settle_reported(root: Path) -> list[dict]:\n"
+        text = own.read_text()
+        self.assertEqual(text.count(rule), 1)
+        own.write_text(text.replace(rule, rule + "    return []  # a line of before the rule: nothing is settled as reported\n")
+                       + '\nSTANDIN_CODE = "the code before the landing"\n')
+        (self.root / "llm-dlc/tools/next_standin.py").write_text(NEXT_STANDIN)
+        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n__pycache__/\n")
+        (self.root / "llm-dlc/loops").mkdir(parents=True)
+        self.entry = an_entry(self.root)
+        (self.root / self.entry["project"] / "review.json").write_text(json.dumps(a_review()))
+        self.env = {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ITL_QUEUE_NEXT_CARRY")},
+                    "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "HOME": str(self.tmp / "home"),
+                    "BRIEF_QUEUE_INBOX": str(self.tmp / "inbox"), "XDG_STATE_HOME": str(self.tmp / "state"),
+                    "STANDIN_MADE": str(self.made), "PYTHONDONTWRITEBYTECODE": "1"}
+        self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)
+        self.jj("commit", "-m", "The made-up checkout: the queue's code of before the rule, and a landed, reported review")
+        (self.root / "llm-dlc/loop-summaries").mkdir(parents=True)
+        (self.root / brief_queue.QUEUE).write_text(json.dumps({"defaults": {}, "entries": [
+            {"name": "ended", "state": "domain", "source": "a.md", "done": ["setup-start", "setup-land", "notes", "domain-start"], "runs": {}},
+            self.entry]}))
+
+    def jj(self, *args, cwd=None):
+        return subprocess.run(["jj", "--quiet", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True, env=self.env).stdout
+
+    def next(self, *args, **env):
+        done = subprocess.run([sys.executable, str(self.root / "llm-dlc/tools/next_standin.py"), "next", *args], cwd=self.root,
+                              capture_output=True, text=True, env={**self.env, **env}, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        return json.loads(done.stdout)
+
+    def steps(self):
+        return [json.loads(line) for line in (self.made / "steps.log").read_text().splitlines()]
+
+    def logged(self, action):
+        return [e for e in map(json.loads, (self.root / brief_queue.LOG).read_text().splitlines()) if e["action"] == action]
+
+    @cost("tool")
+    def test_the_steps_after_the_landing_are_the_landed_codes_and_it_settles_at_once(self):
+        out = self.next("--finished")
+        took = self.steps()
+        self.assertEqual([(t["step"], t["code"]) for t in took],
+                         [("ended: domain-land", "the code before the landing"), ("ended: checkpoint", "the code the run landed"),
+                          ("ended: cleanup", "the code the run landed")], "and nothing is started for the entry whose review is landed")
+        self.assertEqual(len({t["pid"] for t in took}), 1, "the same process, become the landed code")
+        self.assertEqual(([r["name"] for r in out["reconciled"]], out["done"], out["next"]),
+                         ([self.entry["name"]], ["ended"], "the queue is empty: nothing to start"))
+        self.assertEqual(out["steps"], ["ended: domain-land", "ended: checkpoint", "ended: cleanup"], "one report of the whole call")
+        handed, = self.logged("handover")
+        self.assertEqual((out["handover"]["times"], out["handover"]["to"], handed["after"]), (1, handed["code"]["to"], "ended: domain-land"))
+        self.assertNotEqual(handed["code"]["from"], handed["code"]["to"])
+        self.assertEqual([e["name"] for e in self.logged("reported")], [self.entry["name"]])
+        self.assertEqual(self.jj("diff", "-r", "@", "--name-only"), "", "the log is committed, the handover's line with it")
+        self.assertEqual(list((self.root / "llm-dlc/loop-summaries").glob("queue-next-handover-*")), [], "what was carried is taken")
+        # A second `next` has nothing to land and nothing to become.
+        again = self.next()
+        self.assertEqual((again.get("handover"), len(self.logged("handover")), len(self.steps())), (None, 1, 3))
+
+    @cost("tool")
+    def test_code_that_is_not_the_checkouts_last_commit_is_not_handed_over_to_and_the_call_goes_on(self):
+        out = self.next("--finished", STANDIN_LANDING="uncommitted")  # an edit under way in the working copy is not a landing
+        self.assertEqual({t["code"] for t in self.steps()}, {"the code before the landing"})
+        self.assertEqual([t["step"] for t in self.steps()],
+                         ["ended: domain-land", "ended: checkpoint", "ended: cleanup", f"{self.entry['name']}: generate-start"])
+        self.assertNotIn("handover", out)
+        refused, = out["handoverRefused"]
+        self.assertIn("it is not the checkout's last commit", refused)
+        self.assertIn("this call goes on as it is", refused)
+        self.assertEqual((len(self.logged("handover")), [e["why"] for e in self.logged("handover-refused")]),
+                         (0, ["it is not the checkout's last commit (files of the queue's code are changed or new in the working copy)"]))
+
+
+class HandedOver(Exception):
+    """os.execv's stand-in: the process would be the landed code from here on."""
+
+
+class TheHandoverToTheLandedCode(HeldQueue):
+    """The rules of `next`'s handover to its own landed code, in process: the code is a made-up folder, the landing a
+    step that rewrites a file of it, and os.execv a stand-in that ends the call."""
+
+    def setUp(self):
+        super().setUp()
+        self.code = self.root / "code"
+        for folder in ("llm-dlc/tools", "jobs"):
+            (self.code / folder).mkdir(parents=True)
+        self.own = self.code / "llm-dlc/tools/brief_queue.py"
+        self.own.write_text("# the queue's code as this call loaded it\n")
+        self.lands, self.committed, self.execs, recorded = ["# the code the run landed\n"], True, [], brief_queue.step
+
+        def step(root, data, entry, s, name, finished):
+            if name == "domain-land" and self.lands:
+                self.own.write_text(self.lands.pop(0))
+            return recorded(root, data, entry, s, name, finished)
+
+        def execv(path, argv):
+            self.execs.append((argv, os.environ.get(brief_queue.HANDOVER_ENV)))
+            raise HandedOver()
+
+        for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "CODE_ROOT", self.code),
+                  mock.patch.object(brief_queue, "AS_COMMAND", True), mock.patch.object(brief_queue.os, "execv", execv),
+                  mock.patch.object(brief_queue, "own_code_committed", lambda root=None: self.committed),
+                  mock.patch.object(brief_queue, "own_code_starts", lambda entry, root: brief_queue.own_code_digest()),
+                  mock.patch.object(sys, "argv", [str(TOOLS / "brief_queue.py"), "next", "--finished"]),
+                  mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k != brief_queue.HANDOVER_ENV}, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def logged(self, action):
+        log = self.root / brief_queue.LOG
+        return [e for e in map(json.loads, log.read_text().splitlines()) if e["action"] == action] if log.exists() else []
+
+    def ended(self):
+        return json.loads((self.root / brief_queue.QUEUE).read_text())["entries"][0]
+
+    def test_a_landing_that_changed_the_code_ends_this_calls_steps_and_the_landed_code_is_started_with_what_was_done(self):
+        loaded = brief_queue.own_code_digest()
+        with self.assertRaises(HandedOver):
+            brief_queue.main(["next", "--finished"], root=self.root)
+        self.assertEqual(self.steps, ["ended: domain-land"], "the code that was loaded takes no step after the landing")
+        self.assertIn("domain-land", self.ended()["done"], "and the queue is saved first: the landing is not taken twice")
+        (argv, carry), = self.execs
+        self.assertEqual(argv, [sys.executable, str(TOOLS / "brief_queue.py"), "next"], "no --finished: no run is left to speak for")
+        left = json.loads(Path(carry).read_text())
+        landed = brief_queue.own_code_digest()
+        self.assertEqual((left["from"], left["to"], left["report"]["steps"], left["root"]), (loaded, [landed], ["ended: domain-land"], str(self.root)))
+        self.assertEqual([(e["code"], e["after"]) for e in self.logged("handover")], [({"from": loaded, "to": landed}, "ended: domain-land")])
+        # The landed code, the same process: it takes what was left, does the rest, and reports all of it once.
+        with mock.patch.dict(os.environ, {brief_queue.HANDOVER_ENV: carry}):
+            out = self.queue("next")
+            self.assertNotIn(brief_queue.HANDOVER_ENV, os.environ, "taken once: no child and no later call inherits it")
+        self.assertEqual(out["steps"], ["ended: domain-land", "ended: checkpoint", "ended: cleanup"])
+        self.assertEqual((out["done"], out["started"], out["handover"]["from"], out["handover"]["to"], out["handover"]["times"]),
+                         (["ended"], "waiting", loaded, landed, 1))
+        self.assertFalse(Path(carry).exists())
+        self.assertEqual(len(self.execs), 1)
+
+    def test_a_handover_that_cannot_be_made_is_said_and_logged_and_the_call_goes_on_as_it_is(self):
+        self.committed = False
+        out = self.queue("next", "--finished")
+        self.assertEqual(self.steps, ["ended: domain-land", "ended: checkpoint", "ended: cleanup", "waiting: setup-start"])
+        self.assertEqual((self.execs, len(out["handoverRefused"]), len(self.logged("handover-refused"))), ([], 1, 1), "asked once, not at every step")
+        self.assertIn("not the checkout's last commit", out["handoverRefused"][0])
+        for answer, why in ((None, "git does not say"), (True, "does not start, or changed again")):
+            self.committed = answer
+            own = brief_queue.OwnCode(None)
+            self.own.write_text(f"# another landing: {why}\n")
+            with mock.patch.object(brief_queue, "own_code_starts", lambda entry, root: None):
+                self.assertIn(why, brief_queue.hand_over(self.root, own, own.landed(), {"steps": []}))
+            self.assertIsNone(own.landed(), "what was declined is not asked about again")
+
+    def test_a_call_never_becomes_the_same_code_twice_nor_hands_over_without_end(self):
+        own = brief_queue.OwnCode({"to": ["a" * 64]})
+        self.own.write_text("# landed\n")
+        landed = own.landed()
+        own.chain.append(landed)
+        self.assertIn("became that very code already", brief_queue.hand_over(self.root, own, landed, {}))
+        own = brief_queue.OwnCode({"to": [f"{n:064x}" for n in range(brief_queue.HANDOVER_LIMIT)]})
+        self.own.write_text("# landed again\n")
+        self.assertIn(f"handed over {brief_queue.HANDOVER_LIMIT} times already", brief_queue.hand_over(self.root, own, own.landed(), {}))
+        self.assertEqual(self.execs, [])
+
+    def test_a_call_that_lands_no_code_of_the_queues_hands_nothing_over(self):
+        self.lands = []
+        (self.code / "llm-dlc/tools/test_brief_queue.py").write_text("# a test is no part of what `next` runs\n")
+        out = self.queue("next", "--finished")
+        self.assertEqual((self.execs, "handoverRefused" in out, "handover" in out, self.logged("handover")), ([], False, False, []))
+        self.assertEqual(len(self.steps), 4)
+
+    def test_a_caller_in_process_is_no_command_and_cannot_become_other_code(self):
+        with mock.patch.object(brief_queue, "AS_COMMAND", False):  # a test, another tool that calls main()
+            out = self.queue("next", "--finished")
+        self.assertEqual((self.execs, "handoverRefused" in out, len(self.steps), self.logged("handover-refused")), ([], False, 4, []))
+
+    def test_the_proof_workflows_dispatch_stops_at_a_landing_of_the_queues_code_and_the_landed_code_admits_the_rest(self):
+        data = json.loads((self.root / brief_queue.QUEUE).read_text())
+        data.update(assembly=proof_line.configured({}), entries=[{"name": "x", "state": "generate", "source": "x.md", "project": "verification/projects/p/q/1/pins",
+                                                                   "done": ["generate-start"], "runs": {"generate": "x-generate"}}])
+        (self.root / brief_queue.QUEUE).write_text(json.dumps(data))
+        calls, commits = [], []
+
+        def admit(root, data, api, budget, **given):
+            calls.append({k: v for k, v in given.items() if v})
+            if len(calls) == 1:
+                self.own.write_text("# the code the run landed\n")
+                data["entries"][0]["done"].append("generate-land")
+                return {"workflow": "Proof Workflow", "startedRuns": [], "steps": ["x generate-land"], "done": [], "blocked": {},
+                        **({"codeLanded": True} if api.code_landed() else {})}
+            return {"workflow": "Proof Workflow", "startedRuns": [{"run": "x-setup"}], "steps": ["x brief"], "done": [], "blocked": {"y": "no slot"}}
+
+        for p in (mock.patch.object(proof_line, "admit", admit), mock.patch.object(proof_line, "HostBudget", lambda root: None),
+                  mock.patch.object(brief_queue, "settle_reported", lambda root: []),
+                  mock.patch.object(brief_queue, "commit", lambda root, paths, *a: commits.append(paths))):
+            p.start()
+            self.addCleanup(p.stop)
+        with self.assertRaises(HandedOver):
+            brief_queue.main(["next", "--finish", "x-generate", "a-generation"], root=self.root)
+        self.assertEqual(calls, [{"acknowledge": ["x-generate", "a-generation"]}])
+        (argv, carry), = self.execs
+        self.assertEqual((argv[2:], json.loads(Path(carry).read_text())["report"]["steps"], self.ended()["done"]),
+                         (["next"], ["x generate-land"], ["generate-start", "generate-land"]))
+        with mock.patch.dict(os.environ, {brief_queue.HANDOVER_ENV: carry}):
+            out = self.queue("next")
+        self.assertEqual(calls[1], {}, "the landed code admits with nothing left to acknowledge")
+        self.assertEqual((out["steps"], out["startedRuns"], out["blocked"], out["handover"]["times"]),
+                         (["x generate-land", "x brief"], [{"run": "x-setup"}], {"y": "no slot"}, 1))
+        self.assertIn([brief_queue.LOG], commits, "the handover is a line of the log, and the log is committed")
+
+
 TEMPLATE = "# A made-up template\n\n## First text\n\nFirst of {name}: {{brief}}.\n\n## Continue message\n\nGo on, {name}: {{brief}}.\n"
 
 
@@ -1053,6 +1355,40 @@ class AProveFromInsideARun(Checkout):
         # Asked again by URL, nothing is queued for it: the report is landed.
         self.assertEqual(brief_queue.submit_project(self.root, PR, get)[0]["report"], row["report"])
         self.assertEqual([e["state"] for e in self.data()["entries"]], ["done"])
+
+    @cost("tool")
+    def test_a_submission_replayed_from_a_runs_workspace_and_its_publication_land_with_no_conflict(self):
+        # Three of three campaign landings on 2026-12-03 were taken back: `prove` committed a five-line placeholder
+        # review.md on the watcher's line, and the run published its review at the same path in its own workspace.
+        # A submission's own record is now what no publication writes (the comparison, the routing, the list).
+        from test_project_pr import A, B, D, api, metadata
+        self.write({"defaults": {}, "entries": []})
+        self.run_record()
+        get = api({"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}})
+        row, = brief_queue.submit_project(self.ws, PR, get)
+        entry, = self.data()["entries"]
+        folder = self.root / entry["project"]
+        self.assertTrue((folder / "comparison.json").is_file(), "the submission's record is on the watcher's line")
+        self.assertEqual(sorted(p.name for p in folder.glob("review.*")), [], "and it is no file a publication writes")
+        self.assertNotIn(f"{entry['project']}/review.md", entry["projectFiles"])
+        self.assertEqual(self.jj("diff", "-r", "@", "--name-only"), "", "all of it is committed")
+        # The run takes the submission's record into its workspace as it is, and publishes its review beside it.
+        there = self.ws / entry["project"]
+        there.mkdir(parents=True)
+        for name in ("comparison.json", "routing.json"):
+            shutil.copy(folder / name, there / name)
+        (there / "review.md").write_text("# Proof Workflow review\n\nThe run's own review, in full.\n")
+        self.publish(entry, {"schema": "project-pr-review/v1", "state": "reported", "url": row["url"], "assessment": None,
+                             "revisions": {"parent": row["before"], "fix": row["after"]}})
+        landed = self.land()  # fails on a conflict
+        self.assertEqual((folder / "review.md").read_text(), "# Proof Workflow review\n\nThe run's own review, in full.\n")
+        self.run_record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"}, landed=landed)
+        self.assertEqual([r["name"] for r in self.queue("next")["reconciled"]], [entry["name"]])
+        # Before there is a review, `report` says where it will be and how the entry stands, as it did.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            brief_queue.main(["report", PR, "--json"], root=self.root)
+        self.assertEqual(json.loads(out.getvalue())["state"], "reported")
 
     @cost("tool")
     def test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question(self):
