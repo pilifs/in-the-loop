@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T06:27:34.445Z",
-  "duration_seconds": 1602008,
+  "ended": "2026-12-04T06:35:05.981Z",
+  "duration_seconds": 1602459,
   "stats": {
-    "turns": 2726,
-    "api_calls": 11342,
-    "tool_calls": 9826,
+    "turns": 2729,
+    "api_calls": 11354,
+    "tool_calls": 9837,
     "tool_errors": 107,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28368,
-      "output_tokens": 4458259,
-      "cache_read_input_tokens": 3748868554,
-      "cache_creation_input_tokens": 15389338
+      "input_tokens": 28398,
+      "output_tokens": 4463160,
+      "cache_read_input_tokens": 3754036344,
+      "cache_creation_input_tokens": 15400391
     }
   },
   "tools": {
-    "Bash": 9409,
+    "Bash": 9420,
     "SendMessage": 190,
     "Edit": 69,
     "ToolSearch": 34,
@@ -448,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T06:27:34.445Z",
-      "turns": 64,
-      "api_calls": 334,
+      "ended": "2026-12-04T06:35:05.981Z",
+      "turns": 67,
+      "api_calls": 346,
       "usage": {
-        "input_tokens": 798,
-        "output_tokens": 142568,
-        "cache_read_input_tokens": 82903185,
-        "cache_creation_input_tokens": 552693
+        "input_tokens": 828,
+        "output_tokens": 147469,
+        "cache_read_input_tokens": 88070975,
+        "cache_creation_input_tokens": 563746
       },
-      "peak_context_tokens": 425987
+      "peak_context_tokens": 437040
     }
   ],
   "log": {
-    "sha256": "125b0ee5cf8ad6e6db2f839a6755b933890710a68e9a0261fb58730ea6d7df7b",
-    "bytes": 171465019,
-    "lines": 101571,
-    "gzip_bytes": 26464605,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/125b0ee5cf8ad6e6db2f839a6755b933890710a68e9a0261fb58730ea6d7df7b.jsonl.gz"
+    "sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db",
+    "bytes": 171605984,
+    "lines": 101673,
+    "gzip_bytes": 26481286,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27876,6 +27876,62 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574: passed: 3 passed step(s) in 1m42s, peak 710.2 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-spring-framewo-37234-7a405fbcacf2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "125b0ee5cf8ad6e6db2f839a6755b933890710a68e9a0261fb58730ea6d7df7b"
+    },
+    {
+      "change_id": "nzypzmyrtmmkqrtospwrltmuwrrkutzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Jackson Core #1698: request completed, pin job queued (verification pending)",
+      "body": "The setup phase of the brief pr-jackson-core-1698-e733eae1f0cd completes the Proof Workflow's existing request for the pair e7acd64c..211cf2c5: the source now points at this machine's jackson-core mirror (which holds both pins), the case uses the landed-tests task template with its runtime closure (Maven 3.10.0, JDK 21.0.13+9, the Jackson build profile), a caller-runtime task gives the registered plan's observation task its name, and the routing index is recorded by digest. Five judgment calls are on record.\n\nPin job: 20261203-223850-pr-jackson-core-1698-pin-47c57711 (batch pr-jackson-core-1698-e733eae1f0cd-pin). setup.py check accepted the request; nothing was fetched or built inline.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "yoonzxuummuoumwvmyrnpxqkxwrkkswl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the Jackson Core #1698 setup tasks (verification pending)",
+      "body": "The pin job passed and the input lock of the setup pr-jackson-core-1698-e733eae1f0cd is pinned with no problems. The request gained the shared operation base (the empty /usr/share/base-files, every dependency through the door), the template case was expanded again for it, and the two readiness operations were written: landed-tests at tests-run (8d05196e18d3) and caller-runtime at builds (c46c024ed5e0).\n\nTask jobs are in the batch pr-jackson-core-1698-e733eae1f0cd; each waits for its resolution job, which the queue's keeper admits.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "wyqyuptkysvyltlvozrquztzykwvruty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Jackson Core #1698 setup: rebuild the gone jackson-base 2.18.11-SNAPSHOT parent, pin again (verification pending)",
+      "body": "Both task resolutions (readiness 8d05196e18d3 landed-tests, c46c024ed5e0 caller-runtime) were withheld at fetch as absent: com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT is no longer served by the local S mirror, Maven Central or Central's snapshot repository (2.18.11 was released 2026-09-20). Following run-setup step 4, the request adds FasterXML/jackson-bom (this machine's mirror) as a source and the case a rebuild of jackson-bom/jackson-base at 2.18.11-SNAPSHOT on branch 2.18; expand wrote the task rebuilt-inputs. Judgment J6 records the call. The pin job 20261203-223850-pr-jackson-core-1698-pin-678f6e81 brings the mirror's 2.18 branch up to date from github.com/FasterXML (an allowed source) and chooses the revision by the one rule; nothing was fetched or built in the session.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "xyspkytmrlpzkwosvlwrotpqmrystyxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Jackson Core #1698 setup: lock pinned with jackson-bom 51eb4657, rebuild queued (verification pending)",
+      "body": "The pin job 20261203-223850-pr-jackson-core-1698-pin-678f6e81 passed and setup.py lock composed the input lock (pinned, 7 entries, no problems). By the one rule the lock chose jackson-bom 51eb4657b141 on branch 2.18, the last commit before the fix's commit time that states 2.18.11-SNAPSHOT. setup.py tasks wrote the readiness operation 6092cf345d1c for the task rebuilt-inputs, which rebuilds jackson-bom and jackson-base at that revision; its job 20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3 is queued. landed-tests and caller-runtime wait for its receipt and are written again by tasks afterwards.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "wmtmuyktqsostvnnovrupvyxxrmowttu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Jackson Core #1698 setup: rebuilt parent ready, landed-tests and caller-runtime queued on it (verification pending)",
+      "body": "The task rebuilt-inputs (readiness 6092cf345d1c, job 20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3, result in commit 9144382e6b95) kept a tree of the jackson-bom and jackson-base 2.18.11-SNAPSHOT POMs rebuilt from jackson-bom 51eb4657. setup.py tasks then wrote the operations for landed-tests (dfb77acf7b3f, tests-run) and caller-runtime (1945dec9ba36, builds), which read that tree at their door; their jobs 20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574 and 20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-0a7d397b supersede the two blocked earlier.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "zomuqxnkymzwzvlszsomyqzknrxoxsrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Jackson Core #1698 setup complete: landed tests run and caller runtime built on the rebuilt parent",
+      "body": "Both task receipts, recorded by the watcher in commit 9fec6613eadf, are ready. landed-tests (readiness dfb77acf7b3f, tests-run): on the fix 211cf2c5 the landed classes ErrorReportConfigurationTest and ParserErrorHandlingTest ran 19 tests with 0 failures, errors or skips, including errorTokenLengthBoundedInAllModes and shortErrorTokenReportedExactlyInAllModes; on the parent e7acd64c 17 ran, all passing. caller-runtime (readiness 1945dec9ba36, builds) holds each pin's jackson-core JAR; its runtime scope is the JAR alone. Both ran offline in one round, the door closed, no unlisted source. Both pins build against jackson-bom/jackson-base 2.18.11-SNAPSHOT rebuilt from jackson-bom 51eb4657 (J6), which the record marks as a reconstruction. J7 records that these levels are enough for the brief; setup.py record wrote the setup record (3 ready, 0 withheld, 7 judgments) into the setup page.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
+    },
+    {
+      "change_id": "xvuooquzoqltzzpxqtonywonrmwtmtuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1698-e733eae1f0cd-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1698-e733eae1f0cd-brief-setup (session 1f4734e1-b185-4644-8ffd-22b5881a8cb4) worked in the workspace proof-line-e233258193c8dac59f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db"
     }
   ],
   "logs": {
@@ -28858,6 +28914,12 @@
       "lines": 81461,
       "gzip_bytes": 21078090,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/11e38c6d991951dd5c0c54e6dc514d18c85bef31656118cd9e36dc35b51f6fa8.jsonl.gz"
+    },
+    "11f96c98880eae6140e6c29c3d37a11cfdf57fc5893f12b449997915c30e78db": {
+      "bytes": 171605984,
+      "lines": 101673,
+      "gzip_bytes": 26481286,
+      "url": null
     },
     "12084b28b13a37e73ce51e12ed4a89db624568b0269470604bf456026b2f6192": {
       "bytes": 112786950,

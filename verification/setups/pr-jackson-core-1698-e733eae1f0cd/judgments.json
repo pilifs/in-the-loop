@@ -1,0 +1,58 @@
+[
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Kept the Proof Workflow's request and immutable pair, with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+    "why": "That mirror already holds both pins (e7acd64c and 211cf2c5) by their commit ids, so the pin job clones nothing; the pins themselves are unchanged",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's observation version), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the profile's) for jackson-base 2.18.11-SNAPSHOT",
+    "why": "Both pins declare jackson-base:2.18.11-SNAPSHOT as parent. jackson-bom 2.18.11 was released 2026-09-20, so that snapshot was last published about 75 days ago and may still be served; try the project's own snapshot repository first, and only if the resolution is withheld as absent rebuild jackson-base/jackson-bom from the jackson-bom mirror (step 4) before any released-input fallback",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Two tasks: landed-tests at tests-run (the landed ErrorReportConfigurationTest and ParserErrorHandlingTest run at the fix, and at the parent where it has them) and caller-runtime at builds, the same template step on the same spec under the name the registered plan's route uses (setupTask caller-runtime, observation JDK 21)",
+    "why": "The brief asks for a named, passing landed-revision test result for the configured-maximum assertion (tests-run), and the Proof Workflow looks the original JARs and ordered runtime closure up by the task name caller-runtime; the template only names its task landed-tests, so the second task costs one more small Maven resolution but lets the domain run start without a mid-proof add",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.routing.json by its SHA-256; no routingSubject",
+    "why": "Its one position is this pair with the decision build-proof, so no task is stopped; the executable row is subject-717b9bb83eab (shipped-runtime), the other two rows are scope and open and need no setup task (pinned source only)",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "No earlier receipt reused; EW-1 (examples/365-jackson-async-token-offsets/adapter/campaign/AsyncTokens.java) needs no setup",
+    "why": "No receipt covers this pair (the brief says so, and the project-depth Jackson setups are other pins). EW-1 is a caller-side source file the domain agent compiles against the caller-runtime JARs; it uses only jackson-core's public API",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Rebuild the parent com.fasterxml.jackson:jackson-base (with jackson-bom) at 2.18.11-SNAPSHOT from FasterXML/jackson-bom, branch 2.18, by the one rule (skill step 4), before any fallback; the source jackson-bom is added to the request with this machine's mirror, and pinNetwork stays fetch so that the pin job brings the mirror's 2.18 branch up to date (the mirror holds the 2.18 tags but no 2.18 branch).",
+    "why": "Both resolutions (8d05196e18d3 landed-tests, c46c024ed5e0 caller-runtime) were withheld at fetch, absent, for jackson-base-2.18.11-SNAPSHOT.pom at all three repositories of resolveFrom: 2.18.11 was released 2026-09-20, after the fix (2026-09-11), and its snapshots are gone. The input comes from the project's own unreleased line, so the skill's ladder rebuilds it first. jackson-bom's 2.18 line names a released parent, jackson-parent 2.18.4, so nothing else needs rebuilding. The parent is a reconstruction: the build of the pins on it is not the build FasterXML ran in September.",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T06:01:37+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "The two receipts are enough for the brief: landed-tests (readiness dfb77acf7b3f, tests-run) for the named landed-revision test result it asks for, and caller-runtime (readiness 1945dec9ba36, builds) for the per-pin JARs and runtime closure the seven public-API observations Q1-Q7 run on, on JDK 21.0.13+9 (Temurin). Setup is complete with no fallback.",
+    "why": "Both resolutions passed offline in one round with the door closed, no unlisted source. In landed-tests, the fix side ran 19 tests in ErrorReportConfigurationTest and ParserErrorHandlingTest with 0 failures, 0 errors, 0 skipped, including errorTokenLengthBoundedInAllModes and shortErrorTokenReportedExactlyInAllModes; the parent side ran 17 of them, all passing. caller-runtime builds both pins; the runtime scope of jackson-core is the JAR alone (FastDoubleParser is shaded into it), so the caller's class path is that JAR plus the JDK. Condition: both pins were built against jackson-base/jackson-bom 2.18.11-SNAPSHOT rebuilt from jackson-bom 51eb4657 (J6), a reconstruction of build configuration only; the jackson-core classes are compiled from the exact pinned sources, so the observations are about those revisions' code, not about any artifact FasterXML published.",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T06:29:41+00:00"
+  }
+]

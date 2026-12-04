@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3",
+  "title": "pr-1698: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1698-e733eae1f0cd (request verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1698-e733eae1f0cd"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    ],
+    "proof-generation": [
+      "2d92bda557d7160ba3ed791312f46c890bb0b118ea0c6e978feb7968cad178e4"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1698-e733eae1f0cd-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1698-e733eae1f0cd"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1698",
+  "batch": {
+    "id": "pr-jackson-core-1698-e733eae1f0cd",
+    "row": "pr-1698-rebuilt-inputs",
+    "work": "7793d8a3f3a7b236470a6e2b75a34a048a07b8f433cc679fa7ed8287a1c3a24f"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:38:50.147784+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/rebuilt.json"
+  ]
+}
