@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T11:36:25.427Z",
-  "duration_seconds": 1465122,
+  "ended": "2026-12-04T11:37:05.730Z",
+  "duration_seconds": 1465162,
   "stats": {
     "turns": 504,
-    "api_calls": 5520,
+    "api_calls": 5521,
     "tool_calls": 4821,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112683,
-      "output_tokens": 3453740,
-      "cache_read_input_tokens": 1915049322,
-      "cache_creation_input_tokens": 10824055
+      "input_tokens": 112687,
+      "output_tokens": 3457351,
+      "cache_read_input_tokens": 1915607846,
+      "cache_creation_input_tokens": 10824238
     }
   },
   "tools": {
@@ -380,24 +380,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T11:36:25.427Z",
+      "ended": "2026-12-04T11:37:05.730Z",
       "turns": 28,
-      "api_calls": 358,
+      "api_calls": 359,
       "usage": {
-        "input_tokens": 858,
-        "output_tokens": 239779,
-        "cache_read_input_tokens": 124842564,
-        "cache_creation_input_tokens": 838347
+        "input_tokens": 862,
+        "output_tokens": 243390,
+        "cache_read_input_tokens": 125401088,
+        "cache_creation_input_tokens": 838530
       },
-      "peak_context_tokens": 557365
+      "peak_context_tokens": 558711
     }
   ],
   "log": {
-    "sha256": "1a307424a06abfff54e143668824b10ec9354358e45f6e197a87c5212b80dc95",
-    "bytes": 93908936,
-    "lines": 46017,
-    "gzip_bytes": 15624473,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1a307424a06abfff54e143668824b10ec9354358e45f6e197a87c5212b80dc95.jsonl.gz"
+    "sha256": "08fb2efdabe0833eaca14fbaf78d34bc2d7e7067a328fdee371a2feea3f8b423",
+    "bytes": 93917758,
+    "lines": 46022,
+    "gzip_bytes": 15626695,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/08fb2efdabe0833eaca14fbaf78d34bc2d7e7067a328fdee371a2feea3f8b423.jsonl.gz"
   },
   "subagents": [
     {
@@ -26142,6 +26142,14 @@
       "summary": "Merge the single-agent run pr-commons-collect-731-1393bc51f5f3-brief into the line",
       "body": "The single-agent run pr-commons-collect-731-1393bc51f5f3-brief (session 1e117996-0fc5-4b22-9969-095a2c0f0780) worked in the workspace proof-line-6748a1e86e5247cc90 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "1a307424a06abfff54e143668824b10ec9354358e45f6e197a87c5212b80dc95"
+    },
+    {
+      "change_id": "qqttzzzknzwvrpvtnplzlqmsyyxtnwpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-6748a1e86e5247cc90 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/public/adapter/review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "08fb2efdabe0833eaca14fbaf78d34bc2d7e7067a328fdee371a2feea3f8b423"
     }
   ],
   "logs": {
@@ -26252,6 +26260,12 @@
       "lines": 35543,
       "gzip_bytes": 11789793,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/08e2af7981016a717e38ad102b74c68c4520c0dacbfc3108f5598fc9850b6a15.jsonl.gz"
+    },
+    "08fb2efdabe0833eaca14fbaf78d34bc2d7e7067a328fdee371a2feea3f8b423": {
+      "bytes": 93917758,
+      "lines": 46022,
+      "gzip_bytes": 15626695,
+      "url": null
     },
     "0a3983be3e69b661b15a975f540a87cd073f979237c09ad246156b7b57898c7f": {
       "bytes": 89166886,
