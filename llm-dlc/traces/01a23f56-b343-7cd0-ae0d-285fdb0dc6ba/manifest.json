@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a23f56-b343-7cd0-ae0d-285fdb0dc6ba",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": null,
   "client": {
@@ -62,8 +62,8 @@
   "commits": [
     {
       "change_id": "luowpnqrovkpkpszqkxymluptqrnlkup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "10f73fdb6d364cd6ccdfc9fe7dc575a7d718b071",
+      "immutable": true,
       "summary": "Register the Spring #37234 zero read-timeout brief",
       "body": "Trace the two timeout setters from the pinned factory to a pending HTTP exchange and an unread response body. Register five in-process caller predictions, including the reversed setter order and the adjacent positive Duration values at the millisecond conversion limit.\n\nClassified the complete two-file change, checked the reported failure and upstream assertions, and recorded earlier Spring evidence. The handoff reader recovered all five claims with their controls and falsifiers. All local links resolve and the changed-test selector found no applicable tests.",
       "log_sha256": "e731e33381cf6ddcb3d2ccd1382041b8f2a0a28aee515261aad365ed014ab29c"
