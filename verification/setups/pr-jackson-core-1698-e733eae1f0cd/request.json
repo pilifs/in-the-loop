@@ -10,6 +10,11 @@
       "name": "jackson-core",
       "url": "https://github.com/FasterXML/jackson-core.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+    },
+    {
+      "name": "jackson-bom",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
     }
   ],
   "cases": [
@@ -143,6 +148,77 @@
           }
         },
         {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-1698: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json",
+              "sha256": "c9278c87fe0eaf27a1b906efdde96ce9c2220ca797642f34d698cc98add2c254"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "2.18",
+                "version": "2.18.11-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-bom",
+                  "com.fasterxml.jackson:jackson-base"
+                ],
+                "why": "Both pins name the parent com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT (from jackson-bom's base module). Both resolutions (readiness 8d05196e18d3, c46c024ed5e0) were withheld at fetch as absent for it at every repository the request names (the S mirror, Maven Central, Central's snapshot repository): 2.18.11 was released on 2026-09-20 and its snapshots are gone. Its own parent, jackson-parent 2.18.4, is a release."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        },
+        {
           "name": "caller-runtime",
           "level": "builds",
           "independent": true,
@@ -199,6 +275,18 @@
             },
             "role": "the registered plan's setupTask `caller-runtime` (environment `observation`, JDK 21): the template's step on the same case spec, held at the level builds; its artifacts-fix.json and artifacts-parent.json name each pin's jackson-core JAR and its resolved runtime scope. The landed tests' result is the task landed-tests, at tests-run"
           }
+        }
+      ],
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "2.18",
+          "version": "2.18.11-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-bom",
+            "com.fasterxml.jackson:jackson-base"
+          ],
+          "why": "Both pins name the parent com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT (from jackson-bom's base module). Both resolutions (readiness 8d05196e18d3, c46c024ed5e0) were withheld at fetch as absent for it at every repository the request names (the S mirror, Maven Central, Central's snapshot repository): 2.18.11 was released on 2026-09-20 and its snapshots are gone. Its own parent, jackson-parent 2.18.4, is a release."
         }
       ]
     }

@@ -32,5 +32,11 @@ No earlier receipt covers this pair; EW-1 is a caller-side source file and needs
   template setups use; the case was expanded again for it.
 - Task jobs submitted (batch `pr-jackson-core-1698-e733eae1f0cd`): `landed-tests` (operation `8d05196e18d3`, tests-run)
   and `caller-runtime` (operation `c46c024ed5e0`, builds), each waiting for its resolution.
-- If the resolution is withheld because `jackson-base:2.18.11-SNAPSHOT` is no longer served (2.18.11 was released
-  2026-09-20), the next step is a rebuild of it from the `jackson-bom` mirror (skill step 4), before any fallback.
+- Both resolutions were withheld at `fetch`, `absent`: `jackson-base-2.18.11-SNAPSHOT.pom` is served by none of
+  the three repositories (the S mirror, Central, Central's snapshots); 2.18.11 was released 2026-09-20.
+- Skill step 4 (J6): the case now rebuilds `jackson-bom` and `jackson-base` at `2.18.11-SNAPSHOT` from
+  FasterXML/jackson-bom, branch `2.18`, by the one rule (last commit at or before the fix's commit time stating
+  that version). Its own parent, `jackson-parent:2.18.4`, is a release. `expand` added the task `rebuilt-inputs`;
+  a new pin job (`20261203-223850-pr-jackson-core-1698-pin-678f6e81`) brings the mirror's `2.18` branch up to date
+  and chooses the revision. Then: lock, `tasks` (the rebuild alone), and `tasks` again for `landed-tests` and
+  `caller-runtime` on the kept tree. The parent is then a reconstruction, and every record says so.
