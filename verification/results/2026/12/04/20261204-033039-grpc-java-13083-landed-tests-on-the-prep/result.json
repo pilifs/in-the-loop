@@ -1,0 +1,698 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep",
+  "title": "grpc-java-13083: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m50s, peak 2.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-033039-grpc-java-13083-landed-tests-on-the-prep.json",
+    "sha256": "9a17c7e2853d76662f88f063841b492d66ed6f4267f6fb97e2d52605159ff744",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep",
+      "title": "grpc-java-13083: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "grpc-java-13083",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "grpc-java-13083-landed-tests",
+        "work": "c8ed8a3eef7dd635e7ed04fd16be9decf59132c7a88568652689ad782544fe23"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-04T03:30:39+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-proof-campaign-fast-follow"
+      },
+      "needs": [
+        {
+          "readiness": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e",
+      "format": 4
+    }
+  },
+  "sourceCommit": "aba2af6fe1392c4f67090614bcbc572cd4dd6c25",
+  "startedAt": "2026-12-04T05:20:55+00:00",
+  "finishedAt": "2026-12-04T05:24:59+00:00",
+  "wallSeconds": 244.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 497816,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "c3b7b463de319ac4c547e3ea3011ecc20e2c8c41",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2682187776,
+    "wallSeconds": 230.9,
+    "cpuSeconds": 599.9,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 77.081,
+      "cpuSeconds": 199.477,
+      "cpuThrottledSeconds": 10.108,
+      "peakMemoryBytes": 2407751680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 101,
+        "bytes": 8335,
+        "sha256": "be580bbb9a023f64cedc994a074fd251941bbeb321ae2aa77f4d317dba1d3120",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :grpc-api:testFixturesJar",
+        "> Task :grpc-census:compileJava",
+        "> Task :grpc-census:processResources NO-SOURCE",
+        "> Task :grpc-census:classes",
+        "> Task :grpc-census:jar",
+        "> Task :grpc-context:processResources NO-SOURCE",
+        "> Task :grpc-context:classes UP-TO-DATE",
+        "> Task :grpc-context:jar",
+        "> Task :grpc-core:compileTestJava",
+        "> Task :grpc-core:processTestResources",
+        "> Task :grpc-core:testClasses",
+        "> Task :grpc-inprocess:processResources NO-SOURCE",
+        "> Task :grpc-inprocess:classes",
+        "> Task :grpc-inprocess:jar",
+        "> Task :grpc-stub:processResources NO-SOURCE",
+        "> Task :grpc-stub:classes",
+        "> Task :grpc-stub:jar",
+        "> Task :grpc-testing:processResources",
+        "> Task :grpc-testing:classes",
+        "> Task :grpc-testing:jar",
+        "> Task :grpc-util:processResources",
+        "> Task :grpc-util:classes",
+        "> Task :grpc-util:jar",
+        "> Task :grpc-core:test",
+        "> Task :grpc-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-fix-0qvuu4i_/tree",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 14s",
+        "29 actionable tasks: 29 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on grpc-core-1.86.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/grpc/internal/RetriableStream$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 41"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "io.grpc.internal.RetriableStreamTest"
+          ],
+          "executed": 60,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 76.044,
+      "cpuSeconds": 197.573,
+      "cpuThrottledSeconds": 8.106,
+      "peakMemoryBytes": 2682187776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 101,
+        "bytes": 8409,
+        "sha256": "465d8ed896fd089f3dcf7a595b85e0d9e9aa0159fde604a9395dbaaf2658fc12",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :grpc-api:testFixturesJar",
+        "> Task :grpc-census:compileJava",
+        "> Task :grpc-census:processResources NO-SOURCE",
+        "> Task :grpc-census:classes",
+        "> Task :grpc-census:jar",
+        "> Task :grpc-context:processResources NO-SOURCE",
+        "> Task :grpc-context:classes UP-TO-DATE",
+        "> Task :grpc-context:jar",
+        "> Task :grpc-core:compileTestJava",
+        "> Task :grpc-core:processTestResources",
+        "> Task :grpc-core:testClasses",
+        "> Task :grpc-inprocess:processResources NO-SOURCE",
+        "> Task :grpc-inprocess:classes",
+        "> Task :grpc-inprocess:jar",
+        "> Task :grpc-stub:processResources NO-SOURCE",
+        "> Task :grpc-stub:classes",
+        "> Task :grpc-stub:jar",
+        "> Task :grpc-testing:processResources",
+        "> Task :grpc-testing:classes",
+        "> Task :grpc-testing:jar",
+        "> Task :grpc-util:processResources",
+        "> Task :grpc-util:classes",
+        "> Task :grpc-util:jar",
+        "> Task :grpc-core:test",
+        "> Task :grpc-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-15ejc1ag/t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 13s",
+        "29 actionable tasks: 29 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on grpc-core-1.86.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/grpc/internal/RetriableStream$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 41"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 77.757,
+      "cpuSeconds": 202.859,
+      "cpuThrottledSeconds": 9.72,
+      "peakMemoryBytes": 2602053632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 131,
+        "bytes": 10024,
+        "sha256": "6b60c249bc7d0950bdb1a5b744c071cef2321bd1257af203d138fb68da30eb95",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.cancelDuringStartBeforeRegistration(RetriableStreamTest.java:240)",
+        "",
+        "RetriableStreamTest > hedging_cancelBeforeRegistration FAILED",
+        "    java.lang.NullPointerException: Cannot invoke \"java.util.List.add(Object)\" because \"this.state.buffer\" is null",
+        "        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)",
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.hedging_cancelBeforeRegistration(RetriableStreamTest.java:245)",
+        "",
+        "RetriableStreamTest > transparentRetry_cancelBeforeRegistration FAILED",
+        "    java.lang.NullPointerException: Cannot invoke \"java.util.List.add(Object)\" because \"this.state.buffer\" is null",
+        "        at io.grpc.internal.RetriableStream.start(RetriableStream.java:403)",
+        "        at io.grpc.internal.RetriableStreamTest.assertCancelDuringStart(RetriableStreamTest.java:269)",
+        "        at io.grpc.internal.RetriableStreamTest.transparentRetry_cancelBeforeRegistration(RetriableStreamTest.java:253)",
+        "",
+        "60 tests completed, 3 failed",
+        "",
+        "> Task :grpc-core:test FAILED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-zm7kzd",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':grpc-core:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-zm7kz",
+        "",
+        "* Try:",
+        "> Run with --scan to get full insights.",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 15s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1012,
+      "sha256": "6eca445df69067b04c0258638eb15ddc4a2aea01a4b6264788615ef159e7e5d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 112374,
+      "sha256": "039551735a4af9bb7136e6c067508fa90f53b823f34a0ee623018063cc87a2ab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1059,
+      "sha256": "19c40517e5d905e7c65755842da266ded5adaf3bec0b39e5bd0cfb7f7a1da208",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 112377,
+      "sha256": "4855d06b676bfd7d9e0a80cd8b91d7b470ec933b2531f7edad44c5b5e3c63df2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1148,
+      "sha256": "0a3447cbb8cb255b54086fe7a5d51e7011470b33395f670acc8a3f08505b0e93",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T05:25:50+00:00",
+    "applied": [
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "615e005c238097bf23408a086f68758074b29e5e6a22768bb7ed38dadf7bb8f8",
+    "disk": {
+      "resultBytes": 307200,
+      "retainedBytes": 14163968
+    }
+  },
+  "attempt": {
+    "id": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/readiness/82e04fb3505e8362",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/readiness/82e04fb3505e8362/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/readiness/82e04fb3505e8362/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033039-grpc-java-13083-landed-tests-on-the-prep/001-85aa35/readiness/82e04fb3505e8362/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "646c48c0d920f448a10290f8d8aef86c9a403ec3f367af13c8738d3696f5653f",
+      "receiptAt": "2026-12-03T23:40:45+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.9,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep.001.85aa35"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6616.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 244.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 230.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 599.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 230.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T052459Z-617364e6db8a36c0",
+      "outputs": "20261204T052459Z-6510841c594e75a9",
+      "diff": "20261204T052459Z-6834819c0d1ef699"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 752029732864,
+    "peakBytes": 3612385280,
+    "endBytes": 2738651136,
+    "retainedBytes": 14135296,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
