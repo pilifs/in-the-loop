@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-107: "a test run leaves nothing" counts another live session's transcript as the tests' doing
+
+- **Status**: open.
+- **Raised**: 2026-12-04 by the brief queue's watcher (vm-1): job `20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0`, the fast follow's third submission of that replay and the first on a runner that reads its test runner's lines, failed with "step 1 ... exited 1" although every test passed ("default tier: 47 of 47 passed").
+- **Found**: `lib/tools/tests_leave_nothing.py` reported "the test run left 2 file(s) changed where a commit looks": `~/.codex/sessions/2026/12/04/rollout-2026-12-04T05-16-03-01a23f7b-1faf-….jsonl` and `…-1fcb-….jsonl`. Both were created at 05:16:03, one second after the Proof Workflow's Codex run `pr-jackson-core-1698-e733eae1f0cd-generate` started (05:16:02), and that run was writing to them while the job ran (05:25:11 to 05:28:41). The tests did not touch them; the check compares the session folders before and after, so on a machine where other agents work it fails whenever one of them writes. With the assembly line running sessions beside the queue's jobs, that is most of the time.
+- **Needs**: the check to tell the tests' writes from other sessions': for instance to leave out a transcript whose session was already live when the run began or belongs to a process outside the test run's tree, or to look at the tests' own home and the repository's trace files rather than the shared client folders. With a test of a concurrent writer.
+- **Closes when**: the replay passes on a machine with a live session beside it.
+
 ### VF-106: a run's new door form fails its own task jobs until it lands, with no traceback to say why
 
 - **Status**: open in part. The run fixed the skew itself (VF-104, items 13 and 14: a job whose readiness needs the runner's newer code carries job format level 4, which an earlier runner holds for the landed one, and `jobs/evidence.py` reads this repository's test runner); what is left here is that a pipeline failure keeps no traceback, and the two jobs to run again once the landed runner is at work.
