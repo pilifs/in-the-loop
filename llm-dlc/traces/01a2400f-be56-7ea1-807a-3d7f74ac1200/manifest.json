@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2400f-be56-7ea1-807a-3d7f74ac1200",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/pr-jsoup-2595-a2efbe938",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T07:58:24.025Z",
+  "ended": "2026-12-04T08:08:59.226Z",
+  "duration_seconds": 635,
+  "stats": {
+    "turns": 1,
+    "api_calls": 57,
+    "tool_calls": 147,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 139915,
+    "usage": {
+      "input_tokens": 113157,
+      "output_tokens": 18067,
+      "cache_read_input_tokens": 5059840,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 97,
+    "exec": 43,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief-generation.md",
+    "llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief.md",
+    "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T07:58:24.025Z",
+      "ended": "2026-12-04T08:08:59.226Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 113157,
+        "output_tokens": 18067,
+        "cache_read_input_tokens": 5059840,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 139915
+    }
+  ],
+  "log": {
+    "sha256": "1de8e8f541e2bfdbdebea37824dba371ab8f2e39e375df554862fc2291781672",
+    "bytes": 1311288,
+    "lines": 411,
+    "gzip_bytes": 282691,
+    "path": "llm-dlc/traces/01a2400f-be56-7ea1-807a-3d7f74ac1200/logs/1de8e8f541e2bfdbdebea37824dba371ab8f2e39e375df554862fc2291781672.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vmxtlvsorktmqtvmsokvlrpvkuoommnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the verification brief for jsoup name normalization",
+      "body": "Register eleven public API observations and two build observations for jsoup #2595. The attribute-order reversal tests which value survives on each pin. Separate predictions cover selector round trips and exact Unicode value matching. The build observations cover the japicmp baseline and its packaged candidate.\n\nChecked every added and removed line across the 28 paths against the submitted patch. The registration gate accepted all thirteen questions, the brief matches the frozen routing and earlier-work records, and the changed-test selector found no applicable tests. Runtime and build results remain for verification.",
+      "log_sha256": "1de8e8f541e2bfdbdebea37824dba371ab8f2e39e375df554862fc2291781672"
+    }
+  ],
+  "logs": {
+    "1de8e8f541e2bfdbdebea37824dba371ab8f2e39e375df554862fc2291781672": {
+      "bytes": 1311288,
+      "lines": 411,
+      "gzip_bytes": 282691,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-57f0fe91504bb205ae"
+}
