@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:36:17.057Z",
-  "duration_seconds": 1595330,
+  "ended": "2026-12-04T04:57:30.457Z",
+  "duration_seconds": 1596604,
   "stats": {
-    "turns": 2699,
-    "api_calls": 11203,
-    "tool_calls": 9695,
+    "turns": 2701,
+    "api_calls": 11225,
+    "tool_calls": 9717,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28036,
-      "output_tokens": 4397330,
-      "cache_read_input_tokens": 3698472542,
-      "cache_creation_input_tokens": 15252648
+      "input_tokens": 28084,
+      "output_tokens": 4408454,
+      "cache_read_input_tokens": 3705041205,
+      "cache_creation_input_tokens": 15271961
     }
   },
   "tools": {
-    "Bash": 9284,
+    "Bash": 9304,
     "SendMessage": 188,
-    "Edit": 66,
+    "Edit": 68,
     "ToolSearch": 34,
     "Read": 29,
     "Write": 29,
@@ -56,6 +56,7 @@
     "examples/tools/targets/test_acceptance.py",
     "examples/tools/test_scaffold_example.py",
     "examples/tools/validate_example.py",
+    "jobs/assembly_records.py",
     "llm-dlc/loops/domain-foundations-strategy.md",
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
     "llm-dlc/operating-notes.md",
@@ -63,6 +64,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_brief_run.py",
+    "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/test_single_run.py",
     "verification/findings.md",
@@ -446,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:36:17.057Z",
-      "turns": 37,
-      "api_calls": 195,
+      "ended": "2026-12-04T04:57:30.457Z",
+      "turns": 39,
+      "api_calls": 217,
       "usage": {
-        "input_tokens": 466,
-        "output_tokens": 81639,
-        "cache_read_input_tokens": 32507173,
-        "cache_creation_input_tokens": 416003
+        "input_tokens": 514,
+        "output_tokens": 92763,
+        "cache_read_input_tokens": 39075836,
+        "cache_creation_input_tokens": 435316
       },
-      "peak_context_tokens": 289297
+      "peak_context_tokens": 308610
     }
   ],
   "log": {
-    "sha256": "611650033704f2295bec49b24d2bef915577ea79225c5687c0c65a11e77e4316",
-    "bytes": 169683221,
-    "lines": 100260,
-    "gzip_bytes": 26249588,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/611650033704f2295bec49b24d2bef915577ea79225c5687c0c65a11e77e4316.jsonl.gz"
+    "sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518",
+    "bytes": 169952887,
+    "lines": 100463,
+    "gzip_bytes": 26279034,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27490,6 +27492,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-spring-framewo-37234-7a405fbcacf2-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "611650033704f2295bec49b24d2bef915577ea79225c5687c0c65a11e77e4316"
+    },
+    {
+      "change_id": "qulmkutyvysuvpoxtlprnkpnlzlxxuyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a generated brief land with its routing and earlier-work siblings",
+      "body": "brief_queue.py next --finish refused to land JUnit #6307's generate run (pr-junit-framework-6307-9d98b7524908-generate, commit ponnpnvr): assembly_records.phase_outputs let a phase land the entry's -brief.md, -brief-generation.md, -brief-setup.md and -setup.md, but not the two files the generate prompt itself has the author save beside the brief, -brief.routing.json (llm-dlc/project-proof.md: 'its .routing.json sibling') and -brief.earlier-work.json, so every Proof Workflow generate run would stop at its landing. The two exact sibling paths of the entry's own brief are now allowed; another entry's sibling, or any other name, still goes to proposals/. A unit test covers both; test_proof_line passes (15), and the door, readiness and setup test files that test_costs.py run --changed chose pass with TMPDIR under ~/.cache/in-the-loop (they fail with /tmp, which the offline step mounts empty).",
+      "log_sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518"
     }
   ],
   "logs": {
@@ -36974,6 +36984,12 @@
       "lines": 60220,
       "gzip_bytes": 16391895,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e807682fdd639ab6508fe52155e784f9c066d9a7770dda8e2e427dfd3dde22fc.jsonl.gz"
+    },
+    "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518": {
+      "bytes": 169952887,
+      "lines": 100463,
+      "gzip_bytes": 26279034,
+      "url": null
     },
     "e82ccda8e87a0b717cc42a4e244322a2d6241a997c5deaaf1beff9be056401b6": {
       "bytes": 40381670,

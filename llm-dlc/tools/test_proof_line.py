@@ -425,6 +425,19 @@ class Admission(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"proposals"):
             records.phase_outputs(root,scope,lambda path:None,["lib/tests/costs.json"])
 
+    def test_a_generated_brief_lands_with_its_routing_and_earlier_work_siblings(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        case = "verification/projects/p/q/1/pins"
+        (root/case).mkdir(parents=True)
+        (root/case/"comparison.json").write_text(json.dumps({"entry":"pr-q-1","before":"a","after":"b"}))
+        scope = {"case":case,"generation":"a"*64,"producer":"pr-q-1-generate"}
+        records.phase_outputs(root, scope, lambda path:None,
+                              [f"llm-dlc/loops/pr-q-1-brief{tail}" for tail in
+                               (".md", "-generation.md", ".routing.json", ".earlier-work.json")])
+        for foreign in ("llm-dlc/loops/pr-q-2-brief.routing.json", "llm-dlc/loops/pr-q-1-brief.notes.json"):
+            with self.assertRaisesRegex(ValueError,"proposals"):
+                records.phase_outputs(root, scope, lambda path:None, [foreign])
+
     def test_integration_writer_checks_all_patch_bases_before_applying_and_can_retry(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         case = "verification/projects/p/q/1/pins"

@@ -273,7 +273,10 @@ def phase_outputs(root, scope, origin, changed):
                 path.startswith("llm-dlc/traces/") or
                 path in ("llm-dlc/index.json",) or path in (f"llm-dlc/decisions/single-{producer}.md", f"llm-dlc/decisions/single-{producer}.jsonl") or
                 path in (f"llm-dlc/loops/{entry}-brief.md", f"llm-dlc/loops/{entry}-brief-setup.md",
-                         f"llm-dlc/loops/{entry}-brief-generation.md", f"llm-dlc/loops/{entry}-setup.md")):
+                         f"llm-dlc/loops/{entry}-brief-generation.md", f"llm-dlc/loops/{entry}-setup.md",
+                         # The generate prompt has the author save its routing and its earlier-work lookup beside
+                         # the brief (llm-dlc/project-proof.md, "its .routing.json sibling").
+                         f"llm-dlc/loops/{entry}-brief.routing.json", f"llm-dlc/loops/{entry}-brief.earlier-work.json")):
             continue
         if path.startswith("verification/jobs/"):
             job = json.loads((root / path).read_bytes())
