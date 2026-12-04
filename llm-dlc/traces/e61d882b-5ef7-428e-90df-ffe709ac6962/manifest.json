@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T18:26:40.386Z",
-  "duration_seconds": 1489737,
+  "ended": "2026-12-04T18:31:55.964Z",
+  "duration_seconds": 1490053,
   "stats": {
     "turns": 542,
-    "api_calls": 5855,
-    "tool_calls": 5125,
+    "api_calls": 5857,
+    "tool_calls": 5126,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113495,
-      "output_tokens": 3728978,
-      "cache_read_input_tokens": 2009528052,
-      "cache_creation_input_tokens": 11501677
+      "input_tokens": 113501,
+      "output_tokens": 3729528,
+      "cache_read_input_tokens": 2010054669,
+      "cache_creation_input_tokens": 11502814
     }
   },
   "tools": {
-    "Bash": 4571,
+    "Bash": 4572,
     "SendMessage": 197,
     "Edit": 109,
     "Read": 74,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-04T18:26:40.386Z",
+      "ended": "2026-12-04T18:31:55.964Z",
       "turns": 8,
-      "api_calls": 104,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 74331,
-        "cache_read_input_tokens": 19859032,
-        "cache_creation_input_tokens": 234078
+        "input_tokens": 258,
+        "output_tokens": 74881,
+        "cache_read_input_tokens": 20385649,
+        "cache_creation_input_tokens": 235215
       },
-      "peak_context_tokens": 262994
+      "peak_context_tokens": 264131
     }
   ],
   "log": {
-    "sha256": "b538c4c06094f51bfb2ec836818f47b58b1342f8577a84df5acd5ad2ea6b178b",
-    "bytes": 101428415,
-    "lines": 49144,
-    "gzip_bytes": 17060134,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b538c4c06094f51bfb2ec836818f47b58b1342f8577a84df5acd5ad2ea6b178b.jsonl.gz"
+    "sha256": "bbfa21cdc47035d3ef7f7da0a2ca7fcd7ce58ce4b23182e006fbae02a61dbf2f",
+    "bytes": 101454348,
+    "lines": 49163,
+    "gzip_bytes": 17062791,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bbfa21cdc47035d3ef7f7da0a2ca7fcd7ce58ce4b23182e006fbae02a61dbf2f.jsonl.gz"
   },
   "subagents": [
     {
@@ -27294,6 +27294,14 @@
       "summary": "Merge the redact-by-default run, its findings renumbered VF-115",
       "body": "Brings in lmrktqzo from the run in-the-loop-redact-by-default (workspace foundation-domain-streams): values of review kinds are sealed as markers by default, approval restores unpublished logs, allow-list and marker ids are keyed, sync.py allow rekey, redaction rules stamped 3db172584cee. Its finding was numbered VF-113, the number that lyxzwnym had already given to the untriaged remaining-defect claims (referenced by VF-065 entries 30-32 and the queued review-defect brief), so the landed VF-113 is kept and the run's becomes VF-115, with its references renumbered in verification/findings.md (its own heading, VF-114's Raised line, the VF-109 status and the VF-100 note) and in its results page; its VF-114 keeps its number. findings.md was the one file changed on both sides; the trace files were regenerated. Also records the watcher's two answers to the run (D001 continue at a compaction, D002 stop: outcome reached).",
       "log_sha256": "b538c4c06094f51bfb2ec836818f47b58b1342f8577a84df5acd5ad2ea6b178b"
+    },
+    {
+      "change_id": "qxxswkwlzvvxsqmozrmunzloxyxsqvzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the redact-by-default replay",
+      "body": "The redact-by-default run added verification/experiments/redact-by-default/replay.py, which the script inventory did not list, so jobs/test_script_inventory.py failed on the merged line (103 of 104 changed-test files passed). jobs/script_inventory.py --write adds its row (historical-only tool, two run records); the test passes again.",
+      "log_sha256": "bbfa21cdc47035d3ef7f7da0a2ca7fcd7ce58ce4b23182e006fbae02a61dbf2f"
     }
   ],
   "logs": {
@@ -30440,6 +30448,12 @@
       "lines": 13318,
       "gzip_bytes": 5661547,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bb9273623ec543d6d022a01d2bf3e2ffd96a2dfe86cdeac9a306b8488d42d8e1.jsonl.gz"
+    },
+    "bbfa21cdc47035d3ef7f7da0a2ca7fcd7ce58ce4b23182e006fbae02a61dbf2f": {
+      "bytes": 101454348,
+      "lines": 49163,
+      "gzip_bytes": 17062791,
+      "url": null
     },
     "bc1f5f81e32f24d37ed1147b1f32c24265fc416d977c7e9ca3e349a5df3c25fe": {
       "bytes": 95057921,

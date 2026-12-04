@@ -1627,6 +1627,29 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/redact-by-default/replay.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md",
+    "verification/findings.md"
+   ],
+   "recordsCount": 2
+  },
+  {
    "script": "verification/experiments/verification-intake-fast-follow-10/evaluate.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -1930,6 +1953,7 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/vm_inventory.py",
     "verification/capture.py",
+    "verification/experiments/redact-by-default/replay.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
    ],
    "pages": [
@@ -4928,13 +4952,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 194,
+  "of": 195,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 108,
-   "historical-only tool": 53,
+   "historical-only tool": 54,
    "orphan candidate": 23
   }
  }
