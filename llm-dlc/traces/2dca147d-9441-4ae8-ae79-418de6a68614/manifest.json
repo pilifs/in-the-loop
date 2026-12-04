@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T03:32:50.512Z",
-  "duration_seconds": 142039,
+  "ended": "2026-12-04T03:44:41.698Z",
+  "duration_seconds": 142751,
   "stats": {
     "turns": 100,
-    "api_calls": 2221,
-    "tool_calls": 2330,
+    "api_calls": 2229,
+    "tool_calls": 2338,
     "tool_errors": 31,
     "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 255551,
-      "output_tokens": 3023998,
-      "cache_read_input_tokens": 690388161,
-      "cache_creation_input_tokens": 8083898
+      "input_tokens": 255567,
+      "output_tokens": 3030274,
+      "cache_read_input_tokens": 692846168,
+      "cache_creation_input_tokens": 8427799
     }
   },
   "tools": {
-    "Bash": 2012,
+    "Bash": 2020,
     "Read": 174,
     "Write": 77,
     "Edit": 30,
@@ -343,24 +343,24 @@
     {
       "index": 15,
       "started": "2026-12-03T23:30:17.113Z",
-      "ended": "2026-12-04T03:32:50.512Z",
+      "ended": "2026-12-04T03:44:41.698Z",
       "turns": 5,
-      "api_calls": 170,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 251341,
-        "output_tokens": 135509,
-        "cache_read_input_tokens": 32990954,
-        "cache_creation_input_tokens": 974757
+        "input_tokens": 251357,
+        "output_tokens": 141785,
+        "cache_read_input_tokens": 35448961,
+        "cache_creation_input_tokens": 1318658
       },
-      "peak_context_tokens": 343809
+      "peak_context_tokens": 355361
     }
   ],
   "log": {
-    "sha256": "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d",
-    "bytes": 62185381,
-    "lines": 23248,
-    "gzip_bytes": 10834062,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d.jsonl.gz"
+    "sha256": "bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd",
+    "bytes": 62305893,
+    "lines": 23327,
+    "gzip_bytes": 10847187,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd.jsonl.gz"
   },
   "subagents": [
     {
@@ -1513,6 +1513,14 @@
       "summary": "Hold a job whose operation needs a newer runner (verification pending)",
       "body": "gRPC #13083 and Jackson Dataformats Binary #905 are ready at the level tests-run: their resolutions run readiness.py of the commit that asks, so their receipts are this line's. Their task jobs, which run the same steps again on the ready bundle, then failed on the watcher's runner, whose code is the line before: gRPC's because that runner's Gradle init script does not send the settings script's class path to the door (Could not GET r8-8.1.44.pom from Maven Central, with no network), Jackson's with KeyError 'path' on the prepared tree beside the base. The replay of a test run that leaves nothing to sync failed twice the same way: its step succeeded and the runner's reader of the promise knew none of the test runner's lines. Each failure said nothing of its case.\n\nThe job format already holds a job a runner cannot read (level 3, 2026-12-03). It now has a level 4 for what an operation asks of the runner: jobs/schema/job-format.json lists the operation's words that need it (door.pins, door.ivy, door.content, a prepared tree beside the base), and a job that needs such a readiness is stamped with that level when it is submitted (pipeline.operation_level, readiness_level, in stamp_format). A runner of an earlier line then leaves the job for the runner of the landed code instead of failing it. jobs/test_view.py holds the table to both lists and shows the stamping; it fails on the code before.\n\nAsked again at level 4, each superseding its failed job: 20261204-033039-grpc-java-13083-landed-tests-on-the-prep, 20261204-033040-jackson-dataformats-binary-905-landed-te, 20261204-033040-gradle-39630-landed-tests-on-the-prepare (whose resolution, readiness 910f2716224c, is running), and 20261204-033057-proof-campaign-replay-a-test-run-leaves-70054e4c6eb0. They start once this line has landed and the runner has handed over; until then view shows them held, with both levels.\n\nVerified here: jobs/test_view.py and jobs/test_batch.py pass (30 tests); the cost lint agrees. jobs/README.md and the operating notes say the rule.",
       "log_sha256": "61c815aa29e3c750d27f5a20677c99a038b148c75815c68eb6ec80fb415f844d"
+    },
+    {
+      "change_id": "mspzxvmtlrnwspyukvsmxtmovxmkpxst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin a Java 8 toolchain for Gradle's replay (verification pending)",
+      "body": "Gradle #39630's fifth replay with its own dependency verification on (readiness 910f2716224c) is the first in which every repository of the build answered through the door: with each repository asked for what it holds, the fix side ran 1,039 tasks in 15 minutes, r8 8.5.35 from google() and the nightly distribution from distributions-snapshots among its inputs. It stopped at ':wrapper-main:gr8GrShadowedJar': the gr8 plugin asks for a Java 8 toolchain, and toolchain auto-provisioning is off. That is a blocker of the build's own tool chain, beyond the door's rule for what vouches for a file and beyond its layout.\n\nThe profile names 8 beside 17 under toolchains (this machine has Temurin 8u512), and the pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c pins it (batch proof-campaign-replays-pin). The task is asked for again once the lock holds it.\n\nVerified here: test_costs.py run --changed over the two commits before passed, 106 of 106 files; jobs/test_template.py passes with the profile.",
+      "log_sha256": "bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd"
     }
   ],
   "logs": {
@@ -1904,6 +1912,12 @@
       "bytes": 22090727,
       "lines": 8034,
       "gzip_bytes": 3839617,
+      "url": null
+    },
+    "bc1e2b5469654b2b2c3732e2b28877954d258c5b3165b9fd8a27edf25cd27ffd": {
+      "bytes": 62305893,
+      "lines": 23327,
+      "gzip_bytes": 10847187,
       "url": null
     },
     "bdf6b3ffe37c4d2be9463e9894eb0e12c81e0862c278a63308fd7888b6211078": {
