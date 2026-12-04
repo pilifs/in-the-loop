@@ -17,7 +17,7 @@ After this brief a wave runs from submission to its last publication without a p
 
 This runs after `in-the-loop-redact-by-default` and before `java-pr-proof-transfer-20`, whose twelve first attempts have ended but whose ledger that study still has to freeze. So:
 - **Don't reopen, rerun, replan or reland any entry of the batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4`**, and leave its recorded outcomes as they are, blocked ones included.
-- Test each change on stand-ins, or on cases of earlier campaigns (`verification-intake-fast-follow-10`, `guided-java-pr-calibration-10`).
+- Test each change on stand-ins, or on cases of earlier campaigns (`verification-intake-fast-follow-10`, `guided-java-pr-calibration-10`). The batch's own records may be read, never rerun.
 - A fix that would change how one of the twelve would have gone is recorded as such, for that study to read.
 
 Leave these out:
@@ -35,6 +35,8 @@ Leave these out:
   - An entry the line now unblocks returns to dispatch, and the record names the commit that unblocked it. That is how product or operational work that aims to unblock cases shows that it did.
   - A brief may name the dead-lettered entries it aims to unblock. Its results then say, for each, whether it was unblocked and by which commit.
   - A person can hold an entry in the list whatever the line does. Hold the blocked entries of batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4` there until `java-pr-proof-transfer-20` has frozen its ledger: a fix from this brief must not restart one of its first attempts.
+  - It takes an entry that has started, as long as none of its phases is running. Spring #37234 had run its setup before it blocked, so `move` refused it, and on 2026-12-04 it was withdrawn so that the queue could reach the briefs behind it (VF-108).
+  - A withdrawn generation can be reopened (`brief_queue.py reopen NAME --generation G`, with `--dry-run`). It returns to the dead-letter list or the queue with its records and whatever of it had landed, its setup included, without rerunning what landed. Its history keeps both the withdrawal and the reopening. Reopening is a person's call.
   - `brief_queue.py list` and `status` show the list, and `release` and `hold` act on it.
 - **A refused land keeps its phase open.** It held a session slot and its reservation until a person acted, and with five open phases the wave stopped at "session capacity" (VF-109). A refused land frees the slot, keeps the reservation's real cost, and marks the phase as awaiting a decision.
 - **The queue lock is held through a whole landing.** `next --finish` lands and publishes inside `locked()`, so `add`, `set`, `move` and `remove` wait without a word. On 2026-12-04, an `add` waited 7.5 minutes behind Commons Collections #742's landing. Hold the lock only for the queue's own read-modify-write. A command that must wait says who holds the lock, since when and for what, and gives up after a stated time.
@@ -59,7 +61,7 @@ Leave these out:
 - **Findings numbers collide at landing.** The run and the watcher both took the next VF number, and the watcher renumbered by hand. Allocate numbers once, or use ids that can't collide and number them at landing.
 - **An expired login reads as an ordinary error.** At 00:17Z on 2026-12-04 it was taken for "an error after the closing message". The loop then waited 900 s for a watcher that was logged out too, and went on. An authentication error stops the loop as "a person must sign in" and reaches the user directly.
 - **A failed `prove` leaves a half-submission** on the line (Spring #37234's first attempt, 2026-12-03). Leave nothing until the entry can be named, or clean up.
-- **`brief_queue.py move` writes its log line but makes no commit.** Make it commit, as `add` and `set` do.
+- **`brief_queue.py move` writes its log line but makes no commit.** Make it commit, as `add` and `set` do. **It also refuses any entry that has started**, even one with no phase running, and offers nothing in its place. Let it move a started project entry with no phase running behind the briefs, keeping its records, and have it say what it can't move and why.
 
 ## 5. Settings by kind of brief
 
@@ -85,12 +87,23 @@ Build, but don't switch on, the ability to run more than one agent of a kind at 
   - for a brief: every session that worked it, in order.
   `brief_queue.py report` shows it. This is the base for later work across sessions (shared memory, handing context between agents), which isn't part of this brief.
 
+## 7. Repairs and tests that don't redo work
+
+jsoup #2615, one of the twelve first attempts, cost $54.79: $5.25 to generate, $4.40 to set up and $45.14 in its domain phase. That phase cost 3.2× the $14.06 median of the batch's four other completed domain phases, with a first turn of 105 minutes and 343 steps. Part of that was the evidence itself: 12 parser and form-ownership histories on both pinned JARs, three of them controls. The rest has direct evidence of avoidable work:
+- **A case-local helper is taken for a shared module.** `lib/tools/test_costs.py run --changed` maps each Python file by the last part of its module name, so an import of a case's own `qualify.py` matches every file of that name. For the case's one-line adapter fix (`0d0e2cadc1f3`) it selected 92 of 93 test files that way, and its report change selected 89, 69 of them through the basename `result.json`. The same kind of clash broke the case's second review job at run time: its adapter imported the wrong `measure.py`. Tell case-local files (a case's folders under `verification/projects/`) from shared modules in selection, with a control showing that real shared consumers are still selected. Load case-local helpers by path, not by a name a shared module may also have.
+- **A repair of the adapter reruns every measurement.** The case's second and third review jobs produced byte-identical observation and runtime records. Only the qualification adapter changed, yet all 24 JVM readbacks ran again. Let a review job resume qualification from an earlier attempt's observations when their digests verify and the plan, handoff, JDK, ordered classpaths, caller, inputs, runtime and class origins are unchanged. A change to any of them forces new measurements. Record the reuse in the attempt.
+- **Nobody measures the time from a job's submission to its start.** The case's first review job started 40 minutes after its submission command. That span held the agent's tests, its commit, and a wait in which it reported no runner at work. Record each job's submission, admission and start in the ledger, and find out why the commit's announcement didn't start it sooner.
+- **The ledger can't say where a costly turn went.** It measures whole turns, so tests, waits on jobs and repairs can't be told apart. Record each turn's time in tests, in waits on jobs and in the rest. `status` flags a case whose phase costs more than twice its batch's median.
+
+The case's formal leads are research, not this brief's: enumerating the 13 remaining landed depths on the pinned JVM, and qualifying the ArrayList model at the JDK constructor where both strict checks stopped. Like any rerun of it, they belong in a new assessment after `java-pr-proof-transfer-20` has sealed its ledger.
+
 ## Acceptance
 
 Each item gets the cheapest test that fails on today's code (unit before tool; stand-ins for the dispatcher, the runner, the client and the remote), tagged in `lib/tests/costs.json`. Then replay these, with stand-ins unless named:
 - **Unattended wave:** a stand-in wave of four entries submits, generates, sets up, proves and publishes with no watcher call, under limits scoped to the wave. Run it again with both limits `unlimited`: nothing is refused for them, and the ledger still shows the costs and starts.
 - **Blocks and refusals:** one entry blocks, moves to the dead-letter list, and the queue reaches the brief behind it. A later landing that removes its blocker returns it to dispatch, naming that commit. A held entry stays in the list. One land is refused and its slot frees at once.
-- **The real list:** after this lands, the two blocked entries of 2026-12-04 are in the dead-letter list. Spring #37234 is held for `java-pr-proof-transfer-20`. JUnit #6307's original waits for the user's choice between a reassessment and removal. Show the list as the queue gives it.
+- **The real list:** after this lands, JUnit #6307's original is in the dead-letter list, waiting for the user's choice between a reassessment and removal. Spring #37234, withdrawn on 2026-12-04, stays withdrawn: `reopen --dry-run` on it shows that it would return to the list, held for `java-pr-proof-transfer-20`, with its landed setup kept and nothing rerun. A stand-in shows a started entry with no phase running going to the list, and `move` taking one behind a brief. Show the list as the queue gives it.
+- **Repairs and tests:** replay test selection, read-only, on jsoup #2615's recorded commits: the adapter fix selects the adapter's own tests and the shared modules' real consumers, not 92 files. On a stand-in case, an adapter-only repair qualifies from the earlier observations, and a changed classpath or input forces new ones. Check read-only that jsoup's second and third attempts would have qualified for reuse. Run nothing for the case itself. Show job submission-to-start times and the per-turn split for a stand-in wave.
 - **Lock:** a queue command during a landing either finishes at once or says who holds the lock.
 - **Waiting phases:** with setups and domains waiting on stand-in jobs, generation and the other stages go on up to their running limits. With the cap on cases in flight reached, nothing new is admitted, even with running slots free. When more waits end than there are running slots, the extra phases wait their turn without exceeding either limit.
 - **Plans and setups:** a generate run lands with exactly its declared outputs, and an undeclared file still goes to proposals. A plan and a setup with a recorded mapping pass the gate, and one without is refused with both names.
