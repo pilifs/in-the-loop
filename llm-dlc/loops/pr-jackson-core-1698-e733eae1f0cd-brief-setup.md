@@ -44,3 +44,7 @@ No earlier receipt covers this pair; EW-1 is a caller-side source file and needs
   `51eb4657b141f598bb285763ac42492bd23a1da3` ("Post-release dep version bump", 2026-08-16; branch `2.18` at
   `7ef2959ba676`), unsigned and pinned by its id. The rebuild task `rebuilt-inputs` (operation `6092cf345d1c`) is
   submitted alone; `landed-tests` and `caller-runtime` wait for its receipt, then `tasks` runs again.
+- `rebuilt-inputs` (operation `6092cf345d1c`) is ready: a kept tree of 2 files (`6fed3c72…`), the POMs of
+  `jackson-bom` and `jackson-base` at `51eb4657`, a reconstruction. `tasks` then wrote `landed-tests` (operation
+  `dfb77acf7b3f`, tests-run) and `caller-runtime` (operation `1945dec9ba36`, builds) reading it at their door; their
+  jobs `…-landed-tests-fab60574` and `…-caller-runti-0a7d397b` supersede the two that were blocked.
