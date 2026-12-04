@@ -1,0 +1,148 @@
+case=pr-2507 step=parent revision=158b64c235ecec44791923e4155d7e74e1217c30 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: resilience4j-bulkhead; landed test classes at this pin: io.github.resilience4j.bulkhead.ThreadPoolBulkheadConfigTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/gradle-dist-9.4.1/gradle-9.4.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/readiness/426c29e0afc40642/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/mavenlocal-empty --continue :resilience4j-bulkhead:test --tests io.github.resilience4j.bulkhead.ThreadPoolBulkheadConfigTest :resilience4j-bulkhead:jar :resilience4j-bulkhead:itlRuntimeClasspath
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :resilience4j-core:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:83: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:86: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:114: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:117: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:134: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:137: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:165: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:168: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:195: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:198: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:216: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:219: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/CheckedFunctionUtils.java:75: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static <X extends Throwable, T> CheckedSupplier<T> recover(CheckedSupplier<T> supplier,
+                                                              ^
+13 warnings
+
+> Task :resilience4j-bulkhead:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:130: warning: [unchecked] unchecked conversion
+        private Class<? extends ContextPropagator>[] contextPropagatorClasses = new Class[0];
+                                                                                ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:178: warning: [unchecked] Possible heap pollution from parameterized vararg type Class<? extends ContextPropagator>
+            @Nullable Class<? extends ContextPropagator>... contextPropagatorClasses) {
+                                                            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:181: warning: [unchecked] unchecked conversion
+                : new Class[0];
+                  ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+3 warnings
+
+> Task :resilience4j-bulkhead:processResources NO-SOURCE
+> Task :resilience4j-bulkhead:classes
+> Task :resilience4j-core:processResources NO-SOURCE
+> Task :resilience4j-core:classes
+> Task :resilience4j-core:jar
+> Task :resilience4j-bulkhead:jar
+> Task :resilience4j-core:compileTestFixturesJava
+> Task :resilience4j-test:compileJava
+
+> Task :resilience4j-bulkhead:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:118: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:182: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:209: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkheadTest.java:58: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestContextPropagators.TestThreadLocalContextPropagatorWithHolder.class)
+                              ^
+4 warnings
+
+> Task :resilience4j-bulkhead:processTestResources NO-SOURCE
+> Task :resilience4j-bulkhead:testClasses
+> Task :resilience4j-core:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-core:testFixturesClasses
+> Task :resilience4j-core:testFixturesJar
+> Task :resilience4j-test:processResources NO-SOURCE
+> Task :resilience4j-test:classes
+> Task :resilience4j-test:jar
+> Task :resilience4j-bulkhead:test
+> Task :resilience4j-bulkhead:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45/001-c819e9/work/verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/.build-pr-2507-parent-5e9p1aky/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 26s
+11 actionable tasks: 11 executed
+build-exit=0
+{"buildExit": 0, "case": "pr-2507", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.11.jar", "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 12}, "profile": [], "runtime": {"resilience4j-bulkhead": {"entries": 2, "siblings": ["resilience4j-core-0.1.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.github.resilience4j.bulkhead.ThreadPoolBulkheadConfigTest"], "reports": 1, "revision": "158b64c235ecec44791923e4155d7e74e1217c30", "skipped": 0, "step": "parent", "tests": 12}
+binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class changed it is not bound
+2 jar(s) kept; changed classes found: 2
