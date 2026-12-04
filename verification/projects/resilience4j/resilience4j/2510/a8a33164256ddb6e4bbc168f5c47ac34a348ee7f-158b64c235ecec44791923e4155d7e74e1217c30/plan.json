@@ -1,0 +1,228 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+  "revisions": {
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+  },
+  "routingSha256": "a4289dcb08f63442f45e6183f9ec96d8a9455cd3ca37873d319973c98d564b99",
+  "brief": "llm-dlc/loops/pr-resilience4j-2510-508c5babb80c-brief.md",
+  "summary": "Read both Prometheus Timer outcomes in each registration order, the counts seen by an event subscriber, the effect of a colliding custom tag, and the scope of the exporter dependency added for tests.",
+  "entry": "For each runtime history use a fresh PrometheusMeterRegistry(PrometheusConfig.DEFAULT) with a nonthrowing registration-failure recorder. Timer.of(\"backendA\", registry) times S = executeSupplier(() -> token) and F = executeSupplier(() -> { throw failure; }), with one retained Object and one retained IllegalStateException. Check identity before scraping after every completion. Read every resilience4j_timer_calls_seconds_count for backendA. Brackets in expected returns list all count lines in successful, failed reporting slots, independent of text line positions. Check label keys in the emitted order (kind,name or failure,kind,name), name=backendA and exact kind, failure value and count. Keep absence of a series distinct from a zero count, and absence of the failure key distinct from an empty value. Record callback ID and reason, normalized to kind and key mismatch. Close the registry at the end of each history. For q4 register onStart, onSuccess and onFailure listeners and compare the ordered event prefixes and the counts captured inside each terminal callback to the snapshots immediately after the corresponding calls.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/public",
+    "module": "resilience4j-micrometer",
+    "setupTask": "micrometer-timer",
+    "provider": "io.github.resilience4j.micrometer.Timer"
+  },
+  "environments": {
+    "compile": {
+      "task": "micrometer-timer",
+      "match": "compatible",
+      "version": "21"
+    },
+    "observation": {
+      "task": "micrometer-timer",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "prerequisites": {
+    "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+    "case": "pr-2510",
+    "task": "micrometer-timer",
+    "status": "Proposed prerequisite. The pinned request has no tasks or role receipts at authoring time.",
+    "compile": "Use the Gradle 9.4.1 wrapper and Java 21 to package the original :resilience4j-micrometer main JAR at each revision. Capture the effective testRuntimeClasspath and runtimeClasspath in order, the resolved coordinates, original JAR identities and SHA-256s.",
+    "observation": "Run each original module with the same io.micrometer:micrometer-registry-prometheus:1.16.0 and its dependencies on a Java 21 observation JVM. For q6–q7 inspect the separate, unaugmented Gradle configurations and the original module archive on the same side. Enumerate each class across ordered entries and match its owning artifact by coordinate and digest. Inspect io/micrometer/prometheusmetrics/PrometheusMeterRegistry.class for q6 and io/micrometer/core/instrument/MeterRegistry.class plus the main JAR entry io/github/resilience4j/micrometer/Timer.class for q7. Resolution failure leaves a question open.",
+    "unknown": "Exact JDK builds, resolved classpath and package digests, and the hash of the eventual public launch manifest are pending setup."
+  },
+  "scope": [
+    {
+      "subjectId": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "disposition": "TimerPrometheusTest scrapes after direct Context completions in either order. TimerAssertions adds the empty success failure label. CircuitBreakerConfigTest, HedgeConfigTest and TimeLimiterConfigTest correct toString expectations for unchanged production classes."
+    }
+  ],
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "2510.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "deployment": "timer-and-exporter",
+      "domain": "S, F",
+      "statement": "On the parent, S gives success = 1 with failure absent. After F, the same single line remains and F triggers one key-mismatch callback. On the fix, S gives success = 1 with failure=\"\". After F, success stays at 1 and failed = 1 with failure=\"IllegalStateException\". No callbacks on the fix or after the first parent call.",
+      "basis": "The suppliers produce one outcome each. Micrometer checks each new meter against the label keys of the first collector for that name. The issue reports that the first outcome alone was visible.",
+      "falsifier": "A missing, duplicate or mislabelled count, a wrong first snapshot, a callback at a different step, or a changed application result.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "returned=token [successful(no failure key)=1] callbacks=0 -> threw=original [successful(no failure key)=1] callbacks=1(failed,key mismatch)"
+        },
+        "fix": {
+          "return": "returned=token [successful(failure=\"\")=1] callbacks=0 -> threw=original [successful(failure=\"\")=1, failed(failure=\"IllegalStateException\")=1] callbacks=0"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "2510.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "deployment": "timer-and-exporter",
+      "domain": "Reverse only the order to F, S on a fresh identical fixture.",
+      "statement": "On both, F initially gives only failed = 1, failure=\"IllegalStateException\", with no callback. Parent then keeps only that line and S triggers the mismatch. Fix keeps it and adds success = 1, failure=\"\", with no callback.",
+      "basis": "F now establishes the collector’s keys before S registers. The number and identity of the application outcomes are unchanged.",
+      "falsifier": "The parent still exports success alone, the fix drops either outcome, or a count, label, callback or supplier identity differs from this history.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "threw=original [failed(failure=\"IllegalStateException\")=1] callbacks=0 -> returned=token [failed(failure=\"IllegalStateException\")=1] callbacks=1(successful,key mismatch)"
+        },
+        "fix": {
+          "return": "threw=original [failed(failure=\"IllegalStateException\")=1] callbacks=0 -> returned=token [successful(failure=\"\")=1, failed(failure=\"IllegalStateException\")=1] callbacks=0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "2510.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "deployment": "timer-and-exporter",
+      "domain": "F, F, using the same exception twice.",
+      "statement": "Both give only the failed series with failure=\"IllegalStateException\". Its count is 1 and then 2. Both calls rethrow the original exception and produce no registration failure.",
+      "basis": "The exception class supplies the default classification. Two calls with identical dimensions must accumulate on one timer.",
+      "falsifier": "A success sample, a second failed series, a different exception, a different count or a callback.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "threw=original [failed(failure=\"IllegalStateException\")=1] callbacks=0 -> threw=original [failed(failure=\"IllegalStateException\")=2] callbacks=0"
+        },
+        "fix": {
+          "return": "threw=original [failed(failure=\"IllegalStateException\")=1] callbacks=0 -> threw=original [failed(failure=\"IllegalStateException\")=2] callbacks=0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "2510.4",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "deployment": "timer-and-exporter",
+      "domain": "Repeat row 1 with a read-only subscriber on timer.getEventPublisher(). Append each event type and timer name. Inside each terminal callback also save a scrape.",
+      "statement": "On both, the trace after S is START,SUCCESS and after F is START,SUCCESS,START,FAILURE, all for backendA. Each terminal callback already sees the labelled row 1 count samples for that step. The parent can deliver FAILURE while exporting only success.",
+      "basis": "A subscriber observes completion through a second public API. Each supplier starts once and terminates once. The implementation records elapsed time before notifying terminal subscribers.",
+      "falsifier": "A missing, extra or out-of-order event, an incorrect timer name, a late count visible only after the callback, or a subscriber that changes row 1’s results.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "returned=token [successful(no failure key)=1] callbacks=0 -> threw=original [successful(no failure key)=1] callbacks=1(failed,key mismatch) eventsAfterS=backendA[START,SUCCESS] eventsAfterF=backendA[START,SUCCESS,START,FAILURE] terminalCountsEqualRespectivePostCallCounts=true"
+        },
+        "fix": {
+          "return": "returned=token [successful(failure=\"\")=1] callbacks=0 -> threw=original [successful(failure=\"\")=1, failed(failure=\"IllegalStateException\")=1] callbacks=0 eventsAfterS=backendA[START,SUCCESS] eventsAfterF=backendA[START,SUCCESS,START,FAILURE] terminalCountsEqualRespectivePostCallCounts=true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "2510.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "deployment": "timer-and-exporter",
+      "domain": "Repeat S, F with Timer.of(\"backendA\", registry, TimerConfig.ofDefaults(), Map.of(\"failure\", \"caller\")).",
+      "statement": "On both, the first scrape has success = 1 with failure=\"caller\". The second retains it and adds failed = 1, also with failure=\"caller\". Both application outcomes survive and there are no registration failures. The exported values hide the automatic success marker and the failure classification.",
+      "basis": "The tag-bearing factory accepts this map. The default resolver specifies the exception’s simple name. Micrometer gives an appended tag precedence on a duplicate key.",
+      "falsifier": "The factory rejects the key, either automatic value survives in the scrape, or either outcome disappears.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "returned=token [successful(failure=\"caller\")=1] callbacks=0 -> threw=original [successful(failure=\"caller\")=1, failed(failure=\"caller\")=1] callbacks=0"
+        },
+        "fix": {
+          "return": "returned=token [successful(failure=\"caller\")=1] callbacks=0 -> threw=original [successful(failure=\"caller\")=1, failed(failure=\"caller\")=1] callbacks=0"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "2510.6",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "deployment": "module-configurations",
+      "domain": "Inspect the exporter class in the module’s unmodified testRuntimeClasspath, runtimeClasspath and main JAR, in that order.",
+      "statement": "On the parent, all three lookups are empty. On the fix, there is one provider, io.micrometer:micrometer-registry-prometheus:1.16.0, on the test path only. The runtime path and main JAR still have zero copies.",
+      "basis": "The build adds one testImplementation dependency. The resolved provider and package contents test its actual reach, including transitives.",
+      "falsifier": "A different version or origin, a duplicate, a provider on the parent, or exporter bytecode on the production path or in the JAR.",
+      "control": "q7",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "test=[] runtime=[] jarCopies=0"
+        },
+        "fix": {
+          "return": "test=[io.micrometer:micrometer-registry-prometheus:1.16.0] runtime=[] jarCopies=0"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "2510.7",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "deployment": "module-configurations",
+      "domain": "In the same two paths locate Micrometer’s MeterRegistry.class. In the main JAR locate Resilience4j’s public Timer.class.",
+      "statement": "On both pins each path has one MeterRegistry provider from io.micrometer:micrometer-core:1.16.0. Each original main JAR has the product’s io/github/resilience4j/micrometer/Timer.class entry.",
+      "basis": "The module declares core as api on both pins and supplies its own Timer. These positive reads would fail on empty paths or the wrong package.",
+      "falsifier": "A missing or ambiguous class, different coordinate, or a package missing the public Timer.",
+      "control": "q7",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "test=[io.micrometer:micrometer-core:1.16.0] runtime=[io.micrometer:micrometer-core:1.16.0] jarTimerCopies=1"
+        },
+        "fix": {
+          "return": "test=[io.micrometer:micrometer-core:1.16.0] runtime=[io.micrometer:micrometer-core:1.16.0] jarTimerCopies=1"
+        }
+      }
+    }
+  ]
+}

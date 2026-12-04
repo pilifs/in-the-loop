@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a240ab-8b2f-7133-bdff-8c1b6eb6ec2b",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/pr-resi",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T10:48:34.326Z",
+  "ended": "2026-12-04T10:57:24.229Z",
+  "duration_seconds": 530,
+  "stats": {
+    "turns": 1,
+    "api_calls": 47,
+    "tool_calls": 155,
+    "tool_errors": 8,
+    "compactions": 0,
+    "peak_context_tokens": 117005,
+    "usage": {
+      "input_tokens": 106945,
+      "output_tokens": 17434,
+      "cache_read_input_tokens": 3964160,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 109,
+    "exec": 39,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2510-508c5babb80c-brief-generation.md",
+    "llm-dlc/loops/pr-resilience4j-2510-508c5babb80c-brief.md",
+    "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T10:48:34.326Z",
+      "ended": "2026-12-04T10:57:24.229Z",
+      "turns": 1,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 106945,
+        "output_tokens": 17434,
+        "cache_read_input_tokens": 3964160,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 117005
+    }
+  ],
+  "log": {
+    "sha256": "4f24920769d13f05469bfb49a3f8fb0f74793e0c89b194e5d7d5f7bee34fa1fb",
+    "bytes": 1150089,
+    "lines": 404,
+    "gzip_bytes": 232194,
+    "path": "llm-dlc/traces/01a240ab-8b2f-7133-bdff-8c1b6eb6ec2b/logs/4f24920769d13f05469bfb49a3f8fb0f74793e0c89b194e5d7d5f7bee34fa1fb.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "svmtmtrqvrotryzvowotqtymmqvmusxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the Resilience4j #2510 Timer export verification brief",
+      "body": "Pin the full seven-file landing and register both call orders, a repeated-failure control, event-time scrape reads and a custom-label collision. Two artifact checks cover the exporter dependency added to the module tests. The generation record distinguishes the upstream test report and source predictions from future observations.\n\nMatched the submitted and landed trees, verified every routed blob, and validated all seven plan rows, their controls, the earlier-work lookup and the brief links. The repository selected no default-tier tests for the five changed files.",
+      "log_sha256": "4f24920769d13f05469bfb49a3f8fb0f74793e0c89b194e5d7d5f7bee34fa1fb"
+    }
+  ],
+  "logs": {
+    "4f24920769d13f05469bfb49a3f8fb0f74793e0c89b194e5d7d5f7bee34fa1fb": {
+      "bytes": 1150089,
+      "lines": 404,
+      "gzip_bytes": 232194,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-220aad43b5458b48b9"
+}
