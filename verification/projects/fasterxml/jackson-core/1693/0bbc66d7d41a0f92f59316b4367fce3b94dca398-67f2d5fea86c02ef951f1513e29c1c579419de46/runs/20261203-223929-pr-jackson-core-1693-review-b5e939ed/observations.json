@@ -1,0 +1,192 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f0c51c1508da0621d5c6fa71b2084bd8b46678f123b06add50a0cb53b5f805c6",
+  "runtimeSha256": "5b22d0497af21a6f0e3444bd6405d358b6e19c718f1a9df3c62d26feaa8e7136",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d77ac3647d9327d8ac807d00aedbcb0e627d4b9b296a2f0fcd81837e60957946"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "c4bedca8acfba5390235f96146ea9570746d541344f4fb76ea402343d7fff30d",
+        "PublicCaller$1BorrowedStream.class": "a6b43695d88ef77c6faf15ab301d9411fbe850858a4b2d9a1412c3c1fa1d20a8",
+        "PublicCaller$1FileDecorator.class": "29db74164727d5abb8e56470330792e608a7ed150c15025940c5488244424c1f",
+        "PublicCaller$BinaryBuilder.class": "a8bca2c5245c8d57849d526611089b406a617e21ecfa51e094e9b93b96364005",
+        "PublicCaller$Close.class": "c212cf2cb52bee76a6e0107418242d67ede176bce48574eacdd138272bf580c4",
+        "PublicCaller$Decorator.class": "8ad4b5fcf7857fd92efad4f9f1f055e7347aaa804665250e5c25395bcc0cee4e",
+        "PublicCaller$FromBytes.class": "3236949ed718d3ef097adc2252342ccd69255f899588bde557f99cdf8ba0bd55",
+        "PublicCaller$Owned.class": "07e5574e5699bb6f92f5c18e9a2978407cf169624c664c705f757e7b29ef7130",
+        "PublicCaller$Read.class": "ca27d5aa3511844b2f7cbdcf1e65f1cd2437448a807988e870e801fff831c61d",
+        "PublicCaller$RejectBinary.class": "47c9580ade4ba6d34526410bc8c8fdeb394bbdfdf8830044a6386e43139d81d2",
+        "PublicCaller$RejectInput.class": "bdd62b2f9e1c1d965dadb7dfd9de58923bf179155cd9cd838f433d7ede3926bc",
+        "PublicCaller$TrackedStream.class": "1003c6ecab1aab27c3a7f257fa9088baf21d77059563e8bbae7ed6e1b8ecbce8",
+        "PublicCaller$Trial.class": "9992b9ffca2b7f7ec041298e9be9e1407467c98f4ccdc7d29620294d0dc38dd2",
+        "PublicCaller.class": "338b2d80c9b3cdabb9c3eb5b60be2eeb316b7f651105cf1174c94667dc8ed16e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "decorate,backend(sameStream),release,catch(E[])"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q8",
+          "outcome": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q9",
+          "outcome": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q10",
+          "outcome": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "decorate,backend(sameStream),close,release,catch(E[])"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q8",
+          "outcome": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q9",
+          "outcome": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q10",
+          "outcome": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

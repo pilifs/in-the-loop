@@ -1,0 +1,269 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/7e0dcdda475ae203ac6a7ac51486653398435cf7/jvmcontract",
+    "prove",
+    "PublicCaller#closesOwnedInput(int,int)",
+    "--classes",
+    "/tmp/fast-follow-job-hrynju4y/checker-caller",
+    "--classpath",
+    "/tmp/fast-follow-job-hrynju4y/runtime/parent/jackson-core-3.1.7-SNAPSHOT.jar:/tmp/fast-follow-job-hrynju4y/runtime/dependencies/fastdoubleparser-2.0.1.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#closesOwnedInput(int,int)",
+      "domain": "overload: int × firstByte: int",
+      "assume": "overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "statement": "/tmp/jvmcontract-property-2933-1796371666105508885-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#closesOwnedInput(int,int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "uri": null,
+          "line": 400
+        }
+      ],
+      "output": "✗ PublicCaller#closesOwnedInput(int,int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+      "work": "/tmp/jvmcontract-property-2933-1796371666105508885-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.006050826,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 5,
+          "merges": 0,
+          "solver_calls": 4,
+          "solving_seconds": 6.3889e-05,
+          "gates_evaluated": 110,
+          "evaluating_seconds": 4.128e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 173,
+          "clauses": 378,
+          "seconds": 0.004925976,
+          "loading_seconds": 0.000210274,
+          "decoding_seconds": 4.6547e-05,
+          "encoding_seconds": 5.9095e-05,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "gaps": [
+          {
+            "id": "jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13",
+            "kind": "jdk-static-method",
+            "call": "java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[])",
+            "sites": [
+              "PublicCaller.closesOwnedInput:400"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+            "treatment": "refused"
+          }
+        ],
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 173,
+              "clauses": 378
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.017,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.005,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.011
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "overload",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            },
+            {
+              "name": "firstByte",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "overload: int × firstByte: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0",
+        "0"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "0",
+        "91"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "0",
+        "255"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "1",
+        "0"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "1",
+        "91"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "1",
+        "255"
+      ],
+      "value": false
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "7cbcd2bdafc6907fe797e573324699565a74a1061b99396bcd0ffb7907078a8e",
+    "PublicCaller$1FileDecorator.class": "7173ffa7e0ce764bcbde70de42e34b34f54b6d75c35d968d4b199a51979e5eba",
+    "PublicCaller$RejectBinary.class": "d13e93c3a9d0e0cef61316c6b8a0f41a713476e5d6942b0674bdf67e5e80e4b7",
+    "PublicCaller$BinaryBuilder.class": "4543c18ec58315220336e145ae1d1fa629730ac6084ba4f394f131fd9aef57b3",
+    "PublicCaller$1.class": "9e02666b37306b1e54f6f1bb1b8bab973f336610329fc14a6ed3bd35cb08fa0a",
+    "PublicCaller$FromBytes.class": "c7d0e4feccde524ecd002ad16c4757a8773ac81246da26907596b1f93159e690",
+    "PublicCaller$TrackedStream.class": "ba4f09c171bbf03c1a9fb8e8636709864ac9e9c823d5f1cad5bb3b93122ad60c",
+    "PublicCaller$Close.class": "8e0e5a22534c1857a154ca75004128cc9e21d8d6cbcd7760e941776234207211",
+    "PublicCaller$Read.class": "35d5081cf27e5074a2be99dd321819b19518ce86c305417af487fcde715df2d6",
+    "PublicCaller$1BorrowedStream.class": "aeb6f1e80fbb1c72ccd405754b773a231e269d5049f5a4799b1c5ab100b101e5",
+    "PublicCaller$Owned.class": "89864bd75721b9574083e2f3c635479a67b5dae02829997e2ce080575decb6be",
+    "PublicCaller$RejectInput.class": "225b8aabffa61c671d1ea8e37b1f254f34f45f78661d6b7ef30fb20df4d4bc8c",
+    "PublicCaller$Decorator.class": "9d900aafc2d6786064a27a4bffaa8436ead0d26a8b19b4305513c2c7f41dc46a",
+    "PublicCaller$Trial.class": "12846f57373cf9dfe9187d73ef4102b01558bfafdc8db034ac72bc5122c239be"
+  },
+  "classpath": [
+    {
+      "file": "parent/jackson-core-3.1.7-SNAPSHOT.jar",
+      "sha256": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+    },
+    {
+      "file": "dependencies/fastdoubleparser-2.0.1.jar",
+      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#closesOwnedInput(int,int)\",\n    \"domain\": \"overload: int × firstByte: int\",\n    \"assume\": \"overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-2933-1796371666105508885-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#closesOwnedInput(int,int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 400\n      }\n    ],\n    \"output\": \"✗ PublicCaller#closesOwnedInput(int,int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-2933-1796371666105508885-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.006050826,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 5,\n        \"merges\": 0,\n        \"solver_calls\": 4,\n        \"solving_seconds\": 0.000063889,\n        \"gates_evaluated\": 110,\n        \"evaluating_seconds\": 4.128e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 173,\n        \"clauses\": 378,\n        \"seconds\": 0.004925976,\n        \"loading_seconds\": 0.000210274,\n        \"decoding_seconds\": 0.000046547,\n        \"encoding_seconds\": 0.000059095,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13\",\n          \"kind\": \"jdk-static-method\",\n          \"call\": \"java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[])\",\n          \"sites\": [\n            \"PublicCaller.closesOwnedInput:400\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.005,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.005,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 173,\n            \"clauses\": 378\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.017,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.005,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.011\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"overload\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          },\n          {\n            \"name\": \"firstByte\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"overload: int × firstByte: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}

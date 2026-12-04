@@ -1,0 +1,212 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+  "revisions": {
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+  },
+  "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+  "planSha256": "5f1e9681305ade3e2b99d9680579dfa846abb94895172fb9418f47cde0c0550b",
+  "handoffSha256": "0c6911f379aab697eb4004de7604782d829c83f8c9b6e1541b918c33c3c427e0",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "decorate,read,close,release,catch(E[C,R])"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "decorate,backend(sameStream),release,catch(E[])"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+      }
+    },
+    {
+      "claim": "q9",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+      }
+    },
+    {
+      "claim": "q10",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "decorate,read,catch(A),close=0,pool=0"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "decorate,read,close,release,catch(E[C,R])"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "decorate,backend(sameStream),close,release,catch(E[])"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+      }
+    },
+    {
+      "claim": "q9",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+      }
+    },
+    {
+      "claim": "q10",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "decorate,read,catch(A),close=0,pool=0"
+      }
+    },
+    {
+      "claim": "owned-input-first-byte",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-fix.json"
+    },
+    {
+      "claim": "owned-input-first-byte",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-parent.json"
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.1.7-SNAPSHOT.jar",
+          "sha256": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.1.7-SNAPSHOT.jar",
+          "sha256": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
