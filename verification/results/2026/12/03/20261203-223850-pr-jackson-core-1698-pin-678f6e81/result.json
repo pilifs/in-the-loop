@@ -1,0 +1,274 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-223850-pr-jackson-core-1698-pin-678f6e81",
+  "title": "Pin the inputs of the setup pr-jackson-core-1698-e733eae1f0cd",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 264.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): integrate the retained patch against its recorded base"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-223850-pr-jackson-core-1698-pin-678f6e81.json",
+    "sha256": "fb718d8b08d5d833224873eea0516af81cdc74a4ae789a19315d8a0da0b76a44",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-223850-pr-jackson-core-1698-pin-678f6e81",
+      "title": "Pin the inputs of the setup pr-jackson-core-1698-e733eae1f0cd",
+      "description": "The pin job of the setup request verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "pr-jackson-core-1698-e733eae1f0cd"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        ],
+        "proof-generation": [
+          "2d92bda557d7160ba3ed791312f46c890bb0b118ea0c6e978feb7968cad178e4"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1698-e733eae1f0cd-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jackson-core-1698-e733eae1f0cd"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "pr-jackson-core-1698-e733eae1f0cd-pin",
+        "row": "pin",
+        "work": "678f6e81f1c7cb945f13f4c1c6a387b1037007207ac4c1f1747448c64284a546"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:38:50.147784+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json --run --out verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json --inputs d2ad13cb215131e758092578dcc0d9106632cadb6ca0cb77fff17fe7e4c355b6"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json"
+      ],
+      "supersedes": "20261203-223850-pr-jackson-core-1698-pin-47c57711"
+    }
+  },
+  "sourceCommit": "98751070774acd213e5901ac4cf451a1ce4257da",
+  "startedAt": "2026-12-04T06:04:27+00:00",
+  "finishedAt": "2026-12-04T06:04:42+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1296543,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "abea2c2fc572c360289beb2edebc674654f7f0b2",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 276922368,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json --run --out verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json --inputs d2ad13cb215131e758092578dcc0d9106632cadb6ca0cb77fff17fe7e4c355b6",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 1.202,
+      "cpuSeconds": 0.674,
+      "cpuThrottledSeconds": 0.006,
+      "peakMemoryBytes": 276922368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "7992d2b81413f2456c9ee45e27cd256fd38d0c662c48f800c71a88b9c97bb1ea",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 7 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json",
+      "change": "added",
+      "bytes": 3820,
+      "sha256": "95d86cde1b571515fc0127de9a523047dfda3aa83fdc6270dc84404eee5f07c4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T06:06:47+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "2f5d87b4b65955d36d077510b4e232e35d4c2354acd6418435225e56fe48117e",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261203-223850-pr-jackson-core-1698-pin-678f6e81.001.323cfe",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pin-678f6e81/001-323cfe",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.5,
+  "declared": [
+    {
+      "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-223850-pr-jackson-core-1698-pin-678f6e81.001.323cfe"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 26736.9,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T060442Z-300846e9bcbf5ff9",
+      "outputs": "20261204T060442Z-339000707cbebf5e",
+      "diff": "20261204T060442Z-436484aef4a12827"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 753384910848,
+    "peakBytes": 2746122240,
+    "endBytes": 2746122240,
+    "retainedBytes": 53248,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
