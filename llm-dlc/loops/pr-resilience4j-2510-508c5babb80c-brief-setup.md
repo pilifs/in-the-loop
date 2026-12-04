@@ -41,3 +41,8 @@ No earlier task receipt matched (the earlier-work lookup found none for #2510 or
 
 - 2026-12-04: request written and expanded. Pin job `20261203-224356-pr-resilience4j-2510-pin-7425c97d` submitted
   (batch `pr-resilience4j-2510-508c5babb80c-pin`). Next: `lock`, then `tasks`.
+- 2026-12-04: the pin job passed (its result is recorded on the watcher's line, in `rousrxvkkzlp`). The input lock
+  is `pinned`, with 5 entries and no problems: the mirror, both revisions, Gradle 9.4.1 and Temurin 21.0.13+9.
+  The two tasks were submitted as batch `pr-resilience4j-2510-508c5babb80c`:
+  `pr-2510-landed-tests` (`tests-run`, operation `1d2c9054…`) and `pr-2510-micrometer-configurations` (`builds`,
+  operation `e8fb55f9…`). Next: read the receipts, then `record`.
