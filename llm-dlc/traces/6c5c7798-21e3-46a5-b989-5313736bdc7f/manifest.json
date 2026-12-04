@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T04:58:40.217Z",
-  "duration_seconds": 1596674,
+  "ended": "2026-12-04T04:58:47.608Z",
+  "duration_seconds": 1596681,
   "stats": {
     "turns": 2701,
-    "api_calls": 11227,
+    "api_calls": 11228,
     "tool_calls": 9719,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28088,
-      "output_tokens": 4409297,
-      "cache_read_input_tokens": 3705659287,
-      "cache_creation_input_tokens": 15273376
+      "input_tokens": 28090,
+      "output_tokens": 4409836,
+      "cache_read_input_tokens": 3705969310,
+      "cache_creation_input_tokens": 15273981
     }
   },
   "tools": {
@@ -448,24 +448,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T04:58:40.217Z",
+      "ended": "2026-12-04T04:58:47.608Z",
       "turns": 39,
-      "api_calls": 219,
+      "api_calls": 220,
       "usage": {
-        "input_tokens": 518,
-        "output_tokens": 93606,
-        "cache_read_input_tokens": 39693918,
-        "cache_creation_input_tokens": 436731
+        "input_tokens": 520,
+        "output_tokens": 94145,
+        "cache_read_input_tokens": 40003941,
+        "cache_creation_input_tokens": 437336
       },
-      "peak_context_tokens": 310025
+      "peak_context_tokens": 310630
     }
   ],
   "log": {
-    "sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614",
-    "bytes": 169986381,
-    "lines": 100486,
-    "gzip_bytes": 26283394,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614.jsonl.gz"
+    "sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985",
+    "bytes": 169991178,
+    "lines": 100490,
+    "gzip_bytes": 26284573,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27494,14 +27494,6 @@
       "log_sha256": "611650033704f2295bec49b24d2bef915577ea79225c5687c0c65a11e77e4316"
     },
     {
-      "change_id": "qulmkutyvysuvpoxtlprnkpnlzlxxuyn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Let a generated brief land with its routing and earlier-work siblings",
-      "body": "brief_queue.py next --finish refused to land JUnit #6307's generate run (pr-junit-framework-6307-9d98b7524908-generate, commit ponnpnvr): assembly_records.phase_outputs let a phase land the entry's -brief.md, -brief-generation.md, -brief-setup.md and -setup.md, but not the two files the generate prompt itself has the author save beside the brief, -brief.routing.json (llm-dlc/project-proof.md: 'its .routing.json sibling') and -brief.earlier-work.json, so every Proof Workflow generate run would stop at its landing. The two exact sibling paths of the entry's own brief are now allowed; another entry's sibling, or any other name, still goes to proposals/. A unit test covers both; test_proof_line passes (15), and the door, readiness and setup test files that test_costs.py run --changed chose pass with TMPDIR under ~/.cache/in-the-loop (they fail with /tmp, which the offline step mounts empty).",
-      "log_sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518"
-    },
-    {
       "change_id": "ponnpnvrvtnknmnlxvtrmsqkolmrtotk",
       "commit_id": null,
       "immutable": false,
@@ -27510,12 +27502,28 @@
       "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
     },
     {
+      "change_id": "qulmkutyvysuvpoxtlprnkpnlzlxxuyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a generated brief land with its routing and earlier-work siblings",
+      "body": "brief_queue.py next --finish refused to land JUnit #6307's generate run (pr-junit-framework-6307-9d98b7524908-generate, commit ponnpnvr): assembly_records.phase_outputs let a phase land the entry's -brief.md, -brief-generation.md, -brief-setup.md and -setup.md, but not the two files the generate prompt itself has the author save beside the brief, -brief.routing.json (llm-dlc/project-proof.md: 'its .routing.json sibling') and -brief.earlier-work.json, so every Proof Workflow generate run would stop at its landing. The two exact sibling paths of the entry's own brief are now allowed; another entry's sibling, or any other name, still goes to proposals/. A unit test covers both; test_proof_line passes (15), and the door, readiness and setup test files that test_costs.py run --changed chose pass with TMPDIR under ~/.cache/in-the-loop (they fail with /tmp, which the offline step mounts empty).",
+      "log_sha256": "e80fd1a273b196c461797a8b7ff0a11cdc8146074b400865b895872c1a097518"
+    },
+    {
       "change_id": "qmtyskpmrwzknlmvlutzmpnlmyxxoxqt",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run pr-junit-framework-6307-9d98b7524908-generate into the line",
       "body": "The single-agent run pr-junit-framework-6307-9d98b7524908-generate (session 73f3a179-55aa-4d9d-975e-32bfe89a7c0a) worked in the workspace proof-line-c68a946e0be72b4705 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614"
+    },
+    {
+      "change_id": "pqnntxnpqqqszvqyopknlmxrxnvwkysm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-junit-framework-6307-9d98b7524908-generate finished its pinned generate phase.",
+      "log_sha256": "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985"
     }
   ],
   "logs": {
@@ -28238,6 +28246,12 @@
       "lines": 76531,
       "gzip_bytes": 19960501,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0d727db7e86ee0f0226497871c072b87fec3eb18f313045a928fc6cb0e45d279.jsonl.gz"
+    },
+    "0d779027b9ef687bb325a75074562e9eb471f7ffde7e6eedb812e9800ebdd985": {
+      "bytes": 169991178,
+      "lines": 100490,
+      "gzip_bytes": 26284573,
+      "url": null
     },
     "0dae3f767f342f5a8c13a0a97b5fd4216f680d6c678149d0f0cea2e3fe54ca2a": {
       "bytes": 137250236,
