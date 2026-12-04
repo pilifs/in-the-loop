@@ -1,0 +1,211 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5eea4b6ef513a72693a3e0224949f133f78eb6d813caa5180b312c16c9857b8e",
+  "runtimeSha256": "30fd9d1f1ece4aa9621d83fd3856297fab744ee2648bb99c28fa6b40d2e843c1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "fc07517f0702685c2e385973c31e809249a04d8c0cbcb3f1cc6d97e5a8fad62d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "form#a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "form#b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "form#a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "<form><div>EF</div></form>"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "html(head(template(template))) errors=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "html(head(template(table))) errors=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q8",
+          "outcome": {
+            "return": "pairs=16 html=[head] errors=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q9",
+          "outcome": {
+            "return": "html(head(template(table)),body) errors=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q10",
+          "outcome": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q11",
+          "outcome": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q12",
+          "outcome": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "form#a(form#b)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "form#b(form#a)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "form#a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "<form><div>E</div></form>F"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "html(head(template(template)),body) errors=2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "html(head(template(table)),body) errors=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q8",
+          "outcome": {
+            "return": "pairs=16 html=[head,body] errors=16"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q9",
+          "outcome": {
+            "return": "html(head(template(table)),body) errors=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q10",
+          "outcome": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q11",
+          "outcome": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q12",
+          "outcome": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
