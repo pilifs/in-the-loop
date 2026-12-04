@@ -1,0 +1,280 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2615",
+  "revisions": {
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  },
+  "entry": "org.jsoup.parser.Parser",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "template",
+        "<form id=a><form id=b>"
+      ],
+      "history": "Set the empty template’s html to <form id=a><form id=b>. Read its element tree.",
+      "prediction": "The parent returns form#a. The landed revision returns form#a(form#b).",
+      "basis": "The WPT template fragment nests both start tags. The first form stays open when the second arrives.",
+      "refutation": "The fix drops b, places it beside a, or gives it a child.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a(form#b)"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "template",
+        "<form id=b><form id=a>"
+      ],
+      "history": "Reverse only the two start tags to <form id=b><form id=a>. Use the same fresh template and tree read.",
+      "prediction": "The parent returns form#b. The landed revision returns form#b(form#a).",
+      "basis": "The first token still opens the parent. The IDs distinguish a genuine reversal from a fixed choice of outer form.",
+      "refutation": "The fix keeps a outermost or loses either ID. On the parent, the sole form must now be b.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#b"
+        },
+        "fix": {
+          "return": "form#b(form#a)"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "div",
+        "<form id=a><form id=b>"
+      ],
+      "history": "Set an empty ordinary div receiver’s html to the first row’s <form id=a><form id=b>.",
+      "prediction": "Both pins return form#a.",
+      "basis": "In an ordinary HTML fragment the first open form suppresses the second start tag.",
+      "refutation": "Either revision returns a second form, drops a or changes its ID.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "fragment-markup",
+        "template",
+        "<form><div>E</form>F"
+      ],
+      "history": "Set the template’s html to <form><div>E</form>F. Read compact template.html() preserving the positions of E and F.",
+      "prediction": "The parent returns <form><div>EF</div></form>. The landed revision returns <form><div>E</div></form>F.",
+      "basis": "Closing the in-scope form in template contents finishes its open div. The next text belongs after the form. The parent removes only the form from its stack.",
+      "refutation": "On the fix F is inside the div, precedes the form, or disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "<form><div>EF</div></form>"
+        },
+        "fix": {
+          "return": "<form><div>E</div></form>F"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Challenge",
+      "deployment": "pins",
+      "args": [
+        "live-form",
+        "<template><table><form></table></template><form id=live><input id=c name=outside></form>"
+      ],
+      "history": "Parse <template><table><form></table></template><form id=live><input id=c name=outside></form> as a document. Read the tree and input name, then each form’s elements().",
+      "prediction": "The parent returns html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]. The landed revision returns html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c].",
+      "basis": "WPT places a form under the template’s table. Giving the following input an explicit enclosing form gives a positive ownership check. Exactly the live form must return that input.",
+      "refutation": "The fix drops either form, loses c, or returns c from the template form. A live form that fails to return the same c object also refutes it.",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+        },
+        "fix": {
+          "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><template>"
+      ],
+      "history": "Parse <template><template> to EOF with error tracking. Read the document tree, then the error count.",
+      "prediction": "The parent returns html(head(template(template))) errors=1. The landed revision returns html(head(template(template)),body) errors=2.",
+      "basis": "WPT puts an empty body after the head and records an EOF error for each still-open template. The parent stops after popping the inner one.",
+      "refutation": "On the fix the inner template is a sibling, the body is absent, or the count differs from two.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template(template)),body) errors=2"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><table>"
+      ],
+      "history": "Parse <template><table> to EOF with the same observer.",
+      "prediction": "The parent returns html(head(template(table))) errors=0. The landed revision returns html(head(template(table)),body) errors=1.",
+      "basis": "EOF in table mode must reach the pending template. One template needs recovery before the parser can finish the document.",
+      "refutation": "The fix keeps the table but omits the empty body or the single diagnostic.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table))) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=1"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Challenge",
+      "deployment": "pins",
+      "args": [
+        "nested-eof",
+        "<template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div><template><div>"
+      ],
+      "history": "Parse 16 repetitions of <template><div> followed immediately by EOF. Walk the single-child chain from head, then inspect the direct children of html and count errors.",
+      "prediction": "The parent returns pairs=16 html=[head] errors=1. The landed revision returns pairs=16 html=[head,body] errors=16.",
+      "basis": "The input has 16 distinct unclosed templates. Each needs its own diagnostic. The parent stops after its first pop with 15 template modes left.",
+      "refutation": "Either tree loses or flattens a pair, the fix lacks its empty body, or recovery stops after fewer than 16 errors.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "pairs=16 html=[head] errors=1"
+        },
+        "fix": {
+          "return": "pairs=16 html=[head,body] errors=16"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><table></table></template>"
+      ],
+      "history": "Parse <template><table></table></template> with the same EOF observer.",
+      "prediction": "Both pins return html(head(template(table)),body) errors=0.",
+      "basis": "The two explicit end tags close the table and template in reverse nesting order. EOF has no template to recover.",
+      "refutation": "Either pin adds an error, omits the empty body, or changes the tree.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=0"
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "document-owners",
+        "<table><form id=o></table><input id=c>"
+      ],
+      "history": "Parse <table><form id=o></table><input id=c> as a document. Read the body children and the IDs from o.elements().",
+      "prediction": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "In a document the parser can associate a later input with the table form even though the form has no children. The unchanged jsoup disjoint-form test checks this association and its order.",
+      "refutation": "c is a child of o, the form is missing, or the membership list differs from [c].",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "role": "Remaining defect",
+      "deployment": "pins",
+      "args": [
+        "document-owners",
+        "<table><form id=o></table><template><form id=i><input id=b></form></template><input id=c>"
+      ],
+      "history": "In row 10’s input string, insert <template><form id=i><input id=b></form></template> immediately before <input id=c>, then parse the whole document once. Read both forms’ control IDs.",
+      "prediction": "Both pins return table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b].",
+      "basis": "The ownership rule gives o only [c] and i only [b]. The stored outer-form pointer survives the template and jsoup still links b to it during insertion. b is outside the subtree of o.",
+      "refutation": "With the stated tree, a landed o=[c] and i=[b] refute the predicted leak. A different tree or membership order also refutes the exact prediction.",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        },
+        "fix": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "role": "Remaining defect",
+      "deployment": "pins",
+      "args": [
+        "fragment-owners",
+        "div",
+        "<table><form id=o></table><input id=c>"
+      ],
+      "history": "Pass row 10’s identical table/form/input string to html(String) on an empty ordinary div. Read its children and o.elements().",
+      "prediction": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "The HTML fragment algorithm excludes parser-assigned ownership for a non-descendant. The conforming list is empty. Both pins appear to retain the table form’s pointer and link c even in this fragment.",
+      "refutation": "On the fix, the same two root children with o=[] refute the predicted fragment defect.",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      }
+    }
+  ]
+}

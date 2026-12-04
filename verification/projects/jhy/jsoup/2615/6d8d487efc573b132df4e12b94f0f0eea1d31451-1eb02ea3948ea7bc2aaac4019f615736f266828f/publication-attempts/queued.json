@@ -1,0 +1,30 @@
+{
+  "operation": "Render the per-comparison review while the first verification job is queued",
+  "command": [
+    "python3",
+    "llm-dlc/tools/brief_queue.py",
+    "project-publish",
+    "https://github.com/jhy/jsoup/pull/2615",
+    "--revision",
+    "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  ],
+  "workerCommit": "4916c00ebad042650f4e700654817b5bf204aee5",
+  "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee",
+  "queueObservation": {
+    "state": "queued",
+    "why": null,
+    "result": null,
+    "asOf": "2026-12-04T10:44:59+00:00"
+  },
+  "exitCode": 1,
+  "firstFailedOperation": "project_review.collect called project_pr.public_reason with the queued job’s null why field, before a collector result existed.",
+  "diagnostic": "TypeError: expected string or bytes-like object, got 'NoneType'",
+  "frames": {
+    "llm-dlc/tools/project_review.py": 293,
+    "llm-dlc/tools/project_pr.py": 30
+  },
+  "sourceSha256": {
+    "llm-dlc/tools/project_review.py": "f8692823e01018599ed7c8ccc09266bc8286503c09b2af85e0b7187852473eed",
+    "llm-dlc/tools/project_pr.py": "963669d9577105f093abd90dedcb5d3576bf0e3ea05960dabe3be086d3240b1a"
+  }
+}

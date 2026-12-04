@@ -1,0 +1,1748 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/jhy/jsoup/pull/2615",
+  "kind": "landed",
+  "summary": "Check the template fragment's form tree, document completion and diagnostics at EOF, and ownership of disjoint controls in documents and fragments.",
+  "revisions": {
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  },
+  "compare": "https://github.com/jhy/jsoup/compare/6d8d487efc573b132df4e12b94f0f0eea1d31451...1eb02ea3948ea7bc2aaac4019f615736f266828f",
+  "submittedHead": "a44cbf297304e8f7ffbcc7da51ea36d1d8eef13e",
+  "targetTip": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2615.1",
+      "role": "Intent",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Set the empty template’s html to <form id=a><form id=b>. Read its element tree.",
+      "statement": "The parent returns form#a. The landed revision returns form#a(form#b).",
+      "basis": "The WPT template fragment nests both start tags. The first form stays open when the second arrives.",
+      "falsifier": "The fix drops b, places it beside a, or gives it a child.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a(form#b)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#a"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#a(form#b)"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/b671936bcc9f61efed3e5b8e6981561f303e1fc687e5a033142d6ab31f23fcd5.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2615.2",
+      "role": "Variation",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Reverse only the two start tags to <form id=b><form id=a>. Use the same fresh template and tree read.",
+      "statement": "The parent returns form#b. The landed revision returns form#b(form#a).",
+      "basis": "The first token still opens the parent. The IDs distinguish a genuine reversal from a fixed choice of outer form.",
+      "falsifier": "The fix keeps a outermost or loses either ID. On the parent, the sole form must now be b.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "form#b"
+        },
+        "fix": {
+          "return": "form#b(form#a)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#b"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#b(form#a)"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/bd7c0a1bfff1fa7fd9b4291c441090b2b15dc3c6f1101f6a93d5eba2af953a06.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2615.3",
+      "role": "Control",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Set an empty ordinary div receiver’s html to the first row’s <form id=a><form id=b>.",
+      "statement": "Both pins return form#a.",
+      "basis": "In an ordinary HTML fragment the first open form suppresses the second start tag.",
+      "falsifier": "Either revision returns a second form, drops a or changes its ID.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#a"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "form#a"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/18f96432e589ae87fadb838afa224feec76afbe0cf0da6198680ce1a0a327309.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2615.4",
+      "role": "Intent",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Set the template’s html to <form><div>E</form>F. Read compact template.html() preserving the positions of E and F.",
+      "statement": "The parent returns <form><div>EF</div></form>. The landed revision returns <form><div>E</div></form>F.",
+      "basis": "Closing the in-scope form in template contents finishes its open div. The next text belongs after the form. The parent removes only the form from its stack.",
+      "falsifier": "On the fix F is inside the div, precedes the form, or disappears.",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "<form><div>EF</div></form>"
+        },
+        "fix": {
+          "return": "<form><div>E</div></form>F"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "<form><div>EF</div></form>"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "<form><div>E</div></form>F"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/85e4e24e1a29b2a3ce0680ea33e51d424cd771a0c44c5dd6301a02e1a341c4f2.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "jhy/jsoup#2615.5",
+      "role": "Challenge",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse <template><table><form></table></template><form id=live><input id=c name=outside></form> as a document. Read the tree and input name, then each form’s elements().",
+      "statement": "The parent returns html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]. The landed revision returns html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c].",
+      "basis": "WPT places a form under the template’s table. Giving the following input an explicit enclosing form gives a positive ownership check. Exactly the live form must return that input.",
+      "falsifier": "The fix drops either form, loses c, or returns c from the template form. A live form that fails to return the same c object also refutes it.",
+      "control": "q10",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+        },
+        "fix": {
+          "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/a381afea75d41cc7ca0a5c492a70f02c736d17adc138cadae5282653e368b930.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "jhy/jsoup#2615.6",
+      "role": "Intent",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse <template><template> to EOF with error tracking. Read the document tree, then the error count.",
+      "statement": "The parent returns html(head(template(template))) errors=1. The landed revision returns html(head(template(template)),body) errors=2.",
+      "basis": "WPT puts an empty body after the head and records an EOF error for each still-open template. The parent stops after popping the inner one.",
+      "falsifier": "On the fix the inner template is a sibling, the body is absent, or the count differs from two.",
+      "control": "q9",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "html(head(template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template(template)),body) errors=2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(template))) errors=1"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(template)),body) errors=2"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/7023a88658b9e300766cec52254cd2a71801b1c8047690d3330f8a68ca404e29.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "jhy/jsoup#2615.7",
+      "role": "Intent",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse <template><table> to EOF with the same observer.",
+      "statement": "The parent returns html(head(template(table))) errors=0. The landed revision returns html(head(template(table)),body) errors=1.",
+      "basis": "EOF in table mode must reach the pending template. One template needs recovery before the parser can finish the document.",
+      "falsifier": "The fix keeps the table but omits the empty body or the single diagnostic.",
+      "control": "q9",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table))) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table))) errors=0"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table)),body) errors=1"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/f74376ad5c66924bf5318617c1163e008ef92099ff3888d410352a940eec5ae3.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "jhy/jsoup#2615.8",
+      "role": "Challenge",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse 16 repetitions of <template><div> followed immediately by EOF. Walk the single-child chain from head, then inspect the direct children of html and count errors.",
+      "statement": "The parent returns pairs=16 html=[head] errors=1. The landed revision returns pairs=16 html=[head,body] errors=16.",
+      "basis": "The input has 16 distinct unclosed templates. Each needs its own diagnostic. The parent stops after its first pop with 15 template modes left.",
+      "falsifier": "Either tree loses or flattens a pair, the fix lacks its empty body, or recovery stops after fewer than 16 errors.",
+      "control": "q9",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "pairs=16 html=[head] errors=1"
+        },
+        "fix": {
+          "return": "pairs=16 html=[head,body] errors=16"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pairs=16 html=[head] errors=1"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pairs=16 html=[head,body] errors=16"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/37f850726ec9fa408f91e3a30b5a45a835efd38a01589e85769792c45582766e.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q9",
+      "briefId": "jhy/jsoup#2615.9",
+      "role": "Control",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse <template><table></table></template> with the same EOF observer.",
+      "statement": "Both pins return html(head(template(table)),body) errors=0.",
+      "basis": "The two explicit end tags close the table and template in reverse nesting order. EOF has no template to recover.",
+      "falsifier": "Either pin adds an error, omits the empty body, or changes the tree.",
+      "control": "q9",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table)),body) errors=0"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html(head(template(table)),body) errors=0"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/3a7e2168fd4131c1d221a2aebd3f1055907d0ff776a1673d41ac833dac326acb.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q10",
+      "briefId": "jhy/jsoup#2615.10",
+      "role": "Control",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Parse <table><form id=o></table><input id=c> as a document. Read the body children and the IDs from o.elements().",
+      "statement": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "In a document the parser can associate a later input with the table form even though the form has no children. The unchanged jsoup disjoint-form test checks this association and its order.",
+      "falsifier": "c is a child of o, the form is missing, or the membership list differs from [c].",
+      "control": "q10",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/933adcc4e3291c6af8eadcf68237229a7a016ba29dc7a7ef759b0f2313f497af.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q11",
+      "briefId": "jhy/jsoup#2615.11",
+      "role": "Remaining defect",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "In row 10’s input string, insert <template><form id=i><input id=b></form></template> immediately before <input id=c>, then parse the whole document once. Read both forms’ control IDs.",
+      "statement": "Both pins return table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b].",
+      "basis": "The ownership rule gives o only [c] and i only [b]. The stored outer-form pointer survives the template and jsoup still links b to it during insertion. b is outside the subtree of o.",
+      "falsifier": "With the stated tree, a landed o=[c] and i=[b] refute the predicted leak. A different tree or membership order also refutes the exact prediction.",
+      "control": "q10",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        },
+        "fix": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q11",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q11",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/702cd73eb433e5e3994e1fb960d2679acd6700e0031770eb944a1b9eea04a8d6.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q12",
+      "briefId": "jhy/jsoup#2615.12",
+      "role": "Remaining defect",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "original-jvm",
+      "deployment": "pins",
+      "domain": "Pass row 10’s identical table/form/input string to html(String) on an empty ordinary div. Read its children and o.elements().",
+      "statement": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "The HTML fragment algorithm excludes parser-assigned ownership for a non-descendant. The conforming list is empty. Both pins appear to retain the table form’s pointer and link c even in this fragment.",
+      "falsifier": "On the fix, the same two root children with o=[] refute the predicted fragment defect.",
+      "control": "q10",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q12",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q12",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "table(form#o),input#c o=[c]"
+          },
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+        "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/5274a873f8dc8cd9716f9ef74f73c112f0d714c52d3007bf565162fd5b3f0179.json",
+        "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json"
+      }
+    },
+    {
+      "id": "eof-depth",
+      "role": "Formal obligation",
+      "subjectId": "subject-edc1f49c109d",
+      "method": "strict bounded bytecode with original-JVM controls",
+      "statement": "At each depth from 1 through 16 the landed parser preserves every template/div pair, ends the head with an empty body after it, and reports one error per pair. The registered depth-16 parent tree refutes that property on the parent.",
+      "domain": "A fresh Parser.htmlParser().setTrackErrors(100) parses depth repetitions of <template><div> to EOF with an empty base URI. The predicate inspects the exact chain and empty innermost div, the ordered head and empty body, and the error count. The strict target takes one integer depth from 1 through 16, with unwind 32 and array bound 96. Direct JVM checks use depths 1, 8 and 16.",
+      "basis": "Each start-tag pair adds a sole template and div. With no end tags each template requires one recovery diagnostic before the document is finished. The explicitly closed template/table in q9 supplies the zero-error control.",
+      "control": "q9",
+      "falsifier": "A depth in the registered range that loses a pair, retains a child in the last div, omits the empty body, or returns a different diagnostic count.",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "eof-depth",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "16"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "8"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "16"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        },
+        "fix": {
+          "claim": "eof-depth",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "8"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "16"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 2,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 1
+        },
+        "skipped": [
+          {
+            "step": 2,
+            "why": "an earlier step failed"
+          }
+        ],
+        "stopped": {
+          "step": 1,
+          "name": "Check registered project claims",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          },
+          {
+            "kind": "skipped",
+            "steps": [
+              2
+            ],
+            "why": "an earlier step failed"
+          }
+        ]
+      },
+      "sourceCommit": "4916c00ebad042650f4e700654817b5bf204aee5",
+      "finishedAt": "2026-12-04T11:00:27+00:00",
+      "receiptSha256": "8690621fc5092662e331a6971bcd87b5be2fa3aaae91725fbb3e51985ec2ad8e",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee.json",
+      "wallSeconds": 42.3,
+      "blocker": "public parent q6: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar. ",
+      "evidence": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/execution.json"
+    },
+    {
+      "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 2,
+          "preparation": 0,
+          "ran": 2,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 2,
+          "name": "Qualify the paired template and form predictions",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 2,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "27232e06b759e54f4fd7103b77c83000b2b8e2b6",
+      "finishedAt": "2026-12-04T11:12:28+00:00",
+      "receiptSha256": "9c740336fdcd1f36bebcb7a137034a33458b243b0900d7fdea91aa98cad946a2",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8.json",
+      "wallSeconds": 46.9,
+      "evidence": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8/execution.json",
+      "blocker": "step 2 (Qualify the paired template and form predictions) exited 1, expected 0"
+    },
+    {
+      "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 2,
+          "preparation": 0,
+          "ran": 2,
+          "asExpected": 2,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0d0e2cadc1f34e09fa308e96342b20ba227e1309",
+      "finishedAt": "2026-12-04T11:38:34+00:00",
+      "receiptSha256": "759405a96d665c29dd35a1672b16cc8d8293b2895e0f5374f94f54db88c985df",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80.json",
+      "wallSeconds": 124.7,
+      "changePlan": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json",
+      "evidence": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jsoup-2615-cc9e90192da1/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84.json",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q9",
+      "q10"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "eof-depth"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 26
+    },
+    "timeToFirstUsefulSeconds": 46568.96111,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "42e1a9c3480a11297d50844afdb4a41333d451b13ce0b14d7d6acd1f22c988aa",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "bef948d7ce903ab89a1ddfa1730a2f1d60cc4a833090fb01c46eec07847b6754"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/jhy/jsoup/pull/2615",
+    "revisions": {
+      "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+    },
+    "trees": {
+      "parent": "9257875490bec4aa49622fcae9b9038cc522f6d6",
+      "fix": "bf2b73f8919a9908cd8615f819499a09023f6eaf"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "CHANGES.md",
+            "blob": "4f3ad1f262153420cf379b9d0e10def2cfbf4c70",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "CHANGES.md",
+            "blob": "b7aec082ae1b8f5c1c2501f9f38d270d10611956",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-edc1f49c109d",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+            "blob": "da239e4a97cf7ad47093cc51b95e5e93b7d0907c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+            "blob": "042b33e8f477c41509c6d2a6999e7a1f23c40603",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+            "blob": "7c003fe5084db37647c3406180f8219d9fed140f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+            "blob": "7a8eb4bc8158b64b6ae836e86116ac80e535c944",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a9e6caae9c4f",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+            "blob": "ab8e72006d393bd99ae0b8920e1db9e9fde4d55e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+            "blob": "107bc7138e384506e2e0350f24cc1113475d1956",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Set the empty template’s html to <form id=a><form id=b>. Read its element tree.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent returns form#a. The landed revision returns form#a(form#b).",
+      "basis": "The WPT template fragment nests both start tags. The first form stays open when the second arrives.",
+      "falsifier": "The fix drops b, places it beside a, or gives it a child.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a(form#b)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#a"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#a(form#b)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/b671936bcc9f61efed3e5b8e6981561f303e1fc687e5a033142d6ab31f23fcd5.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the two start tags to <form id=b><form id=a>. Use the same fresh template and tree read.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The parent returns form#b. The landed revision returns form#b(form#a).",
+      "basis": "The first token still opens the parent. The IDs distinguish a genuine reversal from a fixed choice of outer form.",
+      "falsifier": "The fix keeps a outermost or loses either ID. On the parent, the sole form must now be b.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "form#b"
+        },
+        "fix": {
+          "return": "form#b(form#a)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#b"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#b(form#a)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/bd7c0a1bfff1fa7fd9b4291c441090b2b15dc3c6f1101f6a93d5eba2af953a06.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Set an empty ordinary div receiver’s html to the first row’s <form id=a><form id=b>.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both pins return form#a.",
+      "basis": "In an ordinary HTML fragment the first open form suppresses the second start tag.",
+      "falsifier": "Either revision returns a second form, drops a or changes its ID.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#a"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "form#a"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/18f96432e589ae87fadb838afa224feec76afbe0cf0da6198680ce1a0a327309.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Set the template’s html to <form><div>E</form>F. Read compact template.html() preserving the positions of E and F.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent returns <form><div>EF</div></form>. The landed revision returns <form><div>E</div></form>F.",
+      "basis": "Closing the in-scope form in template contents finishes its open div. The next text belongs after the form. The parent removes only the form from its stack.",
+      "falsifier": "On the fix F is inside the div, precedes the form, or disappears.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "<form><div>EF</div></form>"
+        },
+        "fix": {
+          "return": "<form><div>E</div></form>F"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "<form><div>EF</div></form>"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "<form><div>E</div></form>F"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/85e4e24e1a29b2a3ce0680ea33e51d424cd771a0c44c5dd6301a02e1a341c4f2.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Parse <template><table><form></table></template><form id=live><input id=c name=outside></form> as a document. Read the tree and input name, then each form’s elements().",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The parent returns html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]. The landed revision returns html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c].",
+      "basis": "WPT places a form under the template’s table. Giving the following input an explicit enclosing form gives a positive ownership check. Exactly the live form must return that input.",
+      "falsifier": "The fix drops either form, loses c, or returns c from the template form. A live form that fails to return the same c object also refutes it.",
+      "control": "q10",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+        },
+        "fix": {
+          "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/a381afea75d41cc7ca0a5c492a70f02c736d17adc138cadae5282653e368b930.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Parse <template><template> to EOF with error tracking. Read the document tree, then the error count.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent returns html(head(template(template))) errors=1. The landed revision returns html(head(template(template)),body) errors=2.",
+      "basis": "WPT puts an empty body after the head and records an EOF error for each still-open template. The parent stops after popping the inner one.",
+      "falsifier": "On the fix the inner template is a sibling, the body is absent, or the count differs from two.",
+      "control": "q9",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template(template)),body) errors=2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(template))) errors=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(template)),body) errors=2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/7023a88658b9e300766cec52254cd2a71801b1c8047690d3330f8a68ca404e29.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Parse <template><table> to EOF with the same observer.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent returns html(head(template(table))) errors=0. The landed revision returns html(head(template(table)),body) errors=1.",
+      "basis": "EOF in table mode must reach the pending template. One template needs recovery before the parser can finish the document.",
+      "falsifier": "The fix keeps the table but omits the empty body or the single diagnostic.",
+      "control": "q9",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table))) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table))) errors=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table)),body) errors=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/f74376ad5c66924bf5318617c1163e008ef92099ff3888d410352a940eec5ae3.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q8",
+      "domain": "Parse 16 repetitions of <template><div> followed immediately by EOF. Walk the single-child chain from head, then inspect the direct children of html and count errors.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The parent returns pairs=16 html=[head] errors=1. The landed revision returns pairs=16 html=[head,body] errors=16.",
+      "basis": "The input has 16 distinct unclosed templates. Each needs its own diagnostic. The parent stops after its first pop with 15 template modes left.",
+      "falsifier": "Either tree loses or flattens a pair, the fix lacks its empty body, or recovery stops after fewer than 16 errors.",
+      "control": "q9",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pairs=16 html=[head] errors=1"
+        },
+        "fix": {
+          "return": "pairs=16 html=[head,body] errors=16"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "pairs=16 html=[head] errors=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "pairs=16 html=[head,body] errors=16"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/37f850726ec9fa408f91e3a30b5a45a835efd38a01589e85769792c45582766e.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q9",
+      "domain": "Parse <template><table></table></template> with the same EOF observer.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both pins return html(head(template(table)),body) errors=0.",
+      "basis": "The two explicit end tags close the table and template in reverse nesting order. EOF has no template to recover.",
+      "falsifier": "Either pin adds an error, omits the empty body, or changes the tree.",
+      "control": "q9",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table)),body) errors=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "html(head(template(table)),body) errors=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/3a7e2168fd4131c1d221a2aebd3f1055907d0ff776a1673d41ac833dac326acb.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q10",
+      "domain": "Parse <table><form id=o></table><input id=c> as a document. Read the body children and the IDs from o.elements().",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "In a document the parser can associate a later input with the table form even though the form has no children. The unchanged jsoup disjoint-form test checks this association and its order.",
+      "falsifier": "c is a child of o, the form is missing, or the membership list differs from [c].",
+      "control": "q10",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),input#c o=[c]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),input#c o=[c]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/933adcc4e3291c6af8eadcf68237229a7a016ba29dc7a7ef759b0f2313f497af.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q11",
+      "domain": "In row 10’s input string, insert <template><form id=i><input id=b></form></template> immediately before <input id=c>, then parse the whole document once. Read both forms’ control IDs.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both pins return table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b].",
+      "basis": "The ownership rule gives o only [c] and i only [b]. The stored outer-form pointer survives the template and jsoup still links b to it during insertion. b is outside the subtree of o.",
+      "falsifier": "With the stated tree, a landed o=[c] and i=[b] refute the predicted leak. A different tree or membership order also refutes the exact prediction.",
+      "control": "q10",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        },
+        "fix": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/702cd73eb433e5e3994e1fb960d2679acd6700e0031770eb944a1b9eea04a8d6.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q12",
+      "domain": "Pass row 10’s identical table/form/input string to html(String) on an empty ordinary div. Read its children and o.elements().",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both pins return table(form#o),input#c o=[c].",
+      "basis": "The HTML fragment algorithm excludes parser-assigned ownership for a non-descendant. The conforming list is empty. Both pins appear to retain the table form’s pointer and link c even in this fragment.",
+      "falsifier": "On the fix, the same two root children with o=[] refute the predicted fragment defect.",
+      "control": "q10",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),input#c o=[c]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+          "observed": {
+            "return": "table(form#o),input#c o=[c]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/5274a873f8dc8cd9716f9ef74f73c112f0d714c52d3007bf565162fd5b3f0179.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "eof-depth",
+      "domain": "A fresh Parser.htmlParser().setTrackErrors(100) parses depth repetitions of <template><div> to EOF with an empty base URI. The predicate inspects the exact chain and empty innermost div, the ordered head and empty body, and the error count. The strict target takes one integer depth from 1 through 16, with unwind 32 and array bound 96. Direct JVM checks use depths 1, 8 and 16.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "At each depth from 1 through 16 the landed parser preserves every template/div pair, ends the head with an empty body after it, and reports one error per pair. The registered depth-16 parent tree refutes that property on the parent.",
+      "basis": "Each start-tag pair adds a sole template and div. With no end tags each template requires one recovery diagnostic before the document is finished. The explicitly closed template/table in q9 supplies the zero-error control.",
+      "falsifier": "A depth in the registered range that loses a pair, retains a child in the last div, omits the empty body, or returns a different diagnostic count.",
+      "control": "q9",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 13
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "q9",
+      "q10",
+      "q11",
+      "q12",
+      "eof-depth"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+            },
+            "fix": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+            },
+            "fix": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+            },
+            "fix": {
+              "jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-21.0.13 (java.util.ArrayList.<init>(int) at org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+}
