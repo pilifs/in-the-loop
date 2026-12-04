@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T00:00:31.813Z",
-  "duration_seconds": 129301,
+  "ended": "2026-12-04T00:12:03.238Z",
+  "duration_seconds": 129992,
   "stats": {
     "turns": 96,
-    "api_calls": 2156,
-    "tool_calls": 2267,
+    "api_calls": 2163,
+    "tool_calls": 2274,
     "tool_errors": 30,
     "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 4420,
-      "output_tokens": 2967752,
-      "cache_read_input_tokens": 673217022,
-      "cache_creation_input_tokens": 7500970
+      "input_tokens": 4434,
+      "output_tokens": 2971604,
+      "cache_read_input_tokens": 674632222,
+      "cache_creation_input_tokens": 7726899
     }
   },
   "tools": {
-    "Bash": 1950,
+    "Bash": 1957,
     "Read": 173,
     "Write": 77,
     "Edit": 30,
@@ -343,24 +343,24 @@
     {
       "index": 15,
       "started": "2026-12-03T23:30:17.113Z",
-      "ended": "2026-12-04T00:00:31.813Z",
+      "ended": "2026-12-04T00:12:03.238Z",
       "turns": 1,
-      "api_calls": 105,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 210,
-        "output_tokens": 79263,
-        "cache_read_input_tokens": 15819815,
-        "cache_creation_input_tokens": 391829
+        "input_tokens": 224,
+        "output_tokens": 83115,
+        "cache_read_input_tokens": 17235015,
+        "cache_creation_input_tokens": 617758
       },
-      "peak_context_tokens": 229907
+      "peak_context_tokens": 237181
     }
   ],
   "log": {
-    "sha256": "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525",
-    "bytes": 61061258,
-    "lines": 22639,
-    "gzip_bytes": 10693147,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525.jsonl.gz"
+    "sha256": "7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775",
+    "bytes": 61164225,
+    "lines": 22710,
+    "gzip_bytes": 10704350,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775.jsonl.gz"
   },
   "subagents": [
     {
@@ -1475,20 +1475,20 @@
       "log_sha256": "801fb17c0110305a9f1136848fcb23c5871b002c741978d148f0a7d9ab6257e8"
     },
     {
-      "change_id": "wqltzmuttqwnqqpvqtsrkovqsmltpwtn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525"
-    },
-    {
       "change_id": "mmsrzoxtononzoysuvlpupryowsoqrxw",
       "commit_id": null,
       "immutable": false,
       "summary": "Ask for Jackson's tests on the rebuilt tree (verification pending)",
       "body": "Jackson Dataformats Binary #905's unreleased inputs are rebuilt: the task rebuilt-inputs is ready (readiness 50f09edc537b). It built jackson-bom (with jackson-base), jackson-parent, jackson-annotations, jackson-core and jackson-databind, in that order, from their own repositories at the revisions the lock records, behind the door, and kept the twelve files they installed as one tree (digest 6766416eebf0, 2,857,081 bytes) with its inventory rebuilt.json. setup.py tasks, run again, now writes the case's landed-tests task: its operation reads that tree by its digest and its door answers from it alone for the folders it has (readiness 49ab5418b7bd, job 20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326).\n\nThe Codec #455 replay failed at once in job 20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183: its script used its list of checks before binding it. Fixed, and asked again as job 20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183. The stand-in replays passed, all eleven steps (job 20261203-234007-proof-campaign-replays-on-stand-ins-land-88216930134f, recorded on the watcher's line).\n\nVerified here: setup.py tasks wrote four rows with nothing waiting; the script compiles.",
       "log_sha256": "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525"
+    },
+    {
+      "change_id": "oroqwspoouyolutxoozwxstrpzonlnon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the test runner's own lines as tests run (verification pending)",
+      "body": "A step declared with --tests is held to evidence that tests ran, read from its reports or from its log's summary lines. The reader knew cargo, unittest, pytest, Maven and Gradle, and not this repository's own runner, which prints one line a Python test file (ok   FILE: Ran 22 tests in 1.2s, OK). So the replay of a test run that leaves nothing to sync (job 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0) ran 880 tests in 47 files, printed that the run left nothing for the next commit to sync, exited 0, and was recorded as failed: 0 tests executed against a promise of 700.\n\njobs/evidence.py now reads those lines, before unittest's own summary, so that the output the runner prints below a failed file's line is not counted a second time. A file that failed and passed on its second run (FLAKY) counts as executed and not as a failure. The Rust binaries of the same run are not added, which counts too few and never too many. The test in jobs/test_evidence.py fails on the code before.\n\nJob 20261203-235342-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0 asks for the replay again, unchanged. The profiles page also says where a pin's digest should come from: the project's own statement of it where there is one (Gradle's verification-metadata.xml), a first receipt otherwise.\n\nJackson Dataformats Binary #905 is ready at the level tests-run on its rebuilt inputs (readiness 49ab5418b7bd), recorded on the watcher's line.\n\nVerified here: test_costs.py run --changed passed, 100 of 100 files; the cost lint agrees.",
+      "log_sha256": "7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775"
     }
   ],
   "logs": {
@@ -1718,6 +1718,12 @@
       "bytes": 52112225,
       "lines": 18822,
       "gzip_bytes": 9150365,
+      "url": null
+    },
+    "7f323b85e51ab0c60a680f8c5c437de3f62be8fea5948230a11e16d4781d6775": {
+      "bytes": 61164225,
+      "lines": 22710,
+      "gzip_bytes": 10704350,
       "url": null
     },
     "7ff5a5d1853c2aa80f71d000a498e07d0fbca224b924a757c49dace437fcbc89": {

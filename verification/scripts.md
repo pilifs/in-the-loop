@@ -154,7 +154,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `experiments/proof-assembly-line/cost_collision.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md` |
 | `experiments/proof-assembly-line/mixed.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md` |
 | `experiments/proof-assembly-line/t_replay.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md` |
-| `experiments/proof-campaign-fast-follow/codec_455_first_stop.py` | experiments | 1, the last `20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183` (not collected) | none | none |
+| `experiments/proof-campaign-fast-follow/codec_455_first_stop.py` | experiments | 2, the last `20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183` (not collected) | none | none |
 | `experiments/verification-intake-fast-follow-10/evaluate.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/verification-intake-fast-follow-10-brief-results.md` |
 | `generated-observers/followup_score.py` | generated-observers | none | none | `verification/generated-observers/scorecard.py` |
 | `generated-observers/history_reach.py` | generated-observers | 2, the last `20261126-224614-verify-stable-changed-method-stacks-whil` (passed) | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md` |

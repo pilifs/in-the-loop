@@ -79,6 +79,26 @@ class WhichTestsExecuted(unittest.TestCase):
         record = evidence.tests({}, self.work, self.log)
         self.assertEqual((record["executed"], record["failed"], record["errors"], record["skipped"]), (2, 1, 1, 1))
 
+    def test_this_repositorys_own_runner_is_read_one_line_a_file_and_a_failed_files_output_is_not_counted_twice(self):
+        """`lib/tools/test_costs.py run` prints a line a Python test file, with unittest's two lines joined, and a
+        file's own output only when it failed. A step that ran 880 tests that way was held to have run none
+        (job 20261203-234019-proof-campaign-replay-a-run-of-the-sessi-70054e4c6eb0)."""
+        self.log.write_text("47 Python test file(s)\n"
+                            "ok   llm-dlc/tools/test_performance.py: Ran 122 tests in 28.216s, OK (skipped=2)\n"
+                            "ok   llm-dlc/tools/test_doctor.py: Ran 1 test in 0.001s, OK\n"
+                            "FLAKY llm-dlc/tools/test_runs.py: Ran 13 tests in 0.174s, FAILED (failures=1) (failed, then passed on a second run)\n"
+                            "FAIL llm-dlc/tools/test_review.py: Ran 37 tests in 0.539s, FAILED (failures=2, errors=1)\n"
+                            "..F.\n----------------------------------------------------------------------\nRan 37 tests in 0.539s\n\nFAILED (failures=2, errors=1)\n"
+                            "default tier: 3 of 4 passed\n")
+        record = evidence.tests({"min": 170}, self.work, self.log)
+        self.assertEqual((record["source"], record["runs"], record["executed"], record["failed"], record["errors"], record["skipped"]),
+                         ("log: this repository's test runner", 4, 171, 2, 1, 2))
+        self.assertTrue(record["unmet"])                          # the failures: a step that promised tests is held to them passing
+        self.log.write_text("ok   jobs/test_view.py: Ran 61 tests in 40.1s, OK\nok   jobs/test_door.py: Ran 28 tests in 41.6s, OK\nthe tests passed\n")
+        record = evidence.tests({"min": 89}, self.work, self.log)
+        self.assertEqual((record["executed"], record["unmet"]), (89, []))
+        self.assertTrue(evidence.tests({"min": 90}, self.work, self.log)["unmet"])
+
     def test_a_gradle_run_in_which_every_test_passed_is_counted_by_its_reports_alone(self):
         """C8: Gradle prints `N tests completed` only when a test failed, so the log of a passing run has nothing to
         count and the step's promise needs its reports (the README says so)."""
