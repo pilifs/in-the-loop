@@ -2919,6 +2919,14 @@
       "summary": "Record the resilience4j #2507 setup as ready at tests-run",
       "body": "The landed-tests task of case pr-2507 is ready at tests-run by readiness receipt 426c29e0afc4. Its job 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45 passed. The result is in commit ba8a571f1c on the default line, and setup.py read it from there. Both pins built offline on JDK 21.0.13+9. ThreadPoolBulkheadConfigTest ran with 26 tests and none failed. Each pin's resilience4j-bulkhead jar keeps resilience4j-core and slf4j-api 1.7.30 as its runtime closure. The transplant step ran the landed test class on the parent, and fromShouldNotMutateBaseConfig failed there, as the brief predicts.\n\nJudgment J5 records that this receipt is enough for the brief's seven in-process claims, so no further task is asked for. The setup record and the brief's setup page were rewritten with setup.py record. Nothing was withheld. The job's rebuild differs from the resolution's jars only in META-INF/MANIFEST.MF, and the record lists that difference under what may not be relied on. Both revisions are pinned by id alone, because their signing key B5690EEEBB952194 is not among the batch's keys.",
       "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
+    },
+    {
+      "change_id": "yrsquntoywukywruxyulmupuqlqvkpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Imaging #551: request completed, pin job queued (verification pending)",
+      "body": "The setup request for pr-551 now names this machine's commons-imaging mirror, the routing index by digest, Maven 3.10.0 on Temurin JDK 21.0.13, a Maven door resolving from the local S-batch mirror then Maven Central, the landed-tests template with its runtime closure, and an attached-test-jar task whose step (adapted from the #731 setup) inventories each pin's main and tests JARs for claims 551.9-551.10. Judgments J1-J4 record why. The pin job 20261203-224444-pr-commons-imaging-5-pin-1142da85 brings both pins into the mirror; expand, caller-runtime and the task jobs follow once it has run. Checked with jobs/setup.py check.",
+      "log_sha256": "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584"
     }
   ],
   "logs": {

@@ -1,0 +1,53 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "dda503a8-56c1-48a2-8d77-39a906ef9525",
+  "source": {"log_sha256":"d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace","log_lines":232,"redaction_policy":9},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":3,"peak_context_tokens":117888,"api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":138101,"agent_ms":137176,"model_ms":117551,"tool_ms":16819,"busy_ms":132406,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":23,"errors":3,"no_result":1,"total_ms":22026,"median_ms":453,"max_ms":5942,"result_chars":134639},
+    {"name":"Read","calls":1,"errors":0,"no_result":0,"total_ms":32,"median_ms":32,"max_ms":32,"result_chars":13577},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":35,"median_ms":35,"max_ms":35,"result_chars":209}
+  ],
+  "by_bash_family": [
+    {"family":"cat","calls":5,"errors":2,"no_result":0,"total_ms":7484,"median_ms":433,"max_ms":5386,"result_chars":68000},
+    {"family":"grep","calls":5,"errors":0,"no_result":0,"total_ms":2005,"median_ms":198,"max_ms":895,"result_chars":6995},
+    {"family":"ls","calls":4,"errors":1,"no_result":0,"total_ms":7445,"median_ms":843,"max_ms":5942,"result_chars":19641},
+    {"family":"python3","calls":3,"errors":0,"no_result":1,"total_ms":1526,"median_ms":1079,"max_ms":1079,"result_chars":10867},
+    {"family":"sed","calls":2,"errors":0,"no_result":0,"total_ms":980,"median_ms":837,"max_ms":837,"result_chars":20309},
+    {"family":"agent","calls":1,"errors":0,"no_result":0,"total_ms":1112,"median_ms":1112,"max_ms":1112,"result_chars":4899},
+    {"family":"find","calls":1,"errors":0,"no_result":0,"total_ms":240,"median_ms":240,"max_ms":240,"result_chars":1895},
+    {"family":"git","calls":1,"errors":0,"no_result":0,"total_ms":442,"median_ms":442,"max_ms":442,"result_chars":282},
+    {"family":"rm","calls":1,"errors":0,"no_result":0,"total_ms":792,"median_ms":792,"max_ms":792,"result_chars":1751}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":29346,"write_usd":0.234768,"excess_usd":0.228899,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-04","api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-04T11:56:17.864Z","ended":"2026-12-04T11:58:30.877Z","prompts":1,"peak_context_tokens":117888,"api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"yrsquntoywukywruxyulmupuqlqvkpmn","summary":"Set up Commons Imaging #551: request completed, pin job queued (verification pending)","log_sha256":"d2b2ce9c986633f2cc26e4df768e59ffea138272605e8860e3a47af24d352ace","log_lines":232,"log_bytes":961307,"log_gzip_bytes":197812,"ts":"2026-12-04T11:58:30.877Z","api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0,"prompts":1,"agent_ms":137176,"tool_errors":3}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-04T11:56:13.701Z","end":"2026-12-04T11:58:30.877Z","line":5,"window":0,"commit":0,"chars":5851,"text":"You are the SETUP AGENT for `verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/pr-commons-imaging-551-f04bd1e4ad54-bri…","api_calls":23,"tool_calls":25,"input_tokens":46,"output_tokens":14361,"thinking_tokens":2557,"cache_read_tokens":1923548,"cache_write_tokens":104124,"cache_write_5m_tokens":0,"cache_write_1h_tokens":104124,"usd":1.505104,"uncached_usd":8.398092,"unpriced_calls":0,"tool_errors":3,"models":["claude-opus-5-5"],"agent_ms":137176,"model_ms":117551,"tool_ms":16819,"busy_ms":132406,"peak_context_tokens":117888,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":23,"usd":1.505104}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":23,"tools":25,"bytes":19754,"sha256":"fcf0eb74a0823da247adcc0dbba3310e108464be0cec9528c9873cd7be597506"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-04T11:56:17.864Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":29346,"cache_read_tokens":13762,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.234768,"excess_usd":0.228899,"reread_usd":0}
+  ]
+}

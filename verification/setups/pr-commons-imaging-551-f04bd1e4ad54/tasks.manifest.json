@@ -1,0 +1,158 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-imaging-551-f04bd1e4ad54",
+  "title": "Fix int overflow in Allocator.array/arrayList size checks",
+  "created": "2026-12-03T22:44:44.908564+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-commons-imaging-551-f04bd1e4ad54"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-551-landed-tests",
+      "override": {
+        "title": "pr-551: landed-tests on the prepared inputs",
+        "case": "pr-551",
+        "description": "A task of the setup pr-commons-imaging-551-f04bd1e4ad54 (request verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json fix verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json parent verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json transplant verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-fix.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-parent.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-551-caller-runtime",
+      "override": {
+        "title": "pr-551: caller-runtime on the prepared inputs",
+        "case": "pr-551",
+        "description": "A task of the setup pr-commons-imaging-551-f04bd1e4ad54 (request verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/tests-fix.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/tests-parent.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "pr-551-attached-test-jar",
+      "override": {
+        "title": "pr-551: attached-test-jar on the prepared inputs",
+        "case": "pr-551",
+        "description": "A task of the setup pr-commons-imaging-551-f04bd1e4ad54 (request verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars PR551_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR551_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR551_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py fix verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars PR551_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-imaging.git\" PR551_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR551_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-imaging-551-f04bd1e4ad54/attached_test_jar.py parent verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/artifacts-fix.json",
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
