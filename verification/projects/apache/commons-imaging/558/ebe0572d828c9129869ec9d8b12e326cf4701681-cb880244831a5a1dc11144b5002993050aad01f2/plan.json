@@ -14,18 +14,54 @@
     "asset": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/public",
     "module": ".",
     "provider": "org.apache.commons.imaging.Imaging",
-    "setupTask": "consumer-runtime"
+    "setupTask": "consumer-runtime",
+    "runtimeSha256": "e247e5448b88f0d534be217e4e419a9806f6ed52e8301d1f1d68d285e0cc28e3"
   },
   "environments": {
     "compile": {
       "task": "consumer-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+        }
+      }
     },
     "observation": {
       "task": "consumer-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+        }
+      }
+    },
+    "checker": {
+      "task": "consumer-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+        }
+      }
     }
   },
   "prerequisites": {
@@ -34,7 +70,7 @@
     "task": "consumer-runtime",
     "compile": "Package the root module from each pin using one locked Maven and JDK 21 with the POM’s Java 8 source and target. Identify the effective configuration, original installed descriptor and unclassified main JAR with per-pin digests. Use distinct local repositories for the identical Imaging SNAPSHOT coordinate.",
     "observation": "Use the same standalone consumer POM, JDK and plugin versions at both pins. Declare only org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT. No parent, BOM, exclusions or unmanaged extra provider. The only profile manages org.apache.commons:commons-lang3:3.20.0. Capture selected coordinates, full emitted runtime classpath in order and digest of each entry with profile off (baseline) and on (managed). Include both Lang versions among the prepared inputs for the paired settings. Use fresh outputs per resolution. Bind graph, dependencies, original main JAR and downstream calls to the same side and deployment.",
-    "status": "The existing setup request has the two revisions and an empty task list. Exact tooling, effective models, original artifacts, downstream classpaths and readiness receipts remain to be established."
+    "status": "Prepared by consumer-runtime at builds, readiness 49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f and collector 20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c. The consumer inventories identify both original installations and both profile settings."
   },
   "claims": [
     {
@@ -157,5 +193,24 @@
         }
       }
     }
+  ],
+  "changePlans": {
+    "deployments": [
+      "baseline",
+      "managed"
+    ],
+    "requiresRoles": [
+      "compile",
+      "observation",
+      "checker"
+    ],
+    "method": "Run the application change plan once for each registered profile setting. Compare every side's result against the independent JVM on that same ordered Maven classpath.",
+    "inputs": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  },
+  "limitations": [
+    "The comparison covers the two registered consumer profiles and two filenames on the locked JVM. Compatibility for other Imaging calls, filenames, consumer graphs or JVMs remains open."
   ]
 }
