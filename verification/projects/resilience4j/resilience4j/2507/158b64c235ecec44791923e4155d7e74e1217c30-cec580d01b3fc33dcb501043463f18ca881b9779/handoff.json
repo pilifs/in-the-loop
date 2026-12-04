@@ -1,0 +1,472 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+  "revisions": {
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+  },
+  "setup": {
+    "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+    "case": "pr-2507",
+    "created": true,
+    "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json"
+  },
+  "lock": "verification/setups/pr-resilience4j-2507-4668470137f7/input-lock.json",
+  "lockSha256": "9d6876c5f9859dd35a348fc6266a77f34e1c37f7eb0416e536f66c0614845780",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "receipt": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "receiptKey": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+      "job": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "eb062563ad3f79edc1f5cf00223e912dd903181313496d8f1645d270e8695014",
+      "testsExecuted": 26,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-fix.json",
+          "sha256": "0d12c23fa140212813a132d49adeee7ea351e350b678a05493d8d13e336814c4",
+          "contents": {
+            "bindingControl": {
+              "archive": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class"
+                ],
+                "removed": []
+              },
+              "entry": "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "pr-2507",
+            "changedSources": [
+              "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig"
+            ],
+            "how": "gradle on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 57782,
+                "changedClasses": {
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class": "0c02026d2de8bcc38e2b2588403e7087e57c5b5ecfc3954130c060be83e256dc",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.class": "a3142f89f13ceb11dbbe46a80012836c8f54c5f2d6bd59e3e0d2c8763aa33dcc"
+                },
+                "entries": {
+                  "count": 47,
+                  "sha256": "0e0ce02b340eaca3a17a68f51c277fb3b2266793576d02e97a9ff3f671bc129c"
+                },
+                "members": {
+                  "COPYRIGHT.txt": "60b85e7e56133fbe90a76eebb6780daa715c02b85102890b78c9181efde542d6",
+                  "LICENSE.txt": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "2b99d72e0fe8bdcabaacd23428a5d0bc9b4d4a2fbdd9b26260c04ff7ab9de778",
+                  "io/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class": "4c37d3149d0a530cf34a7a4184b4da80e310ea321f079034f60f819fde8e9e5a",
+                  "io/github/resilience4j/bulkhead/Bulkhead$EventPublisher.class": "7292f909a9e1d090519b5bcebd4d53ea0e405c0389687cdc46ddb54335efabd7",
+                  "io/github/resilience4j/bulkhead/Bulkhead$Metrics.class": "d693b7a8677825690c08a166fba9e17dee6c0992ed8a6af9bcb3b018de26c76c",
+                  "io/github/resilience4j/bulkhead/Bulkhead.class": "4e4d3134ae9d01a05a362bb1f4578add5e7650a92870e93528d8a84f7e4c4016",
+                  "io/github/resilience4j/bulkhead/BulkheadConfig$Builder.class": "6cca7f08ffec4d01d85ddad29601c71c69356724c50c2b6a55be84d126951ec5",
+                  "io/github/resilience4j/bulkhead/BulkheadConfig.class": "2f88639226415fcc586b4e8eea44d04ae62404962f2b35923645351e5ab506ba",
+                  "io/github/resilience4j/bulkhead/BulkheadFullException.class": "491f2c01a56d8cc3126653b59189f77a62705a0feec8da558c18bacca3f15a50",
+                  "io/github/resilience4j/bulkhead/BulkheadRegistry$Builder.class": "14b0f2378b9bd45322366c12e96ada95b226a3bced1cfa0429f64fc828ab5a4e",
+                  "io/github/resilience4j/bulkhead/BulkheadRegistry.class": "89743b86f218d8e7288e89d2b9334f6a20d36352a505411cc6e7d761d20b78f3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead$Metrics.class": "21792a72f3ee0c8b9827e7b52c48345c8c7c7ecb48166e6899363855e35a0eff",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead$ThreadPoolBulkheadEventPublisher.class": "cdd5654bd596421467d0977f41701b5114f5639331760908dc8ce4abb28bc5d3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead.class": "1de51b771e640ea0c61b8732798687bd46ac5ba0a1c27eb132a36ccd5cf470d3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class": "0c02026d2de8bcc38e2b2588403e7087e57c5b5ecfc3954130c060be83e256dc",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.class": "a3142f89f13ceb11dbbe46a80012836c8f54c5f2d6bd59e3e0d2c8763aa33dcc",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadRegistry$Builder.class": "c577d16bc186f8318244d7185670075190db6679ef3f2e7ea21178f4fb8fa9b3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadRegistry.class": "dda41034a5f8307d7edb275e1ccd1aa3260286d23a8f9de69e7690ca536e1597",
+                  "io/github/resilience4j/bulkhead/event/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/event/AbstractBulkheadEvent.class": "678a65766cf155b84a485272d477ebd071ebff508ea3f3c25d97e6bc7ba6321a",
+                  "io/github/resilience4j/bulkhead/event/BulkheadEvent$Type.class": "0619e16d2ad3a461036b46277b650c3f9b6da794c48d38778d775edb6fd55855",
+                  "io/github/resilience4j/bulkhead/event/BulkheadEvent.class": "4412ce8d2fafdb6afaf90d8681f7cf036fce9dbd19850467c816ac9bc77261dc",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallFinishedEvent.class": "a813c6d1590f647cef0d4965c9fb09e44c88202de265f1c160568ca52899700c",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent.class": "40fa17dc8216388cec9c5ae44d16460216d7aa31df41528b8fa9f4a5170a2714",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent.class": "5cf46684b9e00d3654da9093b01709fb31df2650e4672824219ee35331c7052a",
+                  "io/github/resilience4j/bulkhead/event/package-info.class": "3785ca9db090a5c67e52545b0248d15db7b06268c63b7bbb47e675df136c6a51",
+                  "io/github/resilience4j/bulkhead/internal/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/internal/BulkheadNamingThreadFactory.class": "27773219a6e1b8dca076f2cb4838469d8b973909d0c175aea3e0f7f508cbf889",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead$BulkheadEventProcessor.class": "9261aea2c7f6456865f190a567f1685bce1b4d11f31718723e587c8dd95e4c31",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead$BulkheadMetrics.class": "604b8dc1ed91c366d82decda46386a2bba87c11ce5a4f4e7ba055cf5b9aa3548",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead.class": "24d31ffe7e56f239ad7e0110b380371dc3ef6eb4d0cd2668fb3e9a3a9ce7867c",
+                  "io/github/resilience4j/bulkhead/internal/InMemoryBulkheadRegistry.class": "e0ad34d94497a9cf1cb84b5d6fb094f9a3e9c5db8fd8ce418fd973aa882d4c3c",
+                  "io/github/resilience4j/bulkhead/internal/InMemoryThreadPoolBulkheadRegistry.class": "0c8a6d2c76e2a0abbe992648475f687cc0a783f47076130cfd35da32b438af68",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "211bdf54e483de9f219222beef351c5446659b3451b8c92b67ac209a8bc28315",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "9f0522b40317661b1450b3a782f9f58af277e8819d81e87df33dfd1c309ffc8e",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "dacc1938fcf9589696c65aeb69b722eb6c2272d3c0b1112010835081008298b4",
+                  "io/github/resilience4j/bulkhead/internal/package-info.class": "bce7cb4828082218f1de8517f2493a9d6636497378c8d7c6b63830ff76240c19",
+                  "io/github/resilience4j/bulkhead/package-info.class": "b385d62725c0cfb0240ceccb55eefe73577decfe2fa7b5fe36a44187b6f67983",
+                  "io/github/resilience4j/bulkhead/utils/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/utils/MetricNames.class": "a1e382105ad2663f3d1f5ed85e17c64d4b8bb2186dfe1dea1bd1e2889bf26fea",
+                  "io/github/resilience4j/bulkhead/utils/package-info.class": "77e1dab7e6d0d04c4ae500fdac5ecbf76e3ac008b8d4c7bd8e3cc9d1b2c788d8"
+                },
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "sha256": "87ab6665e5ca6e4f1f9e0c3a7c83ba47ead0114381544343b82005cc2e830038"
+              },
+              {
+                "bytes": 104814,
+                "changedClasses": {},
+                "entries": {
+                  "count": 94,
+                  "sha256": "147a0523dffab354d60acd8c269a893de9d7bd232c1f05b8e53df6a851e18708"
+                },
+                "members": {
+                  "COPYRIGHT.txt": "60b85e7e56133fbe90a76eebb6780daa715c02b85102890b78c9181efde542d6",
+                  "LICENSE.txt": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "7aa0aa6e3d053a9219b74837231e34e16f96cc9a7e9691a3c89d39d49f0c225f",
+                  "io/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/CASBackoffUtil.class": "3a359db76d5109f81fd95d425919cc24325f559d70832ea7bedd02784a15ad48",
+                  "io/github/resilience4j/core/CallableUtils.class": "24f2aa0d71a9067066bc31d863ca8395709930aab66bf7757bd604109218a6ac",
+                  "io/github/resilience4j/core/CheckedFunctionUtils.class": "fe5136f1ba2d0fa0fb53171a72da984455c863fedd4caf2757a976714ae7d6d4",
+                  "io/github/resilience4j/core/CheckedSupplierUtils.class": "1b463a59f7dc298ffecd4c616a7ee4623f993c2effae1ead9183d38b391056f8",
+                  "io/github/resilience4j/core/ClassUtils.class": "50d7f1a961349e2e7d315a84743da2f36329cbe0a251669ff4942d7b0b111294",
+                  "io/github/resilience4j/core/Clock$1.class": "d1957b89d0726b8cd8b83f7b40025a37641cd8a06ed60b7b3166ec017a5ab08c",
+                  "io/github/resilience4j/core/Clock.class": "faa26c636ad00ae088528b456e7d0d5cbac2b6b8af4fed32ba2a6f5b05fdbe23",
+                  "io/github/resilience4j/core/CompletionStageUtils.class": "092c8702992cd41430408ba9b159358fab949497b91f0c9e7c7dbe7ace82a3d2",
+                  "io/github/resilience4j/core/ConfigurationNotFoundException.class": "8c2cc6a6d3dbc5dbf5512a61a11025274cd361d9065fe1ad5f50b98adc671e72",
+                  "io/github/resilience4j/core/ContextAwareScheduledThreadPoolExecutor$Builder.class": "82037415be3263cc9247322d3b771334094094362b64fb93eca26451d435224a",
+                  "io/github/resilience4j/core/ContextAwareScheduledThreadPoolExecutor.class": "4011a39232de0462917c33c3be0a728b97903a5f0a890cbcf11342bcb9817492",
+                  "io/github/resilience4j/core/ContextPropagator$EmptyContextPropagator.class": "ef25cc918c7741a7112076e87281321675cab189102884666d2e3943d77895f3",
+                  "io/github/resilience4j/core/ContextPropagator.class": "262309e98cbd401bd0d10f80ec5403a7920e8d29927025eca287b6297883acf5",
+                  "io/github/resilience4j/core/EventConsumer.class": "9dc4c9d12cd8f934288ae454f9b69f00af1f27f19d47b2066a31af888cb364ed",
+                  "io/github/resilience4j/core/EventProcessor.class": "9d71d260af7a82009f00642b6eba9afd2dfd0a0a4bb3b96e469b5482f128c7bf",
+                  "io/github/resilience4j/core/EventPublisher.class": "37fb9c40e59c0e7e26f860ad3127148d47c9d3e49ddc2064fb8bbf389e047d0e",
+                  "io/github/resilience4j/core/ExecutorServiceFactory.class": "e1ce1e8381ba169eda4a20397f9ef03ff835c659919a08d71c8044e9ad41da80",
+                  "io/github/resilience4j/core/FunctionUtils.class": "b1c8e93baf03ed971d7fa14d80bdd24596a1089ccd8c03baf9eb93fe3e565834",
+                  "io/github/resilience4j/core/InstantiationException.class": "857b4c898da328f0dce4abe7160dde7fd7642c95049a837d567918fe78c7c602",
+                  "io/github/resilience4j/core/IntervalBiFunction.class": "45446bff434ff1367f7d5f1cd709507438d6808a6f71b5d7f2034cd53d77c806",
+                  "io/github/resilience4j/core/IntervalFunction.class": "c019b23bef602b4688e3f84147b283afe815319fbfad27cb0e0c21903f8f6482",
+                  "io/github/resilience4j/core/IntervalFunctionCompanion.class": "f6f5c26c75f50b6d5a9b0fe38c4477b4de691788afb37320292ac06949776337",
+                  "io/github/resilience4j/core/NamingThreadFactory.class": "9dbc7614b8e3848a422223391e4aca4fa7ad31a64e43f2076eee03d87af9d136",
+                  "io/github/resilience4j/core/Registry$EventPublisher.class": "5da0b266fa2e3cafca8c471f64c890fcd56427d89f752a14e754e632b0a772df",
+                  "io/github/resilience4j/core/Registry.class": "f984edcb881b60194ab2a9370a457a4acb7954807211fa414a665818cc12b9f4",
+                  "io/github/resilience4j/core/RegistryStore.class": "dab9ba0ce9ee334ff57b79c70ea1acd0ef7ec2043e39e9c15fcfeb3f81a961c3",
+                  "io/github/resilience4j/core/ResultUtils.class": "79ea8fbb3a371a32f59f4584dc938c2910e863c72a9bc5a0e68ddbd13bf9f3c8",
+                  "io/github/resilience4j/core/StopWatch.class": "4650b4d78e36d8200451975981957b6a2d60cc17d51f8b6e1336515711c90614",
+                  "io/github/resilience4j/core/StringUtils.class": "7fde7ad01140c187b21f8391101fe12c2b21cdc563346f9cdcb804e313e236fe",
+                  "io/github/resilience4j/core/SupplierUtils.class": "8d881dc5e039f2abadde8d32a79c22a2402344cb7918bbea55a270e3f654224b",
+                  "io/github/resilience4j/core/ThreadType.class": "61f8443769cd939a922ee7928d3916f8e7f119caad1c4d06451d2fb355256bfa",
+                  "io/github/resilience4j/core/exception/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/exception/AcquirePermissionCancelledException.class": "df87589018b1be9a5e502d82f47db136d888d6fc9fb9505eb7f7f299080eed0c",
+                  "io/github/resilience4j/core/functions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/functions/CheckedBiFunction.class": "7a5d3c452b64cdc993b79c9f660dd32dd95ebc2fefeca3f6deac2144841f3bcb",
+                  "io/github/resilience4j/core/functions/CheckedConsumer.class": "9a096032bee6a335c6cb239dbcbe0bbd8cc8cef409c78f5bea164fd3df756b72",
+                  "io/github/resilience4j/core/functions/CheckedFunction.class": "a4de37165e8798b831aa138d84ddfaef454145da477ef8a088e20bc276cf1f8d",
+                  "io/github/resilience4j/core/functions/CheckedRunnable.class": "44a14ac7202882170d16d3ff65b92f7938b304912d3de6c1e37bf974459cb08a",
+                  "io/github/resilience4j/core/functions/CheckedSupplier.class": "050e50997edcb8e588d2b1c259948aff42a636484c74d2ee4b48ffb5de04c218",
+                  "io/github/resilience4j/core/functions/Either$Left.class": "3bd62af8ee4fa6e03b042411b1de88143e1473343614da717dcb315a8c704462",
+                  "io/github/resilience4j/core/functions/Either$Right.class": "727f8d772e443ba50698ab20de2e9b57900c5cb0cf60c1ecf3fb6ba6f02c7244",
+                  "io/github/resilience4j/core/functions/Either.class": "ae701311d4c968f1605719ec5fd6bd5a819b5e07f58e31a119c1edf1de9a8530",
+                  "io/github/resilience4j/core/functions/OnceConsumer.class": "a8a5df3a6dd7968242e8de33c86b51d5c70c042398178e427944190766b90bba",
+                  "io/github/resilience4j/core/lang/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/lang/NonNull.class": "3a26b9f9d349008a1fb73346ab9d1c73f667e61da0fd5d4405df93309e8376ca",
+                  "io/github/resilience4j/core/lang/NonNullApi.class": "f3e0df05563db6e7df1cb414d0165bd20001ee1a9f369b3aa5d5034d8968d34f",
+                  "io/github/resilience4j/core/lang/NonNullFields.class": "597c35255a1c6ea1ddb9b65b151a5fa337866813b12194c8eaeb698ef63ad4dc",
+                  "io/github/resilience4j/core/lang/Nullable.class": "aa9462188620917667ab8af866ecb439b3762e0ab752cc39fe5d8b77901fcc7e",
+                  "io/github/resilience4j/core/metrics/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/metrics/AbstractAggregation$1.class": "9dc38b9fc5e64ca25025885318560b656e9f7f2e4a982c5b6abcb0bbe2f889f1",
+                  "io/github/resilience4j/core/metrics/AbstractAggregation.class": "e6243a0bbcb16fcff69a7f906c3d8ba06f6854db6c599c1e388c69749c9cf8c7",
+                  "io/github/resilience4j/core/metrics/CumulativeMeasurement.class": "860faa2c241f903e456b4f582b76bfe4e9f8a5f415105025fc845cbabe9eccc4",
+                  "io/github/resilience4j/core/metrics/FixedSizeSlidingWindowMetrics.class": "bfde726ac0511d04bbd92b6ecf0cbcc59e36b5aa2fb51bb94ea6cd54c8034a84",
+                  "io/github/resilience4j/core/metrics/LockFreeFixedSizeSlidingWindowMetrics$Node.class": "96de10265e374e5efc92e04a88b57c3dcb5b5e5ba0f039dca76afdd72379a0e7",
+                  "io/github/resilience4j/core/metrics/LockFreeFixedSizeSlidingWindowMetrics.class": "22f1ef94d641cb9e49a097687f91d5ebc89ab8e874f77d38ffbadd7d704d6453",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics$Node.class": "14bc487a7f1139c48f8bf32daea70467038861cb8eb9c64a9986f88c2604ce02",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics$TimeSlice.class": "e55a15ec5bed134ce4147b649c4edbaab9ef8452116b3f61d36a85cc3e978bed",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics.class": "a7d80139598c2e9b02f70e01cdac555881a15b2efeeaf7a10a0cf0d9af67c788",
+                  "io/github/resilience4j/core/metrics/Measurement.class": "4fd172ee64e8ebe3654deb38bbe8ce28efc7639e43ae6048e14b6a209a8eeacf",
+                  "io/github/resilience4j/core/metrics/MeasurementData.class": "e8fa10b5ccc5c0278e8c21e5ec064377f39f7725b19b5c6309e0f0801711c50e",
+                  "io/github/resilience4j/core/metrics/Metrics$Outcome.class": "d78cd563613a8ced0f5924938bd9c75217e569914e59fb5ebac9e09e881546ce",
+                  "io/github/resilience4j/core/metrics/Metrics.class": "aa1bc6e5cdee44e4c554f7d52e46ea44f6308d95854dccdb68afef41bb9d3c8a",
+                  "io/github/resilience4j/core/metrics/MetricsPublisher.class": "86d01321e2a8767f7ca8a78807a6e0f9cc0a33ab1fbfc34f6dbaa8ed9e48d8bb",
+                  "io/github/resilience4j/core/metrics/PackedAggregation$1.class": "a42f3588061f01f74f47635891506a13acef923d78cd10d1053d2631e833415f",
+                  "io/github/resilience4j/core/metrics/PackedAggregation.class": "e9c33dc15d7f7a073eae109d5046048f1a3e19bf2ba92d93b9212bb80fee3a23",
+                  "io/github/resilience4j/core/metrics/PartialAggregation.class": "8a837296fb5cdca3406fac71937d35b9fa9d1ec4f3590a5810c6d40eaed8baf9",
+                  "io/github/resilience4j/core/metrics/SlidingTimeWindowMetrics.class": "b61b82ef85a88977762ce89366f29fdbc8a7cfa7e68adcf9017d653c1529565c",
+                  "io/github/resilience4j/core/metrics/Snapshot.class": "0c6b207dab97e8750591ba63cbc13ef111441066c2c5e8a91fc40b578c51a88d",
+                  "io/github/resilience4j/core/metrics/SnapshotImpl.class": "2787a7c3e5bb3acbe49f28d2dbc23381d77ded4148f0551faab1bd622829671a",
+                  "io/github/resilience4j/core/metrics/TotalAggregation.class": "dc0b58fbb8af833dd8d6b57ac73390b60d90e452da01e7b528eaf12e131dd723",
+                  "io/github/resilience4j/core/package-info.class": "d11741424ef5bd5d343494e1e27336475f6053d3ebc2ed306909c828084e2fc4",
+                  "io/github/resilience4j/core/predicate/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/predicate/PredicateCreator.class": "a4001bb0bd5b31002e9010345c17b91755b00cfbb91240ea481741bc80d43361",
+                  "io/github/resilience4j/core/registry/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/registry/AbstractRegistry$RegistryEventProcessor.class": "1a5e7cb0959ce7941995142333a0449110fa9115390bcfa7968339acbeb192f0",
+                  "io/github/resilience4j/core/registry/AbstractRegistry.class": "45217c31d898763a953d8f2ceeb5e9c11ba43cd5755ac87629103fec15f694e6",
+                  "io/github/resilience4j/core/registry/AbstractRegistryEvent.class": "9d6df748465a9998b22de418c4a436df8e40bf6a2e8b2ec79703f040083d7e69",
+                  "io/github/resilience4j/core/registry/CompositeRegistryEventConsumer.class": "02880a6c5374cfe8cbfcf4ebd510e86b433512240bc97ad8cbb529be67c60805",
+                  "io/github/resilience4j/core/registry/EntryAddedEvent.class": "5a2f73a1e5e60674808ab7ca98895d6b8c8ad9c3921daddc79fd68af03143e12",
+                  "io/github/resilience4j/core/registry/EntryRemovedEvent.class": "6fc1b61d146fb9d385aec949a2c1cfe07fe78692f820c31f24978b9e8589f998",
+                  "io/github/resilience4j/core/registry/EntryReplacedEvent.class": "0a4e604959cda848c88005c22513f6fc4c814a0c91c31d98d98b62b1419b20ed",
+                  "io/github/resilience4j/core/registry/InMemoryRegistryStore.class": "0d6defb1ed33ba8b4c5e09384c356963f1c8812c4b4728894eb1bd57840d41bd",
+                  "io/github/resilience4j/core/registry/RegistryEvent$Type.class": "565fde7e1f4a3098a2ace306c4cbb5bce17ab9afa7fc817949c47a44ab9d50a9",
+                  "io/github/resilience4j/core/registry/RegistryEvent.class": "caf4a5f6b80fd0378b2ed0fc5831eef28137a25150851e88927e0a42b367c0cf",
+                  "io/github/resilience4j/core/registry/RegistryEventConsumer.class": "c3860eddbfbdf59f7ea5a7855b566e23c036277648c28dc0547d62e49158d615",
+                  "io/github/resilience4j/core/registry/package-info.class": "f5634df35b47b1a0124da5f28c6e289231fb07b30b4349a1fe79459d216b4dd7"
+                },
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "sha256": "f529f3827bf879c0238e036f3b88c426eca52d6ae581aa8bdab3114a9f608e5f"
+              }
+            ],
+            "revision": "cec580d01b3fc33dcb501043463f18ca881b9779",
+            "runtime": {
+              "resilience4j-bulkhead": {
+                "entries": [
+                  {
+                    "jar": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                    "kind": "project",
+                    "project": ":resilience4j-core",
+                    "sha256": "f529f3827bf879c0238e036f3b88c426eca52d6ae581aa8bdab3114a9f608e5f"
+                  },
+                  {
+                    "coordinates": "org.slf4j:slf4j-api:1.7.30",
+                    "file": "slf4j-api-1.7.30.jar",
+                    "kind": "module",
+                    "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+                  }
+                ],
+                "own": [
+                  "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/pr-resilience4j-2507-4668470137f7/out/pr-2507/landed-tests/artifacts-parent.json",
+          "sha256": "9b6eaf7010f04077ea45967d867fe543c70aa551ae5f6f2e6d0f767a0c96a024",
+          "contents": {
+            "bindingControl": {
+              "archive": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class"
+                ],
+                "removed": []
+              },
+              "entry": "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "pr-2507",
+            "changedSources": [
+              "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig"
+            ],
+            "how": "gradle on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 57691,
+                "changedClasses": {
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class": "bc4857d776a5d5117bba15dec950a71cae08c5180e644f4df7b8588b52803c83",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.class": "a3142f89f13ceb11dbbe46a80012836c8f54c5f2d6bd59e3e0d2c8763aa33dcc"
+                },
+                "entries": {
+                  "count": 47,
+                  "sha256": "7a5352e5e5f90b62d5a4af7510c4c9380facc3e2dcd77493b34b652677c231ac"
+                },
+                "members": {
+                  "COPYRIGHT.txt": "60b85e7e56133fbe90a76eebb6780daa715c02b85102890b78c9181efde542d6",
+                  "LICENSE.txt": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "5f65670d1333ed5535ada0969f2e0a5ac5c3e798ae0c1636bd2fe59e8f7619ea",
+                  "io/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class": "4c37d3149d0a530cf34a7a4184b4da80e310ea321f079034f60f819fde8e9e5a",
+                  "io/github/resilience4j/bulkhead/Bulkhead$EventPublisher.class": "7292f909a9e1d090519b5bcebd4d53ea0e405c0389687cdc46ddb54335efabd7",
+                  "io/github/resilience4j/bulkhead/Bulkhead$Metrics.class": "d693b7a8677825690c08a166fba9e17dee6c0992ed8a6af9bcb3b018de26c76c",
+                  "io/github/resilience4j/bulkhead/Bulkhead.class": "4e4d3134ae9d01a05a362bb1f4578add5e7650a92870e93528d8a84f7e4c4016",
+                  "io/github/resilience4j/bulkhead/BulkheadConfig$Builder.class": "6cca7f08ffec4d01d85ddad29601c71c69356724c50c2b6a55be84d126951ec5",
+                  "io/github/resilience4j/bulkhead/BulkheadConfig.class": "2f88639226415fcc586b4e8eea44d04ae62404962f2b35923645351e5ab506ba",
+                  "io/github/resilience4j/bulkhead/BulkheadFullException.class": "491f2c01a56d8cc3126653b59189f77a62705a0feec8da558c18bacca3f15a50",
+                  "io/github/resilience4j/bulkhead/BulkheadRegistry$Builder.class": "14b0f2378b9bd45322366c12e96ada95b226a3bced1cfa0429f64fc828ab5a4e",
+                  "io/github/resilience4j/bulkhead/BulkheadRegistry.class": "89743b86f218d8e7288e89d2b9334f6a20d36352a505411cc6e7d761d20b78f3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead$Metrics.class": "21792a72f3ee0c8b9827e7b52c48345c8c7c7ecb48166e6899363855e35a0eff",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead$ThreadPoolBulkheadEventPublisher.class": "cdd5654bd596421467d0977f41701b5114f5639331760908dc8ce4abb28bc5d3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkhead.class": "1de51b771e640ea0c61b8732798687bd46ac5ba0a1c27eb132a36ccd5cf470d3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig$Builder.class": "bc4857d776a5d5117bba15dec950a71cae08c5180e644f4df7b8588b52803c83",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.class": "a3142f89f13ceb11dbbe46a80012836c8f54c5f2d6bd59e3e0d2c8763aa33dcc",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadRegistry$Builder.class": "c577d16bc186f8318244d7185670075190db6679ef3f2e7ea21178f4fb8fa9b3",
+                  "io/github/resilience4j/bulkhead/ThreadPoolBulkheadRegistry.class": "dda41034a5f8307d7edb275e1ccd1aa3260286d23a8f9de69e7690ca536e1597",
+                  "io/github/resilience4j/bulkhead/event/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/event/AbstractBulkheadEvent.class": "678a65766cf155b84a485272d477ebd071ebff508ea3f3c25d97e6bc7ba6321a",
+                  "io/github/resilience4j/bulkhead/event/BulkheadEvent$Type.class": "0619e16d2ad3a461036b46277b650c3f9b6da794c48d38778d775edb6fd55855",
+                  "io/github/resilience4j/bulkhead/event/BulkheadEvent.class": "4412ce8d2fafdb6afaf90d8681f7cf036fce9dbd19850467c816ac9bc77261dc",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallFinishedEvent.class": "a813c6d1590f647cef0d4965c9fb09e44c88202de265f1c160568ca52899700c",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent.class": "40fa17dc8216388cec9c5ae44d16460216d7aa31df41528b8fa9f4a5170a2714",
+                  "io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent.class": "5cf46684b9e00d3654da9093b01709fb31df2650e4672824219ee35331c7052a",
+                  "io/github/resilience4j/bulkhead/event/package-info.class": "3785ca9db090a5c67e52545b0248d15db7b06268c63b7bbb47e675df136c6a51",
+                  "io/github/resilience4j/bulkhead/internal/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/internal/BulkheadNamingThreadFactory.class": "27773219a6e1b8dca076f2cb4838469d8b973909d0c175aea3e0f7f508cbf889",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead$BulkheadEventProcessor.class": "9261aea2c7f6456865f190a567f1685bce1b4d11f31718723e587c8dd95e4c31",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead$BulkheadMetrics.class": "604b8dc1ed91c366d82decda46386a2bba87c11ce5a4f4e7ba055cf5b9aa3548",
+                  "io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkhead.class": "24d31ffe7e56f239ad7e0110b380371dc3ef6eb4d0cd2668fb3e9a3a9ce7867c",
+                  "io/github/resilience4j/bulkhead/internal/InMemoryBulkheadRegistry.class": "e0ad34d94497a9cf1cb84b5d6fb094f9a3e9c5db8fd8ce418fd973aa882d4c3c",
+                  "io/github/resilience4j/bulkhead/internal/InMemoryThreadPoolBulkheadRegistry.class": "0c8a6d2c76e2a0abbe992648475f687cc0a783f47076130cfd35da32b438af68",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "211bdf54e483de9f219222beef351c5446659b3451b8c92b67ac209a8bc28315",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "9f0522b40317661b1450b3a782f9f58af277e8819d81e87df33dfd1c309ffc8e",
+                  "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "dacc1938fcf9589696c65aeb69b722eb6c2272d3c0b1112010835081008298b4",
+                  "io/github/resilience4j/bulkhead/internal/package-info.class": "bce7cb4828082218f1de8517f2493a9d6636497378c8d7c6b63830ff76240c19",
+                  "io/github/resilience4j/bulkhead/package-info.class": "b385d62725c0cfb0240ceccb55eefe73577decfe2fa7b5fe36a44187b6f67983",
+                  "io/github/resilience4j/bulkhead/utils/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/bulkhead/utils/MetricNames.class": "a1e382105ad2663f3d1f5ed85e17c64d4b8bb2186dfe1dea1bd1e2889bf26fea",
+                  "io/github/resilience4j/bulkhead/utils/package-info.class": "77e1dab7e6d0d04c4ae500fdac5ecbf76e3ac008b8d4c7bd8e3cc9d1b2c788d8"
+                },
+                "name": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+                "sha256": "f37fafc4ee4e2b219e2440362a27b9a409e86f67a8748f0cb6d0d1a2adcd2cf5"
+              },
+              {
+                "bytes": 104812,
+                "changedClasses": {},
+                "entries": {
+                  "count": 94,
+                  "sha256": "5af645ff320320fb41011c38f4049467643b8feb0f2d08d72ab7b00289c2a134"
+                },
+                "members": {
+                  "COPYRIGHT.txt": "60b85e7e56133fbe90a76eebb6780daa715c02b85102890b78c9181efde542d6",
+                  "LICENSE.txt": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/MANIFEST.MF": "844a130acd4bc79e1dfaae8a82197309d82a8e731a4a8c14261a25db9b957666",
+                  "io/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/CASBackoffUtil.class": "3a359db76d5109f81fd95d425919cc24325f559d70832ea7bedd02784a15ad48",
+                  "io/github/resilience4j/core/CallableUtils.class": "24f2aa0d71a9067066bc31d863ca8395709930aab66bf7757bd604109218a6ac",
+                  "io/github/resilience4j/core/CheckedFunctionUtils.class": "fe5136f1ba2d0fa0fb53171a72da984455c863fedd4caf2757a976714ae7d6d4",
+                  "io/github/resilience4j/core/CheckedSupplierUtils.class": "1b463a59f7dc298ffecd4c616a7ee4623f993c2effae1ead9183d38b391056f8",
+                  "io/github/resilience4j/core/ClassUtils.class": "50d7f1a961349e2e7d315a84743da2f36329cbe0a251669ff4942d7b0b111294",
+                  "io/github/resilience4j/core/Clock$1.class": "d1957b89d0726b8cd8b83f7b40025a37641cd8a06ed60b7b3166ec017a5ab08c",
+                  "io/github/resilience4j/core/Clock.class": "faa26c636ad00ae088528b456e7d0d5cbac2b6b8af4fed32ba2a6f5b05fdbe23",
+                  "io/github/resilience4j/core/CompletionStageUtils.class": "092c8702992cd41430408ba9b159358fab949497b91f0c9e7c7dbe7ace82a3d2",
+                  "io/github/resilience4j/core/ConfigurationNotFoundException.class": "8c2cc6a6d3dbc5dbf5512a61a11025274cd361d9065fe1ad5f50b98adc671e72",
+                  "io/github/resilience4j/core/ContextAwareScheduledThreadPoolExecutor$Builder.class": "82037415be3263cc9247322d3b771334094094362b64fb93eca26451d435224a",
+                  "io/github/resilience4j/core/ContextAwareScheduledThreadPoolExecutor.class": "4011a39232de0462917c33c3be0a728b97903a5f0a890cbcf11342bcb9817492",
+                  "io/github/resilience4j/core/ContextPropagator$EmptyContextPropagator.class": "ef25cc918c7741a7112076e87281321675cab189102884666d2e3943d77895f3",
+                  "io/github/resilience4j/core/ContextPropagator.class": "262309e98cbd401bd0d10f80ec5403a7920e8d29927025eca287b6297883acf5",
+                  "io/github/resilience4j/core/EventConsumer.class": "9dc4c9d12cd8f934288ae454f9b69f00af1f27f19d47b2066a31af888cb364ed",
+                  "io/github/resilience4j/core/EventProcessor.class": "9d71d260af7a82009f00642b6eba9afd2dfd0a0a4bb3b96e469b5482f128c7bf",
+                  "io/github/resilience4j/core/EventPublisher.class": "37fb9c40e59c0e7e26f860ad3127148d47c9d3e49ddc2064fb8bbf389e047d0e",
+                  "io/github/resilience4j/core/ExecutorServiceFactory.class": "e1ce1e8381ba169eda4a20397f9ef03ff835c659919a08d71c8044e9ad41da80",
+                  "io/github/resilience4j/core/FunctionUtils.class": "b1c8e93baf03ed971d7fa14d80bdd24596a1089ccd8c03baf9eb93fe3e565834",
+                  "io/github/resilience4j/core/InstantiationException.class": "857b4c898da328f0dce4abe7160dde7fd7642c95049a837d567918fe78c7c602",
+                  "io/github/resilience4j/core/IntervalBiFunction.class": "45446bff434ff1367f7d5f1cd709507438d6808a6f71b5d7f2034cd53d77c806",
+                  "io/github/resilience4j/core/IntervalFunction.class": "c019b23bef602b4688e3f84147b283afe815319fbfad27cb0e0c21903f8f6482",
+                  "io/github/resilience4j/core/IntervalFunctionCompanion.class": "f6f5c26c75f50b6d5a9b0fe38c4477b4de691788afb37320292ac06949776337",
+                  "io/github/resilience4j/core/NamingThreadFactory.class": "9dbc7614b8e3848a422223391e4aca4fa7ad31a64e43f2076eee03d87af9d136",
+                  "io/github/resilience4j/core/Registry$EventPublisher.class": "5da0b266fa2e3cafca8c471f64c890fcd56427d89f752a14e754e632b0a772df",
+                  "io/github/resilience4j/core/Registry.class": "f984edcb881b60194ab2a9370a457a4acb7954807211fa414a665818cc12b9f4",
+                  "io/github/resilience4j/core/RegistryStore.class": "dab9ba0ce9ee334ff57b79c70ea1acd0ef7ec2043e39e9c15fcfeb3f81a961c3",
+                  "io/github/resilience4j/core/ResultUtils.class": "79ea8fbb3a371a32f59f4584dc938c2910e863c72a9bc5a0e68ddbd13bf9f3c8",
+                  "io/github/resilience4j/core/StopWatch.class": "4650b4d78e36d8200451975981957b6a2d60cc17d51f8b6e1336515711c90614",
+                  "io/github/resilience4j/core/StringUtils.class": "7fde7ad01140c187b21f8391101fe12c2b21cdc563346f9cdcb804e313e236fe",
+                  "io/github/resilience4j/core/SupplierUtils.class": "8d881dc5e039f2abadde8d32a79c22a2402344cb7918bbea55a270e3f654224b",
+                  "io/github/resilience4j/core/ThreadType.class": "61f8443769cd939a922ee7928d3916f8e7f119caad1c4d06451d2fb355256bfa",
+                  "io/github/resilience4j/core/exception/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/exception/AcquirePermissionCancelledException.class": "df87589018b1be9a5e502d82f47db136d888d6fc9fb9505eb7f7f299080eed0c",
+                  "io/github/resilience4j/core/functions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/functions/CheckedBiFunction.class": "7a5d3c452b64cdc993b79c9f660dd32dd95ebc2fefeca3f6deac2144841f3bcb",
+                  "io/github/resilience4j/core/functions/CheckedConsumer.class": "9a096032bee6a335c6cb239dbcbe0bbd8cc8cef409c78f5bea164fd3df756b72",
+                  "io/github/resilience4j/core/functions/CheckedFunction.class": "a4de37165e8798b831aa138d84ddfaef454145da477ef8a088e20bc276cf1f8d",
+                  "io/github/resilience4j/core/functions/CheckedRunnable.class": "44a14ac7202882170d16d3ff65b92f7938b304912d3de6c1e37bf974459cb08a",
+                  "io/github/resilience4j/core/functions/CheckedSupplier.class": "050e50997edcb8e588d2b1c259948aff42a636484c74d2ee4b48ffb5de04c218",
+                  "io/github/resilience4j/core/functions/Either$Left.class": "3bd62af8ee4fa6e03b042411b1de88143e1473343614da717dcb315a8c704462",
+                  "io/github/resilience4j/core/functions/Either$Right.class": "727f8d772e443ba50698ab20de2e9b57900c5cb0cf60c1ecf3fb6ba6f02c7244",
+                  "io/github/resilience4j/core/functions/Either.class": "ae701311d4c968f1605719ec5fd6bd5a819b5e07f58e31a119c1edf1de9a8530",
+                  "io/github/resilience4j/core/functions/OnceConsumer.class": "a8a5df3a6dd7968242e8de33c86b51d5c70c042398178e427944190766b90bba",
+                  "io/github/resilience4j/core/lang/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/lang/NonNull.class": "3a26b9f9d349008a1fb73346ab9d1c73f667e61da0fd5d4405df93309e8376ca",
+                  "io/github/resilience4j/core/lang/NonNullApi.class": "f3e0df05563db6e7df1cb414d0165bd20001ee1a9f369b3aa5d5034d8968d34f",
+                  "io/github/resilience4j/core/lang/NonNullFields.class": "597c35255a1c6ea1ddb9b65b151a5fa337866813b12194c8eaeb698ef63ad4dc",
+                  "io/github/resilience4j/core/lang/Nullable.class": "aa9462188620917667ab8af866ecb439b3762e0ab752cc39fe5d8b77901fcc7e",
+                  "io/github/resilience4j/core/metrics/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/metrics/AbstractAggregation$1.class": "9dc38b9fc5e64ca25025885318560b656e9f7f2e4a982c5b6abcb0bbe2f889f1",
+                  "io/github/resilience4j/core/metrics/AbstractAggregation.class": "e6243a0bbcb16fcff69a7f906c3d8ba06f6854db6c599c1e388c69749c9cf8c7",
+                  "io/github/resilience4j/core/metrics/CumulativeMeasurement.class": "860faa2c241f903e456b4f582b76bfe4e9f8a5f415105025fc845cbabe9eccc4",
+                  "io/github/resilience4j/core/metrics/FixedSizeSlidingWindowMetrics.class": "bfde726ac0511d04bbd92b6ecf0cbcc59e36b5aa2fb51bb94ea6cd54c8034a84",
+                  "io/github/resilience4j/core/metrics/LockFreeFixedSizeSlidingWindowMetrics$Node.class": "96de10265e374e5efc92e04a88b57c3dcb5b5e5ba0f039dca76afdd72379a0e7",
+                  "io/github/resilience4j/core/metrics/LockFreeFixedSizeSlidingWindowMetrics.class": "22f1ef94d641cb9e49a097687f91d5ebc89ab8e874f77d38ffbadd7d704d6453",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics$Node.class": "14bc487a7f1139c48f8bf32daea70467038861cb8eb9c64a9986f88c2604ce02",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics$TimeSlice.class": "e55a15ec5bed134ce4147b649c4edbaab9ef8452116b3f61d36a85cc3e978bed",
+                  "io/github/resilience4j/core/metrics/LockFreeSlidingTimeWindowMetrics.class": "a7d80139598c2e9b02f70e01cdac555881a15b2efeeaf7a10a0cf0d9af67c788",
+                  "io/github/resilience4j/core/metrics/Measurement.class": "4fd172ee64e8ebe3654deb38bbe8ce28efc7639e43ae6048e14b6a209a8eeacf",
+                  "io/github/resilience4j/core/metrics/MeasurementData.class": "e8fa10b5ccc5c0278e8c21e5ec064377f39f7725b19b5c6309e0f0801711c50e",
+                  "io/github/resilience4j/core/metrics/Metrics$Outcome.class": "d78cd563613a8ced0f5924938bd9c75217e569914e59fb5ebac9e09e881546ce",
+                  "io/github/resilience4j/core/metrics/Metrics.class": "aa1bc6e5cdee44e4c554f7d52e46ea44f6308d95854dccdb68afef41bb9d3c8a",
+                  "io/github/resilience4j/core/metrics/MetricsPublisher.class": "86d01321e2a8767f7ca8a78807a6e0f9cc0a33ab1fbfc34f6dbaa8ed9e48d8bb",
+                  "io/github/resilience4j/core/metrics/PackedAggregation$1.class": "a42f3588061f01f74f47635891506a13acef923d78cd10d1053d2631e833415f",
+                  "io/github/resilience4j/core/metrics/PackedAggregation.class": "e9c33dc15d7f7a073eae109d5046048f1a3e19bf2ba92d93b9212bb80fee3a23",
+                  "io/github/resilience4j/core/metrics/PartialAggregation.class": "8a837296fb5cdca3406fac71937d35b9fa9d1ec4f3590a5810c6d40eaed8baf9",
+                  "io/github/resilience4j/core/metrics/SlidingTimeWindowMetrics.class": "b61b82ef85a88977762ce89366f29fdbc8a7cfa7e68adcf9017d653c1529565c",
+                  "io/github/resilience4j/core/metrics/Snapshot.class": "0c6b207dab97e8750591ba63cbc13ef111441066c2c5e8a91fc40b578c51a88d",
+                  "io/github/resilience4j/core/metrics/SnapshotImpl.class": "2787a7c3e5bb3acbe49f28d2dbc23381d77ded4148f0551faab1bd622829671a",
+                  "io/github/resilience4j/core/metrics/TotalAggregation.class": "dc0b58fbb8af833dd8d6b57ac73390b60d90e452da01e7b528eaf12e131dd723",
+                  "io/github/resilience4j/core/package-info.class": "d11741424ef5bd5d343494e1e27336475f6053d3ebc2ed306909c828084e2fc4",
+                  "io/github/resilience4j/core/predicate/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/predicate/PredicateCreator.class": "a4001bb0bd5b31002e9010345c17b91755b00cfbb91240ea481741bc80d43361",
+                  "io/github/resilience4j/core/registry/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "io/github/resilience4j/core/registry/AbstractRegistry$RegistryEventProcessor.class": "1a5e7cb0959ce7941995142333a0449110fa9115390bcfa7968339acbeb192f0",
+                  "io/github/resilience4j/core/registry/AbstractRegistry.class": "45217c31d898763a953d8f2ceeb5e9c11ba43cd5755ac87629103fec15f694e6",
+                  "io/github/resilience4j/core/registry/AbstractRegistryEvent.class": "9d6df748465a9998b22de418c4a436df8e40bf6a2e8b2ec79703f040083d7e69",
+                  "io/github/resilience4j/core/registry/CompositeRegistryEventConsumer.class": "02880a6c5374cfe8cbfcf4ebd510e86b433512240bc97ad8cbb529be67c60805",
+                  "io/github/resilience4j/core/registry/EntryAddedEvent.class": "5a2f73a1e5e60674808ab7ca98895d6b8c8ad9c3921daddc79fd68af03143e12",
+                  "io/github/resilience4j/core/registry/EntryRemovedEvent.class": "6fc1b61d146fb9d385aec949a2c1cfe07fe78692f820c31f24978b9e8589f998",
+                  "io/github/resilience4j/core/registry/EntryReplacedEvent.class": "0a4e604959cda848c88005c22513f6fc4c814a0c91c31d98d98b62b1419b20ed",
+                  "io/github/resilience4j/core/registry/InMemoryRegistryStore.class": "0d6defb1ed33ba8b4c5e09384c356963f1c8812c4b4728894eb1bd57840d41bd",
+                  "io/github/resilience4j/core/registry/RegistryEvent$Type.class": "565fde7e1f4a3098a2ace306c4cbb5bce17ab9afa7fc817949c47a44ab9d50a9",
+                  "io/github/resilience4j/core/registry/RegistryEvent.class": "caf4a5f6b80fd0378b2ed0fc5831eef28137a25150851e88927e0a42b367c0cf",
+                  "io/github/resilience4j/core/registry/RegistryEventConsumer.class": "c3860eddbfbdf59f7ea5a7855b566e23c036277648c28dc0547d62e49158d615",
+                  "io/github/resilience4j/core/registry/package-info.class": "f5634df35b47b1a0124da5f28c6e289231fb07b30b4349a1fe79459d216b4dd7"
+                },
+                "name": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                "sha256": "0586f20990858e1f07893a0d8e125d98bac4802718bedc8a7e770c781f057ef8"
+              }
+            ],
+            "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
+            "runtime": {
+              "resilience4j-bulkhead": {
+                "entries": [
+                  {
+                    "jar": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+                    "kind": "project",
+                    "project": ":resilience4j-core",
+                    "sha256": "0586f20990858e1f07893a0d8e125d98bac4802718bedc8a7e770c781f057ef8"
+                  },
+                  {
+                    "coordinates": "org.slf4j:slf4j-api:1.7.30",
+                    "file": "slf4j-api-1.7.30.jar",
+                    "kind": "module",
+                    "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+                  }
+                ],
+                "own": [
+                  "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}
