@@ -421,6 +421,16 @@ the operation names it (`door.ivy`, from the profile's `ivy`). An Ivy repository
 named withholds the resolution as `unnamed-repository`, with the address. Gradle's own build takes its
 binary-compatibility baseline, a nightly distribution, from one (J14 had stopped there).
 
+**What a repository holds.** A build asks each of its repositories for what its content filter names (Gradle's
+`includeGroup`), and a door stands for all of them at one address, so by itself it asks every repository for every
+path. An operation can say what a repository holds (`door.content`, from the profile's `content`: the repository,
+its groups, each with the groups under it, or `group:artifact` for one module): the door, and a fetch by
+coordinates, then ask it for those paths alone. The same entry lists the statuses that repository answers for a
+file it lacks (`"absent": [403]`, as a bucket that may not be listed does), which are then read as *not here* with
+the status kept in the reason; any other refusal is still `repository-unavailable`. Gradle #39630 needed both: of
+its build's four repositories one answers 403 for anything it lacks, and the door's question to it about a plugin
+marker no repository has ended the build.
+
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which
 outside sources a machine fetches from is its owner's to say. With none, a job with a fetch step of its own is

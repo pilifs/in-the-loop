@@ -132,6 +132,18 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
             found.append(f"`ivy` lists the Ivy repositories the build names and a door may ask, each {{\"url\": its https address, and who said so}}: {json.dumps(row)[:80]}")
             continue
         said(f"Ivy repository {row['url']}", row)
+    for row in profile.get("content") or []:
+        # What a repository of the build holds, as the build's own content filter says: the door asks it for those
+        # groups alone, and takes the statuses listed as its way of saying it lacks a file.
+        fits = isinstance(row, dict) and {"repository", "groups"} <= set(row) <= {"repository", "groups", "absent", *SAID} \
+            and row["repository"] in (profile.get("repositories") or []) and isinstance(row["groups"], list) and row["groups"] \
+            and all(isinstance(g, str) and re.fullmatch(r"[\w-]+(\.[\w-]+)*(:[\w.-]+)?", g) for g in row["groups"]) \
+            and isinstance(row.get("absent", []), list) and all(type(c) is int and 400 <= c < 500 for c in row.get("absent", []))
+        if not fits:
+            found.append("`content` says what one of the profile's `repositories` holds, each {\"repository\", \"groups\": the groups the build asks it "
+                         f"for, \"absent\": the 4xx statuses it answers for a file it lacks, and who said so}}: {json.dumps(row)[:80]}")
+            continue
+        said(f"content of {row['repository']}", row)
     prepared_ids = set()
     for row in profile.get("prepared") or []:
         name = row.get("id") if isinstance(row, dict) else None
@@ -534,7 +546,9 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             under = next((r for r in repositories + beyond if address.startswith(r.rstrip("/") + "/")), None)
             if under and not any(p.get("path") == address[len(under.rstrip("/")) + 1:] for p in pins):
                 pins.append({"path": address[len(under.rstrip("/")) + 1:], "sha256": digest_})
-    door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {})}
+    held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
+    door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {}),
+            **({"content": held_by} if held_by else {})}
     more, more_tools, more_specs = [], [], {}
     if case.get("rebuild"):
         rebuilt = rebuild_task(request, case, folder, spec["jdk"], spec["jdks"])

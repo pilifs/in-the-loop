@@ -246,13 +246,13 @@ def problems(operation: dict) -> list[str]:
     # A prepared tree beside the base (an input rebuilt for the case): one of the operation's `reads`, with its digest.
     beside = lambda h: {"layout", "read"} <= set(h) <= {"layout", "read", "owns"} and h["read"] in pinned_reads and h.get("owns", True) is True \
         and h["layout"] == "maven"                                                         # noqa: E731
-    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port", "pins", "ivy"} and isinstance(spec.get("tools", []), list)
+    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port", "pins", "ivy", "content"} and isinstance(spec.get("tools", []), list)
                                  and set(spec.get("tools", [])) <= set(DOOR_TOOLS) and type(spec.get("port", door.PORT)) is int
                                  and isinstance(held, list) and all(isinstance(h, dict) and h.get("layout") in door.LAYOUTS and (in_base(h) or beside(h)) for h in held)):
         found.append("`door` is {\"tools\": some of " + ", ".join(DOOR_TOOLS) + "; \"held\": what the base already holds for a repository's paths, each "
                      "{\"layout\": " + " | ".join(door.LAYOUTS) + ", \"path\": a folder of the base}, or a prepared tree beside it, {\"layout\": \"maven\", "
                      "\"read\": one of the operation's `reads` that has a digest, \"owns\": true}; \"port\": where it listens in the task's namespace; "
-                     "\"pins\" and \"ivy\": see below}")
+                     "\"pins\", \"ivy\" and \"content\": see below}")
         held = []
     if isinstance(spec, dict):
         digests = {"sha256": 64, "sha512": 128}
@@ -268,6 +268,17 @@ def problems(operation: dict) -> list[str]:
         ivy = spec.get("ivy") or []
         if not isinstance(ivy, list) or not all(isinstance(u, str) and re.match(r"https?://[^/?#]+(/[^?#]*)?$", u) for u in ivy):
             found.append("`door.ivy` lists the addresses of the Ivy repositories the build names and the door may ask (https://host/folder/)")
+        content = spec.get("content") or []
+        for row in content if isinstance(content, list) else [None]:
+            # What one of the operation's repositories holds, as the build's own content filter says it: the door asks
+            # it for the paths of those groups and for no other, and reads the statuses listed as "not here".
+            fits = isinstance(row, dict) and {"repository", "groups"} <= set(row) <= {"repository", "groups", "absent"} \
+                and isinstance(row["repository"], str) and row["repository"] in (operation.get("repositories") or []) \
+                and isinstance(row["groups"], list) and row["groups"] and all(isinstance(g, str) and re.fullmatch(r"[\w-]+(\.[\w-]+)*(:[\w.-]+)?", g) for g in row["groups"]) \
+                and isinstance(row.get("absent", []), list) and all(type(c) is int and 400 <= c < 500 for c in row.get("absent", []))
+            if not fits:
+                found.append("`door.content` says what a repository of the operation holds, each {\"repository\": one of `repositories`, \"groups\": the "
+                             f"groups it is asked for (each with the groups under it; or group:artifact, for one module), \"absent\": the 4xx statuses it answers for a file it lacks}}: {json.dumps(row)[:120]}")
         held = [h for h in held if "path" in h]
     named = [*(base.get("without") or []), *((as_of or {}).get("under") or [] if isinstance(as_of, dict) else []),
              *((operation.get("view") or {}).get("walk") or []), (operation.get("layout") or {}).get("maven", "m2"),
@@ -886,6 +897,7 @@ class Withheld(Exception):
         self.stage, self.outcome, self.why = stage, outcome, why
         self.asked = shown(asked)  # for `unauthorized-source`: the URL that was asked for and may not be fetched
         self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
+        self.status = None        # for `repository-unavailable` made by an HTTP status: the status
 
 
 def under_source(url: str, source: str) -> bool:
@@ -1196,8 +1208,10 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
                 if e.code in (429, 503) and attempt == 1:
                     time.sleep(wait)
                     continue
-                raise Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
-                    ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else "")) from None
+                refused = Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
+                    ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else ""))
+                refused.status = e.code
+                raise refused from None
             except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, http.client.HTTPException, ValueError) as e:
                 # An answer cut short, a status line that is none, an address the client cannot write: each is a
                 # repository that could not be asked, with a name, and never an exception that ends the resolver.
@@ -1395,17 +1409,19 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
     return {"path": rel, "source": url, "bytes": size, "verifiedBy": by, "seconds": round(time.monotonic() - started, 3)}
 
 
-def _from_first(coordinate: tuple, repositories: list[str], fetch) -> list[dict]:
+def _from_first(coordinate: tuple, repositories: list[str], fetch, content: dict | None = None) -> list[dict]:
     """What `fetch(repository address)` gets from the first repository that has it. `absent` only when every
     repository answered and none has it; a repository that could not be asked makes the answer
     `repository-unavailable`."""
     said = []
-    for repository in repositories:
+    for repository in holding(repositories, "/".join([coordinate[0].replace(".", "/"), *coordinate[1:]]) + "/", content):
         try:
             return fetch(repository.rstrip("/") + "/")
         except Withheld as e:
             if e.outcome not in ("absent", "repository-unavailable"):
                 raise
+            if lacks(e, repository.rstrip("/") + "/", content):
+                e.outcome = "absent"
             said.append(e)
     if not said:
         raise Withheld("fetch", "absent", f"{':'.join(coordinate)}: the operation names no repository to ask")
@@ -1414,7 +1430,7 @@ def _from_first(coordinate: tuple, repositories: list[str], fetch) -> list[dict]
 
 
 def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
-                     pins: dict | None = None) -> list[dict]:
+                     pins: dict | None = None, content: dict | None = None) -> list[dict]:
     """A Maven module's POM, its Gradle module metadata when the POM says it was published with it (Gradle then
     refuses the POM alone), and its JAR when it is not a POM-only module, from the first repository that has it,
     each verified against the repository's own SHA-1."""
@@ -1437,17 +1453,17 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
                 pom = (staging / rel).read_text(errors="replace")
                 wanted += [".module"] * ("published-with-gradle-metadata" in pom) + [".jar"] * ("<packaging>pom</packaging>" not in pom)
         return got
-    return _from_first(coordinate, repositories, fetch)
+    return _from_first(coordinate, repositories, fetch, content)
 
 
 def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
-                pins: dict | None = None) -> list[dict]:
+                pins: dict | None = None, content: dict | None = None) -> list[dict]:
     """One file of a module that a tool named (a classifier's JAR, a variant's), from the first repository that
     has it, verified as every other."""
     group, artifact, version, name = named
     folder = f"{group.replace('.', '/')}/{artifact}/{version}/"
     return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store,
-                                                                         pin=(pins or {}).get(folder + name))])
+                                                                         pin=(pins or {}).get(folder + name))], content)
 
 
 def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None = None) -> dict:
@@ -1640,7 +1656,29 @@ def door_of(operation: dict) -> dict | None:
         return None
     port = int(spec.get("port") or door.PORT)
     return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or []),
-            "pins": list(spec.get("pins") or []), "ivy": [str(u).rstrip("/") + "/" for u in spec.get("ivy") or []]}
+            "pins": list(spec.get("pins") or []), "ivy": [str(u).rstrip("/") + "/" for u in spec.get("ivy") or []],
+            "content": {str(row["repository"]).rstrip("/") + "/": {"under": [g.partition(":")[0].replace(".", "/") + "/" + (g.partition(":")[2] + "/" if ":" in g else "") for g in row["groups"]],
+                                                                "absent": list(row.get("absent") or [])}
+                        for row in spec.get("content") or []}}
+
+
+def holding(repositories: list[str], path: str, content: dict | None) -> list[str]:
+    """The repositories to ask for a repository path: every one, less those that say what they hold (`door.content`)
+    and do not hold this. A build says the same with a content filter (Gradle's `includeGroup`), and a door that
+    stands for all of a build's repositories at once would otherwise ask each of them for everything: a question the
+    build never sends, to a host that may answer it badly (Gradle #39630, 2026-12-04: CHAMP's repository, which the
+    build asks for `io.usethesource` alone, answers 403 for a file it lacks, and the door read that as a repository
+    that could not be asked, for every path no repository has)."""
+    if not content:
+        return repositories
+    return [r for r in repositories if (said := content.get(r.rstrip("/") + "/")) is None or any(path.startswith(under) for under in said["under"])]
+
+
+def lacks(e: "Withheld", url: str, content: dict | None) -> bool:
+    """Whether a repository's refusal is its way of saying it lacks the file: a status its `door.content` lists
+    (`absent`), from an address under it. S3 answers 403 for a key that is not there when listing is not allowed."""
+    return e.outcome == "repository-unavailable" and e.status is not None and any(
+        url.startswith(base) and e.status in said["absent"] for base, said in (content or {}).items())
 
 
 def repositories_for_path(path: str, repositories: list[str]) -> list[str]:
@@ -2037,6 +2075,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     none_has = set()                                       # the paths every repository answered for and none has
     pins = {p.get("path") or p["url"]: p for p in (spec or {}).get("pins") or []}      # the files the operation itself vouches for
     ivy = (spec or {}).get("ivy") or []                                              # the Ivy repositories it names
+    content = (spec or {}).get("content") or {}                                      # what a repository says it holds
     owned = [h for h in (held_of(Path("/nowhere"), operation) if spec else []) if h.get("owns")]
 
     def upstream(path: str) -> dict:
@@ -2066,12 +2105,15 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             scheme, host, inside = path.split("/", 3)[1:]
             addresses = [f"{scheme}://{host}/" + quote(inside, safe="/+")]
         else:
-            addresses = [repository.rstrip("/") + "/" + quote(path, safe="/+") for repository in repositories_for_path(path, repositories)]
+            addresses = [repository.rstrip("/") + "/" + quote(path, safe="/+")
+                         for repository in repositories_for_path(path, holding(repositories, path, content))]
         for url in addresses:
             try:
                 got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path),
                                  pin=pins.get(path) or pins.get(url))
             except Withheld as e:
+                if lacks(e, url, content):
+                    e.outcome = "absent"       # this repository's way of saying it has no such file, as the operation states
                 asked.append({"url": url, "outcome": e.outcome})
                 if e.outcome == "absent":
                     continue
@@ -2107,7 +2149,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     def module(coordinate: tuple) -> list[dict]:
         """A module, and the parents its POM names (a POM cannot be read without them), as far up as a
         repository has them. A parent no repository here has is left to the task to ask for: the base may hold it."""
-        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins)
+        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins, content)
         modules.add(coordinate)
         child = coordinate
         for _ in range(12):
@@ -2116,7 +2158,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if not parent or parent in modules:
                 break
             try:
-                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins)
+                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins, content)
             except Withheld as e:
                 if e.outcome not in ("absent", "repository-unavailable", "unverifiable"):
                     raise
@@ -2214,7 +2256,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             for kind, item in need:
                 try:
                     got = [fetch_pinned(item, staging, allow, store)] if kind == "pinned" else module(item) if kind == "module" else \
-                        fetch_named(item, repositories, staging, under, allow, store, pins)
+                        fetch_named(item, repositories, staging, under, allow, store, pins, content)
                 except Withheld as e:
                     if kind == "pinned" or e.outcome != "absent":
                         raise

@@ -13,9 +13,11 @@ nightly baseline, which is in an Ivy repository. Each test here fails on the cod
 import base64
 import bz2
 import hashlib
+import http.server
 import json
 import os
 import sys
+import threading
 import unittest
 import zlib
 from pathlib import Path
@@ -69,6 +71,35 @@ class WhatADoorIsToldAndSays(unittest.TestCase):
         # A tree beside the base is one of the operation's reads, with its digest: a folder nothing pins is not served as an input.
         for reads in ([], ["/srv/produced/tree"], [{"path": "/srv/elsewhere", "sha256": sha}]):
             self.assertIn("`door` is", " ".join(readiness.problems({**operation, "reads": reads})), reads)
+
+    def test_a_repository_that_says_what_it_holds_is_asked_for_those_groups_alone(self):
+        """Gradle #39630 asks CHAMP's repository for `io.usethesource` alone (a content filter); the door, which
+        stands for every repository of the build, asked it for everything."""
+        central, champ, google = "https://repo.example.org/maven2/", "https://releases.example.io/maven/", "https://dl.example.com/maven2"
+        said = [{"repository": champ, "groups": ["io.usethesource"], "absent": [403]}, {"repository": google, "groups": ["com.android.tools", "com.android.databinding", "org.gradle:gradle-tooling-api"]}]
+        operation = {**self.OPERATION, "repositories": [central, champ, google], "door": {"tools": ["gradle"], "content": said}}
+        self.assertEqual(readiness.problems(operation), [])
+        content = readiness.door_of(operation)["content"]
+        self.assertEqual(content[champ], {"under": ["io/usethesource/"], "absent": [403]})
+        every = [central, champ, google]
+        for path, asked in (("io/usethesource/capsule/0.7.1/capsule-0.7.1.pom", [central, champ]), ("com/android/tools/r8/8.5.35/r8-8.5.35.pom", [central, google]),
+                            ("com/android/tools/build/aapt2/9/aapt2-9.pom", [central, google]),        # a group under one it names
+                            ("io/usethesourcex/a/1/a-1.pom", [central]), ("org/gradle/gradle-tooling-api/9.0/gradle-tooling-api-9.0.pom", [central, google]),    # one module of a group
+                            ("org/gradle/gradle-tooling-api-builders/9.0/x.pom", [central]), ("org/gradle/kotlin/kotlin-dsl/6.7.11/kotlin-dsl-6.7.11.jar", [central])):
+            self.assertEqual(readiness.holding(every, path, content), asked, path)
+        self.assertEqual(readiness.holding(every, "any/path", {}), every)
+        self.assertNotEqual(readiness.key(operation), readiness.key({**operation, "door": {"tools": ["gradle"]}}))      # it is part of what is asked
+        # Its refusal reads as "not here" only for a status it names, from an address of its own.
+        refused = readiness.Withheld("fetch", "repository-unavailable", "HTTP 403")
+        refused.status = 403
+        self.assertTrue(readiness.lacks(refused, champ + "io/usethesource/x.pom", content))
+        self.assertFalse(readiness.lacks(refused, google + "/com/android/tools/x.pom", content))
+        self.assertFalse(readiness.lacks(refused, central + "x.pom", content))
+        refused.status = 500
+        self.assertFalse(readiness.lacks(refused, champ + "io/usethesource/x.pom", content))
+        for bad in ([{"repository": "https://elsewhere.example.org/", "groups": ["g"]}], [{"repository": champ, "groups": []}], [{"repository": champ, "groups": ["../x"]}],
+                    [{"repository": champ, "groups": ["g"], "absent": [503]}], [{"repository": champ}], "io.usethesource"):
+            self.assertIn("`door.content`", " ".join(readiness.problems({**operation, "door": {"tools": ["gradle"], "content": bad}})), bad)
 
     def test_a_signature_has_a_signatures_shape_or_is_not_staged_as_one(self):
         import tempfile
@@ -198,6 +229,51 @@ class Vouched(fixture.NestedBuild):
         got = readiness.fetch_coordinate(("com.x", "r8", "8.1"), [self.url], staging, "m2", [self.url], self.store,
                                          {"com/x/r8/8.1/r8-8.1.pom": {"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": hashlib.sha256(pom).hexdigest()}})
         self.assertEqual([(f["path"], f["verifiedBy"]) for f in got], [("m2/com/x/r8/8.1/r8-8.1.pom", "the operation's sha256")])
+
+    def test_a_repository_is_not_asked_outside_what_it_holds_and_its_403_for_a_file_it_lacks_reads_as_absent(self):
+        asked = []
+
+        class Forbids(http.server.BaseHTTPRequestHandler):       # as a bucket that may not be listed answers for a key it lacks
+            def do_GET(self):
+                asked.append(self.path)
+                self.send_response(403)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            do_HEAD = do_GET
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Forbids)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        bucket = f"http://127.0.0.1:{server.server_address[1]}/"
+        repositories, staging = [bucket, self.url], self.dir / "staging-content"
+        fetch = lambda coordinate, content=None: readiness.fetch_coordinate(coordinate, repositories, staging, "m2", repositories, self.store, None, content)   # noqa: E731
+        # As it was: a module no repository has reads as a repository that could not be asked, whatever the module.
+        with self.assertRaises(readiness.Withheld) as before:
+            fetch(("org.plugins", "marker", "1.0"))
+        self.assertEqual((before.exception.outcome, len(asked)), ("repository-unavailable", 1))
+        operation = {"repositories": repositories, "door": {"tools": [], "content": [{"repository": bucket, "groups": ["io.held"], "absent": [403]}]}}
+        content = readiness.door_of(operation)["content"]
+        del asked[:]
+        with self.assertRaises(readiness.Withheld) as outside:
+            fetch(("org.plugins", "marker", "1.0"), content)
+        self.assertEqual((outside.exception.outcome, asked), ("absent", []))                  # the bucket is not asked at all
+        with self.assertRaises(readiness.Withheld) as inside:
+            fetch(("io.held.sub", "lib", "2.0"), content)
+        self.assertEqual((inside.exception.outcome, asked), ("absent", ["/io/held/sub/lib/2.0/lib-2.0.pom"]))
+        self.assertIn("HTTP 403", inside.exception.why)                                        # and the reason keeps what it answered
+        # A repository that names no such status is still one that could not be asked.
+        unnamed = readiness.door_of({**operation, "door": {"tools": [], "content": [{"repository": bucket, "groups": ["io.held"]}]}})["content"]
+        with self.assertRaises(readiness.Withheld) as still:
+            fetch(("io.held.sub", "lib", "2.0"), unnamed)
+        self.assertEqual(still.exception.outcome, "repository-unavailable")
+        # What the main repository has is taken from it, the bucket's refusal on the way notwithstanding.
+        pom = b"<project><packaging>pom</packaging></project>\n"
+        self.publish("io/held/tool/1.0/tool-1.0.pom", pom)
+        self.assertEqual([f["source"] for f in fetch(("io.held", "tool", "1.0"), content)], [self.url + "io/held/tool/1.0/tool-1.0.pom"])
 
     def test_an_ivy_repositorys_file_is_asked_of_that_repository_alone_when_the_operation_names_it(self):
         data = b"a nightly distribution, in an Ivy repository\n"

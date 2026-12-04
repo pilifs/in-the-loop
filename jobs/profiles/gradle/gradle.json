@@ -11,6 +11,52 @@
     "https://repo.gradle.org/gradle/public/",
     "https://releases.usethesource.io/maven/"
   ],
+  "content": [
+    {
+      "repository": "https://dl.google.com/dl/android/maven2/",
+      "groups": [
+        "com.android.databinding",
+        "com.android.tools"
+      ],
+      "reason": "The content filter gradlebuild.repositories declares for this repository at both pins: the build asks it for these and for nothing else, so a door does the same. (includeGroup com.android.databinding; includeGroupByRegex com.android.tools and the groups under it.)",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-04)"
+    },
+    {
+      "repository": "https://repo.gradle.org/gradle/public/",
+      "groups": [
+        "net.rubygrapefruit",
+        "org.gradle.fileevents",
+        "flot:flot",
+        "org.gradle:gradle-tooling-api",
+        "org.gradle.buildtool.internal"
+      ],
+      "reason": "The content filter gradlebuild.repositories declares for this repository at both pins: the build asks it for these and for nothing else, so a door does the same. (Two groups, the modules flot:flot and org.gradle:gradle-tooling-api, and of org.gradle.buildtool.internal the configuration-cache report and the IDE starter modules.)",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-04)"
+    },
+    {
+      "repository": "https://releases.usethesource.io/maven/",
+      "groups": [
+        "io.usethesource"
+      ],
+      "absent": [
+        403
+      ],
+      "reason": "The content filter gradlebuild.repositories declares for this repository at both pins: the build asks it for these and for nothing else, so a door does the same. (mavenContent includeGroup io.usethesource.) It answers 403, not 404, for a file it does not have: the fourth replay (readiness bf00221e80a1) asked it for org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar, which no repository has, got 403, and the door then told Gradle the repository was unavailable, which ends a Gradle build.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-04)"
+    }
+  ],
   "resources": {
     "cpus": 4,
     "memory": "10G",
