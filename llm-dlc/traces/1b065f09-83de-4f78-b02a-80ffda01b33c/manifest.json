@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1b065f09-83de-4f78-b02a-80ffda01b33c",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/pr-jsoup-2595-a2efbe9387fa-brief.md`. Your role is s",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.336"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:08:42.748Z",
+  "ended": "2026-12-04T10:12:59.383Z",
+  "duration_seconds": 257,
+  "stats": {
+    "turns": 1,
+    "api_calls": 32,
+    "tool_calls": 34,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 141355,
+    "usage": {
+      "input_tokens": 64,
+      "output_tokens": 26284,
+      "cache_read_input_tokens": 3210713,
+      "cache_creation_input_tokens": 127591
+    }
+  },
+  "tools": {
+    "Bash": 32,
+    "Write": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief-setup.md",
+    "verification/setups/pr-jsoup-2595-a2efbe9387fa/package_compatibility.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T10:08:42.748Z",
+      "ended": "2026-12-04T10:12:59.383Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 26284,
+        "cache_read_input_tokens": 3210713,
+        "cache_creation_input_tokens": 127591
+      },
+      "peak_context_tokens": 141355
+    }
+  ],
+  "log": {
+    "sha256": "d59015913dcb022ac46f9707ad5fa8a77f15e5653178a2a2fca40ec68db3f657",
+    "bytes": 1161775,
+    "lines": 310,
+    "gzip_bytes": 226509,
+    "path": "llm-dlc/traces/1b065f09-83de-4f78-b02a-80ffda01b33c/logs/d59015913dcb022ac46f9707ad5fa8a77f15e5653178a2a2fca40ec68db3f657.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "tkqzwukntowzlotqqsquntltlyxxymxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for jsoup #2595's setup: landed tests at runtime and the japicmp package at each pin (verification pending)",
+      "body": "The setup request for llm-dlc/loops/pr-jsoup-2595-a2efbe9387fa-brief.md now asks for two tasks on its immutable pair (parent e333f6b6, fix 444c5a5d). The first is the task template's landed-tests with runtime: true at tests-run, for the runtime claims J1-J11. The second is a hand-written package-compatibility task at builds, for B1/B2: Maven package with japicmp-maven-plugin 0.26.1:cmp left on, keeping the effective model, the mojo's configuration, its reports and the candidate and baseline JARs. The template skips japicmp, so it cannot answer B1/B2. The mirror path was corrected to the one this machine holds, and judgments J1-J5 are recorded.\n\nPin job 20261203-224142-pr-jsoup-2595-a2efbe-pin-290ab9f2 (batch pr-jsoup-2595-a2efbe9387fa-pin) is submitted. jobs/setup.py check accepts the request, expand wrote the case spec, and the step script parses and its japicmp log filter was tried on a sample log.",
+      "log_sha256": "d59015913dcb022ac46f9707ad5fa8a77f15e5653178a2a2fca40ec68db3f657"
+    }
+  ],
+  "logs": {
+    "d59015913dcb022ac46f9707ad5fa8a77f15e5653178a2a2fca40ec68db3f657": {
+      "bytes": 1161775,
+      "lines": 310,
+      "gzip_bytes": 226509,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-57f0fe91504bb205ae"
+}
