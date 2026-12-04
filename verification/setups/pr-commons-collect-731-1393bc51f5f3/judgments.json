@@ -1,0 +1,34 @@
+[
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md (Claude Opus 5.5)",
+    "what": "Keep the Proof Workflow's request and immutable pair (parent b76ec29cbf3b, fix b0ce37f0d62f) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-collections.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-collections.git.",
+    "why": "The path the generated request named does not exist on this machine; the existing mirror is the one the #742 and #704 setups used, and it already holds both pins as commits, so the revisions themselves are unchanged. routingIndex names llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.routing.json by its SHA-256 (decision build-proof).",
+    "case": "pr-731",
+    "rely": "may",
+    "at": "2026-12-04T09:28:46+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md (Claude Opus 5.5)",
+    "what": "Three tasks: landed-tests at tests-run (the task template, with the runtime closure kept), caller-runtime at builds (the same template step on the same spec, under the registered plan's observation setupTask name, routing subject subject-723e8c871630), and attached-test-jar at builds with its own step attached_test_jar.py beside the request (the plan's compile setupTask, routing subject subject-76beb519ebb5, focused / artifact-check).",
+    "why": "The landing changes TransformedMultiValuedMap.java and adds two tests to TransformedMultiValuedMapTest, which exists at the parent too, so the template runs that landed class at the fix and the parent's own copy at the parent: the regressions seen to run on the landed code and the parent's. Q1-Q5 need each pin's original main JAR and ordered runtime closure, which caller-runtime's inventory gives. The template keeps no -tests.jar (case_task.py leaves attached jars out), so Q6-Q7's original tests classifier, its members and the test class path come from a step of the setup's own, adapted from the #742 step that was made ready on the same Maven and JDK; it packages each pin's own test tree (no overlay, as the brief requires) and decides no claim.",
+    "case": "pr-731",
+    "rely": "may",
+    "at": "2026-12-04T09:28:46+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 source and target, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dependency-plugin 3.8.1:build-classpath -DincludeScope=test. Resolve through a Maven door from this machine's S-batch mirror first, then Maven Central.",
+    "why": "The plan selects JDK feature 21 for both environments and the expand step found 21.0.13 on this machine; there is no commons-collections build profile yet and the #742 setup became ready in one round with this configuration on the same project. -DskipTests still runs the jar plugin's test-jar goal (only maven.test.skip skips it). Pinning the plugin versions keeps the queries off a moving version index. Central is the project's own repository for every release and for commons-parent 104.",
+    "case": "pr-731",
+    "rely": "may",
+    "at": "2026-12-04T09:28:46+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-collect-731-1393bc51f5f3-brief.md (Claude Opus 5.5)",
+    "what": "No earlier receipt or fixture reused for setup.",
+    "why": "The brief's earlier-work lookup found no prior run of this overload at these pins and proposed no shared fixture; Example 539's and #696's public callers are patterns for the domain agent's caller, which need no setup of their own.",
+    "case": "pr-731",
+    "rely": "may",
+    "at": "2026-12-04T09:28:46+00:00"
+  }
+]
