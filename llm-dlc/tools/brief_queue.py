@@ -23,7 +23,9 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         every pull request, its copy goes beside the list (~/code/scripts/analysis/NAME-brief.md) and is queued as
         the brief NAME-brief, a brief of the user's like any other: setup phase, notes, domain run. It goes right
         after its list (generatedBrief=next, the default), so each list is generated, set up and proved before the
-        next list starts; generatedBrief=end puts it at the end of the queue instead.
+        next list starts; generatedBrief=end puts it at the end of the queue instead. With --generate and
+        generateKind=product-planning the file is any other handoff (research notes, a product question): a planner
+        on the same model writes the brief, in a session of its own kind, and the brief is queued as product work.
   inbox                         add every brief of the inbox that the queue does not have yet
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
   move NAME (--first | --after NAME | --before NAME)
@@ -117,6 +119,10 @@ DEFAULTS = {
     "generateEffort": single_run.GENERATE_EFFORT,
     "generateSession": "previous",     # previous (the last generation run's session), new, or a session id
     "generateCompactAt": single_run.GENERATE_COMPACT,
+    # What the generation phase works from (single_run.GENERATE_KINDS): `pull-requests`, a list of them, or
+    # `product-planning` (the user, 2026-12-04), any other handoff a planner turns into a brief. `previous` continues
+    # the last generation session of the same kind only.
+    "generateKind": "pull-requests",
     # Where a generated brief is queued: `next`, right after its list, so that one list is generated, set up and
     # proved before the next list is generated (the user, 2026-11-25: a run that executes the earlier entries first
     # can learn from them); or `end`, the end of the queue, as every generated brief was queued until then.
@@ -368,6 +374,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         raise Problem("cycles is a count, 0 for no limit")
     if "holdAfter" in over and over["holdAfter"] not in ("yes", "no"):
         raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
+    if "generateKind" in over and over["generateKind"] not in single_run.GENERATE_KINDS:
+        raise Problem(f"generateKind is {' or '.join(single_run.GENERATE_KINDS)}: what the generation phase works from")
     if "generatedBrief" in over and over["generatedBrief"] not in ("next", "end"):
         raise Problem("generatedBrief is next (right after its list) or end (the end of the queue)")
     if "handover" in over and over["handover"] not in HANDOVER:
@@ -568,7 +576,8 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         over.pop("generate")
     checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
     generating = over.get("generate", "none") != "none"
-    if generating and not pull_requests(text):
+    planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
+    if generating and not planning and not pull_requests(text):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
                       f"generation phase writes a brief from a list of them")
     copy = f"{LOOPS}/{source.name}"
@@ -598,7 +607,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
             if path.exists() and not recover:
                 raise Problem(f"{shown(path)} exists: the brief generated from {shown(source)} would overwrite it. "
                               f"Give another --name")
-        extra = {"brief": written, "beside": shown(beside), "pullRequests": pull_requests(text)}
+        extra = {"brief": written, "beside": shown(beside), "pullRequests": [] if planning else pull_requests(text)}
     target = root / copy
     if inside is None:
         if target.exists() and target.read_text() != text:
@@ -609,7 +618,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         copy = str(inside)
     # What the brief is for decides the texts it gets when nothing names any (KIND_PROMPT): it proves pull requests
     # when it is a list of them or names any, and is product work otherwise. `kind=...` says so where this is wrong.
-    kind = "pull-requests" if generating or pull_requests(text) else "product"
+    kind = "pull-requests" if (generating and not planning) or (not planning and pull_requests(text)) else "product"
     warnings = [f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
                 f"that to the person, outside the brief" for where_ in self_commissioning(text)]
     entry = {"name": name, "source": shown(source), "copy": copy, "settings": over, "state": "queued", "done": [],
@@ -629,7 +638,15 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
         **({"brief": entry["brief"], "pullRequests": len(entry["pullRequests"])} if entry.get("brief") else {}),
         **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}),
         **({"generatorRun": entry["generatorRun"]} if entry.get("generatorRun") else {}))
-    if entry.get("brief"):
+    if entry.get("brief") and planned(entry):
+        commit(root, [entry["copy"], LOG], f"Queue a brief to be planned from a handoff: {entry['name']}",
+               f"The handoff {entry['source']} is copied unchanged to {entry['copy']} and put on the brief queue "
+               f"(llm-dlc/tools/brief_queue.py), {at}. A planner ({over['generate']}, generation of kind "
+               f"{over['generateKind']}) writes its brief into {entry['brief']}, and that brief is then queued "
+               + ("right after the handoff" if over.get("generatedBrief", DEFAULTS["generatedBrief"]) == "next"
+                  else "at the end")
+               + ", as product work, with a setup phase and a domain run as any other.")
+    elif entry.get("brief"):
         commit(root, [entry["copy"], LOG, *entry.get("projectFiles", [])],
                f"Queue a brief to be generated from {len(entry['pullRequests'])} pull requests: {entry['name']}",
                f"The list of pull requests {entry['source']} is copied unchanged to {entry['copy']} and put on the brief "
@@ -649,7 +666,7 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         over: dict | None = None) -> dict:
     with locked(root) as data:
         entry = make_entry(root, data, source, name, where, other, over)
-        if entry.get("brief"):
+        if entry.get("brief") and not planned(entry):
             entry["routingFile"] = str(Path(entry["brief"]).with_suffix(".routing.json"))
         took = effective(data, entry)
     queued(root, entry, where, other)
@@ -1395,12 +1412,13 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         handed = None
         if kind == "generate":
             # The brief author's own session, which every generation continues: never the domain runs'.
-            session = (data.get("lastGenerateSession") if s["generateSession"] == "previous" else None
-                       if s["generateSession"] == "new" else s["generateSession"])
+            session = generate_session(data, s)
+            kind_flag = ["--kind", s["generateKind"]] if s["generateKind"] != "pull-requests" else []
             out = run_tool(root, "generate", run, "--input", entry["copy"], "--output", entry["brief"],
                            "--client", s["generateClient"], "--model", s["generate"], "--effort", s["generateEffort"],
-                           "--compact-at", s["generateCompactAt"], *common, *(["--session", session] if session else []))
-            data["lastGenerateSession"] = out.get("session") or session
+                           "--compact-at", s["generateCompactAt"], *kind_flag, *common,
+                           *(["--session", session] if session else []))
+            record_generate_session(data, s, out.get("session") or session)
         elif kind == "setup":
             own = []  # the entry's own setup texts: the setup command fills in the brief and the record, as in its template
             for key, flag in (("setupFirst", "--prompt-file"), ("setupContinue", "--continue-file")):
@@ -1599,9 +1617,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     log(root, "brief", entry["name"], brief=entry["brief"], copy=entry["beside"],
         pullRequests=len(entry.get("pullRequests") or []), caseRules=entry["caseRules"],
         **({"earlierWork": entry["earlierWork"]} if "earlierWork" in entry else {}))
-    # The list's own settings, but the generation's; and a brief, whatever it looks like (one that is only links
-    # and headings would otherwise be taken for another list).
-    own = {**{k: v for k, v in entry.get("settings", {}).items() if not k.startswith("generate")}, "generate": "none"}
+    own = generated_settings(entry)
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
     made["generatedBy"] = entry["name"]
@@ -1612,8 +1628,45 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     entry["queued"] = made["name"]
     entry["queuedAt"] = "next" if where else "end"
     queued(root, made, where, other,
-           why=f"It was written by the generation run {run} from the pull requests of {entry['source']}")
+           why=f"It was written by the generation run {run} from "
+               + (f"the handoff {entry['source']}" if planned(entry) else f"the pull requests of {entry['source']}"))
     return None
+
+
+def planned(entry: dict) -> bool:
+    """A generation entry whose input is a handoff to plan from, not a list of pull requests (generateKind)."""
+    return (entry.get("settings") or {}).get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
+
+
+def generate_session(data: dict, s: dict) -> str | None:
+    """The session a generation starts in: `previous` continues the last generation of the same kind (a planner never
+    continues the pull-request author's thread, nor the reverse), `new` starts one, and anything else is a session id.
+    The pull-request author's is `lastGenerateSession`, as it was before kinds; other kinds keep theirs by kind."""
+    if s["generateSession"] == "new":
+        return None
+    if s["generateSession"] != "previous":
+        return s["generateSession"]
+    kind = s.get("generateKind", DEFAULTS["generateKind"])
+    return data.get("lastGenerateSession") if kind == "pull-requests" else (data.get("lastGenerateSessions") or {}).get(kind)
+
+
+def record_generate_session(data: dict, s: dict, session: str | None) -> None:
+    """The session a generation ran in, kept for the next generation of its kind."""
+    kind = s.get("generateKind", DEFAULTS["generateKind"])
+    if kind == "pull-requests":
+        data["lastGenerateSession"] = session
+    elif session:
+        data.setdefault("lastGenerateSessions", {})[kind] = session
+
+
+def generated_settings(entry: dict) -> dict:
+    """A generated brief's settings: its list's own, but the generation's; and a brief, whatever it looks like (one
+    that is only links and headings would otherwise be taken for another list). A planned brief is product work unless
+    its handoff's settings say otherwise."""
+    own = {**{k: v for k, v in entry.get("settings", {}).items() if not k.startswith("generate")}, "generate": "none"}
+    if planned(entry):
+        own.setdefault("kind", "product")
+    return own
 
 
 def steps_of(s: dict) -> tuple[str, ...]:
@@ -2083,7 +2136,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     a.add_argument("brief")
     a.add_argument("--name")
     a.add_argument("--no-setup", action="store_true")
-    a.add_argument("--generate", action="store_true", help="the file is a list of pull requests: write its brief first")
+    a.add_argument("--generate", action="store_true", help="write the file's brief first: it is a list of pull requests, or with generateKind=product-planning a handoff to plan from")
     a.add_argument("settings", nargs="*", metavar="KEY=VALUE")
     summary = sub.add_parser("routing-report", help="count the qualified records of one revision-bound submission")
     summary.add_argument("submission", type=Path)

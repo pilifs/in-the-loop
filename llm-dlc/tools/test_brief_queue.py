@@ -181,6 +181,48 @@ class TheQueuesRules(unittest.TestCase):
         brief_queue.placed(entries, {"name": "prs-brief", "state": "queued"}, *brief_queue.brief_place(brief_queue.DEFAULTS, entry))
         self.assertEqual([e["name"] for e in entries], ["prs", "prs-brief", "other"])
 
+    def test_a_planning_handoff_is_planned_by_a_generation_of_its_own_kind_and_its_brief_is_product_work(self):
+        # The user, 2026-12-04: a handoff that is not a list of pull requests goes to a planner on the same model.
+        self.assertEqual(brief_queue.checked({"generateKind": "product-planning"}), {"generateKind": "product-planning"})
+        with self.assertRaisesRegex(brief_queue.Problem, "generateKind is pull-requests or product-planning"):
+            brief_queue.checked({"generateKind": "essays"})
+        over = {"generate": "gpt-6.2-astra", "generateKind": "product-planning"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root, analysis = Path(tmp) / "checkout", Path(tmp) / "analysis"
+            analysis.mkdir()
+            (analysis / "notes.md").write_text("# Where proofs stopped\n\nResearch notes that name no pull request.\n")
+            data = {"defaults": {}, "entries": []}
+            entry = brief_queue.make_entry(root, data, analysis / "notes.md", over=dict(over))
+            self.assertEqual((entry["brief"], entry["pullRequests"], entry["kind"]),
+                             ("llm-dlc/loops/notes-brief.md", [], "product"), "no pull request is asked of it")
+            self.assertTrue(brief_queue.planned(entry))
+            self.assertEqual(brief_queue.steps_of({**brief_queue.DEFAULTS, **over}), brief_queue.STEPS_GENERATE + ("checkpoint",))
+            # Its brief keeps the handoff's settings but the generation's, and is product work unless they say otherwise.
+            self.assertEqual(brief_queue.generated_settings(entry), {"generate": "none", "kind": "product"})
+            self.assertEqual(brief_queue.generated_settings({"settings": {**over, "kind": "pull-requests", "setup": "none"}}),
+                             {"generate": "none", "kind": "pull-requests", "setup": "none"})
+            # The control: without the kind, the same file is still refused as a list that names no pull request,
+            # and a list's brief takes no kind from here.
+            with self.assertRaisesRegex(brief_queue.Problem, "names no GitHub pull request"):
+                brief_queue.make_entry(root, data, analysis / "notes.md", "other", over={"generate": "gpt-6.2-astra"})
+            listed = {"settings": {"generate": "gpt-6.2-astra"}}
+            self.assertFalse(brief_queue.planned(listed))
+            self.assertEqual(brief_queue.generated_settings(listed), {"generate": "none"})
+
+    def test_previous_continues_the_last_generation_of_the_same_kind_only(self):
+        author = {**brief_queue.DEFAULTS, "generate": "gpt-6.2-astra"}
+        planner = {**author, "generateKind": "product-planning"}
+        data = {"lastGenerateSession": "author-thread"}
+        self.assertEqual(brief_queue.generate_session(data, author), "author-thread", "the pull-request author's, as before kinds")
+        self.assertIsNone(brief_queue.generate_session(data, planner), "a planner never continues the author's thread")
+        brief_queue.record_generate_session(data, planner, "planner-thread")
+        self.assertEqual((brief_queue.generate_session(data, planner), brief_queue.generate_session(data, author)),
+                         ("planner-thread", "author-thread"), "and the author never continues the planner's")
+        brief_queue.record_generate_session(data, planner, None)
+        self.assertEqual(brief_queue.generate_session(data, planner), "planner-thread", "a start that reported no session changes nothing")
+        self.assertIsNone(brief_queue.generate_session(data, {**planner, "generateSession": "new"}))
+        self.assertEqual(brief_queue.generate_session(data, {**planner, "generateSession": "given-id"}), "given-id")
+
     def test_cleanup_is_the_pipelines_own_prune_and_reports_what_it_removed_and_kept(self):
         """The queue has no rule of its own for what may go: it asks the pipeline, which ties a work folder to the
         attempt whose original is verified (verification/test_capture.py tests the rule)."""
