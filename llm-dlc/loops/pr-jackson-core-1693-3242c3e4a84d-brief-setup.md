@@ -41,3 +41,8 @@ No earlier receipt covers this pair; EW-1 and the #1695 writer caller are caller
   `20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b`, batch
   `pr-jackson-core-1693-3242c3e4a84d`); `landed-tests` and `caller-runtime` wait for its receipt. VF-108 (the
   domain gate looks the plan's task up by its exact name) confirms keeping `caller-runtime` as a task of its own.
+- The rebuild passed: readiness `dc1073f2d691` is `ready` at `builds`, proved with no network (its result is in
+  the default line's commit `d80768ac7d36`, resolution job `20261204-070134-resolve-dc1073f2d691-pr-1693-rebuild-its`).
+  `jackson-base 3.1.7-SNAPSHOT` is therefore a reconstruction from jackson-bom `113f6a1c10d6`. `tasks` then wrote
+  `landed-tests` (operation `ce697eca8d95`, `tests-run`, job `…landed-tests-2e0576f6`) and `caller-runtime`
+  (operation `ff3dd36589f0`, `builds`, job `…caller-runti-c43c5842`), both reading the kept tree; same batch.

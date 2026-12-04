@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842",
+  "title": "pr-1693: caller-runtime on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1693-3242c3e4a84d (request verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1693-3242c3e4a84d"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46"
+    ],
+    "proof-generation": [
+      "00749600fb09033605dafd8b6218707214a32a65224fb8ae4dc6587a6a4971f8"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1693-3242c3e4a84d-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1693-3242c3e4a84d"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1693",
+  "batch": {
+    "id": "pr-jackson-core-1693-3242c3e4a84d",
+    "row": "pr-1693-caller-runtime",
+    "work": "c43c5842c746d322a8289e19738671b9c36059ef232c78fd1da2899d7ebb849c"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-03T22:39:29.198509+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1693-3242c3e4a84d/cases/pr-1693.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/tests-fix.json",
+    "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/artifacts-fix.json",
+    "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/tests-parent.json",
+    "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/artifacts-parent.json"
+  ],
+  "format": 4
+}

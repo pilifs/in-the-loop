@@ -12,24 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-04T06:38:45.135Z",
-  "ended": "2026-12-04T06:59:30.839Z",
-  "duration_seconds": 1246,
+  "ended": "2026-12-04T07:12:51.686Z",
+  "duration_seconds": 2047,
   "stats": {
-    "turns": 6,
-    "api_calls": 43,
-    "tool_calls": 45,
+    "turns": 11,
+    "api_calls": 60,
+    "tool_calls": 63,
     "tool_errors": 1,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 109890,
     "usage": {
-      "input_tokens": 88,
-      "output_tokens": 23577,
-      "cache_read_input_tokens": 3220554,
-      "cache_creation_input_tokens": 166058
+      "input_tokens": 124,
+      "output_tokens": 32021,
+      "cache_read_input_tokens": 4391813,
+      "cache_creation_input_tokens": 242417
     }
   },
   "tools": {
-    "Bash": 43,
+    "Bash": 59,
+    "Read": 2,
     "Edit": 1,
     "Write": 1
   },
@@ -54,24 +55,38 @@
     {
       "index": 1,
       "started": "2026-12-04T06:44:17.363Z",
-      "ended": "2026-12-04T06:59:30.839Z",
+      "ended": "2026-12-04T07:00:38.502Z",
       "turns": 5,
-      "api_calls": 17,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 8198,
-        "cache_read_input_tokens": 1076565,
-        "cache_creation_input_tokens": 69932
+        "input_tokens": 40,
+        "output_tokens": 9051,
+        "cache_read_input_tokens": 1246684,
+        "cache_creation_input_tokens": 72981
       },
-      "peak_context_tokens": 83696
+      "peak_context_tokens": 86745
+    },
+    {
+      "index": 2,
+      "started": "2026-12-04T07:01:29.961Z",
+      "ended": "2026-12-04T07:12:51.686Z",
+      "turns": 5,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 7591,
+        "cache_read_input_tokens": 1001140,
+        "cache_creation_input_tokens": 73310
+      },
+      "peak_context_tokens": 87074
     }
   ],
   "log": {
-    "sha256": "fad03446c9ba39214cf0a3c608b980b05002a7bfd44239d618d290713a7ff59c",
-    "bytes": 1704621,
-    "lines": 475,
-    "gzip_bytes": 373018,
-    "path": "llm-dlc/traces/41eebc05-5c27-4aa5-82a6-a0caf3abb3bb/logs/fad03446c9ba39214cf0a3c608b980b05002a7bfd44239d618d290713a7ff59c.jsonl.gz"
+    "sha256": "4191fff014150690c9c198fa0f0a764a9af175b958640bc724df3e5d33cb8200",
+    "bytes": 2513890,
+    "lines": 686,
+    "gzip_bytes": 565840,
+    "path": "llm-dlc/traces/41eebc05-5c27-4aa5-82a6-a0caf3abb3bb/logs/4191fff014150690c9c198fa0f0a764a9af175b958640bc724df3e5d33cb8200.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -90,6 +105,14 @@
       "summary": "Lock the Jackson Core #1693 setup's inputs and submit its parent rebuild (verification pending)",
       "body": "The pin job 20261203-223929-pr-jackson-core-1693-pin-c2d79dab passed; setup.py lock composed the input lock (pinned, 7 entries, no problems): both jackson-core revisions pinned by id (signatures missing or by a key outside the batch), JDK 21.0.13+9, Maven 3.10.0, and jackson-bom 113f6a1c10d6 chosen by the pin job's rule for rebuilding jackson-base 3.1.7-SNAPSHOT. setup.py tasks wrote the rebuilt-inputs readiness operation dc1073f2d691 alone; job 20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b in batch pr-jackson-core-1693-3242c3e4a84d. landed-tests and caller-runtime are written by tasks once its receipt is ready.",
       "log_sha256": "fad03446c9ba39214cf0a3c608b980b05002a7bfd44239d618d290713a7ff59c"
+    },
+    {
+      "change_id": "nusysxzvlyvvrlrsqqnmsxnvnvunpznu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the Jackson Core #1693 setup's landed-tests and caller-runtime tasks on the rebuilt parent (verification pending)",
+      "body": "The parent rebuild for Jackson Core #1693 (jackson-base 3.1.7-SNAPSHOT from jackson-bom 113f6a1c10d6) came back ready at the level builds, proved with no network; its result is recorded on the default line (d80768ac7d36). setup.py tasks then wrote the case's two other readiness operations, which read the kept tree: landed-tests at tests-run (ce697eca8d95, runs the landed FailedParserConstructionCloseTest at both pins) and caller-runtime at builds (ff3dd36589f0, each pin's jackson-core JAR and runtime closure for the plan's route). Jobs 20261203-223929-pr-jackson-core-1693-pr-1693-landed-tests-2e0576f6 and 20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842, batch pr-jackson-core-1693-3242c3e4a84d. Verified by setup.py tasks writing them from the lock and the receipt; the jobs themselves are pending.",
+      "log_sha256": "4191fff014150690c9c198fa0f0a764a9af175b958640bc724df3e5d33cb8200"
     }
   ],
   "logs": {
@@ -97,6 +120,12 @@
       "bytes": 915798,
       "lines": 228,
       "gzip_bytes": 191189,
+      "url": null
+    },
+    "4191fff014150690c9c198fa0f0a764a9af175b958640bc724df3e5d33cb8200": {
+      "bytes": 2513890,
+      "lines": 686,
+      "gzip_bytes": 565840,
       "url": null
     },
     "fad03446c9ba39214cf0a3c608b980b05002a7bfd44239d618d290713a7ff59c": {
