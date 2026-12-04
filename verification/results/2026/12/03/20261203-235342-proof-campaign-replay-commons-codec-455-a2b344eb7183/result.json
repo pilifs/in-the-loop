@@ -1,0 +1,444 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183",
+  "title": "Proof-campaign replay: Commons Codec #455's strict attempt names the exhausted unwinding first (again)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m10s, peak 778.7 MiB (estimated 18m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183.json",
+    "sha256": "1bf843db1108a2ccf69fc0e63b18a7f192ea67f6de1c2fc0a8653a32fc8d6061",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183",
+      "title": "Proof-campaign replay: Commons Codec #455's strict attempt names the exhausted unwinding first (again)",
+      "description": "The unwinding replay of the brief in-the-loop-proof-campaign-fast-follow. On 2026-12-03 the first strict attempt of apache/commons-codec #455 ran at --unwind 32 and named java.lang.Character.toUpperCase(char) at Utils.hexChar:62 as where it stopped; the cause was the static initializer of QuotedPrintableCodec, whose loop of 65 iterations ran out at the bound, and at unwind 96 a registered retry closed the proof. This job runs the same attempt again through the worker's own code, on the original jars the setup task rebuilds from its prepared inputs (readiness 588d6661a380, of guided-java-pr-calibration-10), and passes only when the landed side's first stop is the exhausted unwinding of QuotedPrintableCodec.<clinit> with its line, its trip count of 65 and the offer of a covering bound, both sides name that loop with the same trip count, and at the offered bound no unwinding runs out on either side and the landed side is verified. It writes the worker's receipts and a summary.json of the checks under its output folder, and nothing into the published review's folder. This is the job 20261203-234019-proof-campaign-replay-commons-codec-455-a2b344eb7183 again: there the script stopped at once on a name it used before binding it (its list of checks), before any attempt ran.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "finding": [
+          "VF-104"
+        ],
+        "brief": [
+          "in-the-loop-proof-campaign-fast-follow"
+        ],
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "expected": "every check of summary.json holds",
+      "submitted": {
+        "at": "2026-12-03T23:53:42+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-proof-campaign-fast-follow"
+      },
+      "needs": [
+        {
+          "readiness": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3.0,
+        "memory": "4G",
+        "duration": "18m",
+        "memoryLimit": "6G",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Rerun the first strict attempt, then the offered bound",
+          "run": "python3 verification/experiments/proof-campaign-fast-follow/codec_455_first_stop.py verification/experiments/proof-campaign-fast-follow/codec-455-first-stop",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop"
+      ]
+    }
+  },
+  "sourceCommit": "f567486a830d6b1c782d830fcfe9254feb914af4",
+  "startedAt": "2026-12-04T00:02:09+00:00",
+  "finishedAt": "2026-12-04T00:03:33+00:00",
+  "wallSeconds": 84.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1698474,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "ccf878b58c461df033411c200b8192a5d7b2844c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 816525312,
+    "wallSeconds": 70.8,
+    "cpuSeconds": 83.0,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Rerun the first strict attempt, then the offered bound",
+      "run": "python3 verification/experiments/proof-campaign-fast-follow/codec_455_first_stop.py verification/experiments/proof-campaign-fast-follow/codec-455-first-stop",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 70.778,
+      "cpuSeconds": 82.985,
+      "cpuThrottledSeconds": 0.315,
+      "peakMemoryBytes": 816525312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-rerun-the-first-strict-attempt.log",
+        "lines": 260,
+        "bytes": 20250,
+        "sha256": "41fd7e55425a70d59ffb2134e178fae742c476827f7e8d0832edcb08131ebe50",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/first-stop-gzn8huzh/build/.build-commons-codec-455-parent-pxmudten/tree/target/moditect --multi-release=9 /tmp/first-stop-gzn8huzh/build/.build-commons-codec-455-parent-pxmudten/tree/target/commons-codec-1.23.1-SNAPSHOT.jar",
+        "writing to /tmp/first-stop-gzn8huzh/build/.build-commons-codec-455-parent-pxmudten/tree/target/moditect/org.apache.commons.codec/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/first-stop-gzn8huzh/build/.build-commons-codec-455-parent-pxmudten/tree/target/moditect/generated-sources/org.apache.commons.codec/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/tmp/first-stop-gzn8huzh/build/.build-commons-codec-455-parent-pxmudten/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  7.243 s",
+        "[INFO] Finished at: 2026-12-04T00:03:08Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-codec-455\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9",
+        "binding control on commons-codec-1.23.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/net/QuotedPrintableCodec.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1",
+        "ok     parent: the row names the exhausted unwinding of org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at --unwind 32",
+        "ok     parent: with its line and its trip count of 65",
+        "ok     parent: and offers bounds that cover it",
+        "ok     parent: the reason names the loop",
+        "ok     fix: the row names the exhausted unwinding of org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at --unwind 32",
+        "ok     fix: with its line and its trip count of 65",
+        "ok     fix: and offers bounds that cover it",
+        "ok     fix: the reason names the loop",
+        "ok     fix: the first stop is the exhausted unwinding, before any gap",
+        "ok     fix: the reason says which bound to run again with",
+        "ok     a bound is offered to run again with",
+        "parent at --unwind 65: violation",
+        "fix at --unwind 65: verified",
+        "ok     at the offered --unwind 65 no unwinding runs out on either side",
+        "ok     fix: at the offered --unwind 65 the strict checker verifies the claim",
+        "13 of 13 checks hold; /home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169/work/verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/summary.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/first/native-fix.json",
+      "change": "added",
+      "bytes": 15359,
+      "sha256": "afa0c1ec73a5a7ca74a6d211dba80ad8267a326b63b4da88df02a495ac33291b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/first/native-parent.json",
+      "change": "added",
+      "bytes": 15366,
+      "sha256": "fe01f15a6fa68296917c96fd4df95ec842c3dac39885e1b8bd14ccd55a34f2bb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/offered-65/native-fix.json",
+      "change": "added",
+      "bytes": 12948,
+      "sha256": "e188e76676ce7a7a34e3295252e4d111aa5e1ee80a3a270ad9a81cdb05ee776a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/offered-65/native-parent.json",
+      "change": "added",
+      "bytes": 14549,
+      "sha256": "cabceee01f176edb5da34bd66726de22fcb9f55f29c5a6a8d462b8e674aef678",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/summary.json",
+      "change": "added",
+      "bytes": 6747,
+      "sha256": "8e252103227372ef6ff1a381b183e4ea1a4851655c321b7a1e6adc7a1481cd59",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T00:04:16+00:00",
+    "applied": [
+      "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/first/native-fix.json",
+      "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/first/native-parent.json",
+      "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/offered-65/native-fix.json",
+      "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/offered-65/native-parent.json",
+      "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "41e63757cbd0805c89754d3e63f82e4ca8ba1b8ec6ccafeb01eee203fceee418",
+    "disk": {
+      "resultBytes": 118784,
+      "retainedBytes": 27283456
+    }
+  },
+  "attempt": {
+    "id": "20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183.001.852169",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169/readiness/588d6661a380b17e",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169/readiness/588d6661a380b17e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169/readiness/588d6661a380b17e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183/001-852169/readiness/588d6661a380b17e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "96503d9c9b48e0d009c0d7ef0bf9f90e8e8c3dcacff862320b98e0bd8a195b69",
+      "receiptAt": "2026-12-03T09:38:05+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-588d6661a380-commons-codec-455-b",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "b11946d4ea7131ea14e350c7805f630f51348f53",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b11946d4ea7131ea14e350c7805f630f51348f53/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-campaign-fast-follow/codec-455-first-stop",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 5
+      },
+      "producer": "20261203-235342-proof-campaign-replay-commons-codec-455-a2b344eb7183.001.852169"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 507.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 84.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 70.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 83.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 70.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T000333Z-35702144f177f6f9",
+      "outputs": "20261204T000333Z-38487463d0fdc924",
+      "diff": "20261204T000333Z-41113358dbb3d1fb"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 780202491904,
+    "peakBytes": 2913652736,
+    "endBytes": 2753212416,
+    "retainedBytes": 27262976,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+ "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e",
+ "entry": "PublicCaller#conforms(int)",
+ "assume": "index >= 0 && index <= 65792",
+ "checks": [
+  {
+   "check": "parent: the row names the exhausted unwinding of org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at --unwind 32",
+   "holds": true,
+   "saw": [
+    {
+     "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+     "method": "<clinit>",
+     "pc": 38,
+     "line": 96,
+     "unwind": 32,
+     "trips": 65,
+     "covering_unwind": 65
+    }
+   ]
+  },
+  {
+   "check": "parent: with its line and its trip count of 65",
+   "holds": true,
+   "saw": {
+    "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+    "method": "<clinit>",
+    "pc": 38,
+    "line": 96,
+    "unwind": 32,
+    "trips": 65,
+    "covering_unwind": 65
+   }
+  },
+  {
+   "check": "parent: and offers bounds that cover it",
+   "holds": true,
+   "saw": {
+    "unwind": 65,
+    "maxArrayLength": 96
+   }
+  },
+  {
+   "check": "parent: the reason names the loop",
+   "holds": true,
+   "saw": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which"
+  },
+  {
+   "check": "fix: the row names the exhausted unwinding of org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at --unwind 32",
+   "holds": true,
+   "saw": [
+    {
+     "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+     "method": "<clinit>",
+     "pc": 38,
+     "line": 96,
+     "unwind": 32,
+     "trips": 65,
+     "covering_unwind": 65
+    }
+   ]
+  },
+  {
+   "check": "fix: with its line and its trip count of 65",
+   "holds": true,
+   "saw": {
+    "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+    "method": "<clinit>",
+    "pc": 38,
+    "line": 96,
+    "unwind": 32,
+    "trips": 65,
+    "covering_unwind": 65
+   }
+  },
+  {
+   "check": "fix: and offers bounds that cover it",
+   "holds": true,
+   "saw": {
+    "unwind": 65,
+    "maxArrayLength": 96
+   }
+  },
+  {
+   "check": "fix: the reason names the loop",
+   "holds": true,
+   "saw": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which"
+  },
+  {
+   "check": "fix: the first stop is the exhausted unwinding, before any gap",
+   "holds": true,
+   "saw": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path wit"
+  },
+  {
+   "check": "fix: the reason says which bound to run again with",
+   "holds": true,
+   "saw": "h with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"
+  },
+  {
+   "check": "a bound is offered to run again with",
+   "holds": true,
+   "saw": "no side offered one"
+  },
+  {
+   "check": "at the offered --unwind 65 no unwinding runs out on either side",
+   "holds": true,
+   "saw": {
+    "parent": null,
+    "fix": null
+   }
+  },
+  {
+   "check": "fix: at the offered --unwind 65 the strict checker verifies the claim",
+   "holds": true,
+   "saw": {
+    "verdict": "verified",
+    "blocker": "qualify the checker candidate verified independently"
+   }
+  }
+ ],
+ "classpath": {
+  "fix": [
+   {
+    "file": "fix/commons-codec-1.23.1-SNAPSHOT.jar",
+    "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+   }
+  ],
+  "parent": [
+   {
+    "file": "parent/commons-codec-1.23.1-SNAPSHOT.jar",
+    "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+   }
+  ]
+ },
+ "rebuilt": [],
+ "first": {
+  "fix": {
+   "verdict": "unverifiable",
+   "blocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached",
+   "exhaustedUnwinding": [
+    {
+     "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+     "method": "<clinit>",
+     "pc": 38,
+     "line": 96,
+     "unwind": 32,
+     "trips": 65,
+     "covering_unwind": 65
+    }
+   ],
+   "offeredBounds": {
+    "unwind": 65,
+    "maxArrayLength": 96
+   }
+  },
+  "parent": {
+   "verdict": "unverifiable",
+   "blocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached",
+   "exhaustedUnwinding": [
+    {
+     "class": "org.apache.commons.codec.net.QuotedPrintableCodec",
+     "method": "<clinit>",
+     "pc": 38,
+     "line": 96,
+     "unwind": 32,
+     "trips": 65,
+     "covering_unwind": 65
+    }
+   ],
+   "offeredBounds": {
+    "unwind": 65,
+    "maxArrayLength": 96
+   }
+  }
+ },
+ "offered": [
+  {
+   "bounds": {
+    "unwind": 65,
+    "maxArrayLength": 96,
+    "seconds": 300
+   },
+   "fix": {
+    "verdict": "verified",
+    "blocker": "qualify the checker candidate verified independently",
+    "exhaustedUnwinding": null,
+    "offeredBounds": null
+   },
+   "parent": {
+    "verdict": "violation",
+    "blocker": "qualify the checker candidate violation independently",
+    "exhaustedUnwinding": null,
+    "offeredBounds": null
+   }
+  }
+ ],
+ "passed": true
+}
