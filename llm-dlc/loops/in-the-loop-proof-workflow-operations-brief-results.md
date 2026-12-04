@@ -2,7 +2,7 @@
 
 The brief is [`in-the-loop-proof-workflow-operations-brief.md`](in-the-loop-proof-workflow-operations-brief.md). One agent worked on it on 2026-12-04 in the workspace `in-the-loop-foundation-domain-streams`, on `qxxswkwl` (`ffd11422`, `develop` as it stood after the redact-by-default landing). It had no setup phase and queued no job: every test is unit or tool tier, and the replays run on stand-ins or read records that are already on this machine. Nine helpers, each a fork of the agent's own session with one part of the brief and a list of files that were its alone, built the parts that do not touch the dispatcher; the agent built the queue and the dispatcher, joined the parts, and had three reviewers who had seen none of it read the result.
 
-The finding that records this run is [`VF-NEW-proof-workflow-operations`](../../verification/findings.md), written under a provisional id that the line numbers when this lands (the run built that, and is its first user).
+The finding that records this run is [`VF-116`](../../verification/findings.md), written under a provisional id that the line numbers when this lands (the run built that, and is its first user).
 
 ## Stopping point
 

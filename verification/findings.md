@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-proof-workflow-operations: what the proof-workflow-operations run built so that a wave runs unattended, what its replays showed, and what it left
+### VF-116: what the proof-workflow-operations run built so that a wave runs unattended, what its replays showed, and what it left
 
 - **Status**: open. Every item of the brief is built with a test that fails on the code before; what keeps the entry open is the list under *Left open*, most of it a person's decision or something only a live wave can show.
 - **Raised**: 2026-12-04 by the run `in-the-loop-proof-workflow-operations` on vm-1 ([brief](../llm-dlc/loops/in-the-loop-proof-workflow-operations-brief.md), [results](../llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md)), from the first live parallel wave of the Proof Workflow (JUnit #6307's original and the twelve first attempts of `java-pr-proof-transfer-20`).
