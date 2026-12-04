@@ -682,7 +682,9 @@ folder of its own. Since 2026-12-04 this is held, not asked: the test runner sta
 `ITL_UNDER_TEST=1`, and under it `sync.py` refuses a write into the traces of the checkout it runs from
 (`sync.kept_from_tests`, a `TestWroteTraces` where the write would happen), and a `jj` it runs on that checkout
 takes no snapshot of the working copy (`--ignore-working-copy`: a test that compares sync's answers with the
-real repository's reads it as it is). The runner also gives every test a
+real repository's reads it as it is). A shell that runs test files by hand with the variable exported must not
+then commit: `sync.py commit` from it is refused the same way, part of the way through (the change is described
+and not yet closed; the same command from a clean shell finishes it, as happened on 2026-12-04). The runner also gives every test a
 state folder and a Codex folder of the run's own (`XDG_STATE_HOME`, `CODEX_HOME`) and puts
 `lib/tools/test_guards/` first on `PATH`, where `claude` and `codex` fail with the reason: a test that needs a
 client names its stand-in (`AGENT_CLIENT_CODEX=llm-dlc/tools/codex_standin.py`, a script of its own for Claude

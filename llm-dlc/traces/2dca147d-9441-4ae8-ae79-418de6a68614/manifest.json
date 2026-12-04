@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T03:50:14.832Z",
-  "duration_seconds": 143084,
+  "ended": "2026-12-04T03:52:20.007Z",
+  "duration_seconds": 143209,
   "stats": {
     "turns": 100,
-    "api_calls": 2242,
-    "tool_calls": 2351,
+    "api_calls": 2246,
+    "tool_calls": 2355,
     "tool_errors": 31,
     "compactions": 15,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 255593,
-      "output_tokens": 3044122,
-      "cache_read_input_tokens": 697585005,
-      "cache_creation_input_tokens": 8445543
+      "input_tokens": 255601,
+      "output_tokens": 3046500,
+      "cache_read_input_tokens": 699083968,
+      "cache_creation_input_tokens": 8449150
     }
   },
   "tools": {
-    "Bash": 2033,
+    "Bash": 2037,
     "Read": 174,
     "Write": 77,
     "Edit": 30,
@@ -343,24 +343,24 @@
     {
       "index": 15,
       "started": "2026-12-03T23:30:17.113Z",
-      "ended": "2026-12-04T03:50:14.832Z",
+      "ended": "2026-12-04T03:52:20.007Z",
       "turns": 5,
-      "api_calls": 191,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 251383,
-        "output_tokens": 155633,
-        "cache_read_input_tokens": 40187798,
-        "cache_creation_input_tokens": 1336402
+        "input_tokens": 251391,
+        "output_tokens": 158011,
+        "cache_read_input_tokens": 41686761,
+        "cache_creation_input_tokens": 1340009
       },
-      "peak_context_tokens": 373105
+      "peak_context_tokens": 376712
     }
   ],
   "log": {
-    "sha256": "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033",
-    "bytes": 62516324,
-    "lines": 23448,
-    "gzip_bytes": 10874663,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033.jsonl.gz"
+    "sha256": "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905",
+    "bytes": 62563249,
+    "lines": 23480,
+    "gzip_bytes": 10879616,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905.jsonl.gz"
   },
   "subagents": [
     {
@@ -1529,6 +1529,14 @@
       "summary": "Record the proof-campaign run's results (verification pending)",
       "body": "The results page of the brief in-the-loop-proof-campaign-fast-follow (llm-dlc/loops/in-the-loop-proof-campaign-fast-follow-brief-results.md, with its stopping point), the setup record of the real replays (verification/setups/proof-campaign-replays/setup-record.md) and VF-104 with what the replays found.\n\nWhere the replays stand. Passed as jobs: the stand-in replays (eleven steps) and Codec #455 (13 of 13 checks, verified at the offered bound 65). Ready at the level tests-run: gRPC #13083 from r8's own repository with settings.gradle untouched, and Jackson Dataformats Binary #905 on five inputs rebuilt from their own repositories, which the record and a review mark as a reconstruction. Gradle #39630 ran with its own dependency verification on in every request and stopped four times, each stop named and none the door's rule or layout; the last is a Java 8 toolchain its gr8 plugin asks for. The pin job 20261203-224500-proof-campaign-repla-pin-ae55ec7c pinned it, the lock has 26 entries, and job 20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd asks a sixth time (readiness 2f1731b20a44).\n\nFour jobs are held for a runner of this line and start once it has landed: the task jobs of the three cases and the third replay of a test run that leaves nothing to sync, whose step succeeded twice and was recorded failed twice by the older runner's reader.\n\nARCHITECTURE.md says which repository a door asks for a path, and that a job on a readiness is of the level its operation needs. For the user, in the results page: the watcher's readiness.py slim --apply before the landing, one more next after it, the assembly cap before the first parallel wave, six sources to answer, and the two first-receipt pins of r8.\n\nVerified here: setup.py lock, tasks and record ran with no problem; test_architecture.py passes; retired.py check reports nothing.",
       "log_sha256": "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033"
+    },
+    {
+      "change_id": "zrouqtpvzrxyomopqywsvvtywnvryzmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note that a shell set up for tests must not commit",
+      "body": "The operating notes' section on tests of the trace tools gains one rule from this run: a commit made from a shell that still had ITL_UNDER_TEST exported (after running test files by hand) was refused by the guard part of the way through, with the change described and not yet closed. The same command from a clean shell finished it. Nothing else changes.",
+      "log_sha256": "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905"
     }
   ],
   "logs": {
@@ -1854,6 +1862,12 @@
       "bytes": 1629735,
       "lines": 413,
       "gzip_bytes": 356911,
+      "url": null
+    },
+    "9ce8a0c0fcc32f407939ea863496feb288952bf132606c3b79b0857a64d17905": {
+      "bytes": 62563249,
+      "lines": 23480,
+      "gzip_bytes": 10879616,
       "url": null
     },
     "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa": {
