@@ -1,0 +1,213 @@
+transplanted avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java
+removed avro/src/test/java/tools/jackson/dataformat/avro/tofix/SingleObjectEncoding343Test.java (deleted by the landing)
+case=jackson-dataformats-binary-905 step=transplant revision=bf62063ba958ab87da720d80b207988b9d054572 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: avro; landed test classes at this pin: tools.jackson.dataformat.avro.SingleObjectEncoding343Test
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true -pl avro -am --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=tools.jackson.dataformat.avro.SingleObjectEncoding343Test,tools.jackson.dataformat.avro.SingleObjectEncoding343Test$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Jackson dataformats: Binary                                        [pom]
+[INFO] Jackson dataformat: Avro                                           [jar]
+[INFO] 
+[INFO] --------< tools.jackson.dataformat:jackson-dataformats-binary >---------
+[INFO] Building Jackson dataformats: Binary 3.4.0-SNAPSHOT                [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-dataformats-binary ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-dataformats-binary ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-dataformats-binary ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-dataformats-binary ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-dataformats-binary ---
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-dataformats-binary ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [jar, bundle]
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-dataformats-binary ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] ----------< tools.jackson.dataformat:jackson-dataformat-avro >----------
+[INFO] Building Jackson dataformat: Avro 3.4.0-SNAPSHOT                   [2/2]
+[INFO]   from avro/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-dataformat-avro ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-dataformat-avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-dataformat-avro ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-dataformat-avro ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/target/generated-sources added.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-dataformat-avro ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-dataformat-avro ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-dataformat-avro ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 0 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ jackson-dataformat-avro ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 83 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/main/java/tools/jackson/dataformat/avro/schema/AvroSchemaHelper.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/main/java/tools/jackson/dataformat/avro/schema/AvroSchemaHelper.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/main/java/tools/jackson/dataformat/avro/schema/AvroSchemaHelper.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-dataformat-avro ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-dataformat-avro ---
+[INFO] Copying 3 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-dataformat-avro ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 128 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/gen/Event35Log.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/gen/Event35Log.java: Recompile with -Xlint:unchecked for details.
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] system modules path not set in conjunction with -source 17
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/constraints/SkipZeroLengthArrayElementsTest.java:[55,53] aposToQuotes(java.lang.String) in tools.jackson.dataformat.avro.AvroTestBase has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/constraints/SkipZeroLengthArrayElementsTest.java:[118,34] aposToQuotes(java.lang.String) in tools.jackson.dataformat.avro.AvroTestBase has been deprecated
+[INFO] 3 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[119,32] cannot find symbol
+  symbol:   method getWriterFingerprint()
+  location: variable writer of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[119,63] cannot find symbol
+  symbol:   method getWriterFingerprint()
+  location: variable schema of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[125,31] cannot find symbol
+  symbol:   method getWriterFingerprint()
+  location: variable writer of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[125,63] cannot find symbol
+  symbol:   method getWriterFingerprint()
+  location: variable renamed of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[276,57] cannot find symbol
+  symbol:   method getWriterFingerprint()
+  location: class tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[374,38] cannot find symbol
+  symbol:   variable READ_SINGLE_OBJECT_ENCODING
+  location: class tools.jackson.dataformat.avro.AvroReadFeature
+[INFO] 6 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Jackson dataformats: Binary 3.4.0-SNAPSHOT:
+[INFO] 
+[INFO] Jackson dataformats: Binary ........................ SUCCESS [  8.156 s]
+[ERROR] Jackson dataformat: Avro ........................... FAILURE [  9.873 s]
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.945 s
+[INFO] Finished at: 2026-12-04T05:20:38Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:testCompile (default-testCompile) on project jackson-dataformat-avro: Compilation failure: Compilation failure: 
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[119,32] cannot find symbol
+[ERROR]   symbol:   method getWriterFingerprint()
+[ERROR]   location: variable writer of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[119,63] cannot find symbol
+[ERROR]   symbol:   method getWriterFingerprint()
+[ERROR]   location: variable schema of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[125,31] cannot find symbol
+[ERROR]   symbol:   method getWriterFingerprint()
+[ERROR]   location: variable writer of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[125,63] cannot find symbol
+[ERROR]   symbol:   method getWriterFingerprint()
+[ERROR]   location: variable renamed of type tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[276,57] cannot find symbol
+[ERROR]   symbol:   method getWriterFingerprint()
+[ERROR]   location: class tools.jackson.dataformat.avro.AvroSchema
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-transplant-c47r8o10/tree/avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java:[374,38] cannot find symbol
+[ERROR]   symbol:   variable READ_SINGLE_OBJECT_ENCODING
+[ERROR]   location: class tools.jackson.dataformat.avro.AvroReadFeature
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:testCompile (default-testCompile) on project jackson-dataformat-avro: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1373)
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:734)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:215)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :jackson-dataformat-avro
+build-exit=1
+{"buildExit": 1, "case": "jackson-dataformats-binary-905", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.dataformat.avro.SingleObjectEncoding343Test"], "reports": 0, "revision": "bf62063ba958ab87da720d80b207988b9d054572", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

@@ -1,0 +1,602 @@
+--- /dev/null
++++ b/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-dataformats-binary-905", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"avro": {"entries": 11, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.dataformat.avro.SingleObjectEncoding343Test"], "reports": 1, "revision": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc", "skipped": 0, "step": "fix", "tests": 14}
+--- /dev/null
++++ b/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json
+@@ -0,0 +1,292 @@
++{
++ "bindingControl": {
++  "archive": "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "tools/jackson/dataformat/avro/AvroReadFeature.class"
++   ],
++   "removed": []
++  },
++  "entry": "tools/jackson/dataformat/avro/AvroReadFeature.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "jackson-dataformats-binary-905",
++ "changedSources": [
++  "tools/jackson/dataformat/avro/AvroReadFeature",
++  "tools/jackson/dataformat/avro/AvroSchema",
++  "tools/jackson/dataformat/avro/deser/AvroParserImpl",
++  "tools/jackson/dataformat/avro/deser/RootReader"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 238005,
++   "changedClasses": {
++    "tools/jackson/dataformat/avro/AvroReadFeature.class": "4fd23c2a2ff9a513159d592cc722bbaafc8d84fa814bdb18a07867d307d23672",
++    "tools/jackson/dataformat/avro/AvroSchema$ResolvedTypeIds.class": "9e55e3d9b144f3d9e5a06c340290ad78b9b2139c5b68f9bb13d08a2338334b20",
++    "tools/jackson/dataformat/avro/AvroSchema$Resolving.class": "51c9f8028d4b2b4a07ca919ecc2b141155e0d7c166f1d6e59f9f2f2ecd129786",
++    "tools/jackson/dataformat/avro/AvroSchema.class": "88dc1f69c828c30be5ccc3536c2454dc1d7890753d2e7e22189ca9aea67bc15c",
++    "tools/jackson/dataformat/avro/deser/AvroParserImpl.class": "471090bcdf7ea122fdafb52c82285d5292f64763556ec11a23be1cd3d6c76c38",
++    "tools/jackson/dataformat/avro/deser/RootReader.class": "7600496a8f68bb6a7c1bd5f58199ee72d11c8f960ea4e4e9b4b8c08309b6fe8d"
++   },
++   "entries": {
++    "count": 170,
++    "sha256": "b7d3849a98879b615a4424bbfe66f2fa5b02ab49d13951cb0d598720d610005c"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE": "d9ab16d1ed4cb1e7417bb7a77759b0bf89f218162b65624eabc21811a8197366",
++    "META-INF/MANIFEST.MF": "461a1a624b76ca799c3a9e3d4a33880ce4d38c572ab00dc74b5209af469b0661",
++    "META-INF/NOTICE": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/pom.properties": "1bc95f96bd3b12dc1eeb2b0db44dc1381f40ed6a137f758b083ebcc2c338de3e",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/pom.xml": "96f9e3be99f0b301ed58b6c24e175bbcdbe763f99b8434c80486b52d82769fe3",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/tools.jackson.core.TokenStreamFactory": "52279e0342a9a1a42b90b44afdb65dbd976e2ec126c8b43ec672fc1bfb573272",
++    "META-INF/services/tools.jackson.databind.ObjectMapper": "91763c534459b18c2d5f1e17a55b2dfe97f2805ee8bfc6e05f34ef102745d90f",
++    "module-info.class": "0bea3e11fd0ea2dd49364ab1583b59e242ffc01bb502d42dd2e3bd703b3cbec7",
++    "tools/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/AvroAnnotationIntrospector.class": "abec72fcf27bdf4f59751d4222462ba4de68404bfce2448d2b6f47de0ecc0d79",
++    "tools/jackson/dataformat/avro/AvroFactory.class": "16824924adc036df1cddf34e6b32af1e40aad03ec0379668579210bd5b51d60b",
++    "tools/jackson/dataformat/avro/AvroFactoryBuilder.class": "993220081159c390cedde56d35b0c6a65564c30168b6964d029c58de037f2618",
++    "tools/jackson/dataformat/avro/AvroGenerator.class": "60f71b7a8c540247be8473e8a9b2cc34ff5efb4ec11969dd60d27725b466bbd6",
++    "tools/jackson/dataformat/avro/AvroMapper$Builder$StateImpl.class": "e6f5136a2fb8a03ed74e08bc266961b1b95bb464977a09f6f3961a2d90c53262",
++    "tools/jackson/dataformat/avro/AvroMapper$Builder.class": "3ece6bb1f2a6b99c8a7c9e20fc20b8c45e6cf50652f15654ed7d78bc2da3c657",
++    "tools/jackson/dataformat/avro/AvroMapper$SharedWrapper.class": "265babcfb0e87367aceb6ddc126cc2597f694d6573a5ffb9925dcaa5ce3534da",
++    "tools/jackson/dataformat/avro/AvroMapper.class": "750e7cfeb6436f6556f6a3d3ebfd955e38062f6e2177cc3291c5eadcf74e3d7f",
++    "tools/jackson/dataformat/avro/AvroModule$SchemaSerializer.class": "7e87d1576f8381579e93bd6be275c1ad0730fd691cc3b92ec90a1269ba8f0250",
++    "tools/jackson/dataformat/avro/AvroModule.class": "0f5f45ac44c56c4c1bb94bab9ce646cd46113d060c7bd9416125569c86871869",
++    "tools/jackson/dataformat/avro/AvroParser.class": "93de841d393abd8db80c5599bfd4253cf3d05904eda31dab09d4de6117a06c23",
++    "tools/jackson/dataformat/avro/AvroReadFeature.class": "4fd23c2a2ff9a513159d592cc722bbaafc8d84fa814bdb18a07867d307d23672",
++    "tools/jackson/dataformat/avro/AvroSchema$ResolvedTypeIds.class": "9e55e3d9b144f3d9e5a06c340290ad78b9b2139c5b68f9bb13d08a2338334b20",
++    "tools/jackson/dataformat/avro/AvroSchema$Resolving.class": "51c9f8028d4b2b4a07ca919ecc2b141155e0d7c166f1d6e59f9f2f2ecd129786",
++    "tools/jackson/dataformat/avro/AvroSchema.class": "88dc1f69c828c30be5ccc3536c2454dc1d7890753d2e7e22189ca9aea67bc15c",
++    "tools/jackson/dataformat/avro/AvroSerializerModifier.class": "c6bd48e9c7d6be026f2ff607bf53c118e43e3819b09e26c61c55041ac2858d22",
++    "tools/jackson/dataformat/avro/AvroSubTypeValidator.class": "a12535ba326c622549f9adc07acb63e97dffccaa5b996892eabdf1bd9adfb341",
++    "tools/jackson/dataformat/avro/AvroTypeDeserializer.class": "4c755a968cf12f819ddcb51ec8280888c31f3e81aefe09455e2b14efbd8b2e40",
++    "tools/jackson/dataformat/avro/AvroTypeIdClassNames.class": "c6a6cb08265ba43ccc9b207631bfc48080ce2a3faa222c2aa658d74c96f604f0",
++    "tools/jackson/dataformat/avro/AvroTypeIdResolver.class": "2b88a2c87b2645b10496ca7effee346210c486517907e94f5d7de9649c3e3c03",
++    "tools/jackson/dataformat/avro/AvroTypeResolverBuilder.class": "7471bf29167db333f47529ed47284464377cd7ef9fc6d4423ebdfe7358746f2c",
++    "tools/jackson/dataformat/avro/AvroVarHandleUtil.class": "53068dfab65bf694a5a3a52d3cc593211370e96e96dee112c9e67373ac71c47b",
++    "tools/jackson/dataformat/avro/AvroWriteFeature.class": "a1b0ae96386d735849c396eedd8efeecab690d4e5d8946d043e1ed4d115614e9",
++    "tools/jackson/dataformat/avro/CustomEncodingWrapper.class": "afc8195a82e447a5464c8800713454b4d45a249c5807c4470274712d9bd843f7",
++    "tools/jackson/dataformat/avro/PackageVersion.class": "d66e1b284c5a61ea311e77d652094bc9d1465c93c0627ace2edaa5a5542469a1",
++    "tools/jackson/dataformat/avro/annotation/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/annotation/AvroDecimal.class": "665779b096ae05180baffc3e132423591316865057d8bc3139e6902317e8fe5c",
++    "tools/jackson/dataformat/avro/annotation/AvroFixedSize.class": "5de43c3b112debb461ef47bffb4206c30bfd4dac29944ccd7df9a980579bb4d4",
++    "tools/jackson/dataformat/avro/annotation/AvroNamespace.class": "a9fcfbb05a35c6a6b7f1ec54d4ce61f749c52d2c95d4da475446ee3caa5cdd15",
++    "tools/jackson/dataformat/avro/apacheimpl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheAvroParserImpl$LengthCheckingInputStream.class": "21b51cc76269b100afa7e136b71a2ba328c18e54fa093199d8d3efd788e52a5f",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheAvroParserImpl.class": "77de42e29d75bef79944c7344e8214bc751d82a47a71b909bf1187c286240d5e",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheCodecRecycler.class": "ed3a16e713abbf56943ec72b57d691753811ddbca08bb76e76918441172683e3",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$BoundedPool.class": "46af2d80d68f0f048575088482a9208d603aaa04a47a83828e35019bb19c174e",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$ConcurrentDequePool.class": "dfc3daf9bfee8d5f75c83c0056e7e34dd555b0bcb85020e62056b9592b17bf86",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$NonRecyclingPool.class": "24e3cc21695a57e402ba16a316a37d7c8b03d9f481d3287ffefd5a2c6ca2d065",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$ThreadLocalPool.class": "def715c284e4e403b0995636fcbe7dddf119c4e21710d98f1d342e7869f3c608",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools.class": "8e85cc183e92f8aa35d71d3f799e6b8101e311cb740190c70d92283487c94ea4",
++    "tools/jackson/dataformat/avro/apacheimpl/CustomEncodingDeserializer.class": "d00633f724c9b081f08741a07188776231f7c2307b17a16dcefd9dfdfd224977",
++    "tools/jackson/dataformat/avro/apacheimpl/DecoderOverAvroParser.class": "9db4297d871867c6f9225a6fb19c1ef400ca6bcc17cad056b0a71c6fa87f9384",
++    "tools/jackson/dataformat/avro/apacheimpl/package-info.class": "01d80b074de1350b95ecb528319dccef3a1e90e22ed71d3d4abc0288f475653d",
++    "tools/jackson/dataformat/avro/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/deser/ArrayReader$NonScalar.class": "18ff3cc471ee0cdc0dc90bee4cdb41731c6718c824a9c6e7f152896e33cb429d",
++    "tools/jackson/dataformat/avro/deser/ArrayReader$Scalar.class": "1d10525af7123e1a9bf7fbd82d4a8c9bacfb23c3ef996cc2e2600a4b681cb9ab",
++    "tools/jackson/dataformat/avro/deser/ArrayReader.class": "9a3810cc0435561f76818a37ba47582ce7cd0cfd60cd1a4c8416068b89dccd3c",
++    "tools/jackson/dataformat/avro/deser/AvroFieldDefaulters$1.class": "98c863eaf39fb223ecdfaf392c7cf9e8398082980917714368ce8740c4830238",
++    "tools/jackson/dataformat/avro/deser/AvroFieldDefaulters.class": "6ee9f5044810c22d81869e289fd93a9f660521fddbc76be30400eda82d27578e",
++    "tools/jackson/dataformat/avro/deser/AvroFieldReader$Structured.class": "80d37795de239cc5b2e3cfa49df489ba11aafdd28221bc5f2f938bc262d6d871",
++    "tools/jackson/dataformat/avro/deser/AvroFieldReader.class": "00a308054be5a0eab71797e23213a9f688e07a48b59ff92531ec62dd426f7615",
++    "tools/jackson/dataformat/avro/deser/AvroParserImpl.class": "471090bcdf7ea122fdafb52c82285d5292f64763556ec11a23be1cd3d6c76c38",
++    "tools/jackson/dataformat/avro/deser/AvroReadContext.class": "9bafb9428c6b460823c0a3127216770884c09220973f1b3ee45099a695b33f91",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$1.class": "d43eebdd9cdbeaf271ad8ba7e2c24663f099efa00ab8f266556c28e805e80d78",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$NonResolving.class": "f12c81ca2c1725175448cc4bae4f65c79ec27ada9eaed9405584d2fcd2160022",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$Resolving.class": "55922279c9cddf00ec6ca083312b877267c35dc5bf53dce9b2adc4e7f8a5a269",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory.class": "3fc4bc4cb84b071c8d6ef5bd3b9716e9cc48b68d5df781cd2d32d0ca7fbc013b",
++    "tools/jackson/dataformat/avro/deser/AvroStructureReader.class": "46417353df04728fb1f91ae93c5223acae1630c4cf955d4ae62de77b4d515940",
++    "tools/jackson/dataformat/avro/deser/AvroUntypedDeserializer.class": "22bb0225ed7faca6c3585eac95708c0d0c04a165f1b01b95937399fa23ee7a01",
++    "tools/jackson/dataformat/avro/deser/JacksonAvroParserImpl.class": "bc7820f5d8cc8bbce6570d1ac2cf8ebcf6e87a97270a0f6b7d2d60f776a688ca",
++    "tools/jackson/dataformat/avro/deser/MapReader$NonScalar.class": "0e0c743f1b4e35b6e7bb81ee526d1992a3aac5895d8513005b5e6c91010baf7e",
++    "tools/jackson/dataformat/avro/deser/MapReader$Scalar.class": "dd59ca17acbe6ffe6d353e326d918efe421a2fc14123d998ebb13ba83e36546c",
++    "tools/jackson/dataformat/avro/deser/MapReader.class": "f255e7388d6b9100b249e495f1b3ca5beb07fc35066309fb6a09bd03cba2bac2",
++    "tools/jackson/dataformat/avro/deser/MissingReader.class": "803288863e79989659f037ab1fb284667892bddbec54babdb08e16b10a2b07ab",
++    "tools/jackson/dataformat/avro/deser/RecordReader$Resolving.class": "6e1703de5a24b0438fac7b4c200c0990fa8d73e2d766be643ccceab836536cc4",
++    "tools/jackson/dataformat/avro/deser/RecordReader$Std.class": "4f6a82245c48bfd9fe0793ec9dc7f36ca62989b9164fd2001399b5c9bded6178",
++    "tools/jackson/dataformat/avro/deser/RecordReader.class": "dcd0a6ae21ab27bc1372aa300bd1ee492b267659933b23956f20bd257b6e0091",
++    "tools/jackson/dataformat/avro/deser/RootReader.class": "7600496a8f68bb6a7c1bd5f58199ee72d11c8f960ea4e4e9b4b8c08309b6fe8d",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BooleanDecoder$FR.class": "3616b1f9e1d2f70789c91b6e6b2dcdd0931924368f3a4347b63249900efb113f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BooleanDecoder.class": "c6e2807fe3303ff9c4af2a2e1570c60b6e9d7355bfa390824e4da42d2e845dea",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecimalReader$FR.class": "eb3937554b5229c0af7893b41f124f8beb2eed7666fd775a75b6944fcacb3ae2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecimalReader.class": "f3785204c264b370f27cd10afca3c538acedccd3ebea4396fda5ed430b89b401",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecoder$FR.class": "77d87cf1e00b3ec313dc667bdaeb0ffb55c50687ea8ab937525c91a55b53646a",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecoder.class": "f3b41176989a6837c5074a90991b33e730e8f93a01b9195e56056ccd5e7dbce2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$DoubleReader$FR.class": "ccf56ac363dd95029d3e227d5486ac0f02c3fb4b30dadf9555400a51cb0c38d8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$DoubleReader.class": "b69d98b6d2241036261fb41a48b4ce5dc7fc72e148b50034cef5fd7df9a77909",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$EnumDecoder$FR.class": "f72dee3d949f7f088e11e3ca45941c6989820b40f59f0dad2242230c5ce72433",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$EnumDecoder.class": "be3576b18eb5a98df155eb96a846cfbf930bbb1b51ed7863f497746c8a218373",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecimalReader$FR.class": "9660929d0dcebbd7dcdfb18a32cf290847237a443c4c85512e6dc3ff122b2426",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecimalReader.class": "1581c41cd13c52e6a0848d23250c8bced2889467498d9799031d9615705eccd9",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecoder$FR.class": "d4954489a463be8b7054ad607f905a4121d034d296335c698cda80e3b87520b8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecoder.class": "265a4fef7b7599ea116029e73a97e6ae11aab88413b338da908b20320360840e",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FloatReader$FR.class": "f37669bfc8c80eaf732622916689170b3ed576baf97a725de9023446b158de06",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FloatReader.class": "10ecf1bc6364416af463271a325dd332509dccc8922d715412cd789dad0e63a0",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$IntReader$FR.class": "b5ee138967654627a905ecc4472e70b68d1ae2d486389f30e141b90102bb9445",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$IntReader.class": "bb4a227b236f4fa231de367e0b668ba9488aba1303b051481880158d54eec7b2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$LongReader$FR.class": "c1ced5cb4cb2c207b0a5989da9fbc6a4fc5796614c37087ea250851191302f2c",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$LongReader.class": "9d3804886a99711f51ab6b3fd40d355ed6573c799bbd6433f3e64943160f65d8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$NullReader$FR.class": "9f36a81587c64e02beffb38696dfe3858a857bb9db63fc8ad8b3a2e8ffae0a17",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$NullReader.class": "bab4cd5e1f9015e45e4865b0c8e155fcda223a4eb0b2abc0e850c49c878e59fd",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$ScalarUnionDecoder$FR.class": "3fc8501eae8da64f3092744eba3704240f62c10b2714309b4e2745d3842e9132",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$ScalarUnionDecoder.class": "ae22e01393c2b3b016ab507899e81d4e7306266da4473d32e2ce89bafea2435f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$StringReader$FR.class": "d731c74359536490659502f95c9f2246ab55db7ca141897d170d4ce0b45db27f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$StringReader.class": "3511e7f0a6eb2beda772b9e50f8b1413331c6968eaec938d4a1750ef3ad985d1",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder.class": "cbce8d175b9164f978c79f435ba4953290b1c523838488c8b61a1f46a55c0ac3",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoderWrapper.class": "2877ba30f101cf268674deb2d0400ed2822b12b260686cf20bfa10ff133b3bf3",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$BooleanDefaults.class": "7aa8b991ef56e339ddad36e0c9e90b2c7372521eb078293af4d2de5c6788a3f9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$BytesDefaults.class": "849bfd5d0dd27b4332d71c4c5daef5d3de9d7847aecd44cc765577328de7dba7",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$DefaultsBase.class": "7739db2389d34e0843161d90f91f901a7864e9df9ddfc1ede4aa2d3f9e03f005",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$DoubleDefaults.class": "0970a2ac0cfbb0880b412fe19b26db02ef4625b039d75e34c5f8f096658551e9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$FloatDefaults.class": "46612444195abeda9ddbf438ca8efd7082378a4edfcfa01f74ea66d667f960c7",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$IntDefaults.class": "eda2833c7259daee61d667fa0f809c3d3ec08b1f363694b2ec78741e350736b9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$LongDefaults.class": "8f6e67dd67ab14a2ee0cf8ec9c0e852352369db2fa0d4778f2f4bc632e7383fd",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$NullDefaults.class": "61b23cf5c7a53c66b38dbba6fa320b12186bb3f94f4a561827ee8460b37f8360",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$StringDefaults.class": "8f717d84b0309ae5e85334e89d08d00e65b2ea96b83f9c9302ff18403bfac507",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults.class": "b2444b43b45942c395004ddded61c2dbc4c4c8a9b91dd2a380c6f5c3fab9b0a4",
++    "tools/jackson/dataformat/avro/deser/StructDefaults$ArrayDefaults.class": "231d4e712b716c187abf9b810b92a22d509ff01f6af89f1843f4f07d5cc9c75e",
++    "tools/jackson/dataformat/avro/deser/StructDefaults$ObjectDefaults.class": "aefbdbd22d79aedf7ff0cb6b2da069978fbb4770b4aa15b6e274dc562b1582cb",
++    "tools/jackson/dataformat/avro/deser/StructDefaults.class": "1475c57d219f9f0401ac69f11d44350c58034894f610bb55c488209c518020c9",
++    "tools/jackson/dataformat/avro/deser/UnionReader.class": "3923b1b10e79a09cd9ea371f517a96639e382ba16c3394dd24f04a54254aa2dc",
++    "tools/jackson/dataformat/avro/jsr310/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/AvroJavaTimeModule.class": "a9a73fd06344082c32322a294fd25aaca18bdada87478b9ee4ef1180444a981e",
++    "tools/jackson/dataformat/avro/jsr310/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroInstantDeserializer.class": "7ea1f55255b02bccc8cf7a4052a6d7df06d84987e85abc02875de199f2b81772",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroJavaTimeDeserializerBase.class": "6296838783ed5a3e0b8b73581a81689c2b46afe5e02d00d129e592ab23a150eb",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalDateDeserializer.class": "0c2ad35ed2c7057bc3888c8e9df111f419d85f6d43cb579110f0e9c6044072b0",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalDateTimeDeserializer.class": "1fcbbfd8cad1f8e90ff5045d931d0a7b11cf4071bbdf110f38c819b96b8a8a46",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalTimeDeserializer.class": "4e8acb4d6b810eab52573682040e167729852ddd4aa8b194c2e13389c8740274",
++    "tools/jackson/dataformat/avro/jsr310/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroInstantSerializer.class": "c5ac953a258fa1ea66b447ba913d65a50e2d4bd7d951cbea115afb2c5411fb0a",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalDateSerializer.class": "d8bf29c3003a372da4fe001da509f42f26309b10baabf11776a1d3ff5741cedb",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalDateTimeSerializer.class": "e2a60156aa83c072369efcc55e94c4dad13f095fa8e612a3488bdde458480a6f",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalTimeSerializer.class": "a78bd2215e6c303d5ba0107345f21592cdeb075b3f2f302e78e53425562f497d",
++    "tools/jackson/dataformat/avro/schema/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/schema/ArrayVisitor.class": "7cd359a7d490be55cf7fd9d8b219f79c680731cc101067d618bb2c045fd7dcc7",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaGenerator.class": "8fcd20ace010a3f7bae666939f43b8a99725fb69f8ffc149c160aac9bda363f6",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaHelper$1.class": "dee2b70cd834b08d8b6a4d8744a3f68e26a3277ed0dd1678b79869a5c325e849",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaHelper.class": "b277d2fd623f90bb682063c7ba3a0a1c56396cf8503e754ec7bd593fcb22b14a",
++    "tools/jackson/dataformat/avro/schema/DateTimeVisitor.class": "e0c17fd671ad4c81d128ad398cb1de1cc2e3f9c0c6974c9260c58b720ec715b1",
++    "tools/jackson/dataformat/avro/schema/DefinedSchemas.class": "7d2852a132d1129e457a5d574ebebd89a2a9f94f062f0d7c41e4b6e2f0d45ef9",
++    "tools/jackson/dataformat/avro/schema/DoubleVisitor.class": "c54d08691bffaed2f3abd945dc1c43ada952d0bc25f4021be8e2bb74c67879f9",
++    "tools/jackson/dataformat/avro/schema/EnumVisitor.class": "688af0080813794fef8e79a813636f2aebf1265f2fa5c69a6622566704bb0ab3",
++    "tools/jackson/dataformat/avro/schema/IntegerVisitor.class": "a4fc738afa66a6a3f4ba67f490dee98fe7fa397c55664dd5b0fe7159c2a2d69a",
++    "tools/jackson/dataformat/avro/schema/MapVisitor.class": "5d1979e2413887353e3236cf2be904d41f6c6669eba3b36818b1b8662593c4e6",
++    "tools/jackson/dataformat/avro/schema/RecordVisitor.class": "09efa078e54aabcd87f08b821a1547ef8d47bbcdde40bf8a97bf35c3a2b87cea",
++    "tools/jackson/dataformat/avro/schema/SchemaBuilder.class": "24e3ff70485298cf306860de1723196fbe9ad4b30f180574e48d8b9ced2b31ed",
++    "tools/jackson/dataformat/avro/schema/StringVisitor.class": "aec0a42568a07eab746867820da8725866abc2f6c3f8637b87696fdf23c0f433",
++    "tools/jackson/dataformat/avro/schema/UUIDVisitor.class": "978aa89dd8ba85b656f3ded859564f68e8d182168fbbe7350d42ab26e4693721",
++    "tools/jackson/dataformat/avro/schema/VisitorFormatWrapperImpl.class": "3d2dc89d542e3d5f3db62ee5d04947096f6a3348f3240c7fd2bcd694b56a04e2",
++    "tools/jackson/dataformat/avro/schema/package-info.class": "2ae852a0cd79fe5ff74d17772bd3af303fb933150e0f7774da503ce99b7a9683",
++    "tools/jackson/dataformat/avro/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/ser/ArrayWriteContext.class": "9d42cb7bebd6f2e94ac73fd5118562f9d2dc9a12375298742be46411bd080d74",
++    "tools/jackson/dataformat/avro/ser/AvroWriteContext$NullContext.class": "7aeeb5d95e8209d5c69c23da79d8fa8a5b1af132f748f6b50f6e0e7283139b63",
++    "tools/jackson/dataformat/avro/ser/AvroWriteContext.class": "132c248cd5d0144a49f7f71637869935e995bd98568426a95619b1d3b56953bb",
++    "tools/jackson/dataformat/avro/ser/CustomEncodingDatum.class": "2e409ddca4112f7b46806662c9da8411d248bf553f7d7a0650f8654a4d2a3263",
++    "tools/jackson/dataformat/avro/ser/CustomEncodingSerializer.class": "3d28f9e54aee30ba1733966fa81296829ca07e3aa0222cae9db73555772eb30b",
++    "tools/jackson/dataformat/avro/ser/EncodedDatum.class": "93d756b1c0b4a4144cbbb9d4d6e5290b2b7a23a8aa9e2d0283d4f262bb42c998",
++    "tools/jackson/dataformat/avro/ser/KeyValueContext.class": "2008c771cca768bae556865252f99889c52039ba3b80c230518c26ada1f53872",
++    "tools/jackson/dataformat/avro/ser/MapWriteContext.class": "913dba1c45d07bdda991ace67661aa7ec9c67bf56f0a8aa24120ed48b79dad05",
++    "tools/jackson/dataformat/avro/ser/NonBSGenericDatumWriter$1.class": "31cfb7c2ae640277b894b7902db3d645bbf6689fafb48e72fd4f801e48150c2e",
++    "tools/jackson/dataformat/avro/ser/NonBSGenericDatumWriter.class": "6aaafe3ae825b384eac90ca62ea68bff77a1b6e6c0c7743455eea6c37a56269b",
++    "tools/jackson/dataformat/avro/ser/NopWriteContext.class": "969da10f01e75ae06b6afbc1f66996c0efce8dfd1bbb0a25917fb39ca0039c63",
++    "tools/jackson/dataformat/avro/ser/ObjectWriteContext.class": "207245db3351635a81e1be7eb6f4bbaae0d8e28a8a38d6ce7f8d46f2de453811",
++    "tools/jackson/dataformat/avro/ser/RootContext$1.class": "4ebb304901c81dbc9ff9dc4a986a87e7cb8ee200055e01d7d7cc312ebc97275c",
++    "tools/jackson/dataformat/avro/ser/RootContext.class": "48b24433b0a2250f4e5de4796eae35f5177d3acaaadc312699a61dd403d7e4df"
++   },
++   "name": "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++   "sha256": "6e93bff6e20162c89849211ecefd083586e6e945e9b085412c2edbac0cbb2eda"
++  }
++ ],
++ "revision": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
++ "runtime": {
++  "avro": {
++   "entries": [
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.24-SNAPSHOT",
++     "file": "jackson-annotations-2.24-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "a4a1601357fee912f2e2991d615d6b17ea959d00816d22cc370ff53353148c9b"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-core:3.4.0-SNAPSHOT",
++     "file": "jackson-core-3.4.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "3edd6817dbaeb674b7fdce990c57e8d29efa8b109242201a60d575d1f3a772a1"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-databind:3.4.0-SNAPSHOT",
++     "file": "jackson-databind-3.4.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "2f96c8f8bf458dab6551525f3f26dcac6d7b2f1ce12f046f8179a4161390e2e2"
++    },
++    {
++     "coordinates": "org.apache.avro:avro:1.12.2",
++     "file": "avro-1.12.2.jar",
++     "kind": "module",
++     "sha256": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-core:2.22.1",
++     "file": "jackson-core-2.22.1.jar",
++     "kind": "module",
++     "sha256": "941ff029bcdb93e83d209ce516c1a7fb8bbac07d0a2fa122f5bf194b2cd7b4f4"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-databind:2.22.1",
++     "file": "jackson-databind-2.22.1.jar",
++     "kind": "module",
++     "sha256": "7dcd7e53bec1f56c7ad278bd1ca0840bebcc595d61ce44d6a8439abb75b965b2"
++    },
++    {
++     "coordinates": "org.apache.commons:commons-compress:1.28.0",
++     "file": "commons-compress-1.28.0.jar",
++     "kind": "module",
++     "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++    },
++    {
++     "coordinates": "commons-codec:commons-codec:1.19.0",
++     "file": "commons-codec-1.19.0.jar",
++     "kind": "module",
++     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++    },
++    {
++     "coordinates": "commons-io:commons-io:2.20.0",
++     "file": "commons-io-2.20.0.jar",
++     "kind": "module",
++     "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++    },
++    {
++     "coordinates": "org.apache.commons:commons-lang3:3.18.0",
++     "file": "commons-lang3-3.18.0.jar",
++     "kind": "module",
++     "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
++    },
++    {
++     "coordinates": "org.slf4j:slf4j-api:2.0.18",
++     "file": "slf4j-api-2.0.18.jar",
++     "kind": "module",
++     "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++    }
++   ],
++   "own": [
++    "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-dataformats-binary-905", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["tools.jackson.dataformat.avro.SingleObjectEncoding343Test"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": [], "runtime": {"avro": {"entries": 11, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "bf62063ba958ab87da720d80b207988b9d054572", "skipped": 0, "step": "parent", "tests": 0}
+--- /dev/null
++++ b/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json
+@@ -0,0 +1,292 @@
++{
++ "bindingControl": {
++  "archive": "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "tools/jackson/dataformat/avro/AvroReadFeature.class"
++   ],
++   "removed": []
++  },
++  "entry": "tools/jackson/dataformat/avro/AvroReadFeature.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "jackson-dataformats-binary-905",
++ "changedSources": [
++  "tools/jackson/dataformat/avro/AvroReadFeature",
++  "tools/jackson/dataformat/avro/AvroSchema",
++  "tools/jackson/dataformat/avro/deser/AvroParserImpl",
++  "tools/jackson/dataformat/avro/deser/RootReader"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 236791,
++   "changedClasses": {
++    "tools/jackson/dataformat/avro/AvroReadFeature.class": "7112c021e19f2d4d6afd3f5fa77b5c218bc7c84cd9e5f177b4639cd1b64007b9",
++    "tools/jackson/dataformat/avro/AvroSchema$ResolvedTypeIds.class": "06ee317578ddc6ceafe7bdb6acacba1b29acff8cd52f7f4d4e8d0fe13cae1416",
++    "tools/jackson/dataformat/avro/AvroSchema$Resolving.class": "226bf6bb875e6104fce33c029da04877c6858b8a3dc9c861dd335c7b5b6f5b1e",
++    "tools/jackson/dataformat/avro/AvroSchema.class": "a5ea2e08737b353f4c029e7927d31f9d58fca1780b0d1528db47551925b66468",
++    "tools/jackson/dataformat/avro/deser/AvroParserImpl.class": "39ed9dea8a0305d6c5c4bcf1c7b778c991d2ded2e382ebeeb644c5a3fd2929a7",
++    "tools/jackson/dataformat/avro/deser/RootReader.class": "55b6392d64387aff409f9bb603f9298a3ead157735006a4f2edd89e9cec254ec"
++   },
++   "entries": {
++    "count": 170,
++    "sha256": "5f04c51b2c862ae29209bb21eb8a77df1eacee1160eb178a73d014b92a2e8172"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE": "d9ab16d1ed4cb1e7417bb7a77759b0bf89f218162b65624eabc21811a8197366",
++    "META-INF/MANIFEST.MF": "461a1a624b76ca799c3a9e3d4a33880ce4d38c572ab00dc74b5209af469b0661",
++    "META-INF/NOTICE": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/pom.properties": "1bc95f96bd3b12dc1eeb2b0db44dc1381f40ed6a137f758b083ebcc2c338de3e",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-avro/pom.xml": "96f9e3be99f0b301ed58b6c24e175bbcdbe763f99b8434c80486b52d82769fe3",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/tools.jackson.core.TokenStreamFactory": "52279e0342a9a1a42b90b44afdb65dbd976e2ec126c8b43ec672fc1bfb573272",
++    "META-INF/services/tools.jackson.databind.ObjectMapper": "91763c534459b18c2d5f1e17a55b2dfe97f2805ee8bfc6e05f34ef102745d90f",
++    "module-info.class": "0bea3e11fd0ea2dd49364ab1583b59e242ffc01bb502d42dd2e3bd703b3cbec7",
++    "tools/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/AvroAnnotationIntrospector.class": "abec72fcf27bdf4f59751d4222462ba4de68404bfce2448d2b6f47de0ecc0d79",
++    "tools/jackson/dataformat/avro/AvroFactory.class": "16824924adc036df1cddf34e6b32af1e40aad03ec0379668579210bd5b51d60b",
++    "tools/jackson/dataformat/avro/AvroFactoryBuilder.class": "993220081159c390cedde56d35b0c6a65564c30168b6964d029c58de037f2618",
++    "tools/jackson/dataformat/avro/AvroGenerator.class": "60f71b7a8c540247be8473e8a9b2cc34ff5efb4ec11969dd60d27725b466bbd6",
++    "tools/jackson/dataformat/avro/AvroMapper$Builder$StateImpl.class": "e6f5136a2fb8a03ed74e08bc266961b1b95bb464977a09f6f3961a2d90c53262",
++    "tools/jackson/dataformat/avro/AvroMapper$Builder.class": "3ece6bb1f2a6b99c8a7c9e20fc20b8c45e6cf50652f15654ed7d78bc2da3c657",
++    "tools/jackson/dataformat/avro/AvroMapper$SharedWrapper.class": "265babcfb0e87367aceb6ddc126cc2597f694d6573a5ffb9925dcaa5ce3534da",
++    "tools/jackson/dataformat/avro/AvroMapper.class": "750e7cfeb6436f6556f6a3d3ebfd955e38062f6e2177cc3291c5eadcf74e3d7f",
++    "tools/jackson/dataformat/avro/AvroModule$SchemaSerializer.class": "7e87d1576f8381579e93bd6be275c1ad0730fd691cc3b92ec90a1269ba8f0250",
++    "tools/jackson/dataformat/avro/AvroModule.class": "0f5f45ac44c56c4c1bb94bab9ce646cd46113d060c7bd9416125569c86871869",
++    "tools/jackson/dataformat/avro/AvroParser.class": "93de841d393abd8db80c5599bfd4253cf3d05904eda31dab09d4de6117a06c23",
++    "tools/jackson/dataformat/avro/AvroReadFeature.class": "7112c021e19f2d4d6afd3f5fa77b5c218bc7c84cd9e5f177b4639cd1b64007b9",
++    "tools/jackson/dataformat/avro/AvroSchema$ResolvedTypeIds.class": "06ee317578ddc6ceafe7bdb6acacba1b29acff8cd52f7f4d4e8d0fe13cae1416",
++    "tools/jackson/dataformat/avro/AvroSchema$Resolving.class": "226bf6bb875e6104fce33c029da04877c6858b8a3dc9c861dd335c7b5b6f5b1e",
++    "tools/jackson/dataformat/avro/AvroSchema.class": "a5ea2e08737b353f4c029e7927d31f9d58fca1780b0d1528db47551925b66468",
++    "tools/jackson/dataformat/avro/AvroSerializerModifier.class": "c6bd48e9c7d6be026f2ff607bf53c118e43e3819b09e26c61c55041ac2858d22",
++    "tools/jackson/dataformat/avro/AvroSubTypeValidator.class": "a12535ba326c622549f9adc07acb63e97dffccaa5b996892eabdf1bd9adfb341",
++    "tools/jackson/dataformat/avro/AvroTypeDeserializer.class": "4c755a968cf12f819ddcb51ec8280888c31f3e81aefe09455e2b14efbd8b2e40",
++    "tools/jackson/dataformat/avro/AvroTypeIdClassNames.class": "c6a6cb08265ba43ccc9b207631bfc48080ce2a3faa222c2aa658d74c96f604f0",
++    "tools/jackson/dataformat/avro/AvroTypeIdResolver.class": "2b88a2c87b2645b10496ca7effee346210c486517907e94f5d7de9649c3e3c03",
++    "tools/jackson/dataformat/avro/AvroTypeResolverBuilder.class": "7471bf29167db333f47529ed47284464377cd7ef9fc6d4423ebdfe7358746f2c",
++    "tools/jackson/dataformat/avro/AvroVarHandleUtil.class": "53068dfab65bf694a5a3a52d3cc593211370e96e96dee112c9e67373ac71c47b",
++    "tools/jackson/dataformat/avro/AvroWriteFeature.class": "a1b0ae96386d735849c396eedd8efeecab690d4e5d8946d043e1ed4d115614e9",
++    "tools/jackson/dataformat/avro/CustomEncodingWrapper.class": "afc8195a82e447a5464c8800713454b4d45a249c5807c4470274712d9bd843f7",
++    "tools/jackson/dataformat/avro/PackageVersion.class": "d66e1b284c5a61ea311e77d652094bc9d1465c93c0627ace2edaa5a5542469a1",
++    "tools/jackson/dataformat/avro/annotation/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/annotation/AvroDecimal.class": "665779b096ae05180baffc3e132423591316865057d8bc3139e6902317e8fe5c",
++    "tools/jackson/dataformat/avro/annotation/AvroFixedSize.class": "5de43c3b112debb461ef47bffb4206c30bfd4dac29944ccd7df9a980579bb4d4",
++    "tools/jackson/dataformat/avro/annotation/AvroNamespace.class": "a9fcfbb05a35c6a6b7f1ec54d4ce61f749c52d2c95d4da475446ee3caa5cdd15",
++    "tools/jackson/dataformat/avro/apacheimpl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheAvroParserImpl$LengthCheckingInputStream.class": "21b51cc76269b100afa7e136b71a2ba328c18e54fa093199d8d3efd788e52a5f",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheAvroParserImpl.class": "77de42e29d75bef79944c7344e8214bc751d82a47a71b909bf1187c286240d5e",
++    "tools/jackson/dataformat/avro/apacheimpl/ApacheCodecRecycler.class": "ed3a16e713abbf56943ec72b57d691753811ddbca08bb76e76918441172683e3",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$BoundedPool.class": "46af2d80d68f0f048575088482a9208d603aaa04a47a83828e35019bb19c174e",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$ConcurrentDequePool.class": "dfc3daf9bfee8d5f75c83c0056e7e34dd555b0bcb85020e62056b9592b17bf86",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$NonRecyclingPool.class": "24e3cc21695a57e402ba16a316a37d7c8b03d9f481d3287ffefd5a2c6ca2d065",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools$ThreadLocalPool.class": "def715c284e4e403b0995636fcbe7dddf119c4e21710d98f1d342e7869f3c608",
++    "tools/jackson/dataformat/avro/apacheimpl/AvroRecyclerPools.class": "8e85cc183e92f8aa35d71d3f799e6b8101e311cb740190c70d92283487c94ea4",
++    "tools/jackson/dataformat/avro/apacheimpl/CustomEncodingDeserializer.class": "d00633f724c9b081f08741a07188776231f7c2307b17a16dcefd9dfdfd224977",
++    "tools/jackson/dataformat/avro/apacheimpl/DecoderOverAvroParser.class": "9db4297d871867c6f9225a6fb19c1ef400ca6bcc17cad056b0a71c6fa87f9384",
++    "tools/jackson/dataformat/avro/apacheimpl/package-info.class": "01d80b074de1350b95ecb528319dccef3a1e90e22ed71d3d4abc0288f475653d",
++    "tools/jackson/dataformat/avro/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/deser/ArrayReader$NonScalar.class": "18ff3cc471ee0cdc0dc90bee4cdb41731c6718c824a9c6e7f152896e33cb429d",
++    "tools/jackson/dataformat/avro/deser/ArrayReader$Scalar.class": "1d10525af7123e1a9bf7fbd82d4a8c9bacfb23c3ef996cc2e2600a4b681cb9ab",
++    "tools/jackson/dataformat/avro/deser/ArrayReader.class": "9a3810cc0435561f76818a37ba47582ce7cd0cfd60cd1a4c8416068b89dccd3c",
++    "tools/jackson/dataformat/avro/deser/AvroFieldDefaulters$1.class": "98c863eaf39fb223ecdfaf392c7cf9e8398082980917714368ce8740c4830238",
++    "tools/jackson/dataformat/avro/deser/AvroFieldDefaulters.class": "6ee9f5044810c22d81869e289fd93a9f660521fddbc76be30400eda82d27578e",
++    "tools/jackson/dataformat/avro/deser/AvroFieldReader$Structured.class": "80d37795de239cc5b2e3cfa49df489ba11aafdd28221bc5f2f938bc262d6d871",
++    "tools/jackson/dataformat/avro/deser/AvroFieldReader.class": "00a308054be5a0eab71797e23213a9f688e07a48b59ff92531ec62dd426f7615",
++    "tools/jackson/dataformat/avro/deser/AvroParserImpl.class": "39ed9dea8a0305d6c5c4bcf1c7b778c991d2ded2e382ebeeb644c5a3fd2929a7",
++    "tools/jackson/dataformat/avro/deser/AvroReadContext.class": "9bafb9428c6b460823c0a3127216770884c09220973f1b3ee45099a695b33f91",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$1.class": "d43eebdd9cdbeaf271ad8ba7e2c24663f099efa00ab8f266556c28e805e80d78",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$NonResolving.class": "f12c81ca2c1725175448cc4bae4f65c79ec27ada9eaed9405584d2fcd2160022",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory$Resolving.class": "55922279c9cddf00ec6ca083312b877267c35dc5bf53dce9b2adc4e7f8a5a269",
++    "tools/jackson/dataformat/avro/deser/AvroReaderFactory.class": "3fc4bc4cb84b071c8d6ef5bd3b9716e9cc48b68d5df781cd2d32d0ca7fbc013b",
++    "tools/jackson/dataformat/avro/deser/AvroStructureReader.class": "46417353df04728fb1f91ae93c5223acae1630c4cf955d4ae62de77b4d515940",
++    "tools/jackson/dataformat/avro/deser/AvroUntypedDeserializer.class": "22bb0225ed7faca6c3585eac95708c0d0c04a165f1b01b95937399fa23ee7a01",
++    "tools/jackson/dataformat/avro/deser/JacksonAvroParserImpl.class": "bc7820f5d8cc8bbce6570d1ac2cf8ebcf6e87a97270a0f6b7d2d60f776a688ca",
++    "tools/jackson/dataformat/avro/deser/MapReader$NonScalar.class": "0e0c743f1b4e35b6e7bb81ee526d1992a3aac5895d8513005b5e6c91010baf7e",
++    "tools/jackson/dataformat/avro/deser/MapReader$Scalar.class": "dd59ca17acbe6ffe6d353e326d918efe421a2fc14123d998ebb13ba83e36546c",
++    "tools/jackson/dataformat/avro/deser/MapReader.class": "f255e7388d6b9100b249e495f1b3ca5beb07fc35066309fb6a09bd03cba2bac2",
++    "tools/jackson/dataformat/avro/deser/MissingReader.class": "803288863e79989659f037ab1fb284667892bddbec54babdb08e16b10a2b07ab",
++    "tools/jackson/dataformat/avro/deser/RecordReader$Resolving.class": "6e1703de5a24b0438fac7b4c200c0990fa8d73e2d766be643ccceab836536cc4",
++    "tools/jackson/dataformat/avro/deser/RecordReader$Std.class": "4f6a82245c48bfd9fe0793ec9dc7f36ca62989b9164fd2001399b5c9bded6178",
++    "tools/jackson/dataformat/avro/deser/RecordReader.class": "dcd0a6ae21ab27bc1372aa300bd1ee492b267659933b23956f20bd257b6e0091",
++    "tools/jackson/dataformat/avro/deser/RootReader.class": "55b6392d64387aff409f9bb603f9298a3ead157735006a4f2edd89e9cec254ec",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BooleanDecoder$FR.class": "3616b1f9e1d2f70789c91b6e6b2dcdd0931924368f3a4347b63249900efb113f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BooleanDecoder.class": "c6e2807fe3303ff9c4af2a2e1570c60b6e9d7355bfa390824e4da42d2e845dea",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecimalReader$FR.class": "eb3937554b5229c0af7893b41f124f8beb2eed7666fd775a75b6944fcacb3ae2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecimalReader.class": "f3785204c264b370f27cd10afca3c538acedccd3ebea4396fda5ed430b89b401",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecoder$FR.class": "77d87cf1e00b3ec313dc667bdaeb0ffb55c50687ea8ab937525c91a55b53646a",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$BytesDecoder.class": "f3b41176989a6837c5074a90991b33e730e8f93a01b9195e56056ccd5e7dbce2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$DoubleReader$FR.class": "ccf56ac363dd95029d3e227d5486ac0f02c3fb4b30dadf9555400a51cb0c38d8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$DoubleReader.class": "b69d98b6d2241036261fb41a48b4ce5dc7fc72e148b50034cef5fd7df9a77909",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$EnumDecoder$FR.class": "f72dee3d949f7f088e11e3ca45941c6989820b40f59f0dad2242230c5ce72433",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$EnumDecoder.class": "be3576b18eb5a98df155eb96a846cfbf930bbb1b51ed7863f497746c8a218373",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecimalReader$FR.class": "9660929d0dcebbd7dcdfb18a32cf290847237a443c4c85512e6dc3ff122b2426",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecimalReader.class": "1581c41cd13c52e6a0848d23250c8bced2889467498d9799031d9615705eccd9",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecoder$FR.class": "d4954489a463be8b7054ad607f905a4121d034d296335c698cda80e3b87520b8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FixedDecoder.class": "265a4fef7b7599ea116029e73a97e6ae11aab88413b338da908b20320360840e",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FloatReader$FR.class": "f37669bfc8c80eaf732622916689170b3ed576baf97a725de9023446b158de06",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$FloatReader.class": "10ecf1bc6364416af463271a325dd332509dccc8922d715412cd789dad0e63a0",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$IntReader$FR.class": "b5ee138967654627a905ecc4472e70b68d1ae2d486389f30e141b90102bb9445",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$IntReader.class": "bb4a227b236f4fa231de367e0b668ba9488aba1303b051481880158d54eec7b2",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$LongReader$FR.class": "c1ced5cb4cb2c207b0a5989da9fbc6a4fc5796614c37087ea250851191302f2c",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$LongReader.class": "9d3804886a99711f51ab6b3fd40d355ed6573c799bbd6433f3e64943160f65d8",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$NullReader$FR.class": "9f36a81587c64e02beffb38696dfe3858a857bb9db63fc8ad8b3a2e8ffae0a17",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$NullReader.class": "bab4cd5e1f9015e45e4865b0c8e155fcda223a4eb0b2abc0e850c49c878e59fd",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$ScalarUnionDecoder$FR.class": "3fc8501eae8da64f3092744eba3704240f62c10b2714309b4e2745d3842e9132",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$ScalarUnionDecoder.class": "ae22e01393c2b3b016ab507899e81d4e7306266da4473d32e2ce89bafea2435f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$StringReader$FR.class": "d731c74359536490659502f95c9f2246ab55db7ca141897d170d4ce0b45db27f",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder$StringReader.class": "3511e7f0a6eb2beda772b9e50f8b1413331c6968eaec938d4a1750ef3ad985d1",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoder.class": "cbce8d175b9164f978c79f435ba4953290b1c523838488c8b61a1f46a55c0ac3",
++    "tools/jackson/dataformat/avro/deser/ScalarDecoderWrapper.class": "2877ba30f101cf268674deb2d0400ed2822b12b260686cf20bfa10ff133b3bf3",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$BooleanDefaults.class": "7aa8b991ef56e339ddad36e0c9e90b2c7372521eb078293af4d2de5c6788a3f9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$BytesDefaults.class": "849bfd5d0dd27b4332d71c4c5daef5d3de9d7847aecd44cc765577328de7dba7",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$DefaultsBase.class": "7739db2389d34e0843161d90f91f901a7864e9df9ddfc1ede4aa2d3f9e03f005",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$DoubleDefaults.class": "0970a2ac0cfbb0880b412fe19b26db02ef4625b039d75e34c5f8f096658551e9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$FloatDefaults.class": "46612444195abeda9ddbf438ca8efd7082378a4edfcfa01f74ea66d667f960c7",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$IntDefaults.class": "eda2833c7259daee61d667fa0f809c3d3ec08b1f363694b2ec78741e350736b9",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$LongDefaults.class": "8f6e67dd67ab14a2ee0cf8ec9c0e852352369db2fa0d4778f2f4bc632e7383fd",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$NullDefaults.class": "61b23cf5c7a53c66b38dbba6fa320b12186bb3f94f4a561827ee8460b37f8360",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults$StringDefaults.class": "8f717d84b0309ae5e85334e89d08d00e65b2ea96b83f9c9302ff18403bfac507",
++    "tools/jackson/dataformat/avro/deser/ScalarDefaults.class": "b2444b43b45942c395004ddded61c2dbc4c4c8a9b91dd2a380c6f5c3fab9b0a4",
++    "tools/jackson/dataformat/avro/deser/StructDefaults$ArrayDefaults.class": "231d4e712b716c187abf9b810b92a22d509ff01f6af89f1843f4f07d5cc9c75e",
++    "tools/jackson/dataformat/avro/deser/StructDefaults$ObjectDefaults.class": "aefbdbd22d79aedf7ff0cb6b2da069978fbb4770b4aa15b6e274dc562b1582cb",
++    "tools/jackson/dataformat/avro/deser/StructDefaults.class": "1475c57d219f9f0401ac69f11d44350c58034894f610bb55c488209c518020c9",
++    "tools/jackson/dataformat/avro/deser/UnionReader.class": "3923b1b10e79a09cd9ea371f517a96639e382ba16c3394dd24f04a54254aa2dc",
++    "tools/jackson/dataformat/avro/jsr310/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/AvroJavaTimeModule.class": "a9a73fd06344082c32322a294fd25aaca18bdada87478b9ee4ef1180444a981e",
++    "tools/jackson/dataformat/avro/jsr310/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroInstantDeserializer.class": "7ea1f55255b02bccc8cf7a4052a6d7df06d84987e85abc02875de199f2b81772",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroJavaTimeDeserializerBase.class": "6296838783ed5a3e0b8b73581a81689c2b46afe5e02d00d129e592ab23a150eb",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalDateDeserializer.class": "0c2ad35ed2c7057bc3888c8e9df111f419d85f6d43cb579110f0e9c6044072b0",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalDateTimeDeserializer.class": "1fcbbfd8cad1f8e90ff5045d931d0a7b11cf4071bbdf110f38c819b96b8a8a46",
++    "tools/jackson/dataformat/avro/jsr310/deser/AvroLocalTimeDeserializer.class": "4e8acb4d6b810eab52573682040e167729852ddd4aa8b194c2e13389c8740274",
++    "tools/jackson/dataformat/avro/jsr310/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroInstantSerializer.class": "c5ac953a258fa1ea66b447ba913d65a50e2d4bd7d951cbea115afb2c5411fb0a",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalDateSerializer.class": "d8bf29c3003a372da4fe001da509f42f26309b10baabf11776a1d3ff5741cedb",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalDateTimeSerializer.class": "e2a60156aa83c072369efcc55e94c4dad13f095fa8e612a3488bdde458480a6f",
++    "tools/jackson/dataformat/avro/jsr310/ser/AvroLocalTimeSerializer.class": "a78bd2215e6c303d5ba0107345f21592cdeb075b3f2f302e78e53425562f497d",
++    "tools/jackson/dataformat/avro/schema/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/schema/ArrayVisitor.class": "7cd359a7d490be55cf7fd9d8b219f79c680731cc101067d618bb2c045fd7dcc7",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaGenerator.class": "8fcd20ace010a3f7bae666939f43b8a99725fb69f8ffc149c160aac9bda363f6",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaHelper$1.class": "dee2b70cd834b08d8b6a4d8744a3f68e26a3277ed0dd1678b79869a5c325e849",
++    "tools/jackson/dataformat/avro/schema/AvroSchemaHelper.class": "b277d2fd623f90bb682063c7ba3a0a1c56396cf8503e754ec7bd593fcb22b14a",
++    "tools/jackson/dataformat/avro/schema/DateTimeVisitor.class": "e0c17fd671ad4c81d128ad398cb1de1cc2e3f9c0c6974c9260c58b720ec715b1",
++    "tools/jackson/dataformat/avro/schema/DefinedSchemas.class": "7d2852a132d1129e457a5d574ebebd89a2a9f94f062f0d7c41e4b6e2f0d45ef9",
++    "tools/jackson/dataformat/avro/schema/DoubleVisitor.class": "c54d08691bffaed2f3abd945dc1c43ada952d0bc25f4021be8e2bb74c67879f9",
++    "tools/jackson/dataformat/avro/schema/EnumVisitor.class": "688af0080813794fef8e79a813636f2aebf1265f2fa5c69a6622566704bb0ab3",
++    "tools/jackson/dataformat/avro/schema/IntegerVisitor.class": "a4fc738afa66a6a3f4ba67f490dee98fe7fa397c55664dd5b0fe7159c2a2d69a",
++    "tools/jackson/dataformat/avro/schema/MapVisitor.class": "5d1979e2413887353e3236cf2be904d41f6c6669eba3b36818b1b8662593c4e6",
++    "tools/jackson/dataformat/avro/schema/RecordVisitor.class": "09efa078e54aabcd87f08b821a1547ef8d47bbcdde40bf8a97bf35c3a2b87cea",
++    "tools/jackson/dataformat/avro/schema/SchemaBuilder.class": "24e3ff70485298cf306860de1723196fbe9ad4b30f180574e48d8b9ced2b31ed",
++    "tools/jackson/dataformat/avro/schema/StringVisitor.class": "aec0a42568a07eab746867820da8725866abc2f6c3f8637b87696fdf23c0f433",
++    "tools/jackson/dataformat/avro/schema/UUIDVisitor.class": "978aa89dd8ba85b656f3ded859564f68e8d182168fbbe7350d42ab26e4693721",
++    "tools/jackson/dataformat/avro/schema/VisitorFormatWrapperImpl.class": "3d2dc89d542e3d5f3db62ee5d04947096f6a3348f3240c7fd2bcd694b56a04e2",
++    "tools/jackson/dataformat/avro/schema/package-info.class": "2ae852a0cd79fe5ff74d17772bd3af303fb933150e0f7774da503ce99b7a9683",
++    "tools/jackson/dataformat/avro/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/avro/ser/ArrayWriteContext.class": "9d42cb7bebd6f2e94ac73fd5118562f9d2dc9a12375298742be46411bd080d74",
++    "tools/jackson/dataformat/avro/ser/AvroWriteContext$NullContext.class": "7aeeb5d95e8209d5c69c23da79d8fa8a5b1af132f748f6b50f6e0e7283139b63",
++    "tools/jackson/dataformat/avro/ser/AvroWriteContext.class": "132c248cd5d0144a49f7f71637869935e995bd98568426a95619b1d3b56953bb",
++    "tools/jackson/dataformat/avro/ser/CustomEncodingDatum.class": "2e409ddca4112f7b46806662c9da8411d248bf553f7d7a0650f8654a4d2a3263",
++    "tools/jackson/dataformat/avro/ser/CustomEncodingSerializer.class": "3d28f9e54aee30ba1733966fa81296829ca07e3aa0222cae9db73555772eb30b",
++    "tools/jackson/dataformat/avro/ser/EncodedDatum.class": "93d756b1c0b4a4144cbbb9d4d6e5290b2b7a23a8aa9e2d0283d4f262bb42c998",
++    "tools/jackson/dataformat/avro/ser/KeyValueContext.class": "2008c771cca768bae556865252f99889c52039ba3b80c230518c26ada1f53872",
++    "tools/jackson/dataformat/avro/ser/MapWriteContext.class": "913dba1c45d07bdda991ace67661aa7ec9c67bf56f0a8aa24120ed48b79dad05",
++    "tools/jackson/dataformat/avro/ser/NonBSGenericDatumWriter$1.class": "31cfb7c2ae640277b894b7902db3d645bbf6689fafb48e72fd4f801e48150c2e",
++    "tools/jackson/dataformat/avro/ser/NonBSGenericDatumWriter.class": "6aaafe3ae825b384eac90ca62ea68bff77a1b6e6c0c7743455eea6c37a56269b",
++    "tools/jackson/dataformat/avro/ser/NopWriteContext.class": "969da10f01e75ae06b6afbc1f66996c0efce8dfd1bbb0a25917fb39ca0039c63",
++    "tools/jackson/dataformat/avro/ser/ObjectWriteContext.class": "207245db3351635a81e1be7eb6f4bbaae0d8e28a8a38d6ce7f8d46f2de453811",
++    "tools/jackson/dataformat/avro/ser/RootContext$1.class": "4ebb304901c81dbc9ff9dc4a986a87e7cb8ee200055e01d7d7cc312ebc97275c",
++    "tools/jackson/dataformat/avro/ser/RootContext.class": "48b24433b0a2250f4e5de4796eae35f5177d3acaaadc312699a61dd403d7e4df"
++   },
++   "name": "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++   "sha256": "0dd18f4522d1b6f59ccee67397569d566d9219b82fa8b891eafc655024144adc"
++  }
++ ],
++ "revision": "bf62063ba958ab87da720d80b207988b9d054572",
++ "runtime": {
++  "avro": {
++   "entries": [
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.24-SNAPSHOT",
++     "file": "jackson-annotations-2.24-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "a4a1601357fee912f2e2991d615d6b17ea959d00816d22cc370ff53353148c9b"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-core:3.4.0-SNAPSHOT",
++     "file": "jackson-core-3.4.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "3edd6817dbaeb674b7fdce990c57e8d29efa8b109242201a60d575d1f3a772a1"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-databind:3.4.0-SNAPSHOT",
++     "file": "jackson-databind-3.4.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "2f96c8f8bf458dab6551525f3f26dcac6d7b2f1ce12f046f8179a4161390e2e2"
++    },
++    {
++     "coordinates": "org.apache.avro:avro:1.12.2",
++     "file": "avro-1.12.2.jar",
++     "kind": "module",
++     "sha256": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-core:2.22.1",
++     "file": "jackson-core-2.22.1.jar",
++     "kind": "module",
++     "sha256": "941ff029bcdb93e83d209ce516c1a7fb8bbac07d0a2fa122f5bf194b2cd7b4f4"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-databind:2.22.1",
++     "file": "jackson-databind-2.22.1.jar",
++     "kind": "module",
++     "sha256": "7dcd7e53bec1f56c7ad278bd1ca0840bebcc595d61ce44d6a8439abb75b965b2"
++    },
++    {
++     "coordinates": "org.apache.commons:commons-compress:1.28.0",
++     "file": "commons-compress-1.28.0.jar",
++     "kind": "module",
++     "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++    },
++    {
++     "coordinates": "commons-codec:commons-codec:1.19.0",
++     "file": "commons-codec-1.19.0.jar",
++     "kind": "module",
++     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++    },
++    {
++     "coordinates": "commons-io:commons-io:2.20.0",
++     "file": "commons-io-2.20.0.jar",
++     "kind": "module",
++     "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++    },
++    {
++     "coordinates": "org.apache.commons:commons-lang3:3.18.0",
++     "file": "commons-lang3-3.18.0.jar",
++     "kind": "module",
++     "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
++    },
++    {
++     "coordinates": "org.slf4j:slf4j-api:2.0.18",
++     "file": "slf4j-api-2.0.18.jar",
++     "kind": "module",
++     "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++    }
++   ],
++   "own": [
++    "jackson-dataformat-avro-3.4.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "jackson-dataformats-binary-905", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.dataformat.avro.SingleObjectEncoding343Test"], "reports": 0, "revision": "bf62063ba958ab87da720d80b207988b9d054572", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

@@ -1,0 +1,713 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-033040-jackson-dataformats-binary-905-landed-te",
+  "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m41s, peak 868.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-033040-jackson-dataformats-binary-905-landed-te.json",
+    "sha256": "a9da1342880bff7fefb393e3941856ce11271b3bfb03b21d6799b8020adcf652",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-033040-jackson-dataformats-binary-905-landed-te",
+      "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-dataformats-binary-905",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "jackson-dataformats-binary-905-landed-tests",
+        "work": "2e36f326e16972cc3b7eea55d75a07b44f500cb00ccd8f07846c6b85e4835ef9"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-04T03:30:40+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-proof-campaign-fast-follow"
+      },
+      "needs": [
+        {
+          "readiness": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json transplant verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326",
+      "format": 4
+    }
+  },
+  "sourceCommit": "aba2af6fe1392c4f67090614bcbc572cd4dd6c25",
+  "startedAt": "2026-12-04T05:18:38+00:00",
+  "finishedAt": "2026-12-04T05:20:39+00:00",
+  "wallSeconds": 121.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 497816,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b28960a4a204f95a1817f21ae3061d825b49e086aca6257cf20eda2989a5cf29",
+      "commit": "c3b7b463de319ac4c547e3ea3011ecc20e2c8c41",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 910888960,
+    "wallSeconds": 101.7,
+    "cpuSeconds": 94.6,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 37.767,
+      "cpuSeconds": 36.111,
+      "cpuThrottledSeconds": 3.652,
+      "peakMemoryBytes": 910888960,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 139,
+        "bytes": 16066,
+        "sha256": "3fffd307f4f2fda9792759ae7e47e5ef3e8cb2781dbd0185f09b5b30f35e8a7f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary",
+        "[INFO] Running tools.jackson.dataformat.avro.SingleObjectEncoding343Test",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.509 s -- in tools.jackson.dataformat.avro.SingleObjectEncoding343Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-dataformat-avro ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-fix-po8n7eyy/tree/a",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-dataformat-avro ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-dataformat-avro ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-fix-po8n7ey",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Jackson dataformats: Binary 3.4.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Jackson dataformats: Binary ........................ SUCCESS [ 10.419 s]",
+        "[INFO] Jackson dataformat: Avro ........................... SUCCESS [ 14.957 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  34.952 s",
+        "[INFO] Finished at: 2026-12-04T05:19:34Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-dataformats-binary-905\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"",
+        "binding control on jackson-dataformat-avro-3.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/dataformat/avro/AvroReadFeature.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "tools.jackson.dataformat.avro.SingleObjectEncoding343Test"
+          ],
+          "executed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 34.37,
+      "cpuSeconds": 30.816,
+      "cpuThrottledSeconds": 3.569,
+      "peakMemoryBytes": 784117760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 124,
+        "bytes": 13741,
+        "sha256": "55c9bbc3bab051359b11702c1159169f011eb366cb22f31c8a920b2afea13f55",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 128 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/test-classes",
+        "[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 2 JDK modules [java.base, java.compiler]",
+        "[WARNING] system modules path not set in conjunction with -source 17",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6gd83/tree/avro/src/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6gd83/tree/avro/src/",
+        "[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6gd83/tree/avro/src/tes",
+        "[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6gd83/tree/avro/src/tes",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-dataformat-avro ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-dataformat-avro ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6gd83/tre",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-dataformat-avro ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-dataformat-avro ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/work/verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/.build-jackson-dataformats-binary-905-parent-euf6",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Jackson dataformats: Binary 3.4.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Jackson dataformats: Binary ........................ SUCCESS [ 10.121 s]",
+        "[INFO] Jackson dataformat: Avro ........................... SUCCESS [ 12.855 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  32.389 s",
+        "[INFO] Finished at: 2026-12-04T05:20:08Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-dataformats-binary-905\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {",
+        "binding control on jackson-dataformat-avro-3.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/dataformat/avro/AvroReadFeature.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json transplant verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 29.556,
+      "cpuSeconds": 27.656,
+      "cpuThrottledSeconds": 2.985,
+      "peakMemoryBytes": 668532736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 213,
+        "bytes": 24726,
+        "sha256": "c8b1fb468060f82fcdefa531525a9ad7e40d25280fcbd0d8f096f115a373bc93",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1373)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:734)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:215)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :jackson-dataformat-avro",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"jackson-dataformats-binary-905\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 706,
+      "sha256": "a147f15d48b52f1ad7f0c0d40a9ed0edf109ba6e1114fc7dd2d6506d90a14005",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 27349,
+      "sha256": "ce16ebca2e7fdf7432ffcb686b1253ac248637a3ab22062fd540d26f7cdb1253",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 844,
+      "sha256": "208b63154da03bd0c0e4e00c6907af388e6dee8e171f9b268bfae5306cf1fcbe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 27352,
+      "sha256": "e5b9560960afa88a6dca06b9cba20f81b9a6c003b2cab5037ff6a76e35b1765d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 687,
+      "sha256": "45f88bdded63eaae773a52f85eab557678fb71ede4c37b5bde9ce97e4fcec3da",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T05:21:48+00:00",
+    "applied": [
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "91495652d38ca5193cbb234bbaf2e99c6e9cc9454885faa0c69f05f5ea28bee7",
+    "disk": {
+      "resultBytes": 167936,
+      "retainedBytes": 25194496
+    }
+  },
+  "attempt": {
+    "id": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/readiness/49ab5418b7bdd078",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/readiness/49ab5418b7bdd078/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/readiness/49ab5418b7bdd078/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-033040-jackson-dataformats-binary-905-landed-te/001-838c2e/readiness/49ab5418b7bdd078/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "eb5eec29e8edc7cd22a4c62e9c82a4c7e9fd1e7e5376ab72995c48c84bb49f16",
+      "receiptAt": "2026-12-04T00:09:09+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+          "verified": true,
+          "sha256": "6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+          "files": 12,
+          "bytes": 2857081
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-000632-resolve-49ab5418b7bd-jackson-dataformats",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.6,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-033040-jackson-dataformats-binary-905-landed-te.001.838c2e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6478.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 121.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 101.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 94.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 101.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T052039Z-37628514c2a6a676",
+      "outputs": "20261204T052039Z-402359309c0dc6a3",
+      "diff": "20261204T052039Z-418621459ba9655b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 757040594944,
+    "peakBytes": 2965516288,
+    "endBytes": 2749489152,
+    "retainedBytes": 25161728,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
