@@ -12,20 +12,73 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public",
-    "setupTask": "caller-runtime",
+    "setupTask": "attached-test-jar",
     "module": ".",
-    "provider": "org.apache.commons.imaging.common.Allocator"
+    "provider": "org.apache.commons.imaging.common.Allocator",
+    "runtimeSha256": "d5c96f9973af971f441cb0eda625ffad7d5fcc8eb3c43459dc7898d0813e9488"
   },
   "environments": {
     "observation": {
       "task": "caller-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+        }
+      }
     },
     "compile": {
       "task": "attached-test-jar",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar": "5b9835f26177d47e12d71f9e2cf3d3985aa0482802d92b68d78cf6a3442002b3"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar": "6d8a399709e11d5b8f227a63051070eb2406c83db6938a530a48acb23c8d0bb3"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+        },
+        "parent": {
+          "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+        }
+      }
     }
   },
   "prerequisites": {
@@ -279,7 +332,26 @@
     }
   ],
   "questions": [
-    "Does the intended list budget retain the parent's fixed 24-byte allowance? The tiny boundary is observable even while the policy is unresolved.",
-    "The setup request lists no tasks yet. Exact JDK build, artifact digests, ordered dependencies and both classified archives await readiness."
-  ]
+    "Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression."
+  ],
+  "changePlans": {
+    "deployments": [
+      "pins",
+      "documented-property",
+      "attached-tests"
+    ],
+    "requiresRoles": [
+      "observation",
+      "compile",
+      "checker"
+    ],
+    "inputs": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  },
+  "limitations": [
+    "The observations cover the registered counts, widths, properties and two archive entries. Allocation behavior across all counts and widths, actual JVM heap footprint, and the intended list overhead policy remain open."
+  ],
+  "priorWork": "The allocator histories and JarFile lookups are new for this pair. The case uses the two setup inventories and the existing application change-plan tracer. See the [evidence notes](evidence-notes.md) for revisions and receipts."
 }

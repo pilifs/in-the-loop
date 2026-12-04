@@ -1,0 +1,1257 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "kind": "landed",
+  "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "compare": "https://github.com/apache/commons-imaging/compare/a85663ccd025ffaf487f1e651a6429568eb46d0a...ff516035f24a8b791fd612c11e8f7ac613d3e665",
+  "submittedHead": "158fdfff83e168381c088f1b9f9789d0863e3086",
+  "targetTip": "c50c46d0217f72efeb24a4baf0ad4e0ad223b818",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "551.1",
+      "role": "Intent",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+      "statement": "Both reject before the factory. Parent E(32,1705032704,none) → landing E(32,6000000000,ArithmeticException).",
+      "basis": "The exact product is 6,000,000,000. Subtracting 2³² gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons.",
+      "falsifier": "Either factory runs, the call returns, or the exception type, limit, request or cause differs.",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,1705032704,none) calls=[]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "551.2",
+      "role": "Variation",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+      "statement": "Both call the factory once with 3 and return its identical three-slot array.",
+      "basis": "Three slots at eight declared bytes cost 24, within the 32-byte limit.",
+      "falsifier": "Either pin rejects, passes another count, invokes the factory twice or returns a different array.",
+      "expected": {
+        "parent": {
+          "return": "return=same length=3 calls=[3]"
+        },
+        "fix": {
+          "return": "return=same length=3 calls=[3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=same length=3 calls=[3]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=same length=3 calls=[3]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "551.3",
+      "role": "Control",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+      "statement": "Both return eight zeroes, then raise E(32,9,none).",
+      "basis": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection.",
+      "falsifier": "Different length or contents, rejection at equality, acceptance above it, or different exception fields.",
+      "expected": {
+        "parent": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        },
+        "fix": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "551.4",
+      "role": "Challenge",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Regroup 551.1’s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+      "statement": "Parent gives 551.1’s parent exception, then 551.1’s landed exception. Landing gives the latter twice. Both factory histories are empty.",
+      "basis": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one.",
+      "falsifier": "A callback, either guard returning normally, or a request, cause or limit that differs from the ordered pair.",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "551.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q6",
+      "domain": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+      "statement": "Parent E(32,36,none) → landing returns an empty list, add returns true, get(0) is \"x\" and size is 1.",
+      "basis": "The parent’s estimate is 24 + 3 × 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size.",
+      "falsifier": "A landed refusal at this boundary refutes the predicted admission. A different parent outcome or list readback also fails the witness.",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none)"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,36,none)"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "551.6",
+      "role": "Control",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q6",
+      "domain": "Repeat 551.5’s list history with capacity 2.",
+      "statement": "Both return an initially empty, mutable list, with the same true append, \"x\" at index 0 and final size 1.",
+      "basis": "The parent’s estimate is exactly 32 and the landing’s is 8. Initial capacity contributes no elements to ArrayList.size().",
+      "falsifier": "Either pin rejects, starts with elements, or fails the append and readback.",
+      "expected": {
+        "parent": {
+          "return": "size=0 add=true get(0)=x size=1"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=0 add=true get(0)=x size=1"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "551.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "Call array(3, factory, 12). Read the exception’s request and limit in the same units as 551.1.",
+      "statement": "Both reject without a callback. Parent E(32,36,none) → landing E(32,3,none). The landed diagnostic reports a request numerically below the limit it exceeded.",
+      "basis": "Three slots cost 36 bytes. 551.1’s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection.",
+      "falsifier": "A landed request of 36 would refute the predicted unit discrepancy. Any different exception tuple or callback changes the observation.",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,3,none) calls=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,36,none) calls=[]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "E(32,3,none) calls=[]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "551.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-6228bf3b8855",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "documented-property",
+      "control": "q3",
+      "domain": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
+      "statement": "Both return a byte array of length 33. The documented override predicts a rejection.",
+      "basis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1–551.7.",
+      "falsifier": "Rejection with getLimit()==32 on the landing would refute the predicted documentation mismatch.",
+      "expected": {
+        "parent": {
+          "return": "byte[33]"
+        },
+        "fix": {
+          "return": "byte[33]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "byte[33]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "documented-property"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "byte[33]"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "documented-property"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "briefId": "551.9",
+      "role": "Intent",
+      "subjectId": "subject-3ff066a3b9a9",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "control": "q10",
+      "domain": "Open each pin’s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+      "statement": "Absent on the parent → present as a file on the landing.",
+      "basis": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives.",
+      "falsifier": "The parent contains the member or the landed archive lacks the member as a file.",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "present"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "attached-tests"
+        },
+        "fix": {
+          "claim": "q9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "attached-tests"
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "briefId": "551.10",
+      "role": "Control",
+      "subjectId": "subject-3ff066a3b9a9",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "control": "q10",
+      "domain": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+      "statement": "Present as a file on both pins.",
+      "basis": "This independent test class already exists in the same package and is unchanged across the complete difference.",
+      "falsifier": "Either identified test JAR lacks the control member as a file.",
+      "expected": {
+        "parent": {
+          "return": "present"
+        },
+        "fix": {
+          "return": "present"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "attached-tests"
+        },
+        "fix": {
+          "claim": "q10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present"
+          },
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "deployment": "attached-tests"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-224444-pr-commons-imaging-5-review-35063f26",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "180a34d170fdead034e067a6ba83fc68978329e2",
+      "finishedAt": "2026-12-04T14:06:02+00:00",
+      "receiptSha256": "adafc517af339e8b2533474278a61338a9d7fb2cd7cbb7a38efa0f2946c971d6",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224444-pr-commons-imaging-5-review-35063f26.json",
+      "wallSeconds": 115.6,
+      "firstStopReceipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/first-stop.json",
+      "evidence": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "attached-test-jar",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q6",
+      "q10"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 20
+    },
+    "timeToFirstUsefulSeconds": 55277.091436,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression."
+  ],
+  "priorWork": "The allocator histories and JarFile lookups are new for this pair. The case uses the two setup inventories and the existing application change-plan tracer. See the [evidence notes](evidence-notes.md) for revisions and receipts.",
+  "planSha256": "77316dd1fb05ee4592a8abd85de656bc94b26c380cdd98b1b7826d4a39c0f003",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "ab08fa49b6eee27cff847c6dd3ad035bdfb26b6767fd7b4c5dc21d52c58fb60f"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-imaging/pull/551",
+    "revisions": {
+      "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+    },
+    "trees": {
+      "parent": "bfb155c2284cfa395eae36d725031b5de7abd63f",
+      "fix": "625fab1b918a77dc42facb0deda919de90630284"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-6228bf3b8855",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+            "blob": "fe51c90c725ee367582c727d7f6f6233fdecd214",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+            "blob": "097a843681113118dad56e3bac5decd4a71a0932",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-3ff066a3b9a9",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-imaging:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/imaging/common/AllocatorTest.java",
+            "blob": "fa2f2bfc571a2aec7a1057eb3bdb7e070071e7df",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+    "inventorySource": "GitHub Git trees"
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both reject before the factory. Parent E(32,1705032704,none) → landing E(32,6000000000,ArithmeticException).",
+      "basis": "The exact product is 6,000,000,000. Subtracting 2³² gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons.",
+      "falsifier": "Either factory runs, the call returns, or the exception type, limit, request or cause differs.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,1705032704,none) calls=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both call the factory once with 3 and return its identical three-slot array.",
+      "basis": "Three slots at eight declared bytes cost 24, within the 32-byte limit.",
+      "falsifier": "Either pin rejects, passes another count, invokes the factory twice or returns a different array.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "return=same length=3 calls=[3]"
+        },
+        "fix": {
+          "return": "return=same length=3 calls=[3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "return=same length=3 calls=[3]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "return=same length=3 calls=[3]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return eight zeroes, then raise E(32,9,none).",
+      "basis": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection.",
+      "falsifier": "Different length or contents, rejection at equality, acceptance above it, or different exception fields.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        },
+        "fix": {
+          "return": "int[8] allZero=true / E(32,9,none)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "int[8] allZero=true / E(32,9,none)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Regroup 551.1’s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent gives 551.1’s parent exception, then 551.1’s landed exception. Landing gives the latter twice. Both factory histories are empty.",
+      "basis": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one.",
+      "falsifier": "A callback, either guard returning normally, or a request, cause or limit that differs from the ordered pair.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+        },
+        "fix": {
+          "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,6000000000,ArithmeticException) calls=[] / E(32,6000000000,ArithmeticException)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent E(32,36,none) → landing returns an empty list, add returns true, get(0) is \"x\" and size is 1.",
+      "basis": "The parent’s estimate is 24 + 3 × 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size.",
+      "falsifier": "A landed refusal at this boundary refutes the predicted admission. A different parent outcome or list readback also fails the witness.",
+      "control": "q6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none)"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,36,none)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "size=0 add=true get(0)=x size=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Repeat 551.5’s list history with capacity 2.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return an initially empty, mutable list, with the same true append, \"x\" at index 0 and final size 1.",
+      "basis": "The parent’s estimate is exactly 32 and the landing’s is 8. Initial capacity contributes no elements to ArrayList.size().",
+      "falsifier": "Either pin rejects, starts with elements, or fails the append and readback.",
+      "control": "q6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=0 add=true get(0)=x size=1"
+        },
+        "fix": {
+          "return": "size=0 add=true get(0)=x size=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "size=0 add=true get(0)=x size=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "size=0 add=true get(0)=x size=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Call array(3, factory, 12). Read the exception’s request and limit in the same units as 551.1.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both reject without a callback. Parent E(32,36,none) → landing E(32,3,none). The landed diagnostic reports a request numerically below the limit it exceeded.",
+      "basis": "Three slots cost 36 bytes. 551.1’s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection.",
+      "falsifier": "A landed request of 36 would refute the predicted unit discrepancy. Any different exception tuple or callback changes the observation.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "E(32,36,none) calls=[]"
+        },
+        "fix": {
+          "return": "E(32,3,none) calls=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,36,none) calls=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "E(32,3,none) calls=[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q8",
+      "domain": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both return a byte array of length 33. The documented override predicts a rejection.",
+      "basis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1–551.7.",
+      "falsifier": "Rejection with getLimit()==32 on the landing would refute the predicted documentation mismatch.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "byte[33]"
+        },
+        "fix": {
+          "return": "byte[33]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "byte[33]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "byte[33]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q9",
+      "domain": "Open each pin’s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Absent on the parent → present as a file on the landing.",
+      "basis": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives.",
+      "falsifier": "The parent contains the member or the landed archive lacks the member as a file.",
+      "control": "q10",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "present"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "present"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q10",
+      "domain": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Present as a file on both pins.",
+      "basis": "This independent test class already exists in the same package and is unchanged across the complete difference.",
+      "falsifier": "Either identified test JAR lacks the control member as a file.",
+      "control": "q10",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "present"
+        },
+        "fix": {
+          "return": "present"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "present"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224444-pr-commons-imaging-5-review-35063f26/observations.json",
+          "observed": {
+            "return": "present"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 8,
+    "published test oracle": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "q9",
+      "q10"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+            },
+            "parent": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490",
+        "jobReceiptSha256": "35ef4d45a346d4861b527f43523ffc23c559c0356798e36e91dc13815efbd487",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f",
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar": "5b9835f26177d47e12d71f9e2cf3d3985aa0482802d92b68d78cf6a3442002b3"
+            },
+            "parent": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a",
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar": "6d8a399709e11d5b8f227a63051070eb2406c83db6938a530a48acb23c8d0bb3"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6",
+        "jobReceiptSha256": "8ba508123235e00d0916d52e0d58bc4a4b50471942993bf12b1d7622015397d7",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+            },
+            "parent": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490",
+        "jobReceiptSha256": "35ef4d45a346d4861b527f43523ffc23c559c0356798e36e91dc13815efbd487",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "5366776f46b38e751ba0e6ff8ae0e9aa3a1b521e2551647e184ad9b13b74239f"
+            },
+            "parent": {
+              "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar": "772a8df893f7b413b2a512873fdf08e7aa90182eed8a6a76780b08cece21c76a"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+        "jobReceiptSha256": "a7da9bc6747ffa2876466d203682cc96a5b4d3a63312608b718dca26c6176a76",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The observations cover the registered counts, widths, properties and two archive entries. Allocation behavior across all counts and widths, actual JVM heap footprint, and the intended list overhead policy remain open."
+}
