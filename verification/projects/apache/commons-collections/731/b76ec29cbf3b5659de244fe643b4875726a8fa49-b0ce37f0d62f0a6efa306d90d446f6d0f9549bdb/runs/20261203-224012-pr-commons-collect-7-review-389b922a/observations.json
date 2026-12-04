@@ -1,0 +1,143 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "599a556d870465abc32bf3db9d97a906013b919795ae5d8d59ca61d33138daaf",
+  "runtimeSha256": "21b8e209e2c497df8a8805187c87bdeaf04844263fd4104d86dcb93e23fdedb1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Hook.class": "39094b64ac1b9812888522b4128d2ade97c12e076580e4c48ee9dddf61ca3b0a",
+        "PublicCaller$Wrapper.class": "47fc46848fe5e42db90e65adadc514a2d44a139e94ba6eb4a81f59f966aa73d2",
+        "PublicCaller.class": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "attached-tests": {
+      "callerClasses": {
+        "PublicCaller$Hook.class": "39094b64ac1b9812888522b4128d2ade97c12e076580e4c48ee9dddf61ca3b0a",
+        "PublicCaller$Wrapper.class": "47fc46848fe5e42db90e65adadc514a2d44a139e94ba6eb4a81f59f966aa73d2",
+        "PublicCaller.class": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "[absent,absent]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "test"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "[test,test]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "test"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

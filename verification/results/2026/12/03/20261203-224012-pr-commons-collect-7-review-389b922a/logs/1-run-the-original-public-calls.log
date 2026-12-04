@@ -1,0 +1,198 @@
+case=pr-731 side=fix revision=b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+sionParser.parseLicenseExpressionCompatV2 (LicenseExpressionParser.java:164)
+    at org.spdx.library.LicenseInfoFactory.parseSPDXLicenseStringCompatV2 (LicenseInfoFactory.java:112)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseToSpdxLicense (SpdxV2LicenseManager.java:207)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseListToSpdxLicense (SpdxV2LicenseManager.java:162)
+    at org.spdx.maven.utils.SpdxV2DocumentBuilder.mavenLicenseListToSpdxLicenseExpression (SpdxV2DocumentBuilder.java:484)
+    at org.spdx.maven.CreateSpdxMojo.getSpdxProjectInfoFromParameters (CreateSpdxMojo.java:978)
+    at org.spdx.maven.CreateSpdxMojo.execute (CreateSpdxMojo.java:600)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---
+[INFO] Running jdeps --generate-module-info /tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/tree/target/moditect --add-modules org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar --multi-release=9 /tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+writing to /tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/tree/target/moditect/org.apache.commons.collections4/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/tree/target/moditect/generated-sources/org.apache.commons.collections4/module-info.java
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  46.211 s
+[INFO] Finished at: 2026-12-04T11:01:02Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---
+[INFO] Effective-POM written to: /tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.297 s
+[INFO] Finished at: 2026-12-04T11:01:04Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/pr731-mmhx8gai/build/.testjar-fix-4r09x8jr/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.557 s
+[INFO] Finished at: 2026-12-04T11:01:06Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+jars: [('commons-collections4-4.6.1-SNAPSHOT.jar', '61c095767bc5'), ('commons-collections4-4.6.1-SNAPSHOT-tests.jar', 'f759738ddf11')]; test class path: 31 entries
+case=pr-731 side=parent revision=b76ec29cbf3b5659de244fe643b4875726a8fa49 door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+arseLicenseExpressionCompatV2 (LicenseExpressionParser.java:164)
+    at org.spdx.library.LicenseInfoFactory.parseSPDXLicenseStringCompatV2 (LicenseInfoFactory.java:112)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseToSpdxLicense (SpdxV2LicenseManager.java:207)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseListToSpdxLicense (SpdxV2LicenseManager.java:162)
+    at org.spdx.maven.utils.SpdxV2DocumentBuilder.mavenLicenseListToSpdxLicenseExpression (SpdxV2DocumentBuilder.java:484)
+    at org.spdx.maven.CreateSpdxMojo.getSpdxProjectInfoFromParameters (CreateSpdxMojo.java:978)
+    at org.spdx.maven.CreateSpdxMojo.execute (CreateSpdxMojo.java:600)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---
+[INFO] Running jdeps --generate-module-info /tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/tree/target/moditect --add-modules org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar --multi-release=9 /tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/tree/target/commons-collections4-4.6.1-SNAPSHOT.jar
+writing to /tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/tree/target/moditect/org.apache.commons.collections4/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/tree/target/moditect/generated-sources/org.apache.commons.collections4/module-info.java
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.780 s
+[INFO] Finished at: 2026-12-04T11:01:24Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-collections4 ---
+[INFO] Effective-POM written to: /tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.385 s
+[INFO] Finished at: 2026-12-04T11:01:25Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< org.apache.commons:commons-collections4 >---------------
+[INFO] Building Apache Commons Collections 4.6.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-collections4 ---
+[INFO] Wrote classpath file '/tmp/pr731-mmhx8gai/build/.testjar-parent-68k28lx_/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.783 s
+[INFO] Finished at: 2026-12-04T11:01:27Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+jars: [('commons-collections4-4.6.1-SNAPSHOT.jar', '5d27ac7c702d'), ('commons-collections4-4.6.1-SNAPSHOT-tests.jar', '6fb457f2016c')]; test class path: 31 entries
+pins parent q1 {'return': 'java.lang.NullPointerException / [seed] / [seed] / 1'}
+pins parent q2 {'return': 'java.lang.NullPointerException / [seed] / [seed] / 1'}
+pins parent q3 {'return': '[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4'}
+pins parent q4 {'return': 'java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3'}
+pins parent q5 {'return': 'java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3'}
+pins fix q1 {'return': 'true / [seed,a,a,b] / [seed,a,a,b] / 4'}
+pins fix q2 {'return': 'true / [seed,b,a,a] / [seed,b,a,a] / 4'}
+pins fix q3 {'return': '[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4'}
+pins fix q4 {'return': 'true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3'}
+pins fix q5 {'return': 'true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3'}
+attached-tests parent q6 {'return': '[absent,absent]'}
+attached-tests parent q7 {'return': 'test'}
+attached-tests fix q6 {'return': '[test,test]'}
+attached-tests fix q7 {'return': 'test'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]
+change-plan [('q6', 'established'), ('q7', 'established')]

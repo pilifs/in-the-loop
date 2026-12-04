@@ -1,0 +1,243 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+  "domainBasis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+  "cases": [
+    {
+      "args": [
+        "hook",
+        "a",
+        "b"
+      ],
+      "expected": {
+        "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+      "callerClassSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+      "classpath": [
+        "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+        "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+        "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+      ],
+      "dependency": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "clientArtifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "9101c08cc00c3ac02d5dfe0e49bcd95d1fabc068730376b4ba69012b5333b4da",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            {
+              "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.collections4.CollectionUtils",
+        "org.apache.commons.collections4.FluentIterable",
+        "org.apache.commons.collections4.IterableUtils",
+        "org.apache.commons.collections4.IterableUtils$1",
+        "org.apache.commons.collections4.IterableUtils$10",
+        "org.apache.commons.collections4.IteratorUtils",
+        "org.apache.commons.collections4.ListValuedMap",
+        "org.apache.commons.collections4.MapIterator",
+        "org.apache.commons.collections4.MultiSet",
+        "org.apache.commons.collections4.MultiValuedMap",
+        "org.apache.commons.collections4.OrderedIterator",
+        "org.apache.commons.collections4.OrderedMapIterator",
+        "org.apache.commons.collections4.ResettableIterator",
+        "org.apache.commons.collections4.ResettableListIterator",
+        "org.apache.commons.collections4.Transformer",
+        "org.apache.commons.collections4.iterators.AbstractEmptyIterator",
+        "org.apache.commons.collections4.iterators.AbstractEmptyMapIterator",
+        "org.apache.commons.collections4.iterators.EmptyIterator",
+        "org.apache.commons.collections4.iterators.EmptyListIterator",
+        "org.apache.commons.collections4.iterators.EmptyMapIterator",
+        "org.apache.commons.collections4.iterators.EmptyOrderedIterator",
+        "org.apache.commons.collections4.iterators.EmptyOrderedMapIterator",
+        "org.apache.commons.collections4.iterators.TransformIterator",
+        "org.apache.commons.collections4.multimap.AbstractListValuedMap",
+        "org.apache.commons.collections4.multimap.AbstractListValuedMap$WrappedList",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMap",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMap$WrappedCollection",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMapDecorator",
+        "org.apache.commons.collections4.multimap.ArrayListValuedHashMap",
+        "org.apache.commons.collections4.multimap.TransformedMultiValuedMap"
+      ]
+    },
+    "new": {
+      "commit": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+      "sourceSha256": "ade7dbf4dcf706e4f76efc524731c935d652cd4a82f8ce75aded10e5b38ad77b",
+      "callerClassSha256": "958bf6c66cba686b935c54dcab2fab7ddd24861b18f70e6b8330a3ffb7a04197",
+      "classpath": [
+        "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+        "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+        "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
+      ],
+      "dependency": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "clientArtifactSha256": "859f1dede6c44626b03a9d2e05ec598fa167614d4d9dd168d3ab0d0b000e4e60",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "087fd6bed9baccfced4c5f32d283e58bd71df8adcd75a2d584c670e9e312bbda",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            },
+            {
+              "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.collections4.CollectionUtils",
+        "org.apache.commons.collections4.FluentIterable",
+        "org.apache.commons.collections4.IterableUtils",
+        "org.apache.commons.collections4.IterableUtils$1",
+        "org.apache.commons.collections4.IterableUtils$10",
+        "org.apache.commons.collections4.IteratorUtils",
+        "org.apache.commons.collections4.ListValuedMap",
+        "org.apache.commons.collections4.MapIterator",
+        "org.apache.commons.collections4.MultiSet",
+        "org.apache.commons.collections4.MultiValuedMap",
+        "org.apache.commons.collections4.OrderedIterator",
+        "org.apache.commons.collections4.OrderedMapIterator",
+        "org.apache.commons.collections4.ResettableIterator",
+        "org.apache.commons.collections4.ResettableListIterator",
+        "org.apache.commons.collections4.Transformer",
+        "org.apache.commons.collections4.iterators.AbstractEmptyIterator",
+        "org.apache.commons.collections4.iterators.AbstractEmptyMapIterator",
+        "org.apache.commons.collections4.iterators.EmptyIterator",
+        "org.apache.commons.collections4.iterators.EmptyListIterator",
+        "org.apache.commons.collections4.iterators.EmptyMapIterator",
+        "org.apache.commons.collections4.iterators.EmptyOrderedIterator",
+        "org.apache.commons.collections4.iterators.EmptyOrderedMapIterator",
+        "org.apache.commons.collections4.iterators.TransformIterator",
+        "org.apache.commons.collections4.multimap.AbstractListValuedMap",
+        "org.apache.commons.collections4.multimap.AbstractListValuedMap$WrappedList",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMap",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMap$WrappedCollection",
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMapDecorator",
+        "org.apache.commons.collections4.multimap.ArrayListValuedHashMap",
+        "org.apache.commons.collections4.multimap.TransformedMultiValuedMap"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.084
+}
