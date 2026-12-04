@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T14:25:28.674Z",
-  "duration_seconds": 1475265,
+  "ended": "2026-12-04T14:29:15.496Z",
+  "duration_seconds": 1475492,
   "stats": {
-    "turns": 526,
-    "api_calls": 5695,
-    "tool_calls": 4983,
+    "turns": 528,
+    "api_calls": 5699,
+    "tool_calls": 4986,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113103,
-      "output_tokens": 3620277,
-      "cache_read_input_tokens": 1965083462,
-      "cache_creation_input_tokens": 11217567
+      "input_tokens": 113115,
+      "output_tokens": 3622785,
+      "cache_read_input_tokens": 1966754066,
+      "cache_creation_input_tokens": 11220814
     }
   },
   "tools": {
-    "Bash": 4442,
+    "Bash": 4445,
     "SendMessage": 186,
     "Edit": 109,
     "Read": 74,
@@ -397,24 +397,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T14:25:28.674Z",
-      "turns": 21,
-      "api_calls": 172,
+      "ended": "2026-12-04T14:29:15.496Z",
+      "turns": 23,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 410,
-        "output_tokens": 155652,
-        "cache_read_input_tokens": 48354249,
-        "cache_creation_input_tokens": 386986
+        "input_tokens": 422,
+        "output_tokens": 158160,
+        "cache_read_input_tokens": 50024853,
+        "cache_creation_input_tokens": 390233
       },
-      "peak_context_tokens": 416333
+      "peak_context_tokens": 419823
     }
   ],
   "log": {
-    "sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06",
-    "bytes": 98017520,
-    "lines": 47663,
-    "gzip_bytes": 16409733,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06.jsonl.gz"
+    "sha256": "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e",
+    "bytes": 98097655,
+    "lines": 47697,
+    "gzip_bytes": 16419271,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e.jsonl.gz"
   },
   "subagents": [
     {
@@ -26927,6 +26927,14 @@
       "summary": "Merge the single-agent run pr-resilience4j-2507-4668470137f7-brief into the line",
       "body": "The single-agent run pr-resilience4j-2507-4668470137f7-brief (session f4908613-2f41-469d-8a47-408acc3f9cb9) worked in the workspace proof-line-54f33aacb82cd8b95d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06"
+    },
+    {
+      "change_id": "qtttqsksquyxolotxxsrmnotppkmvvpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-54f33aacb82cd8b95d left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public/adapter/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e"
     }
   ],
   "logs": {
@@ -30171,6 +30179,12 @@
       "lines": 23336,
       "gzip_bytes": 8367022,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c7e3dc0fa46b95576595b1a0be24a7a4b1b9ad186d14eca56f4564b7114bc9ab.jsonl.gz"
+    },
+    "c7fb311165d81998e902c34f051bf4171e75432a07ac34c1909de14e431a339e": {
+      "bytes": 98097655,
+      "lines": 47697,
+      "gzip_bytes": 16419271,
+      "url": null
     },
     "c82cb25b69d5dc8e5bf043bd46d8912e783a773214091f63bb23386f6cb15fe8": {
       "bytes": 39838009,
