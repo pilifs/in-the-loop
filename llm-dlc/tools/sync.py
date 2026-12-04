@@ -120,19 +120,29 @@ Commands:
   sync.py unpublish SID SHA [--reason TEXT]
                                 delete one log from R2 and purge it from the CDN cache (for leaks);
                                 with a reason, record the log as withdrawn in the manifest
-  sync.py review [--full]       list what `check` would flag, masked, with an id for each finding
+  sync.py review [--full]       list what `check` would flag, masked, with an id for each finding, and the
+                                values of review kinds that stand redacted in logs not uploaded yet
+                                (`redacted`: the id is the one in the marker)
   sync.py review show ID        where one finding occurs, masked
   sync.py review --checkpoint REV
                                 the values a checkpoint of REV is refused for that the remote does not
                                 already hold, masked, with path and blob, and the refusals no acceptance clears
   sync.py review accept ID... [--checkpoint REV] --reason TEXT
                                 record findings as false positives; a person at a terminal only
-  sync.py allow                 the allow list: false positives by value, approved or proposed
+  sync.py allow                 the allow list: values a person approved, which stay in a log as found, and
+                                proposals for one
   sync.py allow propose ID... --reason TEXT [--no-commit]
-                                propose open warn findings for the allow list (an agent may); commits
-                                the proposal (--no-commit leaves it in @)
+                                propose a redacted value of a review kind for the allow list, by the id in
+                                its marker (an agent may; optional, for a log's readability: nothing waits
+                                for it); commits the proposal (--no-commit leaves it in @)
   sync.py allow approve [ID...] approve proposals, all or those named; a person at a terminal only;
-                               commits the decision (--no-commit leaves it in @)
+                                commits the decision (--no-commit leaves it in @). The value stays in
+                                every log made afterwards, and is put back in a log not uploaded yet when
+                                that log is sealed again before its upload
+  sync.py allow rekey [--dry-run] [--no-commit] | --copy PATH
+                                name the list's entries under this machine's key in place of the plain
+                                hash of their value; a person at a terminal only, anyone with --dry-run
+                                or on a copy; says which proposals it could not rename
   sync.py allow add VALUE --kind KIND --reason TEXT [--no-commit]
                                 allow a value before it is found; a person at a terminal only
   sync.py allow drop ID...      remove entries, proposed or approved
@@ -153,7 +163,7 @@ Commands:
                                 recorded as having taken, here or in a commit (status 1 when there is one)
   sync.py stamp [--full]        after a change to redaction_rules.py: rescan everything, then
                                 record the rules as applied, so older files aren't scanned again;
-                                open warnings become allow-list proposals, open errors refuse it
+                                open errors refuse it, and nothing is proposed for the allow list
   sync.py stamp --equivalent    keep the last stamp's date for rules that give the same results as
                                 the stamped ones at @- on every transcript, log and published file
   sync.py init                  per-clone jj config (file size limit, trace-push alias)
@@ -209,8 +219,8 @@ import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
 import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
-from redactor import LocalCache, _mask, atomic_write, decoded, decompress, finding_id, gz_digest, prefix_digests, sha256
-from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp
+from redactor import LocalCache, _mask, atomic_write, decoded, decompress, gz_digest, prefix_digests, sha256
+from redaction_rules import MARKER_ID, NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
 REPO = Path(__file__).resolve().parents[2]
 CHANGES = REPO / "llm-dlc"
@@ -431,6 +441,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     for credential in sorted(ORIGINALS_CREDENTIALS.glob("r2-originals-*")) if ORIGINALS_CREDENTIALS.is_dir() else []:
         secrets += [v for k, v in read_r2_credentials(credential).items() if k in ("access_key_id", "secret_access_key")]
     secrets += rotating_literals()
+    secrets.append(finding_key().hex())  # the key of the review kinds' ids: quoted anywhere, it is removed like the others
     pairs += [(v, "[REDACTED:local-secret]", 0, "local-secret") for v in secrets if len(v) >= 12]
     if EXTRA_REDACTIONS.exists():
         for line in EXTRA_REDACTIONS.read_text().splitlines():
@@ -439,6 +450,81 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
                 pairs.append((lit.strip(), rep.strip() or "[REDACTED]", 0, "redact.txt literal"))
     pairs.sort(key=lambda p: -len(p[0]))
     return pairs, user
+
+
+FINDING_KEY = "finding-ids.key"  # in STATE: the key of the review kinds' finding ids (finding_key)
+_FINDING_KEYS: dict[str, bytes] = {}
+_OWN_KEYS: set[str] = set()  # the state folders whose key could not be read or made: this process marks under one of its own
+
+
+def _read_finding_key(path: Path) -> bytes | None:
+    try:
+        key = bytes.fromhex(path.read_text().strip())
+    except FileNotFoundError:
+        return None
+    except ValueError:
+        key = b""
+    if len(key) < 16:
+        raise OSError(f"{path} holds no key: move it away, and the next command makes one (markers made under the key it "
+                      "held are then never put back, and proposals named under it name nothing)")
+    return key
+
+
+def finding_key() -> bytes:
+    """The key the ids of the review kinds are made under (redaction_rules.finding_id): 32 random bytes, made once
+    on this machine, in the state folder, readable by this user alone. It is in no commit, no log (it is one of this
+    machine's secrets, personal_literals, so the redactor removes it wherever it is quoted) and no record of the
+    archive. A marker in a log and an entry of the allow list name a value by an id under it, so neither can be
+    matched to a value by hashing candidates, as a plain hash can for an address or a short name. Made with a link,
+    which fails when a key is already there: two first commands at once keep one key. Losing it loses no decision
+    (an approved value is known by the value) and exposes nothing: markers made under it are then never put back,
+    and proposals named under it name nothing (`sync.py allow rekey` says which). When the file cannot be read or
+    made, this process uses a key of its own and says so in the hook log: what it marks stays marked."""
+    path = STATE / FINDING_KEY
+    if (key := _FINDING_KEYS.get(str(path))) is not None:
+        return key
+    try:
+        key = _read_finding_key(path)
+        if key is None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f".{path.name}.{os.getpid()}.{os.urandom(4).hex()}.tmp")
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                with open(fd, "w") as f:
+                    f.write(os.urandom(32).hex() + "\n")
+                os.link(tmp, path)
+            except FileExistsError:
+                pass  # another command made it first: that one is the key
+            finally:
+                tmp.unlink(missing_ok=True)
+            key = _read_finding_key(path)
+            if key is None:
+                raise OSError(f"{path} could not be made")
+    except OSError as e:
+        log(f"the key of the finding ids could not be read or made ({e}): this command marks under a key of its own, "
+            "and what it marks cannot be put back by an approval")
+        key = os.urandom(32)
+        _OWN_KEYS.add(str(path))
+    _FINDING_KEYS[str(path)] = key
+    return key
+
+
+def finding_key_kept() -> bool:
+    """Whether this machine's key is the one in use. When it could not be read or made, this command marks under a key
+    of its own, which is gone when it ends: an id made under it may stand in a log, as a marker nothing puts back,
+    and must not be written into the allow list, where it would name nothing from the next command on."""
+    finding_key()
+    return str(STATE / FINDING_KEY) not in _OWN_KEYS
+
+
+def finding_key_id(key: bytes | None = None) -> str:
+    """What says which key ids were made under, and nothing of the key: the allow list records it (`ids`)."""
+    return hmac.new(key or finding_key(), b"llm-trace finding ids", hashlib.sha256).hexdigest()[:16]
+
+
+def finding_id(kind: str, value: str) -> str:
+    """A finding's id on this machine: keyed for a review kind, the plain hash for a kind the redactor removes."""
+    return redactor.finding_id(kind, value, finding_key())
 
 
 def load_reviewed() -> dict[str, dict]:
@@ -474,8 +560,17 @@ class Redactor(redactor.Redactor):
             reviewed, allowed = held.get(REVIEWED.name, {}), held.get(ALLOWLIST.name, {})
         reviewed = {fid: e for fid, e in reviewed.items() if fid not in open_.get(REVIEWED.name, {})}
         allowed = {fid: e for fid, e in allowed.items() if fid not in open_.get(ALLOWLIST.name, {})}
-        super().__init__(personal_literals(), reviewed | allowed)
+        # An approved value is known by the value itself, whatever names its entry (an id under this machine's key,
+        # under another's, or the plain hash of before policy 10): it is left in a log as found, and a finding of it
+        # is left out, under the id this machine gives it.
+        key = finding_key()
+        approved = sorted({(e["kind"], e["value"]) for e in allowed.values()
+                           if isinstance(e.get("value"), str) and e.get("kind") in ALLOWABLE_KINDS})
+        allowed = {redactor.finding_id(e["kind"], e["value"], key): e for e in allowed.values()
+                   if isinstance(e.get("value"), str) and e.get("kind") in ALLOWABLE_KINDS}
+        super().__init__(personal_literals(), reviewed | allowed, (key.hex(), [list(pair) for pair in approved], sorted(reviewed)))
         self.at = at
+        self.kept: set[str] = set()  # the ids of what it marked that remember_marked has kept
 
     def fingerprint(self) -> str:
         """Of the rules this process loaded (detections.LOADED), not of what the files hold when a cache is opened:
@@ -811,8 +906,11 @@ def tools_digest() -> str:
 
 
 def redacted_incrementally(raw: bytes, sid: str, key: str, redact: Redactor, cache: LocalCache | None) -> bytes:
-    """redactor.redacted_incrementally, reusing session sid's stored logs."""
-    return redactor.redacted_incrementally(raw, key, redact, cache, lambda sha: load_log(sid, sha))
+    """redactor.redacted_incrementally, reusing session sid's stored logs. The values it marked are kept on this
+    machine (remember_marked): the log no longer holds them."""
+    data = redactor.redacted_incrementally(raw, key, redact, cache, lambda sha: load_log(sid, sha))
+    remember_marked(redact, sid)
+    return data
 
 
 class ScanCache(redactor.ScanCache):
@@ -837,7 +935,8 @@ class ScanCache(redactor.ScanCache):
         n = size if size is not None else None if callable(data) else len(data)
         known = self.entries.get(sha)
         # A row that does not hold what a scan of a log keeps is no result: the log is read again and the row replaced.
-        whole = lambda e: isinstance(e.get("leaks"), dict) and isinstance(e.get("review"), dict) and isinstance(e.get("bytes"), int)
+        whole = lambda e: (isinstance(e.get("leaks"), dict) and isinstance(e.get("review"), dict) and isinstance(e.get("marked"), dict)
+                           and isinstance(e.get("bytes"), int))
         if known is None or (n is not None and known["bytes"] != n):
             if (entry := self.store.get(sha, scope, n)) is not None and whole(entry):
                 self.entries[sha] = entry
@@ -849,7 +948,8 @@ class ScanCache(redactor.ScanCache):
         before = self.entries.get(sha)
         entry = super().hits(sid, sha, data, size)
         if entry is not before:
-            self.store.put(sha, scope, {"leaks": entry["leaks"], "review": entry["review"]}, entry["bytes"], sid)
+            self.store.put(sha, scope, {"leaks": entry["leaks"], "review": entry["review"], "marked": entry.get("marked") or {},
+                                        "plain": entry.get("plain") or {}}, entry["bytes"], sid)
         else:
             self.answered[sha, scope] = sid
         return entry
@@ -867,7 +967,8 @@ class ScanCache(redactor.ScanCache):
         for scope in sorted({scope for _, scope in self.answered}):
             digests = [sha for sha, s in self.answered if s == scope and sha in self.entries]
             held = self.store.known(digests, scope)
-            rows = [(sha, {"leaks": self.entries[sha]["leaks"], "review": self.entries[sha]["review"]}, self.entries[sha]["bytes"],
+            rows = [(sha, {"leaks": self.entries[sha]["leaks"], "review": self.entries[sha]["review"],
+                           "marked": self.entries[sha].get("marked") or {}, "plain": self.entries[sha].get("plain") or {}}, self.entries[sha]["bytes"],
                      self.answered[sha, scope]) for sha in digests if sha not in held]
             if rows:
                 self.store.put_many(rows, scope)
@@ -908,12 +1009,40 @@ def with_publications(sid: str, m: dict) -> dict:
         try:
             import promotion  # llm-dlc/tools/promotion.py
             urls = promotion.published_urls(sys.modules[__name__])
+            again = promotion.resealed(sys.modules[__name__])
         except Exception:
             return m
-        for sha, info in logs.items():
-            if isinstance(info, dict) and not info.get("url") and not info.get("withdrawn") and (url := urls.get((sid, sha))):
-                info["url"] = url
+        for sha, info in list(logs.items()):
+            if isinstance(info, dict) and not info.get("url") and not info.get("withdrawn"):
+                if url := urls.get((sid, sha)):
+                    info["url"] = url
+                elif (new := again.get((sid, sha))) and (url := urls.get((sid, new))) and not sealed_again(logs, sha):
+                    # Sealed again before its upload, by a release that changes no workspace: the manifest learns here
+                    # which log it was published as, and that log's URL.
+                    info["resealed"] = new
+                    other = logs.setdefault(new, {"bytes": None, "lines": None, "gzip_bytes": None, "url": None})
+                    if isinstance(other, dict) and not other.get("withdrawn"):
+                        other["url"] = url
     return m
+
+
+def sealed_again(logs, sha: str | None) -> str | None:
+    """The log a session's manifest says this one was sealed again as before its upload (Uploader.sealed_again):
+    `logs[sha]["resealed"]`, the name of another log of the session. The log a commit names is then never public
+    itself: it stays in the private archive, and the other one is what was published in its place."""
+    info = logs.get(sha) if isinstance(logs, dict) and sha else None
+    new = info.get("resealed") if isinstance(info, dict) else None
+    return new if isinstance(new, str) and re.fullmatch(r"[0-9a-f]{64}", new) and new != sha else None
+
+
+def published_as(logs, sha: str | None) -> tuple[str | None, str | None]:
+    """(log, URL) of what is public for a log a commit or a manifest names: the log itself, or the one it was sealed
+    again as. (None, None) when neither is."""
+    for name in (sha, sealed_again(logs, sha)):
+        info = logs.get(name) if isinstance(logs, dict) and name else None
+        if isinstance(info, dict) and info.get("url"):
+            return name, info["url"]
+    return None, None
 
 
 def save_manifest(sid: str, m: dict) -> None:
@@ -1350,6 +1479,11 @@ def cmd_trace(args: list[str]) -> int:
                     state += f" (restricted occurrence {info['withheldOccurrence']})"
             elif info and info.get("url"):
                 state = f"public  {info['url']}"
+            elif (new := sealed_again(m.get("logs"), sha)):
+                url = published_as(m.get("logs"), sha)[1]
+                state = (f"sealed again before its upload as {new[:12]}, with the values a person approved put back and the "
+                         "values of review kinds nobody approved redacted: " + (f"public  {url}" if url else "pending")
+                         + "; the log as the commit names it is in the private archive")
             elif log_path(sid, sha).exists():
                 state = "pending: stored in this workspace; a promotion uploads it"
             else:
@@ -1437,6 +1571,7 @@ def finalize_logs(sid: str, m: dict) -> None:
     keep = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
     keep |= {sha for c in m.get("commits", []) for sha in commit_logs(c)}
     keep |= {sha for sha, info in m.get("logs", {}).items() if info.get("withheldOccurrence")}
+    keep |= {new for sha in sorted(keep) if (new := sealed_again(m.get("logs"), sha))}  # what a kept log was published as
     logs = {}
     for sha in sorted(keep):
         entry = {"bytes": None, "lines": None, "gzip_bytes": None, "url": None, **(m.get("logs", {}).get(sha) or {})}
@@ -1538,7 +1673,9 @@ def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> 
             changes.append(f"### (in progress)\n\n{ref}, not yet described")
             continue
         withdrawn = c.get("log_sha256") and (m.get("logs", {}).get(c["log_sha256"]) or {}).get("withdrawn")
+        again = sealed_again(m.get("logs"), c.get("log_sha256"))  # published under another name: the link goes there
         log_ref = (f" · log `{c['log_sha256'][:12]}` withdrawn: {_escape_html(withdrawn)}" if withdrawn
+                   else f" · log `{c['log_sha256'][:12]}`, published as [log `{again[:12]}`]({log_url(sid, again)})" if again
                    else f" · [log `{c['log_sha256'][:12]}`]({log_url(sid, c['log_sha256'])})" if c.get("log_sha256") else "")
         changes.append(f"### {_escape_html(c['summary'])}\n\n{ref}{log_ref}"
                        + (f"\n\n{_escape_html(c['body'])}" if c.get("body") else ""))
@@ -1641,6 +1778,7 @@ def publish_runs(redact: Redactor) -> None:
         for path, sid in run_records():
             if sid and manifest_path(sid).exists():
                 write_if_changed(runs_dir(sid) / path.name, redacted_record(path, redact))
+                remember_marked(redact, sid)  # a value of a review kind is a marker in the copy, as in a log
 
 
 def run_notes(redact: Redactor | None = None) -> list[str]:
@@ -2555,9 +2693,13 @@ class Uploader:
     With LLM_TRACES_FULL=1 nothing is taken from them."""
 
     def __init__(self, redact: Redactor, scans: ScanCache | None = None, checks: CheckCache | None = None,
-                 record: UploadRecord | None = None, puts: int = 1, where=None) -> None:
+                 record: UploadRecord | None = None, puts: int = 1, where=None, place=None) -> None:
         self.redact = redact
         self.where = where or log_path  # (session, log) -> the .gz file to send: a workspace's, or one the archive gave
+        # (session, content) -> the .gz file of a log sealed again before its upload: in this checkout's traces, or
+        # where a release keeps what it publishes, which changes no workspace.
+        self.place = place or (lambda sid, data: log_path(sid, store_log(sid, data)["sha256"]))
+        self.resealed: dict[tuple[str, str], dict] = {}  # (session, log) -> what it was sealed again as, and why
         self.scans = scans or ScanCache(redact, path=None)
         self.checks = checks or CheckCache(redact, path=None)
         self.record = record or UploadRecord()
@@ -2599,17 +2741,29 @@ class Uploader:
             if actual != sha:
                 raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: its content does not match its name")
             found = self.scans.hits(sid, actual, data if data is not None else (lambda gz=gz: decompress(gz)), size)
-            del data, gz
             if leaks := self.redact.cached_leaks(found):
                 raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: unredacted {leaks}")
-            for warning in self.redact.cached_review(found):
-                print(f"warn  {sid[:8]}/{sha[:12]}: {warning}")
-        with self.puts:
-            self.stop_point(sid, sha)
-            if (sid, sha) in withdrawn_logs():  # asked again here: it may have been withheld since this upload began
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
-            self.record.mark(sid, sha, "attempted")
-            put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
+            again = self.sealed_again(sid, sha, found, data if data is not None else decompress(gz)) if self.redact.reseals(found) else None
+            del data, gz
+            if again is not None and (sid, again["sha256"]) in self.withdrawn:
+                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it is log {again['sha256'][:12]}, which is "
+                                   "on record as withdrawn on this machine. The withdrawal stands for this log too")
+            if again is None:  # as it was sealed; what the rules leave for a person is said, as it always was
+                for warning in self.redact.cached_review(found):
+                    print(f"warn  {sid[:8]}/{sha[:12]}: {warning}")
+        named = sha  # the log a commit names; what goes out is that log, or the one it was sealed again as
+        if again is not None:
+            sha, path = again["sha256"], again["path"]
+            url = log_url(sid, sha)
+            print(f"note  {sid[:8]}/{named[:12]}: sealed again as {sha[:12]} before its upload: {again['restored']} marker(s) put back "
+                  f"to a value a person approved, {again['marked']} value(s) of review kinds redacted")
+        if again is None or not remote_matches(url, sha):
+            with self.puts:
+                self.stop_point(sid, named)
+                if {(sid, named), (sid, sha)} & withdrawn_logs():  # asked again here: it may have been withheld since this upload began
+                    raise RuntimeError(f"refusing to upload log {named[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
+                self.record.mark(sid, sha, "attempted")
+                put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
         if not remote_matches(url, sha):
             # Verified from the served URL, apart from the put: a put that created nothing found an object under
             # the log's name, and other bytes there are never written over. That is a person's to look at.
@@ -2620,7 +2774,54 @@ class Uploader:
             raise RuntimeError(f"uploaded {url} but the CDN does not serve content with sha256 {sha}")
         transfers.note_public(f"{sid}/{sha}", None)
         self.record.mark(sid, sha, "verified")
+        if again is not None:
+            self.resealed[sid, named] = again  # only now: the log it was sealed again as is public
         return url
+
+    def sealed_again(self, sid: str, sha: str, found: dict, data: bytes) -> dict | None:
+        """A log that is not public yet, brought to the decisions in force before it goes out (Rules.resealed): a
+        marker whose value a person approved since the log was made is put back to the value, and a value of a review
+        kind that nobody approved, which a log made before policy 10 holds as found, becomes its marker. The result
+        is another log, with another name: it is stored (`place`), read under the rules like any log, and sealed in
+        the private archive beside the one it replaces, which stays there as the commit named it. None when nothing
+        changes. When the result would hold what the rules remove (a value put back beside text that makes it a
+        credential), nothing is put back and that is said: the log is still sealed again for the values of review
+        kinds nobody approved, which a log of before policy 10 holds as found, so none goes out for want of a
+        restore. A published log never comes here: `upload` asks the CDN first."""
+        for restore in (True, False):
+            with perf.phase("seal logs again"):
+                new, restored, marked = self.redact.resealed(data, restore=restore)
+            remember_marked(self.redact, sid)  # the values it marked are kept here, as for a log made now
+            digest = sha256(new)
+            if digest == sha:
+                return None
+            entry = self.scans.hits(sid, digest, new)
+            if not (leaks := self.redact.cached_leaks(entry)):
+                break
+            if not restore:  # marking alone takes values out: this cannot be, and nothing unread goes out if it is
+                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it would hold unredacted {leaks}")
+            print(f"warn  {sid[:8]}/{sha[:12]}: with {restored} approved value(s) put back it would hold unredacted {leaks}: "
+                  "no value is put back in it, and its markers stay")
+        del data
+        path = self.place(sid, new)
+        again = {"sha256": digest, "path": path, "restored": restored, "marked": marked, "bytes": len(new),
+                 "lines": new.count(b"\n"), "gzip_bytes": path.stat().st_size}
+        del new
+        try:  # "seal again": beside the log it replaces, when that one is in the archive (a test's made-up log is not)
+            import artifacts
+            if not artifacts.off():
+                archive = artifacts.Archive()
+                try:
+                    if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
+                        archive.seal_log(path, digest, f"llm-dlc/traces/{sid}/logs/{digest}.jsonl.gz", session=sid,
+                                         notes={"stage": "sealed again before its upload", "replaces": sha, "restored": restored,
+                                                "marked": marked, "workspace": REPO.name})
+                finally:
+                    archive.close()
+        except Exception:
+            log(traceback.format_exc())
+        perf.count("trace logs sealed again before their upload")
+        return again
 
 
 def upload_log(sid: str, sha: str, redact: Redactor) -> str:
@@ -2653,8 +2854,12 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
             wanted.add(m["log"]["sha256"])
         logs = m.setdefault("logs", {})
         todo += [(sid, sha) for sha in sorted(wanted)
-                 if not logs.get(sha, {}).get("url") and not logs.get(sha, {}).get("withdrawn")]
-    if kept_back := sorted(set(todo) & withdrawn_logs()):
+                 if not logs.get(sha, {}).get("url") and not logs.get(sha, {}).get("withdrawn") and not published_as(logs, sha)[1]]
+    gone = withdrawn_logs()
+    # A withdrawal of the log a log was sealed again as stands for the log itself: sealed again it would be that log.
+    again_gone = {(sid, sha) for sid, sha in todo if (new := sealed_again(manifests[sid].get("logs"), sha))
+                  and ((sid, new) in gone or (manifests[sid]["logs"].get(new) or {}).get("withdrawn"))}
+    if kept_back := sorted((set(todo) & gone) | again_gone):
         # Withheld in another workspace of this machine, whose manifest is not this one's: the fact is what says so.
         print(f"{len(kept_back)} log(s) are on record as withdrawn on this machine and are not uploaded: "
               + ", ".join(f"{sid[:8]}/{sha[:12]}" for sid, sha in kept_back))
@@ -2669,6 +2874,14 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
     facts = []
 
     def served(sid: str, sha: str, url: str) -> None:
+        if again := uploader.resealed.get((sid, sha)):
+            # What went out is the log this one was sealed again as: the manifest names it beside the one the commits
+            # name, which is never public, and both are facts (promotion.resealed).
+            logs, named, sha = manifests[sid]["logs"], sha, again["sha256"]
+            logs.setdefault(named, {})["resealed"] = sha
+            logs[sha] = {**{k: again[k] for k in ("bytes", "lines", "gzip_bytes")}, "url": None, **(logs.get(sha) or {})}
+            facts.append(promotion.record_publication(sys.modules[__name__], sid, named, "resealed", **{"as": promotion.qualified(sha)},
+                                                    restored=again["restored"], marked=again["marked"]))
         manifests[sid]["logs"].setdefault(sha, {})["url"] = url
         save_manifest(sid, manifests[sid])
         facts.append(promotion.record_publication(sys.modules[__name__], sid, sha, "public", url=url,
@@ -3480,7 +3693,8 @@ def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> di
                 found = scans.hits(sid, sha, lambda path=path: decompress(path.read_bytes()), size)
             except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
                 continue
-            decided[sid, sha] = "refused" if redact.cached_leaks(found) else "needs-a-person" if redact.cached_review(found) else "eligible"
+            # A value of a review kind no longer waits for a person: it is a marker, or becomes one before the upload.
+            decided[sid, sha] = "refused" if redact.cached_leaks(found) else "eligible"
     finally:
         redact.skipped = skipped
     promotion.record_decisions(sys.modules[__name__], decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
@@ -3780,7 +3994,7 @@ def cmd_scan(args: list[str]) -> int:
             name = sid_of(p) if path == p else f"{sid_of(p)} agent {path.stem}"
             raw, data = redacted_now(path, sid_of(p), key, redact, transcripts)
             found = scans.hits(sid_of(p), sha256(data), data)
-            kinds = Counter(k.decode() for k in re.findall(rb"\[REDACTED:([a-z.\-]+)\]", data))
+            kinds = Counter(k.decode() for k in re.findall(rb"\[REDACTED:([a-z.\-]+)(?:#[0-9a-f]+)?\]", data))
             print(f"{name}: {len(raw):,} B raw, {len(data):,} B redacted; "
                   + (", ".join(f"{k} {n}" for k, n in kinds.most_common()) if kinds else "no redaction markers"))
             for kind in redact.cached_leaks(found):
@@ -3788,6 +4002,11 @@ def cmd_scan(args: list[str]) -> int:
                 errors += 1
             for warning in redact.cached_review(found):
                 print(f"  warn  {warning}")
+            waiting, back = redact.marked_ids(found)
+            if waiting:
+                print(f"  note  {len(waiting)} value(s) of review kinds are redacted and not reviewed ({_kinds_of(waiting)})")
+            if back:
+                print(f"  note  {len(back)} value(s) approved since stand redacted: put back when the log is sealed again")
     save_previewed(scans, checks)
     if redact.skipped:
         print(f"left out as reviewed false positives: {_skipped(redact)}")
@@ -3796,6 +4015,11 @@ def cmd_scan(args: list[str]) -> int:
 
 def _skipped(redact: Redactor) -> str:
     return ", ".join(f"{kind} ×{n}" for kind, n in sorted(redact.skipped.items()))
+
+
+def _kinds_of(found) -> str:
+    """(kind, id) pairs as `kind ×n` words."""
+    return ", ".join(f"{kind} ×{n}" for kind, n in sorted(Counter(kind for kind, _ in found).items()))
 
 
 def texts_to_check(redact: Redactor, everything: bool = False, transcripts: LocalCache | None = None):
@@ -3828,6 +4052,8 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
             path = log_path(sid, sha)
             if info.get("url") or (info.get("withdrawn") and info.get("withheldOccurrence")) or not path.exists() or not due(path):
                 continue
+            if published_as(m.get("logs"), sha)[1]:
+                continue  # sealed again and published under that name: this one never goes out
             if checks is None:
                 data = load_log(sid, sha)
                 yield sid, sid, sha256(data), data, len(data)
@@ -3850,44 +4076,85 @@ def open_findings(redact: Redactor, everything: bool = False, values: bool = Fal
     scans, checks, transcripts = preview_caches(redact, full)
     skipped = Counter(redact.skipped)
     found: dict[str, dict] = {}
+    marked: dict[tuple[str, str], dict] = {}
     for where, sid, sha, content, size in scan_targets(redact, everything, transcripts, checks):
         entry, where = scans.hits(sid, sha, content, size), where[:8]
         for level, part in (("ERROR", "leaks"), ("warn", "review")):
             for kind, rows in entry[part].items():
                 for fid, (masked, n) in rows.items():
-                    if kind not in NEVER_REVIEWED and fid in redact.reviewed:
+                    if redact.decided(kind, fid, entry.get("plain")):
                         redact.skipped[kind] += n
                         continue
                     row = found.setdefault(fid, {"level": level, "kind": kind, "masked": masked, "count": 0,
                                                  "where": set()})
                     row["count"] += n
                     row["where"].add(where)
+        for kind, mid in redact.marked_ids(entry)[0]:  # a marker nobody approved the value of: a redaction to review
+            row = marked.setdefault((kind, mid), {"level": "redacted", "kind": kind, "masked": NOT_HELD, "count": 0, "where": set()})
+            row["count"] += entry["marked"][kind][mid]
+            row["where"].add(where)
     save_previewed(scans, checks)
-    known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | scans.values
+    known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | scans.values | redact.marked
+    known = {fid: pair for fid, pair in known.items() if redact.id_of(*pair) == fid}  # the id names the kind and the value, under this redactor's key
     for fid, row in found.items():
-        if fid in known and finding_id(*known[fid]) == fid:  # the id names the kind and the value
+        if fid in known:
             row["value"] = known[fid][1]
+    by_marker = {(kind, fid[:MARKER_ID]): fid for fid, (kind, _) in known.items()}
+    for (kind, mid), row in marked.items():  # under its whole id where its value is held here, else under the marker's
+        if (fid := by_marker.get((kind, mid))) is not None:
+            row.update(value=known[fid][1], masked=_mask(known[fid][1]))
+        if fid is not None and (standing := found.get(fid)) is not None:
+            # The same value also stands as found, in a log made before policy 10: one row, of the value that is
+            # still to be seen, with every place either was found. Filed over it, the marker's row hid that one.
+            standing["count"] += row["count"]
+            standing["where"] |= row["where"]
+            continue
+        found[fid or mid] = row
     if values and any("value" not in row for row in found.values()):
         perf.count("findings scanned again for their values")
         redact.skipped = skipped
-        return scanned_findings(redact, everything)
+        # Every row with its value, as asked: a marker whose value is held nowhere here any more (its transcript is
+        # gone, and so is this machine's record of it) can be listed, and cannot be shown, proposed or approved.
+        return {fid: row for fid, row in scanned_findings(redact, everything).items() if "value" in row}
     remember_findings({fid: row for fid, row in found.items() if "value" in row})
     return found
 
 
 def scanned_findings(redact: Redactor, everything: bool = False) -> dict[str, dict]:
-    """open_findings worked out from the texts alone, with every value: no cache is read."""
+    """open_findings worked out from the texts alone, with every value: no cache is read. A transcript is redacted
+    whole, so the value of each marker in what it gives is known again (Rules.marked); a marker in a stored log
+    whose transcript is gone keeps the value this machine held of it, or none."""
     found: dict[str, dict] = {}
+    marked: dict[tuple[str, str], dict] = {}
+    approved = redact.approved_markers()
     for where, _, _, content, _ in scan_targets(redact, everything, None):
         text = content.decode(errors="replace")
         for level, hits in (("ERROR", redact.leak_hits(text)), ("warn", redact.review_hits(text))):
             for kind, values in hits.items():
                 for value, n in values.items():
-                    row = found.setdefault(finding_id(kind, value), {"level": level, "kind": kind, "masked": _mask(value),
-                                                                     "value": value, "count": 0, "where": set()})
+                    row = found.setdefault(redact.id_of(kind, value), {"level": level, "kind": kind, "masked": _mask(value),
+                                                                       "value": value, "count": 0, "where": set()})
                     row["count"] += n
                     row["where"].add(where[:8])
-    remember_findings(found)
+        for kind, rows in redactor.markers_in(content).items():
+            for mid, n in rows.items():
+                if (kind, mid) not in approved:
+                    row = marked.setdefault((kind, mid), {"level": "redacted", "kind": kind, "masked": NOT_HELD, "count": 0, "where": set()})
+                    row["count"] += n
+                    row["where"].add(where[:8])
+    known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | redact.marked
+    by_marker = {(kind, fid[:MARKER_ID]): fid for fid, (kind, value) in known.items() if redact.id_of(kind, value) == fid}
+    for (kind, mid), row in marked.items():
+        if (fid := by_marker.get((kind, mid))) is not None:
+            row.update(value=known[fid][1], masked=_mask(known[fid][1]))
+        if fid is not None and (standing := found.get(fid)) is not None:
+            # The same value also stands as found, in a log made before policy 10: one row, of the value that is
+            # still to be seen, with every place either was found. Filed over it, the marker's row hid that one.
+            standing["count"] += row["count"]
+            standing["where"] |= row["where"]
+            continue
+        found[fid or mid] = row
+    remember_findings({fid: row for fid, row in found.items() if "value" in row})
     return found
 
 
@@ -3899,16 +4166,57 @@ def load_findings_cache() -> dict[str, dict]:
 
 
 def remember_findings(found: dict[str, dict]) -> None:
-    """Keep what a scan found, merged with what earlier scans did, for `allow propose` and
-    `allow approve`. The file holds real values, so only its owner can read it."""
-    cache = load_findings_cache()
-    for fid, f in found.items():
-        cache[fid] = {"level": f["level"], "kind": f["kind"], "value": f["value"], "count": f["count"],
-                      "where": sorted(f["where"])}
+    """Keep what a scan found, merged with what earlier scans did, for `allow propose` and `allow approve`. The file
+    holds real values, so only its owner can read it. Since policy 10 it is also where this machine keeps the value
+    of each marker it made (remember_marked): a log no longer holds it, and only the session's transcript and the
+    restricted archive do besides. So one command's merge must not undo another's: it is read, merged and written
+    under a lock, where until then the later of two writers won. A marked value's row keeps every place it was seen."""
+    if not found:
+        return
+    import fcntl
     try:
-        atomic_write(FINDINGS_CACHE, json.dumps(cache, ensure_ascii=False), private=True)
+        FINDINGS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        with open(FINDINGS_CACHE.with_suffix(".lock"), "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            cache = load_findings_cache()
+            for fid, f in found.items():
+                row = {"level": f["level"], "kind": f["kind"], "value": f["value"], "count": f["count"], "where": sorted(f["where"])}
+                if f["level"] == "redacted" and (old := cache.get(fid)) and old.get("level") == "redacted":
+                    row["where"] = sorted(set(row["where"]) | set(old.get("where") or []))
+                    row["count"] = max(row["count"], int(old.get("count") or 0))
+                cache[fid] = row
+            atomic_write(FINDINGS_CACHE, json.dumps(cache, ensure_ascii=False), private=True)
     except OSError:
-        pass  # a cache: the next propose or approve scans instead
+        pass  # the next propose or approve reads the transcripts instead
+
+
+NOT_HELD = "(its value is not held on this machine)"  # in place of a masked value, for a marker nothing here explains
+NOT_SHOWN = "(redacted: its mask is shown at a person's terminal)"
+
+
+def shown_mask(row: dict) -> str:
+    """What a listing prints of a finding's value. A value that stands in the logs is masked, as ever. A value the
+    logs hold a marker for is in no log, and an agent's session is a log: no part of it is printed (three characters
+    and a length of an address would be most of what the marker's keyed id keeps back) except to a person at a
+    terminal, so a caller that is neither (a script, a pipe) gets none either. The words around the marker
+    (`review show`) are what an agent judges it by."""
+    return NOT_SHOWN if row.get("level") == "redacted" and row.get("masked") != NOT_HELD and not person_at_terminal() else row["masked"]
+
+
+def remember_marked(redact: Redactor, where: str | None = None) -> int:
+    """Keep the values this redactor marked since it was last asked (Rules.marked), by their ids, with the session
+    they were marked in: what `review`, `allow propose` and `allow approve` then show and take, and what puts a
+    value back once a person has approved it. Returns how many were new to this redactor."""
+    kept = getattr(redact, "kept", None)
+    if kept is None:
+        return 0
+    new = {fid: pair for fid, pair in redact.marked.items() if fid not in kept}
+    if new:
+        remember_findings({fid: {"level": "redacted", "kind": kind, "value": value, "count": 0,
+                                 "where": {where[:8]} if where else set()} for fid, (kind, value) in new.items()})
+        kept.update(new)
+        perf.count("marked values kept", len(new))
+    return len(new)
 
 
 def person_at_terminal() -> bool:
@@ -4130,18 +4438,23 @@ def show_finding(prefix: str, limit: int = 4) -> int:
         print(f"{prefix} matches {len(matches)} open finding(s)", file=sys.stderr)
         return 1
     f = found[matches[0]]
-    print(f"{matches[0][:8]}  {f['level']}  {f['kind']}  ×{f['count']}  {f['masked']}  in {', '.join(sorted(f['where']))}")
+    print(f"{matches[0][:8]}  {f['level']}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}")
     excerpts: Counter = Counter()
     # Only the texts of the sessions the finding is in are read. Reading every one decompressed each stored log, about
     # 11 GB for 356 logs on 2026-11-26, and took 50 s to over 200 s for each finding an agent looked at (VF-070, item 6).
     _, checks, transcripts = preview_caches(redact, False)
+    # A redacted value is in the text as its marker: the words around the marker are what is shown.
+    redacted = f["level"] == "redacted"
+    needle = redaction_rules.marker(f["kind"], matches[0]) if redacted else f["value"]
     for where, _, _, content, _ in scan_targets(redact, False, transcripts, checks):
         if where[:8] not in f["where"]:
             continue
         text = (content if isinstance(content, bytes) else content()).decode(errors="replace")
         for line in text.splitlines():
-            if (at := line.find(f["value"])) >= 0:
-                excerpts[masked_excerpt(redact, line, at, len(f["value"]))] += 1
+            if (at := line.find(needle)) >= 0:
+                excerpt = masked_excerpt(redact, line, at, len(needle))
+                # A marker is no value: it is shown whole, where a value is shown masked.
+                excerpts[excerpt.replace(_mask(needle), needle) if redacted else excerpt] += 1
     for excerpt, n in excerpts.most_common(limit):
         print(f"  ×{n}  {excerpt}")
     if len(excerpts) > limit:
@@ -4163,31 +4476,20 @@ def cmd_stamp(args: list[str]) -> int:
         return 2
     found = open_findings(Redactor(), everything=True, full=args == ["--full"])
     for fid, f in sorted(found.items()):
-        print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {f['masked']}  in {', '.join(sorted(f['where']))}")
+        print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}")
     blocking = {fid for fid, f in found.items() if f["level"] == "ERROR" or f["kind"] not in ALLOWABLE_KINDS}
     if blocking:
         print(f"refused: {len(blocking)} open error(s) would stop being reported; fix or settle them first", file=sys.stderr)
         return 1
-    if carried := carry_as_proposals(found):
-        print(f"warn  {carried} open warning(s) proposed for the allow list, so they keep warning in `check` "
-              f"until a person runs: python3 llm-dlc/tools/sync.py allow approve (or drops them)")
+    # Until policy 10 an open warning was carried onto the allow list as a proposal, so that it kept warning. A value
+    # of a review kind is now a marker in every log made, and one that stands as found in a log not uploaded yet is
+    # marked before its upload (Uploader.resealed): nothing waits for a person, and nothing is proposed for them.
+    if waiting := sum(1 for f in found.values() if f["level"] != "ERROR"):
+        print(f"note  {waiting} value(s) of review kinds are redacted, or will be before an upload, and nobody has reviewed "
+              "them: `sync.py review` lists them, and an approval puts one back")
     redaction_rules.write_stamp()
     print(f"stamped {redaction_rules.source_hash()[:12]}")
     return 0
-
-
-def carry_as_proposals(found: dict[str, dict]) -> int:
-    """Propose open warnings that the allow list does not hold yet. A proposal holds no value."""
-    entries, added = load_allowlist(), 0
-    for fid, f in sorted(found.items()):
-        if fid not in entries:
-            entries[fid] = {"kind": f["kind"], "masked": f["masked"], "status": "proposed",
-                            "reason": f"open when the rules were stamped on {time.strftime('%Y-%m-%d')}; not judged yet",
-                            "proposed_by": _who(), "proposed_on": time.strftime("%Y-%m-%d")}
-            added += 1
-    if added:
-        save_allowlist(entries)
-    return added
 
 
 RULES_FILE = "llm-dlc/tools/redaction_rules.py"
@@ -4368,7 +4670,7 @@ def cmd_review(args: list[str]) -> int:
         found = open_findings(Redactor(), full=bool(args))
         proposed = load_allowlist()
         for fid, f in sorted(found.items(), key=lambda kv: (kv[1]["level"], kv[1]["kind"])):
-            print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {f['masked']}  in {', '.join(sorted(f['where']))}"
+            print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}"
                   + ("  (proposed for the allow list)" if fid in proposed else ""))
         print(f"{len(found)} open finding(s)")
         return 0
@@ -4442,9 +4744,57 @@ def reviewed_problems() -> list[str]:
     return errors
 
 
-def save_allowlist(entries: dict[str, dict]) -> None:
-    ALLOWLIST.write_text(json.dumps({"schema": ALLOWLIST_SCHEMA, "entries": dict(sorted(entries.items()))},
-                                    indent=2, ensure_ascii=False) + "\n")
+def allowlist_ids(path: Path | None = None) -> dict | None:
+    """What the allow list says its entries are named under (`ids`: the scheme, and which key by finding_key_id),
+    once `allow rekey` has named them all under a key; None for a list that says nothing."""
+    try:
+        ids = json.loads((path or ALLOWLIST).read_text()).get("ids")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return ids if isinstance(ids, dict) else None
+
+
+def save_allowlist(entries: dict[str, dict], ids=..., path: Path | None = None) -> None:
+    """Write the list. Its `ids` field is kept as it is unless the caller (`allow rekey`) gives one."""
+    path = path or ALLOWLIST
+    ids = allowlist_ids(path) if ids is ... else ids
+    doc = {"schema": ALLOWLIST_SCHEMA, **({"ids": ids} if ids else {}), "entries": dict(sorted(entries.items()))}
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+
+
+def rekeyed(entries: dict[str, dict], held: dict[str, dict]) -> tuple[dict[str, dict], dict]:
+    """The allow list's entries, each under the id this machine's key gives its value (finding_id), and what was made
+    of them. An approved entry holds its value, so it is always re-keyed, and is otherwise the entry it was: the
+    decision, who took it and when are not touched. A proposal holds none (nobody has judged it), so it is re-keyed
+    only when its value is still held on this machine (`held`: the private record of what scans found, by the id
+    each finding had when it was found); its masked value is dropped, since a mask narrows what the value can be.
+    A proposal whose value is not held keeps the name it had and is listed (`not_held`): it names nothing a scan or a
+    marker can be matched to any more, and a person drops it or leaves it. Where two entries come to one id, an
+    approved one stands."""
+    out: dict[str, dict] = {}
+    report = {"approved": 0, "proposed": 0, "already": 0, "not_held": [], "merged": [], "values": {}}
+    for fid, e in sorted(entries.items(), key=lambda kv: kv[1].get("status") != "approved"):  # approved entries first
+        kind, value, new = e.get("kind"), e.get("value"), None
+        if e.get("status") == "approved" and isinstance(value, str) and isinstance(kind, str):
+            new, entry = finding_id(kind, value), e
+        elif e.get("status") == "proposed" and isinstance(kind, str):
+            row = held.get(fid)
+            value = row.get("value") if isinstance(row, dict) and row.get("kind") == kind else None
+            if isinstance(value, str) and fid in (unkeyed_id(kind, value), finding_id(kind, value)):
+                new, entry = finding_id(kind, value), {k: v for k, v in e.items() if k != "masked"}
+                report["values"][new] = {**row, "where": set(row.get("where") or [])}  # kept under the new name too: `allow approve` reads it there
+        if new is None and fid in out:  # its old name is the new name of an entry that stands: it names that entry's value
+            report["merged"].append(fid)
+        elif new is None:
+            if e.get("status") == "proposed":
+                report["not_held"].append(fid)
+            out[fid] = e
+        elif new in out:
+            report["merged"].append(fid)
+        else:
+            out[new] = entry
+            report["already" if new == fid else e["status"]] += 1
+    return out, report
 
 
 def _who() -> str:
@@ -4518,18 +4868,25 @@ def cmd_allow(args: list[str]) -> int:
             print(f"cannot propose {', '.join(missing)}: no single finding has that id", file=sys.stderr)
             return 1
         redact = Redactor()
+        if not finding_key_kept():
+            print("cannot propose: this machine's key of the finding ids could not be read or made (the hook log says why), and a "
+                  "proposal named under a key that ends with this command would name nothing", file=sys.stderr)
+            return 1
         for prefix, fid in done.items():
             f = cache[fid]
             if problem := _value_problem(f["kind"], f["value"], redact):
                 print(f"cannot propose {prefix}: {problem}", file=sys.stderr)
                 return 1
         for fid in done.values():
+            # A proposal names its finding by the keyed id and says its kind: no value, and since policy 10 no masked
+            # value either. The list is published, and the first and last characters with the length narrow what an
+            # address or a name can be.
             if entries.get(fid, {}).get("status") != "approved":
-                entries[fid] = {"kind": cache[fid]["kind"], "masked": _mask(cache[fid]["value"]), "status": "proposed",
+                entries[fid] = {"kind": cache[fid]["kind"], "status": "proposed",
                                 "reason": reason, "proposed_by": _who(), "proposed_on": time.strftime("%Y-%m-%d")}
         save_allowlist(entries)
-        print(f"proposed {len(done)} entr{'y' if len(done) == 1 else 'ies'} in {ALLOWLIST.relative_to(REPO)}; "
-              f"they stay open until a person runs: python3 llm-dlc/tools/sync.py allow approve")
+        print(f"proposed {len(done)} entr{'y' if len(done) == 1 else 'ies'} in {ALLOWLIST.relative_to(REPO)}. Nothing waits "
+              f"for them: each value stays redacted until a person runs: python3 llm-dlc/tools/sync.py allow approve")
         if commit and has_jj():
             return commit_allowlist({fid: entries[fid] for fid in done.values()}, _who(), "with sync.py allow propose",
                                     verb="proposed")
@@ -4544,6 +4901,8 @@ def cmd_allow(args: list[str]) -> int:
         save_allowlist(entries)
         print(f"dropped {len(done)} entr{'y' if len(done) == 1 else 'ies'}")
         return 0
+    if cmd == "rekey":
+        return rekey_allowlist(rest)
     if cmd not in ("approve", "add", "vouch"):
         print(__doc__)
         return 2
@@ -4572,6 +4931,11 @@ def cmd_allow(args: list[str]) -> int:
         print(f"recorded {count} decision(s) as a person's, on this machine")
         return 0
     redact, today, who = Redactor(), time.strftime("%Y-%m-%d"), _cmd("git", "config", "--get", "user.name") or "maintainer"
+    renamed: dict[str, str] = {}
+    if not finding_key_kept():
+        print("refused: this machine's key of the finding ids could not be read or made (the hook log says why), and an entry "
+              "named under a key that ends with this command would be named wrongly: nothing was recorded", file=sys.stderr)
+        return 1
     if cmd == "add":
         values, reason = _split_reason(rest)
         kind = values[values.index("--kind") + 1] if "--kind" in values[:-1] else ""
@@ -4600,35 +4964,131 @@ def cmd_allow(args: list[str]) -> int:
             print("some values are not known from the last scan; scanning…")
             cache |= {fid: {**f, "where": sorted(f["where"])} for fid, f in open_findings(redact, values=True).items()}
         chosen = {}
+        # A proposal made before policy 10 is named by the plain hash of its kind and value, and this machine's record
+        # may hold the value under that name or under the keyed one a later scan gave it.
+        by_plain = {unkeyed_id(f["kind"], f["value"]): f for f in cache.values() if isinstance(f.get("value"), str) and f.get("kind")}
         for fid in done.values():
             e = proposed[fid]
-            if fid not in cache:
+            f = cache.get(fid) or by_plain.get(fid)
+            if f is None:
                 print(f"{fid[:8]}  {e['kind']}  no longer found anywhere; left as proposed (drop it with `allow drop`)")
                 continue
-            f = cache[fid]
-            problem = ("the cached value does not match the id" if finding_id(e["kind"], f["value"]) != fid
+            keyed = finding_id(e["kind"], f["value"])
+            problem = ("the cached value does not match the id" if fid not in (keyed, unkeyed_id(e["kind"], f["value"]))
                        else _value_problem(e["kind"], f["value"], redact))
             if problem:
                 print(f"{fid[:8]}  {e['kind']}  cannot be approved: {problem}")
                 continue
             print(f"{fid[:8]}  {e['kind']}  ×{f['count']}  in {', '.join(f['where'])}  ({e['reason']}; {e['proposed_by']})"
                   f"\n    {f['value']}")
-            chosen[fid] = {**e, "value": f["value"]}
+            renamed[keyed] = fid  # the approved entry is named under this machine's key, whatever named the proposal
+            chosen[keyed] = {**{k: v for k, v in e.items() if k != "masked"}, "value": f["value"]}
         if not chosen:
             return 1
     if input(f"Type \"{CONFIRMATION}\" to allow {len(chosen)} value(s): ").strip() != CONFIRMATION:
         print("nothing recorded")
         return 1
     for fid, e in chosen.items():
+        if renamed.get(fid, fid) != fid:
+            entries.pop(renamed[fid], None)
         entries[fid] = {**e, "status": "approved", "authorized_by": who, "approved_on": today}
     save_allowlist(entries)
     record_decisions(ALLOWLIST.name, {fid: entries[fid] for fid in chosen})
-    print(f"allowed {len(chosen)} value(s) in {ALLOWLIST.relative_to(REPO)}. "
-          f"Nothing needs rescanning: the next check leaves these values out.")
+    print(f"allowed {len(chosen)} value(s) in {ALLOWLIST.relative_to(REPO)}. Nothing needs rescanning: a log made from now "
+          "on keeps these values as found, a log not uploaded yet is sealed again with them put back before its upload, "
+          "and a log already published stays as it is.")
     if no_commit or not has_jj():
         print("commit it to publish the decision")
         return 0
     return commit_allowlist(chosen, who)
+
+
+def rekey_allowlist(args: list[str]) -> int:
+    """`sync.py allow rekey [--dry-run] [--no-commit]`, or `--copy PATH` for a copy of the list: name every entry
+    under this machine's key (rekeyed). Until policy 10 an entry's id was a plain hash of its kind and value, and
+    the list is published: the value of a proposal that was never approved could be found from its id by hashing
+    candidates, every IPv4 address in minutes. The command is a person's, at a terminal, since it rewrites the file
+    that holds their decisions: it shows what it would do, asks for one typed confirmation, writes the list with
+    `ids` saying which key names it, records each carried decision as theirs on this machine (the published list
+    names it otherwise, so `check` would find decisions nobody is recorded as having taken), and commits the list.
+    A decision that was not in order before is not made so by it. Anyone may run it with --dry-run, which writes
+    nothing, or on a copy, which records and commits nothing. It refuses to write a list in which the approved
+    entries are not exactly the ones it read."""
+    dry, no_commit = "--dry-run" in args, "--no-commit" in args
+    rest = [a for a in args if a not in ("--dry-run", "--no-commit")]
+    copy = Path(rest[1]) if len(rest) == 2 and rest[0] == "--copy" else None
+    if rest and copy is None:
+        print("usage: sync.py allow rekey [--dry-run] [--no-commit] | sync.py allow rekey --copy PATH [--dry-run]", file=sys.stderr)
+        return 2
+    if copy is not None and copy.resolve() == ALLOWLIST.resolve():
+        print("refused: --copy is for a copy of the allow list, and this is the list itself", file=sys.stderr)
+        return 1
+    if copy is None and not dry and not person_at_terminal():
+        print("refused: a person re-keys the allow list, from their own terminal: it rewrites the file that holds their "
+              "decisions. Ask them to run this command. Anyone may run it with --dry-run, or on a copy with --copy PATH.",
+              file=sys.stderr)
+        return 1
+    path = copy or ALLOWLIST
+    try:
+        doc = json.loads(path.read_text())
+        entries = doc["entries"]
+        if doc.get("schema") != ALLOWLIST_SCHEMA or not isinstance(entries, dict):
+            raise ValueError(f"unknown schema {doc.get('schema')}")
+    except (OSError, ValueError, KeyError, AttributeError) as e:
+        print(f"cannot read the allow list at {path}: {e}", file=sys.stderr)
+        return 1
+    if not finding_key_kept():
+        print("refused: this machine's key of the finding ids could not be read or made (the hook log says why), and names given "
+              "under a key that ends with this command would name nothing: nothing was written", file=sys.stderr)
+        return 1
+    new, report = rekeyed(entries, load_findings_cache())
+
+    def decisions_of(found: dict[str, dict]) -> list[str]:
+        return sorted(json.dumps(e, sort_keys=True, ensure_ascii=False) for e in found.values() if e.get("status") == "approved")
+
+    if decisions_of(new) != decisions_of(entries):
+        print("refused: re-keyed, the list would not hold exactly the approved entries it holds now (two of them name one "
+              "value, or one has no value): nothing was written", file=sys.stderr)
+        return 1
+    print(f"{report['approved']} approved and {report['proposed']} proposed entr{'y' if report['approved'] + report['proposed'] == 1 else 'ies'} "
+          f"named under this machine's key, {report['already']} already so; every approved entry keeps its decision as it is")
+    for fid in report["merged"]:
+        print(f"  {fid[:8]}  {entries[fid].get('kind')}  {entries[fid].get('status')}  left out: another entry of the list already names its value"
+              + (" (its reason is not carried)" if entries[fid].get("status") == "proposed" else ""))
+    for fid in report["not_held"]:
+        print(f"  {fid[:8]}  {entries[fid].get('kind')}  could not be re-keyed: its value is no longer held on this machine, so it "
+              "keeps its old name and names nothing a marker can be matched to (drop it with `allow drop`, or leave it)")
+    if dry:
+        print("dry run: nothing was written")
+        return 0
+    remember_findings(report["values"])  # this machine's own record of the proposals' values, under their new names
+    if copy is not None:
+        save_allowlist(new, {"scheme": "hmac-sha256", "key": finding_key_id()}, copy)
+        print(f"wrote {copy}")
+        return 0
+    if new == entries and (doc.get("ids") or {}).get("key") == finding_key_id():
+        print("the list is already named under this machine's key: nothing to do")
+        return 0
+    not_in_order = unrecorded_decisions().get(ALLOWLIST.name, {})  # of the list as it is: none of these is carried as a person's
+    if input(f"Type \"{CONFIRMATION}\" to name the allow list's entries under this machine's key: ").strip() != CONFIRMATION:
+        print("nothing written")
+        return 1
+    save_allowlist(new, {"scheme": "hmac-sha256", "key": finding_key_id()})
+    record_decisions(ALLOWLIST.name, {finding_id(e["kind"], e["value"]): e for fid, e in entries.items()
+                                      if e.get("status") == "approved" and isinstance(e.get("value"), str) and fid not in not_in_order})
+    print(f"wrote {ALLOWLIST.relative_to(REPO)}, and recorded the decisions it carries as a person's on this machine")
+    if no_commit or not has_jj():
+        print("commit it to publish the new names")
+        return 0
+    who = _cmd("git", "config", "--get", "user.name") or "maintainer"
+    return commit_allowlist_file(
+        f"Allow list: {who} named its entries under this machine's key",
+        f"{who} ran `sync.py allow rekey` at their terminal: {report['approved']} approved and {report['proposed']} proposed "
+        f"entries are now named by a keyed id (HMAC-SHA256 under a key that stays on the machine) in place of the plain hash "
+        f"of the kind and the value, which could be matched to a value by hashing candidates. {report['already']} were already "
+        f"so, {len(report['not_held'])} proposal(s) could not be re-keyed because their value is no longer held, and "
+        f"{len(report['merged'])} were left out as doubles of an approved entry. Every approved entry is the entry it was: "
+        "the command refuses to write otherwise. It committed the list itself.")
 
 
 def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their terminal with sync.py allow",
@@ -4639,7 +5099,10 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
     by `jj commit PATH`, leaving that work where it was; the next `sync.py commit` adds the trace
     lines. A described @ is left alone: its message belongs to whoever wrote it."""
     path = str(ALLOWLIST.relative_to(REPO))
-    lines = [f"{fid[:8]}  {e['kind']}  {e.get('masked') or _mask(e['value'])}: {e['reason']}" for fid, e in chosen.items()]
+    # A message is published: an approved value's mask says nothing its entry does not, a proposal's would narrow a
+    # value nobody has judged, so a proposal is named by its id and kind alone.
+    lines = [f"{fid[:8]}  {e['kind']}" + (f"  {_mask(e['value'])}" if isinstance(e.get("value"), str) and verb == "approved" else "")
+             + f": {e['reason']}" for fid, e in chosen.items()]
     # A message is one argument to jj, which the OS caps (128 KiB on Linux): 511 values at once overflowed it on
     # 2026-11-21. Name the first few in the summary and list the first 50 lines; the allow list holds them all.
     ids = [fid[:8] for fid in chosen]
@@ -4648,6 +5111,12 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
     body = (f"{who} {verb} {len(chosen)} value(s) {how}; the command committed "
             + ("the decision itself." if verb == "approved" else
                "the proposal itself. A proposal waives nothing until a person approves it.") + "\n\n" + "\n".join(shown))
+    return commit_allowlist_file(summary, body)
+
+
+def commit_allowlist_file(summary: str, body: str) -> int:
+    """Commit the allow list as it is in @ under this message: see commit_allowlist."""
+    path = str(ALLOWLIST.relative_to(REPO))
     others = [p for p in uncommitted_work() if p != path]
     if jj_commits("@")[0]["description"].strip():
         print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")
@@ -4672,7 +5141,7 @@ def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
     name = ALLOWLIST.name
     if doc.get("schema") != ALLOWLIST_SCHEMA:
         return [f"{name}: unknown schema {doc.get('schema')}"], []
-    errors, waiting = [], 0
+    errors, waiting, plain, elsewhere = [], 0, 0, 0
     for fid, e in doc.get("entries", {}).items():
         if not re.fullmatch(r"[0-9a-f]{32}", fid):
             errors.append(f"{name}: bad id {fid[:12]}")
@@ -4687,13 +5156,28 @@ def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
         elif status != "approved":
             errors.append(f"{name}: {fid[:8]} has unknown status {status}")
         elif e.get("value") and e.get("kind"):
-            if finding_id(e["kind"], e["value"]) != fid:
-                errors.append(f"{name}: {fid[:8]} does not match its kind and value")
+            # The id names the kind and the value: under this machine's key, or as the plain hash every entry had
+            # until policy 10 (`allow rekey` renames those). An entry named any other way was named under another
+            # machine's key, which cannot be checked here and need not be: the name is a label, the value is what is
+            # approved and is checked below, and a decision nobody took is found by its record (unrecorded_decisions),
+            # not by its name. Until 2026-12-04 such a name was an error unless the whole list said another key
+            # named it, so a list with approvals from two machines was an error on both.
+            if fid == unkeyed_id(e["kind"], e["value"]) and e["kind"] in ALLOWABLE_KINDS:
+                plain += 1
+            elif finding_id(e["kind"], e["value"]) != fid:
+                elsewhere += 1  # one list may hold approvals made on several machines, each named under its own key
             if problem := _value_problem(e["kind"], e["value"], redact):
                 errors.append(f"{name}: {fid[:8]}: {problem}")
-    warnings = [f"{name}: {waiting} proposed entr{'y awaits' if waiting == 1 else 'ies await'} a person: "
-                f"python3 llm-dlc/tools/sync.py allow approve"] if waiting else []
-    return errors, warnings
+    notes = [f"{name}: {waiting} proposed entr{'y asks' if waiting == 1 else 'ies ask'} for a redacted value back, and nothing "
+             f"waits for {'it' if waiting == 1 else 'them'}: a person approves with python3 llm-dlc/tools/sync.py allow approve"] if waiting else []
+    if plain:
+        notes.append(f"{name}: {plain} approved entr{'y is' if plain == 1 else 'ies are'} still named by the plain hash of "
+                     "the kind and the value, as all were before redaction policy 10: a person names them under this "
+                     "machine's key with python3 llm-dlc/tools/sync.py allow rekey")
+    if elsewhere:
+        notes.append(f"{name}: {elsewhere} approved entr{'y is' if elsewhere == 1 else 'ies are'} named neither under this "
+                     "machine's key nor by the plain hash (another machine's key named them); each value is approved here all the same")
+    return errors, notes
 
 
 def commit_message(args: list[str]) -> str | None:
@@ -4997,6 +5481,9 @@ def publication_gate(revset: str) -> list[str]:
         for c in jj_commits(f"::({revset}) ~ {LOGS_PUBLISHED}"):
             for sid, sha in TRAILER_RE.findall(c["description"]):
                 info = manifests.get(sid, {}).get("logs", {}).get(sha) if sha else None
+                again = sealed_again(manifests.get(sid, {}).get("logs"), sha)  # published under the name it was sealed again as
+                if again and published_as(manifests[sid]["logs"], sha) == (again, log_url(sid, again)):
+                    continue
                 if sha and not (info and (info.get("url") == log_url(sid, sha) or info.get("withdrawn"))):
                     errors.append(f"change {c['change_id'][:12]}: points at log {sha[:12]} of {sid}, "
                                   f"which is not uploaded")
@@ -5025,6 +5512,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         # bytes were verified before. Of the current one the .gz bytes are kept, for the metrics
         # and the prefix check; of the others only the length, once shown to match their name.
         current_sha, current_gz, verified, actual_of, loaded = m["log"]["sha256"], None, {}, {}, []
+        as_found, unreviewed, approved_since = (set(), set()), (set(), set()), (set(), set())  # (values, logs) each
         for sha, info in logs.items():
             url = info.get("url")
             if url and url != log_url(sid, sha):
@@ -5033,6 +5521,19 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                 errors.append(f"{sid}: CDN does not serve log {sha[:12]} at {url}")
             if info.get("withdrawn") and info.get("withheldOccurrence") and not url:
                 notes.append(f"{sid}: log {sha[:12]} was withdrawn; restricted occurrence {info['withheldOccurrence']}")
+                continue
+            if not url and (again := published_as(logs, sha))[1]:
+                # Sealed again before its upload and published under that name: this one never goes out, is not looked
+                # for when it is not here (the private archive holds it), and has nothing left to say about review.
+                notes.append(f"{sid}: log {sha[:12]} was sealed again before its upload and is published as {again[0][:12]}")
+                if (stored := checks.snapshot(log_path(sid, sha))) is not None:
+                    actual_of[sha] = stored[0]
+                    if stored[0] == sha:
+                        verified[sha] = stored[1]
+                    else:
+                        errors.append(f"{sid}: log {sha[:12]} content does not match its name")
+                    if sha == current_sha:
+                        current_gz, loaded = stored[3], [stored[2]] if stored[2] is not None else []
                 continue
             stored = checks.snapshot(log_path(sid, sha))
             if stored is None and not url and not info.get("withdrawn") and re.fullmatch(r"[0-9a-f]{64}", str(sha)):
@@ -5074,12 +5575,32 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                 else:
                     warnings.append(f"{sid}: published log {sha[:12]} has unredacted {leaks} and is not reviewed: "
                                     f"withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py")
-            if not url:  # not public yet: what a person should look at before pushing
-                review = redact.cached_review(found)
-                warnings += [f"{sid}: log {sha[:12]}: {w}" for w in review]
+            if not url:
+                # Not public yet. Until policy 10 a value of a review kind in such a log was a warning for a person to
+                # judge before a push. It now waits for no one: where the log was made it became a marker, and where
+                # it still stands as found (a log made before) it becomes one when the log is sealed again before its
+                # upload, as a marker whose value a person approved since is put back then (Uploader.resealed). Each
+                # is said in a note, for the session and not for each of its snapshots, which repeat one another.
+                redact.cached_review(found)  # counts what a decision left out, for the note at the end of the check
+                waiting, back = redact.marked_ids(found)
+                for ids, into in ((redact.open_review_ids(found), as_found), (waiting, unreviewed), (back, approved_since)):
+                    if ids:
+                        into[0].update(ids)
+                        into[1].add(sha)
                 if actual == sha:  # the decision is about the content the name stands for
-                    scans.decided[sid, sha] = "refused" if leaks else "needs-a-person" if review else "eligible"
+                    scans.decided[sid, sha] = "refused" if leaks else "eligible"
             del data, gz  # one log in memory at a time, besides the current one's .gz bytes
+        if unreviewed[0]:
+            notes.append(f"{sid}: {len(unreviewed[0])} value(s) of review kinds ({_kinds_of(unreviewed[0])}) are redacted in "
+                         f"{len(unreviewed[1])} log(s) not uploaded yet, and nobody has reviewed them: `sync.py review` lists "
+                         "them, and an approval puts a value back")
+        if approved_since[0]:
+            notes.append(f"{sid}: {len(approved_since[0])} value(s) a person approved since stand redacted in "
+                         f"{len(approved_since[1])} log(s) not uploaded yet: each log is sealed again with them before its upload")
+        if as_found[0]:
+            notes.append(f"{sid}: {len(as_found[0])} value(s) of review kinds ({_kinds_of(as_found[0])}) stand as found in "
+                         f"{len(as_found[1])} log(s) made before redaction policy 10 and not uploaded yet, and nobody has "
+                         "reviewed them: each is redacted when its log is sealed again before its upload")
         if not summary_path(sid).exists():
             errors.append(f"{sid}: summary.md is missing (run: python3 llm-dlc/tools/sync.py sync {sid})")
         for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid)):  # committed, so published
@@ -5372,6 +5893,8 @@ def adoption(remote: bool = True) -> dict:
                         row["state"], row["from"] = "adopted", source
                     elif info.get("url"):
                         row["state"] = "public"
+                    elif (again := published_as(m.get("logs"), sha))[1]:
+                        row["state"], row["resealed"] = "public", again[0]  # public under the name it was sealed again as
                     else:
                         row["state"] = "missing"
             out["counts"][row["state"]] += 1
@@ -5745,9 +6268,9 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
     redact, errors, notes, warnings = redact or Redactor(), [], [], []
     scans, checks = ScanCache(redact, trusted=not full), CheckCache(redact, trusted=not full)
     errors += reviewed_problems()
-    found_errors, found_warnings = allowlist_problems(redact)
+    found_errors, found_notes = allowlist_problems(redact)
     errors += found_errors + decision_problems()
-    warnings += found_warnings
+    notes += found_notes  # a proposal waits for no one since policy 10: it asks for a value back, for readability
     manifests = all_manifests()
     with perf.phase("sessions"):
         found_errors, found_warnings, found_notes, left_out = check_sessions(manifests, redact, remote, scans, checks, rendered)

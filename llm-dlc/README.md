@@ -23,7 +23,7 @@ llm-dlc/
   performance.md                    where sync.py's time goes, measured, and why it stays in Python for now
   index.json                        every session and the commits it made (generated)
   pricing.json                      list prices per model, written by hand, used for the metrics
-  allowlist.json                    false positives by value: proposed by an agent, approved by a person
+  allowlist.json                    values a person approved to stay in logs as found; proposals name one by a keyed id
   reviewed-findings.json            false positives a person reviewed, by hash, which `check` no longer raises
   summary-template.md               the template for each summary.md
   traces-readme-template.md         the template for traces/README.md
@@ -237,7 +237,7 @@ A session's last words cannot be in the log that a push from inside it publishes
 - run `jj describe` on a pushed commit, or remove `LLM-Trace` lines from any message
 - put secrets in prompts, files or command output; they would end up in a published log
 - print a raw transcript, `~/.claude.json`, or a real identifier while working on the redactor; test it with made-up values
-- mark a finding as a false positive yourself. Propose it instead with `sync.py allow propose ID --reason "why"`, tell the user what it is, and they run `sync.py allow approve` in their own terminal. A finding of a kind the redactor removes (an `ERROR`) can't go on the allow list: they run `sync.py review accept` for it
+- approve a value yourself, or propose every value the redactor marked. An address, another user's home directory, a header or a long token is a marker in the log by default (`[REDACTED:kind#id]`) and waits for no one: `check` says so in a note. When a log reads worse without one and you know what it is, you may propose it with `sync.py allow propose ID --reason "why"` (the id is the one in the marker), tell the user what it is, and they run `sync.py allow approve` in their own terminal. A finding of a kind the redactor removes (an `ERROR`) can't go on the allow list: they run `sync.py review accept` for it
 
 ## Unattended loops
 
@@ -466,7 +466,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   Codex has no bar that works for them (probed 2026-11-19, CLI 0.170): a file marked `read` in a permission
   profile is patched all the same, once the automatic reviewer lets the request through, and one marked `deny`
   cannot be read by `sync.py` either. So the bar is in the tool, for every client: the commands a person runs
-  (`allow approve`, `allow add`, `review accept`) leave a record of each decision on the machine, and `check`
+  (`allow approve`, `allow add`, `allow rekey`, `review accept`) leave a record of each decision on the machine, and `check`
   reports as an error a decision in either file that is neither in a published commit nor in that record
   ([specification](specification.md)). Such a decision waives nothing meanwhile (its finding stays raised),
   `single_run.py land` asks the same of a workspace's line before it merges it (`sync.py
@@ -535,8 +535,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2876 | 3724 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 539 | 3324 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2879 | 3735 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 542 | 3332 | open |
 
 **Every other session:**
 
@@ -675,7 +675,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-02 21:55 UTC | [01a238c1-7b6f-73c0-ac11-387ec5f09c80](traces/01a238c1-7b6f-73c0-ac11-387ec5f09c80/summary.md) | 0 | 0 | ended |
 | 2026-12-02 20:33 UTC | [01a23876-7142-7793-9d27-b3bd2129aee5](traces/01a23876-7142-7793-9d27-b3bd2129aee5/summary.md) | 13 | 5 | ended |
 | 2026-12-02 19:30 UTC | [9a878f13-546c-4476-beee-5c74b5dc6a1c](traces/9a878f13-546c-4476-beee-5c74b5dc6a1c/summary.md) | 15 | 5 | ended |
-| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 100 | 69 | open |
+| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 106 | 70 | open |
 | 2026-12-01 20:07 UTC | [01a23338-a070-7f21-b72c-31c5cee61a0b](traces/01a23338-a070-7f21-b72c-31c5cee61a0b/summary.md) | 1 | 0 | ended |
 | 2026-12-01 20:07 UTC | [01a23337-ce89-7963-b829-d28a80b89146](traces/01a23337-ce89-7963-b829-d28a80b89146/summary.md) | 0 | 0 | ended |
 | 2026-12-01 19:38 UTC | [01a2331d-c209-75a3-a6e6-4fd26d0baf5e](traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/summary.md) | 7 | 5 | ended |

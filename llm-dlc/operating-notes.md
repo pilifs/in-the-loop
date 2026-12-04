@@ -166,6 +166,23 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   archive of its own with `ITL_ORIGINALS_HOME`, itself: on 2026-12-02 one that did not sealed made-up logs and
   facts into this machine's archive, where no agent may delete them. New code that seals takes the same care at
   its source: only a client's own session, only the machine's own state folder.
+- **A value of a review kind waits for no one** (redaction policy 10, 2026-12-04). An address, another user's home
+  directory, an authorization header or a long token of unknown format is replaced by a marker,
+  `[REDACTED:kind#id]`, where a log is made, unless a person approved exactly that value. `check` says how many
+  stand redacted in a note. It is never a warning to relay or an error to fix, and no commit, landing, checkpoint
+  or promotion waits on it. So an agent does not propose its findings as a matter of course any more: on
+  2026-12-04 two generation runs did, as the rule then asked, and their landings were refused for the allow-list
+  change (VF-109). Propose one only when a log reads worse without the value and you can say what it is
+  (`sync.py allow propose ID --reason "why"`, with the id in the marker; `sync.py review` lists them), and never
+  from inside a Proof Workflow phase unless its brief asks for it. Approving is a person's, as before. An approval
+  keeps the value in logs made afterwards and puts it back in a log that is not uploaded yet; a published log
+  stays as it is. What no pattern detects is still published as typed: marking is no reason to put a name, a
+  host or a customer's detail into a prompt or a command.
+- The key the markers' ids are made under, and the record of the values they stand for, are this machine's private
+  state (`finding-ids.key` and `finding-values.json` in the tools' state folder). Don't read, print or copy
+  either: the tools read them, and `sync.py allow approve` shows a value to the person who decides. Tests make
+  their own key in their own state folder (`XDG_STATE_HOME`, which the test runner sets), and compute an id only
+  after they have pointed the state folder there: an id made before is under another key.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`

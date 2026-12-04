@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T16:28:11.536Z",
-  "duration_seconds": 1638045,
+  "ended": "2026-12-04T18:30:00.677Z",
+  "duration_seconds": 1645354,
   "stats": {
-    "turns": 2879,
-    "api_calls": 12065,
-    "tool_calls": 10518,
-    "tool_errors": 110,
+    "turns": 2885,
+    "api_calls": 12109,
+    "tool_calls": 10557,
+    "tool_errors": 112,
     "compactions": 27,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30154,
-      "output_tokens": 4769524,
-      "cache_read_input_tokens": 3975469205,
-      "cache_creation_input_tokens": 16235359
+      "input_tokens": 30256,
+      "output_tokens": 4788314,
+      "cache_read_input_tokens": 3989288036,
+      "cache_creation_input_tokens": 16277068
     }
   },
   "tools": {
-    "Bash": 10065,
-    "SendMessage": 211,
+    "Bash": 10101,
+    "SendMessage": 213,
     "Edit": 77,
     "ToolSearch": 38,
-    "Read": 31,
+    "Read": 32,
     "Write": 29,
     "TaskStop": 22,
     "AskUserQuestion": 19,
@@ -477,24 +477,24 @@
     {
       "index": 27,
       "started": "2026-12-04T13:13:01.695Z",
-      "ended": "2026-12-04T16:28:11.536Z",
-      "turns": 37,
-      "api_calls": 223,
+      "ended": "2026-12-04T18:30:00.677Z",
+      "turns": 43,
+      "api_calls": 267,
       "usage": {
-        "input_tokens": 540,
-        "output_tokens": 80544,
-        "cache_read_input_tokens": 40705404,
-        "cache_creation_input_tokens": 266735
+        "input_tokens": 642,
+        "output_tokens": 99334,
+        "cache_read_input_tokens": 54524235,
+        "cache_creation_input_tokens": 308444
       },
-      "peak_context_tokens": 295668
+      "peak_context_tokens": 337448
     }
   ],
   "log": {
-    "sha256": "8891d99305f8919e2108ba97a6657d6d8988c1ac8c0099333e431d74d8dcbf8a",
-    "bytes": 183569693,
-    "lines": 108425,
-    "gzip_bytes": 28472786,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8891d99305f8919e2108ba97a6657d6d8988c1ac8c0099333e431d74d8dcbf8a.jsonl.gz"
+    "sha256": "1aea77e7f906ed023073c4eee9a25f061b5bad04531ca6f3af1488c59ec90d8c",
+    "bytes": 184203298,
+    "lines": 108769,
+    "gzip_bytes": 28569166,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1aea77e7f906ed023073c4eee9a25f061b5bad04531ca6f3af1488c59ec90d8c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30377,6 +30377,22 @@
       "summary": "Queue the brief in-the-loop-review-defect-register",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-review-defect-register-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-review-defect-register-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-proof-workflow-operations, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
       "log_sha256": "8891d99305f8919e2108ba97a6657d6d8988c1ac8c0099333e431d74d8dcbf8a"
+    },
+    {
+      "change_id": "lmrktqzorkvvuptsxurnplwxvmwwurrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Redact values of review kinds by default; approval restores them",
+      "body": "Redaction policy 10, the work of llm-dlc/loops/in-the-loop-redact-by-default-brief.md. Until now a value of a review kind (public-ip, ipv6, mac-address, other-home-dir, auth-header, long-token) stayed in a log as found, an agent had to propose each for the allow list, and a phase that did so could not land (VF-109, 2026-12-04). Now each such value is replaced where a log is sealed by a marker, [REDACTED:kind#id], unless an approved allow-list entry names the value. What the redactor already removed is removed as before. What a value is only the start of goes with it as [REDACTED:rest]: the rest of a header's value, the dotted tail of a token, what is left of a value that overlapped another. check says an unreviewed redaction in a note; no commit, landing, checkpoint or promotion waits for a review, a proposal is optional and for readability, and stamp proposes nothing.\n\nThe id in a marker and in the allow list is keyed: HMAC-SHA256 under a key of 32 random bytes in the machine's state folder, readable by its owner alone, in no commit, log or archive record, and itself one of the secrets the redactor removes. A proposal holds an id, a kind and a reason: no value and no masked value. The value of each marker is kept in the machine's private record. An approved entry counts by its value whatever names it, so entries named by the plain hash of before, or under another machine's key, still approve. sync.py allow rekey names every entry under the key: a person's command on the list itself, anyone's with --dry-run or on a copy (--copy PATH); it refuses to write a list whose approved entries are not exactly the ones it read, and says which proposals it could not rename. In an agent's session, review and review show print no part of a redacted value.\n\nAn approval keeps the value in every log sealed afterwards. A log that is sealed and not published is sealed again before its upload: approved values are put back at their markers, and values of review kinds that a log of before policy 10 holds as found are marked. The new log is read under the rules, stored, sealed in the private archive beside the old one and published under its own digest; the digest a commit names and the digest published are recorded together in the manifest (logs[OLD].resealed), the publication facts and a promotion's receipt, which trace, the summary, the inventory, release show, adopt-logs and the push gate read. If putting a value back would complete something the rules remove, nothing is put back in that log. A withdrawal of the log a log was sealed again as stands for the log itself. A published log is never touched; republishing is written up in VF-114 and not built.\n\nAn independent review by a second agent, given the brief and the diff and none of the author's conclusions, confirmed twelve defects in the first version, and all are fixed with tests: a withdrawn sealed-again log published a second time, markers that left the rest of a secret, a refused restore that dropped the marking, proposals of before policy 10 that could not be approved, a marking that stopped after three rounds, decisions by value that readers of the scan cache did not see, a list with two machines' approvals reported as an error, re-keying under a throwaway key, quadratic placement of markers among colour codes, an approval under one kind that did not restore a marker of another, wrong reports from rekey, and a test that wrote the machine's own record of values. VF-113 lists them with what is left.\n\nVerified: python3 lib/tools/test_costs.py run --changed passed for all 102 test files it chose (38 new tests in llm-dlc/tools/test_redact_by_default.py, new ones in test_performance.py and test_promotion.py, all tagged in lib/tests/costs.json). The three replays of the brief ran with verification/experiments/redact-by-default/replay.py, and their counts are in its results folder and in the results page. Redaction: jsoup #2595's generation log seals with 105 markers in place of its section numbers, check reports 0 errors and 0 warnings, and a stand-in phase lands and is checkpointed with no allow-list change. Restore: after the 105 approvals on a copy of the allow list, a promotion on stand-ins publishes the log that was not uploaded with all 105 values back under a new digest that its receipt names, and the log published before is byte for byte what it was. Keyed ids: hashing 3.3 million dotted numbers recovers all 105 values from the ids published on 2026-12-04 and matches none of the marker ids, and re-keying a copy of the real list keeps all 1,026 approved decisions. sync.py check on this checkout, every file read under the new rules: 0 errors.\n\nFor the user: python3 llm-dlc/tools/sync.py allow rekey at their terminal names the real allow list under the key (nothing waits for it); the change proposed to CLAUDE.md's wording on findings is in llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md; VF-100 says how this bears on its items 1 and 2. The rules are stamped in this commit (sync.py stamp, not --equivalent: 3db172584cee, 2026-12-04T18:00:32Z), after a pass over every transcript and log that found no open error.",
+      "log_sha256": "1aea77e7f906ed023073c4eee9a25f061b5bad04531ca6f3af1488c59ec90d8c"
+    },
+    {
+      "change_id": "olsmuqukxsnpkpnzplmuqqkstnxqklqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the redact-by-default run, its findings renumbered VF-115",
+      "body": "Brings in lmrktqzo from the run in-the-loop-redact-by-default (workspace foundation-domain-streams): values of review kinds are sealed as markers by default, approval restores unpublished logs, allow-list and marker ids are keyed, sync.py allow rekey, redaction rules stamped 3db172584cee. Its finding was numbered VF-113, the number that lyxzwnym had already given to the untriaged remaining-defect claims (referenced by VF-065 entries 30-32 and the queued review-defect brief), so the landed VF-113 is kept and the run's becomes VF-115, with its references renumbered in verification/findings.md (its own heading, VF-114's Raised line, the VF-109 status and the VF-100 note) and in its results page; its VF-114 keeps its number. findings.md was the one file changed on both sides; the trace files were regenerated. Also records the watcher's two answers to the run (D001 continue at a compaction, D002 stop: outcome reached).",
+      "log_sha256": "1aea77e7f906ed023073c4eee9a25f061b5bad04531ca6f3af1488c59ec90d8c"
     }
   ],
   "logs": {
@@ -31754,6 +31770,12 @@
       "bytes": 158093353,
       "lines": 93699,
       "gzip_bytes": 24308988,
+      "url": null
+    },
+    "1aea77e7f906ed023073c4eee9a25f061b5bad04531ca6f3af1488c59ec90d8c": {
+      "bytes": 184203298,
+      "lines": 108769,
+      "gzip_bytes": 28569166,
       "url": null
     },
     "1af2316e70cce3ec372da92f88daa7ab21936cad94b1afb562bf6574f8183b17": {
@@ -41727,7 +41749,7 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffa4616029208c8b940c02e4e5bc659c80328724dd3144d6fad0b88f4cca8452.jsonl.gz"
     }
   },
-  "redaction_policy": 9,
+  "redaction_policy": 10,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

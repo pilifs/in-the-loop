@@ -237,7 +237,7 @@ def refused_kinds(s, redact, found: dict[str, dict[str, int]], strict: bool) -> 
         if kind in NOT_READ:
             out[kind] = 1
         elif not strict or kind in STRICT_KINDS:
-            if n := sum(count for fid, count in ids.items() if kind in s.NEVER_REVIEWED or fid not in redact.reviewed):
+            if n := sum(count for fid, count in ids.items() if not redact.decided(kind, fid)):
                 out[kind] = n
     return out
 

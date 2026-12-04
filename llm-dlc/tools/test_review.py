@@ -253,14 +253,17 @@ class Allowlist(unittest.TestCase):
             self.assertEqual(sync.cmd_allow(["propose", "ffffffff", "--reason", "x"]), 1)
         scan.assert_called_once()
 
-    def test_a_proposal_with_its_value_or_an_entry_with_the_wrong_id_is_an_error(self):
+    def test_a_proposal_with_its_value_is_an_error_and_an_entry_named_another_way_is_a_note(self):
         base = {"kind": "public-ip", "reason": "r", "proposed_by": "a", "proposed_on": "2000-01-01"}
         sync.save_allowlist({self.fid: {**base, "status": "proposed", "value": self.IP},
                              "b" * 32: {**base, "status": "approved", "value": self.IP, "authorized_by": "p",
                                         "approved_on": "2000-01-01"}})
-        errors, _ = sync.allowlist_problems(sync.Redactor())
-        self.assertTrue(any("nobody has judged" in e for e in errors))
-        self.assertTrue(any("does not match" in e for e in errors))
+        errors, notes = sync.allowlist_problems(sync.Redactor())
+        self.assertEqual(len(errors), 1)
+        self.assertIn("nobody has judged", errors[0])
+        # An approved entry counts by its value: a name that is neither this machine's nor the plain hash is another
+        # machine's (an error until 2026-12-04, which made a list with approvals from two machines one on both).
+        self.assertTrue(any("another machine's key" in n for n in notes), notes)
 
 
 class Decisions(unittest.TestCase):
@@ -271,6 +274,10 @@ class Decisions(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         tmp = Path(self.tmp.name)
+        # The ids of review kinds are made under the key in the state folder: the tests' folder, from here on.
+        early = mock.patch.object(sync, "STATE", tmp / "state")
+        early.start()
+        self.addCleanup(early.stop)
         self.fid = sync.finding_id("public-ip", self.IP)
         self.published = {}  # {file name: document} at the newest published commit
         self.lines = {}      # {revision: {file name: document}}: the files in another line's commit
