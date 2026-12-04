@@ -28509,98 +28509,122 @@
     },
     {
       "change_id": "mtpzqxolsopyolvnwysyrsmmnuwypxnp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2fe71b1834d5b4e0659d31968b3ae52bb62cc7bb",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jsoup-2615-cc9e90192da1-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "aee46401402eae77051e8c9d6d6372778abbc515e69ed3dd8bbccc9979b1db54"
     },
     {
       "change_id": "qmrpznnmopqorykmuplsnlqnpqwxqszp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "483a949fff26d90cda403fbccd663948c784cf27",
+      "immutable": true,
       "summary": "Record the user's decision on VF-109: a landing may add proposed allow-list entries",
       "body": "The user chose option (a) on 2026-12-04, relayed to the brief queue's watcher by the advisor session: a landing accepts an llm-dlc/allowlist.json change that only adds proposed entries, every approved entry unchanged, as CLAUDE.md's merge exception does; approving stays the user's. The advisor writes the change with tests; once it lands, the refused generates of Commons Collections #731 and jsoup #2595 land as they are.",
       "log_sha256": "9c7c6096177cc2c039048eeb7ca1697db509de18cbc18e3dc4829a50cee8e487"
     },
     {
       "change_id": "oluyyozswmnwvzrruxlvvyurwpnpvsuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fc472a095a4ce4a4d23a05a81a8d3ab2ec70b2c5",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2507-4668470137f7-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "694470f747ce08c11c9a64be4db90e88c63f45b4f8b12d2a34bc6c9ec8233c0f"
     },
     {
       "change_id": "wlqwysllqwmykumyptnyrmllxzstvmxs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0182047305848b4db96284c2aaea1ca232aef275",
+      "immutable": true,
       "summary": "Let a phase land the allow-list proposals it made, and nothing else of the allow list",
       "body": "The user's decision of 2026-12-04 on VF-109 (option a). A Proof Workflow phase that meets a false positive in its own logs proposes it with sync.py allow propose, as CLAUDE.md asks any agent to; that commits llm-dlc/allowlist.json, which assembly_records.phase_outputs refused, so the landing of Commons Collections #731's and jsoup #2595's generations was refused and each phase stayed open, holding capacity. phase_outputs now lands an allow-list change when it only adds entries whose status is proposed and that hold no value, approver or approval date, with every entry it had unchanged (approved ones by full value, proposed ones too, so a changed or removed proposal is still refused) and the document's other fields unchanged: the rule CLAUDE.md gives for a merge of the allow list. Approving stays the user's. A unit test covers an accepted addition and nine refusals (an added approval, a proposal with a value, removed approved and proposed entries, changed approved and proposed entries, an approval of a proposal, a changed schema, and no allow list at the base); the 92 tests chosen by test_costs.py run --changed pass.",
       "log_sha256": "5634971ef19a799025a08d9134c60735ec6719679ede2d3953799d9161567bdd"
     },
     {
       "change_id": "wpmvyqqlurnmvwlkknqmspxntkspunmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f8d6db2015d08b2a2071dddb64cfed3a290d2c5",
+      "immutable": true,
       "summary": "Land the advisor's change: a phase may land the allow-list proposals it made",
       "body": "Merges wlqwysll (dacd6cd71761), the advisor's implementation of the user's decision on VF-109 (option a): assembly_records.phase_outputs now lets a Proof Workflow phase land an llm-dlc/allowlist.json change that only adds proposed entries holding no value, approver or approval date, with every existing entry and the document's other fields unchanged; approving stays the user's. The watcher reviewed the rule against the real allow list (every approved entry carries value, authorized_by and approved_on, so an addition cannot pass for an approval), ran test_proof_line (15 tests pass) before and after the merge, and regenerated the one conflicted trace manifest.",
       "log_sha256": "5634971ef19a799025a08d9134c60735ec6719679ede2d3953799d9161567bdd"
     },
     {
       "change_id": "trzxqpptxytrzxuzmkmrorumrskxoqkn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "97dcb7ba691c522c77f2ee033e0d8c19824cd639",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c: passed: 1 passed step(s) in 0.6s, peak 67.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-collect-742-22b415755218-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "84324465a0c8296b6261e76e59981563dc97c4a9ce4e01a9a9bf4e378e7b6071"
     },
     {
       "change_id": "vmlswonzqrsorruwpymukmslpxlzxsxk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d4ac5edbd661a561e218267914d8f75a9d2d943c",
+      "immutable": true,
       "summary": "Register the Commons Collections #731 verification brief",
       "body": "Pin the full two-file landing and register five public map histories and two checks of the attached test JAR. The ordered readbacks distinguish null conversion, subclass dispatch and a predicted bypass when two transforming decorators are nested.\n\nMatched the PR patches to the landed comparison and verified all four source blob IDs. The handoff reader recovered all seven claims with their controls, both routing records agree, and the changed-test selector found no applicable tests. Product and archive outcomes remain for verification.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     },
     {
       "change_id": "ytowlnqukotrqyokrxrwtoksqkrnryvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2f3b9fb25b64b711958d64d717209f31aa96ca71",
+      "immutable": true,
       "summary": "Allow list: agent proposed 268019a9",
       "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n268019a9  long-token  pr7…st (42 chars): The finding ID matches the basename of the cached parent test source for Commons Collections PR 731. The filename combines the PR number, the parent side and the public Java test class name.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     },
     {
       "change_id": "mpxrsplzsrkyrtytlostnqmwzoynmnko",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9bea5f72e99e30ee21864bcc4ca20691266bb2c7",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-collect-731-1393bc51f5f3-generate into the line",
       "body": "The single-agent run pr-commons-collect-731-1393bc51f5f3-generate (session 28782bf6-e1bd-442e-a147-a68c99ef856e) worked in the workspace proof-line-6748a1e86e5247cc90 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     },
     {
       "change_id": "znvyurqkurylnxpnrrvmuxqnxvvymzml",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "70246c60359a51fd2235505235e207e711009396",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-collect-731-1393bc51f5f3-generate finished its pinned generate phase.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     },
     {
       "change_id": "loplpzlulpqnvyluzmkrxpmtssklrxwn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "084f17f56471dc10d8265990f95602d293f4588f",
+      "immutable": true,
       "summary": "Queue the brief pr-commons-collect-731-1393bc51f5f3-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-brief.md is copied unchanged to verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-commons-collect-731-1393bc51f5f3, with its own settings {\"generate\": \"none\"}. It was written by the generation run pr-commons-collect-731-1393bc51f5f3-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/pr-commons-collect-731-1393bc51f5f3-urls.md.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     },
     {
       "change_id": "zsppnxrosmtrokuplymurnuyyqotnwpw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62e6feae7d783a0595bd9ace991c4d84a47c44d9",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
+    },
+    {
+      "change_id": "vmxtlvsorktmqtvmsokvlrpvkuoommnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the verification brief for jsoup name normalization",
+      "body": "Register eleven public API observations and two build observations for jsoup #2595. The attribute-order reversal tests which value survives on each pin. Separate predictions cover selector round trips and exact Unicode value matching. The build observations cover the japicmp baseline and its packaged candidate.\n\nChecked every added and removed line across the 28 paths against the submitted patch. The registration gate accepted all thirteen questions, the brief matches the frozen routing and earlier-work records, and the changed-test selector found no applicable tests. Runtime and build results remain for verification.",
+      "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
+    },
+    {
+      "change_id": "rnxxpwrxzlzolvpysnqtwmkoyvrulzmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed 0bad7ea6, 7335187d, 557d9771, 5fdb88b1, a814492a, d6ad657d, 28f5f7c1, 4e243567 and 97 more",
+      "body": "agent proposed 105 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n0bad7ea6  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n7335187d  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n557d9771  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n5fdb88b1  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\na814492a  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nd6ad657d  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n28f5f7c1  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n4e243567  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n11904a08  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nf91e5d0d  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nef03079e  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n7bc60947  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n8e987f8e  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n8ee5a8e7  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nf7c8550d  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nfebb275f  public-ip  13…6: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\ne1419f25  public-ip  13…7: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n60b27fd9  public-ip  13…8: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n045a27f5  public-ip  13…9: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n7b04e28a  public-ip  13…0: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\ne88714e4  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n688553db  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n7c4ba9a8  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n15ed09ff  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n67fffe47  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nc1576d91  public-ip  13…6: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n282e0013  public-ip  13…7: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\ne5576654  public-ip  13…8: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nae08933c  public-ip  13…9: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nae342afc  public-ip  13…0: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\ne7ba4af8  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n028cb5b7  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n461f3006  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n3e18e4fe  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nd3018ab4  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nbfe98094  public-ip  13…6: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nf88f2baf  public-ip  13…7: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n58575be9  public-ip  13…8: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n1db3a314  public-ip  13…9: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n05d1899d  public-ip  13…0: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\nc0288280  public-ip  13…1: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n52fdc57b  public-ip  13…2: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n8772c7c8  public-ip  13…3: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n3c82e3c5  public-ip  13…4: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n9fa15ff4  public-ip  13…5: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n404e124d  public-ip  13…6: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n894d5d0a  public-ip  13…7: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n47b3bdc8  public-ip  13…8: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n1da2ba9d  public-ip  13…9: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n125fc2e6  public-ip  13…0: In the jsoup 2595 authoring trace these exact dotted numbers label sections in the HTML Standard parsing table of contents. Their finding IDs were matched against the numbered headings in the immutable standard snapshot.\n... and 55 more, each in allowlist.json",
+      "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
+    },
+    {
+      "change_id": "qmsxlwsntqlosmplnlvskokmzzvxzvmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jsoup-2595-a2efbe9387fa-generate into the line",
+      "body": "The single-agent run pr-jsoup-2595-a2efbe9387fa-generate (session 231c0b70-3c04-406e-bbc1-bdb987cd3778) worked in the workspace proof-line-57f0fe91504bb205ae while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "044c4fd103c852dbcca5a3da7ffdf9a1b0cde39f0cb7f946a529dd4a3c9971db"
     }
   ],
