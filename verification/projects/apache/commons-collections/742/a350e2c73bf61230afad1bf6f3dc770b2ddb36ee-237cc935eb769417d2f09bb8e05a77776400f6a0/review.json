@@ -1,0 +1,651 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/742",
+  "kind": "landed",
+  "summary": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+  "revisions": {
+    "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+    "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee...237cc935eb769417d2f09bb8e05a77776400f6a0",
+  "submittedHead": "2c80212fcaede9944a36e9028079d3d2fea1cee1",
+  "targetTip": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "CC742.1",
+      "role": "Intent",
+      "deployment": "test",
+      "domain": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+      "statement": "The only provider and defining JAR for Pair change from org.apache.commons:commons-lang3:3.20.0 to org.apache.commons:commons-lang3:3.21.0.",
+      "basis": "CountingPredicateTest invokes this class. Maven mediates to the project's direct declaration. Match the actual class code source to the resolved artifact by SHA-256.",
+      "falsifier": "An empty or duplicate resource enumeration, a different provider, a loading failure, or a provider digest that differs from the resolved artifact.",
+      "expected": {
+        "parent": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+        },
+        "fix": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3",
+      "sides": {
+        "parent": {
+          "claim": "CC742.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "test"
+        },
+        "fix": {
+          "claim": "CC742.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "test"
+        }
+      }
+    },
+    {
+      "id": "CC742.2",
+      "role": "Variation",
+      "deployment": "runtime",
+      "domain": "Repeat CC742.1, changing only the includeScope argument from test to runtime. Keep the same lookup and loader construction.",
+      "statement": "Both revisions yield an empty Pair resource enumeration and ClassNotFoundException.",
+      "basis": "Maven excludes the direct test-scoped edge from runtime. Searching the full resolved path also detects a copy supplied through another dependency.",
+      "falsifier": "A Pair resource, a successful load, or any failure other than ClassNotFoundException.",
+      "expected": {
+        "parent": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3",
+      "sides": {
+        "parent": {
+          "claim": "CC742.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "CC742.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "CC742.3",
+      "role": "Control",
+      "deployment": "runtime",
+      "domain": "Use the same root runtime query. Look up org.apache.commons.codec.binary.Hex.",
+      "statement": "Both revisions expose exactly one Hex provider and load the class from commons-codec:commons-codec:1.22.1.",
+      "basis": "The unchanged direct Codec dependency has default compile scope. Optional dependencies are visible to the declaring project. A positive load distinguishes the intended runtime classpath from an empty one.",
+      "falsifier": "Missing or duplicate Hex, failure to load it, or an unexpected code-source artifact or digest.",
+      "expected": {
+        "parent": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        },
+        "fix": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3",
+      "sides": {
+        "parent": {
+          "claim": "CC742.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "CC742.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "CC742.4",
+      "role": "Challenge",
+      "deployment": "main-jar",
+      "domain": "Use the original commons-collections4-4.6.1-SNAPSHOT.jar from this side alone in an otherwise empty directory and a fresh loader with the platform parent. Call org.apache.commons.collections4.CollectionUtils.size(Collections.singletonList(\"x\")), then look up Pair.",
+      "statement": "On each revision the Collections class loads from the recorded main JAR, size returns 1, the Pair resource enumeration is empty and loading Pair throws ClassNotFoundException.",
+      "basis": "The documented result for a collection is its size. A one-element JDK list has size one. A package-level readback can expose a bundled class that a Maven scope query omits.",
+      "falsifier": "Wrong Collections origin, failed call, a size other than 1, a Pair resource, or a different lookup outcome.",
+      "expected": {
+        "parent": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "CC742.3",
+      "sides": {
+        "parent": {
+          "claim": "CC742.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "main-jar"
+        },
+        "fix": {
+          "claim": "CC742.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          },
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "deployment": "main-jar"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-224057-pr-commons-collect-7-review-57e1b001",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Check registered project claims",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "ba85edcb9834b9fe0e07d4b3e1abdbd8f2653b31",
+      "finishedAt": "2026-12-04T09:22:29+00:00",
+      "receiptSha256": "65e1821e541ea19f3ca3be56de81a367404797ff47bbc9e7af606c691048817f",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224057-pr-commons-collect-7-review-57e1b001.json",
+      "wallSeconds": 84.7,
+      "blocker": "[Errno 2] No such file or directory: '/tmp/project-proof-j21z3s46/jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar'",
+      "evidence": "runs/20261203-224057-pr-commons-collect-7-review-57e1b001/execution.json"
+    },
+    {
+      "job": "20261203-224057-pr-commons-collect-7-review-7e003de0",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "8b948a006caecf9d80ade359bd59c61c0a48e029",
+      "finishedAt": "2026-12-04T09:22:53+00:00",
+      "receiptSha256": "35074022558ebb28e2ab114a9291aa9985a8c4683944dff4028339bd749cb255",
+      "specification": "../../../../../jobs/2026/12/03/20261203-224057-pr-commons-collect-7-review-7e003de0.json",
+      "wallSeconds": 108.6,
+      "evidence": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-collect-742-22b415755218/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "scope-and-package",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353.json",
+        "job": "20261203-224057-pr-commons-collect-7-pr-742-scope-and-pac-a1fe7e98",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "CC742.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 38515.514545,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "5d46e5f0095dce9ba8ac442df9e4b4337050ccea9f254de75e7a8309ae922ebd",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "b6f5eb39099708bf7d12fc684a6fd9bff1584810c604df5bcff93fc641fc7a54"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-collections/pull/742",
+    "revisions": {
+      "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+      "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+    },
+    "trees": {
+      "parent": "7f0a808181c341e0fd246c72a3f622ba22bf5b5e",
+      "fix": "6ec21006dccec9c8e53859f607bfce4262b12197"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-f534c12bd008",
+        "subject": "ci-build",
+        "consumer": "build and CI users",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+        "rationale": [
+          "The changed input is consumed by a workflow or build system."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "pom.xml",
+            "blob": "de4443aa04060e9223657bc3926f3baefbd733fc",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "pom.xml",
+            "blob": "ed6bc85a1dc73ded58db81531413eb5b67ceb71c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to ci-build mean for build and CI users?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+    "inventorySource": "GitHub Git trees"
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "CC742.1",
+      "domain": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The only provider and defining JAR for Pair change from org.apache.commons:commons-lang3:3.20.0 to org.apache.commons:commons-lang3:3.21.0.",
+      "basis": "CountingPredicateTest invokes this class. Maven mediates to the project's direct declaration. Match the actual class code source to the resolved artifact by SHA-256.",
+      "falsifier": "An empty or duplicate resource enumeration, a different provider, a loading failure, or a provider digest that differs from the resolved artifact.",
+      "control": "CC742.3",
+      "subject": "ci-build",
+      "evidenceClass": "configuration check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+        },
+        "fix": {
+          "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.20.0],loaded=org.apache.commons:commons-lang3:3.20.0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[org.apache.commons:commons-lang3:3.21.0],loaded=org.apache.commons:commons-lang3:3.21.0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "CC742.2",
+      "domain": "Repeat CC742.1, changing only the includeScope argument from test to runtime. Keep the same lookup and loader construction.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both revisions yield an empty Pair resource enumeration and ClassNotFoundException.",
+      "basis": "Maven excludes the direct test-scoped edge from runtime. Searching the full resolved path also detects a copy supplied through another dependency.",
+      "falsifier": "A Pair resource, a successful load, or any failure other than ClassNotFoundException.",
+      "control": "CC742.3",
+      "subject": "ci-build",
+      "evidenceClass": "configuration check",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[],load=java.lang.ClassNotFoundException"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "CC742.3",
+      "domain": "Use the same root runtime query. Look up org.apache.commons.codec.binary.Hex.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions expose exactly one Hex provider and load the class from commons-codec:commons-codec:1.22.1.",
+      "basis": "The unchanged direct Codec dependency has default compile scope. Optional dependencies are visible to the declaring project. A positive load distinguishes the intended runtime classpath from an empty one.",
+      "falsifier": "Missing or duplicate Hex, failure to load it, or an unexpected code-source artifact or digest.",
+      "control": "CC742.3",
+      "subject": "ci-build",
+      "evidenceClass": "configuration check",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        },
+        "fix": {
+          "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "providers=[commons-codec:commons-codec:1.22.1],loaded=commons-codec:commons-codec:1.22.1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "CC742.4",
+      "domain": "Use the original commons-collections4-4.6.1-SNAPSHOT.jar from this side alone in an otherwise empty directory and a fresh loader with the platform parent. Call org.apache.commons.collections4.CollectionUtils.size(Collections.singletonList(\"x\")), then look up Pair.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On each revision the Collections class loads from the recorded main JAR, size returns 1, the Pair resource enumeration is empty and loading Pair throws ClassNotFoundException.",
+      "basis": "The documented result for a collection is its size. A one-element JDK list has size one. A package-level readback can expose a bundled class that a Maven scope query omits.",
+      "falsifier": "Wrong Collections origin, failed call, a size other than 1, a Pair resource, or a different lookup outcome.",
+      "control": "CC742.3",
+      "subject": "ci-build",
+      "evidenceClass": "configuration check",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-224057-pr-commons-collect-7-review-7e003de0/observations.json",
+          "observed": {
+            "return": "origin=main-jar,size=1,providers=[],load=java.lang.ClassNotFoundException"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "configuration check": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "CC742.1",
+      "CC742.2",
+      "CC742.3",
+      "CC742.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "scope-and-package",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+        "jobReceiptSha256": "c1131feb8f40abbd8ec69bba327a4d36261f25953c351f595932bd35c45c929b",
+        "revisions": {
+          "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+          "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "scope-and-package",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+        "jobReceiptSha256": "c1131feb8f40abbd8ec69bba327a4d36261f25953c351f595932bd35c45c929b",
+        "revisions": {
+          "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+          "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "scope-and-package",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "8ac802a228f30fcd50a15cac3cfb4e41d6d413b571ef19f76159db89fb1c96f1"
+            },
+            "parent": {
+              "commons-collections4-4.6.1-SNAPSHOT.jar": "fc9de9ef45211a8319c4d9c77b1d2df70b510755a08f5c51d571d838afd3722b"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+        "jobReceiptSha256": "c1131feb8f40abbd8ec69bba327a4d36261f25953c351f595932bd35c45c929b",
+        "revisions": {
+          "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+          "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The test lookup covers the resolved Maven dependency classpath. Class origin inside a forked Surefire JVM remains open. The package check covers one public call on the unclassified main JAR. Consumers of the attached tests JAR remain outside its domain."
+}
