@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T09:00:33.897Z",
-  "duration_seconds": 1455770,
+  "ended": "2026-12-04T09:09:10.718Z",
+  "duration_seconds": 1456287,
   "stats": {
     "turns": 482,
-    "api_calls": 5416,
-    "tool_calls": 4732,
+    "api_calls": 5423,
+    "tool_calls": 4738,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112417,
-      "output_tokens": 3370576,
-      "cache_read_input_tokens": 1862984119,
-      "cache_creation_input_tokens": 10703039
+      "input_tokens": 112433,
+      "output_tokens": 3374633,
+      "cache_read_input_tokens": 1866061236,
+      "cache_creation_input_tokens": 10710515
     }
   },
   "tools": {
-    "Bash": 4225,
-    "SendMessage": 181,
+    "Bash": 4230,
+    "SendMessage": 182,
     "Edit": 93,
     "Read": 71,
     "Write": 59,
@@ -377,24 +377,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T09:00:33.897Z",
+      "ended": "2026-12-04T09:09:10.718Z",
       "turns": 6,
-      "api_calls": 254,
+      "api_calls": 261,
       "usage": {
-        "input_tokens": 592,
-        "output_tokens": 156615,
-        "cache_read_input_tokens": 72777361,
-        "cache_creation_input_tokens": 717331
+        "input_tokens": 608,
+        "output_tokens": 160672,
+        "cache_read_input_tokens": 75854478,
+        "cache_creation_input_tokens": 724807
       },
-      "peak_context_tokens": 435907
+      "peak_context_tokens": 443383
     }
   ],
   "log": {
-    "sha256": "39544440b9eaff4e3d9ff4046ad081a49534fc012d19e87bbf6c184899a36a97",
-    "bytes": 91954133,
-    "lines": 45070,
-    "gzip_bytes": 15319979,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/39544440b9eaff4e3d9ff4046ad081a49534fc012d19e87bbf6c184899a36a97.jsonl.gz"
+    "sha256": "20af8daa911ec5fae5395ee445987a3ef3f0e466be1932e5120cd1c2917935be",
+    "bytes": 92057286,
+    "lines": 45127,
+    "gzip_bytes": 15333981,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/20af8daa911ec5fae5395ee445987a3ef3f0e466be1932e5120cd1c2917935be.jsonl.gz"
   },
   "subagents": [
     {
@@ -25483,6 +25483,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2507-4668470137f7-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "39544440b9eaff4e3d9ff4046ad081a49534fc012d19e87bbf6c184899a36a97"
+    },
+    {
+      "change_id": "wlqwysllqwmykumyptnyrmllxzstvmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a phase land the allow-list proposals it made, and nothing else of the allow list",
+      "body": "The user's decision of 2026-12-04 on VF-109 (option a). A Proof Workflow phase that meets a false positive in its own logs proposes it with sync.py allow propose, as CLAUDE.md asks any agent to; that commits llm-dlc/allowlist.json, which assembly_records.phase_outputs refused, so the landing of Commons Collections #731's and jsoup #2595's generations was refused and each phase stayed open, holding capacity. phase_outputs now lands an allow-list change when it only adds entries whose status is proposed and that hold no value, approver or approval date, with every entry it had unchanged (approved ones by full value, proposed ones too, so a changed or removed proposal is still refused) and the document's other fields unchanged: the rule CLAUDE.md gives for a merge of the allow list. Approving stays the user's. A unit test covers an accepted addition and nine refusals (an added approval, a proposal with a value, removed approved and proposed entries, changed approved and proposed entries, an approval of a proposal, a changed schema, and no allow list at the base); the 92 tests chosen by test_costs.py run --changed pass.",
+      "log_sha256": "b9f2a256803e942c06a0b848399d1db8d3a54a98036cf0fdf2de6a360d8a328a"
+    },
+    {
+      "change_id": "wpmvyqqlurnmvwlkknqmspxntkspunmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land the advisor's change: a phase may land the allow-list proposals it made",
+      "body": "Merges wlqwysll (dacd6cd71761), the advisor's implementation of the user's decision on VF-109 (option a): assembly_records.phase_outputs now lets a Proof Workflow phase land an llm-dlc/allowlist.json change that only adds proposed entries holding no value, approver or approval date, with every existing entry and the document's other fields unchanged; approving stays the user's. The watcher reviewed the rule against the real allow list (every approved entry carries value, authorized_by and approved_on, so an addition cannot pass for an approval), ran test_proof_line (15 tests pass) before and after the merge, and regenerated the one conflicted trace manifest.",
+      "log_sha256": "20af8daa911ec5fae5395ee445987a3ef3f0e466be1932e5120cd1c2917935be"
     }
   ],
   "logs": {
@@ -25917,6 +25933,12 @@
       "lines": 38133,
       "gzip_bytes": 12838557,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1fd2c6cbe267187d1459a58aeca8e22a36f744dfbf673546eabe7dc2d6cf613b.jsonl.gz"
+    },
+    "20af8daa911ec5fae5395ee445987a3ef3f0e466be1932e5120cd1c2917935be": {
+      "bytes": 92057286,
+      "lines": 45127,
+      "gzip_bytes": 15333981,
+      "url": null
     },
     "20cc85aad33dab4bdd6731a93237a4856c611e5c9fad74ed8610d8c66b491c9a": {
       "bytes": 30600280,
@@ -28245,6 +28267,12 @@
       "lines": 18901,
       "gzip_bytes": 7230949,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b931e514ac5f2102dd9c2afd458d1d36437d5f6f6398e0db74d9bd5c7d3b92e8.jsonl.gz"
+    },
+    "b9f2a256803e942c06a0b848399d1db8d3a54a98036cf0fdf2de6a360d8a328a": {
+      "bytes": 92002156,
+      "lines": 45090,
+      "gzip_bytes": 15326607,
+      "url": null
     },
     "ba29b42ee6475d4efda71083fcc7d4ca1f3ed51ec33daeef6c141f7941224a1b": {
       "bytes": 69107126,

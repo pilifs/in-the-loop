@@ -250,6 +250,32 @@ def reserve_example(root, case):
         return path, row
 
 
+ALLOWLIST = "llm-dlc/allowlist.json"
+
+
+def only_proposals_added(before, after):
+    """Whether the allow list AFTER is BEFORE with nothing but new proposals: every entry it had is unchanged, the
+    document's other fields are unchanged, and each new entry is `proposed`, holding no value, approver or approval
+    date. This is the rule CLAUDE.md gives for a merge of the allow list (the user's decision of 2026-12-04, VF-109):
+    a phase may propose what it found in its own logs, as any agent may; approving stays a person's."""
+    if before is None:
+        return False
+    try:
+        old, new = json.loads(before), json.loads(after)
+    except ValueError:
+        return False
+    if not (isinstance(old, dict) and isinstance(new, dict)
+            and isinstance(old.get("entries"), dict) and isinstance(new.get("entries"), dict)):
+        return False
+    if {k: v for k, v in old.items() if k != "entries"} != {k: v for k, v in new.items() if k != "entries"}:
+        return False
+    if any(new["entries"].get(fid) != entry for fid, entry in old["entries"].items()):
+        return False
+    return all(isinstance(new["entries"][fid], dict) and new["entries"][fid].get("status") == "proposed"
+               and not any(field in new["entries"][fid] for field in ("value", "authorized_by", "approved_on"))
+               for fid in new["entries"].keys() - old["entries"].keys())
+
+
 def phase_outputs(root, scope, origin, changed):
     """Validate a model phase's proposed writes before the integration writer moves the development line."""
     project = scope["case"]
@@ -278,6 +304,11 @@ def phase_outputs(root, scope, origin, changed):
                          # the brief (llm-dlc/project-proof.md, "its .routing.json sibling").
                          f"llm-dlc/loops/{entry}-brief.routing.json", f"llm-dlc/loops/{entry}-brief.earlier-work.json")):
             continue
+        if path == ALLOWLIST:
+            after = root / path
+            if after.is_file() and only_proposals_added(origin(path), after.read_bytes()):
+                continue
+            raise ValueError(f"{producer} may add proposed entries to {path} and change nothing else in it")
         if path.startswith("verification/jobs/"):
             job = json.loads((root / path).read_bytes())
             if identity(job) and identity(job)["case"] == project and identity(job)["generation"] == scope["generation"]:

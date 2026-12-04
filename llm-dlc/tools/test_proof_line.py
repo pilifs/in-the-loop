@@ -438,6 +438,39 @@ class Admission(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"proposals"):
                 records.phase_outputs(root, scope, lambda path:None, [foreign])
 
+    def test_a_phase_lands_allow_list_proposals_and_nothing_else_of_the_allow_list(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        case = "verification/projects/p/q/1/pins"
+        (root/case).mkdir(parents=True)
+        (root/case/"comparison.json").write_text(json.dumps({"entry":"pr-q-1","before":"a","after":"b"}))
+        scope = {"case":case,"generation":"a"*64,"producer":"pr-q-1-generate"}
+        approved = {"kind":"k","reason":"r","proposed_by":"p","proposed_on":"d","status":"approved",
+                    "value":"v","authorized_by":"a","approved_on":"d"}
+        waiting = {"kind":"k","masked":"m","reason":"r","proposed_by":"p","proposed_on":"d","status":"proposed"}
+        base = {"schema":1,"entries":{"1"*32:approved,"2"*32:waiting}}
+        def lands(after, before=base):
+            (root/"llm-dlc").mkdir(exist_ok=True)
+            (root/records.ALLOWLIST).write_text(json.dumps(after))
+            records.phase_outputs(root, scope, lambda path: json.dumps(before).encode() if before is not None else None,
+                                  [records.ALLOWLIST])
+        lands({"schema":1,"entries":{**base["entries"],"3"*32:waiting,"4"*32:waiting}})
+        refused = [
+            {"schema":1,"entries":{**base["entries"],"3"*32:{**waiting,"status":"approved"}}},
+            {"schema":1,"entries":{**base["entries"],"3"*32:{**waiting,"value":"v"}}},
+            {"schema":1,"entries":{"2"*32:waiting}},
+            {"schema":1,"entries":{**base["entries"],"1"*32:{**approved,"reason":"other"}}},
+            {"schema":1,"entries":{**base["entries"],"2"*32:{**waiting,"status":"approved","value":"v",
+                                                           "authorized_by":"a","approved_on":"d"}}},
+            {"schema":2,"entries":base["entries"]},
+            {"schema":1,"entries":{"1"*32:approved}},
+            {"schema":1,"entries":{**base["entries"],"2"*32:{**waiting,"reason":"other"}}},
+        ]
+        for after in refused:
+            with self.assertRaisesRegex(ValueError, "proposed entries"):
+                lands(after)
+        with self.assertRaisesRegex(ValueError, "proposed entries"):
+            lands({"schema":1,"entries":{"3"*32:waiting}}, before=None)
+
     def test_integration_writer_checks_all_patch_bases_before_applying_and_can_retry(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         case = "verification/projects/p/q/1/pins"
