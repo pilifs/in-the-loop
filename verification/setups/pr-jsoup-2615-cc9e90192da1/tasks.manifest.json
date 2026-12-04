@@ -1,0 +1,75 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jsoup-2615-cc9e90192da1",
+  "title": "Fix template parse for EOF and forms",
+  "created": "2026-12-03T22:42:25.038890+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-jsoup-2615-cc9e90192da1"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-2615-landed-tests",
+      "override": {
+        "title": "pr-2615: landed-tests on the prepared inputs",
+        "case": "pr-2615",
+        "description": "A task of the setup pr-jsoup-2615-cc9e90192da1 (request verification/setups/pr-jsoup-2615-cc9e90192da1/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jsoup-2615-cc9e90192da1/cases/pr-2615.json fix verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jsoup-2615-cc9e90192da1/cases/pr-2615.json parent verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jsoup-2615-cc9e90192da1/cases/pr-2615.json transplant verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-fix.json",
+          "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-parent.json",
+          "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

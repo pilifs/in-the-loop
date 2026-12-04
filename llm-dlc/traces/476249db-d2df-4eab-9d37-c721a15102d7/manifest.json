@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-04T08:55:00.443Z",
-  "ended": "2026-12-04T08:56:43.224Z",
-  "duration_seconds": 103,
+  "ended": "2026-12-04T09:34:38.692Z",
+  "duration_seconds": 2378,
   "stats": {
-    "turns": 1,
-    "api_calls": 19,
-    "tool_calls": 20,
+    "turns": 6,
+    "api_calls": 39,
+    "tool_calls": 40,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 96655,
+    "compactions": 1,
+    "peak_context_tokens": 98720,
     "usage": {
-      "input_tokens": 38,
-      "output_tokens": 9470,
-      "cache_read_input_tokens": 1435727,
-      "cache_creation_input_tokens": 82891
+      "input_tokens": 80,
+      "output_tokens": 19117,
+      "cache_read_input_tokens": 2793275,
+      "cache_creation_input_tokens": 157377
     }
   },
   "tools": {
-    "Bash": 19,
+    "Bash": 39,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,38 @@
     {
       "index": 0,
       "started": "2026-12-04T08:55:00.443Z",
-      "ended": "2026-12-04T08:56:43.224Z",
+      "ended": "2026-12-04T08:57:59.050Z",
       "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 10624,
+        "cache_read_input_tokens": 1532380,
+        "cache_creation_input_tokens": 84956
+      },
+      "peak_context_tokens": 98720
+    },
+    {
+      "index": 1,
+      "started": "2026-12-04T08:58:45.354Z",
+      "ended": "2026-12-04T09:34:38.692Z",
+      "turns": 5,
       "api_calls": 19,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 9470,
-        "cache_read_input_tokens": 1435727,
-        "cache_creation_input_tokens": 82891
+        "input_tokens": 40,
+        "output_tokens": 8493,
+        "cache_read_input_tokens": 1260895,
+        "cache_creation_input_tokens": 72421
       },
-      "peak_context_tokens": 96655
+      "peak_context_tokens": 86185
     }
   ],
   "log": {
-    "sha256": "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b",
-    "bytes": 793032,
-    "lines": 194,
-    "gzip_bytes": 171674,
-    "path": "llm-dlc/traces/476249db-d2df-4eab-9d37-c721a15102d7/logs/b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b.jsonl.gz"
+    "sha256": "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7",
+    "bytes": 1584814,
+    "lines": 443,
+    "gzip_bytes": 349146,
+    "path": "llm-dlc/traces/476249db-d2df-4eab-9d37-c721a15102d7/logs/679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -67,9 +81,23 @@
       "summary": "Request the setup of jsoup #2615 and pin its inputs (verification pending)",
       "body": "The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.\n\nPin job: 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c (batch pr-jsoup-2615-cc9e90192da1-pin).",
       "log_sha256": "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b"
+    },
+    {
+      "change_id": "lrvlnpwspmvrrpsqtozkywwxrmtqvppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the inputs of jsoup #2615 and submit its landed-tests task (verification pending)",
+      "body": "The pin job 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c passed (its result was collected on another proof line's head; setup.py lock reads it wherever it is recorded). The input lock is pinned with 5 entries and no problems: the jsoup mirror, both revisions (6d8d487e parent, 1eb02ea3 fix; their OpenPGP signatures are not checked because key B5690EEEBB952194 is not among the batch's keys, which does not block), the JDK and the tree. setup.py tasks wrote one readiness operation (acac9f07…), landed-tests with runtime at tests-run, and its job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c in batch pr-jsoup-2615-cc9e90192da1. The setup record in the setup page is written by setup.py record and says the task is not resolved yet.",
+      "log_sha256": "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7"
     }
   ],
   "logs": {
+    "679a404bd9b1bd5e876d3caf3879613ef6ebd9e89a40ba82b3f2b236ffee62c7": {
+      "bytes": 1584814,
+      "lines": 443,
+      "gzip_bytes": 349146,
+      "url": null
+    },
     "b1e70d98d209241362428ca72fff8aac6cd68dac04837e63353f585417fd300b": {
       "bytes": 793032,
       "lines": 194,
