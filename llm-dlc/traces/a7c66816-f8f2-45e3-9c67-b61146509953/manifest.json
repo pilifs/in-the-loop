@@ -12,29 +12,32 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-04T23:02:28.293Z",
-  "ended": "2026-12-04T23:20:45.528Z",
-  "duration_seconds": 1097,
+  "ended": "2026-12-04T23:54:34.282Z",
+  "duration_seconds": 3126,
   "stats": {
-    "turns": 11,
-    "api_calls": 73,
-    "tool_calls": 78,
+    "turns": 16,
+    "api_calls": 121,
+    "tool_calls": 130,
     "tool_errors": 1,
-    "compactions": 2,
-    "peak_context_tokens": 124342,
+    "compactions": 3,
+    "peak_context_tokens": 163399,
     "usage": {
-      "input_tokens": 150,
-      "output_tokens": 41440,
-      "cache_read_input_tokens": 5856417,
-      "cache_creation_input_tokens": 279183
+      "input_tokens": 248,
+      "output_tokens": 72560,
+      "cache_read_input_tokens": 11599469,
+      "cache_creation_input_tokens": 430953
     }
   },
   "tools": {
-    "Bash": 73,
-    "Read": 3,
-    "Edit": 1,
-    "Write": 1
+    "Bash": 118,
+    "Read": 5,
+    "Write": 4,
+    "Edit": 3
   },
   "files_touched": [
+    "jobs/profiles/aeron-io/agrona.json",
+    "jobs/profiles/h2database/h2database.json",
+    "jobs/profiles/reactor/reactor-core.json",
     "llm-dlc/loops/java-pr-proof-transfer-20-brief-setup.md"
   ],
   "context_windows": [
@@ -69,24 +72,38 @@
     {
       "index": 2,
       "started": "2026-12-04T23:16:43.482Z",
-      "ended": "2026-12-04T23:20:45.528Z",
+      "ended": "2026-12-04T23:23:00.830Z",
       "turns": 5,
-      "api_calls": 13,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 6612,
-        "cache_read_input_tokens": 806684,
-        "cache_creation_input_tokens": 73500
+        "input_tokens": 30,
+        "output_tokens": 7559,
+        "cache_read_input_tokens": 893946,
+        "cache_creation_input_tokens": 75635
       },
-      "peak_context_tokens": 87264
+      "peak_context_tokens": 89399
+    },
+    {
+      "index": 3,
+      "started": "2026-12-04T23:23:43.768Z",
+      "ended": "2026-12-04T23:54:34.282Z",
+      "turns": 5,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 30173,
+        "cache_read_input_tokens": 5655790,
+        "cache_creation_input_tokens": 149635
+      },
+      "peak_context_tokens": 163399
     }
   ],
   "log": {
-    "sha256": "07c328b4e47fe2a1e1b96311f542a49fb27bc6e828bbbb2a2ac8150a81cd352c",
-    "bytes": 2803735,
-    "lines": 791,
-    "gzip_bytes": 631479,
-    "path": "llm-dlc/traces/a7c66816-f8f2-45e3-9c67-b61146509953/logs/07c328b4e47fe2a1e1b96311f542a49fb27bc6e828bbbb2a2ac8150a81cd352c.jsonl.gz"
+    "sha256": "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e",
+    "bytes": 4271141,
+    "lines": 1292,
+    "gzip_bytes": 906557,
+    "path": "llm-dlc/traces/a7c66816-f8f2-45e3-9c67-b61146509953/logs/c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -113,6 +130,14 @@
       "summary": "Lock the proof-transfer-20 second round and ask for its nine tasks (verification pending)",
       "body": "The second pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-22287853) passed with 35 entries and no problems, including the parent commits of Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440 and H2 #4572 and Gradle 9.9.1. jobs/setup.py lock composed the input lock from it, and jobs/setup.py tasks wrote one readiness operation per case (landed-tests at tests-run, for p02 and p13-p20) and their manifest, submitted as batch java-pr-proof-transfer-20.",
       "log_sha256": "07c328b4e47fe2a1e1b96311f542a49fb27bc6e828bbbb2a2ac8150a81cd352c"
+    },
+    {
+      "change_id": "qqyvxulxvoslqnuqtvtloyxnmkpnumku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Profile Agrona, Reactor and H2 for proof-transfer-20 and pin its third round (verification pending)",
+      "body": "The second round's nine landed-tests tasks came back with six ready at tests-run (Spring #37003, Lang #1875 and #1519, Collections #716, Maven #12237, Guava #8850; results in commit 321489f27811) and three withheld at the consumer stage. Each withheld log gave a build reason, now a build profile: Agrona's :agrona:test needs the JNI library, whose bootstrapZig downloads Zig from ziglang.org with curl outside any door, so jobs/profiles/aeron-io/agrona.json leaves the two native tasks out (its jars lack the native library, J10, may-not for native code); Reactor's build selects toolchains 8, 11, 17 and 21 beside 25, so jobs/profiles/reactor/reactor-core.json names them and the case is given this machine's JDKs (J9); H2's landed TestMVStore is no JUnit test and Surefire ran none, so the case names H2's own JUnit bridge org.h2.test.TestAllJunit (TestAll ci, TestMVStore among its tests) and jobs/profiles/h2database/h2database.json gives it 90 minutes and a 7200 s timeout (J11). The request was expanded and pinned again; setup.py check is clean and the setup record was rewritten into the page. Pin job: 20261204-230517-java-pr-proof-transf-pin-8a515954.",
+      "log_sha256": "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e"
     }
   ],
   "logs": {
@@ -132,6 +157,12 @@
       "bytes": 2013299,
       "lines": 594,
       "gzip_bytes": 442958,
+      "url": null
+    },
+    "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e": {
+      "bytes": 4271141,
+      "lines": 1292,
+      "gzip_bytes": 906557,
       "url": null
     }
   },

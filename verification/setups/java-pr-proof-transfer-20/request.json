@@ -643,7 +643,7 @@
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json",
-              "sha256": "659883427821d331d5fbadefa7b97d0c5f344a4724b5f7c0895dbe4130f774c5"
+              "sha256": "7caad08b7b3f0eb16fcb10a41fc886a03bcdeb3e378d14e3efaa69d1989e1b82"
             },
             "build": "gradle on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -653,7 +653,9 @@
             "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
             "profile": {
               "repository": "aeron-io/agrona",
-              "settings": []
+              "settings": [
+                "native-library-left-out"
+              ]
             }
           },
           "consumer": {
@@ -838,6 +840,10 @@
       },
       "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
+        "jdk-1.8.0_512",
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
         "jdk-25.0.5-8-LTS",
         "gradle-9.9.1"
       ],
@@ -890,7 +896,7 @@
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json",
-              "sha256": "686d6412e679ed7a248e0b44df3ac2680625a675e24d4bc2190baec1d375f208"
+              "sha256": "58c18b63f776a305719d30549472abde46c5b0ae6de9577c76f66a73cfe0b254"
             },
             "build": "gradle on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -959,7 +965,10 @@
       "template": {
         "task": "landed-tests",
         "runtime": true,
-        "base": "h2"
+        "base": "h2",
+        "tests": [
+          "org.h2.test.TestAllJunit"
+        ]
       },
       "jdk": "jdk-21.0.13-9-LTS",
       "tools": [
@@ -971,7 +980,7 @@
           "name": "landed-tests",
           "level": "tests-run",
           "independent": true,
-          "timeout": 3600,
+          "timeout": 7200,
           "title": "p19-h2-4572: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
           "steps": [
             {
@@ -1008,14 +1017,14 @@
           "resources": {
             "cpus": 2,
             "memory": "4G",
-            "duration": "30m"
+            "duration": "90m"
           },
           "describes": {
             "template": "jobs/case_task.py",
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572.json",
-              "sha256": "9b98115aa5349859177b89b488ef6ecb2100d685ff779d747ce848f80f4a14ca"
+              "sha256": "3206c4d97216d050f5e934e0c0d8ff9edc83a23bc20a268f1e4d74c29bc3cee7"
             },
             "build": "maven on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -1257,6 +1266,11 @@
       },
       "as": "downloads/gradle-9.9.1-bin.zip",
       "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
     }
   ]
 }

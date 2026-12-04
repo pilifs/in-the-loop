@@ -1,0 +1,25 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "aeron-io/agrona",
+  "note": "Agrona's :agrona:test, :agrona:processResources (through bundleNativeLibrary) and assemble depend on :agrona-native-lib:compileNative, which compiles the JNI library with Zig; its bootstrapZig task downloads Zig itself with curl (agrona-native-lib/scripts/install-zig.sh, from https://ziglang.org/download/VERSION/zig-ARCH-OS-VERSION.tar.xz, version from gradle/libs.versions.toml), outside Gradle's resolution and outside any JVM, so no door sees it and a prepared file cannot answer it (the step's prepared files are served to JVMs only, and laid unpacked by nobody). Behind a closed door the download fails and nothing is tested (java-pr-proof-transfer-20 p16, readiness cf2b6bf5d207, seen at 35faefdf13054e7bf284d6f9982bde51d040c682 and its parent d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0).",
+  "tool": "gradle",
+  "settings": [
+    {
+      "id": "native-library-left-out",
+      "set": {
+        "gradleFlags": [
+          "-x",
+          ":agrona-native-lib:bootstrapZig",
+          "-x",
+          ":agrona-native-lib:compileNative"
+        ]
+      },
+      "reason": "Leaves out the Zig bootstrap and the JNI compilation it feeds. The Java classes, the byte-buddy transformation of them (:agrona:byteBuddy) and the Java tests are built and run as the project has them; what is missing is the bundled native library (the jar has no native/ resources from build/lib, since bundleNativeLibrary then copies nothing), so no result about Agrona's native code, or about a code path that loads it, may be cited from such a build. Not a change to the project's own verification: no dependency check or checksum policy is touched.",
+      "seenAt": [
+        "35faefdf13054e7bf284d6f9982bde51d040c682",
+        "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0"
+      ],
+      "judgment": "java-pr-proof-transfer-20 J10 (readiness cf2b6bf5d207 withheld: bootstrapZig could not resolve ziglang.org offline)"
+    }
+  ]
+}

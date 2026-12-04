@@ -59,5 +59,29 @@
     "why": "The first pin job (20261204-230517-java-pr-proof-transf-pin-d22bd169, passed) fetched the five merges into the mirrors; their parents were read there with git log. Four are squash merges with one parent; H2's is a merge commit whose first parent is the target branch. This completes J4.",
     "rely": "may",
     "at": "2026-12-04T23:14:01+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "Third round for Reactor #4440: offer the build JDKs 8, 11, 17 and 21 beside the 25 (this machine's Temurin trees), through a new profile jobs/profiles/reactor/reactor-core.json (toolchains), and pin again",
+    "why": "Readiness ff9c63192d48 was withheld at the consumer stage: configuring :benchmarks failed with 'Cannot find a Java installation matching languageVersion=8', since only JDK 25 was offered. build.gradle sets toolchain 8 for every subproject, JavaConventions compiles java11/java21 source sets with compilers of those versions, and reactor-tools and javadoc use 17 (read from the mirror at 4879646). The tests then run on the toolchain the build chooses (8 for the main test task), as upstream runs them. A project setting, so it is in the profile, not the case.",
+    "case": "p18-reactor-4440",
+    "rely": "may",
+    "at": "2026-12-04T23:53:34+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "Third round for Agrona #385: leave out :agrona-native-lib:bootstrapZig and :compileNative (profile setting native-library-left-out in jobs/profiles/aeron-io/agrona.json); the Java classes and tests build and run as the project has them, without the bundled JNI library",
+    "why": "Readiness cf2b6bf5d207 was withheld: :agrona:test depends on compileNative, whose bootstrapZig downloads Zig 0.16.0 from ziglang.org with curl (scripts/install-zig.sh), outside Gradle and outside any JVM, so the door cannot see it and a profile's prepared file cannot answer it (served to JVMs only, and never unpacked). Case 16 is about AbstractMutableDirectBuffer's Java copy and capacity checks, which do not use the native library. A domain agent may rely on the jars and tests for the Java buffer code, and may not cite anything about Agrona's native library or a path that loads it: the built jar lacks native/ resources.",
+    "case": "p16-agrona-385",
+    "rely": "may-not",
+    "at": "2026-12-04T23:53:34+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "Third round for H2 #4572: name org.h2.test.TestAllJunit as the case's test (template option tests), which runs H2's own ci suite (TestAll ci, TestMVStore among its store tests) at both pins; profile jobs/profiles/h2database/h2database.json gives the task 90 minutes and a 7200 s timeout. Replaces the expectation of J6, which stays on record",
+    "why": "Readiness 82a5fcad27b2 was withheld at the consumer stage: the build succeeded but Surefire ran 0 tests, because TestMVStore extends TestBase and runs from main; h2/pom.xml has Surefire include TestAllJunit.java alone, a single JUnit test calling TestAll.main(\"ci\"). The template has no way to make the task ready at builds while the landing changed a test class, so the project's own JUnit bridge is the way to tests-run. A domain agent may rely on the receipt as 'H2's ci suite passed at that pin' (one executed JUnit test; the step's log names the classes run), and may not read it as a JUnit report of TestMVStore's new test alone.",
+    "case": "p19-h2-4572",
+    "rely": "may-not",
+    "at": "2026-12-04T23:53:34+00:00"
   }
 ]
