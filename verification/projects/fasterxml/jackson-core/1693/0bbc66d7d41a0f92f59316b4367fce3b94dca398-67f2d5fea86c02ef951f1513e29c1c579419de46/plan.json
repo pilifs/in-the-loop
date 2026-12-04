@@ -12,15 +12,106 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/public",
-    "module": "jackson-core",
-    "provider": "tools.jackson.core.json.JsonFactory",
-    "setupTask": "caller-runtime"
+    "module": ".",
+    "provider": "tools.jackson.core.base.DecorableTSFactory",
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "5b22d0497af21a6f0e3444bd6405d358b6e19c718f1a9df3c62d26feaa8e7136",
+    "formalAttempt": {
+      "claim": "owned-input-first-byte",
+      "entry": "PublicCaller#closesOwnedInput(int,int)",
+      "assume": "overload >= 0 && overload <= 1 && firstByte >= 0 && firstByte <= 255",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "91"
+          ],
+          [
+            "0",
+            "255"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "91"
+          ],
+          [
+            "1",
+            "255"
+          ]
+        ]
+      }
+    }
   },
   "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+        },
+        "parent": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+        }
+      }
+    },
     "observation": {
       "task": "caller-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+        },
+        "parent": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+        },
+        "parent": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+        },
+        "parent": {
+          "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+        }
+      }
     }
   },
   "claims": [
@@ -31,6 +122,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -54,6 +146,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -77,6 +170,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -100,6 +194,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q4",
@@ -123,6 +218,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q4",
@@ -146,6 +242,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -169,6 +266,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q4",
@@ -192,6 +290,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q4",
@@ -215,6 +314,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -238,6 +338,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q4",
@@ -253,6 +354,42 @@
           "return": "decorate,read,catch(A),close=0,pool=0"
         }
       }
+    },
+    {
+      "id": "owned-input-first-byte",
+      "role": "Formal obligation",
+      "parentQuestions": [
+        "q1",
+        "q2"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict-native",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "One fresh local regular file of five bytes, with first byte 0 through 255 and remaining bytes 22 78 22 5d (hex). One stock JsonFactory call through File (0) or Path (1), with a decorator that captures and throws before reading. The 512 input pairs assume successful file preparation and caller cleanup, unwind 32 and array bound 96.",
+      "statement": "For each revision, does each invocation call the decorator once, propagate its original exception with empty suppression, and leave the actual handle throwing IOException on the first read at catch?",
+      "basis": "The factory opens the stream before any byte is inspected. File ownership is independent of its contents. Q3 checks the borrowed stream, and the JVM reads back byte values 0, 91 and 255 through each owned overload.",
+      "falsifier": "Any in-domain invocation returning a parser, calling the decorator other than once, delivering a different exception or suppression, or leaving the captured handle readable."
     }
-  ]
+  ],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "Read the parent File test and the landed textual and binary test assertions. Attribute the build-only parent, landed tests and transplant to their respective executions."
+    },
+    {
+      "subjectId": "subject-54c12695335f",
+      "method": "unknown",
+      "scope": "Keep the frozen release-note disposition. Inspect the pinned note, contributor convention and the two original JAR member inventories. Other distributions require packaging evidence."
+    }
+  ],
+  "limitations": [
+    "The ten histories cover the pinned source builds on the receipt-bound JVM. A strict ownership claim spans both overloads and every first byte. Other callback histories, filesystems, production binary formats and distribution packaging require separate evidence."
+  ],
+  "priorWork": "Q4 adapts the ordered byte-array drain in example 555 at 1c5d83f566f8be9c47af89f2c9adfe0b888ae833. The failure histories adapt throwable identity and suppression recording from the #1695 writer caller at e998e90c89436f0926af7357d5a12257b4ee7151. Q6 adapts the toy backend from this comparison’s landed upstream test. All caller results are measured on this comparison."
 }

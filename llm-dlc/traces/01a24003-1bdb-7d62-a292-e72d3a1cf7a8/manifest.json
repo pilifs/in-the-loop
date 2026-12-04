@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24003-1bdb-7d62-a292-e72d3a1cf7a8",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-04T07:44:35.884Z",
+  "ended": "2026-12-04T08:05:29.344Z",
+  "duration_seconds": 1253,
+  "stats": {
+    "turns": 1,
+    "api_calls": 54,
+    "tool_calls": 146,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 169165,
+    "usage": {
+      "input_tokens": 278653,
+      "output_tokens": 24363,
+      "cache_read_input_tokens": 6885504,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 91,
+    "exec": 53,
+    "apply_patch": 1,
+    "wait": 1
+  },
+  "files_touched": [
+    "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-04T07:44:35.884Z",
+      "ended": "2026-12-04T08:05:29.344Z",
+      "turns": 1,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 278653,
+        "output_tokens": 24363,
+        "cache_read_input_tokens": 6885504,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169165
+    }
+  ],
+  "log": {
+    "sha256": "abf4362ff636a4adbd91fd17161aa9e805639753e5a064ba987789a71e563c0e",
+    "bytes": 1640810,
+    "lines": 434,
+    "gzip_bytes": 355505,
+    "path": "llm-dlc/traces/01a24003-1bdb-7d62-a292-e72d3a1cf7a8/logs/abf4362ff636a4adbd91fd17161aa9e805639753e5a064ba987789a71e563c0e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kporsunptnqxmmkwrywrukqyswvnnvuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson parser input ownership (verification pending)",
+      "body": "Queue job 20261203-223929-pr-jackson-core-1693-review-b5e939ed for the ten registered Jackson Core #1693 histories and a strict first-byte ownership predicate on the original parent and landing. The caller reads real File and Path handles before cleanup, distinguishes borrowed and decorator-created streams, and records exception identities, callback order and recycler returns.\n\nVerified the frozen rows, both invariant controls, all four toolchain roles and the digests of the offline classpaths. The caller compiled independently against both pins. All 44 selected test modules passed across the changed-file run and an isolated rerun of the 122 trace performance tests with the live session ID removed from the test process.",
+      "log_sha256": "abf4362ff636a4adbd91fd17161aa9e805639753e5a064ba987789a71e563c0e"
+    }
+  ],
+  "logs": {
+    "abf4362ff636a4adbd91fd17161aa9e805639753e5a064ba987789a71e563c0e": {
+      "bytes": 1640810,
+      "lines": 434,
+      "gzip_bytes": 355505,
+      "url": null
+    }
+  },
+  "redaction_policy": 9,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-7c6d2b4f57ae99255c"
+}
