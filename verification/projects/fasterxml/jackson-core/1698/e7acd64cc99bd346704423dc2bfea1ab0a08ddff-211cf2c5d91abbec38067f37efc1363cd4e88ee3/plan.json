@@ -12,15 +12,97 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/public",
-    "module": "jackson-core",
+    "module": ".",
     "provider": "com.fasterxml.jackson.core.JsonFactory",
-    "setupTask": "caller-runtime"
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "91fec01fbe7c6464c34e432dbc03a82132b0a10cd5684abca52b9f1b4197700f",
+    "formalAttempt": {
+      "claim": "three-letter-spelling",
+      "entry": "PublicCaller#exactSpelling(int,int,int)",
+      "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "14",
+            "0",
+            "10"
+          ],
+          [
+            "10",
+            "0",
+            "14"
+          ],
+          [
+            "23",
+            "24",
+            "25"
+          ]
+        ]
+      }
+    }
   },
   "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
     "observation": {
       "task": "caller-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
     }
   },
   "claims": [
@@ -31,6 +113,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -45,7 +128,8 @@
         "fix": {
           "return": "START_ARRAY,JsonParseException(oak)"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q2",
@@ -54,6 +138,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -68,7 +153,8 @@
         "fix": {
           "return": "START_ARRAY,JsonParseException(kao)"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q3",
@@ -77,6 +163,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -91,7 +178,8 @@
         "fix": {
           "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q4",
@@ -100,6 +188,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -114,7 +203,8 @@
         "fix": {
           "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q5",
@@ -123,6 +213,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -137,7 +228,8 @@
         "fix": {
           "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q6",
@@ -146,6 +238,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -160,7 +253,8 @@
         "fix": {
           "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
         }
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q7",
@@ -169,6 +263,7 @@
       "subjectId": "subject-717b9bb83eab",
       "method": "original-jvm",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "control": "q3",
@@ -183,7 +278,55 @@
         "fix": {
           "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
         }
-      }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q5-readings",
+      "role": "Supplemental readback",
+      "parentQuestions": [
+        "q5"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "control": "q3",
+      "domain": "Repeat Q5 in a fresh JVM and record the two caller-owned counter values around the second nextToken() on [oak].",
+      "statement": "The parent counter stays at 0. The landed counter goes from 0 to 1 during that call.",
+      "basis": "A new counter starts at zero. Reading its integer field never calls the configuration getter. Q5 independently checks the interval delta and uninstrumented Q1 checks the spelling.",
+      "falsifier": "A different starting count, ending count, diagnostic, or order of events.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+        }
+      },
+      "deployment": "pins",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "three-letter-spelling",
+      "role": "Formal obligation",
+      "parentQuestions": [
+        "q1",
+        "q2"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict-native",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "All 15,600 ordered triples of distinct lowercase ASCII letters. For each, pass [abc] with those three letters to a fresh DataInput parser at limit 256. The strict attempt uses unwind 32 and array bound 96.",
+      "statement": "The caller sees START_ARRAY and then JsonParseException quoting exactly the three original letters. Apply the same predicate independently to both revisions.",
+      "basis": "The three-character source word determines the entire quoted spelling in order. Q3 checks the parser on a valid literal. Direct JVM controls instantiate oak, kao and xyz.",
+      "falsifier": "An in-domain word with a different token trace or quoted spelling on the original JVM."
     }
   ],
   "sourceEvidence": [
@@ -197,5 +340,9 @@
       "method": "unknown",
       "scope": "The release note records the reported behavior for readers. The brief proposes a source documentation disposition against the frozen routing digest. Artifact inclusion is unknown."
     }
-  ]
+  ],
+  "limitations": [
+    "The paired checks cover the registered caller histories. The strict spelling question ranges over three distinct lowercase ASCII letters. The configured-prefix regression covers its five blocking modes at limit 256. Other limits, token alphabets and feed schedules remain open."
+  ],
+  "priorWork": "Q3 and Q7 adapt the byte-array feeder history from example 365 at f1b075ed02b11a95554d285ab1452ba5d3a1c5b5. Each observation uses this comparison’s own JARs."
 }

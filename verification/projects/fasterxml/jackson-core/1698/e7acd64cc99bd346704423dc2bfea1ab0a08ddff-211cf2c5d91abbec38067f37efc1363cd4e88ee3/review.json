@@ -1,0 +1,1480 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "kind": "landed",
+  "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/e7acd64cc99bd346704423dc2bfea1ab0a08ddff...211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+  "submittedHead": "9764d1ed8a38b6ba5188b5b9e84d30dfe75c3ea1",
+  "targetTip": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [oak] via DataInput as above.",
+      "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+      "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling.",
+      "falsifier": "Either pin returns a value, throws at another call, or quotes a different token.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak)"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(ooak)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(oak)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/126a8a6c4e46cf3217b15324fc6db4823520923b95cb546fba57c84037e96247.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+      "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
+      "basis": "Reversing the same three source letters changes which one comes first.",
+      "falsifier": "Either result still refers to oak, loses a letter, or differs from the specified trace.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(kkao)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(kao)"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(kkao)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(kao)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/d0b2164ad40ae80964277c782697d9427ecae7fe3c64302a7ad4998236333cd5.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+      "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+      "basis": "The array contains one JSON literal. The first async feed ends partway through that literal.",
+      "falsifier": "Wrong token order, a premature value or EOF, or an extra event.",
+      "expected": {
+        "parent": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        },
+        "fix": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/4f6119225eb1cadc7321683ac21467ef7a6b4e452a22dc6cef82777e81b8e7e9.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Keep Q1’s document and configuration. Read it first via createParser(new StringReader(doc)), then via createParser(new ByteArrayInputStream(utf8)).",
+      "statement": "Each call sequence gives START_ARRAY, then JsonParseException quoting oak, on both pins. The fix agrees with Q1 on the three input types.",
+      "basis": "For these ASCII bytes UTF-8 decoding gives exactly the three Java characters the Reader sees.",
+      "falsifier": "A backend reports a different spelling or accepts the label.",
+      "expected": {
+        "parent": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        },
+        "fix": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/6ab20a5fa1d311e92291d115de1db1a932461d17dea964639d726f0d492d1f2f.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1 with a caller-owned ErrorReportConfiguration subclass constructed with super(256, 500). Its getter increments a counter then returns super.getMaxErrorTokenLength(). Take the counter delta around the second nextToken() only.",
+      "statement": "Preserve Q1’s spelling on each pin. Getter reads in that call change from 0 to 1.",
+      "basis": "The caller supplies the same policy values and can independently observe a read of its own configuration. The count is a prediction about these revisions.",
+      "falsifier": "The landed call misses the supplied configuration, the per-pin count differs, or observing the getter changes the diagnostic.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/0bcd82eafdd501bc203fbd6c7c4b8c020979fda9a1271f786d42b671de83c640.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read the valid root literal true through DataInput, ending immediately after e. Compare a fresh DataInput over the same bytes plus one ASCII space.",
+      "statement": "Predict EOFException from the first nextToken() on the four-byte input on both pins. With the space, both return VALUE_TRUE, then null.",
+      "basis": "RFC 8259 permits zero trailing whitespace. An ordinary end of input should deliver the completed value.",
+      "falsifier": "The first call returns or throws anything other than EOFException on the four-byte source, or the space control differs.",
+      "expected": {
+        "parent": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        },
+        "fix": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/46eeb24ab0afc105d3514aed3844be8adf0bbdc5f55bc8df0cce195f669bd220.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Use EW-1’s nonblocking byte-array parser with UTF-8 [trué] (U+00E9). Feed the whole array once and call endOfInput(). Compare a fresh StringReader over the same text.",
+      "statement": "On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes trué. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.",
+      "basis": "Decoding the same UTF-8 text yields one U+00E9. The public exception exposes the resulting Java characters independently of how a terminal renders them.",
+      "falsifier": "Async quotes trué, emits a different sequence, or either parser produces a different event trace.",
+      "expected": {
+        "parent": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        },
+        "fix": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        }
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/8d627585af813effc580d4b8a872aff0be5af93e9229bb547b32c31495259dcd.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5-readings",
+      "role": "Supplemental readback",
+      "parentQuestions": [
+        "q5"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "control": "q3",
+      "domain": "Repeat Q5 in a fresh JVM and record the two caller-owned counter values around the second nextToken() on [oak].",
+      "statement": "The parent counter stays at 0. The landed counter goes from 0 to 1 during that call.",
+      "basis": "A new counter starts at zero. Reading its integer field never calls the configuration getter. Q5 independently checks the interval delta and uninstrumented Q1 checks the spelling.",
+      "falsifier": "A different starting count, ending count, diagnostic, or order of events.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+        }
+      },
+      "deployment": "pins",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "q5-readings",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5-readings",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+          },
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+        "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/ec34ad36119ec937b06f2c86b777465bdb318cad2cbf93de886ad750a262c76e.json",
+        "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "three-letter-spelling",
+      "role": "Formal obligation",
+      "parentQuestions": [
+        "q1",
+        "q2"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict-native",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "All 15,600 ordered triples of distinct lowercase ASCII letters. For each, pass [abc] with those three letters to a fresh DataInput parser at limit 256. The strict attempt uses unwind 32 and array bound 96.",
+      "statement": "The caller sees START_ARRAY and then JsonParseException quoting exactly the three original letters. Apply the same predicate independently to both revisions.",
+      "basis": "The three-character source word determines the entire quoted spelling in order. Q3 checks the parser on a valid literal. Direct JVM controls instantiate oak, kao and xyz.",
+      "falsifier": "An in-domain word with a different token trace or quoted spelling on the original JVM.",
+      "sides": {
+        "parent": {
+          "claim": "three-letter-spelling",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "exhaustedUnwinding": [
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 128,
+              "line": 50,
+              "unwind": 32,
+              "trips": 128,
+              "covering_unwind": 128
+            },
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 213,
+              "line": 82,
+              "unwind": 32
+            },
+            {
+              "class": "java.util.Arrays",
+              "method": "fill",
+              "pc": 5,
+              "line": 3182,
+              "unwind": 32
+            }
+          ],
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "14",
+              "0",
+              "10"
+            ],
+            [
+              "10",
+              "0",
+              "14"
+            ],
+            [
+              "23",
+              "24",
+              "25"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "14",
+                "0",
+                "10"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "10",
+                "0",
+                "14"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "23",
+                "24",
+                "25"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "outside the fragment: arraycopy of summarized array cells"
+        },
+        "fix": {
+          "claim": "three-letter-spelling",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "exhaustedUnwinding": [
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 128,
+              "line": 50,
+              "unwind": 32,
+              "trips": 128,
+              "covering_unwind": 128
+            },
+            {
+              "class": "com.fasterxml.jackson.core.io.CharTypes",
+              "method": "<clinit>",
+              "pc": 213,
+              "line": 82,
+              "unwind": 32
+            },
+            {
+              "class": "java.util.Arrays",
+              "method": "fill",
+              "pc": 5,
+              "line": 3182,
+              "unwind": 32
+            }
+          ],
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "14",
+                "0",
+                "10"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "10",
+                "0",
+                "14"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "23",
+                "24",
+                "25"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "outside the fragment: arraycopy of summarized array cells"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-223850-pr-jackson-core-1698-review-f36767d2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "a4cbf83a88ed15bfb11e12868774f6a77c2b1a21",
+      "finishedAt": "2026-12-04T07:08:12+00:00",
+      "receiptSha256": "9bd77dc73a188034a049bc01323e13f015aabf743e01faeb46f74c1942707332",
+      "specification": "../../../../../jobs/2026/12/03/20261203-223850-pr-jackson-core-1698-review-f36767d2.json",
+      "wallSeconds": 33.5,
+      "changePlan": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/result.json",
+      "evidence": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 6092cf345d1c"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-0a7d397b",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 6092cf345d1c"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "three-letter-spelling"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18
+    },
+    "timeToFirstUsefulSeconds": 30561.852216,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Q3 and Q7 adapt the byte-array feeder history from example 365 at f1b075ed02b11a95554d285ab1452ba5d3a1c5b5. Each observation uses this comparison’s own JARs.",
+  "planSha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "b5f5fb88bedd2dcbe1380b59e44ef07deaeee62ccccf15b791c279a606b2a71a"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+    "revisions": {
+      "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    },
+    "trees": {
+      "parent": "ecce2ed6fcd1ff006f7d84e4fce6b58229a62dc1",
+      "fix": "3d0dfd875ee98898f0ac9e7062f1f08c4b5515e5"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "b3e4875b4759985711ef6fa29911011e28f9cdc7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "825f1d29c275e23dca17bc350690a797e9ac7c28",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+            "blob": "27ca60fbabb9f9450edcc8fd1ea08e690a49df66",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+            "blob": "1521304a12e647795af66ec4d335b8ab6325ac4a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+            "blob": "07c8e47365a31cb04796d3136a16323961e30991",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+            "blob": "fb8b373bc48e0f81f60ed9726971522298c90a7f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+            "blob": "5d4e7e870b2be6ae2fd355c3412c8eebd19d3ae3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+            "blob": "5c049c62a5c048d7d4bd891693581aae117ebff0",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+            "blob": "024b5fe242987225bdd0e81539cdc6d70cb2f7ad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+            "blob": "cf2cde4189a4daaf3f222d5737a2c774079c8245",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+            "blob": "ec60e1ee5bb80084606bf5fad91d0d0b4ff3a4fc",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+            "blob": "6cb9333bf50456c13b7ac8b8202c464b392bdc57",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+            "blob": "280b39df8262aa28356ed4a44d8ce0898dd1ed9e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+            "blob": "3dcc3528342946180190673672b3c419f8c6c324",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Read [oak] via DataInput as above.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+      "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling.",
+      "falsifier": "Either pin returns a value, throws at another call, or quotes a different token.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(ooak)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(oak)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/126a8a6c4e46cf3217b15324fc6db4823520923b95cb546fba57c84037e96247.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
+      "basis": "Reversing the same three source letters changes which one comes first.",
+      "falsifier": "Either result still refers to oak, loses a letter, or differs from the specified trace.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(kkao)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(kao)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(kkao)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(kao)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/d0b2164ad40ae80964277c782697d9427ecae7fe3c64302a7ad4998236333cd5.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+      "basis": "The array contains one JSON literal. The first async feed ends partway through that literal.",
+      "falsifier": "Wrong token order, a premature value or EOF, or an extra event.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        },
+        "fix": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/4f6119225eb1cadc7321683ac21467ef7a6b4e452a22dc6cef82777e81b8e7e9.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Keep Q1’s document and configuration. Read it first via createParser(new StringReader(doc)), then via createParser(new ByteArrayInputStream(utf8)).",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Each call sequence gives START_ARRAY, then JsonParseException quoting oak, on both pins. The fix agrees with Q1 on the three input types.",
+      "basis": "For these ASCII bytes UTF-8 decoding gives exactly the three Java characters the Reader sees.",
+      "falsifier": "A backend reports a different spelling or accepts the label.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        },
+        "fix": {
+          "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "Reader=START_ARRAY,JsonParseException(oak) / InputStream=START_ARRAY,JsonParseException(oak)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/6ab20a5fa1d311e92291d115de1db1a932461d17dea964639d726f0d492d1f2f.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Repeat Q1 with a caller-owned ErrorReportConfiguration subclass constructed with super(256, 500). Its getter increments a counter then returns super.getMaxErrorTokenLength(). Take the counter delta around the second nextToken() only.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Preserve Q1’s spelling on each pin. Getter reads in that call change from 0 to 1.",
+      "basis": "The caller supplies the same policy values and can independently observe a read of its own configuration. The count is a prediction about these revisions.",
+      "falsifier": "The landed call misses the supplied configuration, the per-pin count differs, or observing the getter changes the diagnostic.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(ooak),getterDelta=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(oak),getterDelta=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/0bcd82eafdd501bc203fbd6c7c4b8c020979fda9a1271f786d42b671de83c640.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Read the valid root literal true through DataInput, ending immediately after e. Compare a fresh DataInput over the same bytes plus one ASCII space.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Predict EOFException from the first nextToken() on the four-byte input on both pins. With the space, both return VALUE_TRUE, then null.",
+      "basis": "RFC 8259 permits zero trailing whitespace. An ordinary end of input should deliver the completed value.",
+      "falsifier": "The first call returns or throws anything other than EOFException on the four-byte source, or the space control differs.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        },
+        "fix": {
+          "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "true=EOFException@nextToken1 / true+space=VALUE_TRUE,null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/46eeb24ab0afc105d3514aed3844be8adf0bbdc5f55bc8df0cce195f669bd220.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Use EW-1’s nonblocking byte-array parser with UTF-8 [trué] (U+00E9). Feed the whole array once and call endOfInput(). Compare a fresh StringReader over the same text.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes trué. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.",
+      "basis": "Decoding the same UTF-8 text yields one U+00E9. The public exception exposes the resulting Java characters independently of how a terminal renders them.",
+      "falsifier": "Async quotes trué, emits a different sequence, or either parser produces a different event trace.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        },
+        "fix": {
+          "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/8d627585af813effc580d4b8a872aff0be5af93e9229bb547b32c31495259dcd.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5-readings",
+      "domain": "Repeat Q5 in a fresh JVM and record the two caller-owned counter values around the second nextToken() on [oak].",
+      "role": "Supplemental readback",
+      "population": "new",
+      "statement": "The parent counter stays at 0. The landed counter goes from 0 to 1 during that call.",
+      "basis": "A new counter starts at zero. Reading its integer field never calls the configuration getter. Q5 independently checks the interval delta and uninstrumented Q1 checks the spelling.",
+      "falsifier": "A different starting count, ending count, diagnostic, or order of events.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(ooak),before=0,after=0,getterDelta=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json",
+          "observed": {
+            "return": "START_ARRAY,JsonParseException(oak),before=0,after=1,getterDelta=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/change-plan/receipts/ec34ad36119ec937b06f2c86b777465bdb318cad2cbf93de886ad750a262c76e.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "three-letter-spelling",
+      "domain": "All 15,600 ordered triples of distinct lowercase ASCII letters. For each, pass [abc] with those three letters to a fresh DataInput parser at limit 256. The strict attempt uses unwind 32 and array bound 96.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The caller sees START_ARRAY and then JsonParseException quoting exactly the three original letters. Apply the same predicate independently to both revisions.",
+      "basis": "The three-character source word determines the entire quoted spelling in order. Q3 checks the parser on a valid literal. Direct JVM controls instantiate oak, kao and xyz.",
+      "falsifier": "An in-domain word with a different token trace or quoted spelling on the original JVM.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "outside the fragment: arraycopy of summarized array cells"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 9
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q5-readings",
+      "three-letter-spelling"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+        "jobReceiptSha256": "c2c6b7879108f8819ab85e923bd9aab8f3d265322fcd69983c23a3778dceec85",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The paired checks cover the registered caller histories. The strict spelling question ranges over three distinct lowercase ASCII letters. The configured-prefix regression covers its five blocking modes at limit 256. Other limits, token alphabets and feed schedules remain open."
+}
