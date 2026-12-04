@@ -1,0 +1,211 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/731",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "control": "q3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "args": [
+        "bulk",
+        "a",
+        "a",
+        "b"
+      ],
+      "history": "Bulk insert [a,a,b] with both transformers null.",
+      "prediction": "NPE, [seed] → true, [seed,a,a,b].",
+      "basis": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries.",
+      "refutation": "A parent write or normal return, a landed exception or false return, or either readback with different contents or size."
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "control": "q3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+        },
+        "fix": {
+          "return": "true / [seed,b,a,a] / [seed,b,a,a] / 4"
+        }
+      },
+      "args": [
+        "bulk",
+        "b",
+        "a",
+        "a"
+      ],
+      "history": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+      "prediction": "NPE, [seed] → true, [seed,b,a,a].",
+      "basis": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position.",
+      "refutation": "Parent mutation, a different outcome on either side, or the landing returning Q1’s order after reversal."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "control": "q3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        },
+        "fix": {
+          "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+        }
+      },
+      "args": [
+        "scalar",
+        "a",
+        "a",
+        "b"
+      ],
+      "history": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+      "prediction": "Both revisions return [true,true,true] and leave [seed,a,a,b].",
+      "basis": "Each insertion increases the backing list size by one, even when the key and value repeat.",
+      "refutation": "An exception, any false return, a missing duplicate or a mismatch in the retained list, decorator readback or total size."
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "control": "q3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || true / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+        }
+      },
+      "args": [
+        "hook",
+        "a",
+        "b"
+      ],
+      "history": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+      "prediction": "Parent bulk gives NPE and [seed] with null, then true and [seed,field/a,field/b] with the configured field. Landed bulk gives true and [seed,hook/a,hook/b] in both cases. Both scalar puts return true and store [seed,hook/a,hook/b] in each comparison on both pins.",
+      "basis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran.",
+      "refutation": "A field prefix, raw value or exception on the landing, either scalar comparison losing the hook, or a different parent result."
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "control": "q3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        },
+        "fix": {
+          "return": "true / [seed,a,b] / [seed,a,b] / 3 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+        }
+      },
+      "args": [
+        "nested",
+        "a",
+        "b"
+      ],
+      "history": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+      "prediction": "Parent bulk gives NPE and [seed]. Landed bulk is predicted to return true and store [seed,a,b]. The two scalar puts both return true and store [seed,inner/a,inner/b] on both pins.",
+      "basis": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map’s get view, which can bypass its insertion method.",
+      "refutation": "If landed bulk stores both prefixed values like the scalar calls, the predicted defect is refuted. A different return, exception, list or scalar baseline also contradicts the stated witness."
+    },
+    {
+      "id": "q6",
+      "role": "Intent",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "control": "q7",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "expected": {
+        "parent": {
+          "return": "[absent,absent]"
+        },
+        "fix": {
+          "return": "[test,test]"
+        }
+      },
+      "args": [
+        "tests",
+        "testPutAllIterableWithNullTransformers",
+        "testPutAllIterableAppliesTransformValueOverride"
+      ],
+      "history": "In the attached test JAR, look up testPutAllIterableWithNullTransformers and then testPutAllIterableAppliesTransformValueOverride on TransformedMultiValuedMapTest.",
+      "prediction": "Parent [absent,absent] → landing [test,test].",
+      "basis": "The two zero-argument Jupiter regressions were added in the landing. The unchanged POM binds test-jar. A consumer inspects the class that was actually packaged.",
+      "refutation": "A method already present on the parent, or a missing or unannotated method on the landing."
+    },
+    {
+      "id": "q7",
+      "role": "Control",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "control": "q7",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "deployment": "attached-tests",
+      "expected": {
+        "parent": {
+          "return": "test"
+        },
+        "fix": {
+          "return": "test"
+        }
+      },
+      "args": [
+        "tests",
+        "testKeyTransformedMap"
+      ],
+      "history": "In each attached JAR independently look up testKeyTransformedMap on that same class.",
+      "prediction": "test on both revisions.",
+      "basis": "Both source blobs declare this pre-existing zero-argument Jupiter test. It checks the consumer’s ability to read the correct class and annotation.",
+      "refutation": "A verified original JAR lacks the class entry, or its class lacks the control method or annotation."
+    }
+  ]
+}

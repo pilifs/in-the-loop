@@ -12,20 +12,73 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/public",
-    "setupTask": "caller-runtime",
+    "setupTask": "attached-test-jar",
     "module": ".",
-    "provider": "org.apache.commons.collections4.multimap.TransformedMultiValuedMap"
+    "provider": "org.apache.commons.collections4.multimap.TransformedMultiValuedMap",
+    "runtimeSha256": "21b8e209e2c497df8a8805187c87bdeaf04844263fd4104d86dcb93e23fdedb1"
   },
   "environments": {
     "observation": {
       "task": "caller-runtime",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+        }
+      }
     },
     "compile": {
       "task": "attached-test-jar",
-      "match": "compatible",
-      "version": "21"
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+          "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "f759738ddf11640266e2c1c3bf9dbcf6c6d9241b35cdd90867d6cea0316b40c6"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+          "commons-collections4-4.6.1-SNAPSHOT-tests.jar": "6fb457f2016c127b336e3f098668f6ed0d354644b13512282e92b123029f29d4"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "fix": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
+        },
+        "parent": {
+          "commons-collections4-4.6.1-SNAPSHOT.jar": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
+        }
+      }
     }
   },
   "artifactConsumer": "For the attached-tests deployment use each pin’s own tests classifier, member inventory, original main JAR and ordered test dependencies. Verify the class entry and code source of org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest. Read each zero-argument method by name with getDeclaredMethod and check the Jupiter Test annotation. An absent class entry in an identified archive fails the packaging control. A missing archive, unresolved dependency or incorrect code source leaves the method lookup open.",
@@ -202,5 +255,24 @@
       }
     }
   ],
-  "questions": []
+  "questions": [],
+  "changePlans": {
+    "deployments": [
+      "pins",
+      "attached-tests"
+    ],
+    "requiresRoles": [
+      "observation",
+      "compile",
+      "checker"
+    ],
+    "inputs": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  },
+  "limitations": [
+    "The caller histories cover one seeded list-backed map, the registered input orders, the two field settings and one decorator stack. General behavior for other maps, iterables and transformers remains open. The archive checks cover the three named zero-argument methods."
+  ],
+  "priorWork": "The caller reuses the retained-collection readback from Example 539 and the reversed input order from Commons Collections #696. The provenance, revisions and reusable change-plan code are listed in the [evidence notes](evidence-notes.md)."
 }
