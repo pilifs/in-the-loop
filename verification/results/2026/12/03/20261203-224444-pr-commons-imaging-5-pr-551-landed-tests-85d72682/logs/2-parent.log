@@ -1,0 +1,110 @@
+case=pr-551 step=parent revision=a85663ccd025ffaf487f1e651a6429568eb46d0a tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: ; not at this pin: org.apache.commons.imaging.common.AllocatorTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< org.apache.commons:commons-imaging >-----------------
+[INFO] Building Apache Commons Imaging 1.0.0-alpha7-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-maven-version) @ commons-imaging ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java-version) @ commons-imaging ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-imaging ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-imaging ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 21 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-imaging ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-imaging ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-imaging ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ commons-imaging ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ commons-imaging ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 416 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:6.0.2:manifest (bundle-manifest) @ commons-imaging ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ commons-imaging ---
+[INFO] Copying 184 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ commons-imaging ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 211 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/src/test/java/org/apache/commons/imaging/bytesource/ByteSourceImageTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/src/test/java/org/apache/commons/imaging/bytesource/ByteSourceImageTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (prepare-agent) @ commons-imaging ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ commons-imaging ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-java-api) @ commons-imaging ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ commons-imaging ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ commons-imaging ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-imaging ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-imaging ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-imaging ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-imaging ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-imaging ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/moditect --add-modules org.apache.commons.lang3,org.apache.commons.io --module-path /home/filip/.m2/repository/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/filip/.m2/repository/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/moditect/org.apache.commons.imaging/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/moditect/generated-sources/org.apache.commons.imaging/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-imaging ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-imaging ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  40.736 s
+[INFO] Finished at: 2026-12-04T13:04:05Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-551", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["org.apache.commons.imaging.common.AllocatorTest"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": [], "runtime": {".": {"entries": 2, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "a85663ccd025ffaf487f1e651a6429568eb46d0a", "skipped": 0, "step": "parent", "tests": 0}
+binding control on commons-imaging-1.0.0-alpha7-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/imaging/common/Allocator.class changed it is not bound
+1 jar(s) kept; changed classes found: 1

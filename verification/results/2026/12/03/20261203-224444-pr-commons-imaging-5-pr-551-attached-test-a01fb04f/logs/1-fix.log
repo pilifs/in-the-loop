@@ -1,0 +1,84 @@
+case=pr-551 side=fix revision=ff516035f24a8b791fd612c11e8f7ac613d3e665 door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+cute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-imaging ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/tree/target/moditect --add-modules org.apache.commons.lang3,org.apache.commons.io --module-path /home/filip/.m2/repository/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/filip/.m2/repository/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/tree/target/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/tree/target/moditect/org.apache.commons.imaging/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/tree/target/moditect/generated-sources/org.apache.commons.imaging/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-imaging ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  46.301 s
+[INFO] Finished at: 2026-12-04T13:03:24Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< org.apache.commons:commons-imaging >-----------------
+[INFO] Building Apache Commons Imaging 1.0.0-alpha7-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-imaging ---
+[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.280 s
+[INFO] Finished at: 2026-12-04T13:03:27Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< org.apache.commons:commons-imaging >-----------------
+[INFO] Building Apache Commons Imaging 1.0.0-alpha7-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-imaging ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f/001-43cebf/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/.testjar-fix-2f5wrime/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.561 s
+[INFO] Finished at: 2026-12-04T13:03:30Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+jars: [('commons-imaging-1.0.0-alpha7-SNAPSHOT.jar', '5366776f46b3'), ('commons-imaging-1.0.0-alpha7-SNAPSHOT-tests.jar', '5b9835f26177')]; test class path: 11 entries

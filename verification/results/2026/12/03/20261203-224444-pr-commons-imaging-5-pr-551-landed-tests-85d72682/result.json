@@ -1,0 +1,768 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682",
+  "title": "pr-551: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m00s, peak 970.1 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed; signals: memory:out-of-memory×7",
+  "attention": [
+    "step 3 (transplant) passed, but the log mentions running out of memory (7×)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.json",
+    "sha256": "206e317736df71e49e393d7d2bca2600c0fd23ef64533e82ca250fff61520c0a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682",
+      "title": "pr-551: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-commons-imaging-551-f04bd1e4ad54 (request verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-commons-imaging-551-f04bd1e4ad54"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        ],
+        "proof-generation": [
+          "cc51f1034e82ad97b6db1208e7e2bacabc3a01331b096a6204ada1f29c941704"
+        ],
+        "proof-producer": [
+          "pr-commons-imaging-551-f04bd1e4ad54-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-imaging-551-f04bd1e4ad54"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-551",
+      "batch": {
+        "id": "pr-commons-imaging-551-f04bd1e4ad54",
+        "row": "pr-551-landed-tests",
+        "work": "85d726827b7eb425ed505bea2f3f21017ac1e3bb5436cf7959a21ed6e5c78c67"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:44:44.908564+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json fix verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json parent verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json transplant verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-fix.json",
+        "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-parent.json",
+        "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+        "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "b64ebdc2364ff3dec65678eddcca3ec399af9628",
+  "startedAt": "2026-12-04T13:02:14+00:00",
+  "finishedAt": "2026-12-04T13:04:40+00:00",
+  "wallSeconds": 146.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1360074,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "270316d57bf1310b75cc6f9ca4352ad06a7dae08",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1017208832,
+    "wallSeconds": 120.5,
+    "cpuSeconds": 112.0,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json fix verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 44.947,
+      "cpuSeconds": 42.12,
+      "cpuThrottledSeconds": 3.808,
+      "peakMemoryBytes": 972709888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 124,
+        "bytes": 13254,
+        "sha256": "9386dea1f7f0973387f43c3ec8436a0f63f49e45f216abac87ad5ac4870a3618",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-imaging ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/target/commons-imaging-1.0.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-imaging ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/target/commons-imaging-1.0.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-imaging ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-imaging ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-imaging ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-imaging ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-imaging ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/targ",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/target/moditect/org.apache.commons.im",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/target/modit",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-imaging ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-imaging ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-fix-yxypa94f/tree/target/itl-runtime-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  41.896 s",
+        "[INFO] Finished at: 2026-12-04T13:03:22Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-551\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"fe",
+        "binding control on commons-imaging-1.0.0-alpha7-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/imaging/common/Allocator.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.imaging.common.AllocatorTest"
+          ],
+          "executed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json parent verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 43.201,
+      "cpuSeconds": 38.019,
+      "cpuThrottledSeconds": 3.783,
+      "peakMemoryBytes": 1017208832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 110,
+        "bytes": 11337,
+        "sha256": "4397a71ec1471fbf8636e19ceefb1292628e3af013a1bf4e7fcf8f6817591ff1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-imaging ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/commons-imaging-1",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-imaging ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/commons-imaging-1",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-imaging ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-imaging ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-imaging ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-imaging ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-imaging ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/t",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/moditect/org.apache.commons",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/mo",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-imaging ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-imaging ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/work/verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/.build-pr-551-parent-poixoy62/tree/target/itl-runti",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  40.736 s",
+        "[INFO] Finished at: 2026-12-04T13:04:05Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-551\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on commons-imaging-1.0.0-alpha7-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/imaging/common/Allocator.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-imaging-551-f04bd1e4ad54/cases/pr-551.json transplant verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.371,
+      "cpuSeconds": 31.909,
+      "cpuThrottledSeconds": 3.108,
+      "peakMemoryBytes": 904454144,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 540,
+        "bytes": 51356,
+        "sha256": "3092559435e0ec4c60515b10620f17a3e20d632d78194b8f14b1f5316c49934b",
+        "truncated": false
+      },
+      "signalCounts": {
+        "memory:out-of-memory": 7
+      },
+      "signals": [
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 96,
+          "text": "[ERROR] java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 132,
+          "text": "[ERROR] java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 204,
+          "text": "java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 240,
+          "text": "java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 336,
+          "text": "java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 372,
+          "text": "java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        },
+        {
+          "tool": "memory",
+          "kind": "out-of-memory",
+          "line": 469,
+          "text": "java.lang.OutOfMemoryError: Java heap space",
+          "groups": []
+        }
+      ],
+      "tail": [
+        "\tat org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)",
+        "",
+        "    at org.apache.maven.plugin.surefire.booterclient.ForkStarter.fork (ForkStarter.java:631)",
+        "    at org.apache.maven.plugin.surefire.booterclient.ForkStarter.run (ForkStarter.java:285)",
+        "    at org.apache.maven.plugin.surefire.booterclient.ForkStarter.run (ForkStarter.java:250)",
+        "    at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider (AbstractSurefireMojo.java:1356)",
+        "    at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked (AbstractSurefireMojo.java:1154)",
+        "    at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute (AbstractSurefireMojo.java:988)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"pr-551\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"fe"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 667,
+      "sha256": "12bb2a971091ed4eeccd1b87e0aed7deb20e15e6507dc09ca6be469ac7b5747a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 81885,
+      "sha256": "4b818d48c12e250305fab73a6aaeed152f9f222cc5f36d359016df0cdd2def93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 806,
+      "sha256": "3d65d81e3b32036da379888e08486e578ba5869abd76f6dad76bd06faa7d31dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 81888,
+      "sha256": "165974b0803a64ff9dcda9167c588f6eaf03cf516d56e74199d1758e68aa680b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 653,
+      "sha256": "88835489ff8a05ebf82ed7e4f79c3b41337f36d1ecb6d790e994dad01ea28cc0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T13:08:26+00:00",
+    "applied": [
+      "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-fix.json",
+      "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+      "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-parent.json",
+      "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+      "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "adb7fe38af97e333228282629eab05092fcaa9439c3dee0be8d19fd406b3b189",
+    "disk": {
+      "resultBytes": 294912,
+      "retainedBytes": 32927744
+    }
+  },
+  "attempt": {
+    "id": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/readiness/94c364fd27aeff43",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/readiness/94c364fd27aeff43/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/readiness/94c364fd27aeff43/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682/001-0d8024/readiness/94c364fd27aeff43/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "11f337389356697d81739e19524204c8422f73c66a5a22133fa32b3bb69a5059",
+      "receiptAt": "2026-12-04T13:01:02+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-imaging.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-125527-resolve-94c364fd27ae-pr-551-build-the-ja",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.0,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024"
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024"
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024"
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024"
+    },
+    {
+      "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682.001.0d8024"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 51449.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 146.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 120.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 112.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 120.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T130440Z-201400f57baddc49",
+      "outputs": "20261204T130440Z-2477318c19b4a2f8",
+      "diff": "20261204T130440Z-2785747d533ed2a3"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 716204814336,
+    "peakBytes": 3137732608,
+    "endBytes": 2844585984,
+    "retainedBytes": 32890880,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
