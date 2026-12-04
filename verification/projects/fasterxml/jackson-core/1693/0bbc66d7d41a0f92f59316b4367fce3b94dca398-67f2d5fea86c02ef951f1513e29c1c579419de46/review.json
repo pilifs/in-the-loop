@@ -1,0 +1,1616 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+  "kind": "landed",
+  "summary": "Check input ownership, exception identity, cleanup order and recycler return when Jackson parser construction fails.",
+  "revisions": {
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/0bbc66d7d41a0f92f59316b4367fce3b94dca398...67f2d5fea86c02ef951f1513e29c1c579419de46",
+  "submittedHead": "499b3a1f2588aaa839d0e4fe82cda308742e0d54",
+  "targetTip": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call the File overload, then the Path overload on the same regular file. Probe each captured stream immediately after its call fails.",
+      "statement": "On the parent, File reads 91, then Path reads 91. On the landing, File throws IOException on read, then Path throws IOException on read. Each construction calls the decorator once and throws its exact E with no suppressed exceptions.",
+      "basis": "The first byte is ASCII [ (91). Jackson opens and owns each handle. The decorator sees the original before any parser reads it.",
+      "falsifier": "Either attempt returns a parser, changes E, calls the decorator a different number of times, or gives a different read result at the catch boundary.",
+      "expected": {
+        "parent": {
+          "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+        },
+        "fix": {
+          "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/b23c539e85e911609f18ecabb935acfbda4be0b5309ddab3c2677e52eab9585b.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the overload order in Q1, calling Path first and File second. Keep the file, bytes, configuration, callback policy and timing of both probes fixed.",
+      "statement": "On the parent, Path reads 91, then File reads 91. On the landing, Path throws IOException on read, then File throws IOException on read. Each attempt still observes one callback and its original E with an empty suppressed list.",
+      "basis": "Each invocation opens its own stream at byte zero. Its ownership is determined by the argument to that invocation.",
+      "falsifier": "Any change to the per-overload outcome after reversal, a missing callback, or a result appearing in the wrong position.",
+      "expected": {
+        "parent": {
+          "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+        },
+        "fix": {
+          "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/fb4e2b0e38c3c5ddc29b5d65c2c0aeba7b2df66c4980764958add3535c9f9c0b.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Pass a caller-owned, close-counting stream over the same bytes to createParser(ctx, stream). The same decorator saves it and throws E before reading.",
+      "statement": "On both pins, one callback sees the supplied object, the caller catches E[] and then reads 91. The close count at the catch boundary is zero.",
+      "basis": "The InputStream overload borrows its argument. No parser reaches end of input or receives a close call. The separate counter detects an erroneous close even on an in-memory stream.",
+      "falsifier": "A different callback argument or exception, an unreadable stream, a different byte, or any close before the observation.",
+      "expected": {
+        "parent": {
+          "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+        },
+        "fix": {
+          "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/e0501eaddfa47efa7b524c3e2853b6e3e28aa0d57dc0b2d69692b2f40d5dbf20.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Pass the UTF-8 byte array for [\"x\"] to createParser(ctx, bytes) with no decorator and a fresh bounded pool of capacity one. Drain nextToken(), read getString() on the string, close the parser, then inspect the pool.",
+      "statement": "Both parsers yield START_ARRAY, VALUE_STRING carrying x, END_ARRAY, null, in order. Parser close succeeds. The initially empty pool contains one recycler afterward.",
+      "basis": "The JSON array contains exactly one string. EW-1 supplies the independent ordered-token check. The caller owns the pool and can count returned recyclers.",
+      "falsifier": "A wrong token, value or order, a close exception, or a final pooledCount() other than one.",
+      "expected": {
+        "parent": {
+          "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+        },
+        "fix": {
+          "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/145a7f2f48c2bf807e0b238b58d442729720250dc6bbfd12224e8d0e600abad1.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Use the byte-array decorator to return a stream. Its first read throws E. Its close records the call and throws C. The recording pool throws R when the recycler is returned.",
+      "statement": "Both give the sequence decorate, read, close, release, catch E. Each event occurs once. The suppressed objects on E are exactly [C, R] in that order.",
+      "basis": "The stream was created for these bytes. The stream and pool report their own calls. Java appends each distinct secondary exception to the primary in the order supplied.",
+      "falsifier": "The catch sees another object, either callback is skipped or repeated, or callbacks or suppressed exceptions appear in a different order.",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,close,release,catch(E[C,R])"
+        },
+        "fix": {
+          "return": "decorate,read,close,release,catch(E[C,R])"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/1a0ab0bd9c2b33e63377b1e5073b459c4f032bb4cfaced6a251207565e0b3e74.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call the inherited byte-array overload on a minimal BinaryTSFactory backend. Its byte-array decorator supplies a close-counting stream. The backend records entry with that stream and immediately throws E. Stream close and pool release succeed.",
+      "statement": "The parent records decorate, backend, release, catch E[]. The landing records decorate, backend, close, release, catch E[]. Close counts are zero and one respectively.",
+      "basis": "Only the decorator created a stream. The abstract binary base owns this handoff even when a format rejects its input before the first read.",
+      "falsifier": "Bypassing the stream backend, a read, a changed primary, a different close count, or a different event order.",
+      "expected": {
+        "parent": {
+          "return": "decorate,backend(sameStream),release,catch(E[])"
+        },
+        "fix": {
+          "return": "decorate,backend(sameStream),close,release,catch(E[])"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,backend(sameStream),release,catch(E[])"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,backend(sameStream),close,release,catch(E[])"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/82a6063de09da45bfb32dabeb112722a313705af8dafd14a26fbb10f0de20640.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Return an in-memory stream for the byte array as in Q5. This time both its first read and its close throw the very same E. Use a pool whose release succeeds. Inspect the throwable leaving createParser and E.getSuppressed().",
+      "statement": "On both pins, after one read and one close attempt the public call throws IllegalArgumentException distinct from E. E has no suppressed exceptions. This masks the original read failure.",
+      "basis": "The caller supplied the one exception object. Java rejects adding a throwable to its own suppressed list. Both close handlers attempt that operation.",
+      "falsifier": "The caller receives E, receives another class, finds a suppressed exception on E, or counts a different number of reads or closes.",
+      "expected": {
+        "parent": {
+          "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+        },
+        "fix": {
+          "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/663f91bf0bc1117ae091122abc7f845c0511f78d42ec705b5877660538770794.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "Q8",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Repeat Q7 independently with a fresh JsonRecyclerPools.newBoundedPool(1). Read pooledCount() before the call and after catching the exception. Use fresh stream and exception objects.",
+      "statement": "The pool goes from zero to one on the parent and stays at zero on the landing. Both calls attempt one stream close and throw IllegalArgumentException. The landing loses the recycler return that the parent performed.",
+      "basis": "One invocation acquires a recycler from this private pool. Its size after failure observes the return independently of exception text. In the parent the outer context handler still runs when the inner stream handler throws.",
+      "falsifier": "A final count other than one on the parent or zero on the landing, a different exception class, or a different close count.",
+      "expected": {
+        "parent": {
+          "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+        },
+        "fix": {
+          "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0529e56096e8d1c56bab09cecb71b8f0b2fdb93c967b0a319b0c73ca58c267cb.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q9",
+      "briefId": "Q9",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "On File, save the raw stream. Return a FilterInputStream over it whose first bulk read throws E without consuming a byte and whose close records one call then throws C before closing the delegate. Probe the raw stream at catch. Close the raw handle in a finally block after the probe.",
+      "statement": "Both record decorate, read, close wrapper, catch E[C]. The subsequent raw.read() returns 91. A wrapper close was attempted once while the actual file handle remained readable.",
+      "basis": "Jackson opened the raw stream. Wrapper and delegate are different objects, and the caller can test each independently. Ownership of the raw handle matters even when a decorator fails during cleanup.",
+      "falsifier": "The raw read throws IOException, the wrapper closes a different number of times, or the primary or its suppressed list differs.",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+        },
+        "fix": {
+          "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/098c448544ef13dab815cc7b3c2116c8957443864a35dda6f8d36d3f339f4df9.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q10",
+      "briefId": "Q10",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Return the counting in-memory stream for the byte array. Make only its first read throw a fresh AssertionError A. Its close would succeed. Use a fresh empty bounded pool of capacity one.",
+      "statement": "Both record decorate, read, catch the same A. At catch the close count is zero and the pool is empty. Neither resource was released during this ordinary Java assertion failure.",
+      "basis": "The factory accepted a decorator-created stream and acquired one recycler. Resource ownership survives a failed read. The pinned cleanup guards catch RuntimeException, and AssertionError extends Error.",
+      "falsifier": "Either resource is released by the catch boundary, the call returns a parser, or the caller catches a different throwable.",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,catch(A),close=0,pool=0"
+        },
+        "fix": {
+          "return": "decorate,read,catch(A),close=0,pool=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        },
+        "fix": {
+          "claim": "q10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          },
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+        "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0f2ae22fb5ea6d1fcc65185d65027294845928505db7630f81b8bc60b0f7ab77.json",
+        "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json"
+      }
+    },
+    {
+      "id": "owned-input-first-byte",
+      "role": "Formal obligation",
+      "parentQuestions": [
+        "q1",
+        "q2"
+      ],
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict-native",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "One fresh local regular file of five bytes, with first byte 0 through 255 and remaining bytes 22 78 22 5d (hex). One stock JsonFactory call through File (0) or Path (1), with a decorator that captures and throws before reading. The 512 input pairs assume successful file preparation and caller cleanup, unwind 32 and array bound 96.",
+      "statement": "For each revision, does each invocation call the decorator once, propagate its original exception with empty suppression, and leave the actual handle throwing IOException on the first read at catch?",
+      "basis": "The factory opens the stream before any byte is inspected. File ownership is independent of its contents. Q3 checks the borrowed stream, and the JVM reads back byte values 0, 91 and 255 through each owned overload.",
+      "falsifier": "Any in-domain invocation returning a parser, calling the decorator other than once, delivering a different exception or suppression, or leaving the captured handle readable.",
+      "sides": {
+        "parent": {
+          "claim": "owned-input-first-byte",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "91"
+            ],
+            [
+              "0",
+              "255"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "91"
+            ],
+            [
+              "1",
+              "255"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0",
+                "0"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "0",
+                "91"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "0",
+                "255"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "1",
+                "0"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "1",
+                "91"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "1",
+                "255"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        },
+        "fix": {
+          "claim": "owned-input-first-byte",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0",
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "0",
+                "91"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "0",
+                "255"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1",
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1",
+                "91"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1",
+                "255"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-223929-pr-jackson-core-1693-review-b5e939ed",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "031f73755c53d074a2439c8b91686aaee53ee9b3",
+      "finishedAt": "2026-12-04T08:07:46+00:00",
+      "receiptSha256": "21d44e39ce6d0b719b247ede8354417072b9e1ee74bb63520848c8583b2c5fd8",
+      "specification": "../../../../../jobs/2026/12/03/20261203-223929-pr-jackson-core-1693-review-b5e939ed.json",
+      "wallSeconds": 41.5,
+      "changePlan": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/result.json",
+      "evidence": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b.json",
+        "job": "20261203-223929-pr-jackson-core-1693-pr-1693-landed-tests-2e0576f6",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt dc1073f2d691"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 113f6a1c10d6 (3.1.7-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree cf06300ed5de"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93.json",
+        "job": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823.json",
+        "job": "20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt dc1073f2d691"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 113f6a1c10d6 (3.1.7-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree cf06300ed5de"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q4"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "owned-input-first-byte"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 22
+    },
+    "timeToFirstUsefulSeconds": 34096.801491,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Q4 adapts the ordered byte-array drain in example 555 at 1c5d83f566f8be9c47af89f2c9adfe0b888ae833. The failure histories adapt throwable identity and suppression recording from the #1695 writer caller at e998e90c89436f0926af7357d5a12257b4ee7151. Q6 adapts the toy backend from this comparison’s landed upstream test. All caller results are measured on this comparison.",
+  "planSha256": "5f1e9681305ade3e2b99d9680579dfa846abb94895172fb9418f47cde0c0550b",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "0280b8070c2f3ed4ca151c1e312766b7490aa7418d21640bdb584d08228aaa32"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+    "revisions": {
+      "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+      "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+    },
+    "trees": {
+      "parent": "1e2d724a50e0c0affe041c626accb14daaf6c4c5",
+      "fix": "7646d1c7a09ac2cef515a17b8a14d4b1cf226d2e"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "03b40cdac98ba7b262375cb3d8c234087e84f08f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "e8697060e3846fe411855becf85fc27e2c754a22",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/base/BinaryTSFactory.java",
+            "blob": "b816d540684b6de37ecc6f2d6076f805d11149a3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/base/BinaryTSFactory.java",
+            "blob": "1557a44111aa98eaf536a96d859a1fd4ca7b6302",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/base/DecorableTSFactory.java",
+            "blob": "7c18e1206687610fdef200378f5f69a1eacd7b01",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/base/DecorableTSFactory.java",
+            "blob": "00be78847233c77ccaab166d5379d2f92a83647f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/base/TextualTSFactory.java",
+            "blob": "985ecfca90224a68db55d3d82a6eb76740364088",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/base/TextualTSFactory.java",
+            "blob": "3e6d66d51984295ba275d48e108d26839368d58b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/json/JsonFactory.java",
+            "blob": "2914d3471c785919a2ffb4f6e104217e1f9515c9",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/json/JsonFactory.java",
+            "blob": "34da3f4015965a86b7405fe7e9ec6f300bdc1947",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/base/FailedParserConstructionCloseTest.java",
+            "blob": "dffd563b5006f5ed1d0d624be86b177f93602120",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/core/unittest/json/InputStreamInitTest.java",
+            "blob": "ecd3afc512feef84c2cd6c2ed38b8e36fd9f33a6",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Call the File overload, then the Path overload on the same regular file. Probe each captured stream immediately after its call fails.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "On the parent, File reads 91, then Path reads 91. On the landing, File throws IOException on read, then Path throws IOException on read. Each construction calls the decorator once and throws its exact E with no suppressed exceptions.",
+      "basis": "The first byte is ASCII [ (91). Jackson opens and owns each handle. The decorator sees the original before any parser reads it.",
+      "falsifier": "Either attempt returns a parser, changes E, calls the decorator a different number of times, or gives a different read result at the catch boundary.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+        },
+        "fix": {
+          "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "File(decorations=1,E[],91),Path(decorations=1,E[],91)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "File(decorations=1,E[],closed),Path(decorations=1,E[],closed)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/b23c539e85e911609f18ecabb935acfbda4be0b5309ddab3c2677e52eab9585b.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the overload order in Q1, calling Path first and File second. Keep the file, bytes, configuration, callback policy and timing of both probes fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "On the parent, Path reads 91, then File reads 91. On the landing, Path throws IOException on read, then File throws IOException on read. Each attempt still observes one callback and its original E with an empty suppressed list.",
+      "basis": "Each invocation opens its own stream at byte zero. Its ownership is determined by the argument to that invocation.",
+      "falsifier": "Any change to the per-overload outcome after reversal, a missing callback, or a result appearing in the wrong position.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+        },
+        "fix": {
+          "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "Path(decorations=1,E[],91),File(decorations=1,E[],91)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "Path(decorations=1,E[],closed),File(decorations=1,E[],closed)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/fb4e2b0e38c3c5ddc29b5d65c2c0aeba7b2df66c4980764958add3535c9f9c0b.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Pass a caller-owned, close-counting stream over the same bytes to createParser(ctx, stream). The same decorator saves it and throws E before reading.",
+      "role": "Control",
+      "population": "new",
+      "statement": "On both pins, one callback sees the supplied object, the caller catches E[] and then reads 91. The close count at the catch boundary is zero.",
+      "basis": "The InputStream overload borrows its argument. No parser reaches end of input or receives a close call. The separate counter detects an erroneous close even on an in-memory stream.",
+      "falsifier": "A different callback argument or exception, an unreadable stream, a different byte, or any close before the observation.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+        },
+        "fix": {
+          "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorations=1,sameInput,catch(E[]),close=0,read=91"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/e0501eaddfa47efa7b524c3e2853b6e3e28aa0d57dc0b2d69692b2f40d5dbf20.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Pass the UTF-8 byte array for [\"x\"] to createParser(ctx, bytes) with no decorator and a fresh bounded pool of capacity one. Drain nextToken(), read getString() on the string, close the parser, then inspect the pool.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both parsers yield START_ARRAY, VALUE_STRING carrying x, END_ARRAY, null, in order. Parser close succeeds. The initially empty pool contains one recycler afterward.",
+      "basis": "The JSON array contains exactly one string. EW-1 supplies the independent ordered-token check. The caller owns the pool and can count returned recyclers.",
+      "falsifier": "A wrong token, value or order, a close exception, or a final pooledCount() other than one.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+        },
+        "fix": {
+          "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "pool=0,START_ARRAY,VALUE_STRING(x),END_ARRAY,null,close=ok,pool=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/145a7f2f48c2bf807e0b238b58d442729720250dc6bbfd12224e8d0e600abad1.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Use the byte-array decorator to return a stream. Its first read throws E. Its close records the call and throws C. The recording pool throws R when the recycler is returned.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both give the sequence decorate, read, close, release, catch E. Each event occurs once. The suppressed objects on E are exactly [C, R] in that order.",
+      "basis": "The stream was created for these bytes. The stream and pool report their own calls. Java appends each distinct secondary exception to the primary in the order supplied.",
+      "falsifier": "The catch sees another object, either callback is skipped or repeated, or callbacks or suppressed exceptions appear in a different order.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,close,release,catch(E[C,R])"
+        },
+        "fix": {
+          "return": "decorate,read,close,release,catch(E[C,R])"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,close,release,catch(E[C,R])"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/1a0ab0bd9c2b33e63377b1e5073b459c4f032bb4cfaced6a251207565e0b3e74.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Call the inherited byte-array overload on a minimal BinaryTSFactory backend. Its byte-array decorator supplies a close-counting stream. The backend records entry with that stream and immediately throws E. Stream close and pool release succeed.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The parent records decorate, backend, release, catch E[]. The landing records decorate, backend, close, release, catch E[]. Close counts are zero and one respectively.",
+      "basis": "Only the decorator created a stream. The abstract binary base owns this handoff even when a format rejects its input before the first read.",
+      "falsifier": "Bypassing the stream backend, a read, a changed primary, a different close count, or a different event order.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "decorate,backend(sameStream),release,catch(E[])"
+        },
+        "fix": {
+          "return": "decorate,backend(sameStream),close,release,catch(E[])"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,backend(sameStream),release,catch(E[])"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,backend(sameStream),close,release,catch(E[])"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/82a6063de09da45bfb32dabeb112722a313705af8dafd14a26fbb10f0de20640.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Return an in-memory stream for the byte array as in Q5. This time both its first read and its close throw the very same E. Use a pool whose release succeeds. Inspect the throwable leaving createParser and E.getSuppressed().",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "On both pins, after one read and one close attempt the public call throws IllegalArgumentException distinct from E. E has no suppressed exceptions. This masks the original read failure.",
+      "basis": "The caller supplied the one exception object. Java rejects adding a throwable to its own suppressed list. Both close handlers attempt that operation.",
+      "falsifier": "The caller receives E, receives another class, finds a suppressed exception on E, or counts a different number of reads or closes.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+        },
+        "fix": {
+          "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "read=1,close=1,catch=IllegalArgumentException!=E,E[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/663f91bf0bc1117ae091122abc7f845c0511f78d42ec705b5877660538770794.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q8",
+      "domain": "Repeat Q7 independently with a fresh JsonRecyclerPools.newBoundedPool(1). Read pooledCount() before the call and after catching the exception. Use fresh stream and exception objects.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "The pool goes from zero to one on the parent and stays at zero on the landing. Both calls attempt one stream close and throw IllegalArgumentException. The landing loses the recycler return that the parent performed.",
+      "basis": "One invocation acquires a recycler from this private pool. Its size after failure observes the return independently of exception text. In the parent the outer context handler still runs when the inner stream handler throws.",
+      "falsifier": "A final count other than one on the parent or zero on the landing, a different exception class, or a different close count.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+        },
+        "fix": {
+          "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "pool=0,close=1,catch=IllegalArgumentException,pool=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0529e56096e8d1c56bab09cecb71b8f0b2fdb93c967b0a319b0c73ca58c267cb.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q9",
+      "domain": "On File, save the raw stream. Return a FilterInputStream over it whose first bulk read throws E without consuming a byte and whose close records one call then throws C before closing the delegate. Probe the raw stream at catch. Close the raw handle in a finally block after the probe.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both record decorate, read, close wrapper, catch E[C]. The subsequent raw.read() returns 91. A wrapper close was attempted once while the actual file handle remained readable.",
+      "basis": "Jackson opened the raw stream. Wrapper and delegate are different objects, and the caller can test each independently. Ownership of the raw handle matters even when a decorator fails during cleanup.",
+      "falsifier": "The raw read throws IOException, the wrapper closes a different number of times, or the primary or its suppressed list differs.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+        },
+        "fix": {
+          "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,closeWrapper,catch(E[C]),raw=91"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/098c448544ef13dab815cc7b3c2116c8957443864a35dda6f8d36d3f339f4df9.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q10",
+      "domain": "Return the counting in-memory stream for the byte array. Make only its first read throw a fresh AssertionError A. Its close would succeed. Use a fresh empty bounded pool of capacity one.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both record decorate, read, catch the same A. At catch the close count is zero and the pool is empty. Neither resource was released during this ordinary Java assertion failure.",
+      "basis": "The factory accepted a decorator-created stream and acquired one recycler. Resource ownership survives a failed read. The pinned cleanup guards catch RuntimeException, and AssertionError extends Error.",
+      "falsifier": "Either resource is released by the catch boundary, the call returns a parser, or the caller catches a different throwable.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "decorate,read,catch(A),close=0,pool=0"
+        },
+        "fix": {
+          "return": "decorate,read,catch(A),close=0,pool=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json",
+          "observed": {
+            "return": "decorate,read,catch(A),close=0,pool=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/change-plan/receipts/0f2ae22fb5ea6d1fcc65185d65027294845928505db7630f81b8bc60b0f7ab77.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "owned-input-first-byte",
+      "domain": "One fresh local regular file of five bytes, with first byte 0 through 255 and remaining bytes 22 78 22 5d (hex). One stock JsonFactory call through File (0) or Path (1), with a decorator that captures and throws before reading. The 512 input pairs assume successful file preparation and caller cleanup, unwind 32 and array bound 96.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "For each revision, does each invocation call the decorator once, propagate its original exception with empty suppression, and leave the actual handle throwing IOException on the first read at catch?",
+      "basis": "The factory opens the stream before any byte is inspected. File ownership is independent of its contents. Q3 checks the borrowed stream, and the JVM reads back byte values 0, 91 and 255 through each owned overload.",
+      "falsifier": "Any in-domain invocation returning a parser, calling the decorator other than once, delivering a different exception or suppression, or leaving the captured handle readable.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.Files.createTempFile(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;@jdk-21.0.13 (java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute[]) at PublicCaller.closesOwnedInput:400). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 11
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "q9",
+      "q10",
+      "owned-input-first-byte"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+            },
+            "parent": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823",
+        "jobReceiptSha256": "f6eb6294a315894ffc104858f4ba7fff3d7e22407b6dd7f6ff6d3a0b19fd1979",
+        "revisions": {
+          "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+          "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+            },
+            "parent": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823",
+        "jobReceiptSha256": "f6eb6294a315894ffc104858f4ba7fff3d7e22407b6dd7f6ff6d3a0b19fd1979",
+        "revisions": {
+          "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+          "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+            },
+            "parent": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+        "jobReceiptSha256": "dde11633bc8504c1a695db1f296f00da84ab0972733d5d3340c4cffd5dd8556d",
+        "revisions": {
+          "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+          "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8"
+            },
+            "parent": {
+              "jackson-core-3.1.7-SNAPSHOT.jar": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823",
+        "jobReceiptSha256": "f6eb6294a315894ffc104858f4ba7fff3d7e22407b6dd7f6ff6d3a0b19fd1979",
+        "revisions": {
+          "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+          "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The ten histories cover the pinned source builds on the receipt-bound JVM. A strict ownership claim spans both overloads and every first byte. Other callback histories, filesystems, production binary formats and distribution packaging require separate evidence."
+}

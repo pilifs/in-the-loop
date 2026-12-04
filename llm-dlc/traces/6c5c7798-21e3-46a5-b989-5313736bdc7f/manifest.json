@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-04T08:37:08.000Z",
-  "duration_seconds": 1609781,
+  "ended": "2026-12-04T08:38:34.936Z",
+  "duration_seconds": 1609868,
   "stats": {
-    "turns": 2768,
-    "api_calls": 11500,
-    "tool_calls": 9974,
+    "turns": 2769,
+    "api_calls": 11507,
+    "tool_calls": 9982,
     "tool_errors": 108,
-    "compactions": 25,
+    "compactions": 26,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 28772,
-      "output_tokens": 4527420,
-      "cache_read_input_tokens": 3828079146,
-      "cache_creation_input_tokens": 15528062
+      "input_tokens": 28790,
+      "output_tokens": 4531973,
+      "cache_read_input_tokens": 3829468183,
+      "cache_creation_input_tokens": 15664786
     }
   },
   "tools": {
-    "Bash": 9547,
+    "Bash": 9554,
     "SendMessage": 195,
     "Edit": 73,
     "ToolSearch": 35,
@@ -39,8 +39,8 @@
     "AskUserQuestion": 19,
     "ListAgents": 9,
     "Skill": 5,
+    "PushNotification": 4,
     "Monitor": 3,
-    "PushNotification": 3,
     "WebFetch": 3,
     "WebSearch": 2
   },
@@ -448,24 +448,38 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-04T08:37:08.000Z",
+      "ended": "2026-12-04T08:37:53.391Z",
       "turns": 106,
-      "api_calls": 492,
+      "api_calls": 493,
       "usage": {
-        "input_tokens": 1202,
-        "output_tokens": 211729,
-        "cache_read_input_tokens": 162113777,
-        "cache_creation_input_tokens": 691417
+        "input_tokens": 1206,
+        "output_tokens": 212287,
+        "cache_read_input_tokens": 162678486,
+        "cache_creation_input_tokens": 694064
       },
-      "peak_context_tokens": 564711
+      "peak_context_tokens": 567360
+    },
+    {
+      "index": 26,
+      "started": "2026-12-04T08:37:54.165Z",
+      "ended": "2026-12-04T08:38:34.936Z",
+      "turns": 1,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 3995,
+        "cache_read_input_tokens": 824328,
+        "cache_creation_input_tokens": 134077
+      },
+      "peak_context_tokens": 162678
     }
   ],
   "log": {
-    "sha256": "932cdafe45bbf99dc60b4f81afc1deeacebf09e919da7fbd86f3fb04147a8d17",
-    "bytes": 173427486,
-    "lines": 103021,
-    "gzip_bytes": 26701050,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/932cdafe45bbf99dc60b4f81afc1deeacebf09e919da7fbd86f3fb04147a8d17.jsonl.gz"
+    "sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e",
+    "bytes": 174994916,
+    "lines": 103325,
+    "gzip_bytes": 27124544,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -28348,6 +28362,30 @@
       "summary": "Add jsoup #2595 to VF-109: a second generate land refused over allow-list proposals",
       "body": "pr-jsoup-2595-a2efbe9387fa-generate wrote its brief and proposed 105 public-ip log findings (HTML Standard section numbers read as addresses) with sync.py allow propose; its land is refused like Commons Collections #731's, and each refused phase keeps a session slot, so the line was at session capacity with five open phases. The decision VF-109 asks for now covers both.",
       "log_sha256": "932cdafe45bbf99dc60b4f81afc1deeacebf09e919da7fbd86f3fb04147a8d17"
+    },
+    {
+      "change_id": "kporsunptnqxmmkwrywrukqyswvnnvuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson parser input ownership (verification pending)",
+      "body": "Queue job 20261203-223929-pr-jackson-core-1693-review-b5e939ed for the ten registered Jackson Core #1693 histories and a strict first-byte ownership predicate on the original parent and landing. The caller reads real File and Path handles before cleanup, distinguishes borrowed and decorator-created streams, and records exception identities, callback order and recycler returns.\n\nVerified the frozen rows, both invariant controls, all four toolchain roles and the digests of the offline classpaths. The caller compiled independently against both pins. All 44 selected test modules passed across the changed-file run and an isolated rerun of the 122 trace performance tests with the live session ID removed from the test process.",
+      "log_sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e"
+    },
+    {
+      "change_id": "qmvwrynloypkvtnloooorsonstzvyusk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Jackson Core #1693 parser ownership review",
+      "body": "All ten registered predictions match the paired change-plan receipts and twenty independent JVM observations on the pinned parent and landing. The landing closes factory-opened File and Path streams after a throwing decorator. When read and close throw the same object, the parent returns the recycler and the landing leaves the private pool empty.\n\nRetain the first job, its ten paired receipts, both strict checker stops at Files.createTempFile, and the six direct predicate readbacks per revision. The broader ownership predicate is refuted on the parent and remains open on the landing. Verified all seventeen collected output digests, both controls, all evidence-note links and the 89 selected repository test modules.",
+      "log_sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e"
+    },
+    {
+      "change_id": "omkpkqvysoszyxspoozsmwklvysnprqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1693-3242c3e4a84d-brief into the line",
+      "body": "The single-agent run pr-jackson-core-1693-3242c3e4a84d-brief (session 42dd425f-ee88-4ad0-89d6-9a40024d6eae) worked in the workspace proof-line-7c6d2b4f57ae99255c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e"
     }
   ],
   "logs": {
@@ -35765,6 +35803,12 @@
       "bytes": 159807542,
       "lines": 94980,
       "gzip_bytes": 24536282,
+      "url": null
+    },
+    "b0033ee86d91b16282de672af948d501501c6348b25d1a76be9db3e286f1377e": {
+      "bytes": 174994916,
+      "lines": 103325,
+      "gzip_bytes": 27124544,
       "url": null
     },
     "b044fb2e4ea5721a2cb5bf85672fad1529d56d5aab2bd046f5f36b66677fc9d4": {
