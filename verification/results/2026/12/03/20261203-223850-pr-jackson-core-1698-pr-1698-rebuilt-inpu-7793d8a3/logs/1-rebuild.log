@@ -1,0 +1,66 @@
+case=pr-1698 step=rebuild door=http://127.0.0.1:18480/ phase=offline jdk=jdk-21.0.13-9-LTS
+rebuilding jackson-bom at 51eb4657b141f598bb285763ac42492bd23a1da3 (2.18.11-SNAPSHOT): -B -e --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/m2 -DskipTests -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true install
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Jackson BOM                                                        [pom]
+[INFO] Jackson Base                                                       [pom]
+[INFO] 
+[INFO] -----------------< com.fasterxml.jackson:jackson-bom >------------------
+[INFO] Building Jackson BOM 2.18.11-SNAPSHOT                              [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.0:enforce (enforce-java) @ jackson-bom ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-source (add-generated-sources) @ jackson-bom ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/src/jackson-bom/target/generated-sources added.
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-bom ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-bom ---
+[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/src/jackson-bom/pom.xml to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/m2/com/fasterxml/jackson/jackson-bom/2.18.11-SNAPSHOT/jackson-bom-2.18.11-SNAPSHOT.pom
+[INFO] 
+[INFO] -----------------< com.fasterxml.jackson:jackson-base >-----------------
+[INFO] Building Jackson Base 2.18.11-SNAPSHOT                             [2/2]
+[INFO]   from base/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.0:regex-property (regex-property) @ jackson-base ---
+[INFO] 
+[INFO] --- enforcer:3.6.0:enforce (enforce-java) @ jackson-base ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-source (add-generated-sources) @ jackson-base ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/src/jackson-bom/base/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-resource (add-resource) @ jackson-base ---
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-base ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [jar, bundle]
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-base ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-base ---
+[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/src/jackson-bom/base/pom.xml to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3/001-cf028a/work/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/.rebuild-pr-1698-e3bqw6a_/m2/com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Jackson BOM 2.18.11-SNAPSHOT:
+[INFO] 
+[INFO] Jackson BOM ........................................ SUCCESS [  7.346 s]
+[INFO] Jackson Base ....................................... SUCCESS [  0.031 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.200 s
+[INFO] Finished at: 2026-12-04T06:13:24Z
+[INFO] ------------------------------------------------------------------------
+jackson-bom: installed com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT, com.fasterxml.jackson:jackson-bom:2.18.11-SNAPSHOT
+rebuilt: 2 file(s), 31143 bytes, tree 6fed3c72d9e39edb8281dfd708346cbc76eba65031f9c286f0245987f289b0f3

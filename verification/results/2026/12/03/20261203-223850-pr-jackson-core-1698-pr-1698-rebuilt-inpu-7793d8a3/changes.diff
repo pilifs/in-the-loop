@@ -1,0 +1,40 @@
+--- /dev/null
++++ b/verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/rebuilt.json
+@@ -0,0 +1,37 @@
++{
++ "case": "pr-1698",
++ "files": [
++  {
++   "bytes": 11992,
++   "module": "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT",
++   "path": "com/fasterxml/jackson/jackson-base/2.18.11-SNAPSHOT/jackson-base-2.18.11-SNAPSHOT.pom",
++   "sha256": "b43ff09d1d0d2ddc93499f3d5463d7286781f9d5e4e7cf7edd649201479ce773"
++  },
++  {
++   "bytes": 19151,
++   "module": "com.fasterxml.jackson:jackson-bom:2.18.11-SNAPSHOT",
++   "path": "com/fasterxml/jackson/jackson-bom/2.18.11-SNAPSHOT/jackson-bom-2.18.11-SNAPSHOT.pom",
++   "sha256": "277fba491db96f57b14582320538e2bd4d43aa98a11f120cb2758d49c4d61419"
++  }
++ ],
++ "inputs": [
++  {
++   "commit": "51eb4657b141f598bb285763ac42492bd23a1da3",
++   "commitTime": "2026-08-16T03:10:00+00:00",
++   "installed": [
++    "com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT",
++    "com.fasterxml.jackson:jackson-bom:2.18.11-SNAPSHOT"
++   ],
++   "source": "jackson-bom",
++   "version": "2.18.11-SNAPSHOT"
++  }
++ ],
++ "is": "a reconstruction: what each input's own repository builds at the chosen revision, not what its project published",
++ "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++ "schema": "itl-rebuilt/v1",
++ "tree": {
++  "bytes": 31143,
++  "files": 2,
++  "sha256": "6fed3c72d9e39edb8281dfd708346cbc76eba65031f9c286f0245987f289b0f3"
++ }
++}
