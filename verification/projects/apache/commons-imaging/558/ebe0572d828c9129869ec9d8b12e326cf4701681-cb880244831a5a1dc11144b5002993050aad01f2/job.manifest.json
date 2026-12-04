@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-imaging-558-db574b819c7c-proof",
+  "created": "2026-12-03T22:45:38.545466+00:00",
+  "title": "Review https://github.com/apache/commons-imaging/pull/558 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-imaging/pull/558 on the pinned landed change",
+        "description": "Identify the Lang provider selected by a downstream Maven consumer of the original Imaging package, with and without consumer version management. Exercise that provider through Imaging’s filename check.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-imaging-558-db574b819c7c",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2 8334f2bf61a15c4abf6d54a3531e4ba3d2c512456e746a7ffebabdf7f52b7bdf",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}
