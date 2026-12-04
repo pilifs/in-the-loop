@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil",
+  "title": "Resolve readiness cfe8f2b5fe3c: p20-guava-8850: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f"
+    ],
+    "paths": [
+      "verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p20-guava-8850",
+  "submitted": {
+    "at": "2026-12-04T23:21:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3cab21b278257baf058bd30f2fbb0093c3fde69d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json --receipt verification/readiness/receipts/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

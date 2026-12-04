@@ -1,0 +1,119 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and each build tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PT20_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "p18-reactor-4440: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "p18-reactor-4440",
+  "describes": {
+    "batch": "java-pr-proof-transfer-20",
+    "case": "p18-reactor-4440",
+    "project": "https://github.com/reactor/reactor-core.git",
+    "pullRequest": "https://github.com/reactor/reactor-core/pull/4440",
+    "revisions": {
+      "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+      "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json",
+      "sha256": "686d6412e679ed7a248e0b44df3ac2680625a675e24d4bc2190baec1d375f208"
+    },
+    "build": "gradle on JDK 25",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "reactor/reactor-core",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+      "sha256": "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+    "entries": [
+      "revision:reactor-core@23630dfe55bc874ff4e2f375f04380d228f8ec46",
+      "revision:reactor-core@4879646289bab14c87c9704fa518b1f1cd55152a",
+      "tool:gradle-9.9.1",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

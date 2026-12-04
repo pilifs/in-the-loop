@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-232122-resolve-4226b6b89833-p13-lang-1875-build",
+  "title": "Resolve readiness 4226b6b89833: p13-lang-1875: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6"
+    ],
+    "paths": [
+      "verification/readiness/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p13-lang-1875",
+  "submitted": {
+    "at": "2026-12-04T23:21:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3cab21b278257baf058bd30f2fbb0093c3fde69d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json --receipt verification/readiness/receipts/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

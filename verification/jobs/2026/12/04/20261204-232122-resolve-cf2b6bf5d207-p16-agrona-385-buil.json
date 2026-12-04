@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil",
+  "title": "Resolve readiness cf2b6bf5d207: p16-agrona-385: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea"
+    ],
+    "paths": [
+      "verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p16-agrona-385",
+  "submitted": {
+    "at": "2026-12-04T23:21:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3cab21b278257baf058bd30f2fbb0093c3fde69d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json --receipt verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

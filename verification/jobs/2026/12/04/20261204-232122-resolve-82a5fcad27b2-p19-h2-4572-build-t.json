@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-232122-resolve-82a5fcad27b2-p19-h2-4572-build-t",
+  "title": "Resolve readiness 82a5fcad27b2: p19-h2-4572: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-a160bd01.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-a160bd01"
+    ],
+    "paths": [
+      "verification/readiness/82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p19-h2-4572",
+  "submitted": {
+    "at": "2026-12-04T23:21:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3cab21b278257baf058bd30f2fbb0093c3fde69d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036.json --receipt verification/readiness/receipts/82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/82a5fcad27b2607e164524f9c1cfdfad56a68bd6f46e2a66d4ec140fec011036.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
