@@ -1,0 +1,271 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224356-pr-resilience4j-2510-pin-7425c97d",
+  "title": "Pin the inputs of the setup pr-resilience4j-2510-508c5babb80c",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 51.7 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224356-pr-resilience4j-2510-pin-7425c97d.json",
+    "sha256": "3befa924c47f1052385e92ecc354f9ebce2ccec9da04ac740ece20858fe29e29",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224356-pr-resilience4j-2510-pin-7425c97d",
+      "title": "Pin the inputs of the setup pr-resilience4j-2510-508c5babb80c",
+      "description": "The pin job of the setup request verification/setups/pr-resilience4j-2510-508c5babb80c/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "pr-resilience4j-2510-508c5babb80c"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30"
+        ],
+        "proof-generation": [
+          "3f3b620ab1d9dcb1695e63a50e47d83ec2d16565477e6b10932b182ec3b921cd"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2510-508c5babb80c-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-resilience4j-2510-508c5babb80c"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "pr-resilience4j-2510-508c5babb80c-pin",
+        "row": "pin",
+        "work": "7425c97d90c85bca3cd9a5608cfbc2df723982c2cd5f080b0f74914f2517b7cd"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-03T22:43:56.926889+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/pr-resilience4j-2510-508c5babb80c/request.json --run --out verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json --inputs 39528bb426ebcbcad12fa73938f60e0f6c9f2372d1ab9b519ce37bedee3687c9"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "6b24f6a24104be6bc4d4710ee887d171931ac01f",
+  "startedAt": "2026-12-04T11:31:42+00:00",
+  "finishedAt": "2026-12-04T11:31:56+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4117439,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "cf4359b1725a3d0370b80672cce89f67565e937c",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 54173696,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.5,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-resilience4j-2510-508c5babb80c/request.json --run --out verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json --inputs 39528bb426ebcbcad12fa73938f60e0f6c9f2372d1ab9b519ce37bedee3687c9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.601,
+      "cpuSeconds": 0.467,
+      "cpuThrottledSeconds": 0.01,
+      "peakMemoryBytes": 54173696,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "b65e531a3f63447f3c639a583ea45f87ef0d52d608f003c8c0ee2ef2a915b802",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 5 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json",
+      "change": "added",
+      "bytes": 3347,
+      "sha256": "9b2ece2790b90c8a80ed00e8b8e5a369b6607328e4f48d274912d6a221207acb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T11:33:45+00:00",
+    "applied": [
+      "verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "79eaa881a7530fa33781005c4dbdd7065dcebfb374c376a43ae91dd6e7da8cd4",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261203-224356-pr-resilience4j-2510-pin-7425c97d.001.fcc270",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224356-pr-resilience4j-2510-pin-7425c97d/001-fcc270",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224356-pr-resilience4j-2510-pin-7425c97d.001.fcc270"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 46065.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 0.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T113156Z-801034637b10d87a",
+      "outputs": "20261204T113156Z-823210fe92c23ec9",
+      "diff": "20261204T113156Z-8429131bdb7d9fa5"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 724055457792,
+    "peakBytes": 2808516608,
+    "endBytes": 2808516608,
+    "retainedBytes": 53248,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

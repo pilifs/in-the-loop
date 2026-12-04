@@ -1,0 +1,105 @@
+--- /dev/null
++++ b/verification/setups/pr-resilience4j-2510-508c5babb80c/pins.json
+@@ -0,0 +1,102 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-resilience4j-2510-508c5babb80c",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T11:31:56+00:00",
++  "job": "20261203-224356-pr-resilience4j-2510-pin-7425c97d",
++  "inputs": "39528bb426ebcbcad12fa73938f60e0f6c9f2372d1ab9b519ce37bedee3687c9",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:resilience4j",
++      "kind": "git-mirror",
++      "name": "resilience4j",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
++      "url": "https://github.com/resilience4j/resilience4j.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:resilience4j@a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
++      "kind": "revision",
++      "source": "resilience4j",
++      "commit": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
++      "cases": [
++        {
++          "case": "pr-2510",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "c71b210f2f40b978a0913b58a10caf02b928787e",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.4.1"
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:resilience4j@158b64c235ecec44791923e4155d7e74e1217c30",
++      "kind": "revision",
++      "source": "resilience4j",
++      "commit": "158b64c235ecec44791923e4155d7e74e1217c30",
++      "cases": [
++        {
++          "case": "pr-2510",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "aca7379108ec6dc8d3c003d31de6994468a34139",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.4.1"
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:gradle-9.4.1",
++      "kind": "gradle-distribution",
++      "version": "9.4.1",
++      "wrapperOf": {
++        "source": "resilience4j",
++        "revision": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
++      "sha256": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb",
++      "pinnedBy": [
++        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
++      ],
++      "as": "downloads/gradle-9.4.1-bin.zip"
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    }
++  ],
++  "problems": []
++}
