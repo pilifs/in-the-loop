@@ -1,0 +1,296 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326",
+  "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+  "status": "error",
+  "summary": "error: ; not fulfilled: required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json is not there (never-reached) (and 4 more)",
+  "attention": [
+    "the pipeline failed: KeyError: 'path'",
+    "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326.json",
+    "sha256": "d1c361c3eed3ce93e2a022beb6bbe6da6c3e0c837dd9066865bace79cb1e697d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326",
+      "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-dataformats-binary-905",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "jackson-dataformats-binary-905-landed-tests",
+        "work": "2e36f326e16972cc3b7eea55d75a07b44f500cb00ccd8f07846c6b85e4835ef9"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-03T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json fix verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json parent verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/jackson-dataformats-binary-905.json transplant verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f567486a830d6b1c782d830fcfe9254feb914af4",
+  "startedAt": "2026-12-04T00:09:33+00:00",
+  "finishedAt": "2026-12-04T00:09:45+00:00",
+  "wallSeconds": 12.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1698474,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "ccf878b58c461df033411c200b8192a5d7b2844c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": null,
+    "wallSeconds": 0,
+    "cpuSeconds": 0,
+    "memoryOfEstimate": null,
+    "durationOfEstimate": null
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-04T00:10:21+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job error",
+    "staged": "3f483e35241cd9546dcb11ca54983cdefb15e141c803282d2308204d0340d518",
+    "disk": {
+      "resultBytes": 16384,
+      "retainedBytes": 2748948480
+    }
+  },
+  "attempt": {
+    "id": "20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326.001.8f653d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326/001-8f653d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": null
+    }
+  ],
+  "execution": {
+    "status": "error",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 0,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": null,
+      "reason": "not-run",
+      "why": "the pipeline failed: KeyError: 'path'"
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "output",
+        "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/proof-campaign-replays/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5073.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.0,
+      "state": "derived"
+    },
+    "requestedSteps": {
+      "seconds": 0,
+      "state": "not-run",
+      "ran": 0,
+      "planned": 3
+    },
+    "cpuSeconds": null,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T000945Z-59480585172d98ee",
+      "outputs": "20261204T000945Z-627729d0de6a8520",
+      "workdir": "20261204T000955Z-19970608f9a0dde3"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-jackson-dataformats-2e36f326/001-8f653d/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 781317758976,
+    "peakBytes": 2748936192,
+    "endBytes": 2748936192,
+    "retainedBytes": 2748936192,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
