@@ -1,0 +1,372 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil",
+  "title": "Resolve readiness cf2b6bf5d207: p16-agrona-385: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2m51s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil.json",
+    "sha256": "c0d1094ca29dea9b98996ff46d97443d02dd48e3c039e8bd27defa98434ed74a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil",
+      "title": "Resolve readiness cf2b6bf5d207: p16-agrona-385: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea"
+        ],
+        "paths": [
+          "verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "p16-agrona-385",
+      "submitted": {
+        "at": "2026-12-04T23:21:22+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "3cab21b278257baf058bd30f2fbb0093c3fde69d"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json --receipt verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "3cab21b278257baf058bd30f2fbb0093c3fde69d",
+  "startedAt": "2026-12-04T23:29:28+00:00",
+  "finishedAt": "2026-12-04T23:32:38+00:00",
+  "wallSeconds": 190.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 272166,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7b182b2fe0fd860fb1f70371c1ca56f90738d80a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2805891072,
+    "wallSeconds": 171.5,
+    "cpuSeconds": 320.2,
+    "memoryOfEstimate": 0.44,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json --receipt verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 171.503,
+      "cpuSeconds": 320.195,
+      "cpuThrottledSeconds": 50.095,
+      "peakMemoryBytes": 2805891072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 646,
+        "sha256": "68775e09a27bed10a225eafea3591b9134db5775c2d627c9c9127a5d06574bf0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness cf2b6bf5d207: failed after 1 fetch run(s) and 1 round(s), 110 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: test classes ran no test\""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json",
+      "change": "added",
+      "bytes": 70031,
+      "sha256": "045fbb15732a98a2596137a89be9a46408cd79d229a6d607a54c31cac42119f6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:33:44+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d792fe89355e17af1a3c8b0a9b5ec2dbbe7a18dc63cea144956829f43e71940a",
+    "disk": {
+      "resultBytes": 192512,
+      "retainedBytes": 204800
+    }
+  },
+  "attempt": {
+    "id": "20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil.001.99e806",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil/001-99e806",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil.001.99e806"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 486.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 190.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 171.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 320.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 171.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:21:22+00:00",
+      "announcedAt": "2026-12-04T23:21:42+00:00",
+      "seenAt": "2026-12-04T23:23:28+00:00",
+      "admittedAt": "2026-12-04T23:29:28+00:00",
+      "startedAt": "2026-12-04T23:29:28+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 20.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 106.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 360.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 486.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-04T23:23:28+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "cf2b6bf5d207806576709337b36e7b53debb0662e14c26fb63a9e458cf15a6bb",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: test classes ran no test\", \"why\": \"ran-nothing\"}, \"profile\": [], \"runtime\": {\"agrona\": {\"entries\": 0, \"siblings\": []}}}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.agrona.BufferExpansionTest\"], \"reports\": 0, \"revision\": \"d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 110,
+          "bytes": 287112537,
+          "seconds": 23.162,
+          "reused": 102,
+          "reusedBytes": 22208100,
+          "outside": {
+            "files": 6,
+            "bytes": 264811552
+          },
+          "doorAsked": {
+            "questions": 176,
+            "outside": 65
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.8.0/gradle-9.8.0-all.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.8.0/gradle-9.8.0-all.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/4f3477a1-0b99-4841-9cf4-90d15edffa4c?…",
+              "code": 302
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T233238Z-026690045f7897e2",
+      "outputs": "20261204T233238Z-046212659d709279",
+      "diff": "20261204T233238Z-06327392628acdcd",
+      "workdir": "20261204T233243Z-14893158788c9316"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil/001-99e806/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 698228383744,
+    "peakBytes": 4390715392,
+    "endBytes": 4096921600,
+    "retainedBytes": 2849398784,
+    "samples": 13,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}

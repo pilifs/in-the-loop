@@ -1,0 +1,738 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5",
+  "title": "p14-collections-716: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m19s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.json",
+    "sha256": "3572f8c97d2299f58b01ee84a585c20c2470671cafc80838406bdcd8a1c03975",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5",
+      "title": "p14-collections-716: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p14-collections-716",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p14-collections-716-landed-tests",
+        "work": "ad9e6ac5cf660e5aab9628133c80274ebba80b7dc8006cf7e92357c1fbf89006"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json fix verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json parent verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json transplant verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "3cab21b278257baf058bd30f2fbb0093c3fde69d",
+  "startedAt": "2026-12-04T23:29:31+00:00",
+  "finishedAt": "2026-12-04T23:32:09+00:00",
+  "wallSeconds": 158.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 272166,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7b182b2fe0fd860fb1f70371c1ca56f90738d80a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1078247424,
+    "wallSeconds": 139.7,
+    "cpuSeconds": 137.5,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json fix verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 45.972,
+      "cpuSeconds": 44.163,
+      "cpuThrottledSeconds": 4.237,
+      "peakMemoryBytes": 1078247424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 127,
+        "bytes": 16167,
+        "sha256": "f4aee88ba3523f7b57d165b6eb2a574c931ba62b84d41f0d53fbd00f25162ede",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea24o7cx/tree/target/comm",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea24o7cx/tree/target/comm",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea24o7cx/tree/target/moditect/org.a",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea24o7cx/t",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-fix-ea24o7cx/tree/tar",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  43.967 s",
+        "[INFO] Finished at: 2026-12-04T23:30:34Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p14-collections-716\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched b",
+        "binding control on commons-collections4-4.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/list/TreeList$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.collections4.list.TreeListTest"
+          ],
+          "executed": 68,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json parent verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.775,
+      "cpuSeconds": 48.112,
+      "cpuThrottledSeconds": 5.104,
+      "peakMemoryBytes": 957837312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 127,
+        "bytes": 16292,
+        "sha256": "28b45493b110b8926e5659dbcbe62381d87a476961aeda0dc5317d9bdaf951b8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent-mgmredzy/tree/target/c",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent-mgmredzy/tree/target/c",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent-mgmredzy/tree/target/moditect/or",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent-mgmredz",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-parent-mgmredzy/tree/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  45.460 s",
+        "[INFO] Finished at: 2026-12-04T23:31:23Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p14-collections-716\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched b",
+        "binding control on commons-collections4-4.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/list/TreeList$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p14-collections-716.json transplant verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 45.971,
+      "cpuSeconds": 45.263,
+      "cpuThrottledSeconds": 4.337,
+      "peakMemoryBytes": 996352000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 139,
+        "bytes": 17010,
+        "sha256": "b5fbfd4bcae5a077af300c81c8fa53b59435f0de6b50114e537432ef86193b1d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 68, Failures: 0, Errors: 1, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] ",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transplant-507_z4t0/tree/target/surefire-repor",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transplant-507_z4t0/tree/targ",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transplant-507_z4t0/tree/targ",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transp",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transplant-507_z4t0/tree/target/moditec",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/work/verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/.build-p14-collections-716-transplant-507",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  43.659 s",
+        "[INFO] Finished at: 2026-12-04T23:32:09Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p14-collections-716\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched b"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 800,
+      "sha256": "94d24f65ceffe6753ae5552eb558bf23be4046e71bb3b8153b691f624ed4608d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 95111,
+      "sha256": "bdd888f4d481a8d7446c1e9dc61dd17a0ec0dd23e70b8d3bbe0fff09c6cd7778",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 847,
+      "sha256": "163fd64441939a91e0a03c5bcef6afa72e999fdbdbdc4a39847db7e30bced887",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 95114,
+      "sha256": "de295e810214897b633b7d46efb0d22d017a1d895f0497f019fa950df805a321",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 870,
+      "sha256": "ab73691c49540069790cb64bae82d406c640dca1e2655d6193b14baf626fdd2e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:33:44+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "122993859cee38c668901f1acb08c0f741854a7145bffe3f5f93ea0ef2e1480f",
+    "disk": {
+      "resultBytes": 294912,
+      "retainedBytes": 33599488
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/readiness/c3401ad1617f432c",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/readiness/c3401ad1617f432c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/readiness/c3401ad1617f432c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5/001-d53652/readiness/c3401ad1617f432c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "34db30b63b807a75b28e36393dfc23194ff6b6b23a6322ba5017cad89c5bdc0c",
+      "receiptAt": "2026-12-04T23:29:02+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-232122-resolve-c3401ad1617f-p14-collections-716",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.5,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p14-collections-716/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5.001.d53652"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1454.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 158.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 139.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 137.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 139.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:20:31+00:00",
+      "announcedAt": "2026-12-04T23:20:58+00:00",
+      "seenAt": "2026-12-04T23:23:28+00:00",
+      "admittedAt": "2026-12-04T23:29:31+00:00",
+      "startedAt": "2026-12-04T23:29:31+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 150.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 363.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 540.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261204-232122-resolve-c3401ad1617f-p14-collections-716 for readiness c3401ad1617f has not finished",
+          "at": "2026-12-04T23:23:28+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T233209Z-7634303df1061c47",
+      "outputs": "20261204T233209Z-7923149be3d40e32",
+      "diff": "20261204T233209Z-814315cf38e33193"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 698238853120,
+    "peakBytes": 3014639616,
+    "endBytes": 2882945024,
+    "retainedBytes": 33562624,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
