@@ -1,0 +1,649 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+  "title": "Review https://github.com/jhy/jsoup/pull/2615 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 2m04s, peak 862.6 MiB (estimated 10m00s, 6.0 GiB); 19 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80.json",
+    "sha256": "575d06243bd2244c66acb38619d5762c1dc8e6bed709c963a9a478bbcbd9a931",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+      "title": "Review https://github.com/jhy/jsoup/pull/2615 on the pinned landed change",
+      "description": "Run the twelve registered jsoup template, EOF and ownership histories on the original parent and landed JARs. Qualify the paired observations with the application change plan. Run the bounded EOF-depth predicate and retain its first strict result on each revision. Check the origins of Parser and HtmlTreeBuilder, shared by facade calls and direct EOF parses. The case adapter uses the exact fast-follow change-plan worker path.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "target:change-plan",
+          "jvmcontract:prove"
+        ],
+        "proof-line": [
+          "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        ],
+        "proof-generation": [
+          "192a2eeaef305bc5bf29ac3335ced287b02ddc3f7ca1ff19dc4cbb999fcc2544"
+        ],
+        "proof-producer": [
+          "pr-jsoup-2615-cc9e90192da1-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jsoup-2615-cc9e90192da1"
+        ]
+      },
+      "expected": "The independent public outcomes, the twelve change-plan statuses and receipts or first stop, and the first strict EOF-depth attempt with its direct JVM readbacks on each revision.",
+      "case": "pr-jsoup-2615-cc9e90192da1",
+      "batch": {
+        "id": "pr-jsoup-2615-cc9e90192da1-proof",
+        "row": "review",
+        "work": "15b17a80ae174b96f8dafbe8857154592a6a826b4d2830c598fd2c0e5b05f895"
+      },
+      "submitted": {
+        "at": "2026-12-03T22:42:25.038890+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f a70cb10ea39033a90c6e4b45df2da48bbcee2284794cbc264ede9b5983160de0",
+          "phase": "other"
+        },
+        {
+          "name": "Qualify the paired template and form predictions",
+          "phase": "proof",
+          "run": "python3 verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/public/adapters/qualify.py"
+        }
+      ],
+      "outputs": [
+        "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs"
+      ],
+      "supersedes": "20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8"
+    }
+  },
+  "sourceCommit": "0d0e2cadc1f34e09fa308e96342b20ba227e1309",
+  "startedAt": "2026-12-04T11:36:16+00:00",
+  "finishedAt": "2026-12-04T11:38:34+00:00",
+  "wallSeconds": 138.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4117439,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "cf4359b1725a3d0370b80672cce89f67565e937c",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 904491008,
+    "wallSeconds": 124.7,
+    "cpuSeconds": 173.5,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.21
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f a70cb10ea39033a90c6e4b45df2da48bbcee2284794cbc264ede9b5983160de0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 45.085,
+      "cpuSeconds": 64.161,
+      "cpuThrottledSeconds": 0.383,
+      "peakMemoryBytes": 805818368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 216,
+        "bytes": 16176,
+        "sha256": "598a74f92431165e34257d1a6362e90a77c5a5a4ed09b6c06c1b8aac9787666f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---",
+        "[INFO] japicmp skipped.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-q4vwjo3_/build/.build-pr-2615-parent-f20dq60y/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  7.390 s",
+        "[INFO] Finished at: 2026-12-04T11:37:09Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-2615\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jsoup-1.24.1-SNAPSHOT-examples.jar: packed again it is bound at the level of its entries; with org/jsoup/parser/HtmlTreeBuilder$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 56",
+        "pins parent q1 {'return': 'form#a'}",
+        "pins parent q2 {'return': 'form#b'}",
+        "pins parent q3 {'return': 'form#a'}",
+        "pins parent q4 {'return': '<form><div>EF</div></form>'}",
+        "pins parent q5 {'return': 'html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]'}",
+        "pins parent q6 {'return': 'html(head(template(template))) errors=1'}",
+        "pins parent q7 {'return': 'html(head(template(table))) errors=0'}",
+        "pins parent q8 {'return': 'pairs=16 html=[head] errors=1'}",
+        "pins parent q9 {'return': 'html(head(template(table)),body) errors=0'}",
+        "pins parent q10 {'return': 'table(form#o),input#c o=[c]'}",
+        "pins parent q11 {'return': 'table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]'}",
+        "pins parent q12 {'return': 'table(form#o),input#c o=[c]'}",
+        "pins fix q1 {'return': 'form#a(form#b)'}",
+        "pins fix q2 {'return': 'form#b(form#a)'}",
+        "pins fix q3 {'return': 'form#a'}",
+        "pins fix q4 {'return': '<form><div>E</div></form>F'}",
+        "pins fix q5 {'return': 'html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c]'}",
+        "pins fix q6 {'return': 'html(head(template(template)),body) errors=2'}",
+        "pins fix q7 {'return': 'html(head(template(table)),body) errors=1'}",
+        "pins fix q8 {'return': 'pairs=16 html=[head,body] errors=16'}",
+        "pins fix q9 {'return': 'html(head(template(table)),body) errors=0'}",
+        "pins fix q10 {'return': 'table(form#o),input#c o=[c]'}",
+        "pins fix q11 {'return': 'table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]'}",
+        "pins fix q12 {'return': 'table(form#o),input#c o=[c]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "Qualify the paired template and form predictions",
+      "run": "python3 verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/public/adapters/qualify.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 79.613,
+      "cpuSeconds": 109.354,
+      "cpuThrottledSeconds": 0.711,
+      "peakMemoryBytes": 904491008,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-qualify-the-paired-template-an.log",
+        "lines": 193,
+        "bytes": 15036,
+        "sha256": "3b9e435c6922a86b1126e1c1b7aba8be0f0b423caf4e5c767c7cde898677f0a6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/jsoup-change-plan-wqpmb64n/build/.build-pr-2615-parent-vwktsa_z/itl-preload/itl-preload.jar=/tmp/jsoup-change-plan-wqpmb64n/build/.build-pr-2615-parent-vwktsa_z/preload.log",
+        "[INFO] Running org.jsoup.parser.HtmlParserTest",
+        "[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 288, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.425 s -- in org.jsoup.parser.HtmlParserTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 288, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: /tmp/jsoup-change-plan-wqpmb64n/build/.build-pr-2615-parent-vwktsa_z/tree/target/jsoup-1.24.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: /tmp/jsoup-change-plan-wqpmb64n/build/.build-pr-2615-parent-vwktsa_z/tree/target/jsoup-1.24.1-SNAPSHOT-examples.jar",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---",
+        "[INFO] japicmp skipped.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---",
+        "[INFO] Wrote classpath file '/tmp/jsoup-change-plan-wqpmb64n/build/.build-pr-2615-parent-vwktsa_z/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.406 s",
+        "[INFO] Finished at: 2026-12-04T11:37:53Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-2615\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jsoup-1.24.1-SNAPSHOT-examples.jar: packed again it is bound at the level of its entries; with org/jsoup/parser/HtmlTreeBuilder$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 56",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established'), ('q7', 'established'), ('q8', 'established'), ('q9', 'established'), ('q10', 'established'), ('q11', 'established'), ('q12', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/18f96432e589ae87fadb838afa224feec76afbe0cf0da6198680ce1a0a327309.json",
+      "change": "added",
+      "bytes": 27787,
+      "sha256": "9b06ed768d17094ac36b764d61ff6a8a0b71d2c0d44e0b3bc0ce3c1d915d2e96",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/37f850726ec9fa408f91e3a30b5a45a835efd38a01589e85769792c45582766e.json",
+      "change": "added",
+      "bytes": 28040,
+      "sha256": "8b77f1bdca09826166177ff170078ca603581def120caec901ed2a6c1645ad92",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/3a7e2168fd4131c1d221a2aebd3f1055907d0ff776a1673d41ac833dac326acb.json",
+      "change": "added",
+      "bytes": 27675,
+      "sha256": "03c8c73d09e93c5bfb99f786b90d6f147e055ce6bd6c1eb978c74e62b5370cc4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/5274a873f8dc8cd9716f9ef74f73c112f0d714c52d3007bf565162fd5b3f0179.json",
+      "change": "added",
+      "bytes": 28186,
+      "sha256": "4b0510677ec5f82617bdab7cacf846b04e41507e96ca1e14fa31813a1132a60a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/7023a88658b9e300766cec52254cd2a71801b1c8047690d3330f8a68ca404e29.json",
+      "change": "added",
+      "bytes": 27800,
+      "sha256": "3ff539b83846aeef72d9ca53e04c29951422aef059cb8f1c097037a4bfb3ed90",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/702cd73eb433e5e3994e1fb960d2679acd6700e0031770eb944a1b9eea04a8d6.json",
+      "change": "added",
+      "bytes": 28432,
+      "sha256": "4889f3e481baaa20d046cb73e66b3ee7250802298e5aa2a10c583b00f66db971",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/85e4e24e1a29b2a3ce0680ea33e51d424cd771a0c44c5dd6301a02e1a341c4f2.json",
+      "change": "added",
+      "bytes": 28951,
+      "sha256": "14dc80865305052e43e6c93c0f6b95b9582b2f4e6a564c3689757c845c130090",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/933adcc4e3291c6af8eadcf68237229a7a016ba29dc7a7ef759b0f2313f497af.json",
+      "change": "added",
+      "bytes": 28137,
+      "sha256": "46f3df0e8a67d2c201b90a2dc19cedda75e8f70ae13b7cb7f9e29cacaade9fbb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/a381afea75d41cc7ca0a5c492a70f02c736d17adc138cadae5282653e368b930.json",
+      "change": "added",
+      "bytes": 28487,
+      "sha256": "b6f810fff24ccc51184ca090d1107515850b0a5f48f14c3258801b7df6004910",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/b671936bcc9f61efed3e5b8e6981561f303e1fc687e5a033142d6ab31f23fcd5.json",
+      "change": "added",
+      "bytes": 27823,
+      "sha256": "339839d4a9d97d76b5df91c1d8e0d28b6163f8beefd3f03c4aeeeed954318eea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/bd7c0a1bfff1fa7fd9b4291c441090b2b15dc3c6f1101f6a93d5eba2af953a06.json",
+      "change": "added",
+      "bytes": 27854,
+      "sha256": "286deb1245dd3014409abe853c75fd2c8466e19c67662a598ad41fb05a2ee3ab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/receipts/f74376ad5c66924bf5318617c1163e008ef92099ff3888d410352a940eec5ae3.json",
+      "change": "added",
+      "bytes": 27680,
+      "sha256": "22f6b6db1e9aff26db4f25cd92bfff6e6128e1272e34ad8f2d226f7fe1c3f79d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.json",
+      "change": "added",
+      "bytes": 110051,
+      "sha256": "0b7f779d5eb712702a0ae0851d889d027e01b848af564af2168a01a0af99ec1d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 14456,
+      "sha256": "d53514684e49f0e1d857f75e9e2fa404376a04e8402f67974f3b38208567bef5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/execution.json",
+      "change": "added",
+      "bytes": 10311,
+      "sha256": "5a2c29a249d74d6162be50415dda38ae123eeec13f58159691c8b83abc563d21",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-fix.json",
+      "change": "added",
+      "bytes": 14640,
+      "sha256": "f69f00abb542bbcc0a52b6b877b7cafdff7c5fc4febea1c495322f176aa65319",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/native-parent.json",
+      "change": "added",
+      "bytes": 14650,
+      "sha256": "f84d3c43b8278beb02e3da2f1f813c78a7ef781ef29b87813285f7957ae828e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json",
+      "change": "added",
+      "bytes": 5526,
+      "sha256": "32e99e8a5c45048372d66e9784a2b0adf5978774353258cc6415a4c29f8b5e8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/runtime.json",
+      "change": "added",
+      "bytes": 916,
+      "sha256": "30fd9d1f1ece4aa9621d83fd3856297fab744ee2648bb99c28fa6b40d2e843c1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80.001.324c82",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/001-324c82",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/001-324c82/readiness/acac9f076c1a663c",
+      "env": "JS2615_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/001-324c82/readiness/acac9f076c1a663c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/001-324c82/readiness/acac9f076c1a663c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/001-324c82/readiness/acac9f076c1a663c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "34233ab2b8a41639ee64651f5e612f87e21857e9d80f242274f3587db6a73371",
+      "receiptAt": "2026-12-04T09:43:20+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "93f4bb25fc4d94e504942d9f0045a140eb32f959",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/93f4bb25fc4d94e504942d9f0045a140eb32f959/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.8,
+  "declared": [
+    {
+      "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 19,
+        "unchanged": 6
+      },
+      "producer": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80.001.324c82"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 46431.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 138.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 124.7,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 173.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 79.6,
+      "other": 45.1
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T113834Z-5241389d0262dde5",
+      "outputs": "20261204T113834Z-546306afa505e56f",
+      "diff": "20261204T113834Z-5703484172b0c5a0"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 722832801792,
+    "peakBytes": 2934308864,
+    "endBytes": 2812657664,
+    "retainedBytes": 23707648,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

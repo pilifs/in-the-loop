@@ -1,0 +1,393 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j",
+  "title": "Resolve readiness 426c29e0afc4: pr-2507: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m22s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j.json",
+    "sha256": "18061a5330a15981428b53df7b303ab92732ffd600a6609c288e546b8a315365",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j",
+      "title": "Resolve readiness 426c29e0afc4: pr-2507: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779"
+        ],
+        "proof-generation": [
+          "137f8b16c0a4b447429e0cc3ad5367f6b37454621a251e23b012d079a491296e"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2507-4668470137f7-brief-setup"
+        ],
+        "proof-operation": [
+          "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45"
+        ],
+        "paths": [
+          "verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "pr-2507",
+      "submitted": {
+        "at": "2026-12-04T11:29:08+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the pr-commons-collect-731-1393bc51f5f3-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "ca9f62c2ee21b92253d5b1b269e8ff224e7d887d"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json --receipt verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "ca9f62c2ee21b92253d5b1b269e8ff224e7d887d",
+  "startedAt": "2026-12-04T11:31:42+00:00",
+  "finishedAt": "2026-12-04T11:35:18+00:00",
+  "wallSeconds": 216.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4117439,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "29b103dbc8d3864e5fcd0a6b322f24718d34b9c87362dfea4fe8ba92a1a3cd84",
+      "commit": "cf4359b1725a3d0370b80672cce89f67565e937c",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2492035072,
+    "wallSeconds": 203.0,
+    "cpuSeconds": 321.8,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json --receipt verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 202.977,
+      "cpuSeconds": 321.836,
+      "cpuThrottledSeconds": 23.157,
+      "peakMemoryBytes": 2492035072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "f7205459943b8e789e5d1fd8dce9e9bbbf3051a5c00b205c239963708b8e317c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 426c29e0afc4: ready after 1 fetch run(s) and 1 round(s), 287 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "change": "added",
+      "bytes": 427281,
+      "sha256": "0db5ad614c4da2ed97da5667cccce440ab029385ad9bb703e15f9c825f1e3467",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T11:40:49+00:00",
+    "applied": [
+      "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b852e6d7dc6de4d152d61c0f21297be2ed6b7c9ab4023418a3520e313e9fa978",
+    "disk": {
+      "resultBytes": 466944,
+      "retainedBytes": 933888
+    }
+  },
+  "attempt": {
+    "id": "20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j.001.ccb9ab",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j/001-ccb9ab",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-112908-resolve-426c29e0afc4-pr-2507-build-the-j.001.ccb9ab"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 154.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 216.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 203.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 321.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 203.0
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 287,
+          "bytes": 232059610,
+          "seconds": 79.639,
+          "reused": 166,
+          "reusedBytes": 34910045,
+          "outside": {
+            "files": 121,
+            "bytes": 197149565
+          },
+          "doorAsked": {
+            "questions": 522,
+            "outside": 231
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.1/gradle-9.4.1-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.1/gradle-9.4.1-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/17b4d063-ae77-48da-adcc-9b466a267d6c?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/1dbf007f0ebf17f491de370389e3f9ef6e0363244f6d8be50bee6cbb5d0d7638/sonarqube-gradle-plugin-7.3.0.8198.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.module",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/de47d7ea4d7abc8d1100b3a6573d43cf281d8f84e78060565dc1a4ff9411a12f/sonarqube-gradle-plugin-7.3.0.8198.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/db600fde81a7eb7807c67bac4eaeae011fd4c8f2f74cdb2201ea10cb6cef0d66/asciidoctor-gradle-jvm-4.0.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/f651cfe0abdcb9e23600e43bf8fb7bb12a954e6d220dd0a07e2c264234ddf582/asciidoctor-gradle-jvm-4.0.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/8661f3c3443ea178e7af1c3eabc5d3dca9a181f2abb93c790b3e104fb8679449/test-retry-gradle-plugin-1.6.4.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/6d06261f9df4f4973606c55c1c40ffad68256f9d7965d80ced08cd4842b080bf/test-retry-gradle-plugin-1.6.4.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/37047ac4cee400b60dc384aaa2d9c74ebfb4fd2d46ad6509995a08bd9b54eb7c/asciidoctor-gradle-base-4.0.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/c0b0cce58dad472d87815f567ef248aa4ab1e1221ffffe52e3fce8192d8c5492/asciidoctor-gradle-base-4.0.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.5/asciidoctor-gradle-jvm-4.0.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.5/3e020e7f350cb6ff2658ff124ea63d42da3dacf6da3b71efe4c7670413369ce9/asciidoctor-gradle-jvm-4.0.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.4/test-retry-gradle-plugin-1.6.4.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.4/03ecd06f3291c7fa47e6f4e9e6864b7cd15daf8bd0673b62a0f9000c409b7cbc/test-retry-gradle-plugin-1.6.4.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/7.3.0.8198/sonarqube-gradle-plugin-7.3.0.8198.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.sonarsource.scanner.gradle/sonarqube-gradle-plugin/7.3.0.8198/cd00843dc609f5b08231388e1f7d83d13b42f01e1d9bbcf37510a6928f7cd278/sonarqube-gradle-plugin-7.3.0.8198.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.5/asciidoctor-gradle-base-4.0.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.5/3b0a5c953c98977da3cec1bfd66c0f7438e3e07c06bda00abae8c53e4dd2185a/asciidoctor-gradle-base-4.0.5.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "d988596fedecac3ec39771f5f991c7e0a666dbd053510d43aad2455b320ee772",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T113518Z-802611e90e7e8c1a",
+      "outputs": "20261204T113518Z-8311697a8fa19c3c",
+      "diff": "20261204T113518Z-8550241f30df4f94"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 724055552000,
+    "peakBytes": 3746938880,
+    "endBytes": 3505876992,
+    "retainedBytes": 917504,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
