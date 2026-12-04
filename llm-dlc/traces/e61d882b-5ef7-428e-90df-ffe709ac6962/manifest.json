@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T14:45:12.625Z",
-  "duration_seconds": 1476449,
+  "ended": "2026-12-04T14:54:29.959Z",
+  "duration_seconds": 1477006,
   "stats": {
-    "turns": 530,
-    "api_calls": 5718,
-    "tool_calls": 5002,
+    "turns": 532,
+    "api_calls": 5728,
+    "tool_calls": 5012,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113161,
-      "output_tokens": 3632887,
-      "cache_read_input_tokens": 1974859773,
-      "cache_creation_input_tokens": 11235841
+      "input_tokens": 113187,
+      "output_tokens": 3640110,
+      "cache_read_input_tokens": 1979242043,
+      "cache_creation_input_tokens": 11244245
     }
   },
   "tools": {
-    "Bash": 4459,
-    "SendMessage": 188,
+    "Bash": 4468,
+    "SendMessage": 189,
     "Edit": 109,
     "Read": 74,
     "Write": 65,
@@ -397,24 +397,24 @@
     {
       "index": 18,
       "started": "2026-12-04T11:43:28.249Z",
-      "ended": "2026-12-04T14:45:12.625Z",
-      "turns": 25,
-      "api_calls": 195,
+      "ended": "2026-12-04T14:54:29.959Z",
+      "turns": 27,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 468,
-        "output_tokens": 168262,
-        "cache_read_input_tokens": 58130560,
-        "cache_creation_input_tokens": 405260
+        "input_tokens": 494,
+        "output_tokens": 175485,
+        "cache_read_input_tokens": 62512830,
+        "cache_creation_input_tokens": 413664
       },
-      "peak_context_tokens": 434850
+      "peak_context_tokens": 443254
     }
   ],
   "log": {
-    "sha256": "71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342",
-    "bytes": 98323370,
-    "lines": 47851,
-    "gzip_bytes": 16452119,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342.jsonl.gz"
+    "sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6",
+    "bytes": 98475394,
+    "lines": 47934,
+    "gzip_bytes": 16473152,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6.jsonl.gz"
   },
   "subagents": [
     {
@@ -27023,6 +27023,30 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public/adapter/review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "71789cf8d429361a0bed3131efba290d63eefec2cba847c6a17fcd2aea348342"
+    },
+    {
+      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure time spent in each Proof Workflow landing stage",
+      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
+      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
+    },
+    {
+      "change_id": "ouppqkmskzwqtpporwsvvxovozosommz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit only what a command made, without blocking, in the operations brief",
+      "body": "At the user's word, the queued operations brief gains an item beside the queue lock: any tool that commits from the shared default checkout (the queue's add, move and remove, sync.py commit --only) can take another session's uncommitted changes, as happened three times on 2026-12-04 (an advisor commit that held only manifests and left its edit to refuse the next landing, a finding note inside the watcher's results commit, the watcher's merge inside an advisor's add). The user does not want this solved by refusing or blocking: each command commits only what it made and leaves the rest untouched, for example by building its commit from its own paths, setting other changes aside, or separate workspaces, and a commit of named files says whether each is in it. The acceptance gains the replay. Built on the other agent's landing-timing edit (stoowmxx), which this commit carries.",
+      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
+    },
+    {
+      "change_id": "qntssuuxpopmmvtotmtysspylsuvsnvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief finished its pinned domain phase.",
+      "log_sha256": "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6"
     }
   ],
   "logs": {
@@ -28549,6 +28573,12 @@
       "lines": 6855,
       "gzip_bytes": 3498078,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/58dff867f32e3695059aaaf4f57aaad966a39401388a1c32cb09d52063cdf571.jsonl.gz"
+    },
+    "594edce20543c3dbecb1b56660c24160e1b21c27eb6530a6297d67d6771ff0e6": {
+      "bytes": 98475394,
+      "lines": 47934,
+      "gzip_bytes": 16473152,
+      "url": null
     },
     "5952f1ba32540b6c49391e13e89d0276368b3aeb1918255f1616dc45842d99da": {
       "bytes": 40441750,

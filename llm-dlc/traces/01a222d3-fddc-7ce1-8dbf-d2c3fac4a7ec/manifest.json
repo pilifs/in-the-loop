@@ -3249,14 +3249,6 @@
       "log_sha256": "73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac"
     },
     {
-      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Measure time spent in each Proof Workflow landing stage",
-      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
-      "log_sha256": "d27b0d59f09b574772e4ca9793ddcf06b83aad41e1dae4580dee4919532f59de"
-    },
-    {
       "change_id": "kqyrlkqyszqsvzwvumxnrststnvpvtmr",
       "commit_id": null,
       "immutable": false,
@@ -3302,6 +3294,22 @@
       "immutable": false,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-4b314d8457d27e37d9 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/public/adapter/review.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
+    },
+    {
+      "change_id": "stoowmxxmsvwsrwuvtyoyuptsqnlplmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure time spent in each Proof Workflow landing stage",
+      "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
+      "log_sha256": "d27b0d59f09b574772e4ca9793ddcf06b83aad41e1dae4580dee4919532f59de"
+    },
+    {
+      "change_id": "qntssuuxpopmmvtotmtysspylsuvsnvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-imaging-551-f04bd1e4ad54-brief finished its pinned domain phase.",
       "log_sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a"
     }
   ],
