@@ -9,7 +9,7 @@
     {
       "name": "commons-collections",
       "url": "https://github.com/apache/commons-collections.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/apache/commons-collections.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git"
     }
   ],
   "cases": [
@@ -22,7 +22,151 @@
         "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
         "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
       },
-      "tasks": []
+      "tasks": [
+        {
+          "name": "scope-and-package",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "routingSubject": "subject-f534c12bd008",
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-742: at each pin, package the root module and capture its effective model and the test and runtime class paths of maven-dependency-plugin 3.8.1:build-classpath, on one Maven and one JDK 21 (the plan's setupTask)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "scope-fix.json"
+            },
+            {
+              "path": "effective-pom-fix.xml"
+            },
+            {
+              "path": "active-profiles-fix.txt"
+            },
+            {
+              "path": "classpath-fix-test.txt"
+            },
+            {
+              "path": "classpath-fix-runtime.txt"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "scope-parent.json"
+            },
+            {
+              "path": "effective-pom-parent.xml"
+            },
+            {
+              "path": "active-profiles-parent.txt"
+            },
+            {
+              "path": "classpath-parent-test.txt"
+            },
+            {
+              "path": "classpath-parent-runtime.txt"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "20m"
+          },
+          "describes": {
+            "step": "verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py",
+            "stepSha256": "5e7615397a2547d433aaa9668d980984ad2601da510e18106d92b008b01ed05d",
+            "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own Java 8 source and target",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "package": "mvn -DskipTests package at the root (test sources compiled, no test run: the landing changed no test and the brief claims no test outcome)",
+            "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom and :active-profiles",
+            "classpaths": "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath, a fresh Maven run for each of -DincludeScope=test and -DincludeScope=runtime, transitive dependencies left on; each entry recorded in emitted order with its coordinates, bytes and SHA-256",
+            "role": "the registered plan's setupTask `scope-and-package` for its environments compile and observation (JDK 21): artifacts-SIDE.json is each pin's original main JAR inventory, scope-SIDE.json the two ordered class paths"
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py fix verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+                "phase": "build"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars PR742_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" PR742_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR742_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py parent verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-fix.json",
+              "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-fix.json",
+              "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/artifacts-parent.json",
+              "verification/setups/pr-commons-collect-742-22b415755218/out/pr-742/scope-and-package/scope-parent.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-commons-collect-742-22b415755218-brief.routing.json",
+    "sha256": "20d27428569903a5a3f1844424372649e2b64240c8d3c0b2faba5c59aa1b19d4"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+    },
+    "view": {
+      "env": "PR742_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  }
 }
