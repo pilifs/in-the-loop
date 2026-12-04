@@ -1,0 +1,213 @@
+case=pr-2615 step=fix revision=1eb02ea3948ea7bc2aaac4019f615736f266828f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.jsoup.parser.HtmlParserTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/toolchains.xml --toolchains /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.jsoup.parser.HtmlParserTest,org.jsoup.parser.HtmlParserTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/itl-preload/itl-preload.jar=/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------------------< org.jsoup:jsoup >---------------------------
+[INFO] Building jsoup Java HTML Parser 1.24.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jsoup ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF/jsoup
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-package-info) @ jsoup ---
+[INFO] Compiling 8 source files with javac [debug target 8] to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java8-base) @ jsoup ---
+[INFO] Compiling 87 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java11-overlay) @ jsoup ---
+[INFO] Compiling 3 source files with javac [debug release 11 module-path] to target/classes/META-INF/versions/11
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-android21-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jsoup ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-java11-test-sources) @ jsoup ---
+[INFO] Test Source directory: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/src/test/java11 added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jsoup ---
+[INFO] Copying 98 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (compile-java11-tests) @ jsoup ---
+[INFO] Compiling 104 source files with javac [debug release 11] to target/test-classes
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-java8-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ jsoup ---
+[INFO] Surefire report directory: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/itl-preload/itl-preload.jar=/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/preload.log
+[INFO] Running org.jsoup.parser.HtmlParserTest
+[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[INFO] Tests run: 294, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.473 s -- in org.jsoup.parser.HtmlParserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 294, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---
+[INFO] Building jar: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/target/jsoup-1.24.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---
+[INFO] Building jar: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/target/jsoup-1.24.1-SNAPSHOT-examples.jar
+[INFO] 
+[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---
+[INFO] japicmp skipped.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---
+[INFO] Wrote classpath file '/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-fix-23k7fw_y/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.314 s
+[INFO] Finished at: 2026-12-04T11:00:15Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-2615", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.jsoup.parser.HtmlParserTest"], "reports": 1, "revision": "1eb02ea3948ea7bc2aaac4019f615736f266828f", "skipped": 0, "step": "fix", "tests": 294}
+binding control on jsoup-1.24.1-SNAPSHOT-examples.jar: packed again it is bound at the level of its entries; with org/jsoup/parser/HtmlTreeBuilder$1.class changed it is not bound
+2 jar(s) kept; changed classes found: 56
+case=pr-2615 step=parent revision=6d8d487efc573b132df4e12b94f0f0eea1d31451 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.jsoup.parser.HtmlParserTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/toolchains.xml --toolchains /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.jsoup.parser.HtmlParserTest,org.jsoup.parser.HtmlParserTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/itl-preload/itl-preload.jar=/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------------------< org.jsoup:jsoup >---------------------------
+[INFO] Building jsoup Java HTML Parser 1.24.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jsoup ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF/jsoup
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-package-info) @ jsoup ---
+[INFO] Compiling 8 source files with javac [debug target 8] to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java8-base) @ jsoup ---
+[INFO] Compiling 87 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java11-overlay) @ jsoup ---
+[INFO] Compiling 3 source files with javac [debug release 11 module-path] to target/classes/META-INF/versions/11
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-android21-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jsoup ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-java11-test-sources) @ jsoup ---
+[INFO] Test Source directory: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/src/test/java11 added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jsoup ---
+[INFO] Copying 98 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (compile-java11-tests) @ jsoup ---
+[INFO] Compiling 104 source files with javac [debug release 11] to target/test-classes
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-java8-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ jsoup ---
+[INFO] Surefire report directory: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/itl-preload/itl-preload.jar=/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/preload.log
+[INFO] Running org.jsoup.parser.HtmlParserTest
+[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[INFO] Tests run: 288, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.528 s -- in org.jsoup.parser.HtmlParserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 288, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---
+[INFO] Building jar: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/target/jsoup-1.24.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---
+[INFO] Building jar: /tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/target/jsoup-1.24.1-SNAPSHOT-examples.jar
+[INFO] 
+[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---
+[INFO] japicmp skipped.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---
+[INFO] Wrote classpath file '/tmp/project-proof-ek3c7ncy/build/.build-pr-2615-parent-1r833shn/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.549 s
+[INFO] Finished at: 2026-12-04T11:00:25Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-2615", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 288}, "profile": [], "runtime": {".": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.jsoup.parser.HtmlParserTest"], "reports": 1, "revision": "6d8d487efc573b132df4e12b94f0f0eea1d31451", "skipped": 0, "step": "parent", "tests": 288}
+binding control on jsoup-1.24.1-SNAPSHOT-examples.jar: packed again it is bound at the level of its entries; with org/jsoup/parser/HtmlTreeBuilder$1.class changed it is not bound
+2 jar(s) kept; changed classes found: 56
+pins parent q1 {'return': 'form#a'}
+pins parent q2 {'return': 'form#b'}
+pins parent q3 {'return': 'form#a'}
+pins parent q4 {'return': '<form><div>EF</div></form>'}
+pins parent q5 {'return': 'html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]'}
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/001-482632/work/llm-dlc/tools/project_worker.py", line 439, in <module>
+    main(location)
+    ~~~~^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/001-482632/work/llm-dlc/tools/project_worker.py", line 425, in main
+    worker(plan, handoff, task, asset, out, Path(tmp), result)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/001-482632/work/llm-dlc/tools/project_worker.py", line 270, in run_public
+    measured = public_comparison.replay(case, record=True, authored=True)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/001-482632/work/examples/tools/targets/public_comparison.py", line 401, in replay
+    actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
+                     row["args"], providers, label=f"{folder.name} {side} {row['id']}",
+                     service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/001-482632/work/examples/tools/targets/public_comparison.py", line 204, in observe
+    raise ValueError(f"{label}: {cls} did not load from {required.name}. {detail}")
+ValueError: public parent q6: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar. 

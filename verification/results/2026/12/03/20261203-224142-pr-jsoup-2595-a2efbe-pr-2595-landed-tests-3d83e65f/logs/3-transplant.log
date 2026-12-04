@@ -1,0 +1,200 @@
+transplanted src/test/java/org/jsoup/internal/NormalizerTest.java
+transplanted src/test/java/org/jsoup/nodes/AttributeTest.java
+transplanted src/test/java/org/jsoup/nodes/AttributesTest.java
+transplanted src/test/java/org/jsoup/parser/CharacterReaderTest.java
+transplanted src/test/java/org/jsoup/parser/HtmlParserTest.java
+transplanted src/test/java/org/jsoup/parser/NameNormalizationTest.java
+transplanted src/test/java/org/jsoup/safety/SafelistTest.java
+transplanted src/test/java/org/jsoup/select/SelectorTest.java
+case=pr-2595 step=transplant revision=e333f6b60e216f31869aaad99e7146ee41dbae7b tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.jsoup.internal.NormalizerTest org.jsoup.nodes.AttributeTest org.jsoup.nodes.AttributesTest org.jsoup.parser.CharacterReaderTest org.jsoup.parser.HtmlParserTest org.jsoup.parser.NameNormalizationTest org.jsoup.safety.SafelistTest org.jsoup.select.SelectorTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.jsoup.internal.NormalizerTest,org.jsoup.internal.NormalizerTest$*,org.jsoup.nodes.AttributeTest,org.jsoup.nodes.AttributeTest$*,org.jsoup.nodes.AttributesTest,org.jsoup.nodes.AttributesTest$*,org.jsoup.parser.CharacterReaderTest,org.jsoup.parser.CharacterReaderTest$*,org.jsoup.parser.HtmlParserTest,org.jsoup.parser.HtmlParserTest$*,org.jsoup.parser.NameNormalizationTest,org.jsoup.parser.NameNormalizationTest$*,org.jsoup.safety.SafelistTest,org.jsoup.safety.SafelistTest$*,org.jsoup.select.SelectorTest,org.jsoup.select.SelectorTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------------------< org.jsoup:jsoup >---------------------------
+[INFO] Building jsoup Java HTML Parser 1.24.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jsoup ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF/jsoup
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-package-info) @ jsoup ---
+[INFO] Compiling 8 source files with javac [debug target 8] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-java8-base) @ jsoup ---
+[INFO] Compiling 87 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-java11-overlay) @ jsoup ---
+[INFO] Compiling 3 source files with javac [debug release 11 module-path] to target/classes/META-INF/versions/11
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-android21-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jsoup ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-java11-test-sources) @ jsoup ---
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java11 added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jsoup ---
+[INFO] Copying 96 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (compile-java11-tests) @ jsoup ---
+[INFO] Compiling 101 source files with javac [debug release 11] to target/test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[14,53] cannot find symbol
+  symbol:   method asciiLowerCase(java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[16,36] cannot find symbol
+  symbol:   method asciiLowerCase(<nulltype>)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[18,30] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[20,35] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[21,30] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[22,31] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[23,31] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[24,31] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,<nulltype>)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[25,31] cannot find symbol
+  symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+  location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[30,38] cannot find symbol
+  symbol:   method trimAsciiWhitespace(java.lang.String)
+  location: class org.jsoup.internal.StringUtil
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[31,36] cannot find symbol
+  symbol:   method trimAsciiWhitespace(java.lang.String)
+  location: class org.jsoup.internal.StringUtil
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[32,36] cannot find symbol
+  symbol:   method trimAsciiWhitespace(java.lang.String)
+  location: class org.jsoup.internal.StringUtil
+[INFO] 12 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.571 s
+[INFO] Finished at: 2026-12-04T11:00:16Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:testCompile (compile-java11-tests) on project jsoup: Compilation failure: Compilation failure: 
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[14,53] cannot find symbol
+[ERROR]   symbol:   method asciiLowerCase(java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[16,36] cannot find symbol
+[ERROR]   symbol:   method asciiLowerCase(<nulltype>)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[18,30] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[20,35] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[21,30] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[22,31] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[23,31] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[24,31] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,<nulltype>)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[25,31] cannot find symbol
+[ERROR]   symbol:   method equalsIgnoreAsciiCase(java.lang.String,java.lang.String)
+[ERROR]   location: class org.jsoup.internal.Normalizer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[30,38] cannot find symbol
+[ERROR]   symbol:   method trimAsciiWhitespace(java.lang.String)
+[ERROR]   location: class org.jsoup.internal.StringUtil
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[31,36] cannot find symbol
+[ERROR]   symbol:   method trimAsciiWhitespace(java.lang.String)
+[ERROR]   location: class org.jsoup.internal.StringUtil
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f/001-9ab6bd/work/verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/.build-pr-2595-transplant-_i6y4bco/tree/src/test/java/org/jsoup/internal/NormalizerTest.java:[32,36] cannot find symbol
+[ERROR]   symbol:   method trimAsciiWhitespace(java.lang.String)
+[ERROR]   location: class org.jsoup.internal.StringUtil
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:testCompile (compile-java11-tests) on project jsoup: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1319)
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+build-exit=1
+{"buildExit": 1, "case": "pr-2595", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.jsoup.internal.NormalizerTest", "org.jsoup.nodes.AttributeTest", "org.jsoup.nodes.AttributesTest", "org.jsoup.parser.CharacterReaderTest", "org.jsoup.parser.HtmlParserTest", "org.jsoup.parser.NameNormalizationTest", "org.jsoup.safety.SafelistTest", "org.jsoup.select.SelectorTest"], "reports": 0, "revision": "e333f6b60e216f31869aaad99e7146ee41dbae7b", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}
