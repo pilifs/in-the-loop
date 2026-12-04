@@ -1,0 +1,480 @@
+--- /dev/null
++++ b/verification/setups/java-pr-proof-transfer-20/pins.json
+@@ -0,0 +1,477 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "java-pr-proof-transfer-20",
++  "state": "pinned",
++  "pinnedAt": "2026-12-04T23:06:59+00:00",
++  "job": "20261204-230517-java-pr-proof-transf-pin-d22bd169",
++  "inputs": "bb5bc92f50593938847bda6356cec9b44d559486a1b6d9f42c659affe50eba3e",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:spring-framework",
++      "kind": "git-mirror",
++      "name": "spring-framework",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
++      "url": "https://github.com/spring-projects/spring-framework.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:spring-framework@29602e95b6e5ee6b948e65141c036ed1d2613dda",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
++      "cases": [
++        {
++          "case": "p02-spring-37003",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "2225458214b28b73f9145253c35bd45b02514303",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.7.1"
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:spring-framework@0de56c41df6c1ac3c179457004e1c6dc6165963d",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "0de56c41df6c1ac3c179457004e1c6dc6165963d",
++      "cases": [
++        {
++          "case": "p02-spring-37003",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "9dd6500a49342e608f22c753db5acc5fc7780cb2",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.7.1"
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:commons-lang",
++      "kind": "git-mirror",
++      "name": "commons-lang",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "url": "https://github.com/apache/commons-lang.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:commons-lang@8fb5908762d48add7c2666dab9daffd1a63a6f97",
++      "kind": "revision",
++      "source": "commons-lang",
++      "commit": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
++      "cases": [
++        {
++          "case": "p13-lang-1875",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "ff306cda10157e83e7f7ad0af684c02553d42fbb",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:commons-lang@eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++      "kind": "revision",
++      "source": "commons-lang",
++      "commit": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++      "cases": [
++        {
++          "case": "p15-lang-1519",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "53d44db6dcb8763f2154dffab504c6043750f827",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:commons-collections",
++      "kind": "git-mirror",
++      "name": "commons-collections",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
++      "url": "https://github.com/apache/commons-collections.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:commons-collections@dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
++      "kind": "revision",
++      "source": "commons-collections",
++      "commit": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
++      "cases": [
++        {
++          "case": "p14-collections-716",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "56fb3b5a54ef29ba44c852a13e5e9c9247559e45",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "530AA5F25C25011F",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:commons-collections@fe8eb4989392cb436438978b151aa800b70195b9",
++      "kind": "revision",
++      "source": "commons-collections",
++      "commit": "fe8eb4989392cb436438978b151aa800b70195b9",
++      "cases": [
++        {
++          "case": "p14-collections-716",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "e0e6b7d9cd6bdfc32d76ac90c384c07bf1a2f8f1",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:agrona",
++      "kind": "git-mirror",
++      "name": "agrona",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/agrona.git",
++      "url": "https://github.com/aeron-io/agrona.git",
++      "how": "fetched",
++      "unlisted": {
++        "folder": "https://github.com/aeron-io/",
++        "first": "https://github.com/aeron-io/agrona.git"
++      }
++    },
++    {
++      "id": "revision:agrona@35faefdf13054e7bf284d6f9982bde51d040c682",
++      "kind": "revision",
++      "source": "agrona",
++      "commit": "35faefdf13054e7bf284d6f9982bde51d040c682",
++      "cases": [
++        {
++          "case": "p16-agrona-385",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "e28fe8425062b5abd28cde2fcb719b60e7e76441",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-all.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:maven",
++      "kind": "git-mirror",
++      "name": "maven",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/maven.git",
++      "url": "https://github.com/apache/maven.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:maven@3f908024ad180d128df3e3c81db12dc535819776",
++      "kind": "revision",
++      "source": "maven",
++      "commit": "3f908024ad180d128df3e3c81db12dc535819776",
++      "cases": [
++        {
++          "case": "p17-maven-12237",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "7d297e012c8f09e8141c35352f23b48574e655a7",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:maven@123b43ad1a52783a6a8f825ee62ced6ed31486f5",
++      "kind": "revision",
++      "source": "maven",
++      "commit": "123b43ad1a52783a6a8f825ee62ced6ed31486f5",
++      "cases": [
++        {
++          "case": "p17-maven-12237",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "80a7951fce297c7db428bd82b14e5d80b16f103c",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:reactor-core",
++      "kind": "git-mirror",
++      "name": "reactor-core",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
++      "url": "https://github.com/reactor/reactor-core.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:reactor-core@4879646289bab14c87c9704fa518b1f1cd55152a",
++      "kind": "revision",
++      "source": "reactor-core",
++      "commit": "4879646289bab14c87c9704fa518b1f1cd55152a",
++      "cases": [
++        {
++          "case": "p18-reactor-4440",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "cfcb4dfa892274f6a054f1ab002cb4c52a40ec32",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:h2database",
++      "kind": "git-mirror",
++      "name": "h2database",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/h2database.git",
++      "url": "https://github.com/h2database/h2database.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:h2database@9c0bd44d741215871a8600bb7dad21aa7304e687",
++      "kind": "revision",
++      "source": "h2database",
++      "commit": "9c0bd44d741215871a8600bb7dad21aa7304e687",
++      "cases": [
++        {
++          "case": "p19-h2-4572",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "acf5009637a04493d23f640a90da2357b186c538",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:guava",
++      "kind": "git-mirror",
++      "name": "guava",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "url": "https://github.com/google/guava.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:guava@1b402e477ebdc9b032cd1761882480a93d75224b",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "1b402e477ebdc9b032cd1761882480a93d75224b",
++      "cases": [
++        {
++          "case": "p20-guava-8850",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "c7cb9ceeae7ef58770f5ac465b2347b845c9f977",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:guava@d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
++      "cases": [
++        {
++          "case": "p20-guava-8850",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "81fb28b304940a70ca610323ed62e9ca148bb324",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:jdk-17.0.21-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "tree": {
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "files": 454,
++        "bytes": 332654293
++      },
++      "release": {
++        "JAVA_VERSION": "17.0.21",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "17.0.21+9"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-25.0.5-8-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "tree": {
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "files": 399,
++        "bytes": 316636509
++      },
++      "release": {
++        "JAVA_VERSION": "25.0.5",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
++      }
++    },
++    {
++      "id": "tool:gradle-9.7.1",
++      "kind": "gradle-distribution",
++      "version": "9.7.1",
++      "wrapperOf": {
++        "source": "spring-framework",
++        "revision": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
++      "sha256": "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a",
++      "pinnedBy": [
++        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
++      ],
++      "as": "downloads/gradle-9.7.1-bin.zip"
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    },
++    {
++      "id": "tool:jdk-11.0.33-10",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "tree": {
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++        "files": 488,
++        "bytes": 325799546
++      },
++      "release": {
++        "JAVA_VERSION": "11.0.33",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "11.0.33+10"
++      }
++    },
++    {
++      "id": "tool:jdk-temurin-27",
++      "kind": "jdk-distribution",
++      "vendor": "temurin",
++      "version": "27.0.1.1+4",
++      "feature": 27,
++      "platform": "linux-x64",
++      "resolvedBy": "the publisher's latest release of JDK 27 (jdk-27.0.1.1+4), which https://github.com/adoptium/temurin27-binaries/releases/latest led to",
++      "url": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
++      "sha256": "005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107",
++      "pinnedBy": [
++        "the publisher's checksum at https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz.sha256.txt"
++      ],
++      "as": "downloads/jdk-temurin-27.tar.gz"
++    }
++  ],
++  "problems": [],
++  "unlisted": [
++    {
++      "folder": "https://github.com/aeron-io/",
++      "first": "https://github.com/aeron-io/agrona.git"
++    }
++  ],
++  "warnings": [
++    "agrona: cloned or fetched from https://github.com/aeron-io/agrona.git, outside the sources this machine allows; https://github.com/aeron-io/ is proposed for the list (`pipeline.py sources`)"
++  ],
++  "redirects": [
++    {
++      "from": "https://github.com/adoptium/temurin27-binaries/releases/latest",
++      "to": "https://github.com/adoptium/temurin27-binaries/releases/tag/jdk-27.0.1.1+4",
++      "code": 302
++    },
++    {
++      "from": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz.sha256.txt",
++      "to": "https://release-assets.githubusercontent.com/github-production-release-asset/1128371582/8b0d18bd-280c-498d-9767-ef6f7ddfe226?…",
++      "code": 302
++    }
++  ]
++}

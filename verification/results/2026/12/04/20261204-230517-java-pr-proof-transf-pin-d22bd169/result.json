@@ -1,0 +1,290 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-pin-d22bd169",
+  "title": "Pin the inputs of the setup java-pr-proof-transfer-20",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 15.0s, peak 1.2 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) was held back 12.9s by its 1-CPU quota in 15.0s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-pin-d22bd169.json",
+    "sha256": "56bdbde1863e9ef6f546c2e74e75be8cafe12cb29d2f5ca8aa916b7bc964ccb9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-pin-d22bd169",
+      "title": "Pin the inputs of the setup java-pr-proof-transfer-20",
+      "description": "The pin job of the setup request verification/setups/java-pr-proof-transfer-20/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "java-pr-proof-transfer-20-pin",
+        "row": "pin",
+        "work": "d22bd169ccc3d9781b6c562d31d3b7048e50455b8797d9a32ff2f98ef424d1d7"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/java-pr-proof-transfer-20/request.json --run --out verification/setups/java-pr-proof-transfer-20/pins.json --inputs bb5bc92f50593938847bda6356cec9b44d559486a1b6d9f42c659affe50eba3e"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "e260a6ff02b07bd511ef0f55ea400465bb5d0ea8",
+  "startedAt": "2026-12-04T23:06:33+00:00",
+  "finishedAt": "2026-12-04T23:06:59+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 170260,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "d7981e8d07c63cdddc7450352aebecf19e2027ae",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1311092736,
+    "wallSeconds": 15.0,
+    "cpuSeconds": 6.6,
+    "memoryOfEstimate": 1.22,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-proof-transfer-20/request.json --run --out verification/setups/java-pr-proof-transfer-20/pins.json --inputs bb5bc92f50593938847bda6356cec9b44d559486a1b6d9f42c659affe50eba3e",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 15.033,
+      "cpuSeconds": 6.577,
+      "cpuThrottledSeconds": 12.867,
+      "peakMemoryBytes": 1311092736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "397fb2dd668bc20272e2b286ee1c22c5a71d2b1e91fa0caadcb212d88416f058",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 28 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/pins.json",
+      "change": "added",
+      "bytes": 15308,
+      "sha256": "01f095423af430c0324d5fa3f68e7637da7a207630f210d35a2e66232622b415",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-04T23:08:33+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5cd415d0001cc0efdca1103f7d32ef54cb208f80511a866ae7dc1b9393664670",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 90112
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-pin-d22bd169.001.dd9b84",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-pin-d22bd169/001-dd9b84",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-pin-d22bd169.001.dd9b84"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 76.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 15.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 15.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-04T23:05:30+00:00",
+      "announcedAt": "2026-12-04T23:06:24+00:00",
+      "seenAt": "2026-12-04T23:06:32+00:00",
+      "admittedAt": "2026-12-04T23:06:33+00:00",
+      "startedAt": "2026-12-04T23:06:33+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 54.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 8.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 63.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261204T230659Z-62024897ac1edf92",
+      "outputs": "20261204T230659Z-644159a8de436e7f",
+      "diff": "20261204T230659Z-66563864301dc344"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 706868453376,
+    "peakBytes": 2849988608,
+    "endBytes": 2849988608,
+    "retainedBytes": 77824,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
