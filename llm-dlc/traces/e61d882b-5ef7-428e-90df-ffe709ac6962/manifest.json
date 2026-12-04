@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-04T07:25:24.702Z",
-  "duration_seconds": 1450061,
+  "ended": "2026-12-04T08:01:30.478Z",
+  "duration_seconds": 1452227,
   "stats": {
     "turns": 481,
-    "api_calls": 5396,
-    "tool_calls": 4713,
+    "api_calls": 5400,
+    "tool_calls": 4716,
     "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 112369,
-      "output_tokens": 3356738,
-      "cache_read_input_tokens": 1854540698,
-      "cache_creation_input_tokens": 10679359
+      "input_tokens": 112379,
+      "output_tokens": 3358955,
+      "cache_read_input_tokens": 1856195320,
+      "cache_creation_input_tokens": 10683000
     }
   },
   "tools": {
-    "Bash": 4208,
+    "Bash": 4211,
     "SendMessage": 179,
     "Edit": 93,
     "Read": 71,
@@ -377,24 +377,24 @@
     {
       "index": 17,
       "started": "2026-12-03T15:01:12.878Z",
-      "ended": "2026-12-04T07:25:24.702Z",
+      "ended": "2026-12-04T08:01:30.478Z",
       "turns": 5,
-      "api_calls": 234,
+      "api_calls": 238,
       "usage": {
-        "input_tokens": 544,
-        "output_tokens": 142777,
-        "cache_read_input_tokens": 64333940,
-        "cache_creation_input_tokens": 693651
+        "input_tokens": 554,
+        "output_tokens": 144994,
+        "cache_read_input_tokens": 65988562,
+        "cache_creation_input_tokens": 697292
       },
-      "peak_context_tokens": 412227
+      "peak_context_tokens": 415868
     }
   ],
   "log": {
-    "sha256": "e2152bf188475e25b51593a9181c2fc8973009472f009b980a1ab2bcaad07a7d",
-    "bytes": 91682268,
-    "lines": 44909,
-    "gzip_bytes": 15286048,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e2152bf188475e25b51593a9181c2fc8973009472f009b980a1ab2bcaad07a7d.jsonl.gz"
+    "sha256": "8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc",
+    "bytes": 91725129,
+    "lines": 44937,
+    "gzip_bytes": 15290559,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc.jsonl.gz"
   },
   "subagents": [
     {
@@ -25275,6 +25275,30 @@
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1693-3242c3e4a84d-brief-setup finished its pinned setup phase.",
       "log_sha256": "e2152bf188475e25b51593a9181c2fc8973009472f009b980a1ab2bcaad07a7d"
+    },
+    {
+      "change_id": "svtxnwulyknlmytnsklwyowwvnzwmyyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-collect-742-22b415755218-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc"
+    },
+    {
+      "change_id": "lukxlqowxskolwwnyqnrpluxloyontut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jsoup-2595-a2efbe9387fa-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc"
+    },
+    {
+      "change_id": "vmxzswwwvnxrmpqxxtpymnrkqtpswpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-224057-pr-commons-collect-7-pin-8d0c9cff: passed: 1 passed step(s) in 1.2s, peak 63.5 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jsoup-2595-a2efbe9387fa-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc"
     }
   ],
   "logs": {
@@ -27352,6 +27376,12 @@
       "bytes": 91493448,
       "lines": 44780,
       "gzip_bytes": 15260461,
+      "url": null
+    },
+    "8bfcbe72bf9581da0c020e723e3b56dd8dae9844c36c091b9ba710343be542dc": {
+      "bytes": 91725129,
+      "lines": 44937,
+      "gzip_bytes": 15290559,
       "url": null
     },
     "8d0559abd21d84aca0ba2a34f482dcc44ac8e32beb2a95902282bd28c4ace000": {
