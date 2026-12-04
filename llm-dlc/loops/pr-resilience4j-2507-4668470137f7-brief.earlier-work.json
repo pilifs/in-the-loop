@@ -1,0 +1,158 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "resilience4j/resilience4j",
+   "cases": [
+    {
+     "case": "resilience4j/resilience4j#2507",
+     "repository": "resilience4j/resilience4j",
+     "number": 2507,
+     "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+     "before": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "after": "cec580d01b3fc33dcb501043463f18ca881b9779",
+     "pinsFrom": "given",
+     "mirror": null,
+     "changed": null,
+     "notCompared": "the mirror resilience4j.git lacks 158b64c235ec (before) and cec580d01b3f (after)"
+    }
+   ],
+   "examples": [
+    {
+     "example": "582",
+     "folder": "examples/582-resilience-async-stop-event",
+     "title": "A retry interval of zero and a negative stopping interval have different outcomes",
+     "symbol": "Retry.decorateCompletionStage",
+     "url": "https://github.com/resilience4j/resilience4j/pull/2067",
+     "revisions": {
+      "parent": "12f66a31d7b4619ed0ffd1fddee9da683c41b9b7",
+      "fix": "a1a4acb85c83dbd1b1a67cd97dac994fb8bb034c"
+     },
+     "tags": [
+      "pull-request-review",
+      "resilience",
+      "stale-messages"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "583",
+     "folder": "examples/583-feign-lambda-fallback",
+     "title": "Invoke a lambda fallback supplied by a Feign fallback factory",
+     "symbol": "Resilience4jFeign.builder",
+     "url": "https://github.com/resilience4j/resilience4j/pull/1999",
+     "revisions": {
+      "parent": "e328decc50954d70420359acea78491fce539d20",
+      "fix": "17dc97b1c8e472e1c295f112b8b761298cd1321a"
+     },
+     "tags": [
+      "exceptions",
+      "pull-request-review",
+      "resilience"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "resilience4j/resilience4j#2507",
+     "number": 2507,
+     "folder": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779",
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "before": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "after": "cec580d01b3fc33dcb501043463f18ca881b9779",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+      "case": "pr-2507",
+      "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    },
+    {
+     "pullRequest": "resilience4j/resilience4j#2510",
+     "number": 2510,
+     "folder": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30",
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "before": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+     "after": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+      "case": "pr-2510",
+      "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "pr-resilience4j-2507-4668470137f7",
+     "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+     "record": null,
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "cases": [
+      {
+       "case": "pr-2507",
+       "pullRequest": "resilience4j/resilience4j#2507",
+       "inInput": true,
+       "revisions": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-resilience4j-2510-508c5babb80c",
+     "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+     "record": null,
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "cases": [
+      {
+       "case": "pr-2510",
+       "pullRequest": "resilience4j/resilience4j#2510",
+       "inInput": false,
+       "revisions": {
+        "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+        "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
