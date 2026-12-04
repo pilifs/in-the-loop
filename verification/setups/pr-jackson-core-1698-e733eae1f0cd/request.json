@@ -8,8 +8,8 @@
   "sources": [
     {
       "name": "jackson-core",
-      "url": "https://github.com/fasterxml/jackson-core.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/fasterxml/jackson-core.git"
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
     }
   ],
   "cases": [
@@ -22,7 +22,206 @@
         "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
         "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "pr-1698: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json",
+              "sha256": "1c0cd3dfdaac884fd6d1d281fb616f44455e98c35579c8aa50ec699cf2fa1b9f"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json transplant verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/tests-fix.json",
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/tests-parent.json",
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "caller-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "title": "pr-1698: each pin's original jackson-core JAR and its ordered runtime closure for the public caller on JDK 21 (the plan's observation task)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.json",
+              "sha256": "1c0cd3dfdaac884fd6d1d281fb616f44455e98c35579c8aa50ec699cf2fa1b9f"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            },
+            "role": "the registered plan's setupTask `caller-runtime` (environment `observation`, JDK 21): the template's step on the same case spec, held at the level builds; its artifacts-fix.json and artifacts-parent.json name each pin's jackson-core JAR and its resolved runtime scope. The landed tests' result is the task landed-tests, at tests-run"
+          }
+        }
+      ]
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.routing.json",
+    "sha256": "5ead60643fc297e32cbc7faf63b4d60ab56243bc3bc03039dc625155970eda84"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
     }
   ]
 }

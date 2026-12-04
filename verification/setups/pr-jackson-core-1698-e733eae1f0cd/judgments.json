@@ -1,0 +1,42 @@
+[
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Kept the Proof Workflow's request and immutable pair, with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+    "why": "That mirror already holds both pins (e7acd64c and 211cf2c5) by their commit ids, so the pin job clones nothing; the pins themselves are unchanged",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's observation version), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the profile's) for jackson-base 2.18.11-SNAPSHOT",
+    "why": "Both pins declare jackson-base:2.18.11-SNAPSHOT as parent. jackson-bom 2.18.11 was released 2026-09-20, so that snapshot was last published about 75 days ago and may still be served; try the project's own snapshot repository first, and only if the resolution is withheld as absent rebuild jackson-base/jackson-bom from the jackson-bom mirror (step 4) before any released-input fallback",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "Two tasks: landed-tests at tests-run (the landed ErrorReportConfigurationTest and ParserErrorHandlingTest run at the fix, and at the parent where it has them) and caller-runtime at builds, the same template step on the same spec under the name the registered plan's route uses (setupTask caller-runtime, observation JDK 21)",
+    "why": "The brief asks for a named, passing landed-revision test result for the configured-maximum assertion (tests-run), and the Proof Workflow looks the original JARs and ordered runtime closure up by the task name caller-runtime; the template only names its task landed-tests, so the second task costs one more small Maven resolution but lets the domain run start without a mid-proof add",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.routing.json by its SHA-256; no routingSubject",
+    "why": "Its one position is this pair with the decision build-proof, so no task is stopped; the executable row is subject-717b9bb83eab (shipped-runtime), the other two rows are scope and open and need no setup task (pinned source only)",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.md (Claude Opus 5.5)",
+    "what": "No earlier receipt reused; EW-1 (examples/365-jackson-async-token-offsets/adapter/campaign/AsyncTokens.java) needs no setup",
+    "why": "No receipt covers this pair (the brief says so, and the project-depth Jackson setups are other pins). EW-1 is a caller-side source file the domain agent compiles against the caller-runtime JARs; it uses only jackson-core's public API",
+    "case": "pr-1698",
+    "rely": "may",
+    "at": "2026-12-04T05:41:04+00:00"
+  }
+]
