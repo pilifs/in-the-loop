@@ -1,0 +1,975 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/guided/13/20261205-020000-java-pr-proof-transf-guided-13-d703a8a5/result.json
+@@ -0,0 +1,972 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-guided-13-d703a8a5",
++  "position": 13,
++  "arm": "guided",
++  "statementSha256": "3033c7fff58baec316670fae236d9ddcda4147ab7f820cfb79aab7db482b6e97",
++  "sourceSha256": "ebc1638b6eb706cc966cb92799c2cd3a43720b4df707b0eaa405a37d036d5410",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
++          "sha256": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6",
++          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "-2147483648=abcdefg...\n-2147483647=abcdefg...\n-2147483632=abcdefg...\n-2147483631=abcdefg...\n-17=abcdefg...\n-1=abcdefg...\n0=abcdefg...\n1=abcdefg...\nshort=abc\n",
++          "stderr": "",
++          "seconds": 0.061,
++          "cpuSeconds": 0.074,
++          "peakMB": 39.3,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp2imn0jo1",
++            "-cp",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "P13"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.404,
++          "cpuSeconds": 0.396,
++          "peakMB": 110.9,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P13",
++            "--classpath",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P13.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "65ef62ff509cb886ebf9b4de6c454b96921623b0cc4e8b5af07e2146c9194197",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P13.check:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P13.java",
++                "function": "java::P13.check:(I)V",
++                "line": "10",
++                "propertyId": "java::P13.check:(I)V.1"
++              }
++            },
++            {
++              "property": "java::P13.check:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P13.java line 12 function java::P13.check:(I)V bytecode-index 13",
++              "sourceLocation": {
++                "bytecodeIndex": "13",
++                "comment": "assertion at file P13.java line 12 function java::P13.check:(I)V bytecode-index 13",
++                "file": "P13.java",
++                "function": "java::P13.check:(I)V",
++                "line": "12",
++                "propertyClass": "assertion",
++                "propertyId": "java::P13.check:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 3,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.364,
++          "cpuSeconds": 0.362,
++          "peakMB": 111.1,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P13",
++            "--classpath",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P13.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "5e26383c78a81f520bac9a6f1e673122d2d565b5f79cf50cd2293053b4a0677d",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P13.falseControl:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P13.java",
++                "function": "java::P13.falseControl:(I)V",
++                "line": "17",
++                "propertyId": "java::P13.falseControl:(I)V.1"
++              }
++            },
++            {
++              "property": "java::P13.falseControl:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P13.java line 19 function java::P13.falseControl:(I)V bytecode-index 11",
++              "sourceLocation": {
++                "bytecodeIndex": "11",
++                "comment": "assertion at file P13.java line 19 function java::P13.falseControl:(I)V bytecode-index 11",
++                "file": "P13.java",
++                "function": "java::P13.falseControl:(I)V",
++                "line": "19",
++                "propertyClass": "assertion",
++                "propertyId": "java::P13.falseControl:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 3,
++          "messages": []
++        }
++      },
++      "native": {
++        "property": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.031,
++          "cpuSeconds": 0.023,
++          "peakMB": 32.5,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmp2imn0jo1/caller",
++            "P13#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "--assert",
++            "result",
++            "--assume",
++            "offset <= 0",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmp2imn0jo1/fixproperty",
++            "--json"
++          ],
++          "stdoutSha256": "639c05c507a401116e1c58f18c54bcb66563670aa4fa7039156f37c8015284a2",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "verified",
++              "target": "P13#property",
++              "domain": "offset: int",
++              "assume": "offset <= 0",
++              "assert": "result",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": null,
++              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++              "problem": null,
++              "statement": "/tmp/tmp2imn0jo1/fixproperty/harness/PropertyHarness.java",
++              "findings": [],
++              "output": "✓ P13#property satisfies `result` on every input where offset <= 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: property(offset=0) reaches the calls\n",
++              "work": "/tmp/tmp2imn0jo1/fixproperty",
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "offset: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "offset <= 0",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against result",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": true
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null,
++                "vacuity": {
++                  "status": "non-vacuous",
++                  "basis": "probe",
++                  "text": "Some input in the domain reaches the calls: the tool's own checker found property(offset=0).",
++                  "witness": "property(offset=0)"
++                }
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.031,
++          "cpuSeconds": 0.027,
++          "peakMB": 32.5,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmp2imn0jo1/caller",
++            "P13#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "--assert",
++            "false",
++            "--assume",
++            "offset <= 0",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmp2imn0jo1/fixfalseControl",
++            "--json"
++          ],
++          "stdoutSha256": "d1995cd49484cba62fa32b3749420cc8f2c91bd2a74c272af927b22d315fed0b",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "P13#property",
++              "domain": "offset: int",
++              "assume": "offset <= 0",
++              "assert": "false",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(offset=0)",
++                "outcome": "true",
++                "values": [
++                  "0"
++                ],
++                "found": "property(offset=-2147483642)",
++                "shrink_runs": 1,
++                "inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": 0
++                  }
++                ],
++                "found_inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": -2147483642
++                  }
++                ],
++                "call": {
++                  "class": "P13",
++                  "class_file": "P13.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "value": 0,
++                      "from": "offset"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-2147483642), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain offset: int",
++              "problem": null,
++              "statement": "/tmp/tmp2imn0jo1/fixfalseControl/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of P13#property violated: `false` where offset <= 0:\n  property(offset=0)\n    outcome: true",
++                  "uri": null,
++                  "line": 5
++                }
++              ],
++              "output": "✗ Property of P13#property violated: `false` where offset <= 0:\n  property(offset=0)\n    outcome: true\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-2147483642), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain offset: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmp2imn0jo1/fixfalseControl",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "offset: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "offset <= 0",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against false",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        }
++      }
++    },
++    "parent": {
++      "revision": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
++          "sha256": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf",
++          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "-2147483648=...jklmnop\n-2147483647=...jklmnop\n-2147483632=...jklmnop\n-2147483631=abcdefg...\n-17=abcdefg...\n-1=abcdefg...\n0=abcdefg...\n1=abcdefg...\nshort=abc\n",
++          "stderr": "",
++          "seconds": 0.061,
++          "cpuSeconds": 0.076,
++          "peakMB": 39.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp2imn0jo1",
++            "-cp",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "P13"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.344,
++          "cpuSeconds": 0.34,
++          "peakMB": 110.6,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P13",
++            "--classpath",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P13.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "f6d4224c002bf35456e18ed9dcf2b607e4e98c645051c1b91a095a14c66c31c2",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P13.check:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P13.java",
++                "function": "java::P13.check:(I)V",
++                "line": "10",
++                "propertyId": "java::P13.check:(I)V.1"
++              }
++            },
++            {
++              "property": "java::P13.check:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P13.java line 12 function java::P13.check:(I)V bytecode-index 13",
++              "sourceLocation": {
++                "bytecodeIndex": "13",
++                "comment": "assertion at file P13.java line 12 function java::P13.check:(I)V bytecode-index 13",
++                "file": "P13.java",
++                "function": "java::P13.check:(I)V",
++                "line": "12",
++                "propertyClass": "assertion",
++                "propertyId": "java::P13.check:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 3,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.364,
++          "cpuSeconds": 0.354,
++          "peakMB": 111.2,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P13",
++            "--classpath",
++            "/tmp/tmp2imn0jo1/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P13.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "38b24f09b3dfdf485b68062849429325632410ada5b087260c99af0a067ac02c",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P13.falseControl:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P13.java",
++                "function": "java::P13.falseControl:(I)V",
++                "line": "17",
++                "propertyId": "java::P13.falseControl:(I)V.1"
++              }
++            },
++            {
++              "property": "java::P13.falseControl:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P13.java line 19 function java::P13.falseControl:(I)V bytecode-index 11",
++              "sourceLocation": {
++                "bytecodeIndex": "11",
++                "comment": "assertion at file P13.java line 19 function java::P13.falseControl:(I)V bytecode-index 11",
++                "file": "P13.java",
++                "function": "java::P13.falseControl:(I)V",
++                "line": "19",
++                "propertyClass": "assertion",
++                "propertyId": "java::P13.falseControl:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 3,
++          "messages": []
++        }
++      },
++      "native": {
++        "property": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.031,
++          "cpuSeconds": 0.026,
++          "peakMB": 32.5,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmp2imn0jo1/caller",
++            "P13#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "--assert",
++            "result",
++            "--assume",
++            "offset <= 0",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmp2imn0jo1/parentproperty",
++            "--json"
++          ],
++          "stdoutSha256": "73e7cff8465f8a52d7a9e13c9fb4f33af5b03f02d263a15739a10db8894d8db4",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "P13#property",
++              "domain": "offset: int",
++              "assume": "offset <= 0",
++              "assert": "result",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(offset=-2147483632)",
++                "outcome": "false",
++                "values": [
++                  "-2147483632"
++                ],
++                "found": "property(offset=-2147483641)",
++                "shrink_runs": 93,
++                "inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": -2147483632
++                  }
++                ],
++                "found_inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": -2147483641
++                  }
++                ],
++                "call": {
++                  "class": "P13",
++                  "class_file": "P13.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "value": -2147483632,
++                      "from": "offset"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-2147483641), shrunk to the input above in 93 interpreter runs, replayed in the interpreter; domain offset: int",
++              "problem": null,
++              "statement": "/tmp/tmp2imn0jo1/parentproperty/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of P13#property violated: `result` where offset <= 0:\n  property(offset=-2147483632)\n    outcome: false",
++                  "uri": null,
++                  "line": 5
++                }
++              ],
++              "output": "✗ Property of P13#property violated: `result` where offset <= 0:\n  property(offset=-2147483632)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-2147483641), shrunk to the input above in 93 interpreter runs, replayed in the interpreter; domain offset: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmp2imn0jo1/parentproperty",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "offset: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "offset <= 0",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against result",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.041,
++          "cpuSeconds": 0.034,
++          "peakMB": 32.5,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmp2imn0jo1/caller",
++            "P13#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "--assert",
++            "false",
++            "--assume",
++            "offset <= 0",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmp2imn0jo1/parentfalseControl",
++            "--json"
++          ],
++          "stdoutSha256": "b6563a1589f8f90f8418968bc25e4b4fec30a3ea2366ef5d1931cf1d1e5cf91d",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "P13#property",
++              "domain": "offset: int",
++              "assume": "offset <= 0",
++              "assert": "false",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(offset=0)",
++                "outcome": "true",
++                "values": [
++                  "0"
++                ],
++                "found": "property(offset=-1073741817)",
++                "shrink_runs": 1,
++                "inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": 0
++                  }
++                ],
++                "found_inputs": [
++                  {
++                    "name": "offset",
++                    "type": "int",
++                    "value": -1073741817
++                  }
++                ],
++                "call": {
++                  "class": "P13",
++                  "class_file": "P13.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "value": 0,
++                      "from": "offset"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-1073741817), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain offset: int",
++              "problem": null,
++              "statement": "/tmp/tmp2imn0jo1/parentfalseControl/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of P13#property violated: `false` where offset <= 0:\n  property(offset=0)\n    outcome: true",
++                  "uri": null,
++                  "line": 5
++                }
++              ],
++              "output": "✗ Property of P13#property violated: `false` where offset <= 0:\n  property(offset=0)\n    outcome: true\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s as property(offset=-1073741817), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain offset: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmp2imn0jo1/parentfalseControl",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "offset",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "offset: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "offset <= 0",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against false",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.578,
++    "cpuSeconds": 1.041,
++    "peakMB": 96.4,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++      "-d",
++      "/tmp/tmp2imn0jo1/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-13-d703a8a5/001-395963/work/verification/experiments/java-pr-proof-transfer-20/guided/P13.java"
++    ]
++  },
++  "callerClasses": {
++    "P13.class": "6f148970379d290865d6aa22c12fda41f536e16981175c2a160019541f0adb70"
++  },
++  "registrationSha256": "a3da1d3ef7c042bfdf94baca7b8ba86ccdfb6283f7cd52d66649c2e92ff5f78d"
++}
