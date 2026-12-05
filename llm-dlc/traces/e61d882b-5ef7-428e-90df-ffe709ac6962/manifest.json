@@ -28025,480 +28025,480 @@
     },
     {
       "change_id": "oylvxwqzwonmxyrwzlovkrwprroqukyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "65f60db956796e3a79df5503738a90b1ba4f1e8a",
+      "immutable": true,
       "summary": "Ask for the setup of the formal-verification-opportunities brief and pin its inputs (verification pending)",
       "body": "One setup request (verification/setups/formal-verification-opportunities/request.json) for the brief's four tasks: utf8-grid (example 341's Commons IO repair built by its catalog recipe and held to its digest, the three subjects driven over all 5,578 histories with the split é and the read after EOF), codec-stream (Commons Codec 1.14 and 1.15 JARs and sources through the Maven door, signatures, each release's MurmurHash3Test on its JAR, the C03/C04 caller's bindings, the Lean 4.36.0 kernel receipt rechecked), xxh32-stream (lz4-java 1.7.1 and 1.8.0 published JARs, the streaming template at each tag, the pinned XXH32 specification, the safe streaming API on the official empty-input vector with class origins) and matched-checker (jvmcontract built offline at 0682e7c7 with the identities of its solver, models, Z3, Bitwuzla, JBMC and both JDK images). The steps are one script, step.py, and a smoke class; judgment calls J1-J8 are in judgments.json, and the setup page is llm-dlc/loops/formal-verification-opportunities-brief-setup.md.\n\nThe pin job 20261205-100000-formal-verification-pin-870daf90 (batch formal-verification-opportunities-pin) is submitted: it clones lz4-java and xxHash from their GitHub repositories, which no list allows, so they are warned and proposed. Verified: setup.py check accepts the request; jobs/test_setup.py passes (26 tests) with TMPDIR under ~/.cache/in-the-loop, and fails under the session's /tmp for a reason in the environment.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "soxmyottlsmyzsukqttpwytxyytxkvrr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe1a5505b414b14533093e89e1d2752f2057b7f2",
+      "immutable": true,
       "summary": "Pin the formal-verification-opportunities inputs again from the full Commons Codec mirror (verification pending)",
       "body": "The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: ~/.cache/in-the-loop/git-mirrors/commons-codec.git is a shallow blob:none partial clone that lacks 47 objects of the Codec 1.14 tree (af7b947), so no offline step could check it out. The request and the codec-stream step now name this machine's full mirror commons-codec-full.git, which holds both af7b947 and c89d2af with no missing objects (checked with git rev-list --missing=print). Judgment J9 records the call; the blocked lock is kept as composed. New pin job: 20261205-100000-formal-verification-pin-c5e25add, batch formal-verification-opportunities-pin.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "vnzzlzrktrpvkwnmksttnkvtppyxkmzw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d9b0d2d80bd8a6c35e9bc3245980a26302e5d42b",
+      "immutable": true,
       "summary": "Compose the formal-verification-opportunities input lock from the second pin",
       "body": "setup.py lock read the result of pin job 20261205-100000-formal-verification-pin-c5e25add (passed, recorded in commit 47e771a11180 on another line) and composed the input lock: state pinned, 22 entries, no problems. Every revision is in this machine's mirrors (Commons Codec now from commons-codec-full.git, judgment J9); no release commit carries a git signature (recorded as missing or not checked, pinned by commit id); the JDKs, Maven, Lean, Rust, Z3 and Bitwuzla are pinned by digest. The pin cloned nothing from outside.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "wmwnnsnkkzmzpvvtvmmzymkuwvxxynly",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb3d64bea81dd2c3b22b7451a1c0805b32b92204",
+      "immutable": true,
       "summary": "Make the four formal-verification-opportunities tasks ready from the pinned lock (verification pending)",
       "body": "setup.py tasks wrote one readiness operation for each task of the request, from the pinned input lock: utf8-grid (tests-run), codec-stream (tests-run), xxh32-stream (tests-run) and matched-checker (builds), each behind the Maven door, and the batch formal-verification-opportunities was submitted from tasks.manifest.json. Jobs: 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09, 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30, 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8 and 20261205-100000-formal-verification-matched-checker-matc-ee0c81c7. The setup page now says the second pin passed; its setup record is written once the receipts are in.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "stnmwvkouvzwylvuyltwktwtkoysttpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "48796df80da827a450b31935f51f1f2472f1b401",
+      "immutable": true,
       "summary": "Resolve codec-stream again after a line-ending-only source difference on 1.14 (verification pending)",
       "body": "Three of the four formal-verification-opportunities tasks came back ready: utf8-grid (tests-run, 19 tests), xxh32-stream (tests-run, 31 tests) and matched-checker (builds). codec-stream was withheld at the consumer stage on one check of eleven: the MurmurHash3.java inside the signed Commons Codec 1.14 sources JAR (sha256 65841f99..., 1,238 CRLF) is not byte-identical to the file at the pinned commit af7b9475 (c657aa55...), though it is identical once CRLF is read as LF (checked from the resolution's kept sources JAR and the local commons-codec-full mirror). The JAR digest, both signatures, the 26 upstream MurmurHash3Test tests and the javap bindings all passed on 1.14, and 1.15 passed whole.\n\nThe setup's step script now passes that check on an exact or a line-ending-only match, saying which and recording raw and LF-normalized digests; any other difference still fails. Judgment J10 records the call. The withheld readiness aa0973f61cbb is resolved again by job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s (pipeline.py resolve --again), which runs on this commit's tree. The setup record and page are rewritten by setup.py record: 3 ready, 1 withheld pending the new resolution.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "myrmvpyqnzwuvtkpmxlotkkusqqrnnyl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "58119ec72435fe30cdd059facc162da107b3c38c",
+      "immutable": true,
       "summary": "Resubmit the codec-stream task at the commit that holds its step fix (verification pending)",
       "body": "The re-resolution of codec-stream after J10 (job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s) failed the same 1.14 sources check in its old wording: a resolution runs on the tree of the job that asks for it, and the codec-stream task job 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30 was admitted at c7663358, before the step script learned to accept a line-ending-only difference. The earlier commit's paragraph saying the resolution ran on its own tree was wrong.\n\nThis resubmits that task job, same work identity, at 2cd84aab36012c9082fe36d90b0bdc2e9293d641 as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, which supersedes it as the batch row's job, and records the call as J11. The resolution of readiness aa0973f61cbb is admitted from it in the next commit.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "vqmnwtxtppoypmtolrkumnzwuqoyrzzv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "27ebe1fd892d7892c736b881fb5c73d3162ef94e",
+      "immutable": true,
       "summary": "Resolve codec-stream from its resubmitted task job, on the fixed step script (verification pending)",
       "body": "Admits job 20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s, which resolves readiness aa0973f61cbb at 2cd84aab36012c9082fe36d90b0bdc2e9293d641, the revision of the resubmitted codec-stream task job 20261205-061531-codec-stream-codec-stream-on-the-prepare, so the step script that accepts the 1.14 sources JAR's line-ending-only difference (J10) is the one that runs. The job file was checked to name that revision before committing.\n\nThe setup page says why the first re-resolution ran the old script (J11), and its setup record is rewritten by setup.py record: 4 asked, 3 ready (utf8-grid and xxh32-stream at tests-run, matched-checker at builds), codec-stream withheld pending this resolution, 11 judgments.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "qnkwuwmzvuzrmpqxtnsnslpoxmssunkz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4c6651267c9eead135b55d4ae619350ffea5ae7f",
+      "immutable": true,
       "summary": "Hold the codec-stream row's job to each step's own test count (verification pending)",
       "body": "The codec-stream readiness operation aa0973f61cbb came back ready from resolution 20261205-061634, on the step script that accepts the Commons Codec 1.14 sources JAR's CRLF-only difference: 1.14 passed 11/11 checks (line endings only, LF text equal to the pin), 1.15 13/13 (exact), the Lean receipt 5/5. The batch row's own job 20261205-061531 still failed with every check passed, because setup.py tasks copies the task's total test promise (40) to each step and each step is counted on its own log: the 1.14 step ran 25 tests and the Lean step runs none. The request now gives the codec task 'consumer' steps that promise 25 and 26 tests for the two sides (the counts the passed resolution's log shows) and hold the Lean step to its output; the readiness operation, its key and its receipt are unchanged, which setup.py tasks confirmed (no new operation was written). Recorded as judgment J12.\n\nNew job: 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba (supersedes 20261205-061531-codec-stream-codec-stream-on-the-prepare). The setup page and its Setup record were rewritten by setup.py record: 4 tasks asked, 4 ready (utf8-grid tests-run 7271ba67, codec-stream tests-run aa0973f6, xxh32-stream tests-run f6a03a02, matched-checker builds 042cc953), none withheld, 12 judgments. The results of all four rows are recorded in change qrtlpznk, not yet on this line.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "sytpzynsukzzlqtoqwonvtzsnsvkvpkm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bbdfb3379bc62496a9e4b05b0f797454d856bff3",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "5a8d2c297d64e2fe87352b8874cb73d8a7f51179d7abf82cf0dea9fecee4bf9d"
     },
     {
       "change_id": "osyomzwlqzqrsvtyouumvvwxrvsnuykl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "985762ab38cf2e269e6449d5bad69def94b94fd0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-100000-formal-verification-pin-870daf90: failed: 1 failed step(s) in 12.8s, peak 3.6 GiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "dc0dac539dded6f6c440b636f8c556546fd1caedf8a5a5469c0b83e5791b34b2"
     },
     {
       "change_id": "ouxsukokzpslyxqszrttsvxmsryyszwp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d1f9796ccf9da6fca17fc1d836ca93835700ffc6",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-100000-formal-verification-pin-c5e25add: passed: 1 passed step(s) in 9.6s, peak 3.5 GiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "48f9976b67ad4893ce861bb57a26cbde5d72e77d23e660b753dda2aac29529bf"
     },
     {
       "change_id": "nxzoozwoorzoumtmyvoqrkwmysulyvkz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f3253921e290363ac9e0bed7aee3719a1dd48513",
+      "immutable": true,
       "summary": "Queue the resolution of 4 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
     },
     {
       "change_id": "tytkvlouokuosyulsoovrpkxrrqmnmoo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "747d5a9c2d484a936ab7124cdf892e706c022840",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-054839-resolve-7271ba676c83-utf8-grid-example-3: passed: 1 passed step(s) in 1m29s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
     },
     {
       "change_id": "msssqwtrvxtupvltmlvumvtyvosszysq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "97470f841ba0f93b1a52c6b94d4a048e1fba1c92",
+      "immutable": true,
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 2 of the 5 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261205-054839-resolve-042cc9534a0f-matched-checker-the: passed: 1 passed step(s) in 4m07s, peak 5.2 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s: failed: 1 failed step(s) in 58.4s, peak 3.5 GiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed 20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p: passed: 1 passed step(s) in 20.8s, peak 322.0 MiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09: failed: 1 failed, 1 skipped step(s) in 37.7s, peak 669.9 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 15 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle) (and 4 more) 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8: failed: 1 failed, 2 skipped step(s) in 0.2s, peak 35.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle) (and 2 more) Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
     },
     {
       "change_id": "lqmsvonovkqvxrxtwtxrlmpyvpzwlwrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91071c05446277cf23d895ad202749a6893e3a18",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-100000-formal-verification-matched-checker-matc-ee0c81c7: passed: 1 passed step(s) in 3m50s, peak 5.6 GiB (estimated 40m00s, 8.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
     },
     {
       "change_id": "vksolorpstrmmtrqztnzkyyzuyutzwqv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bba78b48ae7e77e01e64f16c714d7bd788eae77e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s: failed: 1 failed step(s) in 51.1s, peak 3.5 GiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a29e12af788dce2b2cf5068a6157ba7edc15b1ab476efe3f259c899e36cbea0a"
     },
     {
       "change_id": "myrkuqrzutxlkwqwnvlnltxyynkqrmzk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff8e6ff7c3541d620710c3f0b32c5406b801270f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s: passed: 1 passed step(s) in 46.7s, peak 856.3 MiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "tylzosnpwttprovtylzozpqvmqrppqwz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2e3a3df82f7fc6db14577a23bfe42247800e1436",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261205-061531-codec-stream-codec-stream-on-the-prepare: failed: 1 failed, 2 skipped step(s) in 13.0s, peak 308.4 MiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 25 test(s) executed, and the step promised at least 40 (read from log: maven surefire) (and 2 more) 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30: failed: 1 failed, 2 skipped step(s) in 13.2s, peak 335.1 MiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 25 test(s) executed, and the step promised at least 40 (read from log: maven surefire) (and 2 more) Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "lxzxxsyzlrppxoqouvynlsmowulwzqpk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7482c512aa8764847486dd9da5f76654c2d33576",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba: passed: 3 passed step(s) in 21.2s, peak 335.5 MiB (estimated 40m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "wlpmnpxnytttqlqqlsxylnvslrxzluyk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8963a8800dc81d99cfba3c82f1f4f696dfc3d197",
+      "immutable": true,
       "summary": "Record the watcher's decisions on the formal-verification-opportunities setup",
       "body": "Six answers (D001-D006) to the setup run: a continue when its pin had already come back blocked by a partial Commons Codec mirror, stops while only its pin, task and resolution jobs were out (each followed by a restart), and a final stop when all four tasks were ready.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "wyyussvolmonlvmwuqonnnrnomywpwsw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eddfe558003651462ecf71722ac8378dfde92107",
+      "immutable": true,
       "summary": "Rewrite the formal-verification-opportunities setup record now that the codec row's job is committed",
       "body": "setup.py record run again after the previous commit: the codec-stream row's job 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba is now shown as running (it was shown as uncommitted). Nothing else changed: 4 asked, 4 ready, 0 withheld, 12 judgments.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "nwxrplvrouwyruuullqnpwqlyqwstqtp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98cd755f9d23baac4b6e87d34fdf7f9eb186dd06",
+      "immutable": true,
       "summary": "Record that the formal-verification-opportunities setup is complete",
       "body": "The codec-stream row's job 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba passed all three steps with every promise kept (its result is recorded in change qrtlpznk, commit c967c0b7f2d0): side-1.14 and side-1.15 each ran their release's MurmurHash3Test on the signed JAR, and the Lean step checked the kernel receipt again. The setup page now says setup is complete, and setup.py record rewrote its Setup record: 4 tasks asked, 4 ready (utf8-grid tests-run 7271ba67, codec-stream tests-run aa0973f6, xxh32-stream tests-run f6a03a02, matched-checker builds 042cc953), none withheld, 12 judgments.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "qrtlpznkwkwnvyqmltymwollkmxxynzm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4f316a5d1436bd16c82a3782c12935b098d8bd2",
+      "immutable": true,
       "summary": "Merge the single-agent run formal-verification-opportunities-brief-setup into the line",
       "body": "The single-agent run formal-verification-opportunities-brief-setup (session b61bc133-39db-43d1-a934-a0e2330a8b20) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "wkmykmzoxqwqkqkzszsltlwqsxqzmyos",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4215fe16f52dc1cce58483f4f99d4740db3a109",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/formal-verification-opportunities/step.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
       "change_id": "pptvxlxlkyorvkpzktwqulrtwvlpplwz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "82044b6f99c2c5921ea121f01d813452cf954740",
+      "immutable": true,
       "summary": "Put the setup record of formal-verification-opportunities-brief into its brief",
       "body": "The setup run formal-verification-opportunities-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/formal-verification-opportunities-brief.md and ~/code/scripts/analysis/formal-verification-opportunities-brief.md, for the domain agent.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "msnkpxxwysomoqzwmknppkvzqxzulomm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f59790e10f5d9a180fa570a8343b5db3b57f0bd5",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "xlkwttvrwwqynvqurkuxsklottrxtryp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d8bc62d5996ec96edc8d7c3122ff5a6f714cb959",
+      "immutable": true,
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 5 of the 5 job(s). 20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349: passed: 1 passed step(s) in 41.3s, peak 161.9 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c: passed: 1 passed step(s) in 45.8s, peak 162.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff: passed: 1 passed step(s) in 45.4s, peak 162.2 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493: passed: 1 passed step(s) in 48.4s, peak 161.8 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8: passed: 1 passed step(s) in 19.2s, peak 193.0 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "ttwztkmpsskzsspkmmpvstxrxxtyspps",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "105b6d863d57c64d5044e70f7fd9a45e0c71c926",
+      "immutable": true,
       "summary": "Record verification results for 4 job(s)",
       "body": "Outputs applied for 4 of the 4 job(s). 20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b: passed: 1 passed step(s) in 40.5s, peak 162.0 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af: passed: 1 passed step(s) in 46.8s, peak 162.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad: passed: 1 passed step(s) in 46.6s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec: passed: 1 passed step(s) in 42.5s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "qqorxkvyrmmlpuqyprqonnkvpmlpwpnz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4297a6a2a90e73ef972849ee44c38c2e3c10aa57",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a: passed: 1 passed step(s) in 39.3s, peak 161.6 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "rxtrxppyzmxkorlowotouyupntovyuto",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d75d50b8d24804d2d6a8ff04d295b264eb321301",
+      "immutable": true,
       "summary": "Record verification results for 8 job(s)",
       "body": "Outputs applied for 8 of the 8 job(s). 20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4: passed: 1 passed step(s) in 9m57s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1: passed: 1 passed step(s) in 9m57s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080: passed: 1 passed step(s) in 9m59s, peak 2.2 GiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c: passed: 1 passed step(s) in 9m59s, peak 710.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4: passed: 1 passed step(s) in 32.7s, peak 161.7 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801: passed: 1 passed step(s) in 32.6s, peak 170.6 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a: passed: 1 passed step(s) in 32.5s, peak 167.1 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-070248-formal-stream-method-controls-history-1-7-dd271a68: passed: 1 passed step(s) in 35.1s, peak 164.8 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "lwpunmmtrmmxwyyqlvtullyyturwuutt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7860b5cc3b8ae03866a410d9ab4519759d2167f0",
+      "immutable": true,
       "summary": "Record verification results for 4 job(s)",
       "body": "Outputs applied for 4 of the 4 job(s). 20261205-070248-formal-stream-method-controls-history-1-8-71a191ae: passed: 1 passed step(s) in 30.0s, peak 178.1 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261205-070248-formal-stream-method-controls-units-strea-45fff1a5: passed: 1 passed step(s) in 23.9s, peak 177.5 MiB (estimated 10m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4: passed: 1 passed step(s) in 13.3s, peak 162.2 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed: passed: 1 passed step(s) in 34.0s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "zvkuuwznnssmtzksvqsnlpznunwrswko",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6484d0fdc5280b4747eafa33e350b1090ba4dd7a",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 5 of the 6 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5: passed: 1 passed step(s) in 9m57s, peak 161.7 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd: passed: 1 passed step(s) in 9m57s, peak 162.2 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-units-bom-43712380: passed: 1 passed step(s) in 9m59s, peak 2.2 GiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17: passed: 1 passed step(s) in 9m58s, peak 618.1 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e: failed: 1 failed step(s) in 21.1s, peak 161.7 MiB (estimated 10m00s, 4.0 GiB); 5 output file(s) changed 20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c: passed: 1 passed step(s) in 16.3s, peak 168.6 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "ukvlrmswlyqzsltknrmwktyqqrynrnnl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f449b8bda544c50a553be97248693ecc2ec1e487",
+      "immutable": true,
       "summary": "Record verification results for 11 job(s)",
       "body": "Outputs applied for 11 of the 11 job(s). 20261205-070248-formal-stream-method-ranges-eof-bom-d919857f: passed: 1 passed step(s) in 9m54s, peak 768.1 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116: passed: 1 passed step(s) in 9m55s, peak 839.9 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc: passed: 1 passed step(s) in 9m54s, peak 780.4 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768: passed: 1 passed step(s) in 41.8s, peak 161.7 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e: passed: 1 passed step(s) in 1m14s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3: passed: 1 passed step(s) in 1m17s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79: passed: 1 passed step(s) in 1m16s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-070248-formal-stream-method-transition-chunks-1-47893c69: passed: 1 passed step(s) in 48.1s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070248-formal-stream-method-transition-chunks-1-cbccc395: passed: 1 passed step(s) in 49.3s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070248-formal-stream-method-transition-resetthre-95ce84dc: passed: 1 passed step(s) in 47.7s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a: passed: 1 passed step(s) in 47.4s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "ousyqxqttsrmvuzuponwxqzsrtlotvmo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47752e18c1a7b046301785516505f6c5656551ca",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4: passed: 1 passed step(s) in 55.9s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "05c5a30c1a3a9b9cc75c3791794ab5b7d4999e564e8db49e3affa196f634bdcc"
     },
     {
       "change_id": "soykmmonwnwxmoprqvuotvytqxtwvqvs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "77b59ee5b38fbb6fe76f06f402ba056a36e98335",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880: passed: 1 passed step(s) in 9m54s, peak 1.3 GiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e: passed: 1 passed step(s) in 3.8s, peak 187.7 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56: passed: 1 passed step(s) in 3.9s, peak 186.8 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "tmkzvkzlrostokzxyxrpsmympvwqtnnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d5ecf7df4a466e3fe3b7ddb2129d38f1a14a3f94",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 6 of the 6 job(s). 20261205-070639-formal-stream-setup-transition-chunks-1-74238272: passed: 1 passed step(s) in 46.8s, peak 174.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070639-formal-stream-setup-transition-chunks-1-a5438979: passed: 1 passed step(s) in 48.4s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070639-formal-stream-setup-transition-resetthre-301056ae: passed: 1 passed step(s) in 47.5s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12: passed: 1 passed step(s) in 47.7s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604: passed: 1 passed step(s) in 50.4s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6: passed: 1 passed step(s) in 56.2s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "lntzumpkvuypxryrsuunluuvmnsrvvtp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cd7054699b316c401e449c5910c03dc02c2c0231",
+      "immutable": true,
       "summary": "Record verification results for 12 job(s)",
       "body": "Outputs applied for 12 of the 12 job(s). 20261205-070639-formal-stream-setup-monolith-chunks-1-14-9dc3e3ac: passed: 1 passed step(s) in 9m57s, peak 188.3 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211: passed: 1 passed step(s) in 9m57s, peak 166.7 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-070639-formal-stream-setup-monolith-resetthree-9b21d0c8: passed: 1 passed step(s) in 9m57s, peak 162.6 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe: passed: 1 passed step(s) in 39.0s, peak 171.5 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-071653-formal-stream-clean-controls-history-1-7-fa1ad843: passed: 1 passed step(s) in 37.7s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 15 output file(s) changed Applied 15 output(s). 20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1: passed: 1 passed step(s) in 37.9s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 15 output file(s) changed Applied 15 output(s). 20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb: passed: 1 passed step(s) in 22.5s, peak 171.5 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5: passed: 1 passed step(s) in 26.2s, peak 162.2 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3: passed: 1 passed step(s) in 28.0s, peak 162.0 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4: passed: 1 passed step(s) in 26.2s, peak 161.8 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367: passed: 1 passed step(s) in 20.4s, peak 161.8 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd: passed: 1 passed step(s) in 33.1s, peak 884.4 MiB (estimated 10m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "wxoouwqvkmlkwktxvunynpxuporoqsqx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "57ea09c66ebeaacaac339e76ac93ae2768f02ac5",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-070639-formal-stream-setup-monolith-chunks-1-15-583649c5: passed: 1 passed step(s) in 9m56s, peak 166.6 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "yvwztvwntwxopmxsnomssrtusyynzsnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "53f8968d5014bd8fe19a92d5fb09b3861b85c1d1",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 6 of the 6 job(s). 20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c: passed: 1 passed step(s) in 4.4s, peak 184.4 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f: passed: 1 passed step(s) in 21.6s, peak 170.3 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-071653-formal-stream-clean-transition-resetthre-25d3400e: passed: 1 passed step(s) in 20.4s, peak 182.7 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55: passed: 1 passed step(s) in 19.6s, peak 163.1 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2: passed: 1 passed step(s) in 34.0s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-072131-formal-stream-map-re-ranges-eof-separate-75f2e6d7: passed: 1 passed step(s) in 44.0s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "swxvvkuqotxqypmtxnytzmrqpowszsvp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a9039dfbc5cd0648c84bde57549a17761adf5750",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 3 of the 6 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261205-072043-formal-stream-receiv-pilot-chunks-1-14-co-25b302db: passed: 1 passed step(s) in 31.3s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-072043-formal-stream-receiv-pilot-chunks-1-14-se-3a7ddf28: passed: 1 passed step(s) in 35.3s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-072043-formal-stream-receiv-pilot-chunks-1-15-co-8b4bf3af: passed: 1 passed step(s) in 35.0s, peak 162.0 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3: failed: 1 failed step(s) in 41.3s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 2 output file(s) changed 20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820: failed: 1 failed step(s) in 42.3s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 2 output file(s) changed 20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1: failed: 1 failed step(s) in 6.3s, peak 184.8 MiB (estimated 10m00s, 4.0 GiB); 2 output file(s) changed Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "mooptzkswuwntmwrvpkttltqpttkmkyx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ea8c4834347a25daece08d0969e71aaa09418e62",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7: failed: 1 failed step(s) in 41.3s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 2 output file(s) changed Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "xlkopttxkvxsoomxnntonsknpxknzmrq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ccf1eef74d3ae16ee2fde9caea4b1e95a1755366",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948: passed: 1 passed step(s) in 5.5s, peak 172.3 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5: passed: 1 passed step(s) in 17.9s, peak 162.9 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261205-073258-formal-stream-struct-replay-history-1-7-1-9e3032a9: passed: 1 passed step(s) in 19.5s, peak 163.4 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "suvmvrnpqxqsvmttvvlrlxlvwlnkqyvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c5a23417d2fd06455d0358b9b6908561ffd08407",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521: failed: 1 failed step(s) in 19.5s, peak 170.1 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "73a4a237417e3d85f8338dd03e36a64719b50b201256462b8742270b9f5562d1"
     },
     {
       "change_id": "wkwxquqozuvprkwuptyxwyxvovooomvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "32335f164ce2844621f20f07cc50e81c7590db7f",
+      "immutable": true,
       "summary": "Record verification results for 8 job(s)",
       "body": "Outputs applied for 8 of the 8 job(s). 20261205-073811-formal-stream-whole-monolith-chunks-1-14-b69d79f9: passed: 1 passed step(s) in 9m05s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039: passed: 1 passed step(s) in 9m04s, peak 162.1 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-eof-bom-4ccaf887: passed: 1 passed step(s) in 8m43s, peak 1.4 GiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-eof-stream-6007a47c: passed: 1 passed step(s) in 8m41s, peak 530.8 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-resetthree-2612be60: passed: 1 passed step(s) in 8m41s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-resetthree-55d71e17: passed: 1 passed step(s) in 8m48s, peak 161.9 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-monolith-units-bom-09530a7a: passed: 1 passed step(s) in 8m49s, peak 1.2 GiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e: passed: 1 passed step(s) in 1m47s, peak 876.4 MiB (estimated 10m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "oxvlkrxolwsrqpkkuyrnyonksxrsoonv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9cd75d86f1196d265913ffa43b6ad57e2ec7f6e2",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261205-073811-formal-stream-whole-monolith-units-strea-c070a35c: passed: 1 passed step(s) in 8m53s, peak 563.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-073811-formal-stream-whole-ranges-eof-bom-5ecfed2b: passed: 1 passed step(s) in 8m58s, peak 294.8 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "kwomzlwllvyvxtukywpyrktwzotlkwpt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7f13963c70369019a3c37f708218f33ae70fa79c",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261205-073811-formal-stream-whole-ranges-eof-stream-44ab4e18: passed: 1 passed step(s) in 9m13s, peak 544.8 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad: passed: 1 passed step(s) in 9m13s, peak 386.9 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). 20261205-073811-formal-stream-whole-ranges-units-stream-851cbb27: passed: 1 passed step(s) in 9m16s, peak 775.3 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed Applied 85 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c985e1b7b9a44363cbaee3b2a21dd10df5831f598830a63b51ac33f8a202a9"
     },
     {
       "change_id": "mntytvktntlwnuzxqowzkqlqkzppvunt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e33e88ee1eb1a2f4185371fa2928c879454f9876",
+      "immutable": true,
       "summary": "Record verification results for 7 job(s)",
       "body": "Outputs applied for 5 of the 7 job(s); 2 declared or produced none. 20261205-074448-formal-stream-indepe-reopen-955294de: failed: 1 failed step(s) in 6.1s, peak 30.2 MiB (estimated 4m00s, 4.0 GiB); not fulfilled: required output verification/experiments/formal-verification-opportunities/audit-output/audit.json is not there (missing) (and 1 more) 20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944: passed: 1 passed step(s) in 5.1s, peak 173.5 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-075307-formal-stream-compil-mapping-history-1-8-d63f6a4d: passed: 1 passed step(s) in 7.1s, peak 173.1 MiB (estimated 10m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167: passed: 1 passed step(s) in 11.1s, peak 162.2 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261205-080456-formal-stream-paired-pair-replay-history-35f42072: passed: 1 passed step(s) in 15.2s, peak 172.5 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261205-081430-formal-stream-audit-reopen-7b69c0a6: failed: 1 failed step(s) in 1.6s, peak 30.5 MiB (estimated 4m00s, 4.0 GiB); not fulfilled: required output verification/experiments/formal-verification-opportunities/audit-output/audit.json is not there (missing) (and 1 more) 20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a: passed: 1 passed step(s) in 18.9s, peak 873.6 MiB (estimated 10m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "rqkwpunlzzkupysqvmllsqwwnlnntxko",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4f09f18b2f149560a3e2cacbd895d9e0ed77a2ff",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-082903-formal-stream-audit-reopen-7e473c54: passed: 1 passed step(s) in 17.0s, peak 224.1 MiB (estimated 4m00s, 4.0 GiB); 64 output file(s) changed Applied 64 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "orpmvsovztpzpvslpzuqrsnvzqlssqzu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e009047aebafa3f7161ab5046c94e5964a47fd8f",
+      "immutable": true,
       "summary": "Register bounded stream comparisons and baselines (verification pending)",
       "body": "Freeze example 341, the original Commons Codec C03 and C04 callers on 1.14 and 1.15, and every registered XXH32 partition on lz4-java 1.7.1 and 1.8.0. The four comparisons retain distinct fixtures, release origins, input frames, independent controls and defect predictions. All twelve numbered claim plans resolve with the requested entries. The new target artifact checks require the queued replays.\n\nBatch formal-stream-baselines contains 12 original strict monoliths and seven JVM observations. Job 20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17 is the first registered comparison. Each claim and arm gets one CPU, four GiB and at most 600 seconds including preparation. The original setup, historical first attempts and existing results remain separate.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "xluxtwmmpulwkuwyysnutrvtorqmmrns",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ab5ff53859d920555e48c74ce786d4489df58c1d",
+      "immutable": true,
       "summary": "Check stream partitions and receiver transitions (verification pending)",
       "body": "Restrict each symbolic mask at the original numbered entry, independently reconstruct its exact signed cover, and compare the UTF-8 selector with the compiled Inputs.at. The Codec arm interprets the actual class files with symbolic 32-bit values, checks prestate, poststate, ordered live bytes, frame and call guards, and asks the pinned solver to discharge every non-identical equality. A missing premise or unsupported operation keeps the result open.\n\nBatch formal-stream-methods has twenty rows. Job 20261205-070248-formal-stream-method-transition-chunks-1-47893c69 is the Codec 1.15 C03 transition arm. The other rows include exact released siblings, altered live tails, the split stripe, independent EOF and cold factory controls and ordinary numbered replays. Both proof workers compile. Direct qualification tests rejected a missing interval, compensating overlap and foreign decoder binding.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "zsulzmtrrrqnskqwwpvmnoxpmxsztwyu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bda5e893832b4dde39d33dbdb2292b73e9fea21b",
+      "immutable": true,
       "summary": "Rebind Codec arms to the setup caller class (verification pending)",
       "body": "Setup recorded a second compiled identity for the same Incremental.java. The first numbered caller has class digest fd11cec1dede; the setup caller has digest 2b190de09b60. Register the exact-class pair separately, compile with the recorded JDK 21 and release 8, check both class identities, and retain the first measurements. The original release archive and other classpath slots are unchanged.\n\nThe formal-stream-setup-caller batch registers twelve exact-class monolith, transition, original JVM and control measurements. Its row map and per-side setup job digests are committed. The worker compiles and all twelve original target registrations plan.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "pywuzrsrmkppvzvqtwzqvlpwkxxllztl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "744df3b950c3c2f6c7e74e25b8d19f13f7f82f19",
+      "immutable": true,
       "summary": "Publish pinned stream receipts and queue clean replays (verification pending)",
       "body": "The release reviews and numbered handoff now reopen the original collector, exact job command, frozen registration, classpath, raw observation and bounds. Both XXH32 releases completed all 262144 JVM histories. On example 341, the streaming and BOM readers retained the original units on 5578 histories. The constructed separate decoder yielded fffdfffd on split é, with EOF independently true. Its finding is scoped to that fixture.\n\nThe independent fresh-process batch formal-stream-clean repeats the release observations, controls and exact Codec caller proofs. Job 20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd asks the pinned Lean kernel to compare the actual reference expressions to StreamHash. The two cold factory attempts attach their first ClassLoader.loadClass receipt to the released comparison. The standalone handoff and collector checks reopened the observed results.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "zlrtzmvnwwmusuxltmsxswmpozzoxzpp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98e3ef28804bd61be2d738b565320ed7ddcc2693",
+      "immutable": true,
       "summary": "Retain pilot, selector and replay first attempts (verification pending)",
       "body": "Price the symbolic pending-block and restart implications separately on both Codec releases. Keep the original selector observer that emitted all 5578 rows and a JVM perf warning, then rerun it with performance counters disabled. The numbered replay dispatcher requires explicit driver arguments; case-local replay controls declare those modes and the worker now verifies completion. The proof entries, assertion bounds and original job receipts stay available.\n\nThe job maps formal-stream-receiver-pilots, formal-stream-map-retry and formal-stream-numbered-replays include 20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2 and 20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3. The interval test suite passed all twelve tests, rejected a compensated coverage hole and refused a foreign binding. The updated test inventory passed lint.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "oyktlvqptkyyxoyyuolzwtklnnowtsll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5a5d698bec9090afb29dacb7a940949474c630b3",
+      "immutable": true,
       "summary": "Bind structured observations to released stream targets (verification pending)",
       "body": "The standard numbered route consumes one JSON object per observation. The new case-local drivers exercise the released API independently of the registered adapter, count every agreed history by seed or length, and reject missing or repeated groups. The original plain-text drivers, their exact target manifests and all measured initial attempts are preserved for each matched comparison.\n\nBatch formal-stream-structured-observers includes job 20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948. Both public numbered claims plan, the frozen and current observer hashes match their separate registrations, and both case oracles refuse an empty observation. The independent audit reopens collected proof inputs and explicitly challenges changed guards, missing intervals or receiver evidence.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "xxwlksrzxksmnzoylpzpznsvqlmvzpsq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "17fc8795284b3f132c9060cd58dfb590044dc475",
+      "immutable": true,
       "summary": "Charge checkout export to matched stream arms (verification pending)",
       "body": "The first long measurements spent up to 94 seconds exporting their source before their 600-second step budget. Preserve their elapsed cost, mark over-budget rows, and repeat the affected original strict and symbolic interval comparisons from the recorded runner attempt start. Reserve eight seconds for output capture. Codec repeats use the exact setup class.\n\nBatch formal-stream-whole-envelope has twelve rows. The budget check was exercised with 97 seconds already consumed, leaving 495 after the capture reserve. Both frozen target manifests still resolve to their original release entries from a clean temporary directory. The interval report reopens coverage and records the smallest unresolved word and mask.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "ztvyzrtwoorkvkwqtxmysqsssqzwykrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5a86f14e9bf921d53869b3030d072ca002de1d9c",
+      "immutable": true,
       "summary": "Reopen stream proofs and challenge live bindings (verification pending)",
       "body": "The independent audit reads the original collector and compilation receipts, checks the archived formula with Z3, rebinds boot classes to the pinned JDK module image, and reruns the original and altered public callers. It must reject a borrowed BOM leaf, a compensating duplicated mask, a missing transition premise, and a changed receiver or factory with identical caller bytes. Published target handoffs now reopen evidence through the same checked collector path.\n\nJob 20261205-074448-formal-stream-indepe-reopen-955294de waits for the original and independent measurements. Its kernel prerequisite 20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e retains the first attempt and makes the empty-tail XOR-zero simplification explicit. The other eleven generated identities already closed. Per-release raw receipts distinguish the factory lookup at line 164 on 1.7.1 from line 166 on 1.8.0.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "wxsmykvmwyxqyyutpsvzxlttmzooqtlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0ca76f00f505560f231c5c37ce5f3b1fc5345b87",
+      "immutable": true,
       "summary": "Bind XXH32 coordinates to their compiled uses (verification pending)",
       "body": "Project the exact selector prefix from the compiled public caller. The selected locals come from the actual safe-factory seed, framed length and cut-bit expression. A separately registered observer must reproduce all 262144 seed/length/mask triples and both guard exits; every instruction before the observation is compared byte for byte with the unmodified caller. The projection has its own evidence scope and never replaces the caller in the hash proof.\n\nThe two jobs in formal-stream-compiled-coordinates include 20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944. The public reviews also retain section-level toolchains, falsifiers, the repaired-only BOM deployment, per-side JVM receipts and whole-job costs. The isolated 129-test trace suite passed.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "rmvplymysllkmylkmvryyqmstqlyksqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fc3fdd2629d50b2aa5a8ee743bb0985e97bc11c1",
+      "immutable": true,
       "summary": "Validate stream releases as numbered pairs (verification pending)",
       "body": "A release-preservation control must record both original sides to satisfy the numbered replay predicate. Register one positive release-pair replay for each project. Both archives are taken from the same task receipt, and the direct versus adapter results must agree on every registered input. The opt-in JVM control flag disables HotSpot performance counters whose inter-process warning contaminated structured stdout; both the source and launched flags bind it.\n\nThe formal-stream-paired-targets batch contains one two-sided replay for Codec and one for XXH32. Both pairs plan, and each revision locks the registered diagnostic flag. The earlier single-side attempts, including their original oracle and ingestion errors, remain independently identified.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "uyszlyxuoywtovzvtvuznonrukkxsmmn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "49c25415bc9be1cab6182a855df8639b600eb460",
+      "immutable": true,
       "summary": "Certify the empty tail at the finalizer boundary (verification pending)",
       "body": "Lean reports that its simp lemma for 0#32 did not rewrite the model’s literal (0 : Word). Keep both prior kernel receipts. Decide the exact 32-bit identity h XOR count = (h XOR 0) XOR count and apply congruence to the compiled-reference finalizer. The other eleven kernel statements and the original StreamHash model stay pinned.\n\nThe formal-stream-kernel-congruence and formal-stream-audit-congruence jobs rerun the kernel and independently validate the original receiver and JVM controls. The collector also packs early numbered replays with their original path and digest before removing duplicate working copies. Ordinary handoff reads the archived source registration and collector without invoking Git or a prover.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
     },
     {
       "change_id": "ulvoqwxxwonzyowmvtvltnsmtrzzpklx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "11b9666851d05e01780e2d95fb147a5ed22767bf",
+      "immutable": true,
       "summary": "Freeze committed stream inputs for the clean audit (verification pending)",
       "body": "Both numbered positive release pairs validate their original JVM controls, and the byte-identical portions of the compiled XXH32 selectors cover all 262144 triples per release. The exact Codec proof and fresh independent repeat agree on both releases. Lean checked all twelve reference identities; the report identifies its native bit-vector decision reductions and the independent solver trust.\n\nThe earlier clean audit was admitted after its kernel job finished but before the collector committed its receipt, and correctly withheld the result. The formal-stream-audit-snapshot job reads 27 fixed original and independently repeated packets, each verified against its actual collector before submission, with no live-queue discovery step. The earlier attempts and their blockers are kept beside the successful inputs.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
