@@ -1,0 +1,173 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "chunks.Inputs#eof(int)",
+    "domain": "code: int",
+    "assume": "code >= 0 && code < 5578 && code >= 738 && code < 746",
+    "assert": "result == 1",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.1 s; loops unwound 160 times with unwinding assertions",
+    "problem": null,
+    "statement": "leaf-22/work/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ chunks.Inputs#eof(int) satisfies `result == 1` on every input where code >= 0 && code < 5578 && code >= 738 && code < 746 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.1 s; loops unwound 160 times with unwinding assertions)\n  not vacuous: eof(code=744) reaches the calls\n",
+    "work": "leaf-22/work",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.068471614,
+      "properties": 1,
+      "unwind": 160,
+      "max_array_length": 48,
+      "stage": null,
+      "native": {
+        "paths": 12,
+        "merges": 0,
+        "solver_calls": 34,
+        "solving_seconds": 0.015164407,
+        "gates_evaluated": 2042,
+        "evaluating_seconds": 0.000065161,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 2164,
+        "clauses": 7109,
+        "seconds": 0.067196055,
+        "loading_seconds": 0.00100522,
+        "decoding_seconds": 0.000142547,
+        "encoding_seconds": 0.015018804,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 29.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 29.0,
+          "seconds": 0.067,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.036,
+            "encoding": 0.015,
+            "solving": 0.015,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 2164,
+            "clauses": 7109
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 28.932,
+          "seconds": 0.019,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.003,
+            "lowering": 0.0,
+            "symbolic": 0.016,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 463,
+            "clauses": 1461
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.153,
+        "setup": 0.009,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.086,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.057
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "code",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "code: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "code >= 0 && code < 5578 && code >= 738 && code < 746",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result == 1",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 160,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found eof(code=744).",
+        "witness": "eof(code=744)"
+      }
+    }
+  }
+]
