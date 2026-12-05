@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T08:58:06.592Z",
-  "duration_seconds": 1697440,
+  "ended": "2026-12-05T10:03:03.474Z",
+  "duration_seconds": 1701337,
   "stats": {
-    "turns": 3022,
-    "api_calls": 12609,
-    "tool_calls": 10985,
+    "turns": 3025,
+    "api_calls": 12632,
+    "tool_calls": 11008,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31528,
-      "output_tokens": 4956060,
-      "cache_read_input_tokens": 4137755724,
-      "cache_creation_input_tokens": 16736397
+      "input_tokens": 31582,
+      "output_tokens": 4964963,
+      "cache_read_input_tokens": 4146504069,
+      "cache_creation_input_tokens": 16752890
     }
   },
   "tools": {
-    "Bash": 10526,
+    "Bash": 10549,
     "SendMessage": 215,
     "Edit": 77,
     "ToolSearch": 38,
@@ -491,24 +491,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T08:58:06.592Z",
-      "turns": 98,
-      "api_calls": 334,
+      "ended": "2026-12-05T10:03:03.474Z",
+      "turns": 101,
+      "api_calls": 357,
       "usage": {
-        "input_tokens": 860,
-        "output_tokens": 114836,
-        "cache_read_input_tokens": 82728791,
-        "cache_creation_input_tokens": 343566
+        "input_tokens": 914,
+        "output_tokens": 123739,
+        "cache_read_input_tokens": 91477136,
+        "cache_creation_input_tokens": 360059
       },
-      "peak_context_tokens": 372167
+      "peak_context_tokens": 388660
     }
   ],
   "log": {
-    "sha256": "2f1038e3f9f7eb47f7dde38a30009cfc8e3e86becd66384b2c45c1f655ed6695",
-    "bytes": 190763003,
-    "lines": 112790,
-    "gzip_bytes": 29574103,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2f1038e3f9f7eb47f7dde38a30009cfc8e3e86becd66384b2c45c1f655ed6695.jsonl.gz"
+    "sha256": "85f331f7178cfd1a045a03ca71922589189c5b898b4f6dc4729adc1fe473359b",
+    "bytes": 190998328,
+    "lines": 112956,
+    "gzip_bytes": 29602304,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/85f331f7178cfd1a045a03ca71922589189c5b898b4f6dc4729adc1fe473359b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31719,6 +31719,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "2f1038e3f9f7eb47f7dde38a30009cfc8e3e86becd66384b2c45c1f655ed6695"
+    },
+    {
+      "change_id": "ommmtwxtrlwmzmyzvrqnzkvpypvuuoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "85f331f7178cfd1a045a03ca71922589189c5b898b4f6dc4729adc1fe473359b"
     }
   ],
   "logs": {
@@ -37921,6 +37929,12 @@
       "lines": 47540,
       "gzip_bytes": 13394366,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/85a31d47152d63b2a61ee4c2350615fdd318bc39049fb3673d9a237c6cf22902.jsonl.gz"
+    },
+    "85f331f7178cfd1a045a03ca71922589189c5b898b4f6dc4729adc1fe473359b": {
+      "bytes": 190998328,
+      "lines": 112956,
+      "gzip_bytes": 29602304,
+      "url": null
     },
     "85f77ebb868e425acffd02a59135626c412f39985c7b0f1ae41b6b566a3932d5": {
       "bytes": 145113029,

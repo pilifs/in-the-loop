@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T08:25:52.134Z",
-  "duration_seconds": 1540089,
+  "ended": "2026-12-05T10:01:53.599Z",
+  "duration_seconds": 1545850,
   "stats": {
     "turns": 544,
-    "api_calls": 5968,
-    "tool_calls": 5206,
+    "api_calls": 5979,
+    "tool_calls": 5215,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113783,
-      "output_tokens": 3779744,
-      "cache_read_input_tokens": 2044585671,
-      "cache_creation_input_tokens": 11601126
+      "input_tokens": 113811,
+      "output_tokens": 3785292,
+      "cache_read_input_tokens": 2048634675,
+      "cache_creation_input_tokens": 11612845
     }
   },
   "tools": {
-    "Bash": 4651,
-    "SendMessage": 198,
+    "Bash": 4659,
+    "SendMessage": 199,
     "Edit": 109,
     "Read": 74,
     "Write": 66,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-05T08:25:52.134Z",
+      "ended": "2026-12-05T10:01:53.599Z",
       "turns": 10,
-      "api_calls": 217,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 540,
-        "output_tokens": 125097,
-        "cache_read_input_tokens": 54916651,
-        "cache_creation_input_tokens": 333527
+        "input_tokens": 568,
+        "output_tokens": 130645,
+        "cache_read_input_tokens": 58965655,
+        "cache_creation_input_tokens": 345246
       },
-      "peak_context_tokens": 362572
+      "peak_context_tokens": 374291
     }
   ],
   "log": {
-    "sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139",
-    "bytes": 102744253,
-    "lines": 50011,
-    "gzip_bytes": 17228109,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139.jsonl.gz"
+    "sha256": "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2",
+    "bytes": 102880451,
+    "lines": 50094,
+    "gzip_bytes": 17244654,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2.jsonl.gz"
   },
   "subagents": [
     {
@@ -28502,6 +28502,22 @@
       "summary": "Freeze committed stream inputs for the clean audit (verification pending)",
       "body": "Both numbered positive release pairs validate their original JVM controls, and the byte-identical portions of the compiled XXH32 selectors cover all 262144 triples per release. The exact Codec proof and fresh independent repeat agree on both releases. Lean checked all twelve reference identities; the report identifies its native bit-vector decision reductions and the independent solver trust.\n\nThe earlier clean audit was admitted after its kernel job finished but before the collector committed its receipt, and correctly withheld the result. The formal-stream-audit-snapshot job reads 27 fixed original and independently repeated packets, each verified against its actual collector before submission, with no live-queue discovery step. The earlier attempts and their blockers are kept beside the successful inputs.",
       "log_sha256": "0102c6f6e853904f2f178aa6747a15f4ce996633937793ed463b0ce66f9a4139"
+    },
+    {
+      "change_id": "zzqkwxkttnmlmnxzkzlosxqqsyxtvkmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2"
+    },
+    {
+      "change_id": "ommmtwxtrlwmzmyzvrqnzkvpypvuuoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2"
     }
   ],
   "logs": {
@@ -32100,6 +32116,12 @@
       "lines": 25150,
       "gzip_bytes": 9034357,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/cf0b12dac4c1f4b17af5cf80e2adca95baa4d353d98c5e9e95f3b9932493c9e0.jsonl.gz"
+    },
+    "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2": {
+      "bytes": 102880451,
+      "lines": 50094,
+      "gzip_bytes": 17244654,
+      "url": null
     },
     "cfeb259a149fdaaf91ed0631d67f3c894d4cc76fb3865d5970b387997a346f9b": {
       "bytes": 67674159,
