@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T16:44:09.519Z",
-  "duration_seconds": 1725403,
+  "ended": "2026-12-05T21:37:00.447Z",
+  "duration_seconds": 1742974,
   "stats": {
     "turns": 3064,
-    "api_calls": 12935,
-    "tool_calls": 11305,
+    "api_calls": 12947,
+    "tool_calls": 11318,
     "tool_errors": 113,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32302,
-      "output_tokens": 5111395,
-      "cache_read_input_tokens": 4235798012,
-      "cache_creation_input_tokens": 17137547
+      "input_tokens": 32332,
+      "output_tokens": 5120186,
+      "cache_read_input_tokens": 4239630256,
+      "cache_creation_input_tokens": 17471989
     }
   },
   "tools": {
-    "Bash": 10829,
+    "Bash": 10841,
     "SendMessage": 229,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
     "Write": 30,
     "TaskStop": 22,
-    "AskUserQuestion": 19,
+    "AskUserQuestion": 20,
     "ListAgents": 9,
     "Skill": 5,
     "PushNotification": 4,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T16:44:09.519Z",
+      "ended": "2026-12-05T21:37:00.447Z",
       "turns": 27,
-      "api_calls": 215,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 498,
-        "output_tokens": 106823,
-        "cache_read_input_tokens": 51729995,
-        "cache_creation_input_tokens": 306719
+        "input_tokens": 528,
+        "output_tokens": 115614,
+        "cache_read_input_tokens": 55562239,
+        "cache_creation_input_tokens": 641161
       },
-      "peak_context_tokens": 335827
+      "peak_context_tokens": 354899
     }
   ],
   "log": {
-    "sha256": "fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9",
-    "bytes": 196694444,
-    "lines": 115681,
-    "gzip_bytes": 30612167,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9.jsonl.gz"
+    "sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa",
+    "bytes": 196897608,
+    "lines": 115798,
+    "gzip_bytes": 30637509,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32225,291 +32225,307 @@
     },
     {
       "change_id": "xktutulsqkwrrqoxlvunookmmsrzxnwl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa7653c83eeffc1f25641af6756fa49f36e02371",
+      "immutable": true,
       "summary": "Stage the proof storage briefs, split in two by the user, for the queue",
       "body": "At the user's word (2026-12-05), their brief in-the-loop-proof-storage-lifecycle-brief.md (one storage router for setup, readiness and jobs; a durable map in Git; inputs recoverable by key; reversible, measured cleanup) is staged unchanged, with the two briefs it was split into: in-the-loop-proof-storage-current-drive-brief.md builds everything on the machine's one disk under a configured data root laid out as the drive will be, so that moving the root later is a configuration change; in-the-loop-proof-storage-two-drives-brief.md runs once the proposed 4 TB drive is attached, lists the root steps that are the user's, moves the data root onto the drive, and runs the tests that need two disks before recommending production settings. Both are product briefs with no setup, to be queued back to back right before the Kafka campaign; each adds the VF-121 principle that every new writer records its change and takes its turn.",
       "log_sha256": "cbd99af6e3aee61e74a120f496cc9302be3bcc545c10b2cd32e76543aa750053"
     },
     {
       "change_id": "noqqxvvrwqyvumnwrnrpxvpnylqwukto",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "99ee01a8b3b9062707bfd0257922c831d14f6841",
+      "immutable": true,
       "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
       "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "mnkwzrlzzzzmpsykworvppxrnvyowymv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6bd662c80a6a16eca5a5f07b8dbe67f8b207fc04",
+      "immutable": true,
       "summary": "Stage the promotion log throughput brief for the queue",
       "body": "At the user's word (2026-12-05), their brief in-the-loop-promotion-log-throughput-brief.md (publish a release's logs in parallel within the host's CPU, memory and transfer budgets, byte for byte as the serial writer would, with a profiled baseline, a fixed count of published logs, crash and contention tests, and a fast-link target) is staged for the end of the queue. At their word it gains a section of three adjacent fixes the first live promotion with the new writer showed: re-read sealed, unpublished logs after each rules stamp instead of at promotion time (956 of 1,258 were read during the release); have the release take the machine's checkpoint lock around its push, so nobody holds checkpoints by hand (a hold stalled a delegated round for about an hour; a case of VF-121); and have the dry run or rehearsal estimate a live release's duration, with a rehearsal cut off after its writer saying so in its record.",
       "log_sha256": "cbd99af6e3aee61e74a120f496cc9302be3bcc545c10b2cd32e76543aa750053"
     },
     {
       "change_id": "kzlozyuumwswumurxntplwvsnolqynro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cfbc82f09751c332f49bdbd974cf047c946f591d",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c5af6af50249-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "e62b35d3e4b54a8829b6efbd877810b7231322476288af58859b25d60b900ff3"
     },
     {
       "change_id": "myptooyyzzwqolmxrxnymvonxrtolkuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c13daed746432dbfc94c358a65af41567f357983",
+      "immutable": true,
       "summary": "Register Kafka share-session callback ownership histories",
       "body": "Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.\n\nChecked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "kwspnvmnzyxzqvwkwvxvupvyolrrulrt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e1810dc1456dbf0e9874c52e2a55040858aa3048",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-kafka-24425-8bb0dfe85a66-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "039b3aca4f2a3159b663be6e24fb27bf6fa63a387907cde0bd691e3c4928033a"
     },
     {
       "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4b673e4693786307ed1e16c32d66d930748c990",
+      "immutable": true,
       "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
       "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "lzyoktyznsllmtlmqtvrrroprzspwnxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c04ec95f5bed7a70ed1c4432a2ad6688c08205f",
+      "immutable": true,
       "summary": "Merge the advisor's staging of the proof storage briefs and the promotion log throughput brief",
       "body": "Brings in two changes from advisor-notes, at the user's word: xktutulsqkwr stages the user's proof storage lifecycle brief and its two parts (on today's drive under a configured data root; with the 4 TB drive attached), and mnkwzrlzzzzm stages the promotion log throughput brief with the section the user asked for on three adjacent fixes the live release showed. Each staged copy was checked byte for byte against the user's source. The advisor's trace manifest, conflicted three ways, was taken from its later commit. Parts 1 and 2 are queued before Kafka, the throughput brief at the end; the lifecycle brief is staged only as the split's source.",
       "log_sha256": "ab9b8f05770d322dcc7da83637e64f7717952112a1dff58e76c9347fe09960b7"
     },
     {
       "change_id": "poozpkznzwlkvmnnkolyzknkynxspluy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5befeaba50ba275907113f40bcd194607b83cfc7",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-proof-storage-current-drive",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-storage-current-drive-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-current-drive-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
       "log_sha256": "7d002ac2af913d01378417ec8ac7875c5c8ee8ce579cc82ad173accb6ab10260"
     },
     {
       "change_id": "rouotusnpkypvrqwquryonzltksqnqry",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7b387f05a9c7c8761caddb2a12d8b227b995f9a9",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-proof-storage-two-drives",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-proof-storage-current-drive, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
       "log_sha256": "7d002ac2af913d01378417ec8ac7875c5c8ee8ce579cc82ad173accb6ab10260"
     },
     {
       "change_id": "nywywnrltqpkqkolxmqvrunsnonsllkw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "03f789c68b1084fd7aa9112e9e105119d8d43ae7",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-promotion-log-throughput",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
       "log_sha256": "7d002ac2af913d01378417ec8ac7875c5c8ee8ce579cc82ad173accb6ab10260"
     },
     {
       "change_id": "mxzxppxwvzqpukvmulnkooroktuspysl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "135fe98c0973eed3e3762696e33e24722c621434",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pin-3781aa57: passed: 1 passed step(s) in 1.4s, peak 393.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-kafka-24425-8bb0dfe85a66-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "1119c6b292132c8e545199d8c9020ac64a4ef915e54b9e982db1bb9360bbc203"
     },
     {
       "change_id": "uqnunqnwolpvrxyytxnpmykmwxspvqxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bb690163412c9248bd32d5de54e5c9fe14be2ddb",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-jackson-core-1825-c5af6af50249-brief-setup reads what its jobs returned.",
       "log_sha256": "d66cbf979bd0bf1887c6c3ce048913fa05cdac7f5e1bceaeca7189c614a8afc0"
     },
     {
       "change_id": "sxoyxvvuptkowllrtlpnxyywnpmorrny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7eb1b6a762dfba1e44c94b637545bb4191769915",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "298ed0e7d6b6a229c3338345bb4675fc16e0e084c9cebebbae48bf16ad8be605"
     },
     {
       "change_id": "lytnyyzlwlystlumwqvyonzqrspmwlvl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2caca5f351b6aa06df265448b978701ca72d12ad",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-161156-resolve-13771c05f14b-pr-1825-rebuild-its: passed: 1 passed step(s) in 40.7s, peak 884.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-kafka-24425-8bb0dfe85a66-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "4ccb09e3852ede8eff1d0eb38b1a62b6181af860419360ebf8e15efa243ba33c"
     },
     {
       "change_id": "zputxtpzmutnmlqttszzuksvzlrnwlzl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "09cb40ebcfbbfc0ed59c9a3a5117a5d0a48783bc",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4: passed: 1 passed step(s) in 18.9s, peak 369.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8e3d91413fc85731af783e55fa6d408038ccbedfcb19d351a654f9546c4bf434"
     },
     {
       "change_id": "vntwpkprmxmmqovwottzlntuyultrnnk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "904b8e73da4ffe2373049d09d1a10f819de63e3d",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup into the line",
       "body": "The single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup (session 23e3097d-7fec-44e5-bc81-f3eff8f6796d) worked in the workspace proof-line-ac36890e5191dab21c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "ysvynzuqmknxnqvrxwltpzznyyuyrvtl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5ad1eb82037be3fd65e51c906df680e0a490be09",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-c5af6af50249-brief-setup finished its pinned setup phase.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "vwsnrqmpxzmxtqpzpsyzwytquytsszmx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "86ddb5f262b276f9137ea3ba2e2226dfd2860b59",
+      "immutable": true,
       "summary": "Set the blocked entry pr-jackson-core-1825-c5af6af50249-brief aside",
       "body": "pr-jackson-core-1825-c5af6af50249-brief is blocked at notes: single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it). It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "pntyxkxtmzrpnrztuzowtnwrsopvspqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a886b6ca194ca0319b3d8726b1afb2404b45a6e2",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-kafka-24425-8bb0dfe85a66-generate into the line",
       "body": "The single-agent run pr-kafka-24425-8bb0dfe85a66-generate (session aae1e113-0e8d-4a77-9dc6-7a50f551d38b) worked in the workspace proof-line-184837f2ef06b194d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "lwookmokwqtuszrkznulkwuyztqpzpyo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "003b7e6cc2de1c6bff14eccb625fea04c3398e06",
+      "immutable": true,
       "summary": "Set the blocked entry pr-kafka-24425-8bb0dfe85a66 aside",
       "body": "pr-kafka-24425-8bb0dfe85a66 is blocked at generate-land: single_run.py land pr-kafka-24425-8bb0dfe85a66-generate: single_run.py: the merge is made but its commit reported: the check after commit pntyxkxtmzrp found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "qysmztmmyvwqzvtzzsokvsopupktvlxm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3b721af01e13ce2eba60f21c4eb8ca1c4fe7a9f7",
+      "immutable": true,
       "summary": "Take an absolute home path out of the queue's set-aside commit message",
       "body": "The queue's commit setting pr-jackson-core-1825-c5af6af50249-brief aside quoted single_run.py's blocker, which names the setup notes file by its absolute path under the user's home directory; the trace manifest copies commit messages, so check reported it as an unredacted home path and username. The commit (vwsnrqmp, not pushed) is reworded with the path relative to the checkout; its LLM-Trace line is unchanged.",
       "log_sha256": "fe3ed8900c96b6496310a491d274acaee13d42114edd5ff18b852f141477d368"
     },
     {
       "change_id": "uuuxkokkyzmzkmwwtsxvprxpzrtqruvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3bd7e8e90a169abc3ca4b70af032f157d21d4e10",
+      "immutable": true,
       "summary": "Release pr-kafka-24425-8bb0dfe85a66 from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-kafka-24425-8bb0dfe85a66`: it returns to the brief queue at its place, at the line's e76531a9184b.",
       "log_sha256": "2f8080ebfab6e2e1fd8ac5039e12bcedfe1b4fc28a038536d7774890353a1ccb"
     },
     {
       "change_id": "tvtsllvpsqpyvlyzvynklvlvrznsnxkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b17030a1f0ed9cbecd9ec49a6cd32d5e76dd63a0",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-kafka-24425-8bb0dfe85a66-generate finished its pinned generate phase.",
       "log_sha256": "d693bedfa7757c8a52460e1a42b9f9e407fc3f0da6db87152e083ddb5462c8a0"
     },
     {
       "change_id": "kqsxpmpvvwlltwmlsppulpymnnypuolp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c5750427e22a04e3126fa2b4a6d567a47566850",
+      "immutable": true,
       "summary": "Return pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list",
       "body": "The landed line at 210243b3fffe no longer holds what blocked pr-jackson-core-1825-c5af6af50249-brief at notes (single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it)): it is back in the brief queue at its place, with its records, and nothing of it that landed is run again.",
       "log_sha256": "d693bedfa7757c8a52460e1a42b9f9e407fc3f0da6db87152e083ddb5462c8a0"
     },
     {
       "change_id": "vtunmsysyllpkztmlxwnsnxprlqxrltt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "04b98fb298addcfd6be61612c6ca0688020952ad",
+      "immutable": true,
       "summary": "Record the queue's state and the Jackson setup's resolution jobs after a commit race",
       "body": "At 16:28:34 the Jackson setup agent's commit in its own workspace and the queue's next crossed, and the unpushed line since develop 8e1bcf77 came out in two copies (identical trees, differing only in trace trailers). The copy that carries both sessions' trailers, and that the running agent's workspace sits on, is kept; the duplicates are abandoned. This commit holds what the queue and the watcher's wait had not been able to commit: the queue setting pr-jackson-core-1825-c5af6af50249-brief aside again while its setup run writes its record, the two resolution jobs that setup admitted with their readiness records, and the case's assembly record.",
       "log_sha256": "6c27c515b70ad46aab94250ccbf1d0f69512eb9924e21504c1355025f75f3951"
     },
     {
       "change_id": "ylxtooxzxkyzxywqkpvlwnzololqvkky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f3bdd060f15cee10321d1402ed23257602fc11ad",
+      "immutable": true,
       "summary": "Take an absolute home path out of the queue's return-from-dead-letter commit message",
       "body": "The queue's commit returning pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list quoted the earlier blocker, which names the setup notes file by its absolute path under the user's home directory; the trace manifests copy commit messages, so check reported it in two sessions. The commit (kqsxpmpv, not pushed) is reworded with the path relative to the checkout; its LLM-Trace lines are unchanged.",
       "log_sha256": "8be8a25c3326c4060103645bb7d3a96c1148037651fe786df20280598d778875"
     },
     {
       "change_id": "ntrtssslxsmkzurlswrwvwyrupuzsqov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "766a7a0668fc3356fb342a711fa81822051b3a1c",
+      "immutable": true,
       "summary": "Return pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list",
       "body": "The landed line at 210243b3fffe no longer holds what blocked pr-jackson-core-1825-c5af6af50249-brief at notes (single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it)): it is back in the brief queue at its place, with its records, and nothing of it that landed is run again.",
       "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
     },
     {
       "change_id": "zlyyzuxosnklrtussmumqzwntkmqpros",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4052a030c3a0965d08ac4fa8763746d50dc7595",
+      "immutable": true,
       "summary": "Set the blocked entry pr-jackson-core-1825-c5af6af50249-brief aside",
       "body": "pr-jackson-core-1825-c5af6af50249-brief is blocked at notes: single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it). It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
     },
     {
       "change_id": "ztsryuzoutvtklunytpusrwwuxxowmkq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c2a86763d16e9a0f3045ab18210313bba4ec9041",
+      "immutable": true,
       "summary": "Queue the brief pr-kafka-24425-8bb0dfe85a66-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-brief.md is copied unchanged to verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-kafka-24425-8bb0dfe85a66, with its own settings {\"generate\": \"none\"}. It was written by the generation run pr-kafka-24425-8bb0dfe85a66-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-urls.md.",
       "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
     },
     {
       "change_id": "sxtmnnquvrzvvuolxqqrwlmzmmzowrqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0f80282e3d214f7b666fad159a766a047ed0ef06",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
       "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
     },
     {
       "change_id": "yqywzywxmrxwnokutzvzqrmsxlspwmrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3bc6508f6e3427d7b9bb061e0da642ffacb8a38d",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-kafka-24425-8bb0dfe85a66-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
     },
     {
       "change_id": "qwnytxklqvuyokwokvkuwqtkxvwvnztz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa3f859f8afcb8390b91dd335e1f32d1559b3ef2",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261205-162836-resolve-90334fd130f2-pr-1825-build-the-j: passed: 1 passed step(s) in 1m53s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-162836-resolve-df090069cb9c-pr-1825-the-plan-s: passed: 1 passed step(s) in 1m53s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "fc9eb7523d756018b8c766c308148b38b3a266433e1b8b8455ef0e4ac15cdabf"
     },
     {
       "change_id": "xyqoxtzwvznyrwssplnroxovrswkuxlx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "efabf95e248206c9e5d06ea192ac521fb2b248d3",
+      "immutable": true,
       "summary": "Hold pr-jackson-core-1825-c5af6af50249-brief in the dead-letter list",
       "body": "pr-jackson-core-1825-c5af6af50249-brief stays in the brief queue's dead-letter list whatever the line does: Kept in the dead-letter list until its setup run, continued after its four jobs come back, writes its setup record; until then each return and set-aside quotes a blocker naming an absolute path. `brief_queue.py release pr-jackson-core-1825-c5af6af50249-brief` ends the hold.",
       "log_sha256": "d43e44dc397546d0c4e2d703363bec9f14cc3e5fc44a58e4178409afbaf50740"
     },
     {
       "change_id": "ulwmovpnosnnuykqlszyskzkxvkuxyos",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e0642c8e8090406123bae32faa33c2a90446740f",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66: passed: 2 passed step(s) in 1m20s, peak 846.0 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10: passed: 3 passed step(s) in 1m59s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0a6d0c5471fc0121da5cfbe329067d4fe0e18cff6b83343b562208ef197f0b24"
     },
     {
       "change_id": "lzwpzqtrorvnnulmpqorqmlskwpwkvnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f7305d9e7d0f6d15e5263003240c0c3dbf4e0d8a",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9"
+    },
+    {
+      "change_id": "ztwltlopqnzxqkkqmmzvmwwxuvoqkkvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in ARCHITECTURE.md that the first real promotion is made and the writer's trial has run",
+      "body": "At the user's word (2026-12-05), after the first promotion with sync.py release (main 472c73dab0c1 -> 0d3841859eb3, 979 commits, annotated tag promotion-alpha/0d3841859eb3 on the commit, develop untouched; 1,258 logs published over about 90 minutes and a second run after 59 uploads failed on connection resets), ARCHITECTURE.md no longer lists a real promotion and the protection of the release tags as not built: the user considers the trial run and protects the tags on the remote with a ruleset. The Publication and promotion row now says promotions are made with sync.py release and promote.py stays only until it is retired. What is still not built is named: retiring the earlier writer and the tag's alpha name; retries, parallel publication and re-reading after a rules change (the queued promotion log throughput brief); the release taking the checkpoint lock (VF-121); and the items left as before (writer identity, segment reuse, cross-host budget, VF-100, VF-101). The specification's and CLAUDE.md's trial wording is not changed here.",
+      "log_sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa"
+    },
+    {
+      "change_id": "lsowwpolpwwxyzvpkpsllqyztswvzrrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's ARCHITECTURE.md update: the first real promotion is made",
+      "body": "Brings in change ztwltlopqnzx from advisor-notes, at the user's word: in ARCHITECTURE.md, sync.py release is the promotion writer (promote.py kept until it is retired), and the row asking whether a real promotion has been made now says yes (the 0d384185 promotion, tags under the user's ruleset) with what is still not built. Only ARCHITECTURE.md changes.",
+      "log_sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa"
     }
   ],
   "logs": {
@@ -33934,6 +33950,12 @@
       "gzip_bytes": 22232525,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/17dfa3462c321d8a3b4de30742b5a112d6052590eebab1a1cb79438424439b0c.jsonl.gz"
     },
+    "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa": {
+      "bytes": 196897608,
+      "lines": 115798,
+      "gzip_bytes": 30637509,
+      "url": null
+    },
     "184a2f3031674bb0e71d054f66349e48ce93bc6f6cbbff96dae8bb1459ffd5e1": {
       "bytes": 182183312,
       "lines": 107633,
@@ -34777,9 +34799,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2be3c600f9de68d4b9e5feb46f4e6eef527b5d22e698011985d91c49ade415b3.jsonl.gz"
     },
     "2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 190517123,
+      "lines": 112614,
+      "gzip_bytes": 29545790,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b.jsonl.gz"
     },
     "2bf791009dd20ce6a3bf664bdfb7c686f882ae6c854fd87af25ed9f520bc1bd2": {
@@ -35678,9 +35700,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3df61c1047a81218b474d176416a82cd1d538661997498280b0dcbe15bc843d0.jsonl.gz"
     },
     "3df855814f4d00d0a0251b804df8ebc5b5e339562c7dc4b604bc49b1ca92c3c8": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 190155683,
+      "lines": 112312,
+      "gzip_bytes": 29516303,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3df855814f4d00d0a0251b804df8ebc5b5e339562c7dc4b604bc49b1ca92c3c8.jsonl.gz"
     },
     "3dffaa5bb86aa33288e56d0d448ccc40522046d68cea45fb577060b783effa32": {
@@ -38524,9 +38546,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/794fde99a5c491f5e1c86b7e1a25cf9d1930bd1fc9d2381f5f9c604c269abe0a.jsonl.gz"
     },
     "797eb8e3383a303c2de2aa5690e27051f30342daff8e0571363e0dbce1d88c59": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 185685626,
+      "lines": 109763,
+      "gzip_bytes": 28779056,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/797eb8e3383a303c2de2aa5690e27051f30342daff8e0571363e0dbce1d88c59.jsonl.gz"
     },
     "797ffbc2ad35dbb4b619689273829e015c459891e9052d62264582efa9ec64dc": {
@@ -40717,9 +40739,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a57a6a65445ac917096afe1d025efe91aa7123ab7a260c0c22fb3d9035e988dd.jsonl.gz"
     },
     "a5af4cf3d93f8e533d96ee4e9f6e7dab15a1970a765329130d235d76aeb009b6": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 188715706,
+      "lines": 111216,
+      "gzip_bytes": 29349765,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a5af4cf3d93f8e533d96ee4e9f6e7dab15a1970a765329130d235d76aeb009b6.jsonl.gz"
     },
     "a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953": {
@@ -41778,9 +41800,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb731ef02f7b4be01af3e58fc6f720e8f5ab87880355432de0b32bff35d6ad32.jsonl.gz"
     },
     "bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 184614211,
+      "lines": 109057,
+      "gzip_bytes": 28623290,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4.jsonl.gz"
     },
     "bba6121b5a4c25a5cd235d0fe733722ea68ed11f63ae5a0a0383961752e4a543": {
@@ -45419,9 +45441,9 @@
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffa4616029208c8b940c02e4e5bc659c80328724dd3144d6fad0b88f4cca8452.jsonl.gz"
     },
     "ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 191716617,
+      "lines": 113384,
+      "gzip_bytes": 29711333,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419.jsonl.gz"
     },
     "fffe08ea204d5e266f7dc525a5348c4f96755b37743b8b1fa9c96c7abe593ca5": {
