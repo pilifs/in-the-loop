@@ -439,6 +439,18 @@ def rounds_of(entry: dict) -> dict:
     return entry.setdefault("rounds", {})
 
 
+def unreleased(data: dict, entry: dict) -> tuple[str, str] | None:
+    """(parent, round) when ENTRY is the case of a membership whose round's release has not finished: not every
+    membership has its entry and its record on the line yet. Nothing of such a round starts: a release that failed
+    half way has released no case (round_handoff.release finishes it, or says why it cannot)."""
+    member = entry.get("member") or {}
+    parent = next((e for e in [*data.get("entries", []), *(data.get("deadLetter") or [])] if e.get("name") == member.get("parent")), None)
+    state = ((parent or {}).get("rounds") or {}).get(member.get("round")) or {}
+    if state.get("state") != "released" or state.get("membersOnLine"):
+        return None
+    return parent["name"], member["round"]
+
+
 def phase_number(entry: dict) -> int:
     """The parent's phase now under way or next to start: its landed evaluator phases, counted from 0."""
     return len(entry.get("phases") or [])

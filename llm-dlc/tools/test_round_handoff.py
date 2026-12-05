@@ -61,7 +61,9 @@ class Campaign(Agents):
         self.leg_lines = {}   # what the line held when each leg under a view began
         held = lambda commit, path: [f for f in self.leg_lines.get(commit, ()) if f == path or f.startswith(path + "/")]
         for p in (mock.patch.object(worker_view, "missing_at", lambda root, commit, paths: {x for x in paths if commit in self.leg_lines and not held(commit, x)}),
-                  mock.patch.object(worker_view, "files_at", lambda root, commit, path: held(commit, path) if commit in self.leg_lines else [path + "/?"])):
+                  mock.patch.object(worker_view, "files_at", lambda root, commit, path: held(commit, path) if commit in self.leg_lines else [path + "/?"]),
+                  mock.patch.object(worker_view, "added_since", lambda root, commit: sorted(set(self.line_files) - self.leg_lines[commit])
+                                    if commit in self.leg_lines else [])):
             self.enterContext(p)
         listing = lambda files, prefix: {p: hashlib.sha256(raw).hexdigest()[:40] for p, raw in files.items() if p == prefix or p.startswith(prefix + "/")}
         world = self
@@ -1269,7 +1271,7 @@ class OneFamilyAtATime(Campaign):
                 self.poll()
             data = self.data()
             self.assertEqual(families.active(data), families.BAU)
-            self.assertIn("awaiting: round 1 of campaign is out, nothing of it is in the queue", data["families"]["blocked"][one]["why"])
+            self.assertIn("awaiting: round 1 of campaign is out, nothing of it can start", data["families"]["blocked"][one]["why"])
         self.drain()   # its release works again: the round's case is in the queue, and the family is ready for its next turn
         self.assertEqual(self.named(one)["rounds"]["1"]["state"], "sealed")
 
@@ -1539,6 +1541,94 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         self.assertIn("abandoned with round 1", self.named("pr-up-12")["disposition"])
         self.drain()
         self.assertEqual((self.named("pr-up-11-brief")["state"], sum(1 for c, run, _ in self.started if c == "start" and run == parent)), ("done", 1))
+
+    def test_a_round_abandoned_while_its_seal_is_written_is_not_settled_and_nothing_is_given_to_its_brief(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11)])
+        self.hand_off(parent)
+        real = brief_queue.commit
+
+        def called_off(root, paths, title, body):
+            if title == f"Seal round 1 of {parent}":
+                round_handoff.abandon(brief_queue, root, parent, "the campaign was called off")
+            return real(root, paths, title, body)
+        with mock.patch.object(brief_queue, "commit", called_off):
+            reports = self.drain()
+        entry = self.named(parent)
+        self.assertEqual((entry["state"], entry["rounds"]["1"]["state"], entry.get("awaiting")), ("done", "abandoned", None))
+        self.assertEqual(([r.get("settledRounds") for r in reports if r.get("settledRounds")], [r.get("roundProblems") for r in reports if r.get("roundProblems")]),
+                         ([], []), "no round is reported as settled, and nothing is raised for it")
+        self.assertEqual(sum(1 for c, run, _ in self.started if c == "start" and run == parent), 1, "and its brief is not returned to")
+
+    def test_a_release_that_fails_half_way_starts_no_case_of_its_round(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        real, calls = brief_queue.submit_member, []
+
+        def once(root, declaration, member, get=None):
+            calls.append(member["slot"])
+            if len(calls) == 2:
+                raise OSError("the comparison could not be written")
+            return real(root, declaration, member, get)
+        with mock.patch.object(brief_queue, "submit_member", once):
+            report = self.hand_off(parent)
+        self.assertEqual(report["roundProblems"], [f"release: {parent}: the comparison could not be written"])
+        self.assertEqual((self.named("pr-up-11")["runs"], self.running(), self.named(parent)["rounds"]["1"].get("membersOnLine")), ({}, [], None),
+                         "alpha has its entry, and nothing of the round is started before beta has one too")
+        code, out, err = self.queue("rounds", parent, "--json")
+        waits = out[0]["awaiting"]
+        self.assertEqual((code, waits["problems"], [p["slot"] for p in waits["positions"]]),
+                         (0, [f"release: {parent}: the comparison could not be written"], ["alpha--original"]), err)
+        self.assertEqual([(r["step"], r["why"]) for r in self.logged("round-problem")], [("release", "the comparison could not be written")])
+        self.drain()   # the next call finishes the release, and the round goes on as any other
+        entry = self.named(parent)
+        self.assertEqual((entry["rounds"]["1"]["state"], json.loads((self.root / entry["rounds"]["1"]["results"]).read_text())["denominator"]["byOutcome"]),
+                         ("sealed", {"reported": 2}))
+
+    def test_an_outage_while_a_round_is_released_refuses_nobody_and_is_asked_again_and_logged_once(self):
+        parent = self.product("campaign-brief.md")
+        alone = self.standalone(21)
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12), position("gamma", 13)])
+        real, asked = brief_queue.submit_member, []
+
+        def outage(root, declaration, member, get=None):
+            asked.append(member["slot"])
+            if member["slot"].startswith("beta"):
+                raise brief_queue.project_pr.Unreachable("GitHub metadata up/stream/pulls/12 returned HTTP 403")
+            return real(root, declaration, member, get)
+        records = [str(round_handoff.member_path(parent, "1", slot)) for slot in ("alpha--original", "beta--original", "gamma--original")]
+        with mock.patch.object(brief_queue, "submit_member", outage):
+            reports = [self.hand_off(parent), *[self.poll() for _ in range(3)]]
+            said = f"release: {parent}: round 1 is not released yet: beta--original could not be submitted (GitHub metadata up/stream/pulls/12 returned HTTP 403)"
+            self.assertTrue(all(any(p.startswith(said) for p in r.get("roundProblems") or []) for r in reports), reports[-1])
+            self.assertEqual(asked, ["alpha--original", "beta--original", "beta--original", "beta--original", "beta--original"],
+                             "the member that could not be asked for is asked for again at each call, and the one behind it waits")
+            self.assertEqual(([r in self.line_files for r in records], [(self.root / r).is_file() for r in records]),
+                             ([True, False, False], [True, False, False]), "no record says beta was refused: a record is for good")
+            self.assertEqual((self.running(), self.named("pr-up-11")["runs"], families.active(self.data()), self.named(alone)["runs"]),
+                             ([], {}, parent, {}), "nothing of the round is started, and a moment of it costs its family no turn")
+            self.assertEqual(len(self.logged("round-problem")), 1, "one line in the queue's log, not one a poll")
+            self.assertEqual([title for _, title in self.commits if "memberships of round 1" in title], [f"Record the memberships of round 1 of {parent} so far"],
+                             "what the first call wrote is on the line, and the calls that wrote nothing commit nothing")
+            self.assertIn("beta--original could not be submitted", self.named(parent)["awaiting"]["held"])
+            with mock.patch.object(families, "STALL_SECONDS", 0):
+                self.poll()
+            data = self.data()
+            self.assertEqual(families.active(data), families.BAU, "an outage that lasts gives the turn up, with its reason")
+            self.assertIn("nothing of it can start", data["families"]["blocked"][parent]["why"])
+            self.assertIn("beta--original could not be submitted", data["families"]["blocked"][parent]["why"])
+        self.drain()
+        entry = self.named(parent)
+        self.assertEqual((entry["rounds"]["1"]["state"], json.loads((self.root / entry["rounds"]["1"]["results"]).read_text())["denominator"]["byOutcome"]),
+                         ("sealed", {"reported": 3}), "GitHub answers again: every member is worked, none was refused")
+        self.assertEqual(len(self.logged("round-problem")), 1)
+        real_locked, writes = brief_queue.locked, []
+        with mock.patch.object(brief_queue, "locked", lambda root, what=None: writes.append(1) or real_locked(root, what)):
+            round_handoff._problem(brief_queue, self.root, parent, "release", None)
+        self.assertEqual(writes, [], "with nothing wrong and nothing on record, a poll does not write the queue for it")
 
     def test_a_round_declared_to_seal_on_a_budget_stop_returns_with_what_it_has_and_the_evaluator_waits_for_the_budget(self):
         # The limit is for the queue's lifetime here: one counted by wave begins again when the round's last case closes.

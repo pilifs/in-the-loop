@@ -62,7 +62,8 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
                   "llm-dlc/traces/00000000-old/summary.md": "an old session\n", "llm-dlc/decisions/single-old.md": "an old decision\n",
                   "examples/001-old/example.json": "{}\n", "verification/review-candidates.md": "candidates before\n",
                   "llm-dlc/loops/queue.jsonl": "{}\n", "llm-dlc/loops/pr-up-7-brief.md": "the brief of an earlier case\n",
-                  ".gitignore": "llm-dlc/traces/*/logs/\n"})   # a session's stored log is in no commit, as in the repository itself
+                  # a session's stored log is in no commit, as in the repository itself, and neither is what a narrowed checkout tells a search
+                  ".gitignore": "llm-dlc/traces/*/logs/\n/.rgignore\n"})
         self.snapshot = self.commit("before the campaign")
         job = lambda case, producer, number: json.dumps({"id": f"20261205-{number}", "labels": {
             "proof-line": [case], "proof-generation": ["1" * 64], "proof-producer": [producer]}})
@@ -146,6 +147,12 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         for path in tree["hide"]:
             self.assertFalse((folder / path).exists(), path)
         self.assertTrue(stored.is_file() and (folder / "llm-dlc/traces/11111111-sib/summary.md").is_file())
+        # An ordinary search of the checkout (ripgrep, in both clients) is told to leave the watched folders out, in a file no commit takes.
+        self.assertEqual((seen["searchIgnore"], (folder / ".rgignore").read_text().splitlines()[-1]), (True, "/llm-dlc/traces/"))
+        bare = self.tmp / "a-checkout-whose-gitignore-does-not-name-the-file"
+        bare.mkdir()
+        self.assertEqual((worker_view.search_ignore(bare, tree["watch"]), (bare / ".rgignore").exists()), (False, False),
+                         "where a commit would take the file, none is written")
         for path in (f"{PROJECT}/7/x-y/review.md", f"{self.own}/comparison.json", f"{PROJECT}/9/{PARENT_PIN}-{FIX_PIN}/comparison.json",
                      "lib/python/tool.py", "llm-dlc/loops/unrelated-brief.md", "llm-dlc/loops/pr-up-9-r4-baseline-brief-setup.md",
                      # what stood at the snapshot, this worker's own records, and the indexes the tools rewrite at every commit
@@ -381,12 +388,21 @@ class HowALogIsRead(unittest.TestCase):
         two = git("rev-parse", "HEAD")
         (root / "d").mkdir()
         (root / "d/landed-while-it-ran.json").write_text("{}\n")
+        (root / "c/landed-in-a-folder-it-had.md").write_text("x\n")
         git("add", "-A"), git("commit", "-q", "-m", "three")
         first = {"enforced": True, "hide": ["a/sibling", "b/notes.md"], "watch": ["t/s1"], "line": one}
         second = {"enforced": True, "hide": ["a", "c/later.md", "e/part"], "watch": ["t/s1", "t/s2"], "line": two}
-        self.assertEqual(worker_view.unseen(root, [first, second], ["a", "c/shown.md", "d/landed-while-it-ran.json", "e"]),
-                         ["a", "a/sibling", "c/later.md", "d/landed-while-it-ran.json", "e/part", "t/s1", "t/s2"],
-                         "b/notes.md, c/shown.md and e/shown.md were in a leg's checkout; all of a/ and what landed after both legs began were in none")
+        weaker = []
+        self.assertEqual(worker_view.unseen(root, [first, second], ["a", "c", "c/shown.md", "d/landed-while-it-ran.json", "e"], weaker),
+                         ["a", "a/sibling", "c/landed-in-a-folder-it-had.md", "c/later.md", "d/landed-while-it-ran.json", "e/part", "t/s1", "t/s2"],
+                         "b/notes.md, c/shown.md and e/shown.md were in a leg's checkout; all of a/ and what landed after both legs began were in "
+                         "none, a file that landed in a folder they had among it")
+        self.assertEqual(weaker, [])
+        gone = {**second, "line": "f" * 40}
+        self.assertEqual((worker_view.unseen(root, [gone], ["a", "d/landed-while-it-ran.json"], weaker), len(weaker), "ffffffffffff" in weaker[0]),
+                         (["a", "c/later.md", "e/part", "t/s1", "t/s2"], 1, True),
+                         "a commit git does not have: the leg's own lists, nothing taken for landed later, and that is said")
+        self.assertEqual((worker_view.missing_at(root.parent / "no-repository", one, ["a"]), worker_view.added_since(root, "f" * 40)), (None, None))
         self.assertEqual(worker_view.unseen(root, [{"enforced": True, "hide": ["a/sibling"]}, {"enforced": True, "hide": ["a", "c/later.md"]}], []),
                          ["a/sibling"], "legs with no commit on record: by their lists alone")
         self.assertIsNone(worker_view.unseen(root, [first, {"enforced": False, "why": "no"}], []))
@@ -402,6 +418,14 @@ class HowALogIsRead(unittest.TestCase):
         self.assertEqual(worker_view.also_shown(root, [one_line, other], ["a"], [], [four]), {one_line})
         self.assertEqual(worker_view.also_shown(root, [one_line, other], ["a", "c", "f: later"], [], [four]), set(), "a hidden file shows nothing")
         self.assertEqual(worker_view.also_shown(root, [one_line, other], ["a"], []), {one_line, other}, "with no commit of a leg on record: the line as it is")
+        long = "a line that no file holds, and longer than one argument of a command may be. " * 2000
+        self.assertEqual(worker_view.also_shown(root, [one_line, long], ["a"], [], [four]), {one_line}, "the lines are given on standard input")
+
+    def test_other_sessions_records_named_as_a_whole_are_a_read_of_them(self):
+        asked = ("zcat llm-dlc/traces/*/logs/*.jsonl.gz | grep -i expectation; cat llm-dlc/traces/README.md; ls llm-dlc/traces; "
+                 "cat llm-dlc/traces/01a2-own/summary.md; cat \"llm-dlc/traces/$S/summary.md\"; cat llm-dlc/traces-readme-template.md")
+        self.assertEqual(worker_view.across_watched(asked), {"llm-dlc/traces/*/logs/*.jsonl.gz": 1, "llm-dlc/traces": 1, "llm-dlc/traces/$S/summary.md": 1},
+                         "a pattern or a variable in a session's place, and the folder itself: not one session's folder, nor the index page")
 
     def test_a_codex_runs_own_thread_is_its_own_session(self):
         with mock.patch.object(single_run, "Run", lambda root, run: SimpleNamespace(read=lambda: {"session": f"session-of-{run}"})), \
@@ -432,6 +456,19 @@ class WhatIsLeftOutIsSaid(unittest.TestCase):
         self.assertEqual((left_out, worker_view.normal(canary("the plan")) in marks, len(marks)), (5, True, 3),
                          "the evaluator's own documents first; what was not searched for is counted, and a receipt says so")
 
+    def test_a_sealed_note_that_was_published_marks_with_any_line_of_it_whatever_its_name(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        sealed = root / "llm-dlc/loops/rounds/campaign/sealed"
+        sealed.mkdir(parents=True)
+        (sealed / "cards").write_text(canary("a card with no extension") + "\n")
+        (sealed / "cards.salt").write_text(canary("the salt is no note") + "\n")
+        (sealed / "scoring.md").write_text("| " + canary("a row of the scoring table") + " |\n\n" + canary("a sentence of the scoring notes") + "\n")
+        (sealed / "expected.json").write_text(json.dumps({"verdict": canary("the expected verdict")}, indent=1) + "\n")
+        marks, _ = worker_view.fingerprints(root, ["llm-dlc/loops/rounds/campaign"], (), [])
+        self.assertEqual(sorted((name.rsplit("/", 1)[1], weight) for name, _, weight in marks.values()),
+                         [("cards", True), ("expected.json", True), ("scoring.md", True), ("scoring.md", True)],
+                         "hidden from the workers of the rounds after its own: one line is enough, as while it was sealed")
+
     def test_a_commit_in_a_narrowed_workspace_takes_what_was_written_outside_the_view_and_names_what_it_cannot(self):
         import sync
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -446,6 +483,23 @@ class WhatIsLeftOutIsSaid(unittest.TestCase):
             sync.adopt_outside_view()
         self.assertEqual(asked, [folder])
         self.assertIn("NOT in the commit: verification/projects/made/up/hints.md is not part of this run's view", said.getvalue())
+
+    def test_the_commit_command_widens_a_narrowed_workspace_after_its_sync_and_before_the_commit_is_closed(self):
+        """The order is the point: the sync writes this session's trace folder, which a view's patterns may not
+        hold yet, and what is widened after the commit is closed is in no commit."""
+        import sync
+        steps = []
+        ok = SimpleNamespace(returncode=0, stdout="", stderr="")
+        with mock.patch.object(sync, "jj", lambda *args: steps.append(args[0]) or ok), \
+                mock.patch.object(sync, "cmd_sync", lambda *a, **k: steps.append("sync")), \
+                mock.patch.object(sync, "adopt_outside_view", lambda: steps.append("widen")), \
+                mock.patch.object(sync, "jj_commits", lambda *a, **k: [{"change_id": "k" * 32, "commit_id": "0" * 40}]), \
+                mock.patch.object(sync, "note_commit_made", lambda *a: None), mock.patch.object(sync, "running_session", lambda: None), \
+                mock.patch.object(sync, "journal", lambda *a, **k: "step"), mock.patch.object(sync, "done", lambda key: None), \
+                mock.patch.object(sync, "nudge_queue", lambda *a: None), mock.patch.object(sync, "cmd_check", lambda *a, **k: 0), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sync.cmd_commit(["-m", "A made-up summary"]), 0)
+        self.assertEqual(steps, ["describe", "sync", "widen", "new"])
 
 
 class Views(Campaign):
@@ -604,7 +658,7 @@ class WhatAWorkerWasShown(Views):
                       f"{sibling}/notes.md": "| " + canary("a table row of the sibling's notes") + " |\n"})
         self.arms(parent, 41, snapshot=before)
         self.case_logs["pr-up-41-r4-baseline-brief"] = [self.asked(f"cat {trace}/summary.md")]
-        self.case_logs["pr-up-41-r4-assisted-brief"] = []
+        self.case_logs["pr-up-41-r4-assisted-brief"] = [self.asked("zcat llm-dlc/traces/*/logs/*.jsonl.gz | grep -i expectation")]
         self.case_logs["pr-up-41-r4-baseline-generate"] = self.shown("\n".join(f'  "{row}",' for row in rows), "| " + canary("a table row of the sibling's notes") + " |")
         self.hand_off(parent)
         self.drain()
@@ -612,7 +666,9 @@ class WhatAWorkerWasShown(Views):
         found = sorted((x["route"], x["kind"], x["what"].split(",")[0].split(" line(s) of ")[-1].split(" that are")[0]) for x in receipt["exposures"])
         self.assertEqual(found, [("a hidden path named in a command, a read or a fetch (history, another checkout, the web)", "detected", trace),
                                  ("content of a hidden document", "quoted lines", f"{sibling}/evidence.json"),
-                                 ("content of a hidden document", "quoted lines", f"{sibling}/notes.md")], receipt["exposures"])
+                                 ("content of a hidden document", "quoted lines", f"{sibling}/notes.md"),
+                                 ("other sessions' records, named as a whole in a command, a read or a fetch", "detected", "llm-dlc/traces/*/logs/*.jsonl.gz")],
+                         receipt["exposures"])
         self.assertIn("left in its checkout for the commit check and watched", json.dumps(receipt["exposures"]))
         self.assertEqual(rounds.held_against([x for x in receipt["exposures"] if x["kind"] == "quoted lines"]), [], "listed, and not held against the pair")
         self.assertEqual(receipt["pairs"][0]["paired"], False, "the read of the sibling session's record is")
@@ -856,6 +912,26 @@ class TheSubmissionItselfIsGivenTheView(unittest.TestCase):
                          "the earlier report a view lists is that one, by its path: never the latest other assessment's, which may be a sibling's")
         again = brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions=pins), self.get)
         self.assertEqual((again["entry"], again["new"]), (blind["entry"], False), "the same member asked twice is the one entry")
+
+    def test_an_outage_is_not_the_members_refusal_and_leaves_nothing_behind(self):
+        def down(path):
+            raise brief_queue.project_pr.Unreachable(f"GitHub metadata {path} returned HTTP 503")
+        other = "https://github.com/Example/Library/pull/18"
+        before = (brief_queue.read(self.root), sorted(str(p) for p in self.root.rglob("*")))
+        for pins in ({"parent": self.A, "fix": self.B}, None):
+            with self.assertRaisesRegex(brief_queue.project_pr.Unreachable, "returned HTTP 503"):
+                brief_queue.submit_member(self.root, self.declaration, {**self.member("r4-baseline" if pins else None, "before", revisions=pins), "url": other}, down)
+        self.assertEqual((brief_queue.read(self.root), sorted(str(p) for p in self.root.rglob("*"))), before, "no entry, no comparison, no blocker of its own")
+        # What GitHub's answer is taken for: no connection, a rate limit and a server's error may answer later; a pull request that is not there will not.
+        from urllib.error import HTTPError, URLError
+        kinds = {}
+        for name, error in (("403", HTTPError("u", 403, "rate limit exceeded", None, None)), ("429", HTTPError("u", 429, "", None, None)),
+                            ("502", HTTPError("u", 502, "", None, None)), ("404", HTTPError("u", 404, "", None, None)),
+                            ("no connection", URLError("down")), ("not JSON", ValueError("bad"))):
+            with mock.patch.object(brief_queue.project_pr, "urlopen", side_effect=error), self.assertRaises(brief_queue.project_pr.Problem) as raised:
+                brief_queue.project_pr.github("example/library/pulls/18")
+            kinds[name] = isinstance(raised.exception, brief_queue.project_pr.Unreachable)
+        self.assertEqual(kinds, {"403": True, "429": True, "502": True, "404": False, "no connection": True, "not JSON": False})
 
     def test_pins_other_than_the_pull_requests_own_refuse_the_member_and_leave_no_entry_to_work(self):
         with self.assertRaisesRegex(brief_queue.Problem, "not to the pinned revision"):   # round_handoff.release records it as refused

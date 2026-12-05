@@ -1079,6 +1079,31 @@ class WhetherALandingWouldStillBeRefused(LandingFixture):
         self.assertIn("is gone", self.refusal())
 
 
+    @cost("tool")
+    def test_a_phases_workspace_is_held_to_the_rules_its_landing_holds_it_to(self):
+        """One definition for both (landing.phase_scope, landing.phase_files): the look ahead repeats the landing's
+        refusal of a marker that names another case than its run was started for, and of a file its phase may not land."""
+        import assembly_records
+        folder = self.work("proof-line-made-up")
+        self.run.dir.mkdir(parents=True)
+        self.run.update(workspace="proof-line-made-up", folder=str(folder))
+        self.assertIn("lacks its producer identity", self.refusal())
+        mine = {"case": "verification/projects/made/up/7/a-b", "generation": "g" * 64, "producer": "pr-up-7-generate", "stage": "generate"}
+        with mock.patch.object(assembly_records, "worker", lambda where: {**mine, "case": "verification/projects/made/up/8/c-d"}):
+            self.run.update(scope=mine)
+            self.assertIn("the run made-up was started for verification/projects/made/up/7/a-b", self.refusal())
+        seen = []
+
+        def outputs(where, scope, original, changed, current):
+            seen.append((scope["case"], sorted(changed), original("lib.txt"), original("lib-work.txt")))
+            raise ValueError("cannot land lib-work.txt directly")
+        with mock.patch.object(assembly_records, "worker", lambda where: dict(mine)), mock.patch.object(assembly_records, "phase_outputs", outputs):
+            self.assertEqual(self.refusal(), "cannot land lib-work.txt directly")
+        self.assertEqual(seen, [(mine["case"], ["lib-work.txt", "llm-dlc/index.json", "sessions/work"], b"one\n", None)],
+                         "the rules are asked about the files its line changed, read against the line it began on")
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").strip(), "", "and nothing was landed or left behind")
+
+
 class NoCommandWaitsBehindALanding(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())

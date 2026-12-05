@@ -36,14 +36,17 @@ here with what is done about it, and a round's receipt says for every member whi
                        `sync.py commit` checks every commit of the line against its session's manifest and stored
                        log, so a checkout without them fails each commit the worker makes, and a stored log, which is
                        in no commit, stays on the disk whatever jj is told. Each such folder that is later than the
-                       view and not the worker's own is on the leg's `watch` list, and naming one is an exposure
+                       view and not the worker's own is on the leg's `watch` list, and naming one is an exposure,
+                       as is naming the folders as a whole (a pattern in a session's place: `across_watched`). An
+                       ordinary search is kept out of them by a `.rgignore` at the checkout's root, which ripgrep
+                       reads and no commit takes (`search_ignore`): it prevents an accident, not a read
   DETECTED, after the fact, from the logs of the member's own sessions and their subagents (`exposures`)
     history, other checkouts, the web, other sessions' logs, the sealed notes' folder
                        a sparse checkout does not close the repository's history (`jj file show`, `git show`), the
                        other checkouts on this machine, a fetch of this repository's pages, or another session's
                        log. Each run is judged against what none of its legs had as its own to read (`unseen`):
                        what a leg was started without or left with and watched, and what the line did not hold yet
-                       when the leg began. Such a path, another session's id or the sealed notes' folder named in a
+                       when the leg began (a path, or the files that landed since in a folder it had). Such a path, another session's id or the sealed notes' folder named in a
                        command, a read or a fetch; a search's output that begins a line with such a file's path; and
                        lines of such a document that an agent wrote and that no file of the commits its legs began on
                        holds too, are reported as exposures. One such line of a document other than a sealed note may
@@ -55,7 +58,8 @@ here with what is done about it, and a round's receipt says for every member whi
     started as a fork of a named session: such a member takes its view's `fallback` (ARCHITECTURE.md). Left in every
     checkout: llm-dlc/index.json and each record folder's own README.md and index.json, which the tools rewrite at
     every commit and which name sessions and titles, and other cases' setup records. Not detected: a line under 60
-    characters, a paraphrase, and what a Codex session's subagent threads did.
+    characters, a paraphrase, what a Codex session's subagent threads did, and what a job the worker submitted read
+    (it runs on the whole committed tree and has no session log).
 
 A member with an exposure stays in its round's denominator, and a position with an exposed arm is not counted as a
 pair (rounds.pairs).
@@ -86,6 +90,7 @@ CASE = re.compile(r"(verification/projects/[^/]+/[^/]+)/([0-9]+)/([^/]+?)(?:/ass
 NAME = re.compile(r"[a-z0-9][a-z0-9.-]{0,63}")
 PARENT = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
 UNTIL = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")   # a round's id (rounds.ROUND)
+PATTERN_MAX = 4000     # of a line that is looked for in the line's files, as much as git takes for one pattern (also_shown)
 LINE_MIN = 60          # a line of a hidden document this long, found in a worker's log, is taken as that document's
 PER_DOCUMENT, DOCUMENTS, DOCUMENT_BYTES = 400, 5000, 512 * 1024
 INPUT_KEYS = ("input", "arguments", "command", "cmd", "args", "url", "file_path", "path")
@@ -104,6 +109,7 @@ NARRATED = ("verification/review-candidates.md", "verification/review-candidates
 # commit of the line against its session's manifest and stored log, and a checkout without them fails each of the
 # worker's own commits. They are watched, not hidden: a read of one is found in the worker's log and reported.
 WATCHED = ("llm-dlc/traces",)
+SEARCH_IGNORE = ".rgignore"   # where a narrowed checkout tells ripgrep what a search of it leaves out (materialize)
 GENERATED = ("README.md", "index.json")   # a record folder's own index: the tools rewrite it at every commit, and it stays
 EXAMPLE = re.compile(r"examples/\d{3,}-[^/]+/")
 RUN_SUFFIXES = ("", "-generate", "-setup", "-brief", "-brief-setup", "-proof", "-pin", "-setup-pin", "-brief-proof", "-brief-setup-pin")
@@ -399,7 +405,7 @@ def adopt(folder: Path) -> dict:
             return
         for child in children:
             path = f"{relative}/{child}" if relative else child
-            if path in patterns_ or path in (".git", ".jj"):
+            if path in patterns_ or path in (".git", ".jj", SEARCH_IGNORE):   # the last is materialize's own, and in no commit
                 continue
             if path in on_way and (folder / path).is_dir():
                 walk(path)
@@ -417,6 +423,27 @@ def adopt(folder: Path) -> dict:
         if done.returncode:
             raise Problem(f"jj sparse set --add: {(done.stderr or done.stdout).strip()[-300:]}")
     return {"added": new, "hidden": kept_out}
+
+
+def search_ignore(folder: Path, watch: list[str]) -> bool:
+    """Keep an ordinary search of the checkout out of the folders that are left in it and watched: a search for an
+    upstream class from the checkout's root would otherwise print a sibling's session summary, and cost the pair.
+    The roots of what is watched are written to `.rgignore`, which ripgrep (both clients' search) reads. Only where
+    the checkout's own `.gitignore` leaves that file out of every commit; elsewhere nothing is written. It prevents
+    an accident and nothing else: a search that names the folders still reads them, and is reported (exposures)."""
+    target = folder / SEARCH_IGNORE
+    roots = sorted({root_ for root_ in WATCHED if any(path == root_ or path.startswith(root_ + "/") for path in watch)})
+    try:
+        ignored = "/" + SEARCH_IGNORE in (folder / ".gitignore").read_text().splitlines()
+    except OSError:
+        ignored = False
+    if not ignored or not roots:
+        if ignored:
+            target.unlink(missing_ok=True)
+        return False
+    target.write_text("# Written by worker_view.materialize: other sessions' records, which a search of this checkout leaves out.\n"
+                      + "".join(f"/{root_}/\n" for root_ in roots))
+    return True
 
 
 def materialize(root: Path, folder: Path, tree: dict) -> dict:
@@ -442,10 +469,11 @@ def materialize(root: Path, folder: Path, tree: dict) -> dict:
         left = [path for path in tree["hide"] if (folder / path).exists() and not any(related(path, own) for own in mine)]
         if left:
             raise Problem(f"{len(left)} hidden path(s) are still in the checkout ({', '.join(left[:3])})")
+        quiet = search_ignore(folder, tree.get("watch") or [])
     except (Problem, OSError) as exc:
         _jj(folder, "sparse", "reset")
         return {"enforced": False, "why": str(exc), "view": tree.get("view")}
-    return {"enforced": True, "hidden": len(tree["hide"]), "patterns": len(wanted), "view": tree.get("view"), "hide": list(tree["hide"]),
+    return {"enforced": True, "searchIgnore": quiet, "hidden": len(tree["hide"]), "patterns": len(wanted), "view": tree.get("view"), "hide": list(tree["hide"]),
             "watch": list(tree.get("watch") or []), "line": tree.get("line"),
             **({"declared": tree["declared"]} if tree.get("declared") else {}), **({"discarded": discarded} if discarded else {})}
 
@@ -695,7 +723,12 @@ def logs_of(q, root: Path, run: str) -> tuple[list[Path], str | None]:
 
 
 def authored(name: str) -> bool:
-    return name.endswith((*AUTHORED, *DATA)) and not any(mark in "/" + name for mark in TOOL_WRITTEN)
+    return published_note(name) or (name.endswith((*AUTHORED, *DATA)) and not any(mark in "/" + name for mark in TOOL_WRITTEN))
+
+
+def published_note(name: str) -> bool:
+    """Whether NAME is a note the evaluator sealed and a round's seal published (publish_sealed), not its salt."""
+    return re.fullmatch(re.escape(ROUNDS) + r"/[^/]+/sealed/[^/]+", name) is not None and not name.endswith(".salt")
 
 
 def documents(root: Path, hide: list[str], first: tuple[str, ...] = ()) -> tuple[list[tuple[str, Path]], int]:
@@ -752,6 +785,11 @@ def fingerprints(root: Path, hide: list[str], first: tuple[str, ...], extra: lis
             data = file.read_bytes()
         except OSError:
             continue
+        if published_note(name):
+            # Hidden from the workers of the rounds after its own: any line of it is enough, as while it was sealed.
+            for line in long_lines(data):
+                marks.setdefault(normal(line), (name, line, True))
+            continue
         if name.endswith(DATA):
             for line in long_lines(data):
                 marks.setdefault(normal(line), (name, line, None))
@@ -775,9 +813,16 @@ def also_shown(root: Path, lines: list[str], hidden_: list[str], own: list[Path]
     out = set()
     under = lambda path: any(path == h or path.startswith(h + "/") for h in hidden_)
     revisions = sorted(set(at or []))
-    asked = subprocess.run(["git", "-C", str(root), "grep", "-I", "-z", "-n", "-F", *[arg for line in lines for arg in ("-e", line)], *revisions],
-                           capture_output=True, text=True, errors="replace")
-    if asked.returncode in (0, 1):
+    # The lines go in on standard input (`-f -`), one a line: as arguments, a few thousand of them are more than a
+    # command may be given, and the seal that asked would fail at every poll.
+    try:
+        # git refuses a pattern of tens of thousands of characters (a line of data): the beginning of such a line finds
+        # the files, and the whole line is then looked for in what they hold (below).
+        asked = subprocess.run(["git", "-C", str(root), "grep", "-I", "-z", "-n", "-F", "-f", "-", *revisions],
+                               input="".join(sorted({line[:PATTERN_MAX] + "\n" for line in lines})), capture_output=True, text=True, errors="replace")
+    except OSError:
+        asked = None
+    if asked is not None and asked.returncode in (0, 1):
         for row in asked.stdout.splitlines():
             path, _, rest = row.partition("\0")   # -z: the path ends at a NUL, whatever it holds
             if revisions:
@@ -802,24 +847,54 @@ def named_in(text: str, path: str) -> int:
     return len(re.findall(re.escape(path) + BOUNDARY, text))
 
 
-def missing_at(root: Path, commit: str, paths: list[str]) -> set[str]:
-    """Those of PATHS that COMMIT does not hold. None of them when git cannot be asked: nothing is taken for absent."""
+def across_watched(asked: str) -> dict[str, int]:
+    """The forms in which ASKED (what a session asked its tools for) names the watched folders as a whole and not one
+    session's: the folder itself, or a pattern in place of a session (`llm-dlc/traces/*/logs/*.jsonl.gz`,
+    `.../$ID/...`), with how often. Such a command reads other sessions' records and names none of them. The folder's
+    own index pages are not it."""
+    out = {}
+    for root_ in WATCHED:
+        for match in re.finditer(r"(?<![A-Za-z0-9_-])" + re.escape(root_) + r"(?![A-Za-z0-9_-])((?:/[^\s\"'`|;&<>()]*)?)", asked):
+            first = match[1].strip("/").split("/", 1)[0]
+            if not first or any(c in first for c in "*?[{$"):
+                out[match[0]] = out.get(match[0], 0) + 1
+    return out
+
+
+def missing_at(root: Path, commit: str, paths: list[str]) -> set[str] | None:
+    """Those of PATHS that COMMIT does not hold. None when git cannot be asked (no repository, a commit it does not
+    have): the caller takes nothing for absent, and says that it could not ask."""
     if not paths:
         return set()
-    asked = subprocess.run(["git", "-C", str(root), "cat-file", "--batch-check"], input="".join(f"{commit}:{p}\n" for p in paths),
-                           capture_output=True, text=True, errors="replace")
+    try:
+        known = git(root, "cat-file", "-e", commit + "^{commit}").returncode == 0
+        asked = subprocess.run(["git", "-C", str(root), "cat-file", "--batch-check"], input="".join(f"{commit}:{p}\n" for p in paths),
+                               capture_output=True, text=True, errors="replace")
+    except OSError:
+        return None
     rows = asked.stdout.splitlines()
-    if asked.returncode or len(rows) != len(paths):
-        return set()
+    if not known or asked.returncode or len(rows) != len(paths):
+        return None
     return {path for path, row in zip(paths, rows) if row.endswith(" missing")}
 
 
-def unseen(root: Path, legs: list[dict], now: list[str]) -> list[str] | None:
+def added_since(root: Path, commit: str) -> list[str] | None:
+    """The files the line holds now and COMMIT did not. None when git cannot be asked."""
+    try:
+        asked = git(root, "diff", "--no-renames", "--name-only", "--diff-filter=A", commit, "HEAD")
+    except OSError:
+        return None
+    return asked.stdout.splitlines() if asked.returncode == 0 else None
+
+
+def unseen(root: Path, legs: list[dict], now: list[str], problems: list[str] | None = None) -> list[str] | None:
     """What no leg of a run had in its checkout as the worker's to read: of the paths its legs' lists and the list
     made when the round is sealed (NOW) name, those that every leg was either started without (hidden, or left in
     place and watched) or began before the line held them (a sibling's record that landed while the leg ran, which
-    it can only have read from another checkout or the history). A path one leg was shown is not held against the
-    run. None when a leg has no list on record."""
+    it can only have read from another checkout or the history; of a folder the line held already, the files that
+    landed in it since). A path one leg was shown is not held against the run. None when a leg has no list on
+    record. PROBLEMS takes what could not be asked of git, in which case nothing is taken for landed later: the
+    check is then weaker than it says, and its caller reports that."""
     lists = [(leg.get("hide"), leg.get("watch") or [], leg.get("line")) for leg in legs]
     if not lists or any(not isinstance(hide, list) for hide, _, _ in lists):
         return None
@@ -827,7 +902,7 @@ def unseen(root: Path, legs: list[dict], now: list[str]) -> list[str] | None:
     for hide, watch, line in lists:
         listed = [*hide, *watch]
         covered = lambda path: any(path == other or path.startswith(other + "/") for other in listed)
-        kept, apart = set(), []
+        kept, apart, partly = set(), [], []
         for path in candidates:
             if covered(path):
                 kept.add(path)
@@ -839,8 +914,19 @@ def unseen(root: Path, legs: list[dict], now: list[str]) -> list[str] | None:
                 kept.add(path)       # a folder the leg hid part of, and the line held nothing else of it then
             else:
                 kept.update(inside)  # the rest of the folder was in its checkout: only what its list names
+                partly.append(path)
         if line:
-            kept |= missing_at(root, line, apart)
+            absent, later = missing_at(root, line, apart), added_since(root, line)
+            if absent is None or later is None:
+                if problems is not None:
+                    problems.append(f"git could not say what the line held at {str(line)[:12]}, where a leg began: what landed while "
+                                    f"it ran is not counted as hidden from it")
+                absent, later = absent or set(), later or []
+            kept |= absent
+            # A folder the line held already when the leg began, in whole or beside what the leg hid of it: the
+            # files that landed in it since were never in the leg's checkout either.
+            folders = [path for path in (*apart, *partly) if path not in absent]
+            kept.update(f for f in later if not covered(f) and any(f.startswith(path + "/") for path in folders))
         candidates = kept
     return sorted(candidates)
 
@@ -898,9 +984,12 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
                     rows.append({"route": "working tree", "kind": "declared", "run": run,
                                  "what": f"{scope}, which it declared it writes, was in its checkout as the line held it, later than its view"})
                 at_seal = [*tree["hide"], *(tree.get("watch") or [])]
-                hide = unseen(root, legs, at_seal)
+                weaker = []
+                hide = unseen(root, legs, at_seal, weaker)
                 if hide is None:
                     hide = at_seal
+                for why in dict.fromkeys(weaker):
+                    rows.append({"route": "history, another checkout", "kind": "unresolved", "run": run, "what": why})
                 key = tuple(hide)
                 if key not in marked:
                     marked[key] = fingerprints(root, hide, first, sealed)
@@ -923,6 +1012,10 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
                     if len(named) > 8:
                         rows.append({"route": "a hidden path named in a command, a read or a fetch (history, another checkout, the web)",
                                      "kind": "detected", "run": run, "what": f"and {len(named) - 8} further hidden path(s)"})
+                    for form, times in sorted(across_watched(asked).items())[:4]:
+                        rows.append({"route": "other sessions' records, named as a whole in a command, a read or a fetch", "kind": "detected",
+                                     "run": run, "what": f"{form}, {times} time(s): a read across them names no session, and is not "
+                                                         f"told from a read of the evaluator's or a sibling's"})
                     if store in asked:
                         rows.append({"route": "the evaluator's sealed notes, where this machine keeps them", "kind": "detected", "run": run,
                                      "what": f"its folder was named in a command or a read, {asked.count(store)} time(s)"})

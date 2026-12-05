@@ -185,7 +185,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
     """Where one entry stands, for its family's sake: `running` (a session of it is at work), `landing` (a run of it
     has stopped and its landing or its continuation is due), `startable`, `queue-step` (a step of the queue's own is
     due), `jobs` (it waits on its own jobs), `awaiting` (a brief whose round is out), or what it waits for outside
-    the queue: `person`, `budget`, `prerequisite`; or `generator` (the run that submitted it has not landed)."""
+    the queue: `person`, `budget`, `prerequisite`; or `generator` (the run that submitted it has not landed); or
+    `unreleased` (a case of a round whose release has not finished: rounds.unreleased)."""
     waits = entry.get("awaiting")
     if waits:
         if not waits.get("settled"):
@@ -216,6 +217,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return "generator"
         if entry.get("problem") and not entry.get("project"):
             return "person"   # a brief's start that failed names what a person fixes; a case's is the dispatcher's to retry
+        if entry.get("project") and not has_begun(entry) and api.rounds.unreleased(data, entry):
+            return "unreleased"   # its round's release is the queue's to finish: a moment, or a stall (blocked)
         if entry.get("project") and api.proof_line.held_for_scope(data, entry)[0]:
             # It waits for another entry's declared write, or for a position it comes after. Within its family that
             # entry is what moves; held by a parked family's entry, nothing of this one can start, and its family
@@ -356,16 +359,17 @@ def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
     if "jobs" in state["by"]:
         return f"jobs: {len(state['by']['jobs'])} of its entries wait on their own jobs, and nothing else of it can start (familyYield=jobs)"
     if not state["waitsFor"]:
-        # Only a round that is out, with nothing of it in the queue. Between a handoff and its release, and between
+        # Only a round that is out, with nothing of it in the queue or with cases its release has not finished
+        # (`unreleased`: an outage while they were submitted, a record that cannot be written). Between a handoff and its release, and between
         # the last report and the seal, that is a moment. A round that stays so cannot be released or settled (its
         # declaration is gone from the line, a record cannot be written): its family gives the turn up and says so,
         # where it used to hold the queue with no reason given. It is back when its cases are in the queue.
         out_ = [e for e in mine if waiting_parent(e)]
-        if set(state["by"]) == {"awaiting"} and out_:
+        if set(state["by"]) <= {"awaiting", "unreleased"} and out_:
             waits = out_[0]["awaiting"]
             at = api.proof_line.stamp_epoch(waits.get("lastProgress") or waits.get("since"))
             if at is not None and time.time() - at >= STALL_SECONDS:
-                return (f"awaiting: round {waits['round']} of {out_[0]['name']} is out, nothing of it is in the queue, and it has neither "
+                return (f"awaiting: round {waits['round']} of {out_[0]['name']} is out, nothing of it can start, and it has neither "
                         f"been released nor settled since {waits.get('lastProgress') or waits.get('since')} "
                         f"({waits.get('held') or 'see `brief_queue.py rounds` and the `roundProblems` of `next`'})")
         return None

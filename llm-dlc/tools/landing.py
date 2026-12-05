@@ -302,6 +302,42 @@ def with_declared_writes(root, scope):
     return out
 
 
+def phase_scope(root, run, folder: Path) -> dict:
+    """What the phase at work in FOLDER, a Proof Workflow workspace, is held to at its landing: the identity its
+    marker gives, checked against the run's own record, with the writes the queue's entry declares. The marker is a
+    file in the session's own checkout. The run's record, which is not, says which case the run was started for: a
+    marker that names another one would be checked against that case's rules. One definition for the landing and
+    for the queue's look at whether a landing would still be refused (brief_queue.land_refusal)."""
+    from assembly_records import worker
+    scope = worker(folder)
+    if not scope:
+        raise Problem("the project workspace lacks its producer identity")
+    started_for = run.read().get("scope") or {}
+    if started_for and any(started_for.get(k) != scope.get(k) for k in ("case", "generation", "producer")):
+        raise Problem(f"the workspace's producer identity names {scope.get('case')} ({scope.get('producer')}), and the run "
+                      f"{run.name} was started for {started_for.get('case')} ({started_for.get('producer')}): nothing is landed")
+    return with_declared_writes(root, scope)
+
+
+def phase_files(root, folder: Path, scope: dict, incoming: str) -> None:
+    """Refuses, as a Problem, a line INCOMING that changes what its phase may not (assembly_records.phase_outputs),
+    read against the line as it is now."""
+    from assembly_records import phase_outputs
+    ours = commit_id(root, "@-")
+    base = subprocess.run(["git", "merge-base", incoming, ours], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+    # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
+    changed = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True,
+                             text=True, check=True).stdout.splitlines()
+
+    def original(path, at=None):
+        raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
+        return None if raw.returncode else raw.stdout
+    try:
+        phase_outputs(folder, scope, original, changed, lambda path: original(path, ours))
+    except ValueError as exc:
+        raise Problem(str(exc)) from None
+
+
 def integrate(run, workspace, message, at_work):
     root = run.root
     with timing.stage("checks", "incoming-conflicts"):
@@ -313,32 +349,10 @@ def integrate(run, workspace, message, at_work):
             raise Problem(f"the incoming line has an unresolved conflict: {', '.join(sorted(details)) or blocked.stderr.strip()}")
     if workspace.startswith("proof-line-"):
         with timing.stage("checks", "phase-outputs"):
-            from assembly_records import phase_outputs, worker
             folder = Path(run.read()["folder"])
-            scope = worker(folder)
-            if not scope:
-                raise Problem("the project workspace lacks its producer identity")
-            # The marker is a file in the session's own checkout. The run's record, which is not, says which case the
-            # run was started for: a marker that names another one would be checked against that case's rules.
-            started_for = run.read().get("scope") or {}
-            if started_for and any(started_for.get(k) != scope.get(k) for k in ("case", "generation", "producer")):
-                raise Problem(f"the workspace's producer identity names {scope.get('case')} ({scope.get('producer')}), and the run "
-                              f"{run.name} was started for {started_for.get('case')} ({started_for.get('producer')}): nothing is landed")
-            scope = with_declared_writes(root, scope)
+            scope = phase_scope(root, run, folder)
             timing.identify(**{k: scope.get(k) for k in ("case", "generation", "producer")})
-            base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,
-                                  capture_output=True, text=True, check=True).stdout.strip()
-            # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
-            changed = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True,
-                                     text=True, check=True).stdout.splitlines()
-            def original(path, at=None):
-                raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
-                return None if raw.returncode else raw.stdout
-            ours = commit_id(root, "@-")
-            try:
-                phase_outputs(folder, scope, original, changed, lambda path: original(path, ours))
-            except ValueError as exc:
-                raise Problem(str(exc)) from None
+            phase_files(root, folder, scope, incoming)
     else:
         timing.skip("checks", "phase-outputs", "not a Proof Workflow phase's workspace")
     out = _land(run, workspace, message, at_work)

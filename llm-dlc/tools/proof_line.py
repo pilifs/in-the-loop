@@ -213,6 +213,9 @@ def held_for_scope(data, entry):
     began = lambda e: bool(e.get("runs") or e.get("done") or e.get("generatedBy"))   # a generated brief carries a case that began
     if began(entry):
         return None, None   # it has begun: it holds its scope until it is done
+    if out := rounds.unreleased(data, entry):
+        return (f"round {out[1]} of {out[0]} is not released yet: nothing of a round starts before each of its memberships has "
+                f"its entry and its record"), {"release": out[1], "by": out[0]}
     mine = work.get("writes") or []
     for other in data["entries"]:
         if other is entry or other.get("state") in ("done", "removed") or not began(other):
@@ -706,7 +709,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             e = next(e for e in entries if e["name"] == row["name"])
             if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:
                 row.update(why=None, active=False, unblocks=True)
-            if row["due"].endswith("-start") and not row["why"] and e.get("work"):
+            if row["due"].endswith("-start") and not row["why"] and (e.get("work") or e.get("member")):
                 # What it declared it writes, and the positions it comes after: it waits, and holds nobody up.
                 row["why"], held = held_for_scope(data, e)
                 if held:

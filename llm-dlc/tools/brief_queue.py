@@ -1707,6 +1707,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             else:
                 record = project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
+            if pin_missing and isinstance(exc, project_pr.Unreachable):
+                raise   # a round's member (submit_member): an outage is nothing known about it, and no blocker of its own
             if assessment and revision:
                 raise Problem(str(exc)) from None
             record = {"schema": "project-pr-comparison/v1", "url": url, "blocker": str(exc)}
@@ -2934,20 +2936,7 @@ def land_refusal(root: Path, entry: dict, run_name: str | None) -> str | None:
             if meet := [f for f in landing.trial_merge(root, ours, incoming) if not landing.generated(f)]:
                 return f"the merge of {workspace}'s line conflicts in {', '.join(meet[:8])}"
         if workspace.startswith("proof-line-"):
-            import assembly_records
-            scope = assembly_records.worker(Path(folder))
-            if not scope:
-                return "the project workspace lacks its producer identity"
-            scope = landing.with_declared_writes(root, scope)
-            base = subprocess.run(["git", "merge-base", incoming, landing.commit_id(root, "@-")], cwd=root, capture_output=True,
-                                  text=True, check=True).stdout.strip()
-            # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
-            files = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True, text=True,
-                                   check=True).stdout.splitlines()
-            def original(path, at=None):
-                raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
-                return None if raw.returncode else raw.stdout
-            assembly_records.phase_outputs(Path(folder), scope, original, files, lambda path: original(path, ours))
+            landing.phase_files(root, Path(folder), landing.phase_scope(root, run, Path(folder)), incoming)
     except (ValueError, run_common.Problem, subprocess.CalledProcessError) as exc:
         return str(exc)
     return None

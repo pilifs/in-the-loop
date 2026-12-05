@@ -309,6 +309,7 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
     # A record that a release cut off before its commit left in the checkout is committed with the rest: the
     # commit takes every record of the round that the line does not hold yet, whoever wrote it.
     family, written = state["family"], [str(member_path(name, round_, m["slot"])) for m in members if m not in todo]
+    unanswered, on_file = None, len(written)
     for member in todo:
         child, refused = None, None
         if member["operation"] == "delegate":
@@ -319,6 +320,12 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                     # Its view is resolved before anything is generated for it: a view that cannot be given as
                     # declared refuses the member, with the reason, and the member stays in the denominator.
                     made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
+                except q.project_pr.Unreachable as exc:
+                    # Nothing is known about the member: no record is written for it (a record is for good), the
+                    # members behind it are not asked for in this call, and the next call asks again.
+                    unanswered = (f"round {round_} is not released yet: {member['slot']} could not be submitted ({exc}). It is asked "
+                                  f"for again by the next `next`, and nothing of the round starts before then")
+                    break
                 except (q.Problem, q.project_pr.Problem, rounds.Problem) as exc:
                     made = {"refused": {"why": f"it could not be submitted: {exc}"}}
                 refused = made.get("refused")
@@ -341,6 +348,14 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
               **({"refused": refused["why"]} if refused else {}))
         done.append({"parent": name, "round": round_, "slot": member["slot"], "entry": child["name"] if child else None,
                      **({"refused": refused["why"]} if refused else {})})
+    if unanswered:
+        if len(written) > on_file:   # only what this call wrote: at the polls that follow there is nothing new to record
+            q.commit(root, [*written, q.LOG], f"Record the memberships of round {round_} of {name} so far",
+                     f"{len(written)} of the {len(members)} membership(s) of round {round_} of the brief {name} have their record "
+                     f"under {rounds.folder(name, round_)}/members/. The release is not finished and no case of the round "
+                     f"is started: {unanswered}")
+        _note(q, root, name, held=unanswered)
+        raise q.Problem(unanswered)
     q.commit(root, [*written, q.LOG], f"Release round {round_} of {name}",
              f"Each membership of round {round_} of the brief {name} (plan {declaration['planSha256'][:12]}) has its record "
              f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
@@ -358,8 +373,9 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
     for name, round_ in [(e["name"], e["awaiting"]["round"]) for e in parents(q, q.read(root), settled=False)]:
         try:
             _release_one(q, root, name, round_, done)
+            _problem(q, root, name, "release", None)
         except (q.Problem, rounds.Problem, families.Problem, OSError, ValueError) as exc:
-            problems.append(f"release: {name}: {exc}")
+            problems.append(_problem(q, root, name, "release", exc))
     _said(q, report, problems)
     if report is not None and done:
         report.setdefault("released", []).extend(done)
@@ -558,6 +574,30 @@ def executions_of(entries: list[dict]) -> list[tuple[str, str, str]]:
     return [(e["name"], phase, run) for e in entries for phase, run in (e.get("runs") or {}).items()]
 
 
+def _problem(q, root: Path, name: str, step: str, exc) -> str | None:
+    """What kept NAME's round from STEP (`release`, `settle`) in this call, as the report says it. The queue's log gets
+    one line for it when it is new, not one a poll: the entry remembers what it last said for the step, and forgets it
+    when the step goes through (EXC None)."""
+    text = f"{step}: {name}: {exc}" if exc is not None else None
+    if text is None and not ((named(q, q.read(root), name) or {}).get("awaiting") or {}).get("problems"):
+        return None   # the usual poll: nothing was wrong and nothing is: the queue is not written for it
+    new, round_ = False, None
+    with q.locked(root) as data:
+        waits = (named(q, data, name) or {}).get("awaiting")
+        if waits is not None:
+            known = waits.setdefault("problems", {})
+            new, round_ = text is not None and known.get(step) != text, waits.get("round")
+            if text is None:
+                known.pop(step, None)
+            else:
+                known[step] = text
+            if not known:
+                waits.pop("problems")
+    if new:
+        q.log(root, "round-problem", name, round=round_, step=step, why=str(exc))
+    return text
+
+
 def _said(q, report: dict | None, problems: list[str]) -> None:
     """What kept single rounds from a release or a seal: in the report of the `next` that asked, else raised."""
     if problems and report is None:
@@ -653,8 +693,9 @@ def settle(q, root: Path, report: dict | None = None) -> list[dict]:
         # Each brief's round by itself: one that cannot be sealed now (its commit fails) keeps no other from its seal.
         try:
             row = _settle_one(q, root, name)
+            _problem(q, root, name, "settle", None)
         except (q.Problem, rounds.Problem, families.Problem, OSError, ValueError) as exc:
-            problems.append(f"settle: {name}: {exc}")
+            problems.append(_problem(q, root, name, "settle", exc))
             continue
         if row:
             sealed.append(row)
@@ -1027,6 +1068,7 @@ def status(q, root: Path, data: dict) -> list[dict]:
             row["awaiting"] = {"round": round_, "since": waits["since"], "lastProgress": waits.get("lastProgress"),
                                "denominator": {"members": len(rounds.rounds_of(entry)[round_].get("slots") or []), **progress},
                                "positions": positions, **({"held": waits["held"]} if waits.get("held") else {}),
+                               **({"problems": sorted(waits["problems"].values())} if waits.get("problems") else {}),
                                **({"blocked": waits["blocked"]} if waits.get("blocked") else {}),
                                **({"settled": waits["settled"]} if waits.get("settled") else {})}
             if waits.get("settled"):
