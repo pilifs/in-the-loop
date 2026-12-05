@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a246ef-bb41-7c53-8402-c895b75bb58e",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callbac",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-05T16:00:46.481Z",
-  "ended": "2026-12-05T16:12:05.364Z",
-  "duration_seconds": 679,
+  "ended": "2026-12-05T16:16:39.821Z",
+  "duration_seconds": 953,
   "stats": {
-    "turns": 1,
-    "api_calls": 58,
-    "tool_calls": 209,
+    "turns": 2,
+    "api_calls": 83,
+    "tool_calls": 245,
     "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 170041,
+    "compactions": 1,
+    "peak_context_tokens": 174349,
     "usage": {
-      "input_tokens": 138990,
-      "output_tokens": 22314,
-      "cache_read_input_tokens": 7305472,
+      "input_tokens": 177449,
+      "output_tokens": 25861,
+      "cache_read_input_tokens": 10265472,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 151,
-    "exec": 50,
+    "Bash": 165,
+    "exec": 72,
     "apply_patch": 3,
     "spawn_agent": 3,
     "followup_task": 2
@@ -44,24 +44,38 @@
     {
       "index": 0,
       "started": "2026-12-05T16:00:46.481Z",
-      "ended": "2026-12-05T16:12:05.364Z",
+      "ended": "2026-12-05T16:15:20.510Z",
       "turns": 1,
-      "api_calls": 58,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 138990,
-        "output_tokens": 22314,
-        "cache_read_input_tokens": 7305472,
+        "input_tokens": 142996,
+        "output_tokens": 24278,
+        "cache_read_input_tokens": 9876096,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 170041
+      "peak_context_tokens": 174349
+    },
+    {
+      "index": 1,
+      "started": "2026-12-05T16:15:20.517Z",
+      "ended": "2026-12-05T16:16:39.821Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 34453,
+        "output_tokens": 1583,
+        "cache_read_input_tokens": 389376,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 48235
     }
   ],
   "log": {
-    "sha256": "5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da",
-    "bytes": 1606520,
-    "lines": 530,
-    "gzip_bytes": 326337,
-    "path": "llm-dlc/traces/01a246ef-bb41-7c53-8402-c895b75bb58e/logs/5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da.jsonl.gz"
+    "sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295",
+    "bytes": 2163196,
+    "lines": 706,
+    "gzip_bytes": 440549,
+    "path": "llm-dlc/traces/01a246ef-bb41-7c53-8402-c895b75bb58e/logs/a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -72,6 +86,86 @@
       "summary": "Register Kafka share-session callback ownership histories",
       "body": "Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.\n\nChecked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.",
       "log_sha256": "5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da"
+    },
+    {
+      "change_id": "lzyoktyznsllmtlmqtvrrroprzspwnxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's staging of the proof storage briefs and the promotion log throughput brief",
+      "body": "Brings in two changes from advisor-notes, at the user's word: xktutulsqkwr stages the user's proof storage lifecycle brief and its two parts (on today's drive under a configured data root; with the 4 TB drive attached), and mnkwzrlzzzzm stages the promotion log throughput brief with the section the user asked for on three adjacent fixes the live release showed. Each staged copy was checked byte for byte against the user's source. The advisor's trace manifest, conflicted three ways, was taken from its later commit. Parts 1 and 2 are queued before Kafka, the throughput brief at the end; the lifecycle brief is staged only as the split's source.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "poozpkznzwlkvmnnkolyzknkynxspluy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-proof-storage-current-drive",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-storage-current-drive-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-current-drive-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "rouotusnpkypvrqwquryonzltksqnqry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-proof-storage-two-drives",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-proof-storage-current-drive, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "nywywnrltqpkqkolxmqvrunsnonsllkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-promotion-log-throughput",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "mxzxppxwvzqpukvmulnkooroktuspysl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pin-3781aa57: passed: 1 passed step(s) in 1.4s, peak 393.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-kafka-24425-8bb0dfe85a66-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "uqnunqnwolpvrxyytxnpmykmwxspvqxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief-setup reads what its jobs returned.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "sxoyxvvuptkowllrtlpnxyywnpmorrny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "lytnyyzlwlystlumwqvyonzqrspmwlvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-161156-resolve-13771c05f14b-pr-1825-rebuild-its: passed: 1 passed step(s) in 40.7s, peak 884.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-kafka-24425-8bb0dfe85a66-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "zputxtpzmutnmlqttszzuksvzlrnwlzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4: passed: 1 passed step(s) in 18.9s, peak 369.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
+    },
+    {
+      "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
+      "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
+      "log_sha256": "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295"
     }
   ],
   "logs": {
@@ -79,6 +173,12 @@
       "bytes": 1606520,
       "lines": 530,
       "gzip_bytes": 326337,
+      "url": null
+    },
+    "a8d3cdcae30290a465051cdd9eea9f6d63a77d60b0e261ee0d6d39a4907df295": {
+      "bytes": 2163196,
+      "lines": 706,
+      "gzip_bytes": 440549,
       "url": null
     }
   },

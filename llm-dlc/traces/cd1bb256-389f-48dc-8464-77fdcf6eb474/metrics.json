@@ -1,0 +1,53 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "cd1bb256-389f-48dc-8464-77fdcf6eb474",
+  "source": {"log_sha256":"2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605","log_lines":267,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":122177,"api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":244820,"agent_ms":243747,"model_ms":169343,"tool_ms":58823,"busy_ms":228166,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":30,"errors":1,"no_result":1,"total_ms":58602,"median_ms":483,"max_ms":9421,"result_chars":108208},
+    {"name":"Read","calls":1,"errors":0,"no_result":0,"total_ms":183,"median_ms":183,"max_ms":183,"result_chars":41915},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":38,"median_ms":38,"max_ms":38,"result_chars":201}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":9,"errors":0,"no_result":1,"total_ms":32999,"median_ms":7431,"max_ms":8117,"result_chars":17200},
+    {"family":"grep","calls":6,"errors":0,"no_result":0,"total_ms":1983,"median_ms":324,"max_ms":480,"result_chars":12752},
+    {"family":"sed","calls":6,"errors":0,"no_result":0,"total_ms":1667,"median_ms":278,"max_ms":380,"result_chars":37411},
+    {"family":"ls","calls":3,"errors":0,"no_result":0,"total_ms":10420,"median_ms":508,"max_ms":9421,"result_chars":24608},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":1595,"median_ms":921,"max_ms":921,"result_chars":10060},
+    {"family":"cat","calls":1,"errors":0,"no_result":0,"total_ms":529,"median_ms":529,"max_ms":529,"result_chars":2235},
+    {"family":"echo","calls":1,"errors":1,"no_result":0,"total_ms":458,"median_ms":458,"max_ms":458,"result_chars":505},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":8478,"median_ms":8478,"max_ms":8478,"result_chars":272},
+    {"family":"other","calls":1,"errors":0,"no_result":0,"total_ms":473,"median_ms":473,"max_ms":473,"result_chars":3165}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":33027,"write_usd":0.264216,"excess_usd":0.257611,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-05","api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-05T16:38:33.457Z","ended":"2026-12-05T16:42:22.648Z","prompts":1,"peak_context_tokens":122177,"api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"wqsvvvtmwtzwqxpnkxvsslmsyvsplsyp","summary":"Set up pr-kafka-24425-8bb0dfe85a66-brief from the request its plan names","log_sha256":"2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605","log_lines":267,"log_bytes":1056171,"log_gzip_bytes":236987,"ts":"2026-12-05T16:42:22.648Z","api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0,"prompts":1,"agent_ms":243747,"tool_errors":1}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-05T16:38:18.901Z","end":"2026-12-05T16:42:22.648Z","line":6,"window":0,"commit":0,"chars":9511,"text":"You are the SETUP AGENT for `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425…","api_calls":32,"tool_calls":32,"input_tokens":64,"output_tokens":14509,"thinking_tokens":5085,"cache_read_tokens":2867863,"cache_write_tokens":108413,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108413,"usd":1.731313,"uncached_usd":12.19554,"unpriced_calls":0,"tool_errors":1,"models":["claude-opus-5-5"],"agent_ms":243747,"model_ms":169343,"tool_ms":58823,"busy_ms":228166,"peak_context_tokens":122177,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":32,"usd":1.731313}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":32,"tools":32,"bytes":25510,"sha256":"be8529e417617a4db5b1ef743992d791ad8c21e469efbc11fdcd5526debd7667"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-05T16:38:33.457Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":33027,"cache_read_tokens":13762,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.264216,"excess_usd":0.257611,"reread_usd":0}
+  ]
+}
