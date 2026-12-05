@@ -1,0 +1,112 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "in-the-loop-concurrency-proof-library",
+ "round": "1",
+ "requires": [],
+ "decision": "Which exact compiled atomics, ownership or callback edge is already qualified on the repaired Jackson and Kafka callers, and which successor or refinement obligation should the shared library implement next?",
+ "accepts": "parent",
+ "policy": {
+  "budget": "park"
+ },
+ "views": {
+  "jackson-scope": {
+   "name": "jackson-scope",
+   "mode": "assisted-assets",
+   "snapshot": "26305c3dff110948eb4050b9d94e3fec721f4680",
+   "assets": [
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-1/jackson.md",
+     "sha256": "95ff90afa2443070e7aae1153e64773661078705be1bcd492d1a6b0cb86c389c",
+     "role": "hint"
+    }
+   ],
+   "sha256": "03c79da538abdc0165c589bd9d481dfa6e48893225342b1a9ff17f8fa45c0884"
+  },
+  "kafka-scope": {
+   "name": "kafka-scope",
+   "mode": "assisted-assets",
+   "snapshot": "26305c3dff110948eb4050b9d94e3fec721f4680",
+   "assets": [
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-1/kafka.md",
+     "sha256": "af5e49284dd3f89e606af75c79869aec34f06ff65031cda28e89786d02ba2d54",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md",
+     "sha256": "87379b12b79629a996a75f299d985ce1af05139e81a076ef9a17f07dc3f4b96f",
+     "role": "previous-report"
+    }
+   ],
+   "sha256": "82483cfe6d1abbdf4364a774d4cd4357b739a7feb3d3d2633df3e190e95702d4"
+  },
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  }
+ },
+ "positions": [
+  {
+   "position": "jackson-recycler",
+   "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+   "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "jackson-recycler--pool-link-coverage-1",
+     "assessment": "pool-link-coverage-1",
+     "arm": "released-caller",
+     "operation": "delegate",
+     "attempt": "first",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "jackson-scope"
+    }
+   ],
+   "note": "Read the frozen pool-link question, preserve both original deployments and register the ordinary controls and the repaired caller obligations before measuring."
+  },
+  {
+   "position": "kafka-owner",
+   "url": "https://github.com/apache/kafka/pull/24425",
+   "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "kafka-owner--protocol-1",
+     "assessment": "protocol-1",
+     "arm": "existing-model-and-jvm",
+     "operation": "observe",
+     "attempt": "first",
+     "mode": "ordinary",
+     "session": "fresh",
+     "view": "line",
+     "review": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.json",
+     "commit": "722522c5ad967a1afc8f2a4a86ba03741d36d03b"
+    },
+    {
+     "slot": "kafka-owner--callback-ownership-1",
+     "assessment": "callback-ownership-1",
+     "arm": "java-to-model",
+     "operation": "delegate",
+     "attempt": "first",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "kafka-scope"
+    }
+   ],
+   "note": "Retain the landed model and the independent JVM measurements. The fresh assessment binds a Java ownership transition and its observable listener boundary."
+  }
+ ],
+ "planSha256": "6edb35b731e5badaaef33caef5ad0d108a897eba6f6f0a2675834a8bf94701d0"
+}
