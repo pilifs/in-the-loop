@@ -12,24 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-05T15:47:31.822Z",
-  "ended": "2026-12-05T15:49:31.554Z",
-  "duration_seconds": 120,
+  "ended": "2026-12-05T16:11:28.165Z",
+  "duration_seconds": 1436,
   "stats": {
-    "turns": 1,
-    "api_calls": 13,
-    "tool_calls": 15,
+    "turns": 6,
+    "api_calls": 28,
+    "tool_calls": 31,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 101330,
+    "compactions": 1,
+    "peak_context_tokens": 103883,
     "usage": {
-      "input_tokens": 26,
-      "output_tokens": 9495,
-      "cache_read_input_tokens": 971817,
-      "cache_creation_input_tokens": 89607
+      "input_tokens": 58,
+      "output_tokens": 18328,
+      "cache_read_input_tokens": 1986173,
+      "cache_creation_input_tokens": 162632
     }
   },
   "tools": {
-    "Bash": 13,
+    "Bash": 28,
+    "Edit": 1,
     "Read": 1,
     "Write": 1
   },
@@ -40,24 +41,38 @@
     {
       "index": 0,
       "started": "2026-12-05T15:47:31.822Z",
-      "ended": "2026-12-05T15:49:31.554Z",
+      "ended": "2026-12-05T15:50:55.952Z",
       "turns": 1,
-      "api_calls": 13,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 9495,
-        "cache_read_input_tokens": 971817,
-        "cache_creation_input_tokens": 89607
+        "input_tokens": 28,
+        "output_tokens": 10656,
+        "cache_read_input_tokens": 1073145,
+        "cache_creation_input_tokens": 92160
       },
-      "peak_context_tokens": 101330
+      "peak_context_tokens": 103883
+    },
+    {
+      "index": 1,
+      "started": "2026-12-05T15:51:46.372Z",
+      "ended": "2026-12-05T16:11:28.165Z",
+      "turns": 5,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 7672,
+        "cache_read_input_tokens": 913028,
+        "cache_creation_input_tokens": 70472
+      },
+      "peak_context_tokens": 82195
     }
   ],
   "log": {
-    "sha256": "03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9",
-    "bytes": 810458,
-    "lines": 166,
-    "gzip_bytes": 178363,
-    "path": "llm-dlc/traces/23e3097d-7fec-44e5-bc81-f3eff8f6796d/logs/03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9.jsonl.gz"
+    "sha256": "dfe3e793e7881401974d70d5cce99fbe6041928db94c477b9b025f1d4dac9bbf",
+    "bytes": 1551560,
+    "lines": 394,
+    "gzip_bytes": 354720,
+    "path": "llm-dlc/traces/23e3097d-7fec-44e5-bc81-f3eff8f6796d/logs/dfe3e793e7881401974d70d5cce99fbe6041928db94c477b9b025f1d4dac9bbf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -68,6 +83,14 @@
       "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
       "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
       "log_sha256": "03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9"
+    },
+    {
+      "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
+      "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
+      "log_sha256": "dfe3e793e7881401974d70d5cce99fbe6041928db94c477b9b025f1d4dac9bbf"
     }
   ],
   "logs": {
@@ -75,6 +98,12 @@
       "bytes": 810458,
       "lines": 166,
       "gzip_bytes": 178363,
+      "url": null
+    },
+    "dfe3e793e7881401974d70d5cce99fbe6041928db94c477b9b025f1d4dac9bbf": {
+      "bytes": 1551560,
+      "lines": 394,
+      "gzip_bytes": 354720,
       "url": null
     }
   },

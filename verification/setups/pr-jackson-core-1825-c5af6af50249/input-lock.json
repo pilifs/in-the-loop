@@ -1,0 +1,130 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "pr-jackson-core-1825-c5af6af50249",
+  "state": "pinned",
+  "request": {
+    "path": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
+    "inputs": "c110acc5982a4ecc748a35f8ed53d0b333724e3070ef4b8010eafb641fb1f85c"
+  },
+  "pinnedAt": "2026-12-05T16:07:57+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261205-143930-pr-jackson-core-1825-pin-3781aa57",
+      "status": "passed",
+      "sha256": "07855aa534bd291f314b2c3dfe18f4539d97df5d363f6fa2b517bf25f78c768d"
+    }
+  ],
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:jackson-core",
+      "kind": "git-mirror",
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-core@a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "cases": [
+        {
+          "case": "pr-1825",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "da0829f385270203a51e62ba8a3eebf8026187b3",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-core@c89e614a44f956ca870b391eadf5072185860074",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "c89e614a44f956ca870b391eadf5072185860074",
+      "cases": [
+        {
+          "case": "pr-1825",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "54a860494bde1a431f1a4f4c2c4cc0705fcd29d8",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:jackson-bom",
+      "kind": "git-mirror",
+      "name": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "how": "held"
+    },
+    {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "revision:jackson-bom@7643214f68f5708e847c9ec8132b1dfb5cb50e6c",
+      "kind": "revision",
+      "source": "jackson-bom",
+      "commit": "7643214f68f5708e847c9ec8132b1dfb5cb50e6c",
+      "cases": [
+        {
+          "case": "pr-1825",
+          "as": "rebuild:jackson-bom"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f64f7461212bef4a7a92aca0c80fb9b37a45c17f",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "pr-1825",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.3",
+          "branchHead": "e03f4552f3fdb2f53ebe8b741f481b444424f296",
+          "version": "3.3.1-SNAPSHOT",
+          "at": "2026-11-23T03:14:10+00:00",
+          "atCommit": "c89e614a44f956ca870b391eadf5072185860074",
+          "commitTime": "2026-11-08T02:01:57+00:00",
+          "walked": 0
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

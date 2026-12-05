@@ -15,3 +15,4 @@ The judgment calls J1–J6 are in the setup record below, each with its reason: 
 ## Progress
 
 - 2026-12-05: request written and expanded, pin job submitted (batch `pr-jackson-core-1825-c5af6af50249-pin`).
+- 2026-12-05: the pin job passed. The input lock is pinned with 7 entries and no problems. The pin job chose jackson-bom `7643214f68f5708e847c9ec8132b1dfb5cb50e6c` for the jackson-base 3.3.1-SNAPSHOT rebuild. Signatures: the parent `a32eb36d` is unsigned, so it is pinned by its id alone. The fix `c89e614a` is signed by key `B5690EEEBB952194`, which is not among the batch's keys and was not looked up, so the signature was not checked. The rebuild task's job is submitted (batch `pr-jackson-core-1825-c5af6af50249`, operation `13771c05f14b`). `landed-tests` and `caller-runtime` wait for its receipt.

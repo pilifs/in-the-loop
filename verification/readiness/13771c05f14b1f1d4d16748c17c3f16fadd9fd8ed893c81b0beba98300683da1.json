@@ -1,0 +1,113 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots, the Jackson profile's repository); the jackson-base 3.3.1-SNAPSHOT parent is rebuilt from jackson-bom."
+  },
+  "view": {
+    "env": "JC1825_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1825: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "consumer": "pr-1825",
+  "describes": {
+    "batch": "pr-jackson-core-1825-c5af6af50249",
+    "case": "pr-1825",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1825",
+    "revisions": {
+      "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "fix": "c89e614a44f956ca870b391eadf5072185860074"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.rebuild.json",
+      "sha256": "76ab798b87950021d684ea76608447d05c4a78e79fd7b80591249e063752596e"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.3",
+        "version": "3.3.1-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "Both pins name the parent tools.jackson:jackson-base:3.3.1-SNAPSHOT (jackson-bom's base module); no repository on this machine holds it (the S mirror has jackson-base 3.1.x only). jackson-bom 3.3.1 is unreleased (the mirror's last 3.3 tag is jackson-bom-3.3.0), so whatever Central's snapshot repository serves under that version today is the 3.3 branch's state at fetch time, not at the fix (2026-11-22), and Central expires such snapshots (the profile's note, VF-097 item 12). Rebuilding by the one rule fixes the parent at the fix's time, as #1693 and #1698 did."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "7643214f68f5708e847c9ec8132b1dfb5cb50e6c",
+        "branch": "3.3",
+        "at": "2026-11-23T03:14:10+00:00",
+        "atCommit": "c89e614a44f956ca870b391eadf5072185860074",
+        "commitTime": "2026-11-08T02:01:57+00:00",
+        "walked": 0
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+  ],
+  "lock": {
+    "file": "verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@7643214f68f5708e847c9ec8132b1dfb5cb50e6c",
+      "revision:jackson-core@a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "revision:jackson-core@c89e614a44f956ca870b391eadf5072185860074",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}
