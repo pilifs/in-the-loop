@@ -1,6 +1,7 @@
 """Repeat the original numbered concurrency checks in a job and retain each fresh result."""
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -47,7 +48,6 @@ def monitor_claim(task, record, modes):
 
 
 def recheck_frontier(number, contract, receipt, out):
-    import gzip
     packet = read(receipt)
     command(number, "--monitor-histories", contract["id"], "--check-frontier", str(receipt))
     if contract["id"] != "tickets-method":
@@ -147,10 +147,11 @@ def read_results():
     batches = {}
     for record in records:
         result_file = ROOT / record["receipt"]
-        raw = (result_file.read_bytes() if result_file.is_file() else subprocess.check_output(
-            ["git", "show", record["collector"] + ":" + record["receipt"]], cwd=ROOT))
+        raw = gzip.decompress((ROOT / record["archivedReceipt"]).read_bytes())
         if hashlib.sha256(raw).hexdigest() != record["receiptSha256"]:
             raise ValueError(f"{record['job']} collector receipt differs")
+        if result_file.is_file() and result_file.read_bytes() != raw:
+            raise ValueError(f"{record['job']} archived and published receipts disagree")
         result = json.loads(raw)
         inventory = {item["path"]: item["sha256"] for item in result["outputs"]}
         if ((result["id"], result["status"], result["sourceCommit"]) !=

@@ -1,0 +1,517 @@
+{
+  "schema": "java-seat-reduction/v2",
+  "sourceKey": "e30a04ce3d535f29c3c2dab88ed681e6efd71d57549b78b5bbc329cb899ae4bb",
+  "workers": 3,
+  "exactOutcomeAgreement": true,
+  "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
+  "bytecode": {
+    "classes": {
+      "seats/Seat": "d2ef4caf5e15156783e24eb25e07e9dc553c077cfe0170bd77d0ec59f72317f8",
+      "seats/Audit": "58556d5e00dfef0021e404fcb5b05c6a0044b5e04aab40a27b8403b88a228aef",
+      "seats/Handles": "5586a34b74923b3fa52ca8444640a566507c283e07fcf00a111f1c869285a736"
+    },
+    "seat": [
+      {
+        "pc": 0,
+        "op": "aload_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 1,
+        "op": "getfield",
+        "arg": "#7",
+        "member": "Field owner:I"
+      },
+      {
+        "pc": 4,
+        "op": "ifeq",
+        "arg": "15",
+        "member": ""
+      },
+      {
+        "pc": 7,
+        "op": "aload_2",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 8,
+        "op": "iload_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 9,
+        "op": "ineg",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 10,
+        "op": "invokevirtual",
+        "arg": "#13",
+        "member": "Method seats/Audit.append:(I)V"
+      },
+      {
+        "pc": 13,
+        "op": "iconst_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 14,
+        "op": "ireturn",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 15,
+        "op": "aload_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 16,
+        "op": "iload_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 17,
+        "op": "putfield",
+        "arg": "#7",
+        "member": "Field owner:I"
+      },
+      {
+        "pc": 20,
+        "op": "aload_2",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 21,
+        "op": "iload_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 22,
+        "op": "invokevirtual",
+        "arg": "#13",
+        "member": "Method seats/Audit.append:(I)V"
+      },
+      {
+        "pc": 25,
+        "op": "iconst_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 26,
+        "op": "ireturn",
+        "arg": "",
+        "member": ""
+      }
+    ],
+    "audit": [
+      {
+        "pc": 0,
+        "op": "aload_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 1,
+        "op": "getfield",
+        "arg": "#7",
+        "member": "Field events:[I"
+      },
+      {
+        "pc": 4,
+        "op": "aload_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 5,
+        "op": "getfield",
+        "arg": "#13",
+        "member": "Field used:I"
+      },
+      {
+        "pc": 8,
+        "op": "iload_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 9,
+        "op": "iastore",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 10,
+        "op": "aload_0",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 11,
+        "op": "dup",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 12,
+        "op": "getfield",
+        "arg": "#13",
+        "member": "Field used:I"
+      },
+      {
+        "pc": 15,
+        "op": "iconst_1",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 16,
+        "op": "iadd",
+        "arg": "",
+        "member": ""
+      },
+      {
+        "pc": 17,
+        "op": "putfield",
+        "arg": "#13",
+        "member": "Field used:I"
+      },
+      {
+        "pc": 20,
+        "op": "return",
+        "arg": "",
+        "member": ""
+      }
+    ],
+    "fact": "The seat stays locked from the first owner read until after the synchronized audit append. Audit methods acquire no seat monitor."
+  },
+  "originalJarSha256": "2e289f59bf2b414e4e48d573b42f926b91366ed645728b34ed2417353ec0cbe8",
+  "jdk": {
+    "feature": "21",
+    "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "release": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  },
+  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+  "checkerSha256": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
+  "JVMHistoriesMatched": 0,
+  "cases": [
+    {
+      "shape": "distinct",
+      "calls": [
+        1,
+        1,
+        1
+      ],
+      "measurements": {
+        "exhaustive": {
+          "visitedStates": 5005,
+          "uniqueMachineStates": 5005,
+          "enabledTransitions": 11556,
+          "transitions": 11556,
+          "sleepSetPruned": 0,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 90,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 90,
+          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
+          "wallSeconds": 0.050921,
+          "peakProcessKiB": 42424
+        },
+        "identity": {
+          "visitedStates": 5005,
+          "uniqueMachineStates": 5005,
+          "enabledTransitions": 11556,
+          "transitions": 5004,
+          "sleepSetPruned": 6552,
+          "justifiedPruned": 6552,
+          "commutingPairsChecked": 6552,
+          "terminalClasses": {
+            "normal": 90,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 90,
+          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
+          "wallSeconds": 0.091199,
+          "peakProcessKiB": 42432
+        },
+        "sequential": {
+          "visitedStates": 550,
+          "transitions": 801,
+          "outcomes": 90,
+          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
+          "wallSeconds": 0.003359,
+          "peakProcessKiB": 39396
+        },
+        "by-name": {
+          "visitedStates": 3575,
+          "uniqueMachineStates": 3539,
+          "enabledTransitions": 7930,
+          "transitions": 3621,
+          "sleepSetPruned": 4309,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 90,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 90,
+          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
+          "wallSeconds": 0.035229,
+          "peakProcessKiB": 41564
+        }
+      },
+      "byNameMissing": 0,
+      "firstMissing": null
+    },
+    {
+      "shape": "alias",
+      "calls": [
+        1,
+        1,
+        1
+      ],
+      "measurements": {
+        "exhaustive": {
+          "visitedStates": 3367,
+          "uniqueMachineStates": 3367,
+          "enabledTransitions": 5130,
+          "transitions": 5130,
+          "sleepSetPruned": 0,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 198,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 198,
+          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
+          "wallSeconds": 0.024106,
+          "peakProcessKiB": 41336
+        },
+        "identity": {
+          "visitedStates": 3427,
+          "uniqueMachineStates": 3367,
+          "enabledTransitions": 5268,
+          "transitions": 3540,
+          "sleepSetPruned": 1728,
+          "justifiedPruned": 1728,
+          "commutingPairsChecked": 1728,
+          "terminalClasses": {
+            "normal": 198,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 198,
+          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
+          "wallSeconds": 0.036257,
+          "peakProcessKiB": 41360
+        },
+        "sequential": {
+          "visitedStates": 982,
+          "transitions": 1305,
+          "outcomes": 198,
+          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
+          "wallSeconds": 0.005749,
+          "peakProcessKiB": 39680
+        },
+        "by-name": {
+          "visitedStates": 1180,
+          "uniqueMachineStates": 1180,
+          "enabledTransitions": 1756,
+          "transitions": 1179,
+          "sleepSetPruned": 577,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 96,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 96,
+          "outcomesSha256": "7cd6fb54bd632a24c0b4565df7b8a97d4280b4b43b961d2423a9cb1461dac32d",
+          "wallSeconds": 0.008598,
+          "peakProcessKiB": 40180
+        }
+      },
+      "byNameMissing": 102,
+      "firstMissing": [
+        [
+          1,
+          2,
+          -1,
+          -2,
+          3,
+          -3
+        ],
+        [
+          [
+            -1
+          ],
+          [
+            1
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          [
+            -1
+          ],
+          [
+            2
+          ],
+          [
+            -3
+          ]
+        ]
+      ]
+    },
+    {
+      "shape": "shared-log",
+      "calls": [
+        1,
+        1,
+        1
+      ],
+      "measurements": {
+        "exhaustive": {
+          "visitedStates": 7105,
+          "uniqueMachineStates": 7105,
+          "enabledTransitions": 14100,
+          "transitions": 14100,
+          "sleepSetPruned": 0,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 342,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 342,
+          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
+          "wallSeconds": 0.081201,
+          "peakProcessKiB": 43744
+        },
+        "identity": {
+          "visitedStates": 7105,
+          "uniqueMachineStates": 7105,
+          "enabledTransitions": 14100,
+          "transitions": 7104,
+          "sleepSetPruned": 6996,
+          "justifiedPruned": 6996,
+          "commutingPairsChecked": 6996,
+          "terminalClasses": {
+            "normal": 342,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 342,
+          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
+          "wallSeconds": 0.105712,
+          "peakProcessKiB": 43764
+        },
+        "sequential": {
+          "visitedStates": 1360,
+          "transitions": 1647,
+          "outcomes": 342,
+          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
+          "wallSeconds": 0.007873,
+          "peakProcessKiB": 40264
+        },
+        "by-name": {
+          "visitedStates": 2582,
+          "uniqueMachineStates": 2565,
+          "enabledTransitions": 5282,
+          "transitions": 2602,
+          "sleepSetPruned": 2680,
+          "justifiedPruned": 0,
+          "commutingPairsChecked": 0,
+          "terminalClasses": {
+            "normal": 96,
+            "blocked": 0,
+            "exceptional": 0
+          },
+          "outcomes": 96,
+          "outcomesSha256": "14be04e1382d142569ec87e7945243fee07e3127aaa2e2817ef56264529ff46a",
+          "wallSeconds": 0.021839,
+          "peakProcessKiB": 41288
+        }
+      },
+      "byNameMissing": 246,
+      "firstMissing": [
+        [
+          1,
+          -1,
+          2,
+          3,
+          -2,
+          -3
+        ],
+        [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ]
+      ]
+    }
+  ]
+}
