@@ -1,0 +1,374 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-140919-concurrency-library-344-8fed6612",
+  "title": "Check compiled schedule coverage and registered observations for example 344",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8.0s, peak 206.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-140919-concurrency-library-344-8fed6612.json",
+    "sha256": "340de592ac867d013f139e6ab6664a8270a3efdcfb314c33beddcb0b26a6863c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-140919-concurrency-library-344-8fed6612",
+      "title": "Check compiled schedule coverage and registered observations for example 344",
+      "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "native:monitor-histories",
+          "target:replay"
+        ]
+      },
+      "case": "concurrency-proof-library",
+      "batch": {
+        "id": "concurrency-library-frontier-recheck",
+        "row": "344",
+        "work": "8fed6612aacc4877007ad49ed9472329a62ecae1598389c229d1ec409b871605"
+      },
+      "submitted": {
+        "at": "2026-12-05T14:09:19+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run numbered targets and check observations",
+          "phase": "proof",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 344"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json",
+        "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+        "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+        "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json"
+      ]
+    }
+  },
+  "sourceCommit": "7dde68ffeed4160526ab9e6b1f0b7dbe901a1c67",
+  "runnerRoles": {
+    "source": "7dde68ffeed4160526ab9e6b1f0b7dbe901a1c67",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T14:17:09+00:00",
+  "finishedAt": "2026-12-05T14:17:36+00:00",
+  "wallSeconds": 27.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2784841,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 216223744,
+    "wallSeconds": 8.0,
+    "cpuSeconds": 12.7,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run numbered targets and check observations",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 344",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 8.048,
+      "cpuSeconds": 12.685,
+      "cpuThrottledSeconds": 0.584,
+      "peakMemoryBytes": 216223744,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-numbered-targets-and-check.log",
+        "lines": 3,
+        "bytes": 150,
+        "sha256": "8d98bb662b03b2bd3b0d12d5ae6b4cfb853f21d0f2c5a7dd5dbba565f41d0f22",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "2 workers: 12 exact set comparisons and 36 JVM histories",
+        "3 workers: 3 exact set comparisons and 0 JVM histories",
+        "344: 2 registered verdicts reproduced"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json",
+      "change": "added",
+      "bytes": 1975,
+      "sha256": "6c3ec7c939215392cfcfe1bebfe389916cde1eede08fa8e9c41446a66dd35095",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers/26f0e88f8b0c95f2b9d0/result.json",
+      "change": "added",
+      "bytes": 34629,
+      "sha256": "06077d63598cb5eb981789646c2c4f213e03b58bf7cabb16f6e5efc95bda8275",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers/16182780408fa8f0f3f7/result.json",
+      "change": "added",
+      "bytes": 12388,
+      "sha256": "abc07dc1e1bf0246cc0665c5014aae67aa42ba845ca149523f427022b16d32dc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json",
+      "change": "added",
+      "bytes": 1407,
+      "sha256": "971a1630550d96e795bbc595b1ee667288f89e3f8c29b3763d46520a88b196e4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T14:18:59+00:00",
+    "applied": [
+      "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json",
+      "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers/26f0e88f8b0c95f2b9d0/result.json",
+      "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers/16182780408fa8f0f3f7/result.json",
+      "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "10bab73bb7175aa29241a1bebeea02a1c1dd1757ff495c670190dbd47235ee16",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 217088
+    }
+  },
+  "attempt": {
+    "id": "20261205-140919-concurrency-library-344-8fed6612.001.c94bb8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-140919-concurrency-library-344-8fed6612/001-c94bb8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.9,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-344-8fed6612.001.c94bb8"
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-344-8fed6612.001.c94bb8"
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-344-8fed6612.001.c94bb8"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-344-8fed6612.001.c94bb8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 470.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 27.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 8.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T14:17:20+00:00",
+      "seenAt": "2026-12-05T14:17:09+00:00",
+      "admittedAt": "2026-12-05T14:17:09+00:00",
+      "startedAt": "2026-12-05T14:17:09+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T141736Z-339232898aedf6cb",
+      "outputs": "20261205T141736Z-3589595d62d3550a",
+      "diff": "20261205T141736Z-374553f081e01eaf"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 642930413568,
+    "peakBytes": 2908934144,
+    "endBytes": 2908934144,
+    "retainedBytes": 204800,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

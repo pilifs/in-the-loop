@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-05T11:47:56.953Z",
-  "duration_seconds": 590527,
+  "ended": "2026-12-05T14:19:34.047Z",
+  "duration_seconds": 599624,
   "stats": {
-    "turns": 49,
-    "api_calls": 1113,
-    "tool_calls": 2135,
-    "tool_errors": 46,
-    "compactions": 2,
+    "turns": 50,
+    "api_calls": 1123,
+    "tool_calls": 2179,
+    "tool_errors": 48,
+    "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 4599265,
-      "output_tokens": 437274,
-      "cache_read_input_tokens": 321903872,
+      "input_tokens": 5205285,
+      "output_tokens": 449108,
+      "cache_read_input_tokens": 322421120,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1046,
-    "exec": 987,
+    "Bash": 1082,
+    "exec": 995,
     "wait": 72,
     "apply_patch": 26,
     "send_message_to_user_async": 3,
@@ -92,24 +92,38 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-05T11:47:56.953Z",
+      "ended": "2026-12-05T14:12:29.071Z",
       "turns": 15,
-      "api_calls": 251,
+      "api_calls": 252,
       "usage": {
-        "input_tokens": 1975798,
-        "output_tokens": 101105,
-        "cache_read_input_tokens": 62044416,
+        "input_tokens": 2500281,
+        "output_tokens": 103514,
+        "cache_read_input_tokens": 62058112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 537964
+      "peak_context_tokens": 538179
+    },
+    {
+      "index": 3,
+      "started": "2026-12-05T14:12:29.086Z",
+      "ended": "2026-12-05T14:19:34.047Z",
+      "turns": 1,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 81537,
+        "output_tokens": 9425,
+        "cache_read_input_tokens": 503552,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 100948
     }
   ],
   "log": {
-    "sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f",
-    "bytes": 17330145,
-    "lines": 7969,
-    "gzip_bytes": 3294285,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f.jsonl.gz"
+    "sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff",
+    "bytes": 18365905,
+    "lines": 8084,
+    "gzip_bytes": 3601479,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3408,6 +3422,54 @@
       "summary": "Fix what two reviews found in rounds, families and views",
       "body": "Two reviewers with no part in the work read the first two commits of in-the-loop-parent-child-assembly-operations, each in a private copy with probes and mutants of their own, and reported 29 defects. This commit fixes them, each with a test that fails without the fix. The table of what was wrong and what holds now is in the results page (llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md, The review).\n\nThe queue (families.py, round_handoff.py, rounds.py, brief_queue.py). 'families next KEY' is honoured for a family that cannot go on by itself, and that family keeps the turn for the word it waits for, where the request used to be dropped. A case held by a parked family's writer, a return that fails, and a round that can be neither released nor settled give their family's turn up with a reason instead of holding the queue. A return the budget kept back is due again as soon as the limit allows. A brief that waits for its round is out of the lane whichever agent it began as. A round is recorded as settled only once its receipt is on the line, and a release commits every record of its round, so a call cut off at a commit leaves nothing uncommitted. A repeat of a sealed attempt is refused as a first attempt under a new key. A budget stop reaches only the members whose own next start the budget refuses, in the family that was dispatched. A declaration's fields are type-checked. The evaluator's starts are counted one a leg.\n\nViews (worker_view.py, single_run.py, sync.py, landing.py). A worker's checkout now also hides what any run recorded outside its case since the view's snapshot that is not the worker's own (a sibling's job, result, attempt, notification and session summary, the evaluator's decisions, a later example, the review candidates, the findings, the queue's log) and an asset only another view lists. What a session writes outside its sparse checkout is taken into its commit (worker_view.adopt, called by sync.py commit and at each start), where jj left it out with nothing said. The list of what a worker is not shown is taken out of its environment and kept on each leg's record, and a round's receipt judges each run against its own legs' lists. Detection subtracts lines a file the worker was shown also holds, counts only what an agent wrote, matches whole path names, reads subagents' logs, a search's output and the sealed notes' folder, and says what it left out. One matching line is listed for the evaluator and not held against a pair. A landing takes a case's declared write scope from the queue's entry, never from the marker in the worker's checkout, and asks a moved file as a removal. A sealed note's digest is salted, its store is verified, an unreadable index is refused, and a note inside the checkout is refused. A blind or assisted view must name its snapshot.\n\nVerified with python3 lib/tools/test_costs.py run --changed (log in the session's scratch): test_round_handoff.py 53 tests, test_worker_view.py 26 (five in real jj workspaces), test_phase_outputs.py 10 (five run single_run.py to a landing), jobs/test_family_gate.py 5, and the queue's, the dispatcher's, the landing's and sync.py's own suites. Nothing ran live: no model session, no job and no spend. The specification, the architecture page, the operating notes, the delegation guide, Kafka's queued brief, the results page and the finding VF-NEW-parent-child-rounds say what changed; what is still not built (a sandbox, fork members, the generated indexes left in every checkout, short lines, Codex subagent threads) is under What is not built yet.",
       "log_sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f"
+    },
+    {
+      "change_id": "mzqnkuowppkqvxxvskrsvkntpxzoluvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a finding: every change to shared state should be queued, recorded and serialised",
+      "body": "At the user's word (2026-12-05), after their terminal commands crossed with incoming work, verification/findings.md gains VF-NEW-shared-state-writes-recorded-and-serialised, for the next operations-focused product brief. It states the user's principle (queue everything vigilantly: each change to shared state recorded as its own change, taking its turn with every other writer, never leaving the shared working copy dirty or rewriting another writer's unpushed commits; queue rather than refuse) and three cases from the day: source grants live only in a machine-local file and are never recorded on the line; a person's self-committing allow-list commands raced the watcher's queue commits and produced a divergent approval commit; and a side workspace's sync.py commit added its trace trailer to three unpushed line commits while a checkpoint pushed them, duplicating each. It lists the commands known not to follow the principle, those not yet checked, and what would close it. Nothing is built.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
+    },
+    {
+      "change_id": "oomokozoznzmvsyoyqkvuvqkzpotqksk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-134424-concurrency-library-344-9a5543a3: passed: 1 passed step(s) in 6.6s, peak 180.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
+    },
+    {
+      "change_id": "wxmppvwslsspttloyuolyomrywoqmqlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's finding on queuing every change to shared state",
+      "body": "Brings in change mzqnkuowppkq from advisor-notes, at the user's word: a new finding (VF-NEW-shared-state-writes-recorded-and-serialised) that takes the user's principle, queue everything vigilantly, and records three of today's cases: source grants written only to the machine-local file, the allow-list re-key and approval racing the queue's commits, and the advisor's trace trailer racing the watcher's checkpoint. It is for the next operations product brief.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
+    },
+    {
+      "change_id": "tkttsklrmwkkluwlkrlrrxmmkmxymtyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-shared-state-writes-recorded-and-serialised is VF-121. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
+    },
+    {
+      "change_id": "sxywnvyrtulrsqmvuqttnwnwvmtltnyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 0 of the 3 job(s); 1 declared or produced none; 2 kept under outputs/, not applied (the job didn't pass). 20261205-134737-concurrency-library-342-f9532545: failed: 1 failed step(s) in 4.5s, peak 213.5 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/342/summary.json is not there (missing) (and 1 more) 20261205-134737-concurrency-library-343-25507251: failed: 1 failed step(s) in 6.8s, peak 223.3 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json is not there (missing) 20261205-134737-concurrency-library-344-1170d141: failed: 1 failed step(s) in 3.7s, peak 237.6 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json is not there (missing) (and 3 more) Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
+    },
+    {
+      "change_id": "ykmtolsuxtmxwvxuklqurktwyzkmlvrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261205-140919-concurrency-library-342-4cf51c44: passed: 1 passed step(s) in 13.1s, peak 217.7 MiB (estimated 3m00s, 2.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261205-140919-concurrency-library-343-3f06a224: passed: 1 passed step(s) in 12.5s, peak 217.5 MiB (estimated 3m00s, 2.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261205-140919-concurrency-library-344-8fed6612: passed: 1 passed step(s) in 8.0s, peak 206.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff"
     }
   ],
   "logs": {
@@ -3716,6 +3778,12 @@
       "lines": 3663,
       "gzip_bytes": 1403366,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
+    },
+    "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
+      "bytes": 18365905,
+      "lines": 8084,
+      "gzip_bytes": 3601479,
+      "url": null
     },
     "a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b": {
       "bytes": 14222794,

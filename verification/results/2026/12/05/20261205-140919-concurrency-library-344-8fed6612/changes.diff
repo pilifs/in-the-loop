@@ -1,0 +1,1956 @@
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json
+@@ -0,0 +1,35 @@
++{
++  "schema": "concurrency-commissioning/v1",
++  "example": "344",
++  "trial": "qualified-repeat",
++  "targetSha256": "28794afc1a615925f6f76c69994b4a6db4932745867a65555c952bbf02269ebf",
++  "methods": {
++    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d",
++    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
++    "examples/tools/targets/synchronized_map.py": "2dcb31685f889440d585451f1d6bdb9f9c4b063103d22c633879603f92bac4d4",
++    "examples/tools/targets/schedule_reduction.py": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
++    "examples/tools/targets/interval_cover.py": "c86feced86bfaff42b6e3551556e60c3a10cb0764027957434ee4cefa59b2846",
++    "examples/tools/targets/native_selectors.py": "d0f13349d50b57bf01f4e7ddab73d64919c139e52acffcdb2caa825df5cbc471",
++    "examples/tools/targets/route.py": "03c70d4d04028831a73c714e4d4007d9df3950261b33e062634d0316e7f4a2d8",
++    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
++    "examples/tools/targets/monitor_cover.py": "faa479488ba7e1ae1db10b9def88c26dc352e5628c807625aa5e277daa2430fd"
++  },
++  "claims": {
++    "owners-identity": {
++      "status": "established",
++      "twoWorkerJVMHistories": 36,
++      "threeWorkerJVMHistories": 0
++    },
++    "owners-named": {
++      "status": "refuted",
++      "method": "original JVM replay"
++    }
++  },
++  "receipts": {
++    "owners-named.json": "971a1630550d96e795bbc595b1ee667288f89e3f8c29b3763d46520a88b196e4"
++  },
++  "numberedReceipts": {
++    "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers/26f0e88f8b0c95f2b9d0/result.json": "06077d63598cb5eb981789646c2c4f213e03b58bf7cabb16f6e5efc95bda8275",
++    "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers/16182780408fa8f0f3f7/result.json": "abc07dc1e1bf0246cc0665c5014aae67aa42ba845ca149523f427022b16d32dc"
++  }
++}
+--- /dev/null
++++ b/examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers/26f0e88f8b0c95f2b9d0/result.json
+@@ -0,0 +1,1353 @@
++{
++  "schema": "java-seat-reduction/v2",
++  "sourceKey": "e30a04ce3d535f29c3c2dab88ed681e6efd71d57549b78b5bbc329cb899ae4bb",
++  "workers": 2,
++  "exactOutcomeAgreement": true,
++  "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
++  "bytecode": {
++    "classes": {
++      "seats/Seat": "d2ef4caf5e15156783e24eb25e07e9dc553c077cfe0170bd77d0ec59f72317f8",
++      "seats/Audit": "58556d5e00dfef0021e404fcb5b05c6a0044b5e04aab40a27b8403b88a228aef",
++      "seats/Handles": "5586a34b74923b3fa52ca8444640a566507c283e07fcf00a111f1c869285a736"
++    },
++    "seat": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 4,
++        "op": "ifeq",
++        "arg": "15",
++        "member": ""
++      },
++      {
++        "pc": 7,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "ineg",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 13,
++        "op": "iconst_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 14,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 15,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 20,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 21,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 22,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 25,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 26,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "audit": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field events:[I"
++      },
++      {
++        "pc": 4,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 5,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "iastore",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 11,
++        "op": "dup",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 12,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 15,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iadd",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 20,
++        "op": "return",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "fact": "The seat stays locked from the first owner read until after the synchronized audit append. Audit methods acquire no seat monitor."
++  },
++  "originalJarSha256": "2e289f59bf2b414e4e48d573b42f926b91366ed645728b34ed2417353ec0cbe8",
++  "jdk": {
++    "feature": "21",
++    "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++    "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++    "release": {
++      "JAVA_VERSION": "21.0.13",
++      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++      "OS_ARCH": "x86_64"
++    }
++  },
++  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "checkerSha256": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
++  "JVMHistoriesMatched": 36,
++  "cases": [
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 163,
++          "uniqueMachineStates": 163,
++          "enabledTransitions": 270,
++          "transitions": 270,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 6,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.002184,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 163,
++          "uniqueMachineStates": 163,
++          "enabledTransitions": 270,
++          "transitions": 162,
++          "sleepSetPruned": 108,
++          "justifiedPruned": 108,
++          "commutingPairsChecked": 108,
++          "terminalClasses": {
++            "normal": 6,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.002217,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 33,
++          "transitions": 40,
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.00046,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 139,
++          "uniqueMachineStates": 139,
++          "enabledTransitions": 226,
++          "transitions": 138,
++          "sleepSetPruned": 88,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 6,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.001511,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 487,
++          "uniqueMachineStates": 487,
++          "enabledTransitions": 810,
++          "transitions": 810,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.004181,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 487,
++          "uniqueMachineStates": 487,
++          "enabledTransitions": 810,
++          "transitions": 486,
++          "sleepSetPruned": 324,
++          "justifiedPruned": 324,
++          "commutingPairsChecked": 324,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.006621,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 97,
++          "transitions": 120,
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.000995,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 407,
++          "uniqueMachineStates": 407,
++          "enabledTransitions": 658,
++          "transitions": 406,
++          "sleepSetPruned": 252,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.003228,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 487,
++          "uniqueMachineStates": 487,
++          "enabledTransitions": 810,
++          "transitions": 810,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.004024,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 487,
++          "uniqueMachineStates": 487,
++          "enabledTransitions": 810,
++          "transitions": 486,
++          "sleepSetPruned": 324,
++          "justifiedPruned": 324,
++          "commutingPairsChecked": 324,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.008943,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 97,
++          "transitions": 120,
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.002417,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 415,
++          "uniqueMachineStates": 415,
++          "enabledTransitions": 678,
++          "transitions": 414,
++          "sleepSetPruned": 264,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.004522,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 2351,
++          "uniqueMachineStates": 2351,
++          "enabledTransitions": 3970,
++          "transitions": 3970,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 70,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.019168,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 2351,
++          "uniqueMachineStates": 2351,
++          "enabledTransitions": 3970,
++          "transitions": 2350,
++          "sleepSetPruned": 1620,
++          "justifiedPruned": 1620,
++          "commutingPairsChecked": 1620,
++          "terminalClasses": {
++            "normal": 70,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.027165,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 451,
++          "transitions": 570,
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.002575,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 1967,
++          "uniqueMachineStates": 1967,
++          "enabledTransitions": 3250,
++          "transitions": 1966,
++          "sleepSetPruned": 1284,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 70,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.017997,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 123,
++          "uniqueMachineStates": 123,
++          "enabledTransitions": 158,
++          "transitions": 158,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 10,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.001789,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 123,
++          "uniqueMachineStates": 123,
++          "enabledTransitions": 158,
++          "transitions": 122,
++          "sleepSetPruned": 36,
++          "justifiedPruned": 36,
++          "commutingPairsChecked": 36,
++          "terminalClasses": {
++            "normal": 10,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.001434,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 43,
++          "transitions": 48,
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.001374,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 79,
++          "uniqueMachineStates": 79,
++          "enabledTransitions": 104,
++          "transitions": 78,
++          "sleepSetPruned": 26,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 6,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 6,
++          "outcomesSha256": "deccdecf6ad8569b94788c28c3c330804968ba1e67671cf410a21d37fcc0cbcd",
++          "wallSeconds": 0.000897,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 4,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 413,
++          "uniqueMachineStates": 413,
++          "enabledTransitions": 536,
++          "transitions": 536,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 23,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.004515,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 417,
++          "uniqueMachineStates": 413,
++          "enabledTransitions": 544,
++          "transitions": 424,
++          "sleepSetPruned": 120,
++          "justifiedPruned": 120,
++          "commutingPairsChecked": 120,
++          "terminalClasses": {
++            "normal": 23,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.006038,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 133,
++          "transitions": 156,
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.000937,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 223,
++          "uniqueMachineStates": 223,
++          "enabledTransitions": 286,
++          "transitions": 222,
++          "sleepSetPruned": 64,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "5eca032051805d68fdf5655dc931d77ac220f1ff4bb2de9179f9e2085c3023c9",
++          "wallSeconds": 0.002623,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 8,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 413,
++          "uniqueMachineStates": 413,
++          "enabledTransitions": 536,
++          "transitions": 536,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 23,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.004745,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 417,
++          "uniqueMachineStates": 413,
++          "enabledTransitions": 544,
++          "transitions": 424,
++          "sleepSetPruned": 120,
++          "justifiedPruned": 120,
++          "commutingPairsChecked": 120,
++          "terminalClasses": {
++            "normal": 23,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.012324,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 133,
++          "transitions": 156,
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.001077,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 235,
++          "uniqueMachineStates": 235,
++          "enabledTransitions": 312,
++          "transitions": 234,
++          "sleepSetPruned": 78,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "98d5f3af61a70210169a3fbe1163802ee88c9a664ccb49f10c81f49ad4290f69",
++          "wallSeconds": 0.003778,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 8,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          1,
++          -1
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 2351,
++          "uniqueMachineStates": 2351,
++          "enabledTransitions": 3170,
++          "transitions": 3170,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 110,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.01676,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 2395,
++          "uniqueMachineStates": 2351,
++          "enabledTransitions": 3258,
++          "transitions": 2478,
++          "sleepSetPruned": 780,
++          "justifiedPruned": 780,
++          "commutingPairsChecked": 780,
++          "terminalClasses": {
++            "normal": 110,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.022868,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 681,
++          "transitions": 850,
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.006329,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 1055,
++          "uniqueMachineStates": 1055,
++          "enabledTransitions": 1402,
++          "transitions": 1054,
++          "sleepSetPruned": 348,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 70,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 70,
++          "outcomesSha256": "0a29d8ca964dffe0b91c00ac75411e12fb71116ac550cdafa34fe96a689185ff",
++          "wallSeconds": 0.007781,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 40,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          1,
++          -1,
++          2,
++          -2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            2,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 175,
++          "uniqueMachineStates": 175,
++          "enabledTransitions": 270,
++          "transitions": 270,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 10,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.001685,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 175,
++          "uniqueMachineStates": 175,
++          "enabledTransitions": 270,
++          "transitions": 174,
++          "sleepSetPruned": 96,
++          "justifiedPruned": 96,
++          "commutingPairsChecked": 96,
++          "terminalClasses": {
++            "normal": 10,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.002135,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 43,
++          "transitions": 48,
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.000559,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 119,
++          "uniqueMachineStates": 119,
++          "enabledTransitions": 186,
++          "transitions": 118,
++          "sleepSetPruned": 68,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 6,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 6,
++          "outcomesSha256": "5bb696e0546be6fe970d05bdb2b6ab3d353d57c6a7e66ba21516a51250422e8d",
++          "wallSeconds": 0.001727,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 4,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            2,
++            1
++          ],
++          [
++            2,
++            1
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 605,
++          "uniqueMachineStates": 605,
++          "enabledTransitions": 920,
++          "transitions": 920,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 31,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.004604,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 605,
++          "uniqueMachineStates": 605,
++          "enabledTransitions": 920,
++          "transitions": 604,
++          "sleepSetPruned": 316,
++          "justifiedPruned": 316,
++          "commutingPairsChecked": 316,
++          "terminalClasses": {
++            "normal": 31,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.006516,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 153,
++          "transitions": 172,
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.001362,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 335,
++          "uniqueMachineStates": 335,
++          "enabledTransitions": 514,
++          "transitions": 334,
++          "sleepSetPruned": 180,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "2a5ce3bad79c7ceea26fe063c20d1acc02daf4169ee3037906740bea33cde541",
++          "wallSeconds": 0.004226,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 16,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            2,
++            1,
++            -2
++          ],
++          [
++            2,
++            1,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 605,
++          "uniqueMachineStates": 605,
++          "enabledTransitions": 920,
++          "transitions": 920,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 31,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.005788,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 605,
++          "uniqueMachineStates": 605,
++          "enabledTransitions": 920,
++          "transitions": 604,
++          "sleepSetPruned": 316,
++          "justifiedPruned": 316,
++          "commutingPairsChecked": 316,
++          "terminalClasses": {
++            "normal": 31,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.010211,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 153,
++          "transitions": 172,
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.00122,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 355,
++          "uniqueMachineStates": 355,
++          "enabledTransitions": 558,
++          "transitions": 354,
++          "sleepSetPruned": 204,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 15,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 15,
++          "outcomesSha256": "4aa790392257161f8401cd0caf69ac40d4494ff1237186c4c9a2fe89b0575c4a",
++          "wallSeconds": 0.003084,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 16,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            1,
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            1,
++            2,
++            -1
++          ],
++          [
++            1,
++            2,
++            -1
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 4003,
++          "uniqueMachineStates": 4003,
++          "enabledTransitions": 6186,
++          "transitions": 6186,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 206,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.063587,
++          "peakProcessKiB": 54256
++        },
++        "identity": {
++          "visitedStates": 4003,
++          "uniqueMachineStates": 4003,
++          "enabledTransitions": 6186,
++          "transitions": 4002,
++          "sleepSetPruned": 2184,
++          "justifiedPruned": 2184,
++          "commutingPairsChecked": 2184,
++          "terminalClasses": {
++            "normal": 206,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.04209,
++          "peakProcessKiB": 54256
++        },
++        "sequential": {
++          "visitedStates": 985,
++          "transitions": 1122,
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.006512,
++          "peakProcessKiB": 54256
++        },
++        "by-name": {
++          "visitedStates": 1631,
++          "uniqueMachineStates": 1631,
++          "enabledTransitions": 2578,
++          "transitions": 1630,
++          "sleepSetPruned": 948,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 70,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 70,
++          "outcomesSha256": "7630ba9fb1d400859e188dc60c21343b6f17786e0bb6bc761b04aa5ac150edc8",
++          "wallSeconds": 0.015933,
++          "peakProcessKiB": 54256
++        }
++      },
++      "byNameMissing": 136,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            1,
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            1,
++            2,
++            -1,
++            -2
++          ],
++          [
++            1,
++            2,
++            -1,
++            -2
++          ]
++        ]
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers/16182780408fa8f0f3f7/result.json
+@@ -0,0 +1,517 @@
++{
++  "schema": "java-seat-reduction/v2",
++  "sourceKey": "e30a04ce3d535f29c3c2dab88ed681e6efd71d57549b78b5bbc329cb899ae4bb",
++  "workers": 3,
++  "exactOutcomeAgreement": true,
++  "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
++  "bytecode": {
++    "classes": {
++      "seats/Seat": "d2ef4caf5e15156783e24eb25e07e9dc553c077cfe0170bd77d0ec59f72317f8",
++      "seats/Audit": "58556d5e00dfef0021e404fcb5b05c6a0044b5e04aab40a27b8403b88a228aef",
++      "seats/Handles": "5586a34b74923b3fa52ca8444640a566507c283e07fcf00a111f1c869285a736"
++    },
++    "seat": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 4,
++        "op": "ifeq",
++        "arg": "15",
++        "member": ""
++      },
++      {
++        "pc": 7,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "ineg",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 13,
++        "op": "iconst_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 14,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 15,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 20,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 21,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 22,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 25,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 26,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "audit": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field events:[I"
++      },
++      {
++        "pc": 4,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 5,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "iastore",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 11,
++        "op": "dup",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 12,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 15,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iadd",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 20,
++        "op": "return",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "fact": "The seat stays locked from the first owner read until after the synchronized audit append. Audit methods acquire no seat monitor."
++  },
++  "originalJarSha256": "2e289f59bf2b414e4e48d573b42f926b91366ed645728b34ed2417353ec0cbe8",
++  "jdk": {
++    "feature": "21",
++    "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++    "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++    "release": {
++      "JAVA_VERSION": "21.0.13",
++      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++      "OS_ARCH": "x86_64"
++    }
++  },
++  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "checkerSha256": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
++  "JVMHistoriesMatched": 0,
++  "cases": [
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 5005,
++          "uniqueMachineStates": 5005,
++          "enabledTransitions": 11556,
++          "transitions": 11556,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 90,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.050921,
++          "peakProcessKiB": 42424
++        },
++        "identity": {
++          "visitedStates": 5005,
++          "uniqueMachineStates": 5005,
++          "enabledTransitions": 11556,
++          "transitions": 5004,
++          "sleepSetPruned": 6552,
++          "justifiedPruned": 6552,
++          "commutingPairsChecked": 6552,
++          "terminalClasses": {
++            "normal": 90,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.091199,
++          "peakProcessKiB": 42432
++        },
++        "sequential": {
++          "visitedStates": 550,
++          "transitions": 801,
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.003359,
++          "peakProcessKiB": 39396
++        },
++        "by-name": {
++          "visitedStates": 3575,
++          "uniqueMachineStates": 3539,
++          "enabledTransitions": 7930,
++          "transitions": 3621,
++          "sleepSetPruned": 4309,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 90,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.035229,
++          "peakProcessKiB": 41564
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 3367,
++          "uniqueMachineStates": 3367,
++          "enabledTransitions": 5130,
++          "transitions": 5130,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 198,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.024106,
++          "peakProcessKiB": 41336
++        },
++        "identity": {
++          "visitedStates": 3427,
++          "uniqueMachineStates": 3367,
++          "enabledTransitions": 5268,
++          "transitions": 3540,
++          "sleepSetPruned": 1728,
++          "justifiedPruned": 1728,
++          "commutingPairsChecked": 1728,
++          "terminalClasses": {
++            "normal": 198,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.036257,
++          "peakProcessKiB": 41360
++        },
++        "sequential": {
++          "visitedStates": 982,
++          "transitions": 1305,
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.005749,
++          "peakProcessKiB": 39680
++        },
++        "by-name": {
++          "visitedStates": 1180,
++          "uniqueMachineStates": 1180,
++          "enabledTransitions": 1756,
++          "transitions": 1179,
++          "sleepSetPruned": 577,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 96,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 96,
++          "outcomesSha256": "7cd6fb54bd632a24c0b4565df7b8a97d4280b4b43b961d2423a9cb1461dac32d",
++          "wallSeconds": 0.008598,
++          "peakProcessKiB": 40180
++        }
++      },
++      "byNameMissing": 102,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          3,
++          -3
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1
++          ],
++          [
++            -1
++          ]
++        ],
++        [
++          2,
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2
++          ],
++          [
++            -3
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 7105,
++          "uniqueMachineStates": 7105,
++          "enabledTransitions": 14100,
++          "transitions": 14100,
++          "sleepSetPruned": 0,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 342,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.081201,
++          "peakProcessKiB": 43744
++        },
++        "identity": {
++          "visitedStates": 7105,
++          "uniqueMachineStates": 7105,
++          "enabledTransitions": 14100,
++          "transitions": 7104,
++          "sleepSetPruned": 6996,
++          "justifiedPruned": 6996,
++          "commutingPairsChecked": 6996,
++          "terminalClasses": {
++            "normal": 342,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.105712,
++          "peakProcessKiB": 43764
++        },
++        "sequential": {
++          "visitedStates": 1360,
++          "transitions": 1647,
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.007873,
++          "peakProcessKiB": 40264
++        },
++        "by-name": {
++          "visitedStates": 2582,
++          "uniqueMachineStates": 2565,
++          "enabledTransitions": 5282,
++          "transitions": 2602,
++          "sleepSetPruned": 2680,
++          "justifiedPruned": 0,
++          "commutingPairsChecked": 0,
++          "terminalClasses": {
++            "normal": 96,
++            "blocked": 0,
++            "exceptional": 0
++          },
++          "outcomes": 96,
++          "outcomesSha256": "14be04e1382d142569ec87e7945243fee07e3127aaa2e2817ef56264529ff46a",
++          "wallSeconds": 0.021839,
++          "peakProcessKiB": 41288
++        }
++      },
++      "byNameMissing": 246,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          2,
++          3,
++          -2,
++          -3
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2,
++          3
++        ],
++        [
++          [
++            1,
++            3,
++            2
++          ],
++          [
++            1,
++            3,
++            2
++          ],
++          [
++            1,
++            3,
++            2
++          ]
++        ]
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json
+@@ -0,0 +1,39 @@
++{
++  "claimKey": "2d70922c5336fb65",
++  "entry": "seats.Reservations#singleOwner(I)I",
++  "inputs": [
++    {
++      "name": "code",
++      "type": "int",
++      "value": 12
++    }
++  ],
++  "observations": [
++    "result",
++    "exception"
++  ],
++  "by": "jvm",
++  "reproduced": true,
++  "sides": {
++    "named": {
++      "entryClassSha256": "4f022101e24f11ed67ed84e627caf8e575d653c644aa7dc7b6120e57de5320ca",
++      "classpath": [
++        "01f8680a12d62e8e35fb8e5644a67d82ab27c3775cee0f57d0ba13d170fa042e"
++      ],
++      "program": "class CandidateReplay { public static void main(String[] args) {\nint code = 12;\nif (!(code >= 0 && code < 36)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = seats.Reservations.singleOwner(code); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result == 1));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
++      "admitted": true,
++      "values": [
++        0,
++        null
++      ],
++      "satisfies": false
++    }
++  },
++  "jdkRelease": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  }
++}

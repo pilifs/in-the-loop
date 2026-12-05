@@ -1,0 +1,87 @@
+{
+  "schema": "concurrency-commissioning/v1",
+  "example": "342",
+  "trial": "qualified-repeat",
+  "targetSha256": "45dd5d73eba21f8930ab46062e181945c95015c9a834b8a1f47234f84c7e707c",
+  "methods": {
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d",
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/synchronized_map.py": "2dcb31685f889440d585451f1d6bdb9f9c4b063103d22c633879603f92bac4d4",
+    "examples/tools/targets/schedule_reduction.py": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
+    "examples/tools/targets/interval_cover.py": "c86feced86bfaff42b6e3551556e60c3a10cb0764027957434ee4cefa59b2846",
+    "examples/tools/targets/native_selectors.py": "d0f13349d50b57bf01f4e7ddab73d64919c139e52acffcdb2caa825df5cbc471",
+    "examples/tools/targets/route.py": "03c70d4d04028831a73c714e4d4007d9df3950261b33e062634d0316e7f4a2d8",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "examples/tools/targets/monitor_cover.py": "faa479488ba7e1ae1db10b9def88c26dc352e5628c807625aa5e277daa2430fd"
+  },
+  "claims": {
+    "histories-method": {
+      "status": "established",
+      "histories": 12,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-method": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    },
+    "histories-block": {
+      "status": "established",
+      "histories": 12,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-block": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    },
+    "histories-split": {
+      "status": "refuted",
+      "histories": 16,
+      "violations": 4,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-split": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    }
+  },
+  "receipts": {
+    "missing-successor.json": "c5dc3dfdf598a3ce4b386bded82f511e86170219da96f5c07ff64a1312b687a3"
+  },
+  "numberedReceipts": {
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/result.json": "415d1d24624b73549ecea8d0b5de34def8f2e17879e0a36eece5ccbeb741dd52",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/frontier.json.gz": "b05a33f9a1a0504381436f3c6db7757a94e14e8dc852b4c9e3b3378a5b9b2aa9",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/result.json": "10a659ddb8b68c8416bf72724a7a0e14ae6189820ab38c060e2df04c8e38cdb8",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/frontier.json.gz": "d0a8f267051d0ecf8f8c371f9aa4b2ebfa37b24eae1eb93b504451ce75c70397",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/result.json": "b54a68487ebd8e608cdcd9736cbea8db983ee5dd3042da69ce0f5bdb9e8886bf",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/frontier.json.gz": "b4058520a1f3994a37dbf735df3ac440e6fc5a3f575ef447a7530ed767885060"
+  }
+}

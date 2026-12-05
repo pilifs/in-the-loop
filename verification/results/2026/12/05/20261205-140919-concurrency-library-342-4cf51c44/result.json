@@ -1,0 +1,423 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-140919-concurrency-library-342-4cf51c44",
+  "title": "Check compiled schedule coverage and registered observations for example 342",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13.1s, peak 217.7 MiB (estimated 3m00s, 2.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-140919-concurrency-library-342-4cf51c44.json",
+    "sha256": "167f7b4c77e4e7bbac3c79dd913be4a262fdb1d668db9c8572344fe70ed159f1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-140919-concurrency-library-342-4cf51c44",
+      "title": "Check compiled schedule coverage and registered observations for example 342",
+      "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "native:monitor-histories",
+          "target:replay"
+        ]
+      },
+      "case": "concurrency-proof-library",
+      "batch": {
+        "id": "concurrency-library-frontier-recheck",
+        "row": "342",
+        "work": "4cf51c447fe07878d2aa3bfa54e185083ea3647cc5f1a987aa0f5ef54c22f603"
+      },
+      "submitted": {
+        "at": "2026-12-05T14:09:19+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run numbered targets and check observations",
+          "phase": "proof",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 342"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json",
+        "examples/342-two-thread-tickets/records/monitor-histories/tickets-method",
+        "examples/342-two-thread-tickets/records/monitor-histories/tickets-block",
+        "examples/342-two-thread-tickets/records/monitor-histories/tickets-split",
+        "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json"
+      ]
+    }
+  },
+  "sourceCommit": "7dde68ffeed4160526ab9e6b1f0b7dbe901a1c67",
+  "runnerRoles": {
+    "source": "7dde68ffeed4160526ab9e6b1f0b7dbe901a1c67",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T14:17:09+00:00",
+  "finishedAt": "2026-12-05T14:17:41+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2784841,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "278395b113cff1b8e169701376f0e91564a59c8d",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 228311040,
+    "wallSeconds": 13.1,
+    "cpuSeconds": 21.6,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run numbered targets and check observations",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 342",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 13.098,
+      "cpuSeconds": 21.596,
+      "cpuThrottledSeconds": 0.853,
+      "peakMemoryBytes": 228311040,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-numbered-targets-and-check.log",
+        "lines": 7,
+        "bytes": 471,
+        "sha256": "c228bc168fa49672ce0ff0a095ffecb3bed1ec02f8177fb1ca6b667f87382225",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "tickets-method established {'ab': (27, 26, 1), 'ba': (27, 26, 1), 'overlap': (237, 334, 10)}",
+        "tickets-method: reopened all 386 enabled transitions",
+        "tickets-block established {'ab': (37, 36, 1), 'ba': (37, 36, 1), 'overlap': (525, 872, 10)}",
+        "tickets-block: reopened all 944 enabled transitions",
+        "tickets-split refuted {'ab': (61, 60, 1), 'ba': (61, 60, 1), 'overlap': (1703, 2992, 14)}",
+        "tickets-split: reopened all 3112 enabled transitions",
+        "342: 6 registered verdicts reproduced"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json",
+      "change": "added",
+      "bytes": 3495,
+      "sha256": "3f607db01183bf577e62501e8e3c08e942d9e5530627a20d224ebb2b5feb31b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/frontier.json.gz",
+      "change": "added",
+      "bytes": 1189,
+      "sha256": "b05a33f9a1a0504381436f3c6db7757a94e14e8dc852b4c9e3b3378a5b9b2aa9",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/result.json",
+      "change": "added",
+      "bytes": 38135,
+      "sha256": "415d1d24624b73549ecea8d0b5de34def8f2e17879e0a36eece5ccbeb741dd52",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/frontier.json.gz",
+      "change": "added",
+      "bytes": 2416,
+      "sha256": "d0a8f267051d0ecf8f8c371f9aa4b2ebfa37b24eae1eb93b504451ce75c70397",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/result.json",
+      "change": "added",
+      "bytes": 48569,
+      "sha256": "10a659ddb8b68c8416bf72724a7a0e14ae6189820ab38c060e2df04c8e38cdb8",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/frontier.json.gz",
+      "change": "added",
+      "bytes": 7535,
+      "sha256": "b4058520a1f3994a37dbf735df3ac440e6fc5a3f575ef447a7530ed767885060",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/result.json",
+      "change": "added",
+      "bytes": 94285,
+      "sha256": "b54a68487ebd8e608cdcd9736cbea8db983ee5dd3042da69ce0f5bdb9e8886bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json",
+      "change": "added",
+      "bytes": 251,
+      "sha256": "c5dc3dfdf598a3ce4b386bded82f511e86170219da96f5c07ff64a1312b687a3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T14:18:59+00:00",
+    "applied": [
+      "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/frontier.json.gz",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/result.json",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/frontier.json.gz",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-block/56bc004843b883f4dc5a/result.json",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/frontier.json.gz",
+      "examples/342-two-thread-tickets/records/monitor-histories/tickets-split/6bcdea7dfb1ffc36a53f/result.json",
+      "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "baf012aa018df58b7b33adcf7f4ef4d2935f78905cb5d2d63dcfbd4f052352cb",
+    "disk": {
+      "resultBytes": 225280,
+      "retainedBytes": 524288
+    }
+  },
+  "attempt": {
+    "id": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-140919-concurrency-library-342-4cf51c44/001-e6e4e8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.9,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8"
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-method",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2,
+        "unchanged": 2
+      },
+      "producer": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8"
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-block",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2,
+        "unchanged": 2
+      },
+      "producer": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8"
+    },
+    {
+      "path": "examples/342-two-thread-tickets/records/monitor-histories/tickets-split",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2,
+        "unchanged": 2
+      },
+      "producer": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-140919-concurrency-library-342-4cf51c44.001.e6e4e8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 470.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 21.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 13.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T14:17:20+00:00",
+      "seenAt": "2026-12-05T14:17:09+00:00",
+      "admittedAt": "2026-12-05T14:17:09+00:00",
+      "startedAt": "2026-12-05T14:17:09+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T141741Z-456055398e863cfb",
+      "outputs": "20261205T141741Z-4961327d8d2c60fc",
+      "diff": "20261205T141741Z-5231069ff2a8b7d3"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 642930429952,
+    "peakBytes": 2909179904,
+    "endBytes": 2909179904,
+    "retainedBytes": 507904,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
