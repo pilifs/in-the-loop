@@ -16,7 +16,45 @@
       "subject": "stream",
       "boundSide": "stream",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit"
+      "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+      "independentControl": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 0,
+            "splitE": "00e9"
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        },
+        "fix": {
+          "conclusion": "observed only",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 5448,
+            "splitE": "fffdfffd"
+          },
+          "qualified": "refuted on original JVM at selector 3",
+          "firstOpen": "The original universal units question is refuted at selector 3. The independent second EOF still holds on the complete finite JVM domain.",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+          "scope": "separately registered per-chunk defect control"
+        }
+      }
     },
     {
       "id": "eof-stream",
@@ -25,7 +63,44 @@
       "subject": "stream",
       "boundSide": "stream",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "selector 18 (word/seed-length '41f09f9880', first mask 0, interval [18,34)): the engine did not finish within the time limit"
+      "firstOpen": "selector 18 (word/seed-length '41f09f9880', first mask 0, interval [18,34)): the engine did not finish within the time limit",
+      "independentControl": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 0,
+            "splitE": true
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "selector 18 (word/seed-length '41f09f9880', first mask 0, interval [18,34)): the engine did not finish within the time limit",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 0,
+            "splitE": true
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+        }
+      }
     },
     {
       "id": "eof-separate",
@@ -34,7 +109,44 @@
       "subject": "separate",
       "boundSide": "separate",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9"
+      "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+      "independentControl": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 0,
+            "splitE": true
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "selector 18 (word/seed-length '41f09f9880', first mask 0, interval [18,34)): the engine did not finish within the time limit",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 5578,
+            "disagreements": 0,
+            "splitE": true
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+        }
+      }
     },
     {
       "id": "units-separate",
@@ -61,6 +173,168 @@
   ],
   "maintainerQuestions": [],
   "summary": "Example 341 streaming reader and the deliberately incorrect per-chunk sibling",
+  "firstAttempts": {
+    "units-stream": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6/result.json"
+        }
+      ],
+      "ranges": [
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880/result.json"
+        }
+      ]
+    },
+    "eof-stream": {
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json"
+        }
+      ],
+      "ranges": [
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6/result.json"
+        }
+      ],
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        }
+      ]
+    },
+    "eof-separate": {
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json"
+        }
+      ],
+      "ranges": [
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6/result.json"
+        }
+      ],
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+        }
+      ]
+    },
+    "units-separate": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a",
+          "trial": "first",
+          "status": "violation",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6/result.json"
+        }
+      ]
+    }
+  },
+  "setupRecord": "../../../../../setups/formal-verification-opportunities/setup-record.json",
+  "inputLock": {
+    "path": "../../../../../setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "readiness": {
+    "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918": "../../../../../readiness/receipts/7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918.json"
+  },
   "findings": [
     {
       "id": "RC-f9513f7408",

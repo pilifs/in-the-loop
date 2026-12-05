@@ -246,7 +246,7 @@ def whole_deadline(start):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task")
-    parser.add_argument("arm", choices=["monolith","jvm","ranges","transition","controls","replay","kernel","pilots"])
+    parser.add_argument("arm", choices=["monolith","jvm","ranges","transition","controls","replay","kernel","pilots","mapping"])
     parser.add_argument("--trial", default="first")
     args=parser.parse_args()
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})

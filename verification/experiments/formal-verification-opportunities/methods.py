@@ -100,6 +100,9 @@ def ranges(row,data,work,dest,deadline):
 
 def run(arm,row,data,work,dest,deadline):
     if arm=="ranges":return ranges(row,data,work,dest,deadline)
+    if arm=="mapping":
+        from selector_mapping import check
+        return check(row,data,work,dest,deadline)
     if arm=="pilots":
         from codec_transition import pilot
         return pilot(row,data,work,dest,deadline)

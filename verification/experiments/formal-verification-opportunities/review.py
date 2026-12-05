@@ -112,6 +112,17 @@ def reopened(entry, row, registration):
         verify_transition(row,registration,a,files)
         return {**out,'status':'checked transitions and caller','counts':a['counts'],'obligations':a['distinctUniversalEqualities'],
                 'classes':a['classes'],'methodDigests':a['methods'],'formulaSha256':a['formulaSha256'],'trusted':a['trusted']}
+    if arm=='mapping':
+        from targets import runtime_jar
+        original=files['original.jvm-bytecode'];projected=files['projected.jvm-bytecode']
+        prefix=o['unchangedPrefixBytes']
+        body=lambda data:runtime_jar._declarations(data,with_code=True)[1]['history','(I)I'][1]
+        if (stream_evidence.digest(original)!=a['binding']['entry']['classSha256'] or
+                stream_evidence.digest(projected)!=o['projectedClassSha256'] or not prefix or
+                body(original)[:prefix]!=body(projected)[:prefix] or stream_evidence.digest(body(original)[:prefix])!=o['prefixSha256']
+                or o['coordinates']!=262144 or a['execution']['exit']!=0):
+            raise ValueError('altered compiled selector prefix or incomplete coordinate census')
+        return {**out,'status':o['status'],'mapping':o}
     if arm=='pilots':
         if o['status']=='established' and (len(o['shapes'])!=24 or
                 files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
@@ -150,6 +161,8 @@ def validated(study):
             record={'job':item['job'],'arm':item['arm'],'trial':item['trial'],'status':'open',
                     'first':f'qualification: {exc}','receipt':f"receipts/{item['job']}/result.json"}
         found[row['id']].append(record)
+    for rows in found.values():
+        rows.sort(key=lambda row: row['job'])
     return d,found,blocked
 
 
@@ -157,8 +170,22 @@ def counts(d):
     return {k:len(v) if isinstance(v,list) else v for k,v in d.items()}
 
 
+def audit_record():
+    pointer=HERE/"clean-audit-source.json"
+    if not pointer.is_file():return {}
+    ref=read(pointer);directory=HERE/"receipts"/ref["job"]
+    result=json.loads(stream_evidence.contents(directory/"result.json",ref["resultSha256"]))
+    stream_evidence.contents(directory/"evidence.tar.gz",ref["packSha256"])
+    audit=json.loads(stream_evidence.contents(HERE/"clean-audit.json",ref["outputSha256"]))
+    if (result["id"]!=ref["job"] or result["status"]!="passed" or audit["registrationSha256"]!=sha(REG)
+            or not any(o["path"].endswith("/audit-output/audit.json") and o["sha256"]==ref["outputSha256"] for o in result["outputs"])):
+        raise ValueError("unqualified independent audit result")
+    return audit
+
+
 def summarize(reg,found):
     claims={}
+    audit=audit_record()
     for row in reg['claims']:
         key=row['id']; num=row['example']; side=row['side']; own=found.get(key,[])
         control={'341':'units-stream','648':'chunks-'+side.replace('.','-'),'649':key}[num]
@@ -173,17 +200,20 @@ def summarize(reg,found):
             sources.append({'path':str(p.relative_to(ROOT)),'sha256':sha(p)})
             pack=p.parent/'evidence.tar.gz'
             if pack.is_file():sources.append({'path':str(pack.relative_to(ROOT)),'sha256':sha(pack)})
-        trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel','pilots')}
+        trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel','pilots','mapping')}
         good=[r for r in trials['transition'] if r['status']=='checked transitions and caller']
         jvm=[r for r in trials['jvm'] if r['status']=='observed']
         controls=[r for r in trials['controls'] if r['status']=='controls observed']
         methods_in_cap=lambda r: 0 < (r.get('cost',{}).get('wholeElapsedSeconds') or float('inf')) <= 600
-        baseline=next((r for r in trials['monolith'] if r.get('gaps') or r.get('first')),None)
+        baselines=[r for r in trials['monolith'] if r.get('gaps') or r.get('first')]
+        baseline=next((r for r in baselines if r['trial'] in ('whole-job','whole-setup')),None)
+        baseline=baseline or next((r for r in baselines if r['trial']=='setup-class'),None) or next(iter(baselines),None)
         first=(baseline or {}).get('first') or 'Strict baseline receipt outstanding.'
         if baseline and baseline.get('gaps'):
             gap=next((g for g in baseline['gaps'] if g.get('id')), {})
             if gap:first=f"{gap.get('call',gap['id'])} at {', '.join(gap.get('sites') or [])}"
-        active=next((r for r in trials['ranges'] if r.get('residual')),None)
+        restricted=[r for r in trials['ranges'] if r.get('residual')]
+        active=next((r for r in restricted if r['trial']=='whole-job'),None) or next(iter(reversed(restricted)),None)
         if active:
             cell=active['residual'][0]
             first=f"selector {cell['lo']} (word/seed-length {cell['label']!r}, first mask 0, interval [{cell['lo']},{cell['hi']})): "+str(cell['reason'])
@@ -201,16 +231,67 @@ def summarize(reg,found):
             agree=(len(exact)==2 and exact[0]['binding']==exact[1]['binding'] and
                    exact[0]['formulaSha256']==exact[1]['formulaSha256'] and exact[0]['counts']==exact[1]['counts'])
             exact_controls={r['trial'] for r in controls if r['trial'] in ('setup-class','confirm-setup')}
-            if agree and exact_controls=={'setup-class','confirm-setup'}:
+            audited=next((r for r in audit.get('evidence',[]) if r['task']==key and 'formula' in r),None)
+            if (agree and exact_controls=={'setup-class','confirm-setup'} and audited
+                    and audited['formula']==exact[0]['formulaSha256'] and {audited['source'],audited['independent']}=={r['job'] for r in exact}):
                 qualified='bounded caller established by released bytecode transitions'
                 first='Cold JVM bootstrap and arrays beyond eight lie outside this proof.'
             elif good:qualified='transition certificate recorded; independent exact-class check open'
             failed=next((r for r in reversed(trials['transition']) if r['status']=='open'),None)
             if failed:first=failed['first']
+        if audit and qualified.startswith('bounded caller established'):
+            for file in [HERE/'clean-audit.json', HERE/'clean-audit-source.json']:
+                sources.append({'path':str(file.relative_to(ROOT)),'sha256':sha(file)})
         refs=collections.defaultdict(list)
         for r in linked:refs[r['arm']].append({k:v for k,v in r.items() if k not in ('binding','methodDigests','classes','trusted')})
         claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'methods':dict(refs),'sources':sources}
     return claims
+
+
+def public_sides(folder, registration, summaries):
+    """Expose the actual observable and release receipt beside each registered question."""
+    number=registration["example"]
+    key=registration["id"]
+    if number=="648":
+        family=key.split("-",1)[0]
+        ids={"parent":family+"-1-14","fix":family+"-1-15"}
+    elif number=="649":
+        ids={"parent":"history-1-7-1","fix":"history-1-8-0"}
+    elif registration["subject"]=="bom":
+        ids={"fix":key}
+    else:
+        family=key.split("-",1)[0]
+        ids={"parent":family+"-stream","fix":family+"-separate"}
+    sides={}
+    for side,task in ids.items():
+        if task not in summaries:continue
+        summary=summaries[task];methods=summary["methods"]
+        jvm=next((r for r in reversed(methods.get("jvm",[])) if r["status"]=="observed"),None)
+        if not jvm:
+            sides[side]={"conclusion":"open","firstOpen":summary["firstOpen"]};continue
+        if number=="341":
+            disagreements=jvm["incorrectUnits"] if task.startswith("units") else jvm["incorrectEOF"]
+            value={"histories":jvm["histories"],"disagreements":disagreements,
+                   "splitE":jvm["cutE"]["units"] if task.startswith("units") else jvm["cutE"]["eof"]}
+        elif number=="649":
+            value={"histories":jvm["histories"],"disagreements":jvm["failures"],
+                   "receiver":"net.jpountz.xxhash.StreamingXXHash32JavaSafe","seeds":[0,-1],"lengths":[0,17]}
+        else:
+            value={"controlChecks":jvm["histories"],"controlDisagreements":jvm["failures"]}
+        sides[side]={"conclusion":"matched" if number!="648" or summary["qualified"].startswith("bounded caller") else "observed only",
+                     "observation":value,"qualified":summary["qualified"],"firstOpen":summary["firstOpen"],
+                     "receipt":os.path.relpath(HERE/jvm["receipt"],folder)}
+        if number=="341" and key=="units-stream" and task=="units-separate":
+            sides[side]["conclusion"]="observed only"
+            sides[side]["scope"]="separately registered per-chunk defect control"
+        if number=="648":
+            proof=next((r for r in methods.get("transition",[]) if r["trial"]=="confirm-setup" and "counts" in r),None)
+            if proof:
+                sides[side]["boundedProof"]={"shapes":proof["counts"]["public"],"symbolic":"all bytes and all 32-bit seeds",
+                    "formula":proof["formulaSha256"],"receipt":os.path.relpath(HERE/proof["receipt"],folder)}
+    if number=="341" and registration["subject"]=="bom":
+        sides["parent"]={"conclusion":"outside registered deployment","reason":"Only the repair JAR is admitted by the BOM wrapper."}
+    return sides
 
 
 def dump_page(directory,text):
@@ -240,7 +321,16 @@ def publish():
                     domain=row['domain'],expected={'parent':'00e9','fix':'fffdfffd'},sides=sides))
             else:
                 review['claims'].append(dict(id=row['id'],role=row['role'],statement=row['domain'],subject=row['subject'],
-                                              boundSide=row['side'],qualified=c['qualified'],firstOpen=c['firstOpen']))
+                                              boundSide=row['side'],qualified=c['qualified'],firstOpen=c['firstOpen'],
+                    independentControl=row['control'],falsifier=row['falsifier'],methods=row['methods'],toolchains=row['roleToolchains'],
+                    sides=public_sides(folder,row,claims)))
+        review['firstAttempts']={key:{arm:[{'job':entry['job'],'trial':entry['trial'],'status':entry['status'],
+                              'receipt':os.path.relpath(HERE/entry['receipt'],folder)} for entry in rows]
+                         for arm,rows in rec['methods'].items()} for key,rec in r.items()}
+        review['setupRecord']=os.path.relpath(ROOT/reg['setup'],folder)
+        review['inputLock']={**reg['inputLock'],'path':os.path.relpath(ROOT/reg['inputLock']['path'],folder)}
+        review['readiness']={key:os.path.relpath(ROOT/'verification/readiness/receipts'/(key+'.json'),folder)
+                             for key in {row['readiness'] for row in registrations}}
         review['findings']=review_findings.findings(review)
         save(folder/'review.json',review)
         head=review_findings.headline(review,anchors=False)
@@ -255,10 +345,13 @@ def publish():
         if any(c['subject']=='codec-stream' for c in registrations):
             lead='The public caller checks two successive digests after partitioning and restart. The two-update caller also checks every input byte. The table gives the assurance reached on each release.'
         page=['# '+pair['title'],'',lead, '',head or '', '',f"Comparison `{pair['before']}` → `{pair['after']}`.",'',
-              '| Original question | Evidence | First broader obligation or stop |','|---|---|---|']
+              '| Original question | Evidence | First broader obligation or stop | Open the receipt |','|---|---|---|---|']
         for k,rec in r.items():
             first=str(rec['firstOpen']).replace('|','\\|')
-            page.append(f"| `{k}` | {rec['qualified']} | {first[:440]} |")
+            methods=rec['methods']
+            ref=next((r for r in reversed(methods.get('transition',[])) if r.get('counts')),None) or next(iter(methods.get('jvm',[])),None)
+            receipt=link(folder,HERE/ref['receipt'],ref['arm']) if ref else 'awaiting collector'
+            page.append(f"| `{k}` | {rec['qualified']} | {first[:440]} | {receipt} |")
         if pair['kind']=='fixture':
             first=next((q for q in found.get('eof-separate',[]) if q['arm']=='monolith'),None)
             if first:page+=['','Shared product limitation **VF-NEW-stream-eof-symbolic-slice**. Strict execution stops at `chunks.Decoder.decode:9` constructing a String from a symbolic byte slice, before it observes the second EOF. '+link(folder,HERE/first['receipt'],'First failed operation and receipt')]

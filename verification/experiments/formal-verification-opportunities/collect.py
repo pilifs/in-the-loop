@@ -87,7 +87,38 @@ def collect(source):
     return len(found),len(pending)
 
 
+def collect_audit(source):
+    """Keep every independent reopening attempt. Only a passed collector can supply the final audit."""
+    for manifest in sorted(HERE.glob("audit-job*.json")):
+        spec=read(manifest)
+        mapping=ROOT/"verification/batches"/(spec["batch"]+".json")
+        if not mapping.is_file():continue
+        for named in read(mapping)["rows"].values():
+            job=named["current"]
+            relative=Path("verification/results")/job[:4]/job[4:6]/job[6:8]/job/"result.json"
+            path=source/relative
+            if not path.is_file():continue
+            record=read(path)
+            rev=subprocess.run(["git","-C",str(source),"log","-1","--format=%H","HEAD","--",relative.as_posix()],
+                               capture_output=True,text=True,check=True).stdout.strip()
+            if not rev:continue
+            actual=subprocess.run(["git","-C",str(source),"show",rev+":"+relative.as_posix()],capture_output=True)
+            if actual.returncode or hashlib.sha256(actual.stdout).hexdigest()!=sha(path):continue
+            dest=HERE/"receipts"/job
+            dest.mkdir(parents=True,exist_ok=True);(dest/"result.json").write_bytes(path.read_bytes())
+            prefix=(HERE.relative_to(ROOT)/"audit-output").as_posix()+"/"
+            outputs={o["path"][len(prefix):]:archived(source,record,path,o) for o in record["outputs"] if o["path"].startswith(prefix)}
+            if outputs:put_pack(dest/"evidence.tar.gz",outputs)
+            if record["status"]=="passed" and "audit.json" in outputs:
+                parsed=json.loads(outputs["audit.json"])
+                if parsed["status"]!="passed" or parsed["registrationSha256"]!=sha(HERE/"registration.json"):
+                    raise ValueError("independent audit is scoped to another registration")
+                (HERE/"clean-audit.json").write_bytes(outputs["audit.json"])
+                save(HERE/"clean-audit-source.json",dict(job=job,collector=rev,collectorFile=relative.as_posix(),
+                     resultSha256=sha(dest/"result.json"),outputSha256=sha(HERE/"clean-audit.json"),packSha256=sha(dest/"evidence.tar.gz")))
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--collector',type=Path,default=ROOT)
-    a=p.parse_args();print('collected %d; remaining %d'%collect(a.collector.resolve()))
+    a=p.parse_args();print('collected %d; remaining %d'%collect(a.collector.resolve()));collect_audit(a.collector.resolve())
