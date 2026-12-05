@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-c5af6af50249",
+  "title": "Fixes #1824: concurrent `BufferRecycler` pool-link lifecycle races",
+  "created": "2026-12-05T14:39:30.761302+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-jackson-core-1825-c5af6af50249"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-1825-rebuilt-inputs",
+      "override": {
+        "title": "pr-1825: rebuilt-inputs on the prepared inputs",
+        "case": "pr-1825",
+        "description": "A task of the setup pr-jackson-core-1825-c5af6af50249 (request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/13771c05f14b1f1d4d16748c17c3f16fadd9fd8ed893c81b0beba98300683da1.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "13771c05f14b1f1d4d16748c17c3f16fadd9fd8ed893c81b0beba98300683da1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "rebuild",
+            "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.rebuild.json verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T16:15:49.708Z",
-  "duration_seconds": 1723703,
+  "ended": "2026-12-05T16:17:16.086Z",
+  "duration_seconds": 1723789,
   "stats": {
-    "turns": 3059,
-    "api_calls": 12872,
-    "tool_calls": 11245,
+    "turns": 3061,
+    "api_calls": 12881,
+    "tool_calls": 11251,
     "tool_errors": 113,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32164,
-      "output_tokens": 5077576,
-      "cache_read_input_tokens": 4216517513,
-      "cache_creation_input_tokens": 17082197
+      "input_tokens": 32186,
+      "output_tokens": 5080615,
+      "cache_read_input_tokens": 4219059246,
+      "cache_creation_input_tokens": 17087621
     }
   },
   "tools": {
-    "Bash": 10769,
+    "Bash": 10775,
     "SendMessage": 229,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T16:15:49.708Z",
-      "turns": 22,
-      "api_calls": 152,
+      "ended": "2026-12-05T16:17:16.086Z",
+      "turns": 24,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 360,
-        "output_tokens": 73004,
-        "cache_read_input_tokens": 32449496,
-        "cache_creation_input_tokens": 251369
+        "input_tokens": 382,
+        "output_tokens": 76043,
+        "cache_read_input_tokens": 34991229,
+        "cache_creation_input_tokens": 256793
       },
-      "peak_context_tokens": 280477
+      "peak_context_tokens": 285901
     }
   ],
   "log": {
-    "sha256": "8e3d91413fc85731af783e55fa6d408038ccbedfcb19d351a654f9546c4bf434",
-    "bytes": 195919485,
-    "lines": 115175,
-    "gzip_bytes": 30513604,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8e3d91413fc85731af783e55fa6d408038ccbedfcb19d351a654f9546c4bf434.jsonl.gz"
+    "sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a",
+    "bytes": 196002546,
+    "lines": 115243,
+    "gzip_bytes": 30521370,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32326,6 +32326,30 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4: passed: 1 passed step(s) in 18.9s, peak 369.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8e3d91413fc85731af783e55fa6d408038ccbedfcb19d351a654f9546c4bf434"
+    },
+    {
+      "change_id": "noqqxvvrwqyvumnwrnrpxvpnylqwukto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
+      "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
+      "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "vntwpkprmxmmqovwottzlntuyultrnnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup (session 23e3097d-7fec-44e5-bc81-f3eff8f6796d) worked in the workspace proof-line-ac36890e5191dab21c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     }
   ],
   "logs": {
@@ -34140,6 +34164,12 @@
       "lines": 51086,
       "gzip_bytes": 14401941,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/21ff530481544926162ea5e344990af9454405ad83ad6ddca717d46e3dceb5c0.jsonl.gz"
+    },
+    "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a": {
+      "bytes": 196002546,
+      "lines": 115243,
+      "gzip_bytes": 30521370,
+      "url": null
     },
     "223d4b5d0b9dafb5b659e19558e317bad800b3e6d490d4904f0735f6834e125d": {
       "bytes": 145961992,

@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-143930-pr-jackson-core-1825-pin-3781aa57",
+  "title": "Pin the inputs of the setup pr-jackson-core-1825-c5af6af50249",
+  "description": "The pin job of the setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1825-c5af6af50249"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1"
+    ],
+    "proof-generation": [
+      "1d47d3d20af0e914ddd8d0339b28e14bdf763ecb0f4bafc00e498be9ea518a5b"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-c5af6af50249-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1825-c5af6af50249"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-jackson-core-1825-c5af6af50249-pin",
+    "row": "pin",
+    "work": "3781aa57f9c443806b113101440bcf32126dfda618a0905f2fb13f030a5311b0"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-05T14:39:30.761302+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-jackson-core-1825-c5af6af50249/request.json --run --out verification/setups/pr-jackson-core-1825-c5af6af50249/pins.json --inputs c110acc5982a4ecc748a35f8ed53d0b333724e3070ef4b8010eafb641fb1f85c"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/pins.json"
+  ]
+}
