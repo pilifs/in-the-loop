@@ -1,0 +1,211 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "197e5dd0eee240bb",
+    "format": 1,
+    "example": "648",
+    "statement": {
+      "approach": "target",
+      "task": "replay-1-14",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "revisions": [
+        "v1-14"
+      ],
+      "expected": null,
+      "gaps": null,
+      "claim": {
+        "task": "replay-1-14",
+        "kind": "replay",
+        "relation": "calibration",
+        "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+        "file": null,
+        "sha256": null,
+        "property": null,
+        "claimKind": null,
+        "statement": null,
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {},
+        "explicitBounds": {},
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": null,
+        "parent": null,
+        "controls": [
+          {
+            "id": "driver",
+            "kind": "driver",
+            "path": "replay/CodecReplay.java",
+            "sha256": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
+          },
+          {
+            "id": "finite-oracle",
+            "kind": "oracle",
+            "path": "controls/replay.py",
+            "sha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
+          }
+        ],
+        "key": "e4e9713430e12f90"
+      }
+    },
+    "scope": {},
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "replay-1-14",
+      "sidecar": "40bf1a1b8b54deba95da80bdda5a8f61c11d4f2ac0611e158644a84c2942816c",
+      "revisions": {
+        "v1-14": "af7b94750e2178b8437d9812b28e36ac87a455f2"
+      },
+      "dependencies": [
+        {
+          "revision": "v1-14",
+          "position": 0,
+          "role": "driver",
+          "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9"
+        },
+        {
+          "revision": "v1-14",
+          "position": 1,
+          "role": "adapter",
+          "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7"
+        },
+        {
+          "revision": "v1-14",
+          "position": 2,
+          "role": "original",
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "coordinates": "commons-codec:commons-codec:1.14"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "adapter/Incremental.java": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
+        "controls/replay.py": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de",
+        "replay/CodecReplay.java": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
+      },
+      "claimKey": "e4e9713430e12f90"
+    }
+  },
+  "attempt": {
+    "id": "20261205T080148Z-54dddeb4",
+    "claim": "197e5dd0eee240bb",
+    "startedAt": "2026-12-05T08:01:48+00:00",
+    "seconds": 0.1,
+    "engine": null,
+    "options": [],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "d8443e2d5ae4a5452a4bfe52f028e5c21c6811df1a1f1a70de25f9ca59aae0c1",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948",
+      "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
+      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948/001-21c341/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control v1-14 on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.114,
+        "stdout": "records/control-v1-14-jdk21.stdout",
+        "stderr": "records/control-v1-14-jdk21.stderr"
+      }
+    ],
+    "workspace": null
+  },
+  "conclusion": {
+    "claim": "197e5dd0eee240bb",
+    "attempt": "20261205T080148Z-54dddeb4",
+    "status": null,
+    "vacuous": false,
+    "expectation": "no",
+    "obligations": [],
+    "label": "Replay: v1-14 holds the oracle, on every JDK named: no pair says what these controls should show",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 12,
+      "code": "\"v1-14\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/summary.txt",
+    "statement": null,
+    "counterexamples": [],
+    "replay": {
+      "by": "jvm",
+      "reproduced": false
+    },
+    "proof": "no proof: 1 concrete control runs of the driver on the oracle's inputs, read by controls/replay.py",
+    "problem": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "0f516dc882bd0d5ab3da903f498cffb759385c08b21fad05e1f0afe073e32ec9",
+        "bytes": 3282
+      },
+      {
+        "path": "records/summary.txt",
+        "sha256": "db119f925bb46df367da2ad548c2a3992a77253bd3f27972359def75f3bd1d6a",
+        "bytes": 189
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "a50f818a7f83a576840d2b219f7667a6d24793c6106f3ee7d77ff40071aadcc0",
+        "bytes": 1021
+      },
+      {
+        "path": "records/control-v1-14-jdk21.stdout",
+        "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
+        "bytes": 204
+      },
+      {
+        "path": "records/control-v1-14-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "e0588a65bf9805ebde6905fa1e3808e5db6eb59a9931a931fb8c66b8d1b05447",
+        "bytes": 3334
+      }
+    ]
+  }
+}
