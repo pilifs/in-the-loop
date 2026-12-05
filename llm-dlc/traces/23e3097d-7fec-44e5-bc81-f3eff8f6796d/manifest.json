@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "23e3097d-7fec-44e5-bc81-f3eff8f6796d",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1/pr-jac",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T15:47:31.822Z",
+  "ended": "2026-12-05T15:49:31.554Z",
+  "duration_seconds": 120,
+  "stats": {
+    "turns": 1,
+    "api_calls": 13,
+    "tool_calls": 15,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 101330,
+    "usage": {
+      "input_tokens": 26,
+      "output_tokens": 9495,
+      "cache_read_input_tokens": 971817,
+      "cache_creation_input_tokens": 89607
+    }
+  },
+  "tools": {
+    "Bash": 13,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-05T15:47:31.822Z",
+      "ended": "2026-12-05T15:49:31.554Z",
+      "turns": 1,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 9495,
+        "cache_read_input_tokens": 971817,
+        "cache_creation_input_tokens": 89607
+      },
+      "peak_context_tokens": 101330
+    }
+  ],
+  "log": {
+    "sha256": "03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9",
+    "bytes": 810458,
+    "lines": 166,
+    "gzip_bytes": 178363,
+    "path": "llm-dlc/traces/23e3097d-7fec-44e5-bc81-f3eff8f6796d/logs/03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "noqqxvvrwqyvumnwrnrpxvpnylqwukto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
+      "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
+      "log_sha256": "03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9"
+    }
+  ],
+  "logs": {
+    "03ba03346af1bd9547e0597033e8570d799c2be9e8e0330373ca6f2a903179f9": {
+      "bytes": 810458,
+      "lines": 166,
+      "gzip_bytes": 178363,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-ac36890e5191dab21c"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-c5af6af50249-pin",
+  "title": "Pin the inputs of the setup pr-jackson-core-1825-c5af6af50249",
+  "created": "2026-12-05T14:39:30.761302+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "pr-jackson-core-1825-c5af6af50249"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "5m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup pr-jackson-core-1825-c5af6af50249",
+        "description": "The pin job of the setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "fetch",
+            "run": "python3 jobs/setup.py pin verification/setups/pr-jackson-core-1825-c5af6af50249/request.json --run --out verification/setups/pr-jackson-core-1825-c5af6af50249/pins.json --inputs c110acc5982a4ecc748a35f8ed53d0b333724e3070ef4b8010eafb641fb1f85c"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1825-c5af6af50249/pins.json"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    }
+  ]
+}
