@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+  "title": "Reassess incubator-xtable/906 from its downstream JVM consumer",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.4s, peak 1.4 GiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-034300-pr-consumer-evidence-bundled-service-836fb818.json",
+    "sha256": "1de5387daac8ed1ad901ef8d35c28ae10eb95465d3c1ad252d754cc4f578fa12",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+      "title": "Reassess incubator-xtable/906 from its downstream JVM consumer",
+      "description": "Reassess runtime service discovery in the shipped XTable utility bundle. Verify original deployments, defining class origins and the independently registered control on each side.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "pr-incubator-xtabl-906-c44fed93b8fa",
+      "batch": {
+        "id": "pr-consumer-evidence-reassessments",
+        "row": "bundled-service",
+        "work": "836fb818935a48546367265a996f4c1295335c6c3f1fa15ec93dc042cd2d4c87"
+      },
+      "submitted": {
+        "at": "2026-12-05T03:43:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure the registered consumer and control on both original revisions",
+          "phase": "other",
+          "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence b99f08418a011bd97fd9a3fa57c769fdbb5edc48b7ce171cfe5634c5a6c5b2be"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements"
+      ]
+    }
+  },
+  "sourceCommit": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
+  "startedAt": "2026-12-05T03:47:07+00:00",
+  "finishedAt": "2026-12-05T03:47:27+00:00",
+  "wallSeconds": 20.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3778870,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "466d286500ca74fa7c75795658a31dc1457ceddb",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1467158528,
+    "wallSeconds": 6.4,
+    "cpuSeconds": 7.3,
+    "memoryOfEstimate": 0.34,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure the registered consumer and control on both original revisions",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence b99f08418a011bd97fd9a3fa57c769fdbb5edc48b7ce171cfe5634c5a6c5b2be",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 6.445,
+      "cpuSeconds": 7.289,
+      "cpuThrottledSeconds": 0.235,
+      "peakMemoryBytes": 1467158528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-the-registered-consume.log",
+        "lines": 1,
+        "bytes": 46,
+        "sha256": "a5370c83b8b7a8cb62e5f244215f1185ba54d8a61dffd3a6c17c29d71b8871a0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('parent', 'observed'), ('fix', 'observed')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+      "change": "added",
+      "bytes": 14771,
+      "sha256": "c77ee5154b0c305c3187b464dbb72bd731ffd7a212aad811b5d809c5aea84589",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T03:47:54+00:00",
+    "applied": [
+      "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4435b6d1a56f3644658eabff0f13fd6783a3acd7660af8a8062ffe4518d1e8c0",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 118784
+    }
+  },
+  "attempt": {
+    "id": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818.001.da43e3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/001-da43e3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818.001.da43e3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 247.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 20.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 6.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T03:47:03+00:00",
+      "seenAt": "2026-12-05T03:47:07+00:00",
+      "admittedAt": "2026-12-05T03:47:07+00:00",
+      "startedAt": "2026-12-05T03:47:07+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 4.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T034727Z-337133941b965150",
+      "outputs": "20261205T034727Z-3570158fc9aeeb69",
+      "diff": "20261205T034727Z-372233a6ab6ffa04"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 692838289408,
+    "peakBytes": 2878668800,
+    "endBytes": 2878668800,
+    "retainedBytes": 106496,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

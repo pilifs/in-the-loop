@@ -26,14 +26,18 @@
       "blocker": "Inspect actual emitted profile on both revisions.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Inspect actual emitted profile on both revisions."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "Inspect actual emitted profile on both revisions."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Inspect actual emitted profile on both revisions."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "Inspect actual emitted profile on both revisions."
         }
       }
     },
@@ -49,14 +53,18 @@
       "blocker": "The emitted profile itself distinguishes this from a retained inactive profile.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "The emitted profile itself distinguishes this from a retained inactive profile."
+          "kind": "original consumer observation",
+          "conclusion": "observed only",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "The emitted profile itself distinguishes this from a retained inactive profile."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "The emitted profile itself distinguishes this from a retained inactive profile."
+          "kind": "original consumer observation",
+          "conclusion": "unexpected difference",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "The emitted profile itself distinguishes this from a retained inactive profile."
         }
       }
     },
@@ -72,14 +80,18 @@
       "blocker": "Open emitted POM and inspect the older Maven runtime resolution.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Open emitted POM and inspect the older Maven runtime resolution."
+          "kind": "original consumer observation",
+          "conclusion": "observed only",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": false,
+          "earlierBlocker": "Open emitted POM and inspect the older Maven runtime resolution."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Open emitted POM and inspect the older Maven runtime resolution."
+          "kind": "original consumer observation",
+          "conclusion": "unexpected difference",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": false,
+          "earlierBlocker": "Open emitted POM and inspect the older Maven runtime resolution."
         }
       }
     },
@@ -95,19 +107,36 @@
       "blocker": "Require an independent positive project and the same local repository.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Require an independent positive project and the same local repository."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "Require an independent positive project and the same local repository."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Require an independent positive project and the same local repository."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observation": true,
+          "earlierBlocker": "Require an independent positive project and the same local repository."
         }
       }
     }
   ],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "153dd226647930921b071761f577a1c8dc31987e",
+      "receiptSha256": "09522808afd832210b72abe88852c4928fd5ada454f935112551fa6e709a39d7",
+      "finishedAt": "2026-12-03T20:43:35+00:00",
+      "wallSeconds": 32.0,
+      "consumerObservation": true,
+      "evidence": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+      "collector": "../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json"
+    }
+  ],
   "freshBuilds": [],
   "jarComparisons": {},
   "setup": {
@@ -131,7 +160,10 @@
     "controls": [
       "resolve"
     ],
-    "unexpectedDifferences": [],
+    "unexpectedDifferences": [
+      "drop",
+      "matching"
+    ],
     "contradictedProperties": [],
     "changedMethodDenominator": null,
     "inventory": null,
@@ -139,9 +171,9 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 8
+      "original consumer observation": 8
     },
-    "timeToFirstUsefulSeconds": null,
+    "timeToFirstUsefulSeconds": 1343.661463,
     "maintainerQuestions": 1,
     "openFormalSides": 0
   },
@@ -151,21 +183,6 @@
   "priorWork": null,
   "planSha256": "229cf234c7c636bfafe543d2d99354f74600b024afff79ef801df30ec3e255b8",
   "assessment": null,
-  "setupLimitation": {
-    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
-    "receipts": [
-      {
-        "title": "Original two-revision setup record",
-        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
-        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
-      },
-      {
-        "title": "Original upstream build or test job",
-        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/result.json",
-        "sha256": "6cf8856cca9a609941e1a3f3a1eeae68d64584ec12561bc843986ba9d4b0fb75"
-      }
-    ]
-  },
   "evidenceNotes": {
     "path": "evidence-notes.md",
     "sha256": "78e09fe641bbc3f86da84e07599a608574daad30c8a21a34cf574636bb73cf24"
@@ -368,25 +385,34 @@
       "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
       "control": "resolve",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted preservation",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
+      "expected": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Inspect actual emitted profile on both revisions."
+      "firstOperation": null
     },
     {
       "id": "drop",
@@ -398,25 +424,31 @@
       "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
       "control": "resolve",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "single-side prediction",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
-        "parent": {
-          "outcome": "open",
-          "receipt": null
-        },
+      "expected": {
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": false
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "observed only",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "unexpected difference",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "refuted",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "The emitted profile itself distinguishes this from a retained inactive profile."
+      "firstOperation": null
     },
     {
       "id": "matching",
@@ -428,25 +460,31 @@
       "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
       "control": "resolve",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "single-side prediction",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
-        "parent": {
-          "outcome": "open",
-          "receipt": null
-        },
+      "expected": {
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "observed only",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "unexpected difference",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": false
+        }
+      },
+      "verdict": "refuted",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Open emitted POM and inspect the older Maven runtime resolution."
+      "firstOperation": null
     },
     {
       "id": "resolve",
@@ -458,31 +496,469 @@
       "falsifier": "Different serialized profiles, stripped JDK gate, missing positive sentinel or a downstream result obtained without reading the emitted POM.",
       "control": "resolve",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "original consumer observation",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
+      "expected": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Require an independent positive project and the same local repository."
+      "firstOperation": null
     }
   ],
-  "primaryOutcome": "open",
+  "primaryOutcome": "partial",
   "evidenceClasses": {
-    "unmeasured": 4
+    "original consumer observation": 4
   },
   "pairedProductProofs": 0,
-  "limitation": "Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal."
+  "limitation": "Observed serialization and resolution can decide predictions. Only the maintainer can resolve intended retention versus removal.",
+  "consumerEvidence": [
+    {
+      "kind": "consumer-pom",
+      "job": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+      "source": "153dd226647930921b071761f577a1c8dc31987e",
+      "assessment": null,
+      "mode": {},
+      "finishedAt": "2026-12-03T20:43:35+00:00",
+      "wallSeconds": 32.0,
+      "runnerCode": {
+        "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+        "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+        "formatLevel": 3
+      },
+      "receiptSha256": "09522808afd832210b72abe88852c4928fd5ada454f935112551fa6e709a39d7",
+      "registrationSha256": "58ffeef6a53ea7cfdc0829df887ab97c50aec85dba01ebd502c190c252c34da0",
+      "planSha256": "229cf234c7c636bfafe543d2d99354f74600b024afff79ef801df30ec3e255b8",
+      "revisions": {
+        "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+        "parent": "24d371b52b97387854771c9cfcd009474bce2086"
+      },
+      "links": {
+        "plan": "plan.json",
+        "registration": "observer-inputs.json",
+        "deployment": "../../../../../readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json",
+        "setup": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/result.json",
+        "receipt": "../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+        "observer": "observer/consumer.py",
+        "measurement": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+        "parent POM": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-parent.pom",
+        "fix POM": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/consumer-fix.pom"
+      },
+      "sides": {
+        "parent": {
+          "facts": {
+            "profileRetained": true,
+            "plainResolvedWithGate": false,
+            "control": true
+          },
+          "summary": "Profiles plain-match (packaging jar), nonmatch (packaging war), mixed (packaging jar) (JDK [21,22)). Maven 3.10.0 resolved gated, unconditional. Independent control resolved unconditional",
+          "detail": {
+            "pomSha256": "f889a7ffac045dc0ec2d7aa9299409bef007041b5281d736a76fe270b738916f",
+            "profiles": [
+              {
+                "id": "plain-match",
+                "packaging": "jar",
+                "jdk": null,
+                "dependencies": [
+                  "plain"
+                ]
+              },
+              {
+                "id": "nonmatch",
+                "packaging": "war",
+                "jdk": null,
+                "dependencies": [
+                  "excluded"
+                ]
+              },
+              {
+                "id": "mixed",
+                "packaging": "jar",
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ],
+            "dependencies": [
+              "unconditional"
+            ],
+            "sentinels": [
+              "gated",
+              "unconditional"
+            ],
+            "controlSentinels": [
+              "unconditional"
+            ]
+          }
+        },
+        "fix": {
+          "facts": {
+            "profileRetained": true,
+            "plainResolvedWithGate": false,
+            "control": true
+          },
+          "summary": "Profiles plain-match (packaging jar), nonmatch (packaging war), mixed (packaging jar) (JDK [21,22)). Maven 3.10.0 resolved gated, unconditional. Independent control resolved unconditional",
+          "detail": {
+            "pomSha256": "f889a7ffac045dc0ec2d7aa9299409bef007041b5281d736a76fe270b738916f",
+            "profiles": [
+              {
+                "id": "plain-match",
+                "packaging": "jar",
+                "jdk": null,
+                "dependencies": [
+                  "plain"
+                ]
+              },
+              {
+                "id": "nonmatch",
+                "packaging": "war",
+                "jdk": null,
+                "dependencies": [
+                  "excluded"
+                ]
+              },
+              {
+                "id": "mixed",
+                "packaging": "jar",
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ],
+            "dependencies": [
+              "unconditional"
+            ],
+            "sentinels": [
+              "gated",
+              "unconditional"
+            ],
+            "controlSentinels": [
+              "unconditional"
+            ]
+          }
+        }
+      },
+      "claims": {
+        "keep": {
+          "control": "resolve",
+          "field": "profileRetained",
+          "predictions": {
+            "field": "profileRetained",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "drop": {
+          "control": "resolve",
+          "field": "profileRetained",
+          "predictions": {
+            "field": "profileRetained",
+            "fix": false
+          },
+          "sides": {
+            "parent": "observed only",
+            "fix": "unexpected difference"
+          }
+        },
+        "matching": {
+          "control": "resolve",
+          "field": "plainResolvedWithGate",
+          "predictions": {
+            "field": "plainResolvedWithGate",
+            "fix": true
+          },
+          "sides": {
+            "parent": "observed only",
+            "fix": "unexpected difference"
+          }
+        },
+        "resolve": {
+          "control": "resolve",
+          "field": "control",
+          "predictions": {
+            "field": "control",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        }
+      },
+      "status": "measured"
+    },
+    {
+      "kind": "consumer-pom",
+      "job": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+      "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+      "assessment": "flatten-1",
+      "mode": {
+        "maven.consumer.pom.flatten": true
+      },
+      "finishedAt": "2026-12-03T20:57:50+00:00",
+      "wallSeconds": 20.0,
+      "runnerCode": {
+        "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+        "commit": "4e1f94225d1f2147ac13618834234e1dc08eaa00",
+        "formatLevel": 3
+      },
+      "receiptSha256": "3577ac20dab229293926bfaebe029f01a458b6cbd3e61f7a8424ed179f717762",
+      "registrationSha256": "e61c1d973605e0a2184da65896c6f00661d4810def07a7e68bde42e9779c73cf",
+      "planSha256": "f31e0695cfcfb3d8fa95c6e8168296bb3a1194aa43368feef9ce1e084857ecc7",
+      "revisions": {
+        "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+        "parent": "24d371b52b97387854771c9cfcd009474bce2086"
+      },
+      "links": {
+        "plan": "assessments/flatten-1/plan.json",
+        "registration": "assessments/flatten-1/observer-inputs.json",
+        "deployment": "../../../../../readiness/receipts/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json",
+        "setup": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/result.json",
+        "receipt": "../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+        "observer": "assessments/flatten-1/observer/consumer.py",
+        "measurement": "assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+        "parent POM": "assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-parent.pom",
+        "fix POM": "assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/consumer-fix.pom"
+      },
+      "sides": {
+        "parent": {
+          "facts": {
+            "profileRetained": true,
+            "plainResolvedWithGate": false,
+            "control": true
+          },
+          "summary": "Profiles plain-match (packaging jar), nonmatch (packaging war), mixed (packaging jar) (JDK [21,22)). Maven 3.10.0 resolved gated, unconditional. Independent control resolved unconditional",
+          "detail": {
+            "pomSha256": "544719efcf441cc2cf2b421c427ceadb73cb0845df0d9d3215855b6c112dab5e",
+            "profiles": [
+              {
+                "id": "plain-match",
+                "packaging": "jar",
+                "jdk": null,
+                "dependencies": [
+                  "plain"
+                ]
+              },
+              {
+                "id": "nonmatch",
+                "packaging": "war",
+                "jdk": null,
+                "dependencies": [
+                  "excluded"
+                ]
+              },
+              {
+                "id": "mixed",
+                "packaging": "jar",
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ],
+            "dependencies": [
+              "unconditional"
+            ],
+            "sentinels": [
+              "gated",
+              "unconditional"
+            ],
+            "controlSentinels": [
+              "unconditional"
+            ]
+          }
+        },
+        "fix": {
+          "facts": {
+            "profileRetained": false,
+            "plainResolvedWithGate": true,
+            "control": true
+          },
+          "summary": "Profiles mixed (JDK [21,22)). Maven 3.10.0 resolved gated, plain, unconditional. Independent control resolved unconditional",
+          "detail": {
+            "pomSha256": "95e05f03c5033f77bf444f53fa87043542a66633743fb3a28dc95b3355f76cb2",
+            "profiles": [
+              {
+                "id": "mixed",
+                "packaging": null,
+                "jdk": "[21,22)",
+                "dependencies": [
+                  "gated"
+                ]
+              }
+            ],
+            "dependencies": [
+              "unconditional",
+              "plain"
+            ],
+            "sentinels": [
+              "gated",
+              "plain",
+              "unconditional"
+            ],
+            "controlSentinels": [
+              "unconditional"
+            ]
+          }
+        }
+      },
+      "claims": {
+        "keep": {
+          "control": "resolve",
+          "field": "profileRetained",
+          "predictions": {
+            "field": "profileRetained",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "unexpected difference"
+          }
+        },
+        "drop": {
+          "control": "resolve",
+          "field": "profileRetained",
+          "predictions": {
+            "field": "profileRetained",
+            "fix": false
+          },
+          "sides": {
+            "parent": "observed only",
+            "fix": "matched"
+          }
+        },
+        "matching": {
+          "control": "resolve",
+          "field": "plainResolvedWithGate",
+          "predictions": {
+            "field": "plainResolvedWithGate",
+            "fix": true
+          },
+          "sides": {
+            "parent": "observed only",
+            "fix": "matched"
+          }
+        },
+        "resolve": {
+          "control": "resolve",
+          "field": "control",
+          "predictions": {
+            "field": "control",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        }
+      },
+      "status": "measured"
+    }
+  ],
+  "changeOutcome": "consumer observations measured",
+  "initialSetupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/result.json",
+        "sha256": "6cf8856cca9a609941e1a3f3a1eeae68d64584ec12561bc843986ba9d4b0fb75"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "RC-50b970859c",
+      "kind": "unpredicted",
+      "shape": "merge-only",
+      "claim": "drop",
+      "role": "Intent",
+      "statement": "Landed omits that nonmatching profile as its implementation predicts.",
+      "domain": "One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "observed": {
+        "parent": true,
+        "fix": true
+      },
+      "standing": {
+        "parent": "observed",
+        "fix": "failed"
+      },
+      "conclusions": {
+        "parent": "observed only",
+        "fix": "unexpected difference"
+      },
+      "evidence": {
+        "parent": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+        "fix": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json"
+      },
+      "observedSha256": "7ebaf1a64759b8720cc63489111d1e12745afc8b3fd398e596d81b97d7d9b0ae"
+    },
+    {
+      "id": "RC-45db2288b0",
+      "kind": "unpredicted",
+      "shape": "merge-only",
+      "claim": "matching",
+      "role": "Variation",
+      "statement": "The plain match contributes its sentinel and the mixed match keeps its JDK gate.",
+      "domain": "One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "observed": {
+        "parent": false,
+        "fix": false
+      },
+      "standing": {
+        "parent": "observed",
+        "fix": "failed"
+      },
+      "conclusions": {
+        "parent": "observed only",
+        "fix": "unexpected difference"
+      },
+      "evidence": {
+        "parent": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+        "fix": "measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json"
+      },
+      "observedSha256": "ee4f3ffb9003ff5db17c9407859fdf91c53b155311f105fe80e93ac9cd1297fe"
+    },
+    {
+      "id": "RC-cc83df67c1",
+      "kind": "question",
+      "shape": "question",
+      "question": "Should a nonmatching packaging profile survive publication, as the PR description requests, or be dropped, as the landed transformation specifies?",
+      "observedSha256": "1c380226dee8bd268a90a11ecab8ee3be55aa25bcc57a1069a6c05285df1624c"
+    }
+  ]
 }

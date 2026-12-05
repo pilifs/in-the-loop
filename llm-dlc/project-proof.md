@@ -62,6 +62,21 @@ A review states what its setup did to the build it rests on. Where the setup tur
 
 ## What a review says first
 
+A case can bind an existing artifact observer to the ordinary publisher with `consumer-evidence.json`.
+It names the frozen plan digest, collector job, observer source, the observation kind, the claim IDs and their
+predictions. The publisher reopens the plan and observer at the job's source commit. It checks the assessment,
+both revisions, the ordered archives against the setup and readiness receipts, and the independent control on
+both sides. A service discovery observation checks the descriptor, enumeration, instance and defining archive.
+A downstream POM observation compares the actual serialized bytes with the producer readback and the older
+consumer's resolved sentinels. A dependency observation binds the defining archives of the selected class and
+its unchanged caller. A separately registered producer mode keeps its own review and can be linked from the
+original assessment. A missing control or swapped receipt names the first operation still open.
+
+For a bounded change, `changeOutcome` records whether the qualified parent counterexample and the landed
+proof answer the change question. The uniform property, each side's checker verdict, the independent JVM
+control and the registered bounds retain their own records. Both `review.md` and `review.json` use the same
+`consumerEvidence` records. [Consumer qualification](tools/project_consumer.py)
+
 A review often finds more than the pull request's own question, and its first lines, after the summary, say so. They are generated from the claims and their observations ([`review_findings.py`](tools/review_findings.py)) and never written by hand. They say what was registered and what was observed, and conclude nothing more. Under *What this review found*, in this order:
 
 - **Changed by the merge, and registered as a defect.** Each `Remaining defect` claim whose two revisions gave different observations, with the claim's own statement and what the parent and the merge each did. It is a candidate regression until someone has classified it. The page does not decide: the difference may be the defect, or the change at work beside a defect it left, when one observed string carries both.

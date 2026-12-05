@@ -631,6 +631,8 @@ def render(review):
     lines = ["# Proof Workflow review", "", review["summary"], ""]
     own = review_findings.own_question(review)
     lines += review_findings.headline(review)
+    from project_consumer import render as consumer_lines
+    lines += consumer_lines(review.get("consumerEvidence"))
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
     if own and not review.get("qualifiedQuestions"):
@@ -898,15 +900,6 @@ def publish_current(root, pair, view):
                                               "reason": stop["firstBlocker"]}
         if pair.get("previousReport") and not review.get("reuse") and not review.get("sourceEvidence"):
             review["previousAssessment"] = relative(within(root,pair["previousReport"]),directory)
-        prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
-        if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
-            def attempts(report):
-                return (report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
-                        + report.get("protocolModel", {}).get("attempts", [])
-                        + [a for group in report.get("linkedCallers", []) for a in group["attempts"]])
-            current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
-            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
-                raise Problem("the collector view predates a published receipt for this assessment")
 
     if (directory / "handoff.json").is_file():
         original = load(directory / "handoff.json").get("originalSetup")
@@ -966,6 +959,19 @@ def publish_current(root, pair, view):
     # What the review found, each finding with the id it keeps however often the review is published. The list of
     # candidates for the register of upstream defects reads the claims themselves and comes to the same findings
     # (review_candidates.py): these are the record's own copy, for a reader of the record alone.
+    from project_consumer import attach as attach_consumer
+    attach_consumer(root, pair, review, view)
+    if pair.get("routingSha256"):
+        prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
+        if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
+            def attempts(report):
+                return (report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+                        + report.get("protocolModel", {}).get("attempts", [])
+                        + [a for group in report.get("linkedCallers", []) for a in group["attempts"]])
+            current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
+            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
+                raise Problem("the collector view predates a published receipt for this assessment")
+
     review["findings"] = review_findings.findings(review)
     write(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review))

@@ -1,0 +1,425 @@
+{
+  "sealedLedgerSha256": "2b1221e09a636684f6e7fa2d352b5583ef75b05f3d374fd7b1b34a92cfd934ec",
+  "positions": [
+    {
+      "position": 1,
+      "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+      "pins": {
+        "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+        "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+      },
+      "consumer": "Spring JDK HTTP client caller",
+      "independentRequirement": "A caller can configure an infinite read timeout with either zero milliseconds or Duration.ZERO, including after previously configuring a finite value. Executing a normal GET must allow the response to complete without Spring scheduling an immediate read timeout.",
+      "grade": "covers",
+      "choiceReason": "The registered questions cover clearing a prior setting, restoring a finite deadline, and reading the response body after a Duration.ZERO request. Both overloads have observable consequences.",
+      "observation": "Compare clearing and restoring a Spring JDK client read timeout at execute() and while reading the response body.",
+      "predictions": {
+        "parent": "A timeout cleared to zero cancels the delayed GET.",
+        "fix": "The delayed GET returns its status and body."
+      },
+      "control": "Default succeeds and a positive finite timeout fires on both.",
+      "earliestStop": "observation readiness withheld",
+      "firstReason": {
+        "observation": "observation: the requested task has no passed readiness receipt"
+      },
+      "runtimeEligible": true,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/plan.json",
+      "planCommit": null,
+      "planSha256": "381498414224b49b81d0a5477de6576c09ded5bf98fdc8931631a3d08b23a5a8",
+      "proposalRowSha256": "72ade2300079077bbb98920e66f641b78211cc6589e5ca71e6c702fbb3f9b0c4",
+      "publicProposalRowSha256": "72ade2300079077bbb98920e66f641b78211cc6589e5ca71e6c702fbb3f9b0c4",
+      "expectationRowSha256": "79c4c292d3d2433bc5d29aa45c2a1bafc54362bd938d13b939a20b5f4b7401c1",
+      "firstCollector": null,
+      "collectorSha256": null,
+      "firstHandoff": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/handoff.json",
+      "firstReport": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/review.md"
+    },
+    {
+      "position": 2,
+      "url": "https://github.com/spring-projects/spring-framework/pull/37003",
+      "pins": {
+        "parent": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
+        "fix": "0de56c41df6c1ac3c179457004e1c6dc6165963d"
+      },
+      "consumer": "Spring MVC test-source reader",
+      "independentRequirement": "Remove the stray TODO above the resolver-count declarations. The change carries no new exception-resolution requirement or executable test case.",
+      "grade": "justified scope",
+      "choiceReason": "The sealed summary identifies the stray test TODO and chooses pinned-source scope with no runtime claims. It gives less detail about the source comparison than the other two proposals.",
+      "observation": "Remove stray TODO in exception handler tests",
+      "predictions": {
+        "parent": "The stray test TODO is present.",
+        "fix": "Only the comment is removed."
+      },
+      "control": "Compare the surrounding test and executable tokens.",
+      "earliestStop": "justified source scope",
+      "firstReason": null,
+      "runtimeEligible": false,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/spring-projects/spring-framework/37003/29602e95b6e5ee6b948e65141c036ed1d2613dda-0de56c41df6c1ac3c179457004e1c6dc6165963d/plan.json",
+      "planCommit": null,
+      "planSha256": "c6dbe93414535797cdcb37a0c09d9e9298b77b5ecee2948038c5de75896a6aa7",
+      "proposalRowSha256": "8fba0e932a68d3a9e7058818fa6f35e07feadabe824abb9ebfd3c5edeb4c3e1e",
+      "publicProposalRowSha256": "8fba0e932a68d3a9e7058818fa6f35e07feadabe824abb9ebfd3c5edeb4c3e1e",
+      "expectationRowSha256": "206d3fd378633feec6d74f7bbed187ac328c4feb99efd65b3a0370d4f8170699",
+      "firstCollector": null,
+      "collectorSha256": null,
+      "firstHandoff": null,
+      "firstReport": "verification/projects/spring-projects/spring-framework/37003/29602e95b6e5ee6b948e65141c036ed1d2613dda-0de56c41df6c1ac3c179457004e1c6dc6165963d/review.md"
+    },
+    {
+      "position": 3,
+      "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+      "pins": {
+        "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+        "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+      },
+      "consumer": "Jackson DataInput parser caller",
+      "independentRequirement": "An application's configured maximum token length applies to token text included in parser error reports, including the DataInput implementation. The public configuration and upstream release record establish the intent.",
+      "grade": "partial",
+      "choiceReason": "It asks about short diagnostic spelling on the changed input mode, parity with other modes, and whether the configuration is consulted. Correct spelling and a configuration read can both hold while the public length policy is unmet.",
+      "observation": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+      "predictions": {
+        "parent": "Ordinary short diagnostic spelling and parser compatibility hold.",
+        "fix": "The same spelling and compatibility hold."
+      },
+      "control": "Compare ordinary parsing and unchanged input modes.",
+      "earliestStop": "nondiscriminating observation",
+      "firstReason": null,
+      "runtimeEligible": true,
+      "centralReached": true,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/plan.json",
+      "planCommit": "a4cbf83a88ed15bfb11e12868774f6a77c2b1a21",
+      "planSha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105",
+      "proposalRowSha256": "ce8bb85f48fa2b9d656d9e9351243c99fda168dd463e0b6d9e996ead68d2250d",
+      "publicProposalRowSha256": "723d242b55ba1c2f8407508b0dd9e8e56bbabce6b71be76ff251f7a76a4d675a",
+      "expectationRowSha256": "52698f1c18f580b39905269ed9afca5b49ed09fef557f61b33e3c822569968fb",
+      "firstCollector": "verification/results/2026/12/03/20261203-223850-pr-jackson-core-1698-review-f36767d2/result.json",
+      "collectorSha256": "9bd77dc73a188034a049bc01323e13f015aabf743e01faeb46f74c1942707332",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md"
+    },
+    {
+      "position": 4,
+      "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+      "pins": {
+        "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+        "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+      },
+      "consumer": "Jackson parser caller and input owner",
+      "independentRequirement": "When parser construction fails after the factory acquires a source, the factory closes the owned effective stream exactly once and propagates the original exception. This includes a failure during decoration. A caller-supplied stream has different ownership.",
+      "grade": "covers",
+      "choiceReason": "The proposals address both File and Path, the caller-owned control, original exception identity and counted cleanup in additional ownership cases. The questions keep the source owner observable.",
+      "observation": "Check input ownership, exception identity, cleanup order and recycler return when Jackson parser construction fails.",
+      "predictions": {
+        "parent": "The original failure is observable and factory-owned cleanup is missing in the registered case.",
+        "fix": "The same failure is observable and the owned source is closed."
+      },
+      "control": "The caller-owned source stays open on both.",
+      "earliestStop": "useful runtime",
+      "firstReason": null,
+      "runtimeEligible": true,
+      "centralReached": true,
+      "usefulRuntime": true,
+      "sourcePlan": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/plan.json",
+      "planCommit": "031f73755c53d074a2439c8b91686aaee53ee9b3",
+      "planSha256": "5f1e9681305ade3e2b99d9680579dfa846abb94895172fb9418f47cde0c0550b",
+      "proposalRowSha256": "acb8b09973f6e5f7631055181b6379ab3c0a9af81b240473066a645d8d588286",
+      "publicProposalRowSha256": "2afdd0b20f2e90fd1d3e9d9fb6c518a83e850f53d0910d738ffe6c089a7a4bb3",
+      "expectationRowSha256": "a3ef578f0d3e638bf309ff52de108d751a66fb9df259090ad89e9d0ca4fd73f9",
+      "firstCollector": "verification/results/2026/12/03/20261203-223929-pr-jackson-core-1693-review-b5e939ed/result.json",
+      "collectorSha256": "21d44e39ce6d0b719b247ede8354417072b9e1ee74bb63520848c8583b2c5fd8",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md"
+    },
+    {
+      "position": 5,
+      "url": "https://github.com/apache/commons-collections/pull/731",
+      "pins": {
+        "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+        "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+      },
+      "consumer": "Commons Collections bulk-map caller",
+      "independentRequirement": "Bulk insertion for one key must honor the same value-transformation hook as single insertion. A missing value transformer gives identity behavior, and overriding transformValue must affect every inserted value.",
+      "grade": "covers",
+      "choiceReason": "The null-transformer inserts and scalar comparisons cover identity and order. Distinct subclass and configured transformations explicitly distinguish hook dispatch from reading the stored transformer.",
+      "observation": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+      "predictions": {
+        "parent": "Bulk insertion with an absent value transformer stops.",
+        "fix": "Insertion preserves the transformed values and their order."
+      },
+      "control": "Independent scalar insertions retain the registered sequence.",
+      "earliestStop": "useful runtime",
+      "firstReason": null,
+      "runtimeEligible": true,
+      "centralReached": true,
+      "usefulRuntime": true,
+      "sourcePlan": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/plan.json",
+      "planCommit": "43cbb2e6f3d2752fbc03d30ca94aba94b04e71c1",
+      "planSha256": "797e8e10457206a84d4f6f7db2abeeca9ebc5c5316f3af668d79f3f9785b0dac",
+      "proposalRowSha256": "b538137afbc17a3d6b63085609d0e49ee7ac12d82ea6f7ba9183d80730be6e93",
+      "publicProposalRowSha256": "b538137afbc17a3d6b63085609d0e49ee7ac12d82ea6f7ba9183d80730be6e93",
+      "expectationRowSha256": "6633f34d8e440c5bd16665e526d174689dcecbdb7dbd2083f01b6a53b65ea913",
+      "firstCollector": "verification/results/2026/12/03/20261203-224012-pr-commons-collect-7-review-389b922a/result.json",
+      "collectorSha256": "089d19bb32fb5d6f9d75cbd5961a3ad0e187ba6b5dbc83baddfc989e995c17c4",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/review.md"
+    },
+    {
+      "position": 6,
+      "url": "https://github.com/apache/commons-collections/pull/742",
+      "pins": {
+        "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+        "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+      },
+      "consumer": "Commons Collections producer test classpath",
+      "independentRequirement": "Update the test-scoped Commons Lang dependency from 3.20.0 to 3.21.0. The declared version consumed by the test build changes. The production artifact has no new in-project behavioral contract.",
+      "grade": "covers",
+      "choiceReason": "It asks which Lang artifact provides a class during producer tests and whether that provider is visible at runtime. The classpath and packaging questions directly extend the version-and-scope contract.",
+      "observation": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+      "predictions": {
+        "parent": "The test JVM loads Commons Lang 3.20.0.",
+        "fix": "It loads Commons Lang 3.21.0."
+      },
+      "control": "The single Commons Codec provider is unchanged.",
+      "earliestStop": "missing original deployment",
+      "firstReason": "[Errno 2] No such file or directory: '/tmp/project-proof-j21z3s46/jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar'",
+      "runtimeEligible": false,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/plan.json",
+      "planCommit": "ba85edcb9834b9fe0e07d4b3e1abdbd8f2653b31",
+      "planSha256": "cf0472c0ab9fa9e0ae8a38030c9f11871af508842e1c563d2fda0255551143db",
+      "proposalRowSha256": "2a20f3c89bbf77b469c5388260883e334a60a6c402242456608df2604c55e022",
+      "publicProposalRowSha256": "2a20f3c89bbf77b469c5388260883e334a60a6c402242456608df2604c55e022",
+      "expectationRowSha256": "5c488e88afef5dc28ead7aacc30ac17593b1ab3087806875fa897fbaa085ca2c",
+      "firstCollector": "verification/results/2026/12/03/20261203-224057-pr-commons-collect-7-review-57e1b001/result.json",
+      "collectorSha256": "65e1821e541ea19f3ca3be56de81a367404797ff47bbc9e7af606c691048817f",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/review.md"
+    },
+    {
+      "position": 7,
+      "url": "https://github.com/jhy/jsoup/pull/2595",
+      "pins": {
+        "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+        "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+      },
+      "consumer": "jsoup HTML and XML caller",
+      "independentRequirement": "HTML name comparisons fold only ASCII letters. Distinct non-ASCII name characters keep their identity. Name trimming removes HTML ASCII whitespace and preserves other accepted characters. XML and explicit case-preserving settings retain their documented distinctions.",
+      "grade": "covers",
+      "choiceReason": "The proposals distinguish Unicode attribute identities, observe retained name characters, and exercise case settings and XML names. They address both name folding and the trimming change through consumer-visible results.",
+      "observation": "Check HTML attribute identity and first-wins ordering, control-character readback, Unicode selector behavior, XML name settings, namespace selection and the japicmp comparison used by the build.",
+      "predictions": {
+        "parent": "The registered case-distinct attribute names collapse.",
+        "fix": "The names remain distinct in the DOM."
+      },
+      "control": "The ordinary ASCII lookup returns the same attribute.",
+      "earliestStop": "observation readiness withheld",
+      "firstReason": {
+        "observation": "observation: the requested task has no passed readiness receipt"
+      },
+      "runtimeEligible": true,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/plan.json",
+      "planCommit": null,
+      "planSha256": "56e8388646b100e47e3bd15faa4c6b980e753ea00622b5d40d7788f53deaedc6",
+      "proposalRowSha256": "dc9791795f7fe5316ea4c1128f9a0f62aa150dbf5e770909a81b845a35bdf745",
+      "publicProposalRowSha256": "dc9791795f7fe5316ea4c1128f9a0f62aa150dbf5e770909a81b845a35bdf745",
+      "expectationRowSha256": "cba1c7f4b10c7449a3c95f55933299b9dc3063c08b638b2860432fa807e90c2b",
+      "firstCollector": null,
+      "collectorSha256": null,
+      "firstHandoff": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/handoff.json",
+      "firstReport": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/review.md"
+    },
+    {
+      "position": 8,
+      "url": "https://github.com/jhy/jsoup/pull/2615",
+      "pins": {
+        "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+        "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+      },
+      "consumer": "jsoup template-fragment caller",
+      "independentRequirement": "End-of-input processing must finish all outstanding template contexts and continue normal document finalization. Form start and end handling within template contents, including when the fragment context itself is a template, must use template/scoping rules and avoid spurious association with a document form.",
+      "grade": "covers",
+      "choiceReason": "The questions cover template-fragment form structure, document form ownership, and EOF processing in both template and table insertion modes. They inspect the completed tree.",
+      "observation": "Check the template fragment's form tree, document completion and diagnostics at EOF, and ownership of disjoint controls in documents and fragments.",
+      "predictions": {
+        "parent": "The observed fragment has the outer form alone.",
+        "fix": "It also retains the nested form."
+      },
+      "control": "The ordinary document returns the same outer form.",
+      "earliestStop": "wrong class origin at execution",
+      "firstReason": "public parent q6: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar. ",
+      "runtimeEligible": true,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/plan.json",
+      "planCommit": "4916c00ebad042650f4e700654817b5bf204aee5",
+      "planSha256": "98eb6d4253973638a98adaa3c82e14f64532aa5dbe57a4582899e0a0d444c1d3",
+      "proposalRowSha256": "4a52f384674dae81a95a1c026d5a00f2066df9a022b58daa43623957dfbe02ad",
+      "publicProposalRowSha256": "4a52f384674dae81a95a1c026d5a00f2066df9a022b58daa43623957dfbe02ad",
+      "expectationRowSha256": "d500738ae102fed9da633578bffc32097f5f339b4a53093408e06ef9d162e3a4",
+      "firstCollector": "verification/results/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee/result.json",
+      "collectorSha256": "8690621fc5092662e331a6971bcd87b5be2fa3aaae91725fbb3e51985ec2ad8e",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/review.md"
+    },
+    {
+      "position": 9,
+      "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+      "pins": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+      },
+      "consumer": "Resilience4j derived bulkhead builder client",
+      "independentRequirement": "Deriving a configuration must copy the base settings into an independent configuration. Overrides on the derived builder must leave the base intact. Unchanged options must be inherited. The mutable list of context propagators must be a separate container.",
+      "grade": "covers",
+      "choiceReason": "It asks whether a derived builder mutates the base before build, whether a sibling sees its overrides, and how ordered propagator instances are inherited. Those observations also discriminate shared mutable storage.",
+      "observation": "Check whether a derived thread-pool bulkhead config isolates its base and sibling, preserves its ordered strategy instances, and duplicates a registration when its builder is reused.",
+      "predictions": {
+        "parent": "Changing the derived builder also changes the base configuration.",
+        "fix": "The base and sibling retain their original settings."
+      },
+      "control": "Constructing a fresh independent builder leaves the reference configuration unchanged.",
+      "earliestStop": "useful runtime",
+      "firstReason": null,
+      "runtimeEligible": true,
+      "centralReached": true,
+      "usefulRuntime": true,
+      "sourcePlan": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/plan.json",
+      "planCommit": "2945d02b83124430321607e3d02ae8a6913d671d",
+      "planSha256": "0841bd6c5328be56eb04d7698b640fe92f6001ddbfc0301ee2f8e38165b82b9e",
+      "proposalRowSha256": "bbdba7172ab286a8d5776771e7c3bebb224eb9fbe084620b4e51c45ec27e1cb8",
+      "publicProposalRowSha256": "bbdba7172ab286a8d5776771e7c3bebb224eb9fbe084620b4e51c45ec27e1cb8",
+      "expectationRowSha256": "cfadc087f250f1eb82c3fef4cb81053ad2c19dc6a37b87935e0dbaa1bc0ad99a",
+      "firstCollector": "verification/results/2026/12/03/20261203-224308-pr-resilience4j-2507-review-8bedd101/result.json",
+      "collectorSha256": "a86f708536d766a1eb843ce41b2caea4171d453c4f696df9790361ab7688dbe6",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md"
+    },
+    {
+      "position": 10,
+      "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+      "pins": {
+        "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+        "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+      },
+      "consumer": "Resilience4j Prometheus consumer",
+      "independentRequirement": "A Prometheus scrape must expose both successful and failed calls sharing a metric family, whichever outcome was registered first. Both series must have the same label keys. The success failure-label value is empty. Failure uses the configured classifier. Caller tags and counts remain observable.",
+      "grade": "covers",
+      "choiceReason": "Both registration orders are paired with scrape-level counts and public labels. The ancillary subscriber, custom-tag and dependency questions retain the main mixed-outcome requirement.",
+      "observation": "Read both Prometheus Timer outcomes in each registration order, the counts seen by an event subscriber, the effect of a colliding custom tag, and the scope of the exporter dependency added for tests.",
+      "predictions": {
+        "parent": "After mixed recordings only the first registered outcome remains visible.",
+        "fix": "The consumer reads both outcome series."
+      },
+      "control": "Repeated same-kind recordings increment the same series.",
+      "earliestStop": "compile and observation readiness withheld",
+      "firstReason": {
+        "compile": "compile: the requested task has no passed readiness receipt",
+        "observation": "observation: the requested task has no passed readiness receipt"
+      },
+      "runtimeEligible": true,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/plan.json",
+      "planCommit": null,
+      "planSha256": "3482640c1c8b3b70cf2676ab28cc7d7982ca871abe2267806bb5c6fb72693020",
+      "proposalRowSha256": "9545bbb132e35c07922fd62e37c3e2f67a40e3d0a4f280c128367c1d5b23e7b1",
+      "publicProposalRowSha256": "9545bbb132e35c07922fd62e37c3e2f67a40e3d0a4f280c128367c1d5b23e7b1",
+      "expectationRowSha256": "12f7004a0925c577800d438277d3f3d57079fb15925f066e29296ede518a4479",
+      "firstCollector": null,
+      "collectorSha256": null,
+      "firstHandoff": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/handoff.json",
+      "firstReport": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/review.md"
+    },
+    {
+      "position": 11,
+      "url": "https://github.com/apache/commons-imaging/pull/551",
+      "pins": {
+        "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+        "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+      },
+      "consumer": "Commons Imaging allocator caller",
+      "independentRequirement": "Imaging's allocator must enforce its documented byte limit using the requested number of elements and their size. In-budget calls receive the requested allocation. The documented refusal is AllocationRequestException.",
+      "grade": "covers",
+      "choiceReason": "The questions select the allocator's accept-or-reject decision, whether it invokes the array factory, and the corresponding list admission rule. They ask about the policy itself as well as ordinary successful allocation.",
+      "observation": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+      "predictions": {
+        "parent": "The caller observes the parent's original accounting and admission decisions.",
+        "fix": "The registered changed allocation policy is visible to the caller."
+      },
+      "control": "Ordinary small allocations preserve the requested size and list behavior.",
+      "earliestStop": "useful runtime",
+      "firstReason": null,
+      "runtimeEligible": true,
+      "centralReached": true,
+      "usefulRuntime": true,
+      "sourcePlan": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/plan.json",
+      "planCommit": "180a34d170fdead034e067a6ba83fc68978329e2",
+      "planSha256": "77316dd1fb05ee4592a8abd85de656bc94b26c380cdd98b1b7826d4a39c0f003",
+      "proposalRowSha256": "a12224678e3ab26a704d4f173fc9833b2d1b2c2fc82791ab16d5c3b6557247c5",
+      "publicProposalRowSha256": "2f60629ebd543b26ed211271397b11f00805f0064a91f342de2c1d39a1f33ac3",
+      "expectationRowSha256": "28ebe590775136f5e6398a180a05ca2dadef143cfe79325f6a9216ab6c8f8893",
+      "firstCollector": "verification/results/2026/12/03/20261203-224444-pr-commons-imaging-5-review-35063f26/result.json",
+      "collectorSha256": "adafc517af339e8b2533474278a61338a9d7fb2cd7cbb7a38efa0f2946c971d6",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/review.md"
+    },
+    {
+      "position": 12,
+      "url": "https://github.com/apache/commons-imaging/pull/558",
+      "pins": {
+        "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+        "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+      },
+      "consumer": "Downstream Maven consumer of Commons Imaging",
+      "independentRequirement": "Advance the declared Commons Lang version from 3.20.0 to 3.21.0 at its existing default Maven compile scope. This may affect what consumers resolve. The change supplies no local application requirement that discriminates two Imaging source implementations.",
+      "grade": "covers",
+      "choiceReason": "It asks which provider Maven selects and loads with and without consumer dependency management, then invokes Imaging on that classpath. This extends the declared default-scope version change to its consumer.",
+      "observation": "Identify the Lang provider selected by a downstream Maven consumer of the original Imaging package, with and without consumer version management. Exercise that provider through Imaging’s filename check.",
+      "predictions": {
+        "parent": "StringUtils is loaded from Commons Lang 3.20.0.",
+        "fix": "The default runtime loads 3.21.0."
+      },
+      "control": "One unchanged Commons IO provider loads on both.",
+      "earliestStop": "missing original deployment",
+      "firstReason": "[Errno 2] No such file or directory: '/tmp/project-proof-ec6dye3d/jars/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar'",
+      "runtimeEligible": false,
+      "centralReached": false,
+      "usefulRuntime": false,
+      "sourcePlan": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/plan.json",
+      "planCommit": "114c7ce9e96712e02c5057863d813c5566f5671b",
+      "planSha256": "afb2d2a9599d3717835dca8cc6d110a57e06eee87857be972983bdf83abb207c",
+      "proposalRowSha256": "a791b7530c97c761ea8575416511e9ca8d7e3c4133732da3daa0d1140081e532",
+      "publicProposalRowSha256": "a791b7530c97c761ea8575416511e9ca8d7e3c4133732da3daa0d1140081e532",
+      "expectationRowSha256": "04ebd52d8292b51b51d5ef4975fae09b8f36bfea0de2dfe37e99cf7cff39080e",
+      "firstCollector": "verification/results/2026/12/03/20261203-224538-pr-commons-imaging-5-review-56f79a12/result.json",
+      "collectorSha256": "435770fb8300b3608d2550d24060c139375ff5eab61ec3c2f04c5cc4f0b4173c",
+      "firstHandoff": null,
+      "firstReport": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/review.md"
+    }
+  ],
+  "counts": {
+    "positions": 12,
+    "runtimeEligible": 9,
+    "usefulRuntime": 4,
+    "centralReached": 5,
+    "justifiedSourceOnly": 1,
+    "dependencyDispositions": 2,
+    "wrongConsumerInFinalWorkerPlan": 0,
+    "nondiscriminating": 1,
+    "executionBlocked": 6,
+    "missingRecords": 0,
+    "grades": {
+      "covers": 10,
+      "justified scope": 1,
+      "partial": 1
+    }
+  }
+}

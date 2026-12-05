@@ -97,6 +97,12 @@ A changed transactional JDBC write or Kafka send can nominate an external readba
 
 **Follow one claim.** Apache Commons IO’s byte-order-mark stream can read ahead of its delegate. After a reset, which bytes remain? Example 338 specifies 36 histories over payload, byte-order mark, inclusion policy and reset mode. The parent receipt records the native checker finding `code=13` and a JVM run confirming the violation. The fixed revision establishes the projected claim over all 36 selectors. Both receipts match their expectations. [Frozen claim](examples/338-commons-io-bom-reset/claims/bytes.json) · [Independent expectations](examples/338-commons-io-bom-reset/controls/table.json) · [Parent receipt](examples/338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json) · [Fix receipt](examples/338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json)
 
+The ordinary project publisher also qualifies retained consumer observations. The case names the observer,
+frozen question and independent control. The shared reader checks the producing command and source revision,
+assessment, ordered deployment and collector digests. Both review formats use its qualified records.
+A replayed counterexample and bounded proof can answer a change question while the uniform property keeps its
+separate side verdicts. [Qualification and records](llm-dlc/tools/project_consumer.py)
+
 ## How execution changes the next plan
 
 Landing puts the example, its evidence and any implementation changes on the line from which later work starts. There are two forms of reuse. A later run can reuse a receipt when the proof inputs and bindings still match. It can also apply a landed recipe, adapter or checker feature to a *different* change, which needs evidence of its own. A reproducible gap can become a finding and supply the next brief with a failing fixture and an independent control. That brief can then test whether the next real consumer succeeds. [Proof identities and reuse](lib/README.md#who-owns-which-decision) · [Findings and closure evidence](verification/findings.md)

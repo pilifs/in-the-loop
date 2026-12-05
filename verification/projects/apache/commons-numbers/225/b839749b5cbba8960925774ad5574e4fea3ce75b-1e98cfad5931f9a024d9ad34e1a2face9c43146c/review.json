@@ -381,7 +381,7 @@
   "attempts": [
     {
       "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2",
-      "state": "recorded-elsewhere",
+      "state": "collected",
       "status": "passed",
       "execution": {
         "status": "passed",
@@ -408,7 +408,7 @@
     },
     {
       "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
-      "state": "recorded-elsewhere",
+      "state": "collected",
       "status": "passed",
       "execution": {
         "status": "passed",
@@ -855,5 +855,71 @@
     },
     "roleStops": {}
   },
-  "limitation": "Strict bounded checker when qualified; otherwise exhaustive finite observations and the first checker operation."
+  "limitation": "Strict bounded checker when qualified; otherwise exhaustive finite observations and the first checker operation.",
+  "consumerEvidence": [
+    {
+      "kind": "bounded-change",
+      "job": "20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746",
+      "source": "80245d2bfabb635d4acb28363161c49d57958b60",
+      "receiptSha256": "9504f9237912f3e1ac6793e128ff43165f808376ac1651a1bc50c97d11811092",
+      "revisions": {
+        "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+        "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+      },
+      "assessment": null,
+      "links": {
+        "plan": "plan.json",
+        "registration": "caller-target.json",
+        "deployment": "original-deployment.json",
+        "observer": "public/target.json",
+        "receipt": "../../../../../results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/result.json",
+        "parent target": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json",
+        "parent control": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json",
+        "fix target": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json",
+        "fix control": "runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json"
+      },
+      "sides": {
+        "parent": {
+          "summary": "refuted under k >= 55 && k <= 62. Independent JVM control mirror matched. The original JVM reproduced the witness at k=62.",
+          "detail": {
+            "status": "refuted",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "k >= 55 && k <= 62",
+            "observations": 8,
+            "counterexamples": [
+              [
+                {
+                  "name": "k",
+                  "type": "int",
+                  "value": 62
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
+        },
+        "fix": {
+          "summary": "established under k >= 55 && k <= 62. Independent JVM control mirror matched.",
+          "detail": {
+            "status": "established",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "k >= 55 && k <= 62",
+            "observations": 8
+          }
+        }
+      },
+      "domain": "All eight k in [55,62] at original DD entry through PublicCaller.conforms.",
+      "status": "covered",
+      "control": "mirror",
+      "summary": "The original JVM reproduced the parent counterexample. The landed bytecode satisfies the same bounded property."
+    }
+  ],
+  "changeOutcome": "covered",
+  "findings": []
 }

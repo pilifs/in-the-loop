@@ -1045,9 +1045,13 @@
    ],
    "pages": [
     "verification/experiments/guided-java-pr-calibration-10/observers.manifest.json",
-    "verification/experiments/pr-consumer-evidence/reassessments.manifest.json"
+    "verification/experiments/pr-consumer-evidence/reassessments.manifest.json",
+    "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/consumer-evidence.json",
+    "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/collector.json",
+    "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/consumer-evidence.json",
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/consumer-evidence.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 7,
    "records": [],
    "recordsCount": 0
   },
@@ -1875,9 +1879,33 @@
    "recordsCount": 0
   },
   {
-   "script": "verification/experiments/pr-consumer-evidence/replay_runner.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "script": "verification/experiments/pr-consumer-evidence/account.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/pr-consumer-evidence/audit.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/pr-consumer-evidence-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pr-consumer-evidence/audit.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -1891,8 +1919,32 @@
    "code": [],
    "pages": [],
    "pagesCount": 0,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/pr-consumer-evidence-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pr-consumer-evidence/replay_runner.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/pr-consumer-evidence-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/pr-intake-routing/cold_target.py",
@@ -4389,9 +4441,11 @@
     "verification/experiments/java-pr-fast-follow/measure.py"
    ],
    "pages": [
-    "verification/experiments/pr-consumer-evidence/reassessments.manifest.json"
+    "verification/experiments/pr-consumer-evidence/reassessments.manifest.json",
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/consumer-evidence.json",
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/collector.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -4523,12 +4577,14 @@
     "verification/experiments/guided-java-pr-calibration-10/measure.py"
    ],
    "pages": [
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/consumer-evidence.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md",
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/consumer-evidence.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -4550,12 +4606,14 @@
     "verification/experiments/guided-java-pr-calibration-10/measure.py"
    ],
    "pages": [
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/consumer-evidence.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md",
+    "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/consumer-evidence.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.json",
     "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -5695,14 +5753,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 224,
+  "of": 226,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 121,
-   "historical-only tool": 68,
-   "orphan candidate": 25
+   "historical-only tool": 71,
+   "orphan candidate": 24
   }
  }
 }
