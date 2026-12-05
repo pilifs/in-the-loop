@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-100000-formal-verification-pin-c5e25add",
+  "title": "Pin the inputs of the setup formal-verification-opportunities",
+  "description": "The pin job of the setup request verification/setups/formal-verification-opportunities/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "formal-verification-opportunities"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "formal-verification-opportunities-pin",
+    "row": "pin",
+    "work": "c5e25add9f55055ac78b7f43f53bc844680f72323c67e578de90e4b07541cc16"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-05T10:00:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/formal-verification-opportunities/request.json --run --out verification/setups/formal-verification-opportunities/pins.json --inputs e3f11f142ae26aa5e3419465f01e54d6510f21c5d7b40435644ebd0114db8056"
+    }
+  ],
+  "outputs": [
+    "verification/setups/formal-verification-opportunities/pins.json"
+  ],
+  "supersedes": "20261205-100000-formal-verification-pin-870daf90"
+}

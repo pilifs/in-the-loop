@@ -24,12 +24,14 @@ they are warned and proposed (J6), and adding them is the user's.
 
 ## What was decided
 
-The judgment calls are J1 to J8 in the record below. In short: only the Commons IO repair is built, and a JAR that
+The judgment calls are J1 to J9 in the record below. In short: only the Commons IO repair is built, and a JAR that
 is not the catalog's digest fails the task (J1); the smoke uses the example's own driver and oracle (J2); the 1.15
 signing key is only in the beyond-JBMC setup's keyring, which the task reads against its digest (J3); the C03/C04
 caller's historical class bytes were not found, so its class is compiled from the recorded source and its digest is
 new (J4); lz4-java is checked on the official vector, not its randomized upstream test (J5); the checker is built
-from this repository's own git directory (J7).
+from this repository's own git directory (J7). The first pin was blocked because the commons-codec mirror is a
+partial clone without the 1.14 tree; the source now names this machine's full mirror, `commons-codec-full.git`,
+which holds both release trees whole (J9).
 
 ## Setup record
 

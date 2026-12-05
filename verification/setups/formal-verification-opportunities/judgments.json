@@ -54,5 +54,13 @@
     "why": "A case has one source, and the specification is an input of xxh32-stream; the brief's task table has no task of its own for it",
     "case": "xxh32-spec",
     "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Pin commons-codec from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git",
+    "why": "The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: commons-codec.git is a shallow blob:none partial clone lacking 47 objects of the 1.14 tree (af7b947), so no offline step could check it out. The full mirror on this machine has both af7b947 and c89d2af with no missing objects in either tree; a local mirror needs no permission and nothing is fetched from outside",
+    "case": "codec-stream",
+    "rely": "may",
+    "at": "2026-12-05T05:39:41+00:00"
   }
 ]

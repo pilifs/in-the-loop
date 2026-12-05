@@ -324,7 +324,7 @@ def codec_side(report: Report, version: str) -> None:
     report.check(f"jar-{version}-signature", sigs["jar"]["state"] == "verified", json.dumps(sigs["jar"]))
     report.check(f"sources-{version}-signature", sigs["sources"]["state"] != "failed", json.dumps(sigs["sources"]))
     # The released test, at the release's own commit.
-    mirror = MIRRORS / "commons-codec.git"
+    mirror = MIRRORS / "commons-codec-full.git"
     test_src = "src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java"
     main_src = "src/main/java/org/apache/commons/codec/digest/MurmurHash3.java"
     (folder / "src/test/java/org/apache/commons/codec/digest").mkdir(parents=True)
