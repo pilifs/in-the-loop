@@ -18,11 +18,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-stream-eof-symbolic-slice: byte-slice decoding blocks the independent second-EOF proof
+### VF-119: byte-slice decoding blocks the independent second-EOF proof
 
 The separate decoder in example 341 reaches `chunks.Decoder.decode:9`, the `String(byte[], int, int, Charset)` constructor, while its chunk cut is symbolic. Strict native execution refuses the constructor before reaching the EOF predicate. The original JVM repeated EOF on every one of the 5,578 histories, including all 5,448 with incorrect text. The independent reader control kept the text and reported a further character after EOF. Closing the original strict claim needs the constructor's used slice semantics and exceptions, or an original-entry partition proof covering the entire guard. [First full-domain checker attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json)
 
-### VF-NEW-stream-safe-factory-loader: strict cold execution stops at the safe XXH factory's class lookup
+### VF-118: strict cold execution stops at the safe XXH factory's class lookup
 
 The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classInstance` at line 164 on lz4-java 1.7.1 and line 166 on 1.8.0. It calls `ClassLoader.loadClass(String)`. The matched strict checker refused that operation on both released archives. The pinned JVM selected the generated JavaSafe receiver and completed all 262,144 registered partition histories on each side. The finite readings leave the cold factory's implementation selection, randomized 32- and 64-bit self-checks, and possible throws open. Closing this needs checked per-release resolution and self-test outcomes, including rejection of an altered factory whose self-check fails. [First 1.7.1 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json) · [First 1.8.0 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json)
 

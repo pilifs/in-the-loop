@@ -521,9 +521,9 @@ def publish():
         if pair['kind']=='fixture':
             first=next((q for q in found.get('eof-separate',[]) if q['arm']=='monolith'),None)
             if first:
-                page+=['','Shared product limitation **VF-NEW-stream-eof-symbolic-slice**. Strict execution stops at `chunks.Decoder.decode:9` constructing a String from a symbolic byte slice, before it observes the second EOF. '+link(folder,HERE/first['receipt'],'First failed operation and receipt')]
+                page+=['','Shared product limitation **VF-119**. Strict execution stops at `chunks.Decoder.decode:9` constructing a String from a symbolic byte slice, before it observes the second EOF. '+link(folder,HERE/first['receipt'],'First failed operation and receipt')]
         if any(c['subject']=='xxh32-stream' for c in registrations):
-            page+=['','Shared product limitation **VF-NEW-stream-safe-factory-loader**. The cold checker first stops at `XXHashFactory.classInstance` (line 164 on 1.7.1, line 166 on 1.8.0), calling `ClassLoader.loadClass(String)`. The JVM selected the generated JavaSafe class. A proof from cold entry still needs to account for loader selection, both randomized self-checks and failure propagation.']
+            page+=['','Shared product limitation **VF-118**. The cold checker first stops at `XXHashFactory.classInstance` (line 164 on 1.7.1, line 166 on 1.8.0), calling `ClassLoader.loadClass(String)`. The JVM selected the generated JavaSafe class. A proof from cold entry still needs to account for loader selection, both randomized self-checks and failure propagation.']
             for c in registrations:
                 baseline=next((x for x in found.get(c['id'],[]) if x['arm']=='monolith'),None)
                 if baseline:
