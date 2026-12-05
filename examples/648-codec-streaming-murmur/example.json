@@ -30,13 +30,14 @@
     "description": "Compare the two released implementations on the same registered caller."
   },
   "target": "target.json",
-  "verdictLabel": "Registered release preservation",
+  "verdictLabel": "Four bounded release-caller proofs",
   "source": {
     "kind": "commit",
     "repository": "https://github.com/apache/commons-codec",
     "url": "https://github.com/apache/commons-codec/commit/c89d2af770f05457fbefa5fb4713c888bf177fb2"
   },
   "notes": [
-    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment."
+    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
+    "The released state-transition proofs cover the original two-update and restart callers on Codec 1.14 and 1.15, with arbitrary byte contents and Java int seeds through array length eight. The pinned solver, Lean bridge and a fresh original-entry audit retain their separate receipts."
   ]
 }

@@ -1,0 +1,914 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-082903-formal-stream-audit-reopen-7e473c54",
+  "title": "Independently reprove the sealed stream comparisons from their committed receipts",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.0s, peak 224.1 MiB (estimated 4m00s, 4.0 GiB); 64 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-082903-formal-stream-audit-reopen-7e473c54.json",
+    "sha256": "1b08087cd49a89167d2864cf7eeb046a806e1efe8bade7461340ddb984231574",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-082903-formal-stream-audit-reopen-7e473c54",
+      "title": "Independently reprove the sealed stream comparisons from their committed receipts",
+      "description": "Reopen the 27 committed input packets held at this source revision, with their original items, job and collector digests. Repeat the solver checks and public wrong-implementation controls on both releases and compare the actual module-image and deployed class origins. The input snapshot follows the collector commit so a finished predecessor cannot race publication.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance",
+          "original-jvm",
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-audit-snapshot",
+        "row": "reopen",
+        "work": "7e473c54e82400da9fee1d34d0b27eb2877d494d1950528b3efddb6253dfea6e"
+      },
+      "submitted": {
+        "at": "2026-12-05T08:29:03+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1"
+        },
+        {
+          "job": "20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944"
+        },
+        {
+          "job": "20261205-075307-formal-stream-compil-mapping-history-1-8-d63f6a4d"
+        },
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167"
+        },
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-history-35f42072"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "4m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Independently qualify both bindings and replay the falsifiers",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/audit.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+        "verification/experiments/formal-verification-opportunities/audit-output"
+      ]
+    }
+  },
+  "sourceCommit": "036698a4e5d7651391c2c14fd125ab733860d878",
+  "runnerRoles": {
+    "source": "036698a4e5d7651391c2c14fd125ab733860d878",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "28933fa0ce9b349bf36a1804f3374f8b510c7a5e",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "28933fa0ce9b349bf36a1804f3374f8b510c7a5e",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:30:10+00:00",
+  "finishedAt": "2026-12-05T08:30:39+00:00",
+  "wallSeconds": 29.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2502295,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "28933fa0ce9b349bf36a1804f3374f8b510c7a5e",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 234987520,
+    "wallSeconds": 17.0,
+    "cpuSeconds": 16.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Independently qualify both bindings and replay the falsifiers",
+      "run": "python3 verification/experiments/formal-verification-opportunities/audit.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 17.036,
+      "cpuSeconds": 16.619,
+      "cpuThrottledSeconds": 0.005,
+      "peakMemoryBytes": 234987520,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-independently-qualify-both-bin.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "change": "added",
+      "bytes": 9385,
+      "sha256": "ee2ef9738242cb861271b32e043167fa535f7935ff6f263fbab11b1f812777f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "change": "added",
+      "bytes": 9385,
+      "sha256": "ee2ef9738242cb861271b32e043167fa535f7935ff6f263fbab11b1f812777f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-7-1.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-7-1.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-8-0.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-8-0.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/compile-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/compile-control.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/high-bit.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/high-bit.stdout",
+      "change": "added",
+      "bytes": 60,
+      "sha256": "2474fd87e4f58180caedf76bab781546728d16dedd72eda37d61dfeacefe432e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/released.stdout",
+      "change": "added",
+      "bytes": 58,
+      "sha256": "ff117f11af97af0a4413dc46242e72e9261e3626b97814932552c704239b9daa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/stale-codec.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/stale-codec.stdout",
+      "change": "added",
+      "bytes": 59,
+      "sha256": "4c70a111631b021694f10c0a847b64094e9a92464f3c47275973eddb3f3cd598",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/compile-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/compile-control.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/high-bit.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/high-bit.stdout",
+      "change": "added",
+      "bytes": 60,
+      "sha256": "2474fd87e4f58180caedf76bab781546728d16dedd72eda37d61dfeacefe432e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/released.stdout",
+      "change": "added",
+      "bytes": 58,
+      "sha256": "ff117f11af97af0a4413dc46242e72e9261e3626b97814932552c704239b9daa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/stale-codec.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/stale-codec.stdout",
+      "change": "added",
+      "bytes": 59,
+      "sha256": "4c70a111631b021694f10c0a847b64094e9a92464f3c47275973eddb3f3cd598",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/compile-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/compile-control.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/crossing.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/crossing.stdout",
+      "change": "added",
+      "bytes": 157,
+      "sha256": "d1b1c6cf335445cc9052f718b64cbf9203a82a7eab5517fcc2bf93c0b71cbc40",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/failed-factory.stderr",
+      "change": "added",
+      "bytes": 313,
+      "sha256": "bf524af9cd883e700f58a1185e52e0053148b19f995023ebe704e0486f3a3aa5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/failed-factory.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/false-after-return.stderr",
+      "change": "added",
+      "bytes": 135,
+      "sha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/false-after-return.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/profile-factory.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/profile-factory.stdout",
+      "change": "added",
+      "bytes": 70,
+      "sha256": "2454786a8e3bdbe120dd30ee70a7454e73dec158756711d3608b377128164502",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/released.stdout",
+      "change": "added",
+      "bytes": 167,
+      "sha256": "16b6043228e5bbf10dbc5643d8bcdff71792a1419ff38c98ae5e5619428766c1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/stale-xxh.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/stale-xxh.stdout",
+      "change": "added",
+      "bytes": 154,
+      "sha256": "5f5639ac97939f1555fcdcb58671894f6e256c8183a04a7e15b69c6543da2fa8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/compile-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/compile-control.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/crossing.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/crossing.stdout",
+      "change": "added",
+      "bytes": 157,
+      "sha256": "7cb5bdbc0d5cd59ec9e29a42e6342ef0414125f05eab4e2012083fe7e9720856",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/failed-factory.stderr",
+      "change": "added",
+      "bytes": 313,
+      "sha256": "9f8a6f4b22946fa2e67827a3e86db0db5a7dbcba07c2735d51fb8ff80b05f874",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/failed-factory.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/false-after-return.stderr",
+      "change": "added",
+      "bytes": 135,
+      "sha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/false-after-return.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/profile-factory.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/profile-factory.stdout",
+      "change": "added",
+      "bytes": 71,
+      "sha256": "275e7888855fd7903d42972d00280e001e786b244b7ea269410440d2ada76ba4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/released.stdout",
+      "change": "added",
+      "bytes": 167,
+      "sha256": "4f2c7e6a3f08bc292bddba8b808db3356eee73bd6cabccfdbe0d5807188ab719",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/stale-xxh.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/stale-xxh.stdout",
+      "change": "added",
+      "bytes": 154,
+      "sha256": "e169d2dd537a7880886dd5826e2c6d4bcb5f6043b04c39013eefe9abc44dc3b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/module-image.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/module-image.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/origins-1-7-1.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/origins-1-7-1.stdout",
+      "change": "added",
+      "bytes": 1788,
+      "sha256": "8e461047e4c2d76936bb578ae14d440a97c35a4cc6d21482697f88d80775273b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/origins-1-8-0.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/origins-1-8-0.stdout",
+      "change": "added",
+      "bytes": 1788,
+      "sha256": "db6667018cb40c8b9f3f2769c82de4a265be810c2df490e98228d694b82bb8a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-14.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-14.stdout",
+      "change": "added",
+      "bytes": 660,
+      "sha256": "ba01490c4dd099313f8eb3e7ca90f79e54f6ad16dde20c51c8a774bf7c2c5d2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-15.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-15.stdout",
+      "change": "added",
+      "bytes": 660,
+      "sha256": "ba01490c4dd099313f8eb3e7ca90f79e54f6ad16dde20c51c8a774bf7c2c5d2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-14.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-14.stdout",
+      "change": "added",
+      "bytes": 660,
+      "sha256": "ba01490c4dd099313f8eb3e7ca90f79e54f6ad16dde20c51c8a774bf7c2c5d2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-15.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-15.stdout",
+      "change": "added",
+      "bytes": 660,
+      "sha256": "ba01490c4dd099313f8eb3e7ca90f79e54f6ad16dde20c51c8a774bf7c2c5d2f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T08:31:09+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-7-1.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-7-1.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-8-0.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/compile-origins-1-8-0.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/compile-control.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/compile-control.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/high-bit.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/high-bit.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/released.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/released.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/stale-codec.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/stale-codec.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/compile-control.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/compile-control.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/high-bit.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/high-bit.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/released.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/released.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/stale-codec.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/stale-codec.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/compile-control.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/compile-control.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/crossing.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/crossing.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/failed-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/failed-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/false-after-return.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/false-after-return.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/profile-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/profile-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/released.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/released.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/stale-xxh.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/stale-xxh.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/compile-control.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/compile-control.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/crossing.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/crossing.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/failed-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/failed-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/false-after-return.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/false-after-return.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/profile-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/profile-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/released.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/released.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/stale-xxh.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/stale-xxh.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/module-image.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/module-image.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/origins-1-7-1.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/origins-1-7-1.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/origins-1-8-0.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/origins-1-8-0.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-14.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-14.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-15.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-15.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-14.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-14.stdout",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-15.stderr",
+      "verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-15.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "04729c604be5266ccc53cffb5b2f8767c81e13b486d9c4fe0d85c8e3157bf9fc",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 241664
+    }
+  },
+  "attempt": {
+    "id": "20261205-082903-formal-stream-audit-reopen-7e473c54.001.ec05cf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-082903-formal-stream-audit-reopen-7e473c54/001-ec05cf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.3,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-082903-formal-stream-audit-reopen-7e473c54.001.ec05cf"
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 63
+      },
+      "producer": "20261205-082903-formal-stream-audit-reopen-7e473c54.001.ec05cf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 67.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 29.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T08:29:34+00:00",
+      "seenAt": "2026-12-05T08:30:10+00:00",
+      "admittedAt": "2026-12-05T08:30:10+00:00",
+      "startedAt": "2026-12-05T08:30:10+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 36.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T083039Z-2347297cbfccc13b",
+      "outputs": "20261205T083039Z-279005dda9e08d3c",
+      "diff": "20261205T083039Z-314221d0334ab107"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 684017344512,
+    "peakBytes": 2891862016,
+    "endBytes": 2891862016,
+    "retainedBytes": 208896,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

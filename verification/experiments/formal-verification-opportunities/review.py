@@ -10,7 +10,7 @@ import tarfile
 
 from measure import HERE, ROOT, REG, read, save, sha
 from methods import expected_cells
-from targets import route, sidecar, stream_evidence, workflow
+from targets import native_selectors, recipes, route, sidecar, stream_evidence, workflow
 import checker_output
 sys.path.insert(0,str(ROOT/'llm-dlc/tools'))
 import review_findings
@@ -228,6 +228,32 @@ def audit_record():
     return audit
 
 
+def historical_scalar(claim, registration):
+    """Reuse only the archived four-byte subclaim on the original guard, entry and classpath."""
+    if claim['example']!='341' or claim['id']=='units-separate':
+        return None
+    folder=ROOT/'examples/341-utf8-chunk-boundaries'
+    example=read(folder/'example.json')
+    target=sidecar.load(folder,example)
+    task='four-byte-'+claim['task']
+    plan=route.resolve(folder,example,target,task)
+    if (plan.claim['assume']!='code >= 4 && code < 12' or plan.claim['bounds']!=claim['bounds']
+            or plan.claim['assert']!='result == 1' or recipes.translate(plan).entry!=claim['entry']):
+        raise ValueError('historical scalar registration changed')
+    rows=native_selectors.evidence(folder,plan)
+    accepted=next((r for r in rows if r['status']=='established' and r['checked']==r['admitted']==8),None)
+    if accepted is None:
+        return None
+    path=folder/accepted['record']
+    raw=read(path)
+    original=read(folder/'records/partitions.json')[claim['side']]['classpath']
+    if (raw['admitted']!=list(range(4,12)) or raw['JDK']['JAVA_RUNTIME_VERSION']!='21.0.13+9-LTS'
+            or [(a['role'],a['sha256']) for a in raw['classpath']]!=[(a['role'],a['sha256']) for a in original if a['role']!='driver']):
+        raise ValueError('four-byte proof is bound to a different JVM deployment')
+    return {'task':task,'selectors':raw['admitted'],'record':str(path.relative_to(ROOT)),'sha256':sha(path),
+            'checker':raw['checker'],'JDK':raw['JDK'],'historicalCost':raw['cost']}
+
+
 def summarize(reg,found):
     claims={}
     audit=audit_record()
@@ -331,10 +357,24 @@ def summarize(reg,found):
             for group in unions.values():
                 group['intervals']=sorted(group['intervals'])
                 group['provedSelectors']=sum(hi-lo for lo,hi in group['intervals'])
+        historical=historical_scalar(row,reg)
+        original_residual=None
+        if historical is not None:
+            sources.append({'path':historical['record'],'sha256':historical['sha256']})
+            covered=set(historical['selectors'])
+            for union in unions.values():
+                for low,high in union['intervals']:covered.update(range(low,high))
+            missing=next((c for c in expected_cells(num) if any(code not in covered for code in range(c['lo'],c['hi']))),None)
+            if missing:
+                selector=next(code for code in range(missing['lo'],missing['hi']) if code not in covered)
+                original_residual={'selector':selector,'wordHex':missing['label'],'mask':selector-missing['lo'],
+                                   'interval':[missing['lo'],missing['hi']],'retainedSelectors':len(covered)}
+                if jvm and selector==missing['lo']:
+                    original_residual['originalJVM']=jvm[-1]['wordStarts'][str(selector)]
         refs=collections.defaultdict(list)
         for r in linked:
             refs[r['arm']].append({k:v for k,v in r.items() if k not in ('binding','methodDigests','classes','trusted')})
-        claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'firstCell':first_cell,'retainedIntervalUnions':unions,'methods':dict(refs),'sources':sources}
+        claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'firstCell':first_cell,'historicalScalar':historical,'firstOpenAcrossReceipts':original_residual,'retainedIntervalUnions':unions,'methods':dict(refs),'sources':sources}
     return claims
 
 

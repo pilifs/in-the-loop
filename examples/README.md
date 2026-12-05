@@ -685,8 +685,8 @@ Two kinds of example differ:
 | 645 | [OTLP aggregation temporality follows the first bound property source](645-boot-otlp-temporality-precedence/README.md) | real-world | Spring Boot | B8 | 4/4 registered predictions matched on both pins |  | spring-boot, configuration-drift, pull-request-review |
 | 646 | [JMS health exposes the start deadline and cleanup after an early failure](646-boot-jms-health-deadline/README.md) | real-world | Spring Boot | B8 | 5/6 registered predictions matched on both pins |  | spring-boot, liveness, pull-request-review |
 | 647 | [Gradle cache selection reaches the ordered buildpack lifecycle](647-boot-buildpack-cache-selection/README.md) | real-world | Spring Boot | B8 | 6/6 registered predictions matched on both pins |  | spring-boot, routing-change, pull-request-review |
-| 648 | [Streaming MurmurHash3 across updates and restart](648-codec-streaming-murmur/README.md) | real-world | Apache Commons Codec | B11 | Registered release preservation |  | numeric-code, dropped-case, external-target, own-checker |
-| 649 | [Streaming XXH32 across every partition through 17 bytes](649-lz4-streaming-xxh32/README.md) | real-world | lz4-java | B11 | Registered release preservation |  | numeric-code, dropped-case, external-target, own-checker |
+| 648 | [Streaming MurmurHash3 across updates and restart](648-codec-streaming-murmur/README.md) | real-world | Apache Commons Codec | B11 | Four bounded release-caller proofs |  | numeric-code, dropped-case, external-target, own-checker |
+| 649 | [Streaming XXH32 across every partition through 17 bytes](649-lz4-streaming-xxh32/README.md) | real-world | lz4-java | B11 | 262,144 JVM histories per release, cold factory open |  | numeric-code, dropped-case, external-target, own-checker |
 <!-- examples:end -->
 
 ## Examples by tag

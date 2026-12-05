@@ -1,5 +1,7 @@
 # Streaming across chunk boundaries and reset
 
+**Commons Codec 1.14 and 1.15 satisfy the registered two-update and restart properties.** The proof covers arbitrary contents of arrays through eight bytes, every admitted cut and every Java int seed. Both calls to `end()` equal the released one-shot hash. C03 also preserves the entire input. Independent clean jobs reopened the exact setup caller, release classes and formulas.
+
 The original registrations cover example 341, two Commons Codec release bindings and two lz4-java release bindings. Each numbered entry and case review below leads to the actual job, exact inputs, caller and independent control.
 
 Both lz4-java releases completed all **262,144 registered JVM histories per release**. The caller used the generated JavaSafe class. It compared the prefix, post-reset empty digest and both final reads with the independent scalar XXH32 oracle and checked both framed input arrays.
@@ -21,10 +23,10 @@ The stream reader and Commons IO repair returned the original UTF-16 units and r
 | 341 · `units-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 0/5,578 selectors. First open [0,1) |
 | 341 · `units-separate` | 5,578 histories, 5448 disagree | violation | refuted on original JVM at selector 3 |
 | 341 · `units-stream` | 5,578 histories, 0 disagree | unverifiable — the engine did not finish within the time limit | covered on the finite original JVM domain. Native intervals established 46/5,578 selectors. First open [4,12) |
-| 648 · `chunks-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
-| 648 · `chunks-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
-| 648 · `resetthree-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
-| 648 · `resetthree-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
+| 648 · `chunks-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | bounded caller established by released bytecode transitions. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
+| 648 · `chunks-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | bounded caller established by released bytecode transitions. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
+| 648 · `resetthree-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | bounded caller established by released bytecode transitions. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
+| 648 · `resetthree-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | bounded caller established by released bytecode transitions. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
 | 649 · `history-1-7-1` | 262,144 histories | java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164 | covered on the finite original JVM domain. Native intervals established 0/262,144 selectors. First open [0,1) |
 | 649 · `history-1-8-0` | 262,144 histories | java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166 | covered on the finite original JVM domain. Native intervals established 0/262,144 selectors. First open [0,1) |
 
@@ -90,6 +92,14 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 - `eof-bom` first leaves selector 0 open, word bytes `empty`, mask 0. The interval ends before 1. The original JVM returned units `empty` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
 - `eof-separate` first leaves selector 3530 open, word bytes `f09f9880f09f9880f09f9880`, mask 0. The interval ends before 5578. The original JVM returned units `d83dde00d83dde00d83dde00` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
 
+The archived strict scalar proofs still cover selectors 4 through 11 on their verified original bindings. Including them and all checked leaves from earlier attempts gives a separate cumulative view. Each attempt keeps its own cost and checker identity.
+
+- `units-stream` retains 98/5,578 strict selector decisions. The first residual is selector 14, word bytes `41c3a9`, mask 0. [Historical scalar proof](../../examples/341-utf8-chunk-boundaries/records/native-selectors/stream/20261120T220835Z-b4d41ec7/tasks/four-byte-units-stream/result.json)
+- `eof-stream` retains 98/5,578 strict selector decisions. The first residual is selector 18, word bytes `41f09f9880`, mask 0. [Historical scalar proof](../../examples/341-utf8-chunk-boundaries/records/native-selectors/stream/20261120T220835Z-b4d41ec7/tasks/four-byte-eof-stream/result.json)
+- `units-bom` retains 46/5,578 strict selector decisions. The first residual is selector 14, word bytes `41c3a9`, mask 0. [Historical scalar proof](../../examples/341-utf8-chunk-boundaries/records/native-selectors/bom/20261120T220835Z-ad684965/tasks/four-byte-units-bom/result.json)
+- `eof-bom` retains 46/5,578 strict selector decisions. The first residual is selector 14, word bytes `41c3a9`, mask 0. [Historical scalar proof](../../examples/341-utf8-chunk-boundaries/records/native-selectors/bom/20261120T220835Z-ad684965/tasks/four-byte-eof-bom/result.json)
+- `eof-separate` retains 3,530/5,578 strict selector decisions. The first residual is selector 3530, word bytes `f09f9880f09f9880f09f9880`, mask 0. [Historical scalar proof](../../examples/341-utf8-chunk-boundaries/records/native-selectors/separate/20261120T220835Z-adf4f36a/tasks/four-byte-eof-separate/result.json)
+
 ## Controls and first operations
 
 - Codec 1.14 independently loaded the original and each altered archive. Original: `digest 75343a21 reference 75343a21 chunks true reset true`. Stale restart: `digest dc6e6acc reference 75343a21 chunks true reset false`. Corrupted high byte: `digest d804b2f2 reference 75343a21 chunks false reset false`. [Original and altered public calls](../../verification/experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604/result.json)
@@ -120,8 +130,25 @@ The finite shape enumeration leaves every payload byte and seed symbolic. JVM al
 
 [Original UTF-8 classpaths and census](../../examples/341-utf8-chunk-boundaries/records/partitions.json) · [Earlier Codec 1.15 checker rows](../../verification/beyond-jbmc/qualified/C03-C04/results.json.gz) · [Original Lean kernel receipt](../../verification/beyond-jbmc/assurance/codec-sequence/receipt.json)
 
+## Retained failed jobs
+
+Each first attempt has its original collector packet. The repaired range observer disabled JVM performance counters. The final public replay validates both releases through one structured oracle. The first clean audit withheld the open kernel bridge; the next started before the collector committed the corrected kernel result. The successful audit instead takes 27 committed input packets by digest.
+
+- [20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/result.json) · ranges eof-separate
+- [20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3/result.json) · Execute original numbered replay
+- [20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7/result.json) · Execute original numbered replay
+- [20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820/result.json) · Execute original numbered replay
+- [20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1/result.json) · Execute original numbered replay
+- [20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521](../../verification/experiments/formal-verification-opportunities/receipts/20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521/result.json) · Execute original numbered replay
+- [20261205-074448-formal-stream-indepe-reopen-955294de](../../verification/experiments/formal-verification-opportunities/receipts/20261205-074448-formal-stream-indepe-reopen-955294de/result.json) · Independently qualify both bindings and replay the falsifiers
+- [20261205-081430-formal-stream-audit-reopen-7b69c0a6](../../verification/experiments/formal-verification-opportunities/receipts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/result.json) · Independently qualify both bindings and replay the falsifiers
+
 ## Stopping point
 
-**Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established.
+**Product outcome reached for the bounded caller.** A fresh proof of the exact setup caller agrees with its independently reproduced release transition proof on `chunks-1-14`, `chunks-1-15`, `resetthree-1-14`, `resetthree-1-15`. The independent controls, stale-evidence challenges and fresh XXH32 comparison are linked above.
+
+[Independent clean reopen, source and wrong-implementation challenges](../../verification/experiments/formal-verification-opportunities/clean-audit.json) · [Collector for the clean audit](../../verification/experiments/formal-verification-opportunities/clean-audit-source.json)
+
+The clean audit verified 14 refusals, checked the original boot class bytes in the JDK module image, and read the generated receiver, its superclasses and utility class origins on both XXH32 releases.
 
 The first cold XXH32 operation still requiring semantics is `ClassLoader.loadClass(String)` at `XXHashFactory.classInstance`, line 164 on 1.7.1 and line 166 on 1.8.0. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)

@@ -15,6 +15,8 @@ def write():
     catalog={j['job']:j for j in index['jobs']}
     lines=["# Streaming across chunk boundaries and reset",""]
     claims=report['claims']
+    if report.get('stoppingPoint',{}).get('status')=='reached':
+        lines+=["**Commons Codec 1.14 and 1.15 satisfy the registered two-update and restart properties.** The proof covers arbitrary contents of arrays through eight bytes, every admitted cut and every Java int seed. Both calls to `end()` equal the released one-shot hash. C03 also preserves the entire input. Independent clean jobs reopened the exact setup caller, release classes and formulas.",""]
     lines+=["The original registrations cover example 341, two Commons Codec release bindings and two lz4-java release bindings. Each numbered entry and case review below leads to the actual job, exact inputs, caller and independent control.",""]
     if all(claims[k]['qualified'].startswith('covered') for k in ('history-1-7-1','history-1-8-0')):
         lines+=["Both lz4-java releases completed all **262,144 registered JVM histories per release**. The caller used the generated JavaSafe class. It compared the prefix, post-reset empty digest and both final reads with the independent scalar XXH32 oracle and checked both framed input arrays.",""]
@@ -84,6 +86,11 @@ def write():
         if c['example']!='341' or not cell:continue
         jvm=cell.get('originalJVM',{})
         lines.append(f"- `{key}` first leaves selector {cell['selector']} open, word bytes `{cell['wordOrSeedLength'] or 'empty'}`, mask 0. The interval ends before {cell['exclusiveEnd']}. The original JVM returned units `{jvm.get('units','') or 'empty'}` and second EOF `{str(jvm.get('secondEOF')).lower()}`. See the exact residual intervals and checker output in the linked method row.")
+    lines+=["","The archived strict scalar proofs still cover selectors 4 through 11 on their verified original bindings. Including them and all checked leaves from earlier attempts gives a separate cumulative view. Each attempt keeps its own cost and checker identity.",""]
+    for k,v in claims.items():
+        residual=v.get('firstOpenAcrossReceipts')
+        if residual:
+            lines.append(f"- `{k}` retains {residual['retainedSelectors']:,}/5,578 strict selector decisions. The first residual is selector {residual['selector']}, word bytes `{residual['wordHex'] or 'empty'}`, mask {residual['mask']}. "+link(PAGE.parent,ROOT/v['historicalScalar']['record'],'Historical scalar proof'))
     lines.append("")
     lines+=["## Controls and first operations",""]
     for side in ("1-14","1-15"):
@@ -126,6 +133,18 @@ def write():
             "- The four offline readiness receipts were ready. The first UTF-8 and XXH32 task jobs nevertheless failed on test-count promises attached to preparation-only steps. The published checker intake uses the offline receipt and release digests. The original task failures and earlier Codec setup attempts remain recorded. The Codec JAR signatures were verified. The Git commits and lz4 tags have the signature statuses in the lock and are identified here by their exact IDs.",
             "",link(PAGE.parent,ROOT/reg['setup'],'Setup record')+" · "+link(PAGE.parent,ROOT/reg['inputLock']['path'],'Input lock')+" · "+link(PAGE.parent,HERE/'collected.json','Collector commits and full archived outputs'),""]
     lines+=["",link(PAGE.parent,ROOT/'examples/341-utf8-chunk-boundaries/records/partitions.json','Original UTF-8 classpaths and census')+" · "+link(PAGE.parent,ROOT/'verification/beyond-jbmc/qualified/C03-C04/results.json.gz','Earlier Codec 1.15 checker rows')+" · "+link(PAGE.parent,ROOT/'verification/beyond-jbmc/assurance/codec-sequence/receipt.json','Original Lean kernel receipt'),""]
+    failed_jobs=[]
+    for receipt in sorted((HERE/'receipts').glob('*/result.json')):
+        result=read(receipt)
+        if result['status'] not in ('passed',):
+            failure=next((step for step in result['steps'] if step['status']=='failed'),{})
+            failed_jobs.append((result['id'],failure.get('name','pipeline'),receipt))
+    if failed_jobs:
+        lines+=["## Retained failed jobs","",
+                "Each first attempt has its original collector packet. The repaired range observer disabled JVM performance counters. The final public replay validates both releases through one structured oracle. The first clean audit withheld the open kernel bridge; the next started before the collector committed the corrected kernel result. The successful audit instead takes 27 committed input packets by digest.",""]
+        for job,step,receipt in failed_jobs:
+            lines.append("- "+link(PAGE.parent,receipt,job)+" · "+step)
+        lines.append("")
     lines+=["## Stopping point",""]
     audit_path=HERE/'clean-audit.json'
     strong=[k for k,v in claims.items() if v['qualified'].startswith('bounded caller established')]

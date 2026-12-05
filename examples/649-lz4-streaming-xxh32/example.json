@@ -30,13 +30,14 @@
     "description": "Compare the two released implementations on the same registered caller."
   },
   "target": "target.json",
-  "verdictLabel": "Registered release preservation",
+  "verdictLabel": "262,144 JVM histories per release, cold factory open",
   "source": {
     "kind": "commit",
     "repository": "https://github.com/lz4/lz4-java",
     "url": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056"
   },
   "notes": [
-    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment."
+    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
+    "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance."
   ]
 }
