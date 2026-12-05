@@ -1,0 +1,609 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-061531-codec-stream-codec-stream-on-the-prepare",
+  "title": "codec-stream: codec-stream on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed, 2 skipped step(s) in 13.0s, peak 308.4 MiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 25 test(s) executed, and the step promised at least 40 (read from log: maven surefire) (and 2 more)",
+  "attention": [
+    "declared output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json was not produced",
+    "declared output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json was not produced",
+    "step 1 (side-1.14) exited as expected and did not keep what it promised: 25 test(s) executed, and the step promised at least 40 (read from log: maven surefire)",
+    "required output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-061531-codec-stream-codec-stream-on-the-prepare.json",
+    "sha256": "8bf966fcaf942a1d38f02702f11acf68c4f81bb103b3bc106da2ef6ae270753b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-061531-codec-stream-codec-stream-on-the-prepare",
+      "title": "codec-stream: codec-stream on the prepared inputs",
+      "description": "A task of the setup formal-verification-opportunities (request verification/setups/formal-verification-opportunities/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "formal-verification-opportunities"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "codec-stream",
+      "batch": {
+        "id": "formal-verification-opportunities",
+        "row": "codec-stream-codec-stream",
+        "work": "9f811d30df67b1ec440eff76530b5deb78cb21e51430c928650cc3d591900449"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-05T06:15:31+00:00",
+        "session": "b61bc133-39db-43d1-a934-a0e2330a8b20",
+        "run": "single-formal-verification-opportunities-brief-setup"
+      },
+      "needs": [
+        {
+          "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "40m",
+        "notes": "the same as the job it replaces: both Commons Codec sides with their upstream tests and the Lean kernel check"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "side-1.14",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 40
+            }
+          }
+        },
+        {
+          "name": "side-1.15",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 40
+            }
+          }
+        },
+        {
+          "name": "lean",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 40
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json",
+        "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json",
+        "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json"
+      ],
+      "supersedes": "20261205-100000-formal-verification-codec-stream-codec-s-9f811d30",
+      "source": {
+        "revision": "2cd84aab36012c9082fe36d90b0bdc2e9293d641"
+      }
+    }
+  },
+  "sourceCommit": "2cd84aab36012c9082fe36d90b0bdc2e9293d641",
+  "runnerRoles": {
+    "source": "2cd84aab36012c9082fe36d90b0bdc2e9293d641",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "78c589738d71daf1a3339a1e26da839968ce988e",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+          "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+          "resolvedBy": {
+            "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "78c589738d71daf1a3339a1e26da839968ce988e",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T06:18:47+00:00",
+  "finishedAt": "2026-12-05T06:19:23+00:00",
+  "wallSeconds": 36.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1041308,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "78c589738d71daf1a3339a1e26da839968ce988e",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 9600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 2400.0,
+    "notes": "the same as the job it replaces: both Commons Codec sides with their upstream tests and the Lean kernel check"
+  },
+  "usage": {
+    "peakMemoryBytes": 323334144,
+    "wallSeconds": 13.0,
+    "cpuSeconds": 17.4,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "side-1.14",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 9600.0,
+      "cancelled": false,
+      "wallSeconds": 13.027,
+      "cpuSeconds": 17.427,
+      "cpuThrottledSeconds": 2.52,
+      "peakMemoryBytes": 323334144,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-side-1-14.log",
+        "lines": 216,
+        "bytes": 14077,
+        "sha256": "11abf251da226b77a77f17c0a7fdbe8be20f4df7739085b4106460ead69c3c9d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "      55: iconst_0",
+        "      56: iload_1",
+        "      57: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V",
+        "      60: aload         4",
+        "      62: aload_0",
+        "      63: iload_1",
+        "      64: iload_2",
+        "      65: iload_1",
+        "      66: isub",
+        "      67: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V",
+        "      70: aload         4",
+        "      72: aload_0",
+        "      73: iload_2",
+        "      74: aload_0",
+        "      75: arraylength",
+        "      76: iload_2",
+        "      77: isub",
+        "      78: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V",
+        "      81: aload_0",
+        "      82: iconst_0",
+        "      83: aload_0",
+        "      84: arraylength",
+        "      85: iload_3",
+        "      86: invokestatic  #19                 // Method org/apache/commons/codec/digest/MurmurHash3.hash32x86:([BIII)I",
+        "      89: istore        5",
+        "      91: aload         4",
+        "      93: invokevirtual #39                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end:()I",
+        "      96: iload         5",
+        "      98: if_icmpne     115",
+        "     101: aload         4",
+        "     103: invokevirtual #39                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end:()I",
+        "     106: iload         5",
+        "     108: if_icmpne     115",
+        "     111: iconst_1",
+        "     112: goto          116",
+        "     115: iconst_0",
+        "     116: ireturn",
+        "}",
+        "PASS 1.14-caller-calls-incremental-and-one-shot",
+        "codec-stream side-1.14: passed (11/11 checks)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: maven surefire",
+          "runs": 1,
+          "suites": [],
+          "executed": 25,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 40
+          },
+          "unmet": [
+            "25 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+          ]
+        }
+      ],
+      "unmet": [
+        "25 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "side-1.15",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    },
+    {
+      "index": 3,
+      "name": "lean",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json",
+      "change": "added",
+      "bytes": 4114,
+      "sha256": "835e33499ff2a31658880f05437a2fa6263819d5d401c553169df5f699ca9867",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T06:22:31+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "7045a07b382412a32c0190691831fff0ec3eed13f79a222ca4e1852d3215073f",
+    "disk": {
+      "resultBytes": 94208,
+      "retainedBytes": 7356416
+    }
+  },
+  "attempt": {
+    "id": "20261205-061531-codec-stream-codec-stream-on-the-prepare.001.d2e178",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/readiness/aa0973f61cbb2fb0",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/readiness/aa0973f61cbb2fb0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/readiness/aa0973f61cbb2fb0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/readiness/aa0973f61cbb2fb0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+      "receiptAt": "2026-12-05T06:18:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+          "verified": true,
+          "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c",
+          "files": 12,
+          "bytes": 3874
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.1,
+  "declared": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-061531-codec-stream-codec-stream-on-the-prepare.001.d2e178"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261205-061531-codec-stream-codec-stream-on-the-prepare.001.d2e178"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261205-061531-codec-stream-codec-stream-on-the-prepare.001.d2e178"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 2
+    },
+    "skipped": [
+      {
+        "step": 2,
+        "why": "an earlier step failed"
+      },
+      {
+        "step": 3,
+        "why": "an earlier step failed"
+      }
+    ],
+    "stopped": {
+      "step": 1,
+      "name": "side-1.14",
+      "reason": "unmet-promise",
+      "exitCode": 0
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "25 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+      },
+      {
+        "kind": "skipped",
+        "steps": [
+          2,
+          3
+        ],
+        "why": "an earlier step failed"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 196.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 36.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.0,
+      "state": "partial",
+      "ran": 1,
+      "planned": 3
+    },
+    "cpuSeconds": 17.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 13.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T06:15:31+00:00",
+      "announcedAt": "2026-12-05T06:16:01+00:00",
+      "seenAt": "2026-12-05T06:17:41+00:00",
+      "admittedAt": "2026-12-05T06:18:47+00:00",
+      "startedAt": "2026-12-05T06:18:47+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 30.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 100.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 66.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 196.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s for readiness aa0973f61cbb has not finished",
+          "at": "2026-12-05T06:17:41+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T061923Z-01167696c28bae89",
+      "outputs": "20261205T061923Z-036052e79c1f603b",
+      "diff": "20261205T061923Z-058121bd4778aba9",
+      "workdir": "20261205T061953Z-157798fcce281bbf"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 691524194304,
+    "peakBytes": 2916966400,
+    "endBytes": 2916966400,
+    "retainedBytes": 2916966400,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

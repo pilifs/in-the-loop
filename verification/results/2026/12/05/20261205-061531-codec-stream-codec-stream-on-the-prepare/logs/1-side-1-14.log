@@ -1,0 +1,216 @@
+case=codec-stream step=side-1.14 door=http://127.0.0.1:18480/ phase=offline
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.14 -DoutputDirectory=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/codec/1.14 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:1.14:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.211 s
+[INFO] Finished at: 2026-12-05T06:19:15Z
+[INFO] ------------------------------------------------------------------------
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.14:jar:sources -DoutputDirectory=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/codec/1.14 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:sources:1.14:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.006 s
+[INFO] Finished at: 2026-12-05T06:19:17Z
+[INFO] ------------------------------------------------------------------------
+PASS jar-1.14-digest: a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9 (expected a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9)
+PASS jar-1.14-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.14-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.14-murmur-equals-pin: line endings only: sources jar 65841f99a303efd951582abcc668e3948269eeaa298edcdd7da1df7330e0b492 (1238 CRLF), pin c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e, LF text c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e vs c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/m2 -s /home/filip/.m2/settings.xml test -Dsurefire.failIfNoSpecifiedTests=false
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< setup.fvo:codec-1.14-smoke >---------------------
+[INFO] Building codec-1.14-smoke 0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ codec-1.14-smoke ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ codec-1.14-smoke ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/main/java/Incremental.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/main/java/Incremental.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/main/java/Incremental.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ codec-1.14-smoke ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ codec-1.14-smoke ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ codec-1.14-smoke ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.apache.commons.codec.digest.MurmurHash3Test
+[WARNING] Tests run: 26, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.089 s -- in org.apache.commons.codec.digest.MurmurHash3Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 26, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.422 s
+[INFO] Finished at: 2026-12-05T06:19:22Z
+[INFO] ------------------------------------------------------------------------
+PASS upstream-murmurhash3test-1.14-ran
+PASS caller-compiles-1.14
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap -p -cp /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/codec/1.14/commons-codec-1.14.jar org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86 org.apache.commons.codec.digest.MurmurHash3
+  public final void start(int);
+  public final void add(byte[], int, int);
+  public final int end();
+  int finalise(int, int, byte[], int);
+  private static int orBytes(byte, byte, byte, byte);
+}
+Compiled from "MurmurHash3.java"
+public final class org.apache.commons.codec.digest.MurmurHash3 {
+  public static final long NULL_HASHCODE;
+  public static final int DEFAULT_SEED;
+  static final int LONG_BYTES;
+  static final int INTEGER_BYTES;
+  static final int SHORT_BYTES;
+  private static final int C1_32;
+  private static final int C2_32;
+  private static final int R1_32;
+  private static final int R2_32;
+  private static final int M_32;
+  private static final int N_32;
+  private static final long C1;
+  private static final long C2;
+  private static final int R1;
+  private static final int R2;
+  private static final int R3;
+  private static final int M;
+  private static final int N1;
+  private static final int N2;
+  private org.apache.commons.codec.digest.MurmurHash3();
+  public static int hash32(long, long);
+  public static int hash32(long, long, int);
+  public static int hash32(long);
+  public static int hash32(long, int);
+  public static int hash32(byte[]);
+  public static int hash32(java.lang.String);
+  public static int hash32(byte[], int);
+  public static int hash32(byte[], int, int);
+  public static int hash32(byte[], int, int, int);
+  public static int hash32x86(byte[]);
+  public static int hash32x86(byte[], int, int, int);
+  public static long hash64(long);
+  public static long hash64(int);
+  public static long hash64(short);
+  public static long hash64(byte[]);
+  public static long hash64(byte[], int, int);
+  public static long hash64(byte[], int, int, int);
+  public static long[] hash128(byte[]);
+  public static long[] hash128x64(byte[]);
+  public static long[] hash128(java.lang.String);
+  public static long[] hash128(byte[], int, int, int);
+  public static long[] hash128x64(byte[], int, int, int);
+  private static long[] hash128x64(byte[], int, int, long);
+  private static long getLittleEndianLong(byte[], int);
+  private static int getLittleEndianInt(byte[], int);
+  private static int mix32(int, int);
+  private static int fmix32(int);
+  private static long fmix64(long);
+  static int access$000(int, int);
+  static int access$100(byte[], int);
+  static int access$200(int);
+}
+PASS 1.14-resolves-start: public final void start(int)
+PASS 1.14-resolves-add: public final void add(byte[], int, int)
+PASS 1.14-resolves-end: public final int end()
+PASS 1.14-resolves-hash32x86: public static int hash32x86(byte[], int, int, int)
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap -c -p -cp /home/filip/code/in-the-loop/verification/.state/attempts/20261205-061531-codec-stream-codec-stream-on-the-prepare/001-d2e178/work/.fvo-work/codec-1.14/target/classes Incremental
+      16: if_icmple     21
+      19: iconst_1
+      20: ireturn
+      21: new           #28                 // class org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86
+      24: dup
+      25: invokespecial #30                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86."<init>":()V
+      28: astore        4
+      30: aload         4
+      32: iload_3
+      33: iconst_m1
+      34: ixor
+      35: invokevirtual #31                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start:(I)V
+      38: aload         4
+      40: aload_0
+      41: iconst_0
+      42: iload_1
+      43: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V
+      46: aload         4
+      48: iload_3
+      49: invokevirtual #31                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start:(I)V
+      52: aload         4
+      54: aload_0
+      55: iconst_0
+      56: iload_1
+      57: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V
+      60: aload         4
+      62: aload_0
+      63: iload_1
+      64: iload_2
+      65: iload_1
+      66: isub
+      67: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V
+      70: aload         4
+      72: aload_0
+      73: iload_2
+      74: aload_0
+      75: arraylength
+      76: iload_2
+      77: isub
+      78: invokevirtual #35                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add:([BII)V
+      81: aload_0
+      82: iconst_0
+      83: aload_0
+      84: arraylength
+      85: iload_3
+      86: invokestatic  #19                 // Method org/apache/commons/codec/digest/MurmurHash3.hash32x86:([BIII)I
+      89: istore        5
+      91: aload         4
+      93: invokevirtual #39                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end:()I
+      96: iload         5
+      98: if_icmpne     115
+     101: aload         4
+     103: invokevirtual #39                 // Method org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end:()I
+     106: iload         5
+     108: if_icmpne     115
+     111: iconst_1
+     112: goto          116
+     115: iconst_0
+     116: ireturn
+}
+PASS 1.14-caller-calls-incremental-and-one-shot
+codec-stream side-1.14: passed (11/11 checks)

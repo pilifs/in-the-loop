@@ -1,0 +1,110 @@
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json
+@@ -0,0 +1,107 @@
++{
++  "step": "side-1.14",
++  "checks": [
++    {
++      "name": "jar-1.14-digest",
++      "passed": true,
++      "detail": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9 (expected a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9)"
++    },
++    {
++      "name": "jar-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-murmur-equals-pin",
++      "passed": false,
++      "detail": "sources jar 65841f99a303efd951582abcc668e3948269eeaa298edcdd7da1df7330e0b492, pin c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e"
++    },
++    {
++      "name": "upstream-murmurhash3test-1.14-ran",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "caller-compiles-1.14",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-resolves-start",
++      "passed": true,
++      "detail": "public final void start(int)"
++    },
++    {
++      "name": "1.14-resolves-add",
++      "passed": true,
++      "detail": "public final void add(byte[], int, int)"
++    },
++    {
++      "name": "1.14-resolves-end",
++      "passed": true,
++      "detail": "public final int end()"
++    },
++    {
++      "name": "1.14-resolves-hash32x86",
++      "passed": true,
++      "detail": "public static int hash32x86(byte[], int, int, int)"
++    },
++    {
++      "name": "1.14-caller-calls-incremental-and-one-shot",
++      "passed": true,
++      "detail": ""
++    }
++  ],
++  "release": "1.14",
++  "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++  "jar": {
++    "file": "codec/1.14/commons-codec-1.14.jar",
++    "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
++  },
++  "sources": {
++    "file": "codec/1.14/commons-codec-1.14-sources.jar",
++    "sha256": "8f039d63b9e02a66f47c8bda13d389f2c7ca6fdd115f6294c58a0b628f7e568a"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    }
++  },
++  "orderedClasspath": [
++    "caller (Incremental.class)",
++    "commons-codec-1.14.jar"
++  ],
++  "caller": {
++    "source": "lib/benchmark/beyond-jbmc/extended/Incremental.java",
++    "sourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
++    "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++    "javac": "21.0.13+9-LTS",
++    "release": 8,
++    "historicalBytes": "not recovered: the earlier receipts name the caller's source digest, not its class bytes"
++  },
++  "murmurMembers": {
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32.class": "0112d38d63090968fe20011e611ea9f2776424573c6c9903496bf3ee6028f43f",
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.class": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
++    "org/apache/commons/codec/digest/MurmurHash3.class": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
++  },
++  "upstreamTests": {
++    "file": "codec/1.14/upstream/MurmurHash3Test.java",
++    "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2"
++  }
++}
