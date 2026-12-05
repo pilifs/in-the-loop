@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "formal-verification-opportunities",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/formal-verification-opportunities/request.json",
-    "inputs": "522bd0e4040ec23050b59dfc6a0d2bbc03bd1b3c72f5084faa106e9a8719b6b9"
+    "inputs": "e3f11f142ae26aa5e3419465f01e54d6510f21c5d7b40435644ebd0114db8056"
   },
-  "pinnedAt": "2026-12-05T05:24:11+00:00",
+  "pinnedAt": "2026-12-05T05:41:09+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261205-100000-formal-verification-pin-870daf90",
-      "status": "failed",
-      "sha256": "091d3d497e800c8ff24d96fd69459d336dfd215208b45eab3c5b98a40f66cef5"
+      "job": "20261205-100000-formal-verification-pin-c5e25add",
+      "status": "passed",
+      "sha256": "130991c020c8e4fe1b09189791a10a488c7d29c913192454be26b2c9c32ef5a5"
     }
   ],
   "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
@@ -69,7 +69,7 @@
       "id": "source:commons-codec",
       "kind": "git-mirror",
       "name": "commons-codec",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
       "url": "https://github.com/apache/commons-codec.git",
       "how": "held"
     },
@@ -86,7 +86,6 @@
       ],
       "inMirror": true,
       "tree": "b74f97093472b2826798aef5f61629f321c0da0d",
-      "missingObjects": 47,
       "signature": {
         "state": "missing"
       }
@@ -114,11 +113,7 @@
       "name": "lz4-java",
       "mirror": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
       "url": "https://github.com/lz4/lz4-java.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/lz4/",
-        "first": "https://github.com/lz4/lz4-java.git"
-      }
+      "how": "held"
     },
     {
       "id": "revision:lz4-java@45639f68a3c46df4ddb17ec28ce05738272e3349",
@@ -184,11 +179,7 @@
       "name": "xxHash",
       "mirror": "~/.cache/in-the-loop/git-mirrors/xxHash.git",
       "url": "https://github.com/Cyan4973/xxHash.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/Cyan4973/",
-        "first": "https://github.com/Cyan4973/xxHash.git"
-      }
+      "how": "held"
     },
     {
       "id": "revision:xxHash@e626a72bc2321cd320e953a0ccf1584cad60f363",
@@ -316,7 +307,5 @@
       }
     }
   ],
-  "problems": [
-    "revision af7b94750e2178b8437d9812b28e36ac87a455f2 of commons-codec: the mirror ~/.cache/in-the-loop/git-mirrors/commons-codec.git lacks 47 object(s) of its tree (a partial or shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet is cloned whole by the pin job from the source's `url`)"
-  ]
+  "problems": []
 }
