@@ -13,14 +13,9 @@ Comparison `0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f` → `0682e7c7e6f84df706284
 
 | Original question | Evidence | First broader obligation or stop |
 |---|---|---|
-| `units-stream` | covered on the finite original JVM domain | Strict baseline receipt outstanding. |
+| `units-stream` | covered on the finite original JVM domain | timed-out |
 | `eof-stream` | covered on the finite original JVM domain | timed-out |
 | `eof-separate` | covered on the finite original JVM domain | java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9 |
-| `units-separate` | refuted on original JVM at selector 3 | ✗ Property of chunks.Inputs#units(int) violated: `result == 1` where code >= 0 && code < 5578:
-  units(code=5577)
-    outcome: 0
-  (found by jvmcontract's own checker (CaDiCaL) in 0.9 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)
-
-The input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assu |
+| `units-separate` | refuted on original JVM at selector 3 | The original universal units question is refuted at selector 3. The independent second EOF still holds on the complete finite JVM domain. |
 
 [Frozen claims, controls and falsifiers](plan.json) · [Every arm, receipt and cost](../../../../../experiments/formal-verification-opportunities/comparison.json)

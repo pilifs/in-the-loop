@@ -368,3 +368,37 @@ def prove(row,data,work,dest,deadline):
                          'JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame',
                          '32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws'],
                 observation={'status':'open' if why else 'established','firstBlocker':why,'domain':row['domain']})
+
+
+def pilot(row, data, work, dest, deadline):
+    """Check the crossing and restart implications independently of public-caller composition."""
+    _,home,_,cp,_,binding,prep=data
+    m=Algebra()
+    vm=JVM(cp,home,m)
+    h=m.var('accumulator'); seed=m.var('new_seed'); q=m.var('count_quotient')
+    old=Array(m.expr('(_ sign_extend 24)',m.var(f'live{i}',8)) for i in range(3))
+    incoming=Array(m.expr('(_ sign_extend 24)',m.var(f'input{i}',8)) for i in range(8))
+    shapes=[]
+    for mode in ('crossing','restart'):
+        for live in range(1,4):
+            for offset in (range(9-(4-live)) if mode=='crossing' else [0]):
+                count=m.op('bvadd',m.op('bvshl',q,2),live)
+                obj=Receiver(INC);obj.fields.update(hash=h,unprocessedLength=live,totalLen=count,unprocessed=Array(old))
+                buf=obj.fields['unprocessed'];a=Array(incoming)
+                if mode=='crossing':
+                    n=4-live
+                    vm.call(INC,'add','([BII)V',[obj,a,offset,n])
+                    expected,_=blocks(m,h,old[:live]+a[offset:offset+n])
+                    m.same(obj.fields['totalLen'],m.op('bvadd',count,n),'crossing/count')
+                else:
+                    vm.call(INC,'start','(I)V',[obj,seed])
+                    expected=seed;m.same(obj.fields['totalLen'],0,'restart/count')
+                m.same(obj.fields['unprocessedLength'],0,mode+'/live')
+                m.same(obj.fields['hash'],expected,mode+'/accumulator')
+                if a!=incoming or obj.fields['unprocessed'] is not buf or len(buf)!=3:raise ValueError(mode+' frame')
+                shapes.append({'transition':mode,'live':live,'off':offset})
+    ran,why=m.run(work,dest,home,deadline)
+    return dict(binding=binding,targetPreparationSeconds=prep,execution=ran,classes=vm.classes,methods=vm.visited,
+                formulaSha256=sha(dest/'transition.smt2'),distinctUniversalEqualities=len(m.equalities),
+                observation={'status':'open' if why else 'established','firstBlocker':why,'shapes':shapes,
+                             'premise':'Exact selected receiver, three-byte disjoint buffer, arbitrary accumulator, seed and ordered live bytes; count modulo 2^32 ends in the live length.'})

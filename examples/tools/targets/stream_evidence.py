@@ -79,8 +79,20 @@ def read_attempt(root, study, job, claim, registration):
         raise ValueError("different whole-arm resource caps")
     if "error" in attempt or result["status"]!="passed":
         return result,attempt,files
+    check_binding(repo, study, registration, claim, job, attempt["binding"])
+    return result,attempt,files
+
+
+def check_binding(repo, study, registration, claim, job, b):
+    """Validate the caller and the code reached from it, even when the caller class did not change."""
     contents(below(repo,registration["inputLock"]["path"]), registration["inputLock"]["sha256"])
-    b=attempt["binding"]
+    folder=next((repo/"examples").glob(claim["example"]+"-*"))
+    target=json.loads((folder/"target.json").read_bytes())
+    task=next(t for t in target["tasks"] if t["id"]==claim["task"])
+    current=json.loads(below(folder,task["claim"]).read_bytes())
+    if (current["assume"]!=claim["guard"] or current["bounds"]!=claim["bounds"]
+            or current["assert"]!=b["assertion"] or (current.get("adapter") or {}).get("entry",task["target"])!=b["checkedEntry"]):
+        raise ValueError("frozen numbered statement differs from this attempted statement")
     if (b["inputLock"]!=registration["inputLock"]["sha256"] or b["subject"] != claim["subject"]
             or b["checkedEntry"]!=claim["entry"] or b["guard"]!=claim["guard"] or b["bounds"]!=claim["bounds"]
             or b["jdkModulesSha256"]!=registration["jdkModulesSha256"] or b["checkerSha256"]!=registration["checkerSha256"]
@@ -102,11 +114,9 @@ def read_attempt(root, study, job, claim, registration):
         if claim["example"]=="648" and job["trial"] in ("setup-class","confirm-setup"):
             expected=json.loads((study/"setup-caller.json").read_bytes())["classSha256"]
             if b["entry"]["classSha256"] != expected:raise ValueError("original setup caller class differs")
-    return result,attempt,files
 
 
 def ranges(attempt, claim, files, expected):
-    contents(below(repo,registration["inputLock"]["path"]), registration["inputLock"]["sha256"])
     b=attempt["binding"]; scope=workflow.canonical_digest(b)
     target=b["checkedEntry"].split("(")[0]+"(int)"
     def inspect(leaf,cell):

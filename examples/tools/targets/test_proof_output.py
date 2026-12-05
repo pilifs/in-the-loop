@@ -266,5 +266,22 @@ class Distinctions(unittest.TestCase):
         self.assertIs(checker_output.wire.facts(hit)["fresh"], False)
 
 
+class IntervalQualification(unittest.TestCase):
+    def test_cover_with_equal_totals_cannot_lose_a_mask_or_change_decoder(self):
+        from targets import interval_cover
+        guard = "code >= 0 && code < 8"
+        expected = [{"lo": 0, "hi": 2}, {"lo": 2, "hi": 8}]
+        slipped = [{"lo": 0, "hi": 3}, {"lo": 2, "hi": 7}]
+        with self.assertRaisesRegex(ValueError, "intervals differ"):
+            interval_cover.check_cover(guard, slipped, expected)
+        rows = [dict(cell, binding="stream") for cell in expected]
+        inspect = lambda leaf, cell: ("established", None)
+        self.assertEqual(interval_cover.qualify(guard, expected, expected, "stream", rows, inspect)["provedSelectors"], 8)
+        missing = interval_cover.qualify(guard, expected, expected, "stream", rows[:1], inspect)
+        self.assertEqual((missing["status"], missing["residual"][0]["lo"]), ("open", 2))
+        with self.assertRaisesRegex(ValueError, "foreign"):
+            interval_cover.qualify(guard, expected, expected, "bom", rows, inspect)
+
+
 if __name__ == "__main__":
     unittest.main()

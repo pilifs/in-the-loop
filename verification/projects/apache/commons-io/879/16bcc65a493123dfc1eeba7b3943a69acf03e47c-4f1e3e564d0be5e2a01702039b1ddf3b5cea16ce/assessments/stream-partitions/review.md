@@ -8,7 +8,7 @@ Comparison `16bcc65a493123dfc1eeba7b3943a69acf03e47c` → `4f1e3e564d0be5e2a0170
 
 | Original question | Evidence | First broader obligation or stop |
 |---|---|---|
-| `units-bom` | covered on the finite original JVM domain | Strict baseline receipt outstanding. |
+| `units-bom` | covered on the finite original JVM domain | timed-out |
 | `eof-bom` | covered on the finite original JVM domain | timed-out |
 
 [Frozen claims, controls and falsifiers](plan.json) · [Every arm, receipt and cost](../../../../../../../experiments/formal-verification-opportunities/comparison.json)

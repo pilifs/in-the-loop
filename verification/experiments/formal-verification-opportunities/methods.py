@@ -53,10 +53,10 @@ def expected_cells(number):
 def verify_utf_map(folder,home,cp,work,dest,cells):
     env=runtime._verifier_env({"home":str(home)})
     classes=work/"map-classes";classes.mkdir()
-    launch1=launch([home/"bin/javac","-proc:none","-cp",os.pathsep.join(map(str,cp)),"-d",classes,
+    launch1=launch([home/"bin/javac","-J-XX:-UsePerfData","-proc:none","-cp",os.pathsep.join(map(str,cp)),"-d",classes,
                     folder/"controls/SelectorMap.java"],work,dest,"compile-map",30,env)
     if launch1["exit"]!=0:raise ValueError("cannot compile original selector observer")
-    observation=launch([home/"bin/java","-cp",os.pathsep.join(map(str,[classes,*cp])),"chunks.SelectorMap"],
+    observation=launch([home/"bin/java","-XX:-UsePerfData","-cp",os.pathsep.join(map(str,[classes,*cp])),"chunks.SelectorMap"],
                        work,dest,"selector-map",30,env)
     got=(dest/observation["stdout"]).read_text().splitlines()
     want=[f"{code} {c['label']} {code-c['lo']}" for c in cells for code in range(c["lo"],c["hi"])]
@@ -100,6 +100,9 @@ def ranges(row,data,work,dest,deadline):
 
 def run(arm,row,data,work,dest,deadline):
     if arm=="ranges":return ranges(row,data,work,dest,deadline)
+    if arm=="pilots":
+        from codec_transition import pilot
+        return pilot(row,data,work,dest,deadline)
     if arm=="kernel":
         from model_bridge import prove_model
         return dict(binding=data[5],targetPreparationSeconds=data[6],observation=prove_model(work,dest,data[1],deadline))
@@ -112,6 +115,9 @@ def run(arm,row,data,work,dest,deadline):
         if isinstance(receipt,interfaces.Unsupported):
             raise ValueError(receipt.describe())
         record=receipt.as_dict()
+        if receipt.execution!="completed":
+            details=read(folder/receipt.path)
+            raise ValueError("numbered replay: "+str(details.get("conclusion",{}).get("label",receipt.execution)))
         return dict(binding=binding, targetPreparationSeconds=prep, observation=record)
     if arm=="transition":
         from codec_transition import prove

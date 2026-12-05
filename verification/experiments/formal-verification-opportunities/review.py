@@ -33,7 +33,9 @@ def cost(result,attempt):
                 processTreePeakBytes=step.get('peakMemoryBytes'),targetPreparationSeconds=attempt.get('targetPreparationSeconds'),
                 measuredCommandSeconds=exe.get('wallSeconds'),commandCPUSeconds=exe.get('cpuSeconds'),
                 solverCalls=attempt.get('distinctUniversalEqualities'),solverSeconds=exe.get('wallSeconds') if attempt.get('arm')=='transition' else None,
-                host=result.get('runner',{}).get('host'),OSPageCache='unknown')
+                host=result.get('runner',{}).get('host'),OSPageCache='unknown',unknown='Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.',
+                capSeconds=result.get('limits',{}).get('timeoutSeconds'),
+                withinWholeEnvelope=(elapsed(result,'elapsed') or result.get('wallSeconds',0))<=600)
 
 
 def reopened(entry, row, registration):
@@ -84,13 +86,21 @@ def reopened(entry, row, registration):
     if arm=='transition':
         if o['status']!='established':return {**out,'status':'open','first':o.get('firstBlocker')}
         want=495 if row['id'].startswith('chunks') else 165
-        if (a['counts']['public']!=want or not all(a['counts'].values()) or
+        if (set(a['counts'])!={'restart','zeroLength','buffer','crossing','directBlock','tail','end','oneShot','public'} or
+                a['counts']['public']!=want or not all(a['counts'].values()) or
                 a['formulaSha256']!=stream_evidence.digest(files['transition.smt2']) or a['execution']['exit']!=0 or
                 files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
                 a['distinctUniversalEqualities']<1 or a['modelSha256']!=registration['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']):
             raise ValueError('partial transition certificate, lost class binding or incomplete solver result')
         return {**out,'status':'checked transitions and caller','counts':a['counts'],'obligations':a['distinctUniversalEqualities'],
                 'classes':a['classes'],'methodDigests':a['methods'],'formulaSha256':a['formulaSha256'],'trusted':a['trusted']}
+    if arm=='pilots':
+        if o['status']=='established' and (len(o['shapes'])!=24 or
+                files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
+                stream_evidence.digest(files['transition.smt2'])!=a['formulaSha256']):
+            raise ValueError('incomplete crossing/reset pilot')
+        return {**out,'status':o['status'],'first':o.get('firstBlocker'),'transitions':o['shapes'],
+                'formulaSha256':a['formulaSha256'],'premise':o['premise']}
     if arm=='kernel':
         return {**out,'status':o['status'],'first':o.get('first'),'kernel':o}
     if arm=='replay':
@@ -145,7 +155,7 @@ def summarize(reg,found):
             sources.append({'path':str(p.relative_to(ROOT)),'sha256':sha(p)})
             pack=p.parent/'evidence.tar.gz'
             if pack.is_file():sources.append({'path':str(pack.relative_to(ROOT)),'sha256':sha(pack)})
-        trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel')}
+        trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel','pilots')}
         good=[r for r in trials['transition'] if r['status']=='checked transitions and caller']
         jvm=[r for r in trials['jvm'] if r['status']=='observed']
         controls=[r for r in trials['controls'] if r['status']=='controls observed']
@@ -154,6 +164,7 @@ def summarize(reg,found):
         first=(baseline or {}).get('first') or 'Strict baseline receipt outstanding.'
         active=next((r for r in trials['ranges'] if r.get('residual')),None)
         if active:first=active['first']
+        if key=='units-separate' and jvm:first='The original universal units question is refuted at selector 3. The independent second EOF still holds on the complete finite JVM domain.'
         if num=='649' and baseline and baseline.get('gaps'):first=baseline['first']
         qualified='open'
         if jvm and num in ('341','649'):

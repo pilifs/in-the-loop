@@ -10,7 +10,7 @@ Comparison `af7b94750e2178b8437d9812b28e36ac87a455f2` → `c89d2af770f05457fbefa
 |---|---|---|
 | `chunks-1-14` | open | the engine did not finish within the time limit |
 | `chunks-1-15` | open | the engine did not finish within the time limit |
-| `resetthree-1-14` | open | Strict baseline receipt outstanding. |
-| `resetthree-1-15` | open | Strict baseline receipt outstanding. |
+| `resetthree-1-14` | open | the engine did not finish within the time limit |
+| `resetthree-1-15` | open | the engine did not finish within the time limit |
 
 [Frozen claims, controls and falsifiers](plan.json) · [Every arm, receipt and cost](../../../../../../../experiments/formal-verification-opportunities/comparison.json)
