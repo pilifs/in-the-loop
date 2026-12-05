@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-162836-resolve-df090069cb9c-pr-1825-the-plan-s",
+  "title": "Resolve readiness df090069cb9c: pr-1825: the plan's task caller-runtime (route, compile, observation, checker): the task template's step on the same spec, at the level builds",
+  "description": "Makes the operation in verification/readiness/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1"
+    ],
+    "proof-generation": [
+      "1d47d3d20af0e914ddd8d0339b28e14bdf763ecb0f4bafc00e498be9ea518a5b"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-c5af6af50249-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ],
+    "proof-operation": [
+      "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66"
+    ],
+    "paths": [
+      "verification/readiness/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1825",
+  "submitted": {
+    "at": "2026-12-05T16:28:36+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "4d4dcdd8cef61e25bf214ffd234ae3b098423568"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json --receipt verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
