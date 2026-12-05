@@ -34,6 +34,30 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_packaging_change_selects_the_downstream_consumer(self):
+        dependency = "<dependency><groupId>a</groupId><artifactId>b</artifactId><version>1</version>{}</dependency>"
+        def pom(scope):
+            return "<project><dependencies>" + dependency.format(scope) + "</dependencies></project>"
+        for scope, subject in (("", "runtime-deployment"), ("<scope>test</scope>", "ci-build")):
+            old = pom(scope)
+            row, = routing.classify(packet(change("pom.xml", old, old.replace(">1<", ">2<"))))["rows"]
+            self.assertEqual(row["subject"], subject)
+            if subject == "runtime-deployment":
+                self.assertIn("a:b", row["question"])
+                self.assertIn("unchanged", row["question"])
+        shade = ("<plugin><artifactId>maven-shade-plugin</artifactId><configuration><transformers>{}"
+                 "</transformers></configuration></plugin>")
+        transformer = '<transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>'
+        for wrapper, subject in (("<plugins>{}</plugins>", "runtime-deployment"),
+                                 ("<pluginManagement><plugins>{}</plugins></pluginManagement>", "ci-build")):
+            build = "<project><build>" + wrapper + "</build></project>"
+            row, = routing.classify(packet(change("pom.xml", build.format(shade.format("")),
+                                                   build.format(shade.format(transformer)))))["rows"]
+            self.assertEqual(row["subject"], subject)
+            if subject == "runtime-deployment":
+                self.assertIn("defining archive", row["question"])
+                self.assertIn("unchanged provider", row["question"])
+
     def test_pinned_runtime_binds_both_classpaths_providers_and_artifacts(self):
         import project_environment
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

@@ -2,7 +2,22 @@
 
 The landed shaded utilities bundle advertises the Delta provider while retaining an existing Spark provider.
 
-**Primary intent — open on both revisions.** Artifact membership and successfully observed runtime selection have separate verdicts.
+## Consumer observations
+
+### Original assessment
+
+- Parent `dafce0ab2b8c` — delta absent from the descriptor and ServiceLoader enumeration. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar
+- Fix `fdf9ac21f730` — delta declared, enumerated and instantiated. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar
+
+| Frozen question and observed field | Parent prediction and result | Landed prediction and result | Independent control |
+|---|---|---|---|
+| descriptor · advertised | predicted `false`, observed `false` (matched) | predicted `true`, observed `true` (matched) | baseline |
+| runtime · instantiated | predicted `false`, observed `false` (matched) | predicted `true`, observed `true` (matched) | baseline |
+| baseline · control | predicted `true`, observed `true` (matched) | predicted `true`, observed `true` (matched) | baseline |
+
+[Plan](plan.json) · [Registration](observer-inputs.json) · [Deployment](../../../../../readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json) · [Setup](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json) · [Receipt](../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json) · [Observer](observer/Providers.java) · [Measurement](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** Artifact membership and successfully observed runtime selection have separate verdicts.
 
 | Subject | Registered method |
 |---|---|
@@ -10,9 +25,9 @@ The landed shaded utilities bundle advertises the Delta provider while retaining
 
 [Pinned source and consumers](routing.json)
 
-**Parent `dafce0ab2b8c`.** Open. Read the concrete descriptor in the specific bundled classifier archive.
+**Parent `dafce0ab2b8c`.** The original JVM observation was `false`.
 
-**Landed revision `fdf9ac21f730`.** Open. Read the concrete descriptor in the specific bundled classifier archive.
+**Landed revision `fdf9ac21f730`.** The original JVM observation was `true`.
 
 [Landed comparison](https://github.com/apache/incubator-xtable/compare/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f...fdf9ac21f730288e434dd6ac6c1f9259d15e15c7) · [Submitted PR](https://github.com/apache/incubator-xtable/pull/906) · [Registered plan](plan.json) · [Recorded setup](../../../../../setups/guided-java-pr-calibration-10/setup-record.json)
 
@@ -30,8 +45,8 @@ Falsifier — Delta comes from a loose JAR, a known provider disappears, or enum
 
 Independent control — baseline
 
-- **parent** · open · open. Read the concrete descriptor in the specific bundled classifier archive.
-- **fix** · open · open. Read the concrete descriptor in the specific bundled classifier archive.
+- **parent** · original consumer observation · matched. false [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
+- **fix** · original consumer observation · matched. true [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
 
 ### Intent · runtime
 
@@ -45,8 +60,8 @@ Falsifier — Delta comes from a loose JAR, a known provider disappears, or enum
 
 Independent control — baseline
 
-- **parent** · open · open. Observe enumeration, short name and class origin separately.
-- **fix** · open · open. Observe enumeration, short name and class origin separately.
+- **parent** · original consumer observation · matched. false [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
+- **fix** · original consumer observation · matched. true [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
 
 ### Control · baseline
 
@@ -60,8 +75,8 @@ Falsifier — Delta comes from a loose JAR, a known provider disappears, or enum
 
 Independent control — baseline
 
-- **parent** · open · open. Inspect the CSV and Hudi provider candidates from their respective upstream components.
-- **fix** · open · open. Inspect the CSV and Hudi provider candidates from their respective upstream components.
+- **parent** · original consumer observation · matched. true [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
+- **fix** · original consumer observation · matched. true [Evidence](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
 
 ## Preservation and coverage
 
@@ -73,14 +88,10 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-0 job attempt(s). 0 maintainer question(s).
+1 job attempt(s). 0 maintainer question(s).
+The first useful job result arrived 24.3 minutes after submission.
 
-## Setup limitation
-
-Qualify each registered observation using the original collector receipts and case-owned readbacks.
-
-- [Original two-revision setup record](../../../../../setups/guided-java-pr-calibration-10/setup-record.json)
-- [Original upstream build or test job](../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json)
+[Execution record and original classpath](measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

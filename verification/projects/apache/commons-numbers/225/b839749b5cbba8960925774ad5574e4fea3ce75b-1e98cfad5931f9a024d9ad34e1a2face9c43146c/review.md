@@ -2,6 +2,17 @@
 
 On both pins the exact fraction (-2^k+1)/2^k truncates to zero through DD.longValue().
 
+## Consumer observations
+
+### Original assessment
+
+The original JVM reproduced the parent counterexample. The landed bytecode satisfies the same bounded property. The registered domain is All eight k in [55,62] at original DD entry through PublicCaller.conforms.
+
+- Parent `b839749b5cbb` — refuted under k >= 55 && k <= 62. Independent JVM control mirror matched. The original JVM reproduced the witness at k=62.
+- Fix `1e98cfad5931` — established under k >= 55 && k <= 62. Independent JVM control mirror matched.
+
+[Plan](plan.json) · [Registration](caller-target.json) · [Deployment](original-deployment.json) · [Observer](public/target.json) · [Receipt](../../../../../results/2026/12/03/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/result.json) · [Parent target](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) · [Parent control](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json) · [Fix target](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) · [Fix control](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cc38bae2/observations.json)
+
 **Primary intent — the bug reproduced on the parent, and the fix holds on the merge.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-parent/20261203T205840Z-2fe1fb6c/result.json) · [fix established](runs/20261203-202000-guided-java-pr-calib-commons-numbers-225-cd67f746/receipts/fraction-fix/20261203T205841Z-e9cf60a1/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |

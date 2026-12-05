@@ -1,0 +1,426 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "kind": "landed",
+  "summary": "Reassess runtime service discovery in the shipped XTable utility bundle.",
+  "revisions": {
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+  },
+  "compare": "https://github.com/apache/incubator-xtable/compare/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f...fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+  "submittedHead": "6d918feb178f67fa0d1de183d3891cbb0048c02c",
+  "targetTip": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+  "previousReport": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "descriptor",
+      "role": "Intent",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "sides": {
+        "parent": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": false,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        },
+        "fix": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        }
+      }
+    },
+    {
+      "id": "runtime",
+      "role": "Intent",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "sides": {
+        "parent": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": false,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        },
+        "fix": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        }
+      }
+    },
+    {
+      "id": "baseline",
+      "role": "Control",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "sides": {
+        "parent": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        },
+        "fix": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
+      "receiptSha256": "81f7644792fcd0aebc61c545d937728b08df78deefade592352abc0cccab0bf8",
+      "finishedAt": "2026-12-05T03:47:27+00:00",
+      "wallSeconds": 20.0,
+      "consumerObservation": true,
+      "evidence": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+      "collector": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/collector.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "baseline"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "original consumer observation": 6
+    },
+    "timeToFirstUsefulSeconds": 514.41078,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "214064888b93ce1ae6ab533739d4b70b08e423069fe00a410138519538d76596",
+  "assessment": "consumer-evidence",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/incubator-xtable/pull/906",
+    "revisions": {
+      "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+      "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7"
+    },
+    "trees": {
+      "parent": "a303aa05cbd7f074686056cb878fd31f23e74dd4",
+      "fix": "ee63e233514529dbe2f738ecbce4dc0e12635d70"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-2fd8b118b0e7",
+        "subject": "runtime-deployment",
+        "consumer": "downstream JVM users of the published artifact",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "the published artifacts, their ordered runtime classpath and an independent caller control",
+        "rationale": [
+          "The pinned Maven declarations change the downstream runtime deployment."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "xtable-utilities/pom.xml",
+            "blob": "d584b0705aebad494ee342fa27459d73cf68c6a7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "xtable-utilities/pom.xml",
+            "blob": "3e644b7d6f6e38a5b057cf7a6cc29dd98e1d9523",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "consumerChecks": [
+          "Read the shipped service descriptor, enumerate and instantiate its provider from the bundle, check its defining archive and load an unchanged provider from the same bundle."
+        ],
+        "question": "Read the shipped service descriptor, enumerate and instantiate its provider from the bundle, check its defining archive and load an unchanged provider from the same bundle."
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "descriptor",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "runtime-deployment",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": false
+        },
+        "fix": {
+          "return": true
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "runtime",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "runtime-deployment",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": false
+        },
+        "fix": {
+          "return": true
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "baseline",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "role": "Control",
+      "population": "new",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline",
+      "subject": "runtime-deployment",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": true
+        },
+        "fix": {
+          "return": true
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "original consumer observation": 3
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Artifact membership and successfully observed runtime selection have separate verdicts.",
+  "consumerEvidence": [
+    {
+      "kind": "service-loader",
+      "job": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+      "source": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
+      "assessment": "consumer-evidence",
+      "mode": {},
+      "finishedAt": "2026-12-05T03:47:27+00:00",
+      "wallSeconds": 20.0,
+      "runnerCode": {
+        "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+        "commit": "466d286500ca74fa7c75795658a31dc1457ceddb",
+        "formatLevel": 4
+      },
+      "receiptSha256": "81f7644792fcd0aebc61c545d937728b08df78deefade592352abc0cccab0bf8",
+      "registrationSha256": "b99f08418a011bd97fd9a3fa57c769fdbb5edc48b7ce171cfe5634c5a6c5b2be",
+      "planSha256": "214064888b93ce1ae6ab533739d4b70b08e423069fe00a410138519538d76596",
+      "revisions": {
+        "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+        "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+      },
+      "links": {
+        "plan": "plan.json",
+        "registration": "observer-inputs.json",
+        "deployment": "../../../../../../../readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+        "setup": "../../../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
+        "receipt": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/collector.json",
+        "observer": "observer/Providers.java",
+        "measurement": "measurements/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json"
+      },
+      "sides": {
+        "parent": {
+          "facts": {
+            "advertised": false,
+            "instantiated": false,
+            "control": true
+          },
+          "summary": "delta absent from the descriptor and ServiceLoader enumeration. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+          "detail": {
+            "bundle": {
+              "file": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+              "sha256": "b23e22b28595af3e07a378301d824182bf30dfbff06712f85e63b1cd3a34c52e"
+            },
+            "descriptorSha256": "b6b9e97884051a05b5ff43c941bb089cb3400602440ae3284e301c706c4254b1",
+            "callerClassSha256": "3aa8276daf705d56b5920e0e995c53e601f430596aa1732f9de6633d8f9fc6f7"
+          }
+        },
+        "fix": {
+          "facts": {
+            "advertised": true,
+            "instantiated": true,
+            "control": true
+          },
+          "summary": "delta declared, enumerated and instantiated. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+          "detail": {
+            "bundle": {
+              "file": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+              "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299"
+            },
+            "descriptorSha256": "f4fc20c077717c74b3bc93702fe1baaea09a3c9423cc0fac7dbf00819283b0b6",
+            "callerClassSha256": "3aa8276daf705d56b5920e0e995c53e601f430596aa1732f9de6633d8f9fc6f7"
+          }
+        }
+      },
+      "claims": {
+        "descriptor": {
+          "control": "baseline",
+          "field": "advertised",
+          "predictions": {
+            "field": "advertised",
+            "parent": false,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "runtime": {
+          "control": "baseline",
+          "field": "instantiated",
+          "predictions": {
+            "field": "instantiated",
+            "parent": false,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "baseline": {
+          "control": "baseline",
+          "field": "control",
+          "predictions": {
+            "field": "control",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        }
+      },
+      "collectorPath": "verification/results/2026/12/05/20261205-034300-pr-consumer-evidence-bundled-service-836fb818/result.json",
+      "status": "measured"
+    }
+  ],
+  "changeOutcome": "consumer observations measured",
+  "findings": []
+}

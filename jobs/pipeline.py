@@ -40,6 +40,7 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -226,6 +227,7 @@ def job_format(root=None):
     try:
         said = json.loads((Path(root or CODE) / JOB_FORMAT).read_text())
         return {"level": int(said["level"]), "introduced": {str(k): int(v) for k, v in (said.get("introduced") or {}).items()}, "stated": True,
+                **({"readers": said["readers"]} if "readers" in said else {}),
                 "operation": {str(k): int(v) for k, v in (said.get("operation") or {}).items()}}
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -239,19 +241,49 @@ def job_format(root=None):
     return {"level": 2 if knows_disk else 1, "introduced": {}, "stated": False}
 
 
+def field_used(node, parts):
+    if not parts:
+        return node is not None
+    if isinstance(node, list):
+        return any(field_used(item, parts) for item in node)
+    return isinstance(node, dict) and parts[0] in node and field_used(node[parts[0]], parts[1:])
+
+
+def repository_test_summary(step):
+    """A direct repository test command with a test-count promise consumes the level-4 log format."""
+    if not isinstance(step, dict):
+        return False
+    promise = (step.get("promises") or {}).get("tests")
+    if not isinstance(promise, dict) or promise.get("reports") or promise.get("reader"):
+        return False
+    try:
+        argv = shlex.split(step.get("run", ""))
+    except ValueError:
+        return False
+    if argv and Path(argv[0]).name in ("python", "python3"):
+        argv = argv[1:]
+        while argv and argv[0] in ("-I", "-B", "-u"):
+            argv = argv[1:]
+    if not argv or step.get("cwd", ".") != ".":
+        return False
+    script = argv[0].removeprefix("./")
+    return script == "lib/tools/tests_leave_nothing.py" or (script == "lib/tools/test_costs.py" and argv[1:2] == ["run"])
+
+
 def format_needed(job, table=None):
     """The level of the job format a job needs, and the fields that make it so: the highest level of a field it
     uses, or the level it states where that is higher (a job of a newer line, whose fields this code cannot name)."""
     table = table or job_format()
     level, fields = 1, []
     for path, since in sorted(table["introduced"].items()):
-        node = job
-        for part in path.split("."):
-            node = node.get(part) if isinstance(node, dict) else None
-        if node is not None:
+        if field_used(job, path.split(".")):
             level = max(level, since)
             if path != "format":
                 fields.append(path)
+    reader_level = (table.get("readers") or {}).get("repository-test-runner")
+    if reader_level and any(repository_test_summary(step) for step in job.get("steps") or []):
+        level = max(level, reader_level)
+        fields.append("repository-test-runner")
     stated = job.get("format")
     return (stated if isinstance(stated, int) and not isinstance(stated, bool) and stated > level else level), fields
 
@@ -268,18 +300,31 @@ def operation_level(operation, table=None):
     return max([1, *(since for path, since in ((table or job_format()).get("operation") or {}).items() if has(operation, path.split(".")))])
 
 
-def readiness_level(job, root=None):
-    """The level a job's readiness operations need (`operation_level`), read from the operations beside the job in
-    its checkout; 1 for a job that needs none, or whose operation is not there to read."""
-    level = 1
+def readiness_features(job, root=None, source=None):
+    """The minimum format level for each runner capability named by the readiness operations."""
+    features = {}
     for need in job.get("needs") or []:
         key = need.get("readiness") if isinstance(need, dict) else None
-        if key:
+        if isinstance(key, str) and re.fullmatch(r"[0-9a-fA-F]+", key):
             try:
-                level = max(level, operation_level(json.loads((Path(root or ROOT) / readiness.FOLDER / f"{key}.json").read_text())))
+                path = Path(readiness.FOLDER) / f"{key}.json"
+                data = show(source, str(path)) if source else (Path(root or ROOT) / path).read_bytes()
+                operation = json.loads(data) if data else {}
+                for path, level in job_format().get("operation", {}).items():
+                    if operation_level(operation, {"operation": {path: level}}) > 1:
+                        features[path] = level
             except (OSError, ValueError):
                 pass
-    return level
+    return features
+
+
+def readiness_level(job, root=None):
+    return max(readiness_features(job, root).values(), default=1)
+
+
+def requested_readers(job):
+    return sorted({reader for step in job.get("steps", []) if isinstance(step, dict)
+                   and isinstance(reader := ((step.get("promises") or {}).get("tests") or {}).get("reader"), str)})
 
 
 def stamp_format(job, keep=True):
@@ -1774,7 +1819,13 @@ class Runner:
             self._execute(job, path, source, job_plan, entry)
         except Exception as e:  # noqa: BLE001
             job_id = job["id"]
-            print(f"{job_id}: NOT FINISHED: the pipeline failed around the job's run ({type(e).__name__}: {e}); "
+            failure = attempts.diagnostic(e, entry.get("stage", "initializing attempt"), CODE)
+            if attempt := entry.get("attempt"):
+                try:
+                    attempt.save(pipelineError=failure)
+                except OSError:
+                    pass  # The attempt's store itself may be the failing operation.
+            print(f"{job_id}: NOT FINISHED: the pipeline failed at {failure['stage']} ({failure['exception']}); "
                   f"it is released, and this runner leaves it for the next", flush=True)
             with self.lock:
                 self.running.pop(job_id, None)
@@ -1794,7 +1845,14 @@ class Runner:
         floor = max(attempts.next_number(self.state, job_id), legacy_attempt(self.state, job_id) + 1)
         number = capture.begin(ROOT, self.state, job_id, floor) if capturing else None
         attempt = attempts.begin(self.state, job_id, source, self.runner["machine_name"], at_least=number or floor)
-        attempt.save(spec=job, path=path)
+        needed, fields = format_needed(job)
+        preparation = readiness_features(job, source=source)
+        roles = {"source": source, "requiredLevel": max([needed, *preparation.values()]),
+                 "capabilities": sorted(set(fields) | set(preparation) | set(requested_readers(job))),
+                 "preparation": {"state": "started"}, "interpretation": {"state": "not reached"}}
+        if code := getattr(self, "code", None):
+            roles["preparation"]["code"] = {k: code.get(k) for k in ("commit", "digest", "formatLevel")}
+        attempt.save(spec=job, path=path, runnerRoles=roles)
         entry["attempt"] = attempt
         run_dir, work = attempt.run_dir, attempt.work_dir
         # What the job's folders hold, sampled on a thread of its own from here to the job's end: the peak a
@@ -1816,6 +1874,7 @@ class Runner:
             "attention": [],
             "job": {"path": path, "sha256": sha256(json.dumps(job, sort_keys=True).encode()), "spec": job},
             "sourceCommit": source,
+            "runnerRoles": roles,
             "startedAt": iso(started),
             "finishedAt": None,
             "wallSeconds": None,
@@ -1838,15 +1897,33 @@ class Runner:
                         "previous": [a.id for a in attempts.of(self.state, job_id) if a.id != attempt.id]},
         }
         try:
+            entry["stage"] = "prepare source"
             self.prepare(job, source, work, result, entry)
+            roles["preparation"]["state"] = "completed" if result["status"] is None else "stopped"
+            if result.get("readiness"):
+                roles["preparation"]["inputs"] = [{k: r.get(k) for k in ("key", "bundleDigest", "resolvedBy")}
+                                                  for r in result["readiness"]]
+            attempt.save(runnerRoles=roles)
             # The export, the links, and what the workload built for the job: a scope of its own (lifecycle.timing).
             result["preparationSeconds"] = round(time.monotonic() - clock, 1)
             if result["status"] is None:
+                entry["stage"] = "execute steps"
                 self.run_steps(job, work, run_dir, result, entry)
+                entry["stage"] = "collect outputs"
                 self.collect_outputs(job, work, source, run_dir, result)
         except Exception as e:  # anything the pipeline itself got wrong is an error, never a verdict
-            result["status"], said = self.raised(e)
-            result["attention"].append(said)
+            stage = entry["stage"]
+            failure = attempts.diagnostic(e, stage, CODE)
+            if roles["preparation"]["state"] == "started":
+                roles["preparation"]["state"] = "failed"
+            if roles["interpretation"]["state"] == "started":
+                roles["interpretation"]["state"] = "failed"
+            result["status"] = self.raised(e)[0]
+            result["pipelineError"] = {**failure, "record": "pipeline-error.json", "attempt": attempt.id}
+            write_json(run_dir / "pipeline-error.json", result["pipelineError"])
+            result["attention"].append(f"the pipeline stopped at {stage} ({failure['exception']}). See pipeline-error.json")
+        attempt.save(runnerRoles=roles, **({"pipelineError": result["pipelineError"]} if result.get("pipelineError") else {}))
+        entry["stage"] = "finish attempt"
         if entry.get("memoryStop"):
             self.memory_stopped(job_id, result, entry["memoryStop"])
         finished = now()
@@ -1872,6 +1949,8 @@ class Runner:
                 raise ValueError(f"the staging directory for immutable attempt {attempt.id} already exists")
             shutil.rmtree(out)
         out.mkdir(parents=True)
+        if result.get("pipelineError"):
+            shutil.copy2(run_dir / "pipeline-error.json", out / "pipeline-error.json")
         for s in result["steps"]:
             if s.get("log"):
                 s["log"].update(keep_log(run_dir / s["log"]["path"], out / s["log"]["path"], self.runner["log_max_bytes"],
@@ -1952,8 +2031,10 @@ class Runner:
             result["status"] = "error"
             result["attention"].append("missing on this machine: " + ", ".join(missing))
             return
+        entry["stage"] = "prepare readiness"
         if not self.lay_readiness(job, result, entry):
             return
+        entry["stage"] = "prepare workload"
         adapter.prepare(self, job, source, work, result, entry)
 
     def lay_readiness(self, job, result, entry) -> bool:
@@ -2051,6 +2132,7 @@ class Runner:
         env = self.step_env(job, result, work)
         failed = False
         for i, spec in enumerate(job["steps"], 1):
+            entry["stage"] = f"execute step {i}"
             name = spec.get("name") or f"step {i}"
             log = run_dir / "logs" / f"{i}-{slug(name, 30)}.log"
             if (failed and job.get("stopOnFailure", True)) or self.stopping or entry.get("memoryStop"):
@@ -2108,6 +2190,15 @@ class Runner:
                                self.wrapper, timeout)
             if network == "none" and entry.get("alone"):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
+            entry["stage"] = f"interpret step {i}"
+            roles = result.get("runnerRoles")
+            if roles:
+                first = roles["interpretation"]["state"] == "not reached"
+                roles["interpretation"] = {"state": "started"}
+                if code := roles["preparation"].get("code"):
+                    roles["interpretation"]["code"] = code
+                if first:
+                    entry["attempt"].save(runnerRoles=roles)
             record = self.step_record(spec, i, outcome, log, workload_of(job))
             expected = spec.get("expectExit", 0)
             expected = expected if isinstance(expected, list) else [expected]
@@ -2127,7 +2218,7 @@ class Runner:
                 record["network"] = offline or {"mode": network, "enforced": False,
                                                 **({"why": "the host's network, as the runner's machine gives it"} if network == "host" else {})}
             promise = (spec.get("promises") or {}).get("tests")
-            if promise is not None and record["status"] == "passed":
+            if promise is not None and record["status"] in ("passed", "failed"):
                 # The exit code went as expected; what the step promised besides is read from its reports or its log.
                 # Reports written since the step began, and no older: an earlier step's, or ones committed with the
                 # source, are not tests this step ran.
@@ -2137,6 +2228,8 @@ class Runner:
                     record["status"] = "failed"
                     record["unmet"] = tests["unmet"]
             result["steps"].append(record)
+            if roles:
+                roles["interpretation"]["state"] = "completed"
             failed = failed or record["status"] != "passed"
 
     def step_record(self, spec, index, outcome, log, adapter=None):
@@ -2229,10 +2322,11 @@ class Runner:
         attention = result["attention"]
         for s in steps:
             where = f"step {s['index']} ({s['name']})"
-            if s["status"] == "failed" and s.get("unmet"):
+            if s["status"] == "failed" and s.get("unmet") and s.get("exitCode") in (s.get("expectExit") or [0]):
                 attention.append(f"{where} exited as expected and did not keep what it promised: {'; '.join(s['unmet'])}")
             elif s["status"] == "failed":
                 attention.append(f"{where} exited {s['exitCode'] if s['exitCode'] is not None else s['signal']}, expected {', '.join(map(str, s['expectExit']))}")
+                attention.extend(f"{where} did not keep its promise: {reason}" for reason in s.get("unmet", []))
             elif s["status"] == "timeout" and s.get("stoppedFor") == "ceiling":
                 attention.append(f"{where} was still working at the runner's {fmt_seconds(result['runner'].get('maxTimeoutSeconds') or s['wallSeconds'])} "
                                  f"ceiling and was stopped there, with no verdict")
@@ -3154,12 +3248,14 @@ def cmd_run(args):
         decisions, known, stuck = {}, None, []
         for job, path, source in list(queue):
             job_id = job["id"]
-            needed, _ = format_needed(job)
+            needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
                 # held, with the reason, until a runner whose code reads its format looks at the queue.
+                features = list(dict.fromkeys([*fields, *readiness_features(job), *requested_readers(job)]))
                 why = (f"it needs job format level {needed} and this runner's code reads level {runner.code['formatLevel']}: it starts once this runner "
-                       "runs a line that reads it (it hands over after that line lands)")
+                       "runs a line that reads it (it hands over after that line lands)"
+                       + (f". Required behavior: {', '.join(features)}" if features else ""))
                 if (job_id, "held") not in told:
                     print(f"{job_id}: held: {why}", flush=True)
                     told.add((job_id, "held"))
@@ -3306,6 +3402,8 @@ def result_view(result, where, path=None):
         blocks = lifecycle.facets(job, result, derived=True)
     originals_of = result.get("originals") or {}
     return {"where": where, **({"path": path} if path else {}), "status": result.get("status"), "summary": result.get("summary"),
+            **{k: result[k] for k in ("runnerRoles", "pipelineError") if k in result},
+            **({"runnerCode": result["runner"]["code"]} if (result.get("runner") or {}).get("code") else {}),
             "attention": result.get("attention") or [], "sourceCommit": result.get("sourceCommit"),
             "startedAt": result.get("startedAt"), "finishedAt": result.get("finishedAt"), "host": (result.get("runner") or {}).get("host"),
             **blocks, "conclusion": result.get("conclusion"), "declared": result.get("declared"),
@@ -3411,13 +3509,22 @@ def lifecycle_view(config, revs, full=()):
             row["attempts"] = [{"id": a.id, "number": a.number, "state": a.state(), "status": a.record.get("status"),
                                 "startedAt": a.record.get("startedAt"), "finishedAt": a.record.get("finishedAt"),
                                 "host": a.record.get("host"), "capture": (a.record.get("capture") or {}).get("state"),
-                                "occurrences": (a.record.get("capture") or {}).get("occurrences")}
+                                "occurrences": (a.record.get("capture") or {}).get("occurrences"),
+                                **({k: a.record[k] for k in ("runnerRoles", "pipelineError") if k in a.record}
+                                   if job_id in full else {})}
                                for a in attempts.of(state, job_id)]
         if job_id in elsewhere:
             change = _CHANGE_OF.get(elsewhere[job_id])    # jj rewrites a working-copy commit when it is described: the change stays
             row.update(state="recorded-elsewhere", why=f"its result is in commit {elsewhere[job_id][:12]}{f' (jj change {change})' if change else ''}, "
                                                        f"which this working copy is not on: merge it; the job is not run again",
                        result={"where": "other-head", "commit": elsewhere[job_id], "change": change})
+            if job_id in full:
+                for shape in ("sharded", "flat"):
+                    location = layout.result_rel(job_id, shape)
+                    data = show(elsewhere[job_id], location + "/result.json")
+                    if data:
+                        row["result"].update(result_view(json.loads(data), "other-head", location))
+                        break
         elif job_id in collected:
             entry = index.get(job_id)
             folder = layout.find_result(ROOT, job_id)
@@ -3471,6 +3578,7 @@ def lifecycle_view(config, revs, full=()):
             # its own refusal (`invalid`) or its own `held` leaves the question of the format open.
             read_it = verdict == "queued" and any(said and said.get("state") not in ("invalid", "held") for said in (decided.get(job_id), decided_away.get(job_id)))
             if verdict in ("queued", "waiting") and needed > reads["level"] and not read_it:
+                fields = list(dict.fromkeys([*fields, *readiness_features(job), *requested_readers(job)]))
                 names = f"it needs job format level {needed}" + (f" ({', '.join(fields)})" if fields else "") + f", and {reads['of']} reads level {reads['level']}"
                 if reads["handsOver"] and needed <= reads["landedLevel"]:
                     # The line has landed where the runner is, and the runner takes it up by itself: nothing is asked
@@ -3812,6 +3920,25 @@ def transfer_cases():
 
 def cmd_status(args):
     view = view_of(args)
+    if ids := vars(args).get("ids"):
+        found = {r["id"]: r for r in view["jobs"]}
+        selected = [found.get(i, {"id": i, "state": "unknown", "why": "no job in this queue view"}) for i in ids]
+        if args.json:
+            print(json.dumps({"jobs": selected}, indent=2))
+        else:
+            for row in selected:
+                result = row.get("result") or {}
+                latest = next(iter(reversed(row.get("attempts", []))), {})
+                print(f"{row['id']}  {row['state']}  {result.get('status') or row.get('why') or ''}")
+                if details := attempts.describe(result.get("runnerRoles") or latest.get("runnerRoles")):
+                    print("  " + details)
+                elif code := result.get("runnerCode"):
+                    print(f"  job source {result['sourceCommit'][:12]}, recorded runner {(code.get('commit') or 'unknown')[:12]} (format {code['formatLevel']}). This receipt predates per-role recording.")
+                if failure := result.get("pipelineError"):
+                    print(f"  {failure['stage']}: {failure['exception']} ({result.get('path') or result_rel(row['id'])}/{failure['record']})")
+                elif failure := latest.get("pipelineError"):
+                    print(f"  {failure['stage']}: {failure['exception']} in attempt {latest['id']} (status --json includes its traceback)")
+        return int(any(r["state"] == "unknown" for r in selected))
     rows = legacy_rows(view)
     not_committed = rows.pop("not committed")
     unknown = [f"{name}: {said}" for name, said in view["snapshot"]["views"].items() if said.startswith("unavailable")]
@@ -4523,6 +4650,8 @@ def collect_locked(args, config):
         dest.mkdir(parents=True)
         if (src / "logs").is_dir():
             shutil.copytree(src / "logs", dest / "logs")
+        if result.get("pipelineError"):
+            write_json(dest / "pipeline-error.json", result["pipelineError"])
         diff_kept = keep_diff(src / "changes.diff", dest, result) if (src / "changes.diff").exists() else None
         applied, conflicts, kept = [], [], []
         apply = result["status"] == "passed" or args.apply_failed
@@ -4846,6 +4975,19 @@ def calibration(results):
 
 def cmd_report(args):
     results = load_results(args)
+    def runner_note(result):
+        if text := attempts.describe(result.get("runnerRoles")):
+            return text
+        code = (result.get("runner") or {}).get("code")
+        if args.ids and code:
+            return (f"job source {result['sourceCommit'][:12]}, recorded runner {(code.get('commit') or 'unknown')[:12]} "
+                    f"(format {code.get('formatLevel', '?')}). This receipt predates per-role recording.")
+        return None
+
+    def counted(result):
+        return [f"{s['name']} counted {e['executed']} executed and {e['skipped']} skipped test cases in {e['files']} files."
+                for s in result["steps"] for e in s.get("evidence", []) if "files" in e]
+
     if args.format == "json":
         print(json.dumps({"schema": "verification-report/v1", "results": [{
             "id": r["id"], "submittedAt": (r["job"]["spec"].get("submitted") or {}).get("at"),
@@ -4854,9 +4996,12 @@ def cmd_report(args):
             "links": r["job"]["spec"].get("links", {}), "description": r["job"]["spec"].get("description"),
             "expected": r["job"]["spec"].get("expected"), "sourceCommit": r["sourceCommit"],
             "finishedAt": r["finishedAt"], "usage": r.get("usage"), "estimate": r.get("estimate"),
+            **{k: r[k] for k in ("runnerRoles", "pipelineError") if k in r},
+            **({"runnerCode": r["runner"]["code"]} if (r.get("runner") or {}).get("code") else {}),
             # From the moment the job was written to its start, span by span; None for a result that did not measure it.
             "startedAt": r.get("startedAt"), "queue": (r.get("timing") or {}).get("queue"),
             "steps": [{"name": s["name"], "status": s["status"], "exitCode": s.get("exitCode"),
+                       **({"evidence": s["evidence"]} if s.get("evidence") else {}),
                        "wallSeconds": s.get("wallSeconds"), "peakMemoryBytes": s.get("peakMemoryBytes"),
                        "signalCounts": s.get("signalCounts"), "tail": (s.get("tail") or [])[-args.tail:],
                        "log": f"{result_rel(r['id'])}/{s['log']['path']}" if s.get("log") else None} for s in r["steps"]],
@@ -4881,6 +5026,12 @@ def cmd_report(args):
             if note := job_times.said((r.get("timing") or {}).get("queue")):
                 print(f"- {note}")
             print(f"- {r['summary']}")
+            if details := runner_note(r):
+                print(f"- {details}")
+            for count in counted(r):
+                print(f"- {count}")
+            if failure := r.get("pipelineError"):
+                print(f"- {failure['stage']}: {failure['exception']}. [Attempt traceback]({result_rel(r['id'])}/{failure['record']})")
             for a in r["attention"]:
                 print(f"- attention: {a}")
             if spec.get("expected"):
@@ -4898,6 +5049,10 @@ def cmd_report(args):
             if (waited.get("writtenToStart") or {}).get("seconds") and waited["writtenToStart"]["seconds"] >= 60:
                 note = ", ".join(filter(None, [note, job_times.said(waited)]))   # a wait of a minute or more is said
             print(f"- `{r['id']}` {r.get('title')}: {r['summary']} (on {machine_label(r)}){', ' + note if note else ''}")
+            if details := runner_note(r):
+                print(f"  {details}")
+            for count in counted(r):
+                print(f"  {count}")
     for host, cal in calibration_by_host(results).items():
         print(f"\n## Estimates against use on {host} (median ratio of used to estimated)\n")
         print("| capability | jobs | duration | memory |\n|---|---|---|---|")
@@ -5107,8 +5262,9 @@ def cmd_submit(args):
             seen[output["path"] if isinstance(output, dict) else output] = output
         job["outputs"] = list(seen.values())
         promise = None
-        if args.tests is not None or args.test_reports or args.expect_failing:
+        if args.tests is not None or args.test_reports or args.expect_failing or args.test_reader:
             promise = {"min": args.tests if args.tests is not None else 1,
+                       **({"reader": args.test_reader} if args.test_reader else {}),
                        **({"reports": args.test_reports} if args.test_reports else {}),
                        **({"failing": args.expect_failing} if args.expect_failing else {})}
         if (promise or args.phase) and not added:
@@ -5374,6 +5530,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_batch)
 
     p = sub.add_parser("status", help="the queue")
+    p.add_argument("ids", nargs="*", help="open these jobs' attempt and role identities")
     budget(p)
     p.add_argument("--rev")
     p.add_argument("--all", action="store_true", help="list collected jobs too")
@@ -5481,6 +5638,7 @@ def main(argv=None):
     second.add_argument("--optional-output", action="append", metavar="PATH", help="an output that may be absent (one given with --output is required); repeatable")
     second.add_argument("--phase", choices=lifecycle.PHASES, help="what the time of this command line's steps is counted as")
     second.add_argument("--tests", type=int, metavar="MIN", help="this command line's steps promise tests: at least MIN must have executed")
+    second.add_argument("--test-reader", choices=["repository-test-runner"], help="require this test-summary reader on the runner")
     second.add_argument("--test-reports", action="append", metavar="GLOB", help="where those steps' JUnit XML reports are; repeatable (default: the step's log is read)")
     second.add_argument("--expect-failing", action="append", metavar="TEST", help="a test expected to fail by assertion; repeatable (give --expect-exit and --test-reports with it)")
     second.add_argument("--run-phase", choices=["generation", "setup", "domain", "watcher"], help="the phase of the submitting run, when the submitter knows it")

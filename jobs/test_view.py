@@ -715,6 +715,11 @@ class ARunnersCode(View):
         # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
         self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),
                          ((1, []), (2, ["resources.disk"]), (9, [])))
+        direct = {"run": "python3 lib/tools/tests_leave_nothing.py", "promises": {"tests": {"min": 700}}}
+        self.assertEqual(pipeline.format_needed({"steps": [direct]}), (4, ["repository-test-runner"]))
+        self.assertEqual(pipeline.stamp_format({"steps": [direct]})["format"], 4)
+        self.assertEqual(pipeline.format_needed({"steps": [{**direct, "run": "python3 -m unittest"}]}), (1, []))
+        self.assertEqual(pipeline.format_needed({"steps": [{**direct, "promises": {"tests": {"reports": ["target/*.xml"]}}}]}), (1, []))
         self.assertEqual(("format" in pipeline.stamp_format({"resources": {"disk": "1G"}}), "format" in pipeline.stamp_format({"format": 3, "resources": {}}, keep=False)), (False, False))
         # A level a job states beyond its words is its submitter's own word for what it needs of the runner, and stays.
         self.assertEqual((pipeline.stamp_format({"format": 4, "resources": {"disk": "1G"}})["format"], pipeline.stamp_format({"format": 3, "resources": {}})["format"]), (4, 3))

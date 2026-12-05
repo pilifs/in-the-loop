@@ -42,6 +42,7 @@ import shutil
 import socket
 import stat
 from pathlib import Path
+import traceback
 
 SCHEMA = "itl-job-attempt/v1"
 FOLDER = "attempts"
@@ -254,3 +255,33 @@ def problems(attempt: Attempt | dict) -> list[dict]:
             found.append({"kind": "attempt-folder-gone", "level": "discrepancy",
                           "detail": f"attempt {attempt.id}: its {name} folder is gone and its record names no release"})
     return found
+
+
+def diagnostic(error, stage, code_root):
+    frames = []
+    for frame, line in traceback.walk_tb(error.__traceback__):
+        path = Path(frame.f_code.co_filename)
+        try:
+            relative = path.resolve().relative_to(code_root)
+        except ValueError:
+            relative = None
+        # Outside the runner, file names, function names and source lines can contain a consumer's data.
+        known = relative is not None and relative.parts[:1] in (("jobs",), ("verification",)) and path.suffix == ".py"
+        frames.append({"file": relative.as_posix() if known else "<external frame>",
+                       "function": frame.f_code.co_name if known else None, "line": line})
+    return {"stage": stage, "exception": type(error).__name__ if type(error).__module__ == "builtins" else "Exception",
+            "traceback": frames[-48:]}
+
+
+def describe(roles):
+    if not roles:
+        return ""
+    def who(name):
+        item = roles[name]
+        code = item.get("code") or {}
+        return (f"{name} {item['state']} at {(code.get('commit') or 'unknown')[:12]} "
+                f"(code {(code.get('digest') or 'unknown')[:12]}, format {code.get('formatLevel', '?')})"
+                if code else f"{name} {item['state']}")
+    return (f"job source {roles['source'][:12]}, requires format {roles['requiredLevel']}"
+            + (f" ({', '.join(roles['capabilities'])})" if roles['capabilities'] else "")
+            + ". " + ", ".join(who(name) for name in ("preparation", "interpretation")))

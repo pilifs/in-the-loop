@@ -1,0 +1,38 @@
+{
+  "schema": "project-consumer-evidence/v1",
+  "planSha256": "f31e0695cfcfb3d8fa95c6e8168296bb3a1194aa43368feef9ce1e084857ecc7",
+  "job": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+  "runner": "verification/experiments/guided-java-pr-calibration-10/measure.py",
+  "kind": "consumer-pom",
+  "observer": "consumer.py",
+  "consumerVersion": "3.10.0",
+  "controlSentinel": "unconditional",
+  "nonmatchingProfile": "nonmatch",
+  "gatedProfile": "mixed",
+  "jdkGate": "[21,22)",
+  "gatedSentinel": "gated",
+  "plainSentinel": "plain",
+  "claims": {
+    "keep": {
+      "field": "profileRetained",
+      "parent": true,
+      "fix": true
+    },
+    "drop": {
+      "field": "profileRetained",
+      "fix": false
+    },
+    "matching": {
+      "field": "plainResolvedWithGate",
+      "fix": true
+    },
+    "resolve": {
+      "field": "control",
+      "parent": true,
+      "fix": true
+    }
+  },
+  "producerConfiguration": {
+    "maven.consumer.pom.flatten": true
+  }
+}

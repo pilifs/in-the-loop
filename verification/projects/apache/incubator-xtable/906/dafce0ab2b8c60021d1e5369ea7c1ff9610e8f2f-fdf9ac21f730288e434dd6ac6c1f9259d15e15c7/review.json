@@ -26,14 +26,18 @@
       "blocker": "Read the concrete descriptor in the specific bundled classifier archive.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": false,
+          "earlierBlocker": "Read the concrete descriptor in the specific bundled classifier archive."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Read the concrete descriptor in the specific bundled classifier archive."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": true,
+          "earlierBlocker": "Read the concrete descriptor in the specific bundled classifier archive."
         }
       }
     },
@@ -49,14 +53,18 @@
       "blocker": "Observe enumeration, short name and class origin separately.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Observe enumeration, short name and class origin separately."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": false,
+          "earlierBlocker": "Observe enumeration, short name and class origin separately."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Observe enumeration, short name and class origin separately."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": true,
+          "earlierBlocker": "Observe enumeration, short name and class origin separately."
         }
       }
     },
@@ -72,19 +80,36 @@
       "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components.",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": true,
+          "earlierBlocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observation": true,
+          "earlierBlocker": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
         }
       }
     }
   ],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "153dd226647930921b071761f577a1c8dc31987e",
+      "receiptSha256": "49f199713789067dbff11abaada670b62f05420f1cf38ae39252036302c24ba8",
+      "finishedAt": "2026-12-03T20:44:27+00:00",
+      "wallSeconds": 33.0,
+      "consumerObservation": true,
+      "evidence": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+      "collector": "../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json"
+    }
+  ],
   "freshBuilds": [],
   "jarComparisons": {},
   "setupRecord": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
@@ -101,9 +126,9 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 6
+      "original consumer observation": 6
     },
-    "timeToFirstUsefulSeconds": null,
+    "timeToFirstUsefulSeconds": 1456.198126,
     "maintainerQuestions": 0,
     "openFormalSides": 0
   },
@@ -111,21 +136,6 @@
   "priorWork": null,
   "planSha256": "146ce795905971a9cddaab56949181b20204fd3b723a6e9a4143073e0622769c",
   "assessment": null,
-  "setupLimitation": {
-    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
-    "receipts": [
-      {
-        "title": "Original two-revision setup record",
-        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
-        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
-      },
-      {
-        "title": "Original upstream build or test job",
-        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
-        "sha256": "de7b2ee83005d7d89f448cb70b41b2e9a42aea3152f1c82fc2324e04dfd2d07e"
-      }
-    ]
-  },
   "evidenceNotes": {
     "path": "evidence-notes.md",
     "sha256": "621116c57ee532ae8e2508086e17f0a98d1e7245890cb4f470b4c64462eac802"
@@ -191,25 +201,34 @@
       "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
       "control": "baseline",
       "subject": "ci-build",
-      "evidenceClass": "unmeasured",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
+      "expected": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "return": false
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Read the concrete descriptor in the specific bundled classifier archive."
+      "firstOperation": null
     },
     {
       "id": "runtime",
@@ -221,25 +240,34 @@
       "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
       "control": "baseline",
       "subject": "ci-build",
-      "evidenceClass": "unmeasured",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
+      "expected": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "return": false
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Observe enumeration, short name and class origin separately."
+      "firstOperation": null
     },
     {
       "id": "baseline",
@@ -251,31 +279,165 @@
       "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
       "control": "baseline",
       "subject": "ci-build",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "original consumer observation",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
-      "expected": null,
-      "sides": {
+      "expected": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "return": true
         }
       },
-      "verdict": "open",
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Inspect the CSV and Hudi provider candidates from their respective upstream components."
+      "firstOperation": null
     }
   ],
-  "primaryOutcome": "open",
+  "primaryOutcome": "covered",
   "evidenceClasses": {
-    "unmeasured": 3
+    "original consumer observation": 3
   },
   "pairedProductProofs": 0,
-  "limitation": "Artifact membership and successfully observed runtime selection have separate verdicts."
+  "limitation": "Artifact membership and successfully observed runtime selection have separate verdicts.",
+  "consumerEvidence": [
+    {
+      "kind": "service-loader",
+      "job": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+      "source": "153dd226647930921b071761f577a1c8dc31987e",
+      "assessment": null,
+      "mode": {},
+      "finishedAt": "2026-12-03T20:44:27+00:00",
+      "wallSeconds": 33.0,
+      "runnerCode": {
+        "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+        "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+        "formatLevel": 3
+      },
+      "receiptSha256": "49f199713789067dbff11abaada670b62f05420f1cf38ae39252036302c24ba8",
+      "registrationSha256": "958bffc783831c4e261e43625419757f7d9ea6a2005611b07579d82a726a3928",
+      "planSha256": "146ce795905971a9cddaab56949181b20204fd3b723a6e9a4143073e0622769c",
+      "revisions": {
+        "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+        "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+      },
+      "links": {
+        "plan": "plan.json",
+        "registration": "observer-inputs.json",
+        "deployment": "../../../../../readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+        "setup": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
+        "receipt": "../../../../../results/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+        "observer": "observer/Providers.java",
+        "measurement": "measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json"
+      },
+      "sides": {
+        "parent": {
+          "facts": {
+            "advertised": false,
+            "instantiated": false,
+            "control": true
+          },
+          "summary": "delta absent from the descriptor and ServiceLoader enumeration. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+          "detail": {
+            "bundle": {
+              "file": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+              "sha256": "b23e22b28595af3e07a378301d824182bf30dfbff06712f85e63b1cd3a34c52e"
+            },
+            "descriptorSha256": "b6b9e97884051a05b5ff43c941bb089cb3400602440ae3284e301c706c4254b1",
+            "callerClassSha256": "3aa8276daf705d56b5920e0e995c53e601f430596aa1732f9de6633d8f9fc6f7"
+          }
+        },
+        "fix": {
+          "facts": {
+            "advertised": true,
+            "instantiated": true,
+            "control": true
+          },
+          "summary": "delta declared, enumerated and instantiated. csv instantiated from xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+          "detail": {
+            "bundle": {
+              "file": "xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+              "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299"
+            },
+            "descriptorSha256": "f4fc20c077717c74b3bc93702fe1baaea09a3c9423cc0fac7dbf00819283b0b6",
+            "callerClassSha256": "3aa8276daf705d56b5920e0e995c53e601f430596aa1732f9de6633d8f9fc6f7"
+          }
+        }
+      },
+      "claims": {
+        "descriptor": {
+          "control": "baseline",
+          "field": "advertised",
+          "predictions": {
+            "field": "advertised",
+            "parent": false,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "runtime": {
+          "control": "baseline",
+          "field": "instantiated",
+          "predictions": {
+            "field": "instantiated",
+            "parent": false,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "baseline": {
+          "control": "baseline",
+          "field": "control",
+          "predictions": {
+            "field": "control",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        }
+      },
+      "status": "measured"
+    }
+  ],
+  "changeOutcome": "consumer observations measured",
+  "initialSetupLimitation": {
+    "operation": "Qualify each registered observation using the original collector receipts and case-owned readbacks.",
+    "receipts": [
+      {
+        "title": "Original two-revision setup record",
+        "path": "../../../../../setups/guided-java-pr-calibration-10/setup-record.json",
+        "sha256": "3d0e686eee4d1d738578b1ffcaa46743224a17b0b02bb3572332b769e7f31566"
+      },
+      {
+        "title": "Original upstream build or test job",
+        "path": "../../../../../results/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/result.json",
+        "sha256": "de7b2ee83005d7d89f448cb70b41b2e9a42aea3152f1c82fc2324e04dfd2d07e"
+      }
+    ]
+  },
+  "findings": []
 }

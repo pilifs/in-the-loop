@@ -113,7 +113,8 @@ def register(root, pair, decision, revision):
 def evidence_class(subject):
     return {"shipped-runtime": "finite original JVM", "published-test-tooling": "published test oracle",
             "repository-test": "test invocation", "documentation": "optional contract audit",
-            "ci-build": "configuration check", "shipped-resource": "packaged resource check"}.get(subject, "unknown")
+            "ci-build": "configuration check", "shipped-resource": "packaged resource check",
+            "runtime-deployment": "downstream runtime observation"}.get(subject, "unknown")
 
 
 def primary_outcome(questions, covered="established"):

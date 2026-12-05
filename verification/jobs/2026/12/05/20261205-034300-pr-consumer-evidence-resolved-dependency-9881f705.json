@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705",
+  "title": "Reassess commons-imaging/558 from its downstream JVM consumer",
+  "description": "Reassess the downstream Maven class origin and ordinary PNG reader of the shipped Imaging artifact. Verify original deployments, defining class origins and the independently registered control on each side.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-commons-imaging-558-96fc4d48c872",
+  "batch": {
+    "id": "pr-consumer-evidence-reassessments",
+    "row": "resolved-dependency",
+    "work": "9881f705975828fd642880279a587fceb0afc57fa11ba9569c7bc547061a30ba"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:43:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure the registered consumer and control on both original revisions",
+      "phase": "other",
+      "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/measure.py 0fbeb68e4d2f565db4947a9f1aae0bb777005a808623a19c96dbf73e63a3f52b"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/measurements"
+  ]
+}

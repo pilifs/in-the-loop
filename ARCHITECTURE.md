@@ -42,6 +42,10 @@ The watcher admits resolution jobs on the consumer revision that contains the ve
 
 A public caller can return to the standard target route with a larger loop unwind limit. The registration records the earlier checker receipts, both limits and the reason for the retry. The publisher checks the original caller and JAR bytes, array bound, predicate and JVM controls before assigning either revision a strict verdict. [Caller target qualification](llm-dlc/tools/project_caller_qualification.py)
 
+The pinned-tree classifier distinguishes a Maven deployment change from changes confined to the build. Changes to direct runtime dependencies or the shade plugin's service merger select a downstream JVM consumer. Its proposed observation checks the defining archive and an independent control. [Classifier](llm-dlc/tools/project_routing.py)
+
+The runner stamps readiness and explicitly selected test-reader capabilities at submission. Each attempt and collected result binds the job's source to its actual preparation and interpretation code. The status and report commands expose these identities and the stage and redacted frames of an infrastructure error. [Job results](jobs/README.md)
+
 ## How a change is proven
 
 ### 1. Register an observable claim
@@ -92,6 +96,12 @@ A generated comparison can start from just the registered input domain and retur
 A changed transactional JDBC write or Kafka send can nominate an external readback. The planner resolves a public method and a supported virtual self-call on its concrete receiver. A separate physical database connection can qualify committed rows. Recording a send at the modeled boundary qualifies an attempt and its payload. [Boundary selection](examples/tools/targets/preservation_boundaries.py) · [Independent readbacks](verification/preservation/external-boundaries.json)
 
 **Follow one claim.** Apache Commons IO’s byte-order-mark stream can read ahead of its delegate. After a reset, which bytes remain? Example 338 specifies 36 histories over payload, byte-order mark, inclusion policy and reset mode. The parent receipt records the native checker finding `code=13` and a JVM run confirming the violation. The fixed revision establishes the projected claim over all 36 selectors. Both receipts match their expectations. [Frozen claim](examples/338-commons-io-bom-reset/claims/bytes.json) · [Independent expectations](examples/338-commons-io-bom-reset/controls/table.json) · [Parent receipt](examples/338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json) · [Fix receipt](examples/338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json)
+
+The ordinary project publisher also qualifies retained consumer observations. The case names the observer,
+frozen question and independent control. The shared reader checks the producing command and source revision,
+assessment, ordered deployment and collector digests. Both review formats use its qualified records.
+A replayed counterexample and bounded proof can answer a change question while the uniform property keeps its
+separate side verdicts. [Qualification and records](llm-dlc/tools/project_consumer.py)
 
 ## How execution changes the next plan
 

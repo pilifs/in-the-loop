@@ -1,0 +1,360 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-imaging/pull/558",
+  "kind": "landed",
+  "summary": "Reassess the downstream Maven class origin and ordinary PNG reader of the shipped Imaging artifact.",
+  "revisions": {
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+  },
+  "compare": "https://github.com/apache/commons-imaging/compare/ebe0572d828c9129869ec9d8b12e326cf4701681...cb880244831a5a1dc11144b5002993050aad01f2",
+  "submittedHead": "cbcea3660df0b05e0aba374947c866cf068ec4ec",
+  "targetTip": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+  "previousReport": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "provider",
+      "role": "Intent",
+      "statement": "The unoverridden downstream deployment selects and loads StringUtils from Commons Lang 3.20.0 on the parent and 3.21.0 on the merge.",
+      "control": "png",
+      "domain": "One fresh JVM per pinned unoverridden Maven runtime graph.",
+      "basis": "Check the SHA-256 of the actual class CodeSource against the original ordered dependency inventory.",
+      "falsifier": "A different archive defines StringUtils, or a different version loads.",
+      "subjectId": "subject-2fd8b118b0e7",
+      "sides": {
+        "parent": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observation": "3.20.0",
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        },
+        "fix": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observation": "3.21.0",
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        }
+      }
+    },
+    {
+      "id": "png",
+      "role": "Control",
+      "statement": "Both shipped PNG parsers accept sample.PnG and reject sample.txt.",
+      "control": "png",
+      "domain": "An independently observed public extension check on the same two JVM deployments.",
+      "basis": "Use the original public PngImageParser with one accepted and one unrecognized extension.",
+      "falsifier": "Either Boolean differs or the parser loads outside its pinned Imaging archive.",
+      "subjectId": "subject-2fd8b118b0e7",
+      "sides": {
+        "parent": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        },
+        "fix": {
+          "kind": "original consumer observation",
+          "conclusion": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observation": true,
+          "earlierBlocker": "prepare and run the registered claim on its original deployment"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
+      "receiptSha256": "5c9a9d2d05537cf2e3ea60653b5a8856d393252ab88156937abe814c6ecee5a2",
+      "finishedAt": "2026-12-05T03:49:26+00:00",
+      "wallSeconds": 139.0,
+      "consumerObservation": true,
+      "evidence": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+      "collector": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/collector.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../../../setups/pr-commons-imaging-558-db574b819c7c/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "png"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "original consumer observation": 4
+    },
+    "timeToFirstUsefulSeconds": 485.013961,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "ea7b8449aff9eabaab4aa6bfa3d52fa3474e960725ae8cf0d8d7300c19f0080c",
+  "assessment": "consumer-evidence",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-imaging/pull/558",
+    "revisions": {
+      "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+      "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+    },
+    "trees": {
+      "parent": "8d143c215cf55bc19da00738080ea5652794e8f0",
+      "fix": "8ed523eeb2963cdb6386d4828f1335e63bf29887"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-2fd8b118b0e7",
+        "subject": "runtime-deployment",
+        "consumer": "downstream JVM users of the published artifact",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "the published artifacts, their ordered runtime classpath and an independent caller control",
+        "rationale": [
+          "The pinned Maven declarations change the downstream runtime deployment."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "pom.xml",
+            "blob": "286ef4854e7e362fbaf81ec58f345e120bc9e0c9",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "pom.xml",
+            "blob": "5143cd4ab7ea6a241c79ea98db0c2e74816806a4",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "consumerChecks": [
+          "Resolve the published module as a downstream consumer. Identify the loaded class and defining archive for org.apache.commons:commons-lang3 and exercise an unchanged public operation."
+        ],
+        "question": "Resolve the published module as a downstream consumer. Identify the loaded class and defining archive for org.apache.commons:commons-lang3 and exercise an unchanged public operation."
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "provider",
+      "domain": "One fresh JVM per pinned unoverridden Maven runtime graph.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The unoverridden downstream deployment selects and loads StringUtils from Commons Lang 3.20.0 on the parent and 3.21.0 on the merge.",
+      "basis": "Check the SHA-256 of the actual class CodeSource against the original ordered dependency inventory.",
+      "falsifier": "A different archive defines StringUtils, or a different version loads.",
+      "control": "png",
+      "subject": "runtime-deployment",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "3.20.0"
+        },
+        "fix": {
+          "return": "3.21.0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observed": "3.20.0"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observed": "3.21.0"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "png",
+      "domain": "An independently observed public extension check on the same two JVM deployments.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both shipped PNG parsers accept sample.PnG and reject sample.txt.",
+      "basis": "Use the original public PngImageParser with one accepted and one unrecognized extension.",
+      "falsifier": "Either Boolean differs or the parser loads outside its pinned Imaging archive.",
+      "control": "png",
+      "subject": "runtime-deployment",
+      "evidenceClass": "original consumer observation",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": true
+        },
+        "fix": {
+          "return": true
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "original consumer observation": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "The registered comparison uses default dependency management. Overrides remain open.",
+  "consumerEvidence": [
+    {
+      "kind": "dependency-origin",
+      "job": "20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705",
+      "source": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
+      "assessment": "consumer-evidence",
+      "mode": {},
+      "finishedAt": "2026-12-05T03:49:26+00:00",
+      "wallSeconds": 139.0,
+      "runnerCode": {
+        "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+        "commit": "466d286500ca74fa7c75795658a31dc1457ceddb",
+        "formatLevel": 4
+      },
+      "receiptSha256": "5c9a9d2d05537cf2e3ea60653b5a8856d393252ab88156937abe814c6ecee5a2",
+      "registrationSha256": "0fbeb68e4d2f565db4947a9f1aae0bb777005a808623a19c96dbf73e63a3f52b",
+      "planSha256": "ea7b8449aff9eabaab4aa6bfa3d52fa3474e960725ae8cf0d8d7300c19f0080c",
+      "revisions": {
+        "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+        "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+      },
+      "links": {
+        "plan": "plan.json",
+        "registration": "observer-inputs.json",
+        "deployment": "../../../../../../../readiness/receipts/49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f.json",
+        "setup": "../../../../../../../results/2026/12/03/20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c/result.json",
+        "receipt": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/collector.json",
+        "observer": "observer/Consumer.java",
+        "measurement": "measurements/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json"
+      },
+      "sides": {
+        "parent": {
+          "facts": {
+            "version": "3.20.0",
+            "control": true
+          },
+          "summary": "Loaded commons-lang3-3.20.0.jar (version 3.20.0). The independent caller on commons-imaging-1.0.0-alpha7-SNAPSHOT.jar reported png=true, text=false",
+          "detail": {
+            "provider": {
+              "file": "commons-lang3-3.20.0.jar",
+              "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            "controlArchive": {
+              "file": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+              "sha256": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+            },
+            "controlOutputs": {
+              "png": "true",
+              "text": "false"
+            },
+            "callerClassSha256": "9e55fdbc4d1b816397111f4e9c412b03f3b3344cccb346e7fff6793438cfda81"
+          }
+        },
+        "fix": {
+          "facts": {
+            "version": "3.21.0",
+            "control": true
+          },
+          "summary": "Loaded commons-lang3-3.21.0.jar (version 3.21.0). The independent caller on commons-imaging-1.0.0-alpha7-SNAPSHOT.jar reported png=true, text=false",
+          "detail": {
+            "provider": {
+              "file": "commons-lang3-3.21.0.jar",
+              "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
+            },
+            "controlArchive": {
+              "file": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+              "sha256": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad"
+            },
+            "controlOutputs": {
+              "png": "true",
+              "text": "false"
+            },
+            "callerClassSha256": "9e55fdbc4d1b816397111f4e9c412b03f3b3344cccb346e7fff6793438cfda81"
+          }
+        }
+      },
+      "claims": {
+        "provider": {
+          "control": "png",
+          "field": "version",
+          "predictions": {
+            "field": "version",
+            "parent": "3.20.0",
+            "fix": "3.21.0"
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        },
+        "png": {
+          "control": "png",
+          "field": "control",
+          "predictions": {
+            "field": "control",
+            "parent": true,
+            "fix": true
+          },
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          }
+        }
+      },
+      "collectorPath": "verification/results/2026/12/05/20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705/result.json",
+      "status": "measured"
+    }
+  ],
+  "changeOutcome": "consumer observations measured",
+  "findings": []
+}

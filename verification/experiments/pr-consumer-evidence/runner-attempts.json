@@ -1,0 +1,199 @@
+{
+  "kind": "isolated stand-ins",
+  "held": "20261205-042546-read-prepared-tree-2414a5e442ab: held: it needs job format level 5 and this runner's code reads level 3: it starts once this runner runs a line that reads it (it hands over after that line lands). Required behavior: repository-test-runner",
+  "preparationHeld": "20261205-042547-prepare-without-a-reader-promise-eadd28728915: held: it needs job format level 4 and this runner's code reads level 3: it starts once this runner runs a line that reads it (it hands over after that line lands)",
+  "oldAttemptCountForNewJob": 0,
+  "legacy": {
+    "source": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+        "digest": "c5fd17f5ecae52e129dddb917f945dc9f2152e664e8baf58c49ca2b71fcfb67b",
+        "formatLevel": 3
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+        "digest": "c5fd17f5ecae52e129dddb917f945dc9f2152e664e8baf58c49ca2b71fcfb67b",
+        "formatLevel": 3
+      }
+    }
+  },
+  "attempts": [
+    {
+      "id": "20261205-042548-broken-preparation-3aed4bc2bb1c",
+      "sourceCommit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+      "status": "error",
+      "runnerRoles": {
+        "source": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+        "requiredLevel": 1,
+        "capabilities": [],
+        "preparation": {
+          "state": "failed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          }
+        },
+        "interpretation": {
+          "state": "not reached"
+        }
+      },
+      "pipelineError": {
+        "stage": "prepare workload",
+        "exception": "KeyError",
+        "traceback": [
+          {
+            "file": "jobs/pipeline.py",
+            "function": "_execute",
+            "line": 1901
+          },
+          {
+            "file": "jobs/pipeline.py",
+            "function": "prepare",
+            "line": 2038
+          },
+          {
+            "file": "jobs/workloads/generic.py",
+            "function": "prepare",
+            "line": 77
+          }
+        ],
+        "record": "pipeline-error.json",
+        "attempt": "20261205-042548-broken-preparation-3aed4bc2bb1c.001.833a0a"
+      }
+    },
+    {
+      "id": "20261205-042548-consumer-exits-nonzero-07846e295f70",
+      "sourceCommit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+      "status": "failed",
+      "runnerRoles": {
+        "source": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+        "requiredLevel": 5,
+        "capabilities": [
+          "repository-test-runner",
+          "steps.promises.tests.reader"
+        ],
+        "preparation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          }
+        },
+        "interpretation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "20261205-042546-read-prepared-tree-2414a5e442ab",
+      "sourceCommit": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+      "status": "passed",
+      "runnerRoles": {
+        "source": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+        "requiredLevel": 5,
+        "capabilities": [
+          "door.held.read",
+          "repository-test-runner",
+          "steps.promises.tests.reader"
+        ],
+        "preparation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          },
+          "inputs": [
+            {
+              "key": "c3f0942c007e6ad17bd142c6255af789abd1fe29600d8368ae06f559704e9975",
+              "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "resolvedBy": null
+            }
+          ]
+        },
+        "interpretation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "20261205-042547-prepare-without-a-reader-promise-eadd28728915",
+      "sourceCommit": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+      "status": "passed",
+      "runnerRoles": {
+        "source": "182f6e218d7c4e3c40bb90798f44591acb602f00",
+        "requiredLevel": 4,
+        "capabilities": [
+          "door.held.read"
+        ],
+        "preparation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          },
+          "inputs": [
+            {
+              "key": "c3f0942c007e6ad17bd142c6255af789abd1fe29600d8368ae06f559704e9975",
+              "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "resolvedBy": null
+            }
+          ]
+        },
+        "interpretation": {
+          "state": "completed",
+          "code": {
+            "commit": "fa7d8cb4e88bacbb2970db16c46e9edd91cbf8c4",
+            "digest": "952d1a7e4494f294a16822bb25faa8b8fa9f5de723baaafe08f4c41083bb15a1",
+            "formatLevel": 5
+          }
+        }
+      }
+    }
+  ],
+  "counted": {
+    "source": "log: this repository's test runner",
+    "runs": 47,
+    "suites": [],
+    "executed": 880,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failing": [],
+    "erroring": [],
+    "unreadable": [],
+    "files": 47,
+    "type": "tests",
+    "promised": {
+      "min": 880,
+      "reader": "repository-test-runner"
+    },
+    "unmet": []
+  },
+  "retrieved": [
+    "attempt.json",
+    "status",
+    "report",
+    "pipeline-error.json"
+  ]
+}

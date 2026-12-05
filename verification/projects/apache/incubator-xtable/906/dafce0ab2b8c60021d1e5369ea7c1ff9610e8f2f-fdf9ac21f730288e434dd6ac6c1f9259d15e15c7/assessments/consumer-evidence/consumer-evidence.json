@@ -1,0 +1,30 @@
+{
+  "schema": "project-consumer-evidence/v1",
+  "planSha256": "214064888b93ce1ae6ab533739d4b70b08e423069fe00a410138519538d76596",
+  "job": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+  "runner": "verification/experiments/guided-java-pr-calibration-10/measure.py",
+  "kind": "service-loader",
+  "observer": "Providers.java",
+  "provider": "org.apache.spark.sql.delta.sources.DeltaDataSource",
+  "name": "delta",
+  "controlProvider": "org.apache.spark.sql.execution.datasources.v2.csv.CSVDataSourceV2",
+  "controlName": "csv",
+  "claims": {
+    "descriptor": {
+      "field": "advertised",
+      "parent": false,
+      "fix": true
+    },
+    "runtime": {
+      "field": "instantiated",
+      "parent": false,
+      "fix": true
+    },
+    "baseline": {
+      "field": "control",
+      "parent": true,
+      "fix": true
+    }
+  },
+  "loader": "URLClassLoader with the Java platform parent and the single original bundle"
+}

@@ -29,6 +29,8 @@
     "$schema": {"type": "string"},
     "schema": {"const": "itl-job-result/v2"},
     "id": {"type": "string"},
+    "runnerRoles": {"type": "object", "required": ["source", "requiredLevel", "capabilities", "preparation", "interpretation"], "description": "The source executed, minimum runner behavior, and the recorded code identity for each role actually reached."},
+    "pipelineError": {"type": "object", "required": ["stage", "exception", "traceback", "record", "attempt"], "description": "Redacted runner frames at the first unexpected infrastructure failure, retained with this attempt."},
     "title": {"type": ["string", "null"]},
     "status": {
       "description": "passed: every step exited as expected, kept what it promised, and every required output is there. failed: a step did not go as expected, or the job did not deliver what it declared (fulfillment says which; execution says what the processes did). timeout and out-of-memory: a step was stopped at a limit. error: the pipeline could not run the job (a missing tool, a network it could not take away, a conflicted source). cancelled: the runner was stopped, or stopped the job once for the machine's memory; it runs again.",

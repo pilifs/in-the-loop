@@ -22,6 +22,8 @@ Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of
 
 ## Worker handoff
 
+For a changed direct Maven runtime dependency, intake asks which class a downstream JVM actually loads and from which archive. For changed service merging, check the published bundle's descriptor, enumerate and instantiate the provider, and check its defining archive. Register an unchanged public call or a second provider on both revisions. Test-scoped dependencies keep their build consumer. The proposed observation in `routing.json` guides the caller author and needs its own measured result.
+
 The project queue belongs to the default jj workspace. Submitting from another workspace sends the pinned comparison to that watcher. The submission prints a batch ID. `brief_queue.py assembly --batch ID` lists each input position, its comparison, its report and any blocker. A watcher can opt in to the measured single-host settings with `brief_queue.py assembly --measured`. It uses two setup slots, one generation slot and one proof slot. The policy's spend cap counts what each phase's turns reported, with a reservation for a phase that has reported nothing yet, and `brief_queue.py assembly` shows where it stands. A wave runs from submission to its last publication on the watcher's polls alone: the dispatcher lands a phase that ended by itself, continues one whose jobs are back, and calls the watcher for a run that did not end by itself or a landing that was refused. An entry with a named blocker (a frozen routing that leaves the change open, a setup handoff the domain gate refuses) is set aside in the queue's dead-letter list and asked again after each landing; `brief_queue.py list` shows the list and what a person can do for each entry. [Controls](../jobs/README.md#concurrent-proof-workflow-jobs) · [Measured results](loops/in-the-loop-proof-assembly-line-brief-results.md#throughput-and-operating-point)
 
 The watcher writes that handoff when it lands setup. The project agent freezes `plan.json` beside `comparison.json`, with the URL, parent and fix IDs, caller-visible summary, questions, and one row per claim. Each row names its role, statement, domain and independent basis. A numbered-target row names its task on each side. A public-comparison row uses the public caller's question ID and expected results. Its route names the asset directory, setup task and kind, `numbered-target` or `public-comparison`. An explicitly blocked claim records its first operation and the evidence for the stop. The agent can request a missing task with `jobs/setup.py add` and reopen the same pair. A plan can name a separate pinned build in `sourceSetup`, using the same fields as the comparison’s `setup`. The public handoff checks both locks and names the original record. Register the source-build domain and any support dependencies with its claim.
@@ -59,6 +61,21 @@ For a public caller whose first strict attempt reached its loop limit or summari
 A review states what its setup did to the build it rests on. Where the setup turned the project's own verification of its inputs off, built on a tree whose files differ from the pin, or built against an unreleased input rebuilt from its own repository, the setup record carries a condition on that task, the handoff repeats it, and the review lists it under *Setup conditions* with the setup receipt. A claim that depends on what such a condition touches says so in its own text.
 
 ## What a review says first
+
+A case can bind an existing artifact observer to the ordinary publisher with `consumer-evidence.json`.
+It names the frozen plan digest, collector job, observer source, the observation kind, the claim IDs and their
+predictions. The publisher reopens the plan and observer at the job's source commit. It checks the assessment,
+both revisions, the ordered archives against the setup and readiness receipts, and the independent control on
+both sides. A service discovery observation checks the descriptor, enumeration, instance and defining archive.
+A downstream POM observation compares the actual serialized bytes with the producer readback and the older
+consumer's resolved sentinels. A dependency observation binds the defining archives of the selected class and
+its unchanged caller. A separately registered producer mode keeps its own review and can be linked from the
+original assessment. A missing control or swapped receipt names the first operation still open.
+
+For a bounded change, `changeOutcome` records whether the qualified parent counterexample and the landed
+proof answer the change question. The uniform property, each side's checker verdict, the independent JVM
+control and the registered bounds retain their own records. Both `review.md` and `review.json` use the same
+`consumerEvidence` records. [Consumer qualification](tools/project_consumer.py)
 
 A review often finds more than the pull request's own question, and its first lines, after the summary, say so. They are generated from the claims and their observations ([`review_findings.py`](tools/review_findings.py)) and never written by hand. They say what was registered and what was observed, and conclude nothing more. Under *What this review found*, in this order:
 
