@@ -1,0 +1,81 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/jvm/chunks-1-15/attempt.json
+@@ -0,0 +1,74 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "chunks-1-15",
++  "arm": "jvm",
++  "trial": "first",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "codec-stream",
++  "side": "1.15",
++  "binding": {
++    "checkedEntry": "Incremental#chunks([BIIII)Z",
++    "entry": {
++      "entry": "Incremental#chunks([BIIII)Z",
++      "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
++      "loadedFrom": "adapter-v1-15.jar",
++      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-15.jar",
++        "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/commons-codec/commons-codec-1.15.jar",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
++    "guard": "a != null && a.length <= 8",
++    "assertion": "result == true",
++    "bounds": {
++      "unwind": 16,
++      "maxArrayLength": 8
++    },
++    "subject": "codec-stream",
++    "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++    "task": "chunks-1-15",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 35.897,
++  "execution": {
++    "status": "exited",
++    "exit": 0,
++    "wallSeconds": 1.088,
++    "cpuSeconds": 0.0833,
++    "peakRssBytes": 180056064,
++    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++    "stdout": "jvm.stdout",
++    "stdoutSha256": "24a63a9a57d5642e62839282829730a99cbcae0cc96b50fe470b0af0d97d1d65",
++    "stderr": "jvm.stderr",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "observation": {
++    "histories": 990,
++    "failures": 0,
++    "controls": []
++  },
++  "elapsedSeconds": 39.5787
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/jvm/chunks-1-15/jvm.stdout
+@@ -0,0 +1 @@
++histories 990 failures 0
