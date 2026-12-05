@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T01:25:52.914Z",
-  "duration_seconds": 1514889,
+  "ended": "2026-12-05T02:01:08.031Z",
+  "duration_seconds": 1517005,
   "stats": {
     "turns": 542,
     "api_calls": 5910,
@@ -412,7 +412,7 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-05T01:25:52.914Z",
+      "ended": "2026-12-05T02:01:08.031Z",
       "turns": 8,
       "api_calls": 159,
       "usage": {
@@ -425,11 +425,11 @@
     }
   ],
   "log": {
-    "sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43",
-    "bytes": 102013308,
-    "lines": 49560,
-    "gzip_bytes": 17127329,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43.jsonl.gz"
+    "sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401",
+    "bytes": 102022280,
+    "lines": 49572,
+    "gzip_bytes": 17128201,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401.jsonl.gz"
   },
   "subagents": [
     {
@@ -27568,6 +27568,14 @@
       "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
     },
     {
+      "change_id": "knnmtunppnvzowymklmxumykpsxxmtqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the proof-transfer-20 third round: Agrona and Reactor ready, H2 withheld and stopped",
+      "body": "The third round's receipts came back (results in commit 5e81f2baec58, change vmmprkxq, on another head). Agrona #385 is ready at tests-run (receipt fd31e2051785, 14 tests, native library left out per J10) and Reactor #4440 at tests-run (receipt 58d72512b4ef, 80 tests, JDKs 8/11/17/21/25 per J9). Setup java-pr-proof-transfer-20 now has 8 of 9 tasks ready at tests-run.\n\nH2 #4572 was withheld again (readiness 7bfbcbcde3bc): its only JUnit entry, TestAllJunit, runs the whole TestAll ci suite, which offline fails in tests that need the network (TestUpgrade), compare child-JVM output that the step's preload agent prefixes with a JDK_JAVA_OPTIONS notice (TestKillRestart, TestFileLockProcess), or time out on locks; TestAll then exits its JVM and Surefire counts 0 tests. Judgment J12 (replacing J11) stops H2's setup there: its pins and JDK are locked, and case 19's observation is for the domain agent to ask for mid-proof with setup.py add. The setup record and the setup page were rewritten with setup.py record --into.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
       "change_id": "vmmprkxqvzqlyrwqzyrsymsmmqpunltm",
       "commit_id": null,
       "immutable": false,
@@ -27582,9 +27590,71 @@
       "summary": "Put the setup record of java-pr-proof-transfer-20 into its brief",
       "body": "The setup run java-pr-proof-transfer-20-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/java-pr-proof-transfer-20-brief.md and ~/code/scripts/analysis/java-pr-proof-transfer-20-brief.md, for the domain agent.",
       "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "ontkvmtsuywstloylyuosxmozkxpxmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "xoqvmwmowvzstozmrupvluwnxxqzzrpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "vvrnwqxywokuvrryrkpvsxxsqwwonpyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-lang-1875-882d05ce2222",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md is copied unchanged to verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-lang-1875-882d05ce2222-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "xotrrzspsxluwyqlxnvvmzysyxtspwvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261205-015424-resolve-8db15451ef84-build-the-trusted-m: passed: 1 passed step(s) in 1m01s, peak 968.6 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-015424-resolve-fc7d856978f3-build-the-original: passed: 1 passed step(s) in 1m20s, peak 1.3 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20 run, which keeps the queue while the run is under way.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "qsuwukqpqkrxymsusqzutkzpootwvnzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-collect-716-6e57c96962a2",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9/pr-commons-collect-716-6e57c96962a2-urls.md is copied unchanged to verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9/pr-commons-collect-716-6e57c96962a2-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-collect-716-6e57c96962a2-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "zqkooxzvvxtyxtoqltsopkkrmvxyknwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028: passed: 2 passed step(s) in 43.2s, peak 719.2 MiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e: passed: 2 passed step(s) in 53.4s, peak 1.0 GiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the java-pr-proof-transfer-20 run, which keeps the queue while the run is under way.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
+    },
+    {
+      "change_id": "kvysvvyzwtmwqmqnsroklkktnlkskuzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-lang-1519-2ac4018a1d28",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-lang/1519/unresolved/pr-commons-lang-1519-2ac4018a1d28-urls.md is copied unchanged to verification/projects/apache/commons-lang/1519/unresolved/pr-commons-lang-1519-2ac4018a1d28-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-lang-1519-2ac4018a1d28-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401"
     }
   ],
   "logs": {
+    "0092d62949915499140462f3bf01817026aca1a56e347668229e7662844e9401": {
+      "bytes": 102022280,
+      "lines": 49572,
+      "gzip_bytes": 17128201,
+      "url": null
+    },
     "0109c578f5830ca4a9693d65daecbfb9592629721c805318704b5195f5685c69": {
       "bytes": 76211831,
       "lines": 37551,
